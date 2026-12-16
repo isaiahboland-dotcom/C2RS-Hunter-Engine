@@ -18,8 +18,8 @@ use alloc::{
 };
 use core::fmt::Write as _;
 
-use c2_formats::net::lan::{is_safe_path, FileCheck};
-use c2_formats::net::PackIdentity;
+use c2_net::lan::{is_safe_path, FileCheck};
+use c2_net::PackIdentity;
 
 use super::pairing::{hex, read_small};
 use super::remote::{file_len, Build, Fail, RemoteFile, MAX_FILES};

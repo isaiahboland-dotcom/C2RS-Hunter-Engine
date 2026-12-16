@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use alloc::{string::String, vec::Vec};
-use c2_formats::net::lan::{decode_announce, encode_discover, Link, DISCOVER_LEN};
+use c2_net::lan::{decode_announce, encode_discover, Link, DISCOVER_LEN};
 
 use super::{Address, Card, Found, Kind};
 

@@ -6,8 +6,8 @@
 use alloc::{format, string::String};
 
 use c2_formats::cooked::{parse_pack_header, parse_pack_index, PACK_HEADER_LEN};
-use c2_formats::net::lan::PackageKind;
-use c2_formats::net::{PackIdentity, INFO_PATH};
+use c2_net::lan::PackageKind;
+use c2_net::{PackIdentity, INFO_PATH};
 
 use super::pairing::{read_exact, read_small};
 use super::remote::Build;

@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Context, Result};
-use c2_formats::net::Fingerprint;
 use c2_mods::fingerprint::Files;
 use c2_mods::{build, load_mod, materialize, vanilla};
+use c2_net::Fingerprint;
 
 /// The base game folder (`--base`, or `play`'s game folder) and the
 /// `--overlay` folders copied over it.

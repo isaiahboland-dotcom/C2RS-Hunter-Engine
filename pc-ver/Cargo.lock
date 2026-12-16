@@ -596,6 +596,7 @@ version = "0.11.0"
 dependencies = [
  "ab_glyph",
  "c2-formats",
+ "c2-net",
  "c2-vfs",
  "font8x8",
  "libm",
@@ -608,10 +609,7 @@ dependencies = [
 name = "c2-formats"
 version = "0.11.0"
 dependencies = [
- "curve25519-dalek",
  "libm",
- "sha2",
- "subtle",
  "thiserror 2.0.21",
 ]
 
@@ -622,6 +620,7 @@ dependencies = [
  "c2-core",
  "c2-formats",
  "c2-mods",
+ "c2-net",
  "c2-script",
  "c2-vfs",
  "eframe",
@@ -641,6 +640,7 @@ version = "0.11.0"
 dependencies = [
  "c2-core",
  "c2-formats",
+ "c2-net",
  "c2-vfs",
  "libm",
  "png",
@@ -652,6 +652,15 @@ dependencies = [
  "toml_edit",
  "tracing",
  "zip",
+]
+
+[[package]]
+name = "c2-net"
+version = "0.11.0"
+dependencies = [
+ "curve25519-dalek",
+ "sha2",
+ "subtle",
 ]
 
 [[package]]
@@ -680,6 +689,7 @@ dependencies = [
  "c2-core",
  "c2-formats",
  "c2-mods",
+ "c2-net",
  "c2-pad",
  "c2-regress",
  "c2-script",

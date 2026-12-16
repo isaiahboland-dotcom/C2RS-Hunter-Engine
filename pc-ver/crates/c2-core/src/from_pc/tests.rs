@@ -7,8 +7,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use c2_formats::net::lan::{FileCheck, PackageKind};
-use c2_formats::net::{Fingerprint, PackIdentity};
+use c2_net::lan::{FileCheck, PackageKind};
+use c2_net::{Fingerprint, PackIdentity};
 
 use super::install::{commit, plan, recover, Work};
 use super::remote::{Build, Fail, RemoteFile};

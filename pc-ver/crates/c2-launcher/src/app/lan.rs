@@ -3,7 +3,7 @@
 
 use std::time::{Duration, Instant};
 
-use c2_formats::net::lan::PackageKind;
+use c2_net::lan::PackageKind;
 
 use super::*;
 use crate::lan::{pairing_event_text, Roots};

@@ -10,6 +10,7 @@ rust-version = "1.95"
 
 [workspace.dependencies]
 c2-formats = { path = "crates/c2-formats" }
+c2-net = { path = "crates/c2-net" }
 c2-vfs = { path = "crates/c2-vfs" }
 c2-mods = { path = "crates/c2-mods" }
 c2-core = { path = "crates/c2-core" }

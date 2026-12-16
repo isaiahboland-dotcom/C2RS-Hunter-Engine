@@ -17,7 +17,7 @@ use c2_core::from_pc::{
     self, Address, Card, Config, Found, Input as Press, Platform, PollLink, StdCard, Target, View,
     KEY_COLUMNS,
 };
-use c2_formats::net::lan::DISCOVERY_PORT;
+use c2_net::lan::DISCOVERY_PORT;
 use winit::keyboard::KeyCode;
 
 use crate::gpu::Gpu;

@@ -156,7 +156,7 @@ impl Launcher {
         steps.push(crate::console_app::record_step(
             app,
             installed,
-            c2_formats::net::app::AppForm::Threedsx,
+            c2_net::app::AppForm::Threedsx,
         ));
         if t.cia {
             let (Some(elf), Some(makerom), Some(bannertool)) = (
