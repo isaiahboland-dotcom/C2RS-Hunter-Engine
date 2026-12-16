@@ -46,6 +46,6 @@ platforms = [
   { name = "Android", note = "Playable, feature-rich APK, MEE mods supported", img = "platform-android.webp", caption = "Android, medium settings", anchor = "android" },
   { name = "Nintendo 3DS", note = "Playable homebrew, MEE mods supported", img = "platform-3ds.webp", caption = "Nintendo 3DS", anchor = "nintendo-3ds" },
   { name = "Wii U", note = "Playable homebrew (Aroma), MEE mods supported", img = "platform-wiiu.webp", caption = "Wii U", anchor = "wii-u" },
-  { name = "PC VR", note = "Early first draft", anchor = "pc-vr" },
+  { name = "PC VR", note = "Early first draft", anchor = "pc-vr-experimental" },
   { name = "PS5 / PS VR2", note = "Research only" },
 ]

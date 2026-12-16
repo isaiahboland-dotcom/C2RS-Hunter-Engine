@@ -16,11 +16,11 @@ with the same mods, for that device.
 - [Android](#android)
 - [Nintendo 3DS](#nintendo-3ds)
 - [Wii U](#wii-u)
-- [PC VR (experimental)](#pc-vr)
+- [PC VR (experimental)](#pc-vr-experimental)
 
 </div>
 
-## Android {#android}
+## Android
 
 **Status:** playable, with Modder's Edition (MEE) mods. Controller and touch controls work.
 
@@ -38,7 +38,7 @@ the app shows **Get from PC** when it has no game yet.
 
 Full guide: [Android](https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine/blob/main/android-ver/README.md#put-a-game-on-the-phone).
 
-## Nintendo 3DS {#nintendo-3ds}
+## Nintendo 3DS
 
 **Status:** playable homebrew for the Old and New 3DS, with MEE mods, touch menus, saves and a
 trophy room. You need a 3DS that can run homebrew.
@@ -52,7 +52,7 @@ app's title screen to use **Connect to PC**.
 
 Full guide: [Nintendo 3DS](https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine/blob/main/docs/3DS.md).
 
-## Wii U {#wii-u}
+## Wii U
 
 **Status:** playable homebrew with stock Carnivores&nbsp;2 and MEE mods: HD menus on the TV and
 GamePad, all five maps and the GamePad map. It runs on real hardware under Aroma, and in Cemu.
@@ -65,7 +65,7 @@ Each game can be installed as its own Wii U Menu entry.
 
 Full guide: [Wii U](https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine/blob/main/docs/WIIU.md).
 
-## PC VR (experimental) {#pc-vr}
+## PC VR (experimental)
 
 > **Early first draft.** You can walk the areas in a headset, but there are no weapons yet, so you
 > can't hunt.
