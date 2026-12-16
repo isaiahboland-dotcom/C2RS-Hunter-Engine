@@ -276,19 +276,27 @@ pub fn finish_download(files: &Path) -> Result<()> {
     from_pc::recover(&mut card, &Target::Android).map_err(|e| anyhow!(e))
 }
 
-/// Shows the screens that download a game into `files` (`game/` and what goes
-/// beside it), until one is installed or the player leaves. `free` says how
-/// much space a folder's volume has; `detail` is why the player is here.
-pub fn get_from_pc(
+type FreeSpace = fn(&Path) -> Option<u64>;
+
+static FROM_PC_HOST: std::sync::OnceLock<(PathBuf, FreeSpace)> = std::sync::OnceLock::new();
+
+/// Remembers the Android app's files folder and free-space check so the menu
+/// can open the "Get from PC" screen from a working install.
+pub fn set_from_pc_host(files: PathBuf, free: FreeSpace) {
+    let _ = FROM_PC_HOST.set((files, free));
+}
+
+fn make_scene(
     files: PathBuf,
-    free: fn(&Path) -> Option<u64>,
+    free: FreeSpace,
+    heading: String,
     detail: Vec<String>,
-) -> Result<()> {
+) -> crate::scene::MakeScene {
     let config = Config {
         target: Target::Android,
         device: "Android",
         pairing_file: PAIRING_FILE.into(),
-        heading: "No game yet".into(),
+        heading,
         detail,
         others: Vec::new(),
         // The phone's app is updated by installing its APK.
@@ -296,7 +304,7 @@ pub fn get_from_pc(
         // The app runs one screen loop per process.
         restart_to_play: true,
     };
-    crate::app::run(Box::new(move |gpu| {
+    Box::new(move |gpu| {
         let shared = Arc::new(Shared::default());
         let (send, presses) = mpsc::channel();
         let mut worker = Worker {
@@ -318,7 +326,35 @@ pub fn get_from_pc(
             view: View::default(),
             buttons: Vec::new(),
         }) as Box<dyn Scene>)
-    }))
+    })
+}
+
+/// Opens the "Get from PC" screen from an active menu session.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub(crate) fn menu_scene() -> crate::scene::MakeScene {
+    let (files, free) = FROM_PC_HOST.get().cloned().unwrap_or_else(|| {
+        (
+            std::env::current_dir().unwrap_or_default(),
+            (|_| None) as FreeSpace,
+        )
+    });
+    make_scene(
+        files,
+        free,
+        "Get from PC".into(),
+        vec!["Download a game from the PC launcher on your network.".into()],
+    )
+}
+
+/// Shows the screens that download a game into `files` (`game/` and what goes
+/// beside it), until one is installed or the player leaves. `free` says how
+/// much space a folder's volume has; `detail` is why the player is here.
+pub fn get_from_pc(
+    files: PathBuf,
+    free: fn(&Path) -> Option<u64>,
+    detail: Vec<String>,
+) -> Result<()> {
+    crate::app::run(make_scene(files, free, "No game yet".into(), detail))
 }
 
 #[cfg(test)]

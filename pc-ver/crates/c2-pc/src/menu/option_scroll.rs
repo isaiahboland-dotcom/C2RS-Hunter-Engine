@@ -60,7 +60,7 @@ pub(super) fn hidden_in_hunt(o: &Opt) -> bool {
                 | DHC_TERMINAL
                 | ADVANCED_DHC_UI
         ),
-        Opt::ClearTrophies => true,
+        Opt::ClearTrophies | Opt::GetFromPc => true,
         Opt::Toggle(..) | Opt::Header(_) => false,
     }
 }
@@ -77,6 +77,7 @@ pub(super) fn shown_in(opts: &[Opt], pc: &PcSettings, classic: bool, in_hunt: bo
                     && !(classic && is_dhc_row(n))
                     && !(*n == ADVANCED_DHC_UI && pc.dhc_terminal == 0)
             }
+            Opt::GetFromPc => cfg!(target_os = "android"),
             _ => true,
         })
         .collect()
@@ -437,6 +438,7 @@ mod tests {
             | Opt::PcToggle(n, _)
             | Opt::Header(n) => n,
             Opt::ClearTrophies => "clear trophies",
+            Opt::GetFromPc => "get from pc",
         }
     }
 }
