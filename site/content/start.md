@@ -46,7 +46,7 @@ Press **Play** on the instance. That's the original game, running on the new eng
 ## Add mods with a recipe
 
 A recipe is a small file that lists the mods a game combines, with their credits, download pages
-and file hashes. Pick one in the [recipe directory](@/recipes/_index.md), download its
+and file hashes. Pick one in the [recipe directory](https://isaiahboland-dotcom.github.io/C2RS-Hunter-Engine/recipes/), download its
 `recipe.toml`, then press **Import recipe...** in the launcher. The launcher lists the mod files you
 still need and where each one is published; download them yourself, and **Play** combines them.
 
