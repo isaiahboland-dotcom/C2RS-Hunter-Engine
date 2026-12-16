@@ -34,10 +34,16 @@ const DIM: [f32; 4] = [0.5, 0.5, 0.45, 1.0];
 const BUTTON: [f32; 4] = [0.13, 0.16, 0.12, 1.0];
 const FOCUS: [f32; 4] = [0.3, 0.38, 0.22, 1.0];
 
+#[derive(Default)]
+struct Published {
+    view: View,
+    generation: u64,
+}
+
 /// What the screen and the working thread share.
 #[derive(Default)]
 struct Shared {
-    view: Mutex<View>,
+    view: Mutex<Published>,
     /// The flow waits for a press; else it works and can only be stopped.
     waiting: AtomicBool,
     stop: Arc<AtomicBool>,
@@ -51,18 +57,20 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 struct Worker {
     card: StdCard,
     shared: Arc<Shared>,
-    presses: Receiver<Press>,
+    presses: Receiver<(u64, Press)>,
 }
 
 impl Worker {
-    fn publish(&self, view: &View, waiting: bool) {
+    fn publish(&self, view: &View, waiting: bool) -> u64 {
         let mut shown = lock(&self.shared.view);
-        if *shown != *view {
+        if shown.view != *view {
+            shown.view.clone_from(view);
+            shown.generation += 1;
             // Presses made at the screen before are not for this one.
             while self.presses.try_recv().is_ok() {}
-            shown.clone_from(view);
         }
         self.shared.waiting.store(waiting, Ordering::Relaxed);
+        shown.generation
     }
 }
 
@@ -95,8 +103,16 @@ impl Platform for Worker {
 
     fn frame(&mut self, view: &View) -> Option<Press> {
         self.shared.stop.store(false, Ordering::Relaxed);
-        self.publish(view, true);
-        self.presses.recv_timeout(Duration::from_millis(50)).ok()
+        let generation = self.publish(view, true);
+        let deadline = std::time::Instant::now() + Duration::from_millis(50);
+        loop {
+            let left = deadline.saturating_duration_since(std::time::Instant::now());
+            match self.presses.recv_timeout(left) {
+                Ok((press_gen, press)) if press_gen == generation => return Some(press),
+                Ok(_) => continue,
+                Err(_) => return None,
+            }
+        }
     }
 
     fn working(&mut self, view: &View) -> bool {
@@ -156,9 +172,10 @@ fn hit(buttons: &[(Area, usize)], (x, y): (f32, f32)) -> Option<usize> {
 struct Screen {
     hud: Hud,
     shared: Arc<Shared>,
-    presses: Sender<Press>,
+    presses: Sender<(u64, Press)>,
     flow: Option<JoinHandle<()>>,
     view: View,
+    generation: u64,
     /// As last drawn, for touches.
     buttons: Vec<(Area, usize)>,
 }
@@ -173,7 +190,11 @@ impl Scene for Screen {
     }
 
     fn update(&mut self, _gpu: &Gpu, _dt: f32, input: &Input) {
-        self.view.clone_from(&lock(&self.shared.view));
+        {
+            let shown = lock(&self.shared.view);
+            self.view.clone_from(&shown.view);
+            self.generation = shown.generation;
+        }
         let tapped = input
             .cursor
             .filter(|_| input.clicked)
@@ -193,7 +214,7 @@ impl Scene for Screen {
             return;
         };
         if self.shared.waiting.load(Ordering::Relaxed) {
-            let _ = self.presses.send(press);
+            let _ = self.presses.send((self.generation, press));
         } else if !self.view.items.is_empty()
             && matches!(press, Press::Back | Press::Select | Press::Pick(_))
         {
@@ -316,6 +337,7 @@ pub fn get_from_pc(
             presses: send,
             flow: Some(flow),
             view: View::default(),
+            generation: 0,
             buttons: Vec::new(),
         }) as Box<dyn Scene>)
     }))
@@ -361,5 +383,31 @@ mod tests {
                 assert!(buttons.iter().any(|(_, i)| *i == v.focus));
             }
         }
+    }
+
+    #[test]
+    fn stale_generation_press_is_discarded() {
+        let shared = Arc::new(Shared::default());
+        let (send, presses) = mpsc::channel();
+        let mut worker = Worker {
+            card: StdCard::new(PathBuf::new(), |_| None),
+            shared,
+            presses,
+        };
+        let mut first = view(0, 2);
+        first.title = "First".into();
+        let mut second = view(0, 2);
+        second.title = "Second".into();
+
+        let first_gen = worker.publish(&first, true);
+        let second_gen = worker.publish(&second, true);
+        assert_ne!(first_gen, second_gen);
+
+        // Enqueued after publish's drain, but tagged with the earlier screen's generation.
+        send.send((first_gen, Press::Select)).unwrap();
+        assert_eq!(worker.frame(&second), None);
+
+        send.send((second_gen, Press::Down)).unwrap();
+        assert_eq!(worker.frame(&second), Some(Press::Down));
     }
 }
