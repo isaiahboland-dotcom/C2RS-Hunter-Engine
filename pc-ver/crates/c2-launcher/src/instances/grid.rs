@@ -6,6 +6,7 @@
 //! the box's area was laid over them).
 
 use super::*;
+use crate::other_games::OtherGame;
 
 /// The narrowest a box gets, and every box's height (points).
 const MIN_W: f32 = 250.0;
@@ -16,6 +17,7 @@ const GAP: f32 = 8.0;
 pub(super) fn show(
     ui: &mut egui::Ui,
     items: &[Item],
+    others: &[OtherGame],
     art: &mut art::Pictures,
     choices: &std::collections::BTreeMap<PathBuf, art::Choice>,
     in_use: Option<&Path>,
@@ -26,8 +28,9 @@ pub(super) fn show(
     let avail = ui.available_width().max(MIN_W);
     let cols = (((avail + GAP) / (MIN_W + GAP)).floor() as usize).max(1);
     let w = ((avail - GAP * (cols - 1) as f32) / cols as f32).floor();
-    // The New box only where there is nothing else (New is above the grid).
-    let n = items.len().max(1);
+    // The New box only where there is nothing else (New instance and
+    // Other game are above the grid).
+    let n = (items.len() + others.len()).max(1);
     art.begin_frame();
     for row in 0..n.div_ceil(cols) {
         ui.horizontal(|ui| {
@@ -68,15 +71,22 @@ pub(super) fn show(
                 // panels around it (owner's report 2026-11-05: boxes showed
                 // through the log at the bottom of a small window).
                 inner.set_clip_rect(rect.shrink(2.0).intersect(ui.clip_rect()));
-                match items.get(i) {
-                    Some(it) => {
+                let other = i.checked_sub(items.len()).and_then(|k| others.get(k));
+                match (items.get(i), other) {
+                    (Some(it), _) => {
                         instance_box(&mut inner, it, using, mode, busy, ask);
                         if !busy {
                             resp.context_menu(|ui| options_menu(ui, it, mode, ask));
                         }
                     }
-                    None => {
-                        new_box(&mut inner, busy, ask);
+                    (None, Some(g)) => {
+                        other_box(&mut inner, g, busy, ask);
+                        if !busy {
+                            resp.context_menu(|ui| other_menu(ui, g, ask));
+                        }
+                    }
+                    (None, None) => {
+                        new_box(&mut inner, mode, busy, ask);
                         if resp.clicked() && !busy {
                             *ask = Ask::New;
                         }
@@ -252,7 +262,91 @@ fn options_menu(ui: &mut egui::Ui, it: &Item, mode: crate::Mode, ask: &mut Ask) 
     }
 }
 
-fn new_box(ui: &mut egui::Ui, busy: bool, ask: &mut Ask) {
+/// Another game's box: its name, what it runs, the time played, Play and
+/// Options (Edit, Open its folder, Delete).
+fn other_box(ui: &mut egui::Ui, g: &OtherGame, busy: bool, ask: &mut Ask) {
+    ui.add(
+        egui::Label::new(
+            RichText::new(&g.name)
+                .size(17.0)
+                .color(theme::sand())
+                .strong(),
+        )
+        .truncate(),
+    )
+    .on_hover_text(g.program.display().to_string());
+    let file = g
+        .program
+        .file_name()
+        .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+    let mut line = format!("Other game · {file}");
+    if let Some(first) = crate::other_games::split_words(&g.prefix)
+        .ok()
+        .and_then(|w| w.into_iter().find(|w| !w.contains('=')))
+    {
+        let runner = Path::new(&first)
+            .file_name()
+            .map_or(first.clone(), |n| n.to_string_lossy().into_owned());
+        line += &format!(" · with {runner}");
+    }
+    ui.add(egui::Label::new(RichText::new(line).color(theme::text())).truncate());
+    ui.horizontal(|ui| {
+        if let Some(w) = g.warning() {
+            ui.label(RichText::new(format!("⚠ {w}")).color(theme::warn()));
+        }
+        if g.played == 0 {
+            ui.label(RichText::new("Unplayed").color(theme::dim()));
+        } else {
+            ui.label(RichText::new(played_text(g.played)).color(theme::dim()))
+                .on_hover_text("Played from this launcher");
+        }
+    });
+    // The buttons on the box's bottom edge, as on an instance's box.
+    ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
+        ui.horizontal(|ui| {
+            if ui
+                .add_enabled(
+                    !busy,
+                    egui::Button::new(RichText::new("  Play  ").color(theme::bg()).strong())
+                        .fill(theme::yellow()),
+                )
+                .clicked()
+            {
+                *ask = Ask::PlayOther(g.id.clone());
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.add_enabled_ui(!busy, |ui| {
+                    ui.menu_button("⋯", |ui| other_menu(ui, g, ask))
+                        .response
+                        .on_hover_text("Options (or right click the box)");
+                });
+            });
+        });
+    });
+}
+
+/// Another game's Options: the same on its button and on a right click.
+fn other_menu(ui: &mut egui::Ui, g: &OtherGame, ask: &mut Ask) {
+    if ui.button("Edit").clicked() {
+        *ask = Ask::EditOther(g.id.clone());
+    }
+    if ui.button("Open its folder").clicked() {
+        ui.ctx().open_url(egui::OpenUrl::new_tab(format!(
+            "file://{}",
+            g.work_dir().display()
+        )));
+    }
+    ui.separator();
+    if ui
+        .button(RichText::new("Delete").color(theme::red()))
+        .on_hover_text("Takes it off the launcher. Its files are not touched.")
+        .clicked()
+    {
+        *ask = Ask::DeleteOther(g.id.clone());
+    }
+}
+
+fn new_box(ui: &mut egui::Ui, mode: crate::Mode, busy: bool, ask: &mut Ask) {
     ui.label(
         RichText::new("New instance")
             .size(17.0)
@@ -261,14 +355,32 @@ fn new_box(ui: &mut egui::Ui, busy: bool, ask: &mut Ask) {
     );
     help(ui, "Start from a base game, then add add-ons.");
     ui.add_space(4.0);
-    if ui
-        .add_enabled(
-            !busy,
-            egui::Button::new(RichText::new("+ New").color(theme::gold())).fill(theme::green()),
-        )
-        .clicked()
+    ui.horizontal(|ui| {
+        if ui
+            .add_enabled(
+                !busy,
+                egui::Button::new(RichText::new("+ New").color(theme::gold())).fill(theme::green()),
+            )
+            .clicked()
+        {
+            *ask = Ask::New;
+        }
+        add_other(ui, mode, busy, ask);
+    });
+}
+
+/// "+ Other game" beside "+ New", in the launcher that plays.
+fn add_other(ui: &mut egui::Ui, mode: crate::Mode, busy: bool, ask: &mut Ask) {
+    if mode == crate::Mode::Full
+        && ui
+            .add_enabled(!busy, egui::Button::new("+ Other game"))
+            .on_hover_text(
+                "Any game on this computer, played from here: a Windows .exe, or a Linux \
+                 program (a Windows .exe on Linux through Wine or Proton).",
+            )
+            .clicked()
     {
-        *ask = Ask::New;
+        *ask = Ask::AddOther;
     }
 }
 
@@ -293,8 +405,23 @@ mod tests {
     /// One click at `pos` (press, then release a frame later): what the
     /// home screen asked for, and whether a menu opened.
     fn click(pos: egui::Pos2, button: egui::PointerButton) -> (Option<String>, bool) {
+        let others = [crate::other_games::OtherGame {
+            id: "c3".into(),
+            name: "Carnivores 3".into(),
+            program: "c3.exe".into(),
+            ..Default::default()
+        }];
+        click_on(&[item()], &others, pos, button)
+    }
+
+    /// The same, on a grid of these boxes.
+    fn click_on(
+        items: &[Item],
+        others: &[OtherGame],
+        pos: egui::Pos2,
+        button: egui::PointerButton,
+    ) -> (Option<String>, bool) {
         let ctx = egui::Context::default();
-        let items = [item()];
         let mut got = None;
         let mut frame = |events: Vec<egui::Event>| {
             let input = egui::RawInput {
@@ -310,7 +437,8 @@ mod tests {
                     let mut ask = Ask::Nothing;
                     show(
                         ui,
-                        &items,
+                        items,
+                        others,
                         &mut art::Pictures::default(),
                         &Default::default(),
                         None,
@@ -321,6 +449,8 @@ mod tests {
                     match ask {
                         Ask::Nothing => {}
                         Ask::Play(_) => got = Some("play".to_string()),
+                        Ask::PlayOther(_) => got = Some("play other".to_string()),
+                        Ask::AddOther => got = Some("add other".to_string()),
                         Ask::Build(_) => got = Some("build".to_string()),
                         Ask::New => got = Some("new".to_string()),
                         _ => got = Some("other".to_string()),
@@ -349,7 +479,7 @@ mod tests {
         let mut found = std::collections::BTreeSet::new();
         let mut menu = false;
         for y in (0..150).step_by(8) {
-            for x in (0..260).step_by(12) {
+            for x in (0..780).step_by(12) {
                 let pos = egui::pos2(x as f32 + 8.0, y as f32 + 8.0);
                 if let (Some(a), _) = click(pos, egui::PointerButton::Primary) {
                     found.insert(a);
@@ -365,8 +495,27 @@ mod tests {
             .1;
         }
         assert!(found.contains("play"), "{found:?}");
+        // Another game's box (the second).
+        assert!(found.contains("play other"), "{found:?}");
         assert!(found.contains("build"), "{found:?}");
         assert!(menu, "right click opens Options");
+    }
+
+    /// With nothing to show, the one box offers + New and + Other game
+    /// (with boxes, both are above the grid).
+    #[test]
+    fn an_empty_grid_offers_new_and_other_game() {
+        let mut found = std::collections::BTreeSet::new();
+        for y in (0..150).step_by(8) {
+            for x in (0..400).step_by(12) {
+                let pos = egui::pos2(x as f32 + 8.0, y as f32 + 8.0);
+                if let (Some(a), _) = click_on(&[], &[], pos, egui::PointerButton::Primary) {
+                    found.insert(a);
+                }
+            }
+        }
+        assert!(found.contains("new"), "{found:?}");
+        assert!(found.contains("add other"), "{found:?}");
     }
 
     /// Owner's report 2026-11-05: in a small window the boxes past the
@@ -393,6 +542,7 @@ mod tests {
                         show(
                             ui,
                             &items,
+                            &[],
                             &mut art::Pictures::default(),
                             &Default::default(),
                             None,

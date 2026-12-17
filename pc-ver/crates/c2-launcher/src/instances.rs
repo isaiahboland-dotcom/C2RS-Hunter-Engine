@@ -145,6 +145,12 @@ pub enum Ask {
     Import,
     /// Make an instance from the old Game and Add-ons tabs' setup.
     FromOldSetup,
+    /// Other games (`crate::other_games`), by id: add one, Play, Edit and
+    /// Delete.
+    AddOther,
+    PlayOther(String),
+    EditOther(String),
+    DeleteOther(String),
 }
 
 /// A recipe file that does not load: left off the home screen, and named
@@ -232,6 +238,17 @@ impl List {
             {
                 ask = Ask::Import;
             }
+            if mode == crate::Mode::Full
+                && ui
+                    .add_enabled(!busy, egui::Button::new("+ Other game"))
+                    .on_hover_text(
+                        "Any game on this computer, played from here: a Windows .exe, or a \
+                         Linux program (a Windows .exe on Linux through Wine or Proton).",
+                    )
+                    .clicked()
+            {
+                ask = Ask::AddOther;
+            }
             ui.menu_button("⋯", |ui| {
                 if ui.button("Refresh").clicked() {
                     self.refresh(cfg);
@@ -272,9 +289,16 @@ impl List {
             ui.add_space(6.0);
         }
         let in_use = cfg.recipe.as_ref().map(|r| r.path.clone());
+        // Other games only play here: not in a 3DS or Wii U launcher.
+        let others: &[crate::other_games::OtherGame] = if mode == crate::Mode::Full {
+            &cfg.other_games
+        } else {
+            &[]
+        };
         grid::show(
             ui,
             &self.items,
+            others,
             &mut self.art,
             &cfg.card_art,
             in_use.as_deref(),

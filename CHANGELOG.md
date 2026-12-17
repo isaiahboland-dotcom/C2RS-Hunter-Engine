@@ -2,10 +2,24 @@
 
 ## Unreleased
 
+### Added
+
+- Launcher: **+ Other game** keeps any other game on the home screen beside the instances, like Steam's
+  "Add a Non-Steam Game": a `.exe` on Windows or an executable file on Linux, with an optional launch prefix
+  (`wine`, `umu-run`, a Proton path) for a Windows game on Linux, arguments and the folder it runs in. Play
+  starts it in its own folder and counts the time played.
+- Launcher: each instance box shows a darkened picture from its own base game and add-ons, picked automatically or
+  chosen in Options > Picture...
+
+### Changed
+
 - Launcher: a cleaner default look (Clean); DHC OS and Legacy stay in Settings > Look.
-- Launcher: each instance box shows a darkened picture from its own base game and add-ons, picked automatically or chosen in Options > Picture...
+- Launcher: add-ons as rows with their load order and an options menu; Settings in sections; the job log is one
+  line until opened.
+
+### Fixed
+
 - Variant manager: typing in a drop-down's search box no longer closes it.
-- Launcher: add-ons as rows with their load order and an options menu; Settings in sections; the job log is one line until opened.
 
 ## 0.11.0 — 2026-12-15
 
