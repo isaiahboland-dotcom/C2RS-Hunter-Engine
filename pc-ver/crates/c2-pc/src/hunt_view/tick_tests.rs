@@ -479,6 +479,13 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
     if let Some(h) = session.hunter_mut() {
         let _ = h.client_mut().set_loadout(&[w_ref], &[]);
     }
+    for _ in 0..5 {
+        clock.advance_ms(TICK_MS as u64);
+        let _ = host.update();
+        while host.poll_event().is_some() {}
+        let _ = session.step_events(&mut base.hunt, &[]);
+        host.flush();
+    }
     let Some(player_id) = session.hunter().and_then(|h| h.client().player()) else {
         panic!("expected player id");
     };
