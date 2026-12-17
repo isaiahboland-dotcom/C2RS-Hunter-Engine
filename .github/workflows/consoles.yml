@@ -36,10 +36,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # devkitARM, libctru and citro3d from devkitPro's image, used on the host.
       - name: devkitARM
+        shell: bash
         run: |
-          docker create --name devkitarm "$DEVKITARM_IMAGE" true
-          sudo docker cp devkitarm:/opt/devkitpro /opt/
-          docker rm devkitarm
+          # tar, not `docker cp`: the image has a pacman symlink that points
+          # outside /opt/devkitpro, which `docker cp` refuses.
+          docker run --rm --entrypoint tar "$DEVKITARM_IMAGE" -C /opt -cf - devkitpro | sudo tar -C /opt -xf -
+          test -d "$DEVKITPRO/libctru/lib"
           echo "$DEVKITARM/bin" >> "$GITHUB_PATH"
           echo "$DEVKITPRO/tools/bin" >> "$GITHUB_PATH"
       # libclang for ctru-sys's bindgen; Xvfb and ImageMagick for the boot check.
