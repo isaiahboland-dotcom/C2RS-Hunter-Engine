@@ -773,6 +773,23 @@ impl Launcher {
                     self.ui.tab = t;
                 }
             }
+            if let Some((lan, port, _)) = self.ui.lan.running() {
+                ui.add_space(12.0);
+                let label = RichText::new(format!("LAN sharing on ({}:{})", lan.address, port))
+                    .size(13.0)
+                    .color(theme::green())
+                    .strong();
+                if self.ui.tab.editing() || self.ui.tab.building() {
+                    ui.label(label)
+                        .on_hover_text("Send games to consoles is on (Settings).");
+                } else if ui
+                    .selectable_label(false, label)
+                    .on_hover_text("Send games to consoles is on (Settings).")
+                    .clicked()
+                {
+                    self.ui.tab = Tab::Settings;
+                }
+            }
         });
     }
 }

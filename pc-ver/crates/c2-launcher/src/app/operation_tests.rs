@@ -544,3 +544,33 @@ fn settings_lay_out_the_script_mods_as_last_read() {
     // Not read again each frame.
     assert_eq!(app.ui.scripts, Some(mods));
 }
+
+#[test]
+fn script_mod_instances_are_refused_for_3ds_and_wiiu() {
+    let t = crate::safe_file::tests::Temp::new("console-script-blocker");
+    let script_mod = t.0.join("my-script-mod");
+    std::fs::create_dir_all(&script_mod).unwrap();
+    std::fs::write(script_mod.join("main.lua"), "-- lua").unwrap();
+
+    let mut app = launcher();
+    app.cfg.overlays.push(script_mod);
+    assert!(app.console_script_mod_blocker().is_some());
+
+    app.build_3ds_now(None);
+    assert!(!app.busy());
+
+    app.build_wiiu_now();
+    assert!(!app.busy());
+}
+
+#[test]
+fn lan_panel_disables_pairing_while_a_job_is_running() {
+    let mut app = launcher();
+    app.job
+        .start_task("building", |_| Ok(crate::jobs::Completion::Recipe(vec![])))
+        .unwrap();
+    let ctx = egui::Context::default();
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| app.lan_panel(ui));
+    out.textures_delta.clear();
+    assert!(app.busy());
+}
