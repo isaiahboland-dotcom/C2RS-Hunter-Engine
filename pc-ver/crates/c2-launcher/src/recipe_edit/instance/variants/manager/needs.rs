@@ -162,7 +162,11 @@ pub(super) fn card(
                 .iter()
                 .find(|x| Some(&x.id) == c.dest.as_ref())
                 .map_or("Choose a menu entry".to_string(), |x| x.label.clone());
+            // Closes on a click outside or a pick, not on a click in its
+            // search box (owner's report 2026-12-17: typing a search
+            // closed the list).
             egui::ComboBox::from_id_salt(("needs-dest", &i.id))
+                .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
                 .width(260.0)
                 .selected_text(label)
                 .show_ui(ui, |ui| {
