@@ -11145,5 +11145,8 @@ which runs every case on a thread with a time limit, so a hang fails instead of 
   Storage, Advanced. The tools folder says how many tools were found, with each behind a toggle.
 - **The job log is one line** (spinner, Done or Failed, the job and its newest line) with Show log for the rest.
   A failed job opens its log.
-- **+ Other game sits beside + New instance** above the grid (merged with the Other games change): the grid's
-  New box shows only when there is nothing else, and an other game's box has Play and ⋯ like an instance's.
+- **Other games take the same box** (merged with the Other games change): the played time on the info line, a
+  **⚠ Fix** link to Edit for a warning, **Play** on the bottom edge and `⋯` for the options. They have no
+  picture: there are no game folders to take one from. **+ Other game** is above the grid beside
+  **+ New instance**, and stays in the New box, which shows only when there is neither an instance nor another
+  game.

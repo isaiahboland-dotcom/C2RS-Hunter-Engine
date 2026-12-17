@@ -231,23 +231,13 @@ impl List {
             {
                 ask = Ask::New;
             }
+            grid::add_other(ui, mode, busy, &mut ask);
             if ui
                 .add_enabled(!busy, egui::Button::new("Import recipe..."))
                 .on_hover_text("A recipe someone shared (.toml): copied in as a new instance.")
                 .clicked()
             {
                 ask = Ask::Import;
-            }
-            if mode == crate::Mode::Full
-                && ui
-                    .add_enabled(!busy, egui::Button::new("+ Other game"))
-                    .on_hover_text(
-                        "Any game on this computer, played from here: a Windows .exe, or a \
-                         Linux program (a Windows .exe on Linux through Wine or Proton).",
-                    )
-                    .clicked()
-            {
-                ask = Ask::AddOther;
             }
             ui.menu_button("⋯", |ui| {
                 if ui.button("Refresh").clicked() {
