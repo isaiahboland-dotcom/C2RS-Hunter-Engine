@@ -17,6 +17,7 @@ use c2_multiplayer::hnet_proto::types::Ref;
 use c2_multiplayer::hunter::{
     connect_udp, BoxedHunterClient, HunterConfig, HunterState, HunterStepOutput, RemoteHunter,
 };
+use c2_multiplayer::stats::ClientNetStats;
 use c2_multiplayer::synthetic::grid_from_map;
 
 /// PC-side active hunter session driving [`BoxedHunterClient`] against a map's [`Terrain`].
@@ -109,6 +110,12 @@ impl HunterSession {
             .context("hunter client step failed")?;
 
         for corr in &out.corrections {
+            tracing::warn!(
+                reason = ?corr.reason,
+                id = corr.correction,
+                rejected_seq = corr.rejected_seq,
+                "host corrected the hunter's position"
+            );
             let u = corr.pos.to_units();
             let (lx, lz) = local(f64::from(u[0]), f64::from(u[2]));
             hunt.player.x = lx;
@@ -177,5 +184,10 @@ impl HunterSession {
     /// Mutable access to the underlying [`BoxedHunterClient`].
     pub fn client_mut(&mut self) -> &mut BoxedHunterClient {
         &mut self.client
+    }
+
+    /// Current network and interpolation diagnostics.
+    pub fn stats(&self) -> ClientNetStats {
+        self.client.stats()
     }
 }

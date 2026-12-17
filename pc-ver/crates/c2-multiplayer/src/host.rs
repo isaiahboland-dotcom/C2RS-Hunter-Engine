@@ -515,6 +515,15 @@ pub struct HostAdapter<S: DatagramSocket, C: Clock> {
     spawned_creatures: BTreeSet<u16>,
     remote_hunters: Vec<RemoteHunter>,
     last_fired_weapon: Option<usize>,
+    /// Cached `ctype -> Ref` lookup into `ids.entries`.
+    ctype_refs: Vec<Option<Option<Ref>>>,
+    /// Last `WorldState` sent via `set_world` to skip redundant updates/allocations.
+    last_world_state: Option<WorldState>,
+    /// Scratch buffers reused across `sync_herd` ticks.
+    active_ids_scratch: BTreeSet<u16>,
+    removed_scratch: Vec<u16>,
+    /// Set once the caller picks the host's loadout, so the lobby default no longer replaces it.
+    loadout_chosen: bool,
 }
 
 impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
@@ -528,6 +537,11 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
             spawned_creatures: BTreeSet::new(),
             remote_hunters: Vec::new(),
             last_fired_weapon: None,
+            ctype_refs: Vec::new(),
+            last_world_state: None,
+            active_ids_scratch: BTreeSet::new(),
+            removed_scratch: Vec::new(),
+            loadout_chosen: false,
         })
     }
 
@@ -580,15 +594,42 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
 
     /// Sets the host player's loadout in the lobby.
     pub fn set_loadout(&mut self, weapons: &[Ref], equipment: &[Ref]) -> Result<(), Error> {
+        self.loadout_chosen = true;
         self.host
             .session_mut()
             .set_loadout(weapons, equipment)
             .map_err(|e| Error::Session(e.to_string()))
     }
 
+    /// Gives the host player the lobby's allowed weapons and equipment, within the lobby maxima, unless
+    /// [`HostAdapter::set_loadout`] picked its own. The authority accepts the host player's shots only
+    /// with a weapon of its loadout.
+    fn apply_default_loadout(&mut self) {
+        if self.loadout_chosen {
+            return;
+        }
+        let lobby = self.host.session().lobby();
+        let weapons: Vec<Ref> = lobby
+            .weapons
+            .iter()
+            .copied()
+            .take(usize::from(lobby.max_weapons))
+            .collect();
+        let equipment: Vec<Ref> = lobby
+            .equipment
+            .iter()
+            .copied()
+            .take(usize::from(lobby.max_equipment))
+            .collect();
+        if let Err(e) = self.host.session_mut().set_loadout(&weapons, &equipment) {
+            tracing::warn!("default host loadout not applied: {e}");
+        }
+    }
+
     /// Starts a hunt with `drops` and `required` refs and marks the host loaded.
     pub fn start_hunt(&mut self, drops: &[DropPoint], required: &[Ref]) -> Result<u8, Error> {
         self.spawned_creatures.clear();
+        self.apply_default_loadout();
         let hunt_id = self
             .host
             .session_mut()
@@ -740,6 +781,7 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
             TimeOfDay::Night => NetTimeOfDay::Night,
         };
         let wind_deg = hunter_yaw(hunt.wind.alpha);
+        let wind_toward = Heading::from_degrees(wind_deg);
         let wind_speed = (hunt.wind.speed * 2.0).clamp(0.0, 255.0) as u8;
         let snow = area
             .snow
@@ -750,6 +792,54 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
         } else {
             0
         };
+
+        if let Some(prev) = &self.last_world_state {
+            let scalars_match = prev.time_of_day == time_of_day
+                && prev.wind_toward == wind_toward
+                && prev.wind_speed == wind_speed
+                && prev.snow == Frac8(snow)
+                && prev.view_distance == view_distance;
+            if scalars_match {
+                let fogs_match = match hunt.fogs.as_ref() {
+                    Some(fogs) => {
+                        let count = fogs.len().min(32);
+                        prev.fog_volumes.len() == count
+                            && fogs.iter().take(32).enumerate().zip(&prev.fog_volumes).all(
+                                |((i, &(y_begin, poisonous)), p)| {
+                                    p.index == (i + 1) as u8
+                                        && p.altitude == (y_begin * 16.0).round() as i32
+                                        && p.poisonous == poisonous
+                                },
+                            )
+                    }
+                    None => prev.fog_volumes.is_empty(),
+                };
+                let waters_match = prev.waters.len() == area.rsc.waters.len().min(32)
+                    && area
+                        .rsc
+                        .waters
+                        .iter()
+                        .take(32)
+                        .enumerate()
+                        .zip(&prev.waters)
+                        .all(|((i, w), p)| {
+                            let rgb = w.fog_rgb as u32;
+                            p.index == (i + 1) as u8
+                                && p.rgb
+                                    == [
+                                        ((rgb >> 16) & 0xff) as u8,
+                                        ((rgb >> 8) & 0xff) as u8,
+                                        (rgb & 0xff) as u8,
+                                    ]
+                                && p.opacity
+                                    == Frac8((w.transp.clamp(0.0, 1.0) * 255.0).round() as u8)
+                        });
+                if fogs_match && waters_match {
+                    return Ok(());
+                }
+            }
+        }
+
         let fog_volumes = hunt
             .fogs
             .as_ref()
@@ -786,7 +876,7 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
             .collect();
         let state = WorldState {
             time_of_day,
-            wind_toward: Heading::from_degrees(wind_deg),
+            wind_toward,
             wind_speed,
             rain: Frac8(0),
             snow: Frac8(snow),
@@ -805,12 +895,14 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
         };
         self.host
             .session_mut()
-            .set_world(state)
-            .map_err(|e| Error::Session(e.to_string()))
+            .set_world(state.clone())
+            .map_err(|e| Error::Session(e.to_string()))?;
+        self.last_world_state = Some(state);
+        Ok(())
     }
 
     fn sync_herd(&mut self, hunt: &mut Hunt, species_ids: &[&str]) -> Result<(), Error> {
-        let mut active_ids = BTreeSet::new();
+        self.active_ids_scratch.clear();
         let now_ms = self.host.session().session_time();
 
         for idx in 0..hunt.herd.chars.len() {
@@ -821,7 +913,7 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
             let Some(species_id) = species_ids.get(ctype).copied() else {
                 continue;
             };
-            let Some(species_ref) = self.species_ref(species_id) else {
+            let Some(species_ref) = self.cached_species_ref(ctype, species_id) else {
                 continue;
             };
             let uid = hunt.herd.uid_of(idx);
@@ -831,7 +923,7 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
             if wire_id == 0 {
                 continue;
             }
-            active_ids.insert(wire_id);
+            self.active_ids_scratch.insert(wire_id);
             let entry = creature_entry_from_character(&hunt.herd.chars[idx], now_ms);
 
             if self.spawned_creatures.contains(&wire_id) {
@@ -848,12 +940,14 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
             }
         }
 
-        let removed: Vec<u16> = self
-            .spawned_creatures
-            .difference(&active_ids)
-            .copied()
-            .collect();
-        for id in removed {
+        self.removed_scratch.clear();
+        self.removed_scratch.extend(
+            self.spawned_creatures
+                .difference(&self.active_ids_scratch)
+                .copied(),
+        );
+        for i in 0..self.removed_scratch.len() {
+            let id = self.removed_scratch[i];
             self.host
                 .session_mut()
                 .despawn(id, DespawnReason::BodyCleanup)
@@ -1049,6 +1143,20 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
                 figure: None,
             });
         }
+    }
+
+    fn cached_species_ref(&mut self, ctype: usize, species_id: &str) -> Option<Ref> {
+        if let Some(&cached) = self.ctype_refs.get(ctype) {
+            if let Some(resolved) = cached {
+                return resolved;
+            }
+        }
+        let resolved = self.species_ref(species_id);
+        if ctype >= self.ctype_refs.len() {
+            self.ctype_refs.resize(ctype + 1, None);
+        }
+        self.ctype_refs[ctype] = Some(resolved);
+        resolved
     }
 
     fn species_ref(&self, id: &str) -> Option<Ref> {
@@ -1353,6 +1461,67 @@ mod tests {
         assert!(
             client_herd.chars.iter().any(|c| c.puppet && c.ctype == 1),
             "client should receive synced creature puppet from Classic host"
+        );
+    }
+
+    /// A hunter and a host that never pick a loadout get the lobby's weapons by default. Without it the
+    /// authority refuses every shot as gross and kicks the hunter ("invalid hits") after ten.
+    #[test]
+    fn players_without_a_picked_loadout_get_the_lobby_weapons() {
+        let clock = SimClock::new();
+        let net = VirtualNet::new();
+        let host_addr: SocketAddr = "127.0.0.1:29203".parse().expect("addr");
+        let client_addr: SocketAddr = "127.0.0.1:40103".parse().expect("addr");
+        let host_sock = net.bind(host_addr).expect("bind host");
+
+        let mut base = SyntheticBase::new().expect("synthetic base");
+        let ids = test_id_table(&SYNTHETIC_SPECIES, &["dh:area1"], &["dh:rifle"]);
+        let w_ref = Ref((SYNTHETIC_SPECIES.len() + 1) as u16);
+        let mut cfg =
+            HostAdapterConfig::dinohunter_apk("Loadout", "Host", "0.11.0", [2u8; 32], ids);
+        cfg.weapon_rules.insert(w_ref, WeaponRules::new(500, 1));
+        let mut host = HostAdapter::open(cfg, host_sock, clock.clone()).expect("open host");
+        host.set_ground(Box::new(base.terrain.clone()));
+        let mut client = connect_virtual_hunter(
+            &net,
+            &clock,
+            host_addr,
+            client_addr,
+            "NoLoadout",
+            Engine::Hd,
+            "dinohunter-apk",
+            [2u8; 32],
+        );
+        let mut client_herd = c2_core::dino::Herd::default();
+        let species_ids: Vec<&str> = SYNTHETIC_SPECIES.iter().map(|(s, _)| *s).collect();
+        for _ in 0..40 {
+            clock.advance_ms(16);
+            host.step(&mut base.hunt, &base.area, &[], &species_ids, &[w_ref], &[])
+                .expect("host step");
+            client
+                .step(&mut client_herd, &base.terrain, &species_ids)
+                .expect("client step");
+        }
+        assert_eq!(*client.state(), HunterState::Lobby);
+
+        host.start_hunt(&[], &[]).expect("start hunt");
+        let player = client.player().expect("player");
+        let weapons_of = |host: &HostAdapter<_, _>, id: u8| {
+            host.session()
+                .roster()
+                .into_iter()
+                .find(|p| p.player == id)
+                .map(|p| p.weapons)
+        };
+        assert_eq!(
+            weapons_of(&host, player),
+            Some(vec![w_ref]),
+            "the hunter's default loadout reaches the host"
+        );
+        assert_eq!(
+            weapons_of(&host, 0),
+            Some(vec![w_ref]),
+            "the host player's default loadout"
         );
     }
 

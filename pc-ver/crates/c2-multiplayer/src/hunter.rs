@@ -31,6 +31,7 @@ use hnet_proto::types::{
 
 use crate::mod_join::{apply_client_caps, ModJoinConfig, ModJoinState};
 use crate::puppets::PuppetBridge;
+use crate::stats::{client_net_stats, BandwidthMeter, ClientNetStats};
 use crate::synthetic::SpeciesMap;
 use crate::Error;
 
@@ -166,6 +167,10 @@ pub struct HunterClient<S: DatagramSocket, C: Clock> {
     remote_hunters: Vec<RemoteHunter>,
     last_render_time: Option<Time32>,
     last_fired_weapon: Option<usize>,
+    connection_problem: bool,
+    bandwidth: BandwidthMeter,
+    /// Set once the caller picks a loadout, so the lobby default no longer replaces it.
+    loadout_chosen: bool,
 }
 
 impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
@@ -199,7 +204,38 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
             remote_hunters: Vec::new(),
             last_render_time: None,
             last_fired_weapon: None,
+            connection_problem: false,
+            bandwidth: BandwidthMeter::default(),
+            loadout_chosen: false,
         })
+    }
+
+    /// Sends the lobby's allowed weapons and equipment as this hunter's LOADOUT, trimmed to the lobby
+    /// maxima the way the host trims it. The host's authority refuses every shot made with a weapon outside
+    /// the hunter's loadout as gross, and kicks after ten of them, so a hunter that never sends one is
+    /// removed ("invalid hits") shortly after it starts shooting. A loadout the caller picked is kept.
+    fn send_default_loadout(&mut self) {
+        if self.loadout_chosen {
+            return;
+        }
+        let Some(lobby) = self.client.lobby() else {
+            return;
+        };
+        let weapons: Vec<Ref> = lobby
+            .weapons
+            .iter()
+            .copied()
+            .take(usize::from(lobby.max_weapons))
+            .collect();
+        let equipment: Vec<Ref> = lobby
+            .equipment
+            .iter()
+            .copied()
+            .take(usize::from(lobby.max_equipment))
+            .collect();
+        if let Err(e) = self.client.set_loadout(&weapons, &equipment) {
+            tracing::warn!("default loadout not sent: {e}");
+        }
     }
 
     /// Receives datagrams, processes session events, samples creatures, remote hunters,
@@ -249,6 +285,7 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
                         .map_err(|e| Error::Session(e.to_string()))?;
                 }
                 ClientEvent::Joined | ClientEvent::Reconnected => {
+                    self.send_default_loadout();
                     if self.client.phase() == ClientPhase::Lobby {
                         self.state = HunterState::Lobby;
                     }
@@ -265,6 +302,8 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
                         self.species = map;
                     }
                     if !resumed {
+                        // The lobby may have changed since Joined; a loadout is taken while LOADING.
+                        self.send_default_loadout();
                         let result = if missing.is_empty() {
                             LoadResult::Ok
                         } else {
@@ -306,6 +345,7 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
                 ClientEvent::CreatureSound(c) => out.creature_sounds.push(c),
                 ClientEvent::Lightning(l) => out.lightning.push(l),
                 ClientEvent::Chat { player, time, text } => out.chat.push((player, time, text)),
+                ClientEvent::ConnectionProblem { on } => self.connection_problem = on,
                 ClientEvent::Ended { reason, text } => {
                     self.puppets.clear(herd);
                     self.world = None;
@@ -331,7 +371,16 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
         }
 
         self.client.flush();
+        if let Some(c) = self.client.stats() {
+            self.bandwidth
+                .update(self.client.now_us(), c.bytes_sent, c.bytes_received);
+        }
         Ok(out)
+    }
+
+    /// Current network and interpolation diagnostics for this hunter client.
+    pub fn stats(&self) -> ClientNetStats {
+        client_net_stats(&self.client, &self.bandwidth, self.connection_problem)
     }
 
     fn sample_remote_hunters(&mut self, rt: Time32) {
@@ -376,6 +425,7 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
 
     /// Sets the hunter's weapon and equipment loadout in the lobby.
     pub fn set_loadout(&mut self, weapons: &[Ref], equipment: &[Ref]) -> Result<(), Error> {
+        self.loadout_chosen = true;
         self.client
             .set_loadout(weapons, equipment)
             .map_err(|e| Error::Session(e.to_string()))
