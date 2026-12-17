@@ -633,21 +633,14 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
             .map_err(|e| Error::Session(e.to_string()))
     }
 
-    /// Steps the host once: receives packets, drains `HostEvent`s, syncs `hunt.herd`
-    /// creatures, weather, local hunter pose/shots/events, updates `remote_hunters`,
-    /// and flushes outgoing packets.
-    pub fn step(
-        &mut self,
-        hunt: &Hunt,
-        area: &Area,
-        events: &[GameEvent],
-        species_ids: &[&str],
-        weapon_refs: &[Ref],
-        call_refs: &[Ref],
-    ) -> Result<HostStepOutput, Error> {
+    /// Polls pending [`HostEvent`]s without stepping world or creature state (used in lobby).
+    pub fn step_lobby(&mut self) -> Result<HostStepOutput, Error> {
         self.host.update()?;
-        let mut out = HostStepOutput::default();
+        Ok(self.poll_events())
+    }
 
+    fn poll_events(&mut self) -> HostStepOutput {
+        let mut out = HostStepOutput::default();
         while let Some(ev) = self.host.poll_event() {
             match ev {
                 HostEvent::PlayerJoined {
@@ -681,6 +674,23 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
                 _ => {}
             }
         }
+        out
+    }
+
+    /// Steps the host once: receives packets, drains `HostEvent`s, syncs `hunt.herd`
+    /// creatures, weather, local hunter pose/shots/events, updates `remote_hunters`,
+    /// and flushes outgoing packets.
+    pub fn step(
+        &mut self,
+        hunt: &Hunt,
+        area: &Area,
+        events: &[GameEvent],
+        species_ids: &[&str],
+        weapon_refs: &[Ref],
+        call_refs: &[Ref],
+    ) -> Result<HostStepOutput, Error> {
+        self.host.update()?;
+        let mut out = self.poll_events();
 
         let phase = self.host.session().phase();
         if matches!(phase, HostPhase::Loading | HostPhase::Hunting) {

@@ -65,6 +65,18 @@ impl HunterSession {
         })
     }
 
+    /// Polls lobby events without requiring a `Hunt`.
+    pub fn step_lobby(&mut self) -> Result<()> {
+        let mut herd = c2_core::dino::Herd::default();
+        let refs: Vec<&str> = self.species_ids.iter().map(String::as_str).collect();
+        let out = self
+            .client
+            .step(&mut herd, &self.terrain, &refs)
+            .context("hunter lobby step failed")?;
+        self.last_output = out;
+        Ok(())
+    }
+
     /// Steps the hunter client once: validates session rules, syncs local hunter
     /// state and tick events (shots, puppet hits, calls, deaths) to the host,
     /// updates `hunt.herd` puppets, and applies host corrections and banked trophies.

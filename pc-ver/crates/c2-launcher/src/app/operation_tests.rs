@@ -26,6 +26,7 @@ pub(super) fn launcher() -> Launcher {
             apk_ui_for: None,
             storage: Default::default(),
             lan: Default::default(),
+            multiplayer: Default::default(),
             scripts: None,
             // Not the real one, which may hold the tester's script mods, and
             // never made, so no stray folder is read either.

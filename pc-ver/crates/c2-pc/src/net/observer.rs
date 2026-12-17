@@ -95,6 +95,21 @@ impl ObserverSession {
         }
     }
 
+    /// Polls lobby events without requiring a `Hunt` or `Area`.
+    pub fn step_lobby(&mut self) -> Result<()> {
+        match &mut self.inner {
+            SessionInner::Observer(obs) => {
+                let mut herd = c2_core::dino::Herd::default();
+                let refs: Vec<&str> = obs.species_ids.iter().map(String::as_str).collect();
+                obs.client
+                    .step(&mut herd, &obs.terrain, &refs)
+                    .context("observer lobby step failed")
+            }
+            SessionInner::Hunter(hunter) => hunter.step_lobby(),
+            SessionInner::Host(host) => host.step_lobby(),
+        }
+    }
+
     /// Steps the session once without tick events (read-only observer or idle hunter sync).
     pub fn step(&mut self, hunt: &mut Hunt) -> Result<()> {
         self.step_events(hunt, &[])

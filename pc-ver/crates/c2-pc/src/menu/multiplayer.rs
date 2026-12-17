@@ -8,13 +8,19 @@ use anyhow::{Context, Result};
 use c2_core::area::TimeOfDay;
 use c2_formats::bits::Bits;
 use c2_formats::map::Map;
+use c2_formats::world::World;
 use c2_multiplayer::discovery::{LanDiscovery, LanEntry};
+use c2_multiplayer::hnet::rule::Rule;
 use c2_multiplayer::hnet::session::HostPhase;
-use c2_multiplayer::hnet_proto::msg::DropPoint;
-use c2_multiplayer::hnet_proto::types::{IdEntry, IdKind, IdTable, Ref};
+use c2_multiplayer::hnet_proto::ground::Terrain;
+use c2_multiplayer::hnet_proto::msg::{
+    DropPoint, IdEntry, IdKind, IdTable, SoundMode, SpeciesClips, BASE_GAME_MOD,
+};
+use c2_multiplayer::hnet_proto::types::{ContentId, Heading, Pos, Ref};
 use c2_multiplayer::host::{drop_plan_from_world, HostAdapterConfig};
 use c2_multiplayer::hunter::{HunterConfig, HunterState};
 use c2_multiplayer::observer::{ObserverConfig, ObserverState};
+use c2_multiplayer::synthetic::grid_from_map;
 
 use super::*;
 use crate::cli::{MultiplayerLaunch, MultiplayerMode, DEFAULT_MP_PORT};
@@ -184,52 +190,56 @@ impl Menu {
             .context("no area available for multiplayer session")?;
         let map_bytes = std::fs::read(area_path)
             .with_context(|| format!("reading map {}", area_path.display()))?;
-        let map = Map::parse(&map_bytes).context("parsing map")?;
+        let map = c2_formats::map::parse(&map_bytes).context("parsing map")?;
 
         let res = load_res(&self.huntdat).context("reading game resources")?;
         let mut entries = Vec::new();
         let mut species_ids = Vec::new();
-        for dino in &res.dinos {
-            let id = format!("c2:{}", dino.name.to_ascii_lowercase());
-            species_ids.push(id.clone());
+        for (i, dino) in res.characters.iter().enumerate() {
+            let raw_name = dino.name.as_deref().unwrap_or("creature");
+            let id_str = content_id_str("c2", raw_name, &format!("species_{i}"));
+            let content_id = ContentId::new(&id_str).context("invalid species content id")?;
+            species_ids.push(id_str);
             entries.push(IdEntry {
                 kind: IdKind::Species,
-                id,
-                species: None,
+                id: content_id,
+                mod_index: BASE_GAME_MOD,
+                species: Some(SpeciesClips {
+                    clips: Vec::new(),
+                    sounds: SoundMode::Derived,
+                }),
             });
         }
         let mut weapon_refs = Vec::new();
-        for w in &res.weapons {
+        for (i, w) in res.weapons.iter().enumerate() {
+            let raw_name = w.name.as_deref().unwrap_or("weapon");
+            let id_str = content_id_str("c2", raw_name, &format!("weapon_{i}"));
+            let content_id = ContentId::new(&id_str).context("invalid weapon content id")?;
             let r = Ref(entries.len() as u16);
             weapon_refs.push(r);
             entries.push(IdEntry {
                 kind: IdKind::Weapon,
-                id: format!("c2:{}", w.name.to_ascii_lowercase()),
+                id: content_id,
+                mod_index: BASE_GAME_MOD,
                 species: None,
             });
         }
-        let mut call_refs = Vec::new();
-        for (i, dino) in res.dinos.iter().enumerate() {
-            let r = Ref(entries.len() as u16);
-            call_refs.push(r);
-            entries.push(IdEntry {
-                kind: IdKind::Call,
-                id: format!("c2:call_{i}_{}", dino.name.to_ascii_lowercase()),
-                species: None,
-            });
-        }
+        let call_refs = vec![Ref(0); res.characters.len()];
         let map_stem = area_path
             .file_stem()
             .and_then(|s| s.to_str())
             .unwrap_or("area1")
             .to_ascii_lowercase();
+        let map_id_str = content_id_str("c2", &map_stem, "area1");
+        let map_id = ContentId::new(&map_id_str).context("invalid map content id")?;
         entries.push(IdEntry {
             kind: IdKind::Map,
-            id: format!("c2:{map_stem}"),
+            id: map_id,
+            mod_index: BASE_GAME_MOD,
             species: None,
         });
 
-        let base_hash = c2_mods::vanilla(&self.game_dir)
+        let base_hash = c2_mods::vanilla(std::slice::from_ref(&self.game_dir))
             .and_then(|vfs| c2_mods::fingerprint::compute(&vfs))
             .map(|fp| fp.0)
             .unwrap_or([0u8; 32]);
@@ -353,8 +363,7 @@ impl Menu {
         } else {
             self.choice.dinos
         };
-        let observer =
-            matches!(self.mp.session, None) && !session_can_play(&self.mp.pending_session);
+        let observer = self.mp.session.is_none() && !session_can_play(&self.mp.pending_session);
         self.start(map, TimeOfDay::Day, targets, weapons, false, observer);
     }
 
@@ -411,12 +420,10 @@ impl Menu {
 
     fn step_lobby_session(&mut self) {
         let mut launch: Option<ObserverSession> = None;
-        let dummy_hunt = c2_core::game::Hunt::default();
-        let dummy_area = c2_core::area::Area::default();
 
         match self.mp.session.take() {
             Some(LobbySession::Host(mut host)) => {
-                if let Err(e) = host.step(&dummy_hunt, &dummy_area, &[]) {
+                if let Err(e) = host.step_lobby() {
                     self.mp.status = format!("Host error: {e}");
                     self.mp.session = Some(LobbySession::Host(host));
                     return;
@@ -439,8 +446,7 @@ impl Menu {
                 }
             }
             Some(LobbySession::Hunter(mut hunter)) => {
-                let mut h = dummy_hunt;
-                if let Err(e) = hunter.step(&mut h, &[]) {
+                if let Err(e) = hunter.step_lobby() {
                     self.mp.status = format!("Hunter error: {e}");
                     self.mp.session = Some(LobbySession::Hunter(hunter));
                     return;
@@ -469,8 +475,7 @@ impl Menu {
                 }
             }
             Some(LobbySession::Observer(mut obs)) => {
-                let mut h = dummy_hunt;
-                if let Err(e) = obs.step(&mut h) {
+                if let Err(e) = obs.step_lobby() {
                     self.mp.status = format!("Observer error: {e}");
                     self.mp.session = Some(LobbySession::Observer(obs));
                     return;
@@ -618,9 +623,11 @@ impl Menu {
             return;
         }
         if inside(p, MP_ACTION_BTN) {
+            let host_drops = matches!(self.mp.session, Some(LobbySession::Host(_)))
+                .then(|| self.host_drop_points());
             match self.mp.session.as_mut() {
                 Some(LobbySession::Host(host)) => {
-                    let drops = self.host_drop_points();
+                    let drops = host_drops.unwrap_or_default();
                     if let Err(e) = host.start_hunt(&drops, &[]) {
                         self.mp.status = format!("Start hunt failed: {e}");
                     }
@@ -638,20 +645,38 @@ impl Menu {
     }
 
     fn host_drop_points(&self) -> Vec<DropPoint> {
+        let fallback = vec![DropPoint {
+            player: 0,
+            pos: Pos::from_units(128.0, 0.0, 128.0),
+            heading: Heading::from_degrees(0.0),
+        }];
         let Some(area_path) = self.areas.get(self.choice.area) else {
-            return vec![DropPoint { x: 128.0, z: 128.0 }];
+            return fallback;
         };
         let Ok(bytes) = std::fs::read(area_path) else {
-            return vec![DropPoint { x: 128.0, z: 128.0 }];
+            return fallback;
         };
-        let Ok(map) = Map::parse(&bytes) else {
-            return vec![DropPoint { x: 128.0, z: 128.0 }];
+        let Ok(map) = c2_formats::map::parse(&bytes) else {
+            return fallback;
         };
-        let world_txt = area_path
+        let Ok(grid) = grid_from_map(&map) else {
+            return fallback;
+        };
+        let terrain = Terrain {
+            grid,
+            rule: Rule::M,
+        };
+        let map_stem = area_path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("area1");
+        let world = area_path
             .parent()
             .and_then(|d| crate::area_view::find_file(d, "_WORLD.TXT"))
-            .and_then(|p| std::fs::read_to_string(p).ok());
-        drop_plan_from_world(world_txt.as_deref(), &map).drops
+            .and_then(|p| std::fs::read(p).ok())
+            .map(|b| World::parse(&b))
+            .unwrap_or_else(|| World::parse(&[]));
+        drop_plan_from_world(&world, map_stem, &terrain, &[0], [128.0, 0.0, 128.0], 0.0).drops
     }
 
     pub(super) fn draw_multiplayer(&self, out: &mut Vec<Sprite>) {
@@ -692,7 +717,7 @@ impl Menu {
             let label = match &entry.info {
                 Some(info) => format!(
                     "{}  |  {}  |  {}/{}  |  {}",
-                    info.session_name, info.map_name, info.players, info.max_players, info.game
+                    info.session_name, info.map_id, info.players, info.max_players, info.game_id
                 ),
                 None => format!("Incompatible host (protocol {})", entry.protocol),
             };
@@ -813,6 +838,27 @@ impl Menu {
             &shown,
         );
     }
+}
+
+fn content_id_str(ns: &str, raw: &str, fallback: &str) -> String {
+    let clean: String = raw
+        .chars()
+        .map(|c| {
+            let l = c.to_ascii_lowercase();
+            if l.is_ascii_alphanumeric() || l == '_' || l == '-' || l == '.' {
+                l
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let trimmed = clean.trim_matches('_');
+    let slug = if trimmed.is_empty() {
+        fallback
+    } else {
+        trimmed
+    };
+    format!("{ns}:{slug}")
 }
 
 fn session_can_play(session: &Option<ObserverSession>) -> bool {

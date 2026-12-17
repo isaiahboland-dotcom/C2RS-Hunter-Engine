@@ -65,6 +65,16 @@ impl HostSession {
         })
     }
 
+    /// Polls lobby events without requiring a `Hunt` or `Area`.
+    pub fn step_lobby(&mut self) -> Result<()> {
+        let out = self
+            .adapter
+            .step_lobby()
+            .context("host lobby step failed")?;
+        self.last_output = out;
+        Ok(())
+    }
+
     /// Steps the host once: validates session rules, drives `HostAdapter::step`,
     /// and records any banked trophies for the host player.
     pub fn step(&mut self, hunt: &mut Hunt, area: &Area, events: &[GameEvent]) -> Result<()> {
