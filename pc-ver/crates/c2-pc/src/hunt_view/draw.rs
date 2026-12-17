@@ -703,10 +703,11 @@ impl HuntView {
             } else {
                 [0.9, 0.95, 0.75, 0.95]
             };
-            let w = self.hud.text_width(scale, &rh.name);
+            let px = 8.0 * scale;
+            let w = self.hud.label_width(px, &rh.name);
             out.extend(
                 self.hud
-                    .text(sx - w * 0.5, sy - 10.0 * scale, scale, color, &rh.name),
+                    .label(sx - w * 0.5, sy - 10.0 * scale, px, color, &rh.name),
             );
         }
     }
