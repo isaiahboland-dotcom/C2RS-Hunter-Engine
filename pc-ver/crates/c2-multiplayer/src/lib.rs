@@ -4,15 +4,29 @@
 //! and the canonical synthetic grid), C2RS puppet management on [`c2_core::dino::Herd`],
 //! and offline conformance replay reading dumps directly from C2RS's puppets.
 
+pub mod observer;
 pub mod puppets;
 pub mod replay;
+pub mod sim;
 pub mod synthetic;
+
+pub use hnet;
+pub use hnet_mods;
+pub use hnet_proto;
 
 use thiserror::Error;
 
 /// Errors returned by the multiplayer adapter.
 #[derive(Debug, Error)]
 pub enum Error {
+    /// I/O error from socket or transport driver.
+    #[error("i/o error: {0}")]
+    Io(#[from] std::io::Error),
+
+    /// A session state machine error.
+    #[error("session error: {0}")]
+    Session(String),
+
     /// A recording could not be opened or replayed.
     #[error("replay error: {0}")]
     Replay(#[from] hnet::record::RecordError),

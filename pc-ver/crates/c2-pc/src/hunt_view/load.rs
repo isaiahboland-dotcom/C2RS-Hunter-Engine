@@ -246,6 +246,8 @@ impl HuntView {
             droplets: crate::render::DropletRenderer::new(gpu),
             glare: Default::default(),
             look: Default::default(),
+            #[cfg(feature = "multiplayer")]
+            observer: None,
         };
         #[cfg(feature = "lua")]
         if !loaded.setup.trophy() {

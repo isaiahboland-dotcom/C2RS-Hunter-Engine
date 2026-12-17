@@ -62,62 +62,105 @@ impl HuntView {
             .iter()
             .map(|c| c.as_ref().map(|(c, _)| c))
             .collect();
-        self.prev_cam = self.hunt.camera().0;
-        self.hunt.opts.dynamic_night = self.view.area.cycle.map(|c| c.is_night());
-        // Dynamic time: the spawn ecosystem follows the time of day.
-        if let Some(c) = self.view.area.cycle {
-            self.hunt.herd.set_eco_time(c.period());
-        }
-        self.hunt.opts.night_vision_active = self.view.night_vision == Some(true);
-        let before = self.hunt.real_time;
-        #[cfg(feature = "lua")]
-        let seen = self.events.len();
-        self.hunt.tick(
-            self.view.area(),
+        step_hunt(
+            &mut self.hunt,
+            &mut self.view,
             &cars,
             input,
-            TICK_MS as i32,
             &mut self.events,
-        );
-        if let Some(cycle) = &mut self.view.area.cycle {
-            cycle.advance(self.hunt.real_time.wrapping_sub(before) as u32);
-        }
-        #[cfg(feature = "lua")]
-        crate::scripts::hunt_tick(
-            &mut self.hunt,
-            self.view.area(),
-            &cars,
-            &self.events[seen..],
+            &mut self.prev_cam,
+            self.touch.axes,
+            self.touch.run,
+            #[cfg(feature = "lua")]
             &mut self.message,
         );
-        self.limit_touch_walk();
     }
+}
 
-    /// The touch stick's analogue speed: after a tick the hunter's walking
-    /// speeds are held to the stick's share of the top speed (`stick`).
-    /// Not while swimming or diving (the engine's other top speeds) and not
-    /// without a held stick, so keys, pads and the engine's rules are as
-    /// they were.
-    fn limit_touch_walk(&mut self) {
-        let Some(push) = self.touch.axes else { return };
+/// Runs one fixed `TICK_MS` simulation step on `hunt` and `view`.
+#[allow(clippy::too_many_arguments)]
+fn step_hunt(
+    hunt: &mut Hunt,
+    view: &mut AreaView,
+    cars: &[Option<&Car>],
+    input: &HuntInput,
+    events: &mut Vec<GameEvent>,
+    prev_cam: &mut [f32; 3],
+    touch_axes: Option<[f32; 2]>,
+    touch_run: bool,
+    #[cfg(feature = "lua")] message: &mut Option<(String, f32)>,
+) {
+    *prev_cam = hunt.camera().0;
+    hunt.opts.dynamic_night = view.area.cycle.map(|c| c.is_night());
+    if let Some(c) = view.area.cycle {
+        hunt.herd.set_eco_time(c.period());
+    }
+    hunt.opts.night_vision_active = view.night_vision == Some(true);
+    let before = hunt.real_time;
+    #[cfg(feature = "lua")]
+    let seen = events.len();
+    hunt.tick(view.area(), cars, input, TICK_MS as i32, events);
+    if let Some(cycle) = &mut view.area.cycle {
+        cycle.advance(hunt.real_time.wrapping_sub(before) as u32);
+    }
+    #[cfg(feature = "lua")]
+    crate::scripts::hunt_tick(hunt, view.area(), cars, &events[seen..], message);
+    if let Some(push) = touch_axes {
         let w = stick::walk(push);
-        let h = &mut self.hunt;
-        let p = &mut h.player;
-        if p.swim || p.underwater {
-            return;
+        let p = &mut hunt.player;
+        if !(p.swim || p.underwater) {
+            let can_run = hunt.weapons.state == c2_core::game::WeaponState::Hidden
+                || hunt.weapons.mee().is_some_and(|m| m.can_run);
+            let top = if touch_run && can_run && p.head_y == c2_core::player::HEAD_STAND {
+                0.7
+            } else {
+                0.3
+            };
+            p.vspeed = stick::limit(p.vspeed, w.fwd, top);
+            p.sspeed = stick::limit(p.sspeed, w.side, top);
         }
-        // The run's conditions, as the engine's (`Game::tick`).
-        let can_run = h.weapons.state == c2_core::game::WeaponState::Hidden
-            || h.weapons.mee().is_some_and(|m| m.can_run);
-        let top = if self.touch.run && can_run && p.head_y == c2_core::player::HEAD_STAND {
-            0.7
-        } else {
-            0.3
-        };
-        p.vspeed = stick::limit(p.vspeed, w.fwd, top);
-        p.sspeed = stick::limit(p.sspeed, w.side, top);
     }
+}
 
+/// Fixed-step tick accumulator loop shared by [`HuntView::run_ticks`] and unit tests.
+pub(super) fn run_tick_loop<F>(
+    acc_ms: &mut f32,
+    hunt: &mut Hunt,
+    empty_reload: &mut Option<usize>,
+    pending: &mut HuntInput,
+    mut hin: HuntInput,
+    dt: f32,
+    mut step_one: F,
+) where
+    F: FnMut(&mut Hunt, &HuntInput),
+{
+    *acc_ms = (*acc_ms + dt * 1000.0).min(250.0);
+    while *acc_ms >= TICK_MS as f32 {
+        if let Some(weapon) = *empty_reload {
+            let w = &hunt.weapons;
+            if w.current != weapon || w.state == c2_core::game::WeaponState::Hidden {
+                *empty_reload = None;
+            } else if w.state == c2_core::game::WeaponState::Ready && w.ftime == 0 {
+                hin.reload = true;
+                *empty_reload = None;
+            }
+        }
+        step_one(hunt, &hin);
+        hin.controls.mouse = (0.0, 0.0);
+        hin.toggle_weapon = false;
+        hin.select_weapon = None;
+        hin.toggle_binoculars = false;
+        hin.toggle_map = false;
+        hin.call = false;
+        hin.reload = false;
+        hin.switch_mode = false;
+        hin.change_call = false;
+        *pending = HuntInput::default();
+        *acc_ms -= TICK_MS as f32;
+    }
+}
+
+impl HuntView {
     /// A new hunt asked for: the one given up is recorded first.
     pub(super) fn restart_hunt(&mut self) {
         if self.flow.restart(&mut self.hunt) == flow::Step::Restart {
@@ -597,7 +640,7 @@ impl HuntView {
 
     /// The fixed ticks this frame's time owes; one-shot inputs apply to
     /// the first only.
-    pub(super) fn run_ticks(&mut self, mut hin: HuntInput, dt: f32) {
+    pub(super) fn run_ticks(&mut self, hin: HuntInput, dt: f32) {
         // Script mods' game speed: more or fewer ticks a real second.
         let speed = crate::look::with(|l| l.time_scale);
         let dt = if speed != 1.0 {
@@ -605,30 +648,50 @@ impl HuntView {
         } else {
             dt
         };
-        self.acc_ms = (self.acc_ms + dt * 1000.0).min(250.0);
-        while self.acc_ms >= TICK_MS as f32 {
-            if let Some(weapon) = self.empty_reload {
-                let w = &self.hunt.weapons;
-                if w.current != weapon || w.state == c2_core::game::WeaponState::Hidden {
-                    self.empty_reload = None;
-                } else if w.state == c2_core::game::WeaponState::Ready && w.ftime == 0 {
-                    hin.reload = true;
-                    self.empty_reload = None;
+        let cars: Vec<Option<&Car>> = self
+            .dinos
+            .cars
+            .iter()
+            .map(|c| c.as_ref().map(|(c, _)| c))
+            .collect();
+        let touch_axes = self.touch.axes;
+        let touch_run = self.touch.run;
+        let view = &mut self.view;
+        let events = &mut self.events;
+        let prev_cam = &mut self.prev_cam;
+        #[cfg(feature = "lua")]
+        let message = &mut self.message;
+        #[cfg(feature = "multiplayer")]
+        let observer = &mut self.observer;
+
+        run_tick_loop(
+            &mut self.acc_ms,
+            &mut self.hunt,
+            &mut self.empty_reload,
+            &mut self.pending,
+            hin,
+            dt,
+            |hunt, input| {
+                step_hunt(
+                    hunt,
+                    view,
+                    &cars,
+                    input,
+                    events,
+                    prev_cam,
+                    touch_axes,
+                    touch_run,
+                    #[cfg(feature = "lua")]
+                    message,
+                );
+                #[cfg(feature = "multiplayer")]
+                if let Some(obs) = observer.as_mut() {
+                    if let Err(e) = obs.step(hunt) {
+                        tracing::warn!("observer step error: {e}");
+                    }
                 }
-            }
-            self.step(&hin);
-            hin.controls.mouse = (0.0, 0.0);
-            hin.toggle_weapon = false;
-            hin.select_weapon = None;
-            hin.toggle_binoculars = false;
-            hin.toggle_map = false;
-            hin.call = false;
-            hin.reload = false;
-            hin.switch_mode = false;
-            hin.change_call = false;
-            self.pending = HuntInput::default();
-            self.acc_ms -= TICK_MS as f32;
-        }
+            },
+        );
     }
 
     /// The message and kill notice count down and go.
