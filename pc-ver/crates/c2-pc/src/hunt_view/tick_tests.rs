@@ -210,6 +210,8 @@ fn run_ticks_observer_updates_puppets_from_virtual_link_host() {
     let Ok(mut base) = SyntheticBase::new() else {
         panic!("synthetic base");
     };
+    host.session_mut()
+        .set_ground(Box::new(base.terrain.clone()));
     let species_ids: Vec<String> = SYNTHETIC_SPECIES
         .iter()
         .map(|(s, _)| (*s).to_owned())
@@ -426,6 +428,8 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
     let Ok(mut base) = SyntheticBase::new() else {
         panic!("synthetic base");
     };
+    host.session_mut()
+        .set_ground(Box::new(base.terrain.clone()));
     let species_ids: Vec<String> = SYNTHETIC_SPECIES
         .iter()
         .map(|(s, _)| (*s).to_owned())
