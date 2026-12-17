@@ -169,7 +169,14 @@ impl Actions {
     /// takes the ones it has).
     fn suggest(&self, instance: &xr::Instance) {
         // (profile, quit button, stick or trackpad, trigger, grip button)
-        let profiles: [(&str, Option<&str>, Option<&str>, &str, Option<&str>); 5] = [
+        type Profile<'a> = (
+            &'a str,
+            Option<&'a str>,
+            Option<&'a str>,
+            &'a str,
+            Option<&'a str>,
+        );
+        let profiles: [Profile; 5] = [
             (
                 "/interaction_profiles/khr/simple_controller",
                 Some("/user/hand/left/input/menu/click"),
@@ -307,7 +314,11 @@ pub fn run(make: MakeScene, limit: Option<Duration>) -> Result<Report> {
     let sense: Vec<Vec<u8>> = available
         .other
         .iter()
-        .filter(|n| String::from_utf8_lossy(n).to_ascii_lowercase().contains("pssense"))
+        .filter(|n| {
+            String::from_utf8_lossy(n)
+                .to_ascii_lowercase()
+                .contains("pssense")
+        })
         .cloned()
         .collect();
     for n in &sense {
@@ -421,7 +432,15 @@ pub fn run(make: MakeScene, limit: Option<Duration>) -> Result<Report> {
         };
         let gpu = Gpu::new(vk_instance, device, physical, family);
 
-        let result = session(&instance, system, blend, &gpu, make, limit, !sense.is_empty());
+        let result = session(
+            &instance,
+            system,
+            blend,
+            &gpu,
+            make,
+            limit,
+            !sense.is_empty(),
+        );
         let _ = gpu.device.device_wait_idle();
         gpu.device.destroy_device(None);
         gpu.instance.destroy_instance(None);

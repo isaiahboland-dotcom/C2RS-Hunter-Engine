@@ -106,13 +106,10 @@ impl HeldGun {
         let grip = mask
             .hand_centres(&car.mesh)
             .into_iter()
-            .map(|c| prepared(c))
+            .map(prepared)
             .min_by(|a, b| a.distance(mid).total_cmp(&b.distance(mid)))
             .or_else(|| (kind == VrKind::Model).then(|| stock_grip(&gun)).flatten());
-        let hand_size = mask
-            .hands
-            .first()
-            .and_then(|&o| hand_size(&car.mesh, o));
+        let hand_size = mask.hands.first().and_then(|&o| hand_size(&car.mesh, o));
         HeldGun {
             name: info.name.clone(),
             model: PreparedModel::from_mesh(&shown),
@@ -371,7 +368,14 @@ mod tests {
                 hide: 0,
             });
         }
-        for f in [[0, 1, 2], [1, 3, 2], [4, 5, 6], [5, 7, 6], [0, 4, 1], [1, 4, 5]] {
+        for f in [
+            [0, 1, 2],
+            [1, 3, 2],
+            [4, 5, 6],
+            [5, 7, 6],
+            [0, 4, 1],
+            [1, 4, 5],
+        ] {
             m.faces.push(Face {
                 v: f.map(|v| start + v),
                 tu: [0; 3],
@@ -487,7 +491,12 @@ mod tests {
         assert_eq!((g.kind, g.kind.reason()), (VrKind::Picture, "Picture only"));
         // A `menu art` rule marks the same.
         let h = Hands::parse(b"model sha256:dd\nmenu art\n");
-        let g = HeldGun::new(&info("Rifle", false, false), car(gun.clone()), "sha256:dd", &h);
+        let g = HeldGun::new(
+            &info("Rifle", false, false),
+            car(gun.clone()),
+            "sha256:dd",
+            &h,
+        );
         assert_eq!(g.kind, VrKind::Picture);
         // A flat model (a sprite on a quad) too.
         let mut sprite = Mesh::default();
