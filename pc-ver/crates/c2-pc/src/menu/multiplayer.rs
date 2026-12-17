@@ -10,9 +10,8 @@ use c2_formats::bits::Bits;
 use c2_formats::map::Map;
 use c2_formats::world::World;
 use c2_multiplayer::discovery::{LanDiscovery, LanEntry};
-use c2_multiplayer::hnet::rule::Rule;
 use c2_multiplayer::hnet::session::HostPhase;
-use c2_multiplayer::hnet_proto::ground::Terrain;
+use c2_multiplayer::hnet_proto::ground::{Rule, Terrain};
 use c2_multiplayer::hnet_proto::msg::{
     DropPoint, IdEntry, IdKind, IdTable, SoundMode, SpeciesClips, BASE_GAME_MOD,
 };
