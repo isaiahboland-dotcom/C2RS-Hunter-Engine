@@ -11,6 +11,7 @@ pub(super) fn launcher() -> Launcher {
         ui: View {
             mode: Mode::Full,
             tab: Tab::Instances,
+            settings_section: Default::default(),
             note: None,
             balance: Default::default(),
             recipe_page: None,
@@ -91,6 +92,14 @@ fn all_tabs_render_without_game_data() {
                 app.top_bar(ui);
                 app.page(ui);
             });
+        });
+        output.textures_delta.clear();
+    }
+    app.ui.tab = Tab::Settings;
+    for section in super::settings::Section::ALL {
+        app.ui.settings_section = section;
+        let mut output = ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| app.page(ui));
         });
         output.textures_delta.clear();
     }

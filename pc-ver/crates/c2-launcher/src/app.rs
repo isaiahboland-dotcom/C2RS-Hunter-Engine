@@ -87,6 +87,8 @@ pub struct Launcher {
 struct View {
     mode: Mode,
     tab: Tab,
+    /// The Settings page's section on show.
+    settings_section: settings::Section,
     note: Option<(String, Color32)>,
     balance: crate::balance::Editor,
     recipe_page: Option<crate::recipe_page::Page>,
@@ -301,6 +303,7 @@ impl Launcher {
         let ui = View {
             mode,
             tab: Tab::Instances,
+            settings_section: Default::default(),
             note: (!notes.is_empty()).then(|| (notes.join("\n"), theme::red())),
             balance,
             recipe_page: None,
