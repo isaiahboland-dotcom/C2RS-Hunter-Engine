@@ -488,7 +488,7 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
 
     let drop = DropPoint {
         player: player_id,
-        pos: Pos::from_units(100.0, ground_y, -100.0),
+        pos: Pos::from_units(100.0, f64::from(ground_y), -100.0),
         heading: Heading::from_degrees(0.0),
     };
     let (cx, cz) = local(100.0, -120.0);
@@ -500,7 +500,7 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
         0,
         CreatureEntry {
             flags: CreatureFlags(CreatureFlags::GROUNDED).with_life(CreatureLife::Alive),
-            pos: Pos::from_units(100.0, creature_y, -120.0),
+            pos: Pos::from_units(100.0, f64::from(creature_y), -120.0),
             heading: Heading::from_degrees(0.0),
             tilt_pitch: Tilt::default(),
             tilt_roll: Tilt::default(),
@@ -598,7 +598,7 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
         creature: 42,
         species: Ref(1),
         scale: Scale::ONE,
-        at: Pos::from_units(100.0, creature_y, -120.0),
+        at: Pos::from_units(100.0, f64::from(creature_y), -120.0),
         time: kill_time,
         killer: Some(KillerShot {
             player: player_id,
