@@ -88,6 +88,30 @@ impl HostBaseKind {
             Self::Custom { rule, .. } => *rule,
         }
     }
+
+    /// Resolves a [`HostBaseKind`] from a wire `game_id` string (such as one
+    /// read from `from-apk.txt` or `scripts::game_id`).
+    pub fn from_game_id(game_id: &str) -> Self {
+        match game_id {
+            "c2" => Self::Classic,
+            "dinohunter-apk" => Self::DinoHunterApk,
+            "iceage-apk" => Self::Custom {
+                game_id: "iceage-apk".to_owned(),
+                engine: Engine::Hd,
+                rule: Rule::M,
+            },
+            "iceage-pc" => Self::Custom {
+                game_id: "iceage-pc".to_owned(),
+                engine: Engine::Classic,
+                rule: Rule::P,
+            },
+            other => Self::Custom {
+                game_id: other.to_owned(),
+                engine: Engine::Classic,
+                rule: Rule::P,
+            },
+        }
+    }
 }
 
 /// Configuration for opening a [`HostAdapter`].
@@ -1674,5 +1698,30 @@ mod tests {
             30,
         );
         assert_eq!(*valid_bot.state(), HunterState::Hunting);
+    }
+
+    #[test]
+    fn host_base_kind_from_game_id_maps_known_and_custom_games() {
+        assert_eq!(HostBaseKind::from_game_id("c2"), HostBaseKind::Classic);
+        assert_eq!(
+            HostBaseKind::from_game_id("dinohunter-apk"),
+            HostBaseKind::DinoHunterApk
+        );
+        assert_eq!(
+            HostBaseKind::from_game_id("iceage-apk"),
+            HostBaseKind::Custom {
+                game_id: "iceage-apk".to_owned(),
+                engine: Engine::Hd,
+                rule: Rule::M,
+            }
+        );
+        assert_eq!(
+            HostBaseKind::from_game_id("iceage-pc"),
+            HostBaseKind::Custom {
+                game_id: "iceage-pc".to_owned(),
+                engine: Engine::Classic,
+                rule: Rule::P,
+            }
+        );
     }
 }

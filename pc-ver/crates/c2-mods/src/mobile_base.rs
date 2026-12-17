@@ -10,7 +10,8 @@
 //! put in that animal's order.
 
 use crate::mobile::Apk;
-use crate::mobile_anims::{arrange, donors, falls, layout, roles};
+use crate::mobile_anims::{arrange_with_map, donors, falls, layout, roles};
+pub use crate::mobile_anims::{format_clip_maps, parse_clip_maps, ClipMap};
 use crate::{io, ModError};
 use c2_formats::car::Car;
 use c2_formats::mobile::{car_from_in, parse_cat, Assets, Cat, Rgba};
@@ -31,11 +32,15 @@ pub use ui::{
 pub struct Built {
     /// Each area's files, in order (the trophy room last).
     pub areas: Vec<PathBuf>,
+    /// Wire `game_id` of the built APK (`dinohunter-apk` or `iceage-apk`).
+    pub game_id: String,
     /// The animals in `_RES.TXT`, as `name (file, ai)`.
     pub animals: Vec<String>,
     pub weapons: Vec<String>,
     /// `sha256:<hex>` of every `.3dn` model in the APK, keyed by APK path.
     pub model_hashes: BTreeMap<String, String>,
+    /// Per-animal clip index maps from rebuilt `.CAR` to source APK `.CAR`, keyed by lowercase stem.
+    pub clip_maps: BTreeMap<String, ClipMap>,
     /// What was left out, and why.
     pub notes: Vec<String>,
 }
@@ -573,16 +578,19 @@ impl Game<'_> {
                 Some((ia, r))
             };
             let mut extra = String::new();
-            let (ai, car) = if let Some(ai) = ice_age(index) {
-                ((ai, None), car)
+            let (ai, car, clip_map) = if let Some(ai) = ice_age(index) {
+                let cm = ClipMap::identity(car.animations.len());
+                ((ai, None), car, cm)
             } else if pc(index) {
                 // The PC's own: the same clips in the same order.
-                ((index - 6, None), car)
+                let cm = ClipMap::identity(car.animations.len());
+                ((index - 6, None), car, cm)
             } else if let Some((ia, r)) = ia_donor().filter(|_| self.ice_age) {
                 let list: Vec<&str> = r.iter().map(|x| x.unwrap_or("-")).collect();
                 extra = format!(" iaDonor = {ia}\n roles = '{}'\n", list.join(","));
                 extra_ai += 1;
-                ((extra_ai - 1, None), car)
+                let cm = ClipMap::identity(car.animations.len());
+                ((extra_ai - 1, None), car, cm)
             } else {
                 let donor = donors(&stem)
                     .iter()
@@ -596,17 +604,20 @@ impl Game<'_> {
                 // Checked: the clip in the death's place falls.
                 let die = layout(ai).iter().position(|r| *r == "die");
                 let arranged = roles(&c, &stem, &car)
-                    .and_then(|r| arrange(&car, &r, layout(ai)))
-                    .filter(|a| die.is_some_and(|d| falls(a, d)));
-                let Some(car) = arranged else {
+                    .and_then(|r| arrange_with_map(&car, &r, layout(ai)))
+                    .filter(|(a, _)| die.is_some_and(|d| falls(a, d)));
+                let Some((car, cm)) = arranged else {
                     self.built.notes.push(format!(
                         "{name}: its animations' roles are unknown (left out)"
                     ));
                     continue;
                 };
                 extra_ai += 1;
-                ((extra_ai - 1, Some(ai)), car)
+                ((extra_ai - 1, Some(ai)), car, cm)
             };
+            self.built
+                .clip_maps
+                .insert(stem.to_ascii_lowercase(), clip_map);
             let file = format!("{stem}.car");
             self.write_car(&file.to_ascii_uppercase(), &car)?;
             let mut block = self.animal_block(&name, &file, ai, &s);
@@ -970,12 +981,61 @@ fn water_ring() -> Car {
 }
 
 /// Beside the game's `HUNTDAT`: `sha256:<hex>` of the APK it was built
-/// from, for recipes whose base is an APK (`recipe::check_apk`).
+/// from, and optionally `game_id <id>` on a following line, for recipes
+/// whose base is an APK (`recipe::check_apk`) and game-id detection.
 pub const SOURCE_APK: &str = "from-apk.txt";
 
 /// Beside `from-apk.txt`: `<path> sha256:<hex>` of every `.3dn` model in the
 /// source APK, sorted by path.
 pub const MODEL_HASHES: &str = "3dn-hashes.txt";
+
+/// Beside `from-apk.txt`: per-animal clip index maps from rebuilt `.CAR`
+/// clips to source APK `.CAR` clips.
+pub const CLIP_MAPS: &str = "clip-maps.txt";
+
+/// Extracts the `sha256:<hex>` APK digest from `from-apk.txt` contents,
+/// supporting both legacy single-line and multi-line formats.
+pub fn parse_source_apk_hash(text: &str) -> Option<&str> {
+    text.lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty() && !line.starts_with("game_id"))
+}
+
+/// Extracts `game_id` from `from-apk.txt` contents (`game_id <id>` or
+/// `game_id=<id>`). Returns `None` for legacy files without `game_id`.
+pub fn parse_source_game_id(text: &str) -> Option<&str> {
+    for raw in text.lines() {
+        let line = raw.trim();
+        let rest = line
+            .strip_prefix("game_id")
+            .map(str::trim_start)
+            .and_then(|s| s.strip_prefix('=').or(Some(s)))
+            .map(str::trim);
+        if let Some(id) = rest.filter(|id| !id.is_empty()) {
+            return Some(id);
+        }
+    }
+    None
+}
+
+/// Reads `game_id` from `from-apk.txt` inside `game_dir`, if present.
+pub fn source_game_id(game_dir: &Path) -> Option<String> {
+    let text = std::fs::read_to_string(game_dir.join(SOURCE_APK)).ok()?;
+    parse_source_game_id(&text).map(str::to_owned)
+}
+
+/// Reads `clip-maps.txt` from `game_dir`, returning `Ok(None)` if absent.
+pub fn read_clip_maps(game_dir: &Path) -> Result<Option<BTreeMap<String, ClipMap>>, ModError> {
+    let path = game_dir.join(CLIP_MAPS);
+    if !path.is_file() {
+        return Ok(None);
+    }
+    let text = std::fs::read_to_string(&path).map_err(io(&path))?;
+    parse_clip_maps(&text).map(Some).map_err(|e| ModError::Io {
+        path,
+        source: std::io::Error::new(std::io::ErrorKind::InvalidData, e),
+    })
+}
 
 fn collect_3dn_hashes(apk: &Apk) -> Result<BTreeMap<String, String>, ModError> {
     let mut hashes = BTreeMap::new();
@@ -991,12 +1051,18 @@ fn collect_3dn_hashes(apk: &Apk) -> Result<BTreeMap<String, String>, ModError> {
 /// Rebuilds what is done so far of `apk` as a game folder at `out`.
 pub fn build(apk: &Path, out: &Path) -> Result<Built, ModError> {
     let zip = Apk(c2_vfs::ZipBackend::new(apk, "")?);
+    let ice_age = zip.0.files().iter().any(|f| f.ends_with("/libiceAge.so"));
+    let game_id = if ice_age {
+        "iceage-apk"
+    } else {
+        "dinohunter-apk"
+    };
     let huntdat = out.join("HUNTDAT");
     let dir = huntdat.join("AREAS");
     std::fs::create_dir_all(&dir).map_err(io(&dir))?;
     let sum = crate::recipe::sha256_file(apk).map_err(io(apk))?;
     let p = out.join(SOURCE_APK);
-    write(&p, format!("{sum}\n").as_bytes())?;
+    write(&p, format!("{sum}\ngame_id {game_id}\n").as_bytes())?;
     let model_hashes = collect_3dn_hashes(&zip)?;
     if !model_hashes.is_empty() {
         let mut lines = String::new();
@@ -1006,6 +1072,7 @@ pub fn build(apk: &Path, out: &Path) -> Result<Built, ModError> {
         write(&out.join(MODEL_HASHES), lines.as_bytes())?;
     }
     let mut built = Built {
+        game_id: game_id.to_owned(),
         model_hashes,
         ..Built::default()
     };
@@ -1049,7 +1116,6 @@ pub fn build(apk: &Path, out: &Path) -> Result<Built, ModError> {
         std::fs::write(&p, sv.write()).map_err(io(&p))?;
     }
     let chars = mobile_chars::characters(&lib, &balance)?;
-    let ice_age = zip.0.files().iter().any(|f| f.ends_with("/libiceAge.so"));
     // English names; Ice Age's own strings over the shared ones (a
     // Dinosaur Hunter APK carries them too, with Ice Age's areas).
     let mut strings = BTreeMap::new();
@@ -1077,6 +1143,10 @@ pub fn build(apk: &Path, out: &Path) -> Result<Built, ModError> {
     g.props()?;
     g.menu_files()?;
     g.ui_kit()?;
+    if !g.built.clip_maps.is_empty() {
+        let text = format_clip_maps(&g.built.clip_maps);
+        write(&out.join(CLIP_MAPS), text.as_bytes())?;
+    }
     let res = g.huntdat.join("_RES.TXT");
     write(&res, g.res.replace('\n', "\r\n").as_bytes())?;
     Ok(g.built)
@@ -1246,6 +1316,71 @@ mod tests {
             "assets/models/weapons/rifle.3DN {expected_rifle}\n"
         )));
         assert!(!recorded.contains("readme.txt"));
+
+        let from_apk = std::fs::read_to_string(out_dir.join(SOURCE_APK)).expect("from-apk.txt");
+        assert_eq!(built.game_id, "dinohunter-apk");
+        assert_eq!(parse_source_game_id(&from_apk), Some("dinohunter-apk"));
+        assert!(parse_source_apk_hash(&from_apk).is_some_and(|h| h.starts_with("sha256:")));
+
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn source_apk_parses_legacy_and_new_formats_and_ice_age_id() {
+        use std::io::Write as _;
+
+        // Legacy single-line format
+        let legacy = "sha256:deadbeef\n";
+        assert_eq!(parse_source_apk_hash(legacy), Some("sha256:deadbeef"));
+        assert_eq!(parse_source_game_id(legacy), None);
+
+        // New two-line format
+        let modern = "sha256:deadbeef\ngame_id iceage-apk\n";
+        assert_eq!(parse_source_apk_hash(modern), Some("sha256:deadbeef"));
+        assert_eq!(parse_source_game_id(modern), Some("iceage-apk"));
+
+        // `=` delimiter variant
+        assert_eq!(
+            parse_source_game_id("sha256:0\ngame_id=dinohunter-apk\n"),
+            Some("dinohunter-apk")
+        );
+
+        let root = std::env::temp_dir().join(format!("c2-ia-gameid-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).expect("mkdir");
+        let apk_path = root.join("ia.apk");
+        let out_dir = root.join("out");
+        {
+            let file = std::fs::File::create(&apk_path).expect("create apk");
+            let mut zip = zip::ZipWriter::new(file);
+            let opts = zip::write::SimpleFileOptions::default();
+            zip.start_file("lib/arm64-v8a/libiceAge.so", opts)
+                .expect("start libiceAge.so");
+            zip.write_all(b"stub").expect("write");
+            zip.finish().expect("finish zip");
+        }
+        let built = build(&apk_path, &out_dir).expect("build succeeds");
+        assert_eq!(built.game_id, "iceage-apk");
+        assert_eq!(source_game_id(&out_dir).as_deref(), Some("iceage-apk"));
+
+        let base = crate::recipe::Base {
+            base: crate::recipe::BaseInfo {
+                id: "ia-apk".into(),
+                apk: crate::recipe::sha256_file(&apk_path).expect("sha256"),
+                ..Default::default()
+            },
+            files: BTreeMap::new(),
+        };
+        assert_eq!(crate::recipe::check_apk(&base, &out_dir), Some(true));
+        assert_eq!(read_clip_maps(&out_dir).expect("read_clip_maps"), None);
+
+        let mut maps = BTreeMap::new();
+        maps.insert("carnotaurus".to_owned(), ClipMap::identity(6));
+        std::fs::write(out_dir.join(CLIP_MAPS), format_clip_maps(&maps)).expect("write clip maps");
+        assert_eq!(
+            read_clip_maps(&out_dir).expect("read_clip_maps"),
+            Some(maps)
+        );
 
         let _ = std::fs::remove_dir_all(&root);
     }

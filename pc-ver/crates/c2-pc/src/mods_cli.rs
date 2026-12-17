@@ -129,6 +129,7 @@ pub fn build_combined(
     // goes by it), with its Survive waves (the 3DS cook takes them).
     for name in [
         c2_mods::mobile_base::SOURCE_APK,
+        c2_mods::mobile_base::CLIP_MAPS,
         c2_mods::mobile::MOBILE_SURVIVAL,
     ] {
         if let Some(src) = bases.first().map(|b| b.join(name)).filter(|p| p.is_file()) {

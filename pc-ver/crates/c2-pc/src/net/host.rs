@@ -5,6 +5,7 @@
 //! hunter state/events during `run_ticks`. Never logs peer IP addresses.
 
 use std::net::SocketAddr;
+use std::path::Path;
 
 use anyhow::{Context, Result};
 use c2_core::area::Area;
@@ -15,7 +16,9 @@ use c2_multiplayer::hnet::session::HostPhase;
 use c2_multiplayer::hnet_proto::ground::Terrain;
 use c2_multiplayer::hnet_proto::msg::{DropPoint, Kill, LobbySettings};
 use c2_multiplayer::hnet_proto::types::Ref;
-use c2_multiplayer::host::{bind_udp, BoxedHostAdapter, HostAdapterConfig, HostStepOutput};
+use c2_multiplayer::host::{
+    bind_udp, BoxedHostAdapter, HostAdapterConfig, HostBaseKind, HostStepOutput,
+};
 use c2_multiplayer::hunter::RemoteHunter;
 use c2_multiplayer::synthetic::grid_from_map;
 
@@ -156,4 +159,30 @@ impl HostSession {
     pub fn adapter_mut(&mut self) -> &mut BoxedHostAdapter {
         &mut self.adapter
     }
+}
+
+/// Resolves the wire `game_id` for `game_dir`, reading `from-apk.txt` first
+/// and falling back to `HUNTDAT/MOBILE` + `is_ice_age` for legacy folders.
+pub fn game_id_from_dir(game_dir: &Path) -> &'static str {
+    if let Some(p) = crate::area_view::find_file(game_dir, c2_mods::mobile_base::SOURCE_APK) {
+        if let Ok(text) = std::fs::read_to_string(&p) {
+            match c2_mods::mobile_base::parse_source_game_id(&text) {
+                Some("iceage-apk") => return "iceage-apk",
+                Some("dinohunter-apk") => return "dinohunter-apk",
+                _ => {}
+            }
+        }
+    }
+    let mobile = crate::area_view::find_file(game_dir, "HUNTDAT/MOBILE").is_some();
+    match (crate::mods_cli::is_ice_age(game_dir), mobile) {
+        (true, true) => "iceage-apk",
+        (true, false) => "iceage-pc",
+        (false, true) => "dinohunter-apk",
+        (false, false) => "c2",
+    }
+}
+
+/// Resolves the [`HostBaseKind`] for `game_dir` using [`game_id_from_dir`].
+pub fn host_base_from_dir(game_dir: &Path) -> HostBaseKind {
+    HostBaseKind::from_game_id(game_id_from_dir(game_dir))
 }
