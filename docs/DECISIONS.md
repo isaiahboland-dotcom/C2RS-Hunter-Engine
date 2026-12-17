@@ -11114,5 +11114,10 @@ which runs every case on a thread with a time limit, so a hang fails instead of 
   `launcher.toml`, by recipe path, not in the recipe: the pictures are the player's own files and nothing is
   copied. Folders are read only for boxes on screen, two reads a frame, so a large add-on folder never stalls the
   home screen.
+- **Quieter boxes and edit bar.** A box has Play and Build on its bottom edge and its options behind `⋯`;
+  missing files show as a Fix link. The edit bar shows only "Back to instances" while nothing is unsaved, and
+  Save, Save and exit, Discard and Cancel once something is (a new instance keeps them all).
+- **Secret is beside each placed skin** in the variant manager, not only under Advanced, and a Needs review
+  card's Separate option or Move takes "Secret too", so a skin is placed and made secret in one step.
 - **Variant manager drop-downs stay open while their search box is typed in** (`PopupCloseBehavior::
   CloseOnClickOutside`); egui closed them on the click into the search box.
