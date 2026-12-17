@@ -189,10 +189,19 @@ impl Launcher {
         if classic && self.active_recipe().is_some() {
             args.push("--classic".into());
         }
-        let mp = self.ui.multiplayer.to_args();
+        let mp = if self.cfg.multiplayer {
+            self.ui.multiplayer.to_args()
+        } else {
+            Vec::new()
+        };
         if !classic && mp.is_empty() {
             args.extend(crate::scripts::play_args(&self.ui.scripts_dir));
         }
+        args.push(if self.cfg.multiplayer {
+            "--offer-multiplayer".into()
+        } else {
+            "--no-multiplayer".into()
+        });
         args.extend(mp);
         args
     }

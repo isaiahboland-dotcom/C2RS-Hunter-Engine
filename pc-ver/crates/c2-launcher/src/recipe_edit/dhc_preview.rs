@@ -195,13 +195,13 @@ impl Canvas<'_> {
         let panel = (470.0, 96.0, 310.0, 196.0);
         self.boxed(panel, self.panel(), self.c("line"));
         let lines = [
-            ("HUNTER   PLACEHOLDER", "hi"),
-            ("ACCOUNT  2500 PTS", "md"),
-            ("RANK     EXPERT", "md"),
+            ("HUNTER  PLACEHOLDER", "hi"),
+            ("ACCOUNT 2500 PTS", "md"),
+            ("RANK    EXPERT", "md"),
             ("", "md"),
-            ("RULES    RECIPE", "amber"),
-            ("ISLANDS  2 RESTRICTED", "md"),
-            ("LICENCE  200 PTS", "md"),
+            ("RULES   RECIPE", "amber"),
+            ("ISLANDS 2 RESTRICTED", "md"),
+            ("LICENCE 200 PTS", "md"),
         ];
         for (i, (t, key)) in lines.iter().enumerate() {
             self.text(

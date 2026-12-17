@@ -21,6 +21,7 @@ use c2_multiplayer::host::{
     bind_udp, BoxedHostAdapter, HostAdapterConfig, HostBaseKind, HostStepOutput, HOST_PLAYER_ID,
 };
 use c2_multiplayer::hunter::RemoteHunter;
+use c2_multiplayer::stats::{host_net_stats, HostNetStats};
 use c2_multiplayer::synthetic::grid_from_map;
 
 /// PC-side authoritative host session driving [`BoxedHostAdapter`] against a map's [`Terrain`].
@@ -79,6 +80,9 @@ impl HostSession {
             .adapter
             .step_lobby()
             .context("host lobby step failed")?;
+        for (player, reason) in &out.left {
+            tracing::warn!(player, ?reason, "player left multiplayer lobby");
+        }
         self.last_output = out;
         Ok(())
     }
@@ -199,6 +203,9 @@ impl HostSession {
             }
         }
 
+        for (player, reason) in &out.left {
+            tracing::warn!(player, ?reason, "player left multiplayer hunt");
+        }
         self.last_output = out;
         Ok(())
     }
@@ -302,6 +309,11 @@ impl HostSession {
     /// Mutable access to the underlying [`BoxedHostAdapter`].
     pub fn adapter_mut(&mut self) -> &mut BoxedHostAdapter {
         &mut self.adapter
+    }
+
+    /// Current host network and upload-cap diagnostics.
+    pub fn stats(&self) -> HostNetStats {
+        host_net_stats(self.adapter.session())
     }
 }
 

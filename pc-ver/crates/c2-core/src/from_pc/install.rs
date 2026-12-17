@@ -217,7 +217,7 @@ pub(crate) fn plan(
         .cloned()
         .collect();
     if *target == Target::Android {
-        for extra in ["balance.toml", "offer-survival"] {
+        for extra in ["balance.toml", "offer-survival", "offer-multiplayer"] {
             if !new.contains(extra) && file_exists(w.card(), &join(&base, extra))? {
                 deletes.push(extra.into());
             }

@@ -298,6 +298,11 @@ impl HuntView {
             chat_open: false,
             #[cfg(feature = "multiplayer")]
             chat_input: String::new(),
+            debug_hud: false,
+            perf_step_ms: 0.0,
+            perf_net_ms: 0.0,
+            perf_draw_ms: 0.0,
+            perf_ticks: 0,
         };
         #[cfg(feature = "lua")]
         if !loaded.setup.trophy() && !loaded.hunt.opts.session {

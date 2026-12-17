@@ -289,17 +289,19 @@ pub struct HuntView {
     /// Current in-hunt chat line being typed (`multiplayer` feature).
     #[cfg(feature = "multiplayer")]
     chat_input: String,
+    /// Whether the F3 performance/network diagnostics overlay is visible.
+    debug_hud: bool,
+    /// Most recent `update_hunt` duration in milliseconds.
+    perf_step_ms: f32,
+    /// Most recent multiplayer step duration in milliseconds.
+    perf_net_ms: f32,
+    /// Most recent `draw_frame` duration in milliseconds.
+    perf_draw_ms: f32,
+    /// Fixed simulation ticks executed in the most recent frame.
+    perf_ticks: u32,
 }
 
 impl HuntView {
-    /// Attaches a multiplayer session (`ObserverSession` / `HunterSession` / `HostSession`).
-    #[cfg(feature = "multiplayer")]
-    pub fn set_observer(&mut self, session: crate::net::ObserverSession) {
-        self.observer = Some(session);
-        self.hunt.opts.session = true;
-        self.hunt.opts.apply_session_rules();
-    }
-
     /// Dead with the death camera turned off: nothing but the prompt.
     fn blacked_out(&self) -> bool {
         self.hunt.death.is_some() && !self.hunt.opts.death_anim
@@ -359,7 +361,22 @@ impl Scene for HuntView {
             }
             return self.look_update(true);
         }
+        let chat_open = {
+            #[cfg(feature = "multiplayer")]
+            {
+                self.chat_open
+            }
+            #[cfg(not(feature = "multiplayer"))]
+            {
+                false
+            }
+        };
+        if !chat_open && !self.settings_open() && input.pressed(KeyCode::F3) {
+            self.debug_hud = !self.debug_hud;
+        }
+        let step_start = std::time::Instant::now();
         self.update_hunt(gpu, dt, input);
+        self.perf_step_ms = step_start.elapsed().as_secs_f32() * 1000.0;
         #[cfg(feature = "lua")]
         if !self.hunt.opts.session {
             let cars: Vec<_> = self

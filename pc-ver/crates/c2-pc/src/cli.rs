@@ -1027,6 +1027,12 @@ pub fn run(arguments: Vec<String>) -> Result<()> {
             if o.has("offer-survival") {
                 let _ = menu::OFFER_SURVIVAL.set(true);
             }
+            // --offer-multiplayer / --no-multiplayer: multiplayer on the main menu.
+            if o.has("no-multiplayer") {
+                let _ = menu::OFFER_MULTIPLAYER.set(false);
+            } else if o.has("offer-multiplayer") {
+                let _ = menu::OFFER_MULTIPLAYER.set(true);
+            }
             // --survival-waves FILE: the instance's scripted waves.
             if let Some(f) = o.value("survival-waves") {
                 let _ = crate::survival_setup::WAVES_FILE.set(PathBuf::from(f));

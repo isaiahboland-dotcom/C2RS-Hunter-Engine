@@ -60,7 +60,13 @@ impl Menu {
     }
 
     /// A one-pixel frame with a panel inside.
-    pub(super) fn term_box(&self, out: &mut Vec<Sprite>, r: Rect, fill: [f32; 4], line: [f32; 4]) {
+    pub(in crate::menu) fn term_box(
+        &self,
+        out: &mut Vec<Sprite>,
+        r: Rect,
+        fill: [f32; 4],
+        line: [f32; 4],
+    ) {
         self.fill(out, r, fill);
         for s in [
             (r.0, r.1, r.2, 1.0),
@@ -201,7 +207,7 @@ impl Menu {
     }
 
     /// The background and the top bar: the corporation, the hunter.
-    pub(super) fn term_frame(&self, out: &mut Vec<Sprite>) {
+    pub(in crate::menu) fn term_frame(&self, out: &mut Vec<Sprite>) {
         let g = self.geom();
         self.fill(out, self.cover(), BG());
         // Over the Advanced UI's stages the compact Back button is at the
@@ -365,6 +371,7 @@ impl Menu {
                 "The same setup under the hardcore rules: a leaner loadout, a drop-off and a pickup zone."
             }
             MainItem::Survival => "Survive the waves of animals.",
+            MainItem::Multiplayer => "Host or join a multiplayer hunt.",
             MainItem::Manual if t.specimen_db => "The specimen database: every animal's file, with your records.",
             MainItem::Manual => "How permits, budgets and earnings work.",
             MainItem::Trophy => "Visit your trophy room.",

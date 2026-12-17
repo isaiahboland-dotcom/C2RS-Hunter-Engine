@@ -3,7 +3,23 @@
 use super::*;
 
 #[cfg(feature = "multiplayer")]
-const MP_BUTTON: Rect = (18.0, 518.0, 180.0, 30.0);
+fn mp_button_rect(has_survival: bool) -> Rect {
+    if has_survival {
+        (
+            SURVIVAL_BUTTON.0,
+            SURVIVAL_BUTTON.1 + SURVIVAL_BUTTON.3 + 6.0,
+            SURVIVAL_BUTTON.2,
+            SURVIVAL_BUTTON.3,
+        )
+    } else {
+        SURVIVAL_BUTTON
+    }
+}
+
+#[cfg(feature = "multiplayer")]
+fn offer_multiplayer() -> bool {
+    super::OFFER_MULTIPLAYER.get().copied().unwrap_or(true)
+}
 
 impl Menu {
     pub(super) fn update_main(&mut self, input: &Input, region: u8) {
@@ -31,17 +47,21 @@ impl Menu {
             }
             return;
         }
+        let has_survival = !self.survival_modes().is_empty();
         let survive = if self.kit.is_some() {
             region == 7
         } else {
-            inside(self.cursor, SURVIVAL_BUTTON)
+            has_survival && inside(self.cursor, SURVIVAL_BUTTON)
         };
         if survive {
-            self.survival_pick = !self.survival_modes().is_empty();
+            self.survival_pick = has_survival;
             return;
         }
         #[cfg(feature = "multiplayer")]
-        if self.kit.is_none() && inside(self.cursor, MP_BUTTON) {
+        if self.kit.is_none()
+            && offer_multiplayer()
+            && inside(self.cursor, mp_button_rect(has_survival))
+        {
             self.open_multiplayer();
             return;
         }
@@ -116,8 +136,8 @@ impl Menu {
             buttons.push((SURVIVAL_BUTTON, "SURVIVAL"));
         }
         #[cfg(feature = "multiplayer")]
-        if !self.survival_pick && !kit {
-            buttons.push((MP_BUTTON, "MULTIPLAYER"));
+        if !self.survival_pick && !kit && offer_multiplayer() {
+            buttons.push((mp_button_rect(!modes.is_empty()), "MULTIPLAYER"));
         }
         for (r, label) in buttons {
             self.fill(out, r, [0.0, 0.0, 0.0, 0.6]);

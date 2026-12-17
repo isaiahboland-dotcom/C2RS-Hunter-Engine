@@ -27,6 +27,7 @@ pub(super) fn launcher() -> Launcher {
             storage: Default::default(),
             lan: Default::default(),
             multiplayer: Default::default(),
+            log_window: false,
             scripts: None,
             // Not the real one, which may hold the tester's script mods, and
             // never made, so no stray folder is read either.
@@ -433,6 +434,29 @@ mod play_vanilla {
         let vanilla = app.game_args(true);
         assert!(vanilla.contains(&"--classic".into()), "{vanilla:?}");
         assert!(!vanilla.contains(&"--script-mod".into()), "{vanilla:?}");
+    }
+
+    #[test]
+    fn game_args_respects_multiplayer_toggle() {
+        let mut app = launcher();
+        app.ui.multiplayer = crate::app::multiplayer::MultiplayerLaunch {
+            mode: crate::app::multiplayer::MultiplayerLaunchMode::Host {
+                port: 29170,
+                session_name: "Test".into(),
+            },
+            player_name: String::new(),
+            password: String::new(),
+        };
+        let off = app.game_args(false);
+        assert!(off.contains(&"--no-multiplayer".into()), "{off:?}");
+        assert!(!off.contains(&"--offer-multiplayer".into()), "{off:?}");
+        assert!(!off.contains(&"--mp-host".into()), "{off:?}");
+
+        app.cfg.multiplayer = true;
+        let on = app.game_args(false);
+        assert!(on.contains(&"--offer-multiplayer".into()), "{on:?}");
+        assert!(!on.contains(&"--no-multiplayer".into()), "{on:?}");
+        assert!(on.contains(&"--mp-host".into()), "{on:?}");
     }
 
     #[test]

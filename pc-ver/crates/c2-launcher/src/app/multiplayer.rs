@@ -1,5 +1,7 @@
 //! Multiplayer launch arguments for `c2-pc` (`--mp-host`, `--mp-join`, `--mp-observe`).
 
+use eframe::egui;
+
 /// Default UDP port for `c2-pc` multiplayer sessions.
 pub const DEFAULT_MP_PORT: u16 = 29170;
 
@@ -85,6 +87,83 @@ impl MultiplayerLaunch {
             args.push(self.password.clone());
         }
         args
+    }
+}
+
+impl super::Launcher {
+    /// Multiplayer toggle (`[settings] enable_multiplayer`) and optional
+    /// quick-launch mode (`--mp-host`, `--mp-join`, `--mp-observe`) on the
+    /// instance editor's Base game page.
+    pub(super) fn multiplayer_ui(&mut self, ui: &mut egui::Ui) -> bool {
+        ui.label(super::RichText::new("Multiplayer").color(super::theme::section()));
+        let changed = ui
+            .checkbox(&mut self.cfg.multiplayer, "Enable multiplayer")
+            .changed();
+        super::help(
+            ui,
+            "Off by default; each instance has its own (saved in recipe.toml as \
+             enable_multiplayer). On, the game's main menu offers Multiplayer (requires a \
+             c2-pc build with the multiplayer feature), and you can optionally launch straight \
+             into hosting, joining, or observing below.",
+        );
+        ui.add_enabled_ui(self.cfg.multiplayer, |ui| {
+            ui.indent("multiplayer_setup", |ui| {
+                let mp = &mut self.ui.multiplayer;
+                ui.horizontal_wrapped(|ui| {
+                    ui.label("Launch:");
+                    let is_single = matches!(mp.mode, MultiplayerLaunchMode::SinglePlayer);
+                    let is_host = matches!(mp.mode, MultiplayerLaunchMode::Host { .. });
+                    let is_join = matches!(mp.mode, MultiplayerLaunchMode::Join { .. });
+                    let is_observe = matches!(mp.mode, MultiplayerLaunchMode::Observe { .. });
+                    if ui.radio(is_single, "In-game menu").clicked() && !is_single {
+                        mp.mode = MultiplayerLaunchMode::SinglePlayer;
+                    }
+                    if ui.radio(is_host, "Host").clicked() && !is_host {
+                        mp.mode = MultiplayerLaunchMode::Host {
+                            port: DEFAULT_MP_PORT,
+                            session_name: String::new(),
+                        };
+                    }
+                    if ui.radio(is_join, "Join").clicked() && !is_join {
+                        mp.mode = MultiplayerLaunchMode::Join {
+                            addr: format!("127.0.0.1:{DEFAULT_MP_PORT}"),
+                        };
+                    }
+                    if ui.radio(is_observe, "Observe").clicked() && !is_observe {
+                        mp.mode = MultiplayerLaunchMode::Observe {
+                            addr: format!("127.0.0.1:{DEFAULT_MP_PORT}"),
+                        };
+                    }
+                });
+                match &mut mp.mode {
+                    MultiplayerLaunchMode::SinglePlayer => {}
+                    MultiplayerLaunchMode::Host { port, session_name } => {
+                        ui.horizontal(|ui| {
+                            ui.label("Port:");
+                            ui.add(egui::DragValue::new(port).range(1..=u16::MAX));
+                            ui.label("Session:");
+                            ui.text_edit_singleline(session_name);
+                        });
+                    }
+                    MultiplayerLaunchMode::Join { addr }
+                    | MultiplayerLaunchMode::Observe { addr } => {
+                        ui.horizontal(|ui| {
+                            ui.label("Address:");
+                            ui.text_edit_singleline(addr);
+                        });
+                    }
+                }
+                if mp.is_active() {
+                    ui.horizontal(|ui| {
+                        ui.label("Player name:");
+                        ui.text_edit_singleline(&mut mp.player_name);
+                        ui.label("Password:");
+                        ui.add(egui::TextEdit::singleline(&mut mp.password).password(true));
+                    });
+                }
+            });
+        });
+        changed
     }
 }
 

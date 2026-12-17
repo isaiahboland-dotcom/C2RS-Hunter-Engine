@@ -8,6 +8,12 @@ use c2_pad::Action as Pad;
 use super::*;
 use crate::settings::KILL_NOTICE;
 
+#[cfg(feature = "multiplayer")]
+thread_local! {
+    static MP_OTHERS: std::cell::RefCell<Vec<c2_core::dino::HunterView>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
 impl HuntView {
     /// Controls from the player's key bindings (`ProcessControls`), and a
     /// gamepad's (`c2_pad`): the left stick walks (past a third of the way,
@@ -690,14 +696,40 @@ impl HuntView {
         let touch_axes = self.touch.axes;
         let touch_run = self.touch.run;
         let view = &mut self.view;
+        #[cfg(feature = "multiplayer")]
+        let mp_seen = self.events.len();
+        #[cfg(feature = "multiplayer")]
+        let mut others = MP_OTHERS.with(|cell| std::mem::take(&mut *cell.borrow_mut()));
+        #[cfg(feature = "multiplayer")]
+        {
+            others.clear();
+            if let Some(obs) = self.observer.as_ref() {
+                others.extend(obs.remote_hunters().iter().map(|rh| {
+                    let head_y = if rh.stance == c2_multiplayer::hnet_proto::types::Stance::Crouch {
+                        c2_core::player::HEAD_CROUCH
+                    } else {
+                        c2_core::player::HEAD_STAND
+                    };
+                    c2_core::dino::HunterView {
+                        alpha: rh.alpha,
+                        x: rh.pos[0],
+                        y: rh.pos[1],
+                        z: rh.pos[2],
+                        head_y,
+                        alive: rh.life == c2_multiplayer::hnet_proto::types::Life::Alive,
+                        underwater: rh.stance
+                            == c2_multiplayer::hnet_proto::types::Stance::Underwater,
+                        observer: false,
+                    }
+                }));
+            }
+        }
         let events = &mut self.events;
         let prev_cam = &mut self.prev_cam;
         #[cfg(feature = "lua")]
         let message = &mut self.message;
-        #[cfg(feature = "multiplayer")]
-        let observer = &mut self.observer;
-        #[cfg(feature = "multiplayer")]
-        let mut mp_err: Option<anyhow::Error> = None;
+
+        let mut ticks = 0u32;
 
         run_tick_loop(
             &mut self.acc_ms,
@@ -707,38 +739,7 @@ impl HuntView {
             hin,
             dt,
             |hunt, input| {
-                #[cfg(feature = "multiplayer")]
-                let seen = events.len();
-                #[cfg(feature = "multiplayer")]
-                let others: Vec<c2_core::dino::HunterView> = observer
-                    .as_ref()
-                    .map(|obs| {
-                        obs.remote_hunters()
-                            .iter()
-                            .map(|rh| {
-                                let head_y = if rh.stance
-                                    == c2_multiplayer::hnet_proto::types::Stance::Crouch
-                                {
-                                    c2_core::player::HEAD_CROUCH
-                                } else {
-                                    c2_core::player::HEAD_STAND
-                                };
-                                c2_core::dino::HunterView {
-                                    alpha: rh.alpha,
-                                    x: rh.pos[0],
-                                    y: rh.pos[1],
-                                    z: rh.pos[2],
-                                    head_y,
-                                    alive: rh.life
-                                        == c2_multiplayer::hnet_proto::types::Life::Alive,
-                                    underwater: rh.stance
-                                        == c2_multiplayer::hnet_proto::types::Stance::Underwater,
-                                    observer: false,
-                                }
-                            })
-                            .collect()
-                    })
-                    .unwrap_or_default();
+                ticks += 1;
                 step_hunt(
                     hunt,
                     view,
@@ -753,21 +754,29 @@ impl HuntView {
                     #[cfg(feature = "lua")]
                     message,
                 );
-                #[cfg(feature = "multiplayer")]
-                if mp_err.is_none() {
-                    if let Some(obs) = observer.as_mut() {
-                        if let Err(e) =
-                            obs.step_events_with_area(hunt, view.area(), &events[seen..])
-                        {
-                            mp_err = Some(e);
-                        }
-                    }
-                }
             },
         );
+        self.perf_ticks = ticks;
+
+        #[cfg(feature = "multiplayer")]
+        MP_OTHERS.with(|cell| {
+            *cell.borrow_mut() = others;
+        });
 
         #[cfg(feature = "multiplayer")]
         {
+            let net_t0 = std::time::Instant::now();
+            let mp_err = if let Some(obs) = self.observer.as_mut() {
+                obs.step_events_with_area(&mut self.hunt, self.view.area(), &self.events[mp_seen..])
+                    .err()
+            } else {
+                None
+            };
+            self.perf_net_ms = if self.observer.is_some() {
+                net_t0.elapsed().as_secs_f32() * 1000.0
+            } else {
+                0.0
+            };
             for (_, ttl) in &mut self.mp_shots {
                 *ttl -= dt;
             }
@@ -792,11 +801,15 @@ impl HuntView {
             if let Some(err) = mp_err {
                 tracing::warn!("multiplayer session error, exiting hunt: {err}");
                 self.observer = None;
-                self.flow.done = true;
+                if self.hunt.death.is_none() {
+                    self.flow.done = true;
+                }
             } else if let Some(msg) = ended {
                 tracing::warn!("multiplayer session ended, exiting hunt: {msg}");
                 self.observer = None;
-                self.flow.done = true;
+                if self.hunt.death.is_none() {
+                    self.flow.done = true;
+                }
             }
         }
     }

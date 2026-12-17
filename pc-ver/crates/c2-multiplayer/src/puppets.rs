@@ -19,6 +19,7 @@ use crate::synthetic::SpeciesMap;
 #[derive(Debug, Clone, Copy, Default)]
 struct PuppetMeta {
     wire_id: u16,
+    herd_idx: usize,
     hidden: bool,
     life: u8,
 }
@@ -36,6 +37,27 @@ impl PuppetBridge {
         self.meta.clear();
     }
 
+    /// Refreshes cached `herd.chars` indices for all tracked puppets in one pass.
+    fn refresh_indices(&mut self, herd: &Herd) {
+        for (idx, ch) in herd.chars.iter().enumerate() {
+            if ch.puppet {
+                let wire_id = (ch.uid() & !PUPPET_UID) as u16;
+                if let Some(meta) = self.meta.get_mut(&wire_id) {
+                    meta.herd_idx = idx;
+                }
+            }
+        }
+    }
+
+    fn update_existing_puppet(herd: &mut Herd, idx: usize, ctype: usize, ai: i32) {
+        let ch = &mut herd.chars[idx];
+        ch.ctype = ctype;
+        ch.ai = ai;
+        if ch.scale <= 0.0 {
+            ch.scale = 1.0;
+        }
+    }
+
     /// Ensures a C2RS puppet exists for `wire_id` and `ctype`, returning its index in `herd.chars`.
     pub fn ensure_puppet(&mut self, herd: &mut Herd, wire_id: u16, ctype: usize) -> Option<usize> {
         if wire_id == 0 {
@@ -48,18 +70,45 @@ impl PuppetBridge {
             .filter(|&ai| ai != 0)
             .unwrap_or(1);
         let target_uid = PUPPET_UID | u32::from(wire_id);
-        if let Some(idx) = herd.chars.iter().position(|c| c.uid() == target_uid) {
-            herd.chars[idx].ctype = ctype;
-            herd.chars[idx].ai = ai;
-            if herd.chars[idx].scale <= 0.0 {
-                herd.chars[idx].scale = 1.0;
+        if let Some(&meta) = self.meta.get(&wire_id) {
+            if herd
+                .chars
+                .get(meta.herd_idx)
+                .is_some_and(|c| c.uid() == target_uid)
+            {
+                Self::update_existing_puppet(herd, meta.herd_idx, ctype, ai);
+                return Some(meta.herd_idx);
             }
+            self.refresh_indices(herd);
+            if let Some(&refreshed) = self.meta.get(&wire_id) {
+                if herd
+                    .chars
+                    .get(refreshed.herd_idx)
+                    .is_some_and(|c| c.uid() == target_uid)
+                {
+                    Self::update_existing_puppet(herd, refreshed.herd_idx, ctype, ai);
+                    return Some(refreshed.herd_idx);
+                }
+            }
+        }
+        if let Some(idx) = herd.chars.iter().position(|c| c.uid() == target_uid) {
+            Self::update_existing_puppet(herd, idx, ctype, ai);
+            self.meta
+                .entry(wire_id)
+                .and_modify(|m| m.herd_idx = idx)
+                .or_insert(PuppetMeta {
+                    wire_id,
+                    herd_idx: idx,
+                    hidden: false,
+                    life: 0,
+                });
             return Some(idx);
         }
         let ch = Character {
             ctype,
             ai,
             scale: 1.0,
+            pp_morph_time: c2_core::dino::PMORPH_TIME,
             ..Default::default()
         };
         let idx = herd.chars.len();
@@ -72,6 +121,7 @@ impl PuppetBridge {
             wire_id,
             PuppetMeta {
                 wire_id,
+                herd_idx: idx,
                 hidden: false,
                 life: 0,
             },
@@ -82,8 +132,22 @@ impl PuppetBridge {
     /// Removes the C2RS puppet for `wire_id` if present.
     pub fn despawn(&mut self, herd: &mut Herd, wire_id: u16) {
         let target_uid = PUPPET_UID | u32::from(wire_id);
+        if let Some(meta) = self.meta.remove(&wire_id) {
+            if herd
+                .chars
+                .get(meta.herd_idx)
+                .is_some_and(|c| c.uid() == target_uid)
+            {
+                herd.chars.remove(meta.herd_idx);
+                for other in self.meta.values_mut() {
+                    if other.herd_idx > meta.herd_idx {
+                        other.herd_idx -= 1;
+                    }
+                }
+                return;
+            }
+        }
         herd.chars.retain(|c| c.uid() != target_uid);
-        self.meta.remove(&wire_id);
     }
 
     /// Applies sampled `hnet` creatures to C2RS's puppets in `herd`.
@@ -115,6 +179,8 @@ impl PuppetBridge {
             ch.beta = s.view.tilt_pitch;
             ch.gamma = s.view.tilt_roll;
             ch.phase = usize::from(s.view.clip);
+            ch.prev_phase = ch.phase;
+            ch.pp_morph_time = c2_core::dino::PMORPH_TIME;
             ch.ftime = i32::from(s.view.clip_time);
             ch.health = i32::from(s.view.health.0);
             ch.scale = if s.view.scale > 0.0 {
@@ -278,5 +344,30 @@ mod tests {
         };
         bridge.apply_samples(&mut herd, &species, &[scaled_sample]);
         assert_eq!(herd.chars[0].scale, 1.75);
+    }
+
+    #[test]
+    fn cached_herd_indices_survive_despawn_and_external_shift() {
+        let mut herd = Herd::default();
+        // Prepend a non-puppet character so puppets start at index 1+.
+        herd.chars.push(Character::default());
+
+        let mut bridge = PuppetBridge::default();
+        let idx1 = bridge.ensure_puppet(&mut herd, 10, 0).expect("puppet 10");
+        let idx2 = bridge.ensure_puppet(&mut herd, 20, 0).expect("puppet 20");
+        let idx3 = bridge.ensure_puppet(&mut herd, 30, 0).expect("puppet 30");
+        assert_eq!((idx1, idx2, idx3), (1, 2, 3));
+
+        // Despawn middle puppet: puppet 30 shifts from index 3 to 2.
+        bridge.despawn(&mut herd, 20);
+        assert_eq!(bridge.ensure_puppet(&mut herd, 10, 0), Some(1));
+        assert_eq!(bridge.ensure_puppet(&mut herd, 30, 0), Some(2));
+
+        // Externally remove the non-puppet character at index 0: puppets shift down by 1.
+        herd.chars.remove(0);
+        assert_eq!(bridge.ensure_puppet(&mut herd, 30, 0), Some(1));
+        assert_eq!(bridge.ensure_puppet(&mut herd, 10, 0), Some(0));
+        assert_eq!(herd.chars[0].uid(), PUPPET_UID | 10);
+        assert_eq!(herd.chars[1].uid(), PUPPET_UID | 30);
     }
 }

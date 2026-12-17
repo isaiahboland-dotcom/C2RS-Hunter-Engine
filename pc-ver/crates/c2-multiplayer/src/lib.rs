@@ -12,6 +12,7 @@ pub mod observer;
 pub mod puppets;
 pub mod replay;
 pub mod sim;
+pub mod stats;
 pub mod synthetic;
 
 pub use hnet;

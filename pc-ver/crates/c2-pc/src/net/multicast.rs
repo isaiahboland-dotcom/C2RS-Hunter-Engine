@@ -51,13 +51,11 @@ mod android_jni {
 
     unsafe fn with_env<T>(vm: *mut JavaVM, f: impl FnOnce(*mut JNIEnv) -> Result<T>) -> Result<T> {
         let mut env: *mut c_void = null_mut();
-        let get_env = (**vm).GetEnv.context("JNI GetEnv missing")?;
+        let get_env = (**vm).v1_4.GetEnv;
         let status = get_env(vm, &mut env, JNI_VERSION_1_6 as i32);
         let mut attached = false;
         if status == JNI_EDETACHED {
-            let attach = (**vm)
-                .AttachCurrentThread
-                .context("JNI AttachCurrentThread missing")?;
+            let attach = (**vm).v1_4.AttachCurrentThread;
             let rc = attach(vm, &mut env, null_mut());
             if rc != JNI_OK || env.is_null() {
                 bail!("JNI AttachCurrentThread failed ({rc})");
@@ -68,21 +66,15 @@ mod android_jni {
         }
         let result = f(env.cast::<JNIEnv>());
         if attached {
-            if let Some(detach) = (**vm).DetachCurrentThread {
-                let _ = detach(vm);
-            }
+            let _ = ((**vm).v1_4.DetachCurrentThread)(vm);
         }
         result
     }
 
     unsafe fn check_exc(env: *mut JNIEnv, context: &str) -> Result<()> {
-        let exc_check = (**env)
-            .ExceptionCheck
-            .context("JNI ExceptionCheck missing")?;
-        if exc_check(env) != 0 {
-            if let Some(clear) = (**env).ExceptionClear {
-                clear(env);
-            }
+        let exc_check = (**env).v1_6.ExceptionCheck;
+        if exc_check(env) {
+            ((**env).v1_6.ExceptionClear)(env);
             bail!("Java exception during {context}");
         }
         Ok(())
@@ -94,7 +86,7 @@ mod android_jni {
         name: &CStr,
         sig: &CStr,
     ) -> Result<jmethodID> {
-        let get_method = (**env).GetMethodID.context("JNI GetMethodID missing")?;
+        let get_method = (**env).v1_6.GetMethodID;
         let mid = get_method(env, class, name.as_ptr(), sig.as_ptr());
         check_exc(env, name.to_str().unwrap_or("GetMethodID"))?;
         if mid.is_null() {
@@ -106,14 +98,14 @@ mod android_jni {
     struct LocalRef {
         env: *mut JNIEnv,
         obj: jobject,
-        del: unsafe extern "C" fn(*mut JNIEnv, jobject),
+        del: unsafe extern "system" fn(*mut JNIEnv, jobject),
     }
 
     impl LocalRef {
         fn new(
             env: *mut JNIEnv,
             obj: jobject,
-            del: unsafe extern "C" fn(*mut JNIEnv, jobject),
+            del: unsafe extern "system" fn(*mut JNIEnv, jobject),
         ) -> Self {
             Self { env, obj, del }
         }
@@ -134,20 +126,12 @@ mod android_jni {
 
     unsafe fn acquire_lock(vm: *mut JavaVM, activity: jobject) -> Result<MulticastLock> {
         with_env(vm, |env| {
-            let get_class = (**env)
-                .GetObjectClass
-                .context("JNI GetObjectClass missing")?;
-            let del_local = (**env)
-                .DeleteLocalRef
-                .context("JNI DeleteLocalRef missing")?;
-            let new_str = (**env).NewStringUTF.context("JNI NewStringUTF missing")?;
-            let call_obj = (**env)
-                .CallObjectMethodA
-                .context("JNI CallObjectMethodA missing")?;
-            let call_void = (**env)
-                .CallVoidMethodA
-                .context("JNI CallVoidMethodA missing")?;
-            let new_global = (**env).NewGlobalRef.context("JNI NewGlobalRef missing")?;
+            let get_class = (**env).v1_6.GetObjectClass;
+            let del_local = (**env).v1_6.DeleteLocalRef;
+            let new_str = (**env).v1_6.NewStringUTF;
+            let call_obj = (**env).v1_6.CallObjectMethodA;
+            let call_void = (**env).v1_6.CallVoidMethodA;
+            let new_global = (**env).v1_6.NewGlobalRef;
 
             let act_cls = LocalRef::new(env, get_class(env, activity), del_local);
             check_exc(env, "GetObjectClass(activity)")?;
@@ -208,7 +192,7 @@ mod android_jni {
             let acquire = method(env, lock_cls.as_ptr(), c"acquire", c"()V")?;
             drop(lock_cls);
 
-            let ref_arg = [jvalue { z: 0 }];
+            let ref_arg = [jvalue { z: false }];
             call_void(env, lock_local.as_ptr(), set_ref, ref_arg.as_ptr());
             check_exc(env, "MulticastLock.setReferenceCounted")?;
 
@@ -229,28 +213,18 @@ mod android_jni {
 
     unsafe fn release_lock(vm: *mut JavaVM, lock: jobject) {
         let _ = with_env(vm, |env| {
-            let get_class = (**env)
-                .GetObjectClass
-                .context("JNI GetObjectClass missing")?;
-            let del_local = (**env)
-                .DeleteLocalRef
-                .context("JNI DeleteLocalRef missing")?;
-            let call_bool = (**env)
-                .CallBooleanMethodA
-                .context("JNI CallBooleanMethodA missing")?;
-            let call_void = (**env)
-                .CallVoidMethodA
-                .context("JNI CallVoidMethodA missing")?;
-            let del_global = (**env)
-                .DeleteGlobalRef
-                .context("JNI DeleteGlobalRef missing")?;
+            let get_class = (**env).v1_6.GetObjectClass;
+            let del_local = (**env).v1_6.DeleteLocalRef;
+            let call_bool = (**env).v1_6.CallBooleanMethodA;
+            let call_void = (**env).v1_6.CallVoidMethodA;
+            let del_global = (**env).v1_6.DeleteGlobalRef;
 
             let lock_cls = get_class(env, lock);
             if !lock_cls.is_null() {
                 if let Ok(is_held) = method(env, lock_cls, c"isHeld", c"()Z") {
                     let held = call_bool(env, lock, is_held, null_mut());
                     let _ = check_exc(env, "MulticastLock.isHeld");
-                    if held != 0 {
+                    if held {
                         if let Ok(release) = method(env, lock_cls, c"release", c"()V") {
                             call_void(env, lock, release, null_mut());
                             let _ = check_exc(env, "MulticastLock.release");
@@ -287,7 +261,6 @@ mod tests {
 
     #[test]
     fn desktop_multicast_lock_is_a_clean_noop() {
-        let lock = MulticastLock::acquire().expect("acquire");
-        drop(lock);
+        MulticastLock::acquire().expect("acquire");
     }
 }

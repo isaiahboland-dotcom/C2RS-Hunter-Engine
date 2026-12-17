@@ -253,6 +253,8 @@ impl Menu {
             term.offer_hardcore(hardcore);
         }
         term.survival = self.survival_labels();
+        term.multiplayer = cfg!(feature = "multiplayer")
+            && super::OFFER_MULTIPLAYER.get().copied().unwrap_or(true);
         term.tranq = self.tranq();
         // The field manual is the specimen database here (PC, Android).
         term.specimen_db = true;
@@ -405,6 +407,10 @@ impl Menu {
                 }
             }
             Outcome::Options => self.screen = Screen::Options,
+            #[cfg(feature = "multiplayer")]
+            Outcome::Multiplayer => self.open_multiplayer(),
+            #[cfg(not(feature = "multiplayer"))]
+            Outcome::Multiplayer => {}
             Outcome::Hunters => {
                 self.name = self.me().map(|p| p.player_name()).unwrap_or_default();
                 self.picked = self.player;

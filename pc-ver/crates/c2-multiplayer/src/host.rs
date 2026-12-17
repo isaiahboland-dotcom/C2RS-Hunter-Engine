@@ -1146,10 +1146,8 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
     }
 
     fn cached_species_ref(&mut self, ctype: usize, species_id: &str) -> Option<Ref> {
-        if let Some(&cached) = self.ctype_refs.get(ctype) {
-            if let Some(resolved) = cached {
-                return resolved;
-            }
+        if let Some(&Some(resolved)) = self.ctype_refs.get(ctype) {
+            return resolved;
         }
         let resolved = self.species_ref(species_id);
         if ctype >= self.ctype_refs.len() {

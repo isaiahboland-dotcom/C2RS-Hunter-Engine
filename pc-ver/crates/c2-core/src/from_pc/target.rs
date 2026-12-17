@@ -145,7 +145,10 @@ impl Target {
                     || self.is_app_file(build, path)
             }
             Self::Android => {
-                path.starts_with("game/") || path == "balance.toml" || path == "offer-survival"
+                path.starts_with("game/")
+                    || path == "balance.toml"
+                    || path == "offer-survival"
+                    || path == "offer-multiplayer"
             }
             Self::App(app) => path == app.staged_name(),
         }

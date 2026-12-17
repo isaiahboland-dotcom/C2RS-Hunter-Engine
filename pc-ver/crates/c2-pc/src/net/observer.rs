@@ -18,6 +18,7 @@ use c2_multiplayer::hnet_proto::types::{Reason, Ref};
 use c2_multiplayer::host::HOST_PLAYER_ID;
 use c2_multiplayer::hunter::{HunterState, RemoteHunter};
 use c2_multiplayer::observer::{connect_udp, BoxedObserverClient, ObserverConfig, ObserverState};
+use c2_multiplayer::stats::{ClientNetStats, NetStats};
 use c2_multiplayer::synthetic::grid_from_map;
 
 use super::host::HostSession;
@@ -413,6 +414,24 @@ impl ObserverSession {
         match &mut self.inner {
             SessionInner::Host(host) => Some(host),
             SessionInner::Observer(_) | SessionInner::Hunter(_) => None,
+        }
+    }
+
+    /// Current client-side network diagnostics (default for host sessions).
+    pub fn stats(&self) -> ClientNetStats {
+        match &self.inner {
+            SessionInner::Observer(obs) => obs.client.stats(),
+            SessionInner::Hunter(hunter) => hunter.stats(),
+            SessionInner::Host(_) => ClientNetStats::default(),
+        }
+    }
+
+    /// Unified network diagnostics for the active session (host or client).
+    pub fn net_stats(&self) -> NetStats {
+        match &self.inner {
+            SessionInner::Observer(obs) => NetStats::Client(obs.client.stats()),
+            SessionInner::Hunter(hunter) => NetStats::Client(hunter.stats()),
+            SessionInner::Host(host) => NetStats::Host(host.stats()),
         }
     }
 }

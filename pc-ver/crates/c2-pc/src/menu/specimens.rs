@@ -271,7 +271,10 @@ impl Specimens {
                 {
                     Some(k) => {
                         let aquatic = k >= menu_animals
-                            && menu.huntables.get(k).is_some_and(|h| (30..=34).contains(&h.ai));
+                            && menu
+                                .huntables
+                                .get(k)
+                                .is_some_and(|h| (30..=34).contains(&h.ai));
                         (k, if aquatic { Find::Aquatic } else { Find::Secret })
                     }
                     None => {

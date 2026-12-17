@@ -43,6 +43,7 @@ impl HuntView {
         let fog = fog.map(|c| crate::water_tint::deepened(c, depth.unwrap_or(0.0)));
         self.view.underwater_fog = fog;
         self.view.water_depth = depth.unwrap_or(0.0);
+        let draw_start = std::time::Instant::now();
         if !self.blacked_out() {
             self.draw_world(gpu, pass, aspect);
             self.draw_weather(gpu, pass);
@@ -75,6 +76,8 @@ impl HuntView {
         } else {
             self.draw_full_hud(screen, scale, aspect, &mut sprites);
         }
+        self.perf_draw_ms = draw_start.elapsed().as_secs_f32() * 1000.0;
+        self.draw_debug_hud(screen, scale, &mut sprites);
         self.hud.draw(gpu, pass, screen, &sprites);
     }
 
@@ -748,6 +751,148 @@ impl HuntView {
             let y = top + 4.0 * scale + shown as f32 * line_h;
             let prompt = format!("> {}_", self.chat_input);
             out.extend(self.hud.text(x, y, scale, [1.0, 0.95, 0.55, 1.0], &prompt));
+        }
+    }
+}
+
+impl HuntView {
+    /// Renders the F3 performance/network diagnostics overlay (and unobtrusive
+    /// connection-problem warning badge when the overlay is closed).
+    #[cfg_attr(not(feature = "multiplayer"), allow(unused_mut, unused_variables))]
+    fn draw_debug_hud(&self, screen: (u32, u32), scale: f32, out: &mut Vec<Sprite>) {
+        if !self.debug_hud {
+            #[cfg(feature = "multiplayer")]
+            if let Some(obs) = &self.observer {
+                if let c2_multiplayer::stats::NetStats::Client(c) = obs.net_stats() {
+                    if c.connection_problem {
+                        let badge = "NET!";
+                        let pad = 4.0 * scale;
+                        let w = badge.len() as f32 * 8.0 * scale + pad * 2.0;
+                        let h = 8.0 * scale + pad * 2.0;
+                        let x = (screen.0 as f32 - w - 8.0 * scale).max(8.0 * scale);
+                        let y = 8.0 * scale;
+                        out.extend(self.hud.rect(x, y, w, h, [0.45, 0.08, 0.08, 0.8]));
+                        out.extend(self.hud.text(
+                            x + pad,
+                            y + pad,
+                            scale,
+                            [1.0, 0.45, 0.35, 1.0],
+                            badge,
+                        ));
+                    }
+                }
+            }
+            return;
+        }
+
+        let normal = [0.88, 0.94, 0.86, 1.0];
+        let accent = [1.0, 0.92, 0.55, 1.0];
+        let warn = [1.0, 0.42, 0.35, 1.0];
+
+        let active_herd = self
+            .hunt
+            .herd
+            .chars
+            .iter()
+            .filter(|c| c.health > 0 && c.ai >= 10)
+            .count();
+
+        let mut lines: Vec<(String, [f32; 4])> = vec![
+            (
+                format!(
+                    "{:.0} FPS  step {:.1}ms  net {:.1}ms  draw {:.1}ms",
+                    self.view.fps, self.perf_step_ms, self.perf_net_ms, self.perf_draw_ms
+                ),
+                accent,
+            ),
+            (
+                format!(
+                    "ticks {}  herd {}/{}",
+                    self.perf_ticks,
+                    active_herd,
+                    self.hunt.herd.chars.len()
+                ),
+                normal,
+            ),
+        ];
+
+        #[cfg(feature = "multiplayer")]
+        if let Some(obs) = &self.observer {
+            use c2_multiplayer::stats::NetStats;
+            match obs.net_stats() {
+                NetStats::Client(c) => {
+                    lines.push((
+                        format!(
+                            "RTT {:.0}ms (+-{:.0})  loss {:.1}%  tx/rx {:.1}/{:.1} kbps",
+                            c.rtt_ms, c.rttvar_ms, c.loss_pct, c.tx_kbps, c.rx_kbps
+                        ),
+                        normal,
+                    ));
+                    lines.push((
+                        format!(
+                            "D {:.0}ms  jit {:.1}ms  snap {:.1}% ({:.0}ms)  tracked {}",
+                            c.interp_delay_ms,
+                            c.jitter_ms,
+                            c.snap_loss_pct,
+                            c.snap_interval_ms,
+                            c.tracked_creatures
+                        ),
+                        normal,
+                    ));
+                    if c.connection_problem || c.host_overloaded {
+                        let msg = match (c.connection_problem, c.host_overloaded) {
+                            (true, true) => "WARN: CONNECTION PROBLEM + HOST OVERLOADED",
+                            (true, false) => "WARN: CONNECTION PROBLEM",
+                            (false, true) => "WARN: HOST OVERLOADED",
+                            _ => "",
+                        };
+                        lines.push((msg.to_owned(), warn));
+                    }
+                }
+                NetStats::Host(h) => {
+                    lines.push((
+                        format!(
+                            "HOST {}Hz  up {}/{} B/s{}",
+                            h.snapshot_rate_hz,
+                            h.upload_bps,
+                            h.upload_cap_bps,
+                            if h.overloaded { " [OVERLOAD]" } else { "" }
+                        ),
+                        if h.overloaded { warn } else { accent },
+                    ));
+                    for p in h.peers.iter().take(6) {
+                        lines.push((
+                            format!(
+                                "P{} {}  RTT {:.0}ms  loss {:.1}%  bud {}B  resync {}",
+                                p.player, p.name, p.rtt_ms, p.loss_pct, p.budget_bytes, p.resyncs
+                            ),
+                            normal,
+                        ));
+                    }
+                }
+            }
+        }
+
+        let char_w = 8.0 * scale;
+        let line_h = 10.0 * scale;
+        let pad = 6.0 * scale;
+        let max_chars = lines
+            .iter()
+            .map(|(l, _)| l.chars().count())
+            .max()
+            .unwrap_or(0);
+        let box_w = (max_chars as f32 * char_w + pad * 2.0).min(screen.0 as f32 - 16.0 * scale);
+        let box_h = lines.len() as f32 * line_h + pad * 2.0;
+        let box_x = (screen.0 as f32 - box_w - 8.0 * scale).max(8.0 * scale);
+        let box_y = 8.0 * scale;
+
+        out.extend(
+            self.hud
+                .rect(box_x, box_y, box_w, box_h, [0.0, 0.0, 0.0, 0.65]),
+        );
+        for (i, (line, col)) in lines.iter().enumerate() {
+            let y = box_y + pad + i as f32 * line_h;
+            out.extend(self.hud.text(box_x + pad, y, scale, *col, line));
         }
     }
 }

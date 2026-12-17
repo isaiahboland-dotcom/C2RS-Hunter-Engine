@@ -326,6 +326,11 @@ pub static MENU_ART: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 /// mobile APK offer it too; otherwise the menus never show it.
 pub static OFFER_SURVIVAL: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
 
+/// Multiplayer offered on the main menu (`--offer-multiplayer` /
+/// `--no-multiplayer`). Unset defaults to offered when compiled with the
+/// `multiplayer` feature.
+pub static OFFER_MULTIPLAYER: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+
 /// The experimental mobile layout of the hunt setup (`--mobile-menu`).
 pub static MOBILE_MENU: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
 

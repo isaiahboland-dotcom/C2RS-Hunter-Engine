@@ -432,7 +432,7 @@ fn android_package(folder: &str, dir: &Path) -> Option<Build> {
         })
         .collect();
     areas.sort();
-    for name in ["balance.toml", "offer-survival", INFO] {
+    for name in ["balance.toml", "offer-survival", "offer-multiplayer", INFO] {
         let source = top.join(name);
         match std::fs::symlink_metadata(&source) {
             Ok(m) if m.is_file() => files.push(File {

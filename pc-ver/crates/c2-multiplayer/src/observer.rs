@@ -16,6 +16,7 @@ use hnet_proto::types::{Engine, Hash33, Reason, Time32};
 
 use crate::mod_join::{apply_client_caps, ModJoinConfig, ModJoinState};
 use crate::puppets::PuppetBridge;
+use crate::stats::{client_net_stats, BandwidthMeter, ClientNetStats};
 use crate::synthetic::SpeciesMap;
 use crate::Error;
 
@@ -87,6 +88,8 @@ pub struct ObserverClient<S: DatagramSocket, C: Clock> {
     species: SpeciesMap,
     world: Option<WorldView>,
     last_render_time: Option<Time32>,
+    connection_problem: bool,
+    bandwidth: BandwidthMeter,
 }
 
 impl<S: DatagramSocket, C: Clock> ObserverClient<S, C> {
@@ -118,6 +121,8 @@ impl<S: DatagramSocket, C: Clock> ObserverClient<S, C> {
             species: SpeciesMap::default(),
             world: None,
             last_render_time: None,
+            connection_problem: false,
+            bandwidth: BandwidthMeter::default(),
         })
     }
 
@@ -206,6 +211,9 @@ impl<S: DatagramSocket, C: Clock> ObserverClient<S, C> {
                 ClientEvent::Despawn(d) => {
                     self.puppets.despawn(herd, d.creature);
                 }
+                ClientEvent::ConnectionProblem { on } => {
+                    self.connection_problem = on;
+                }
                 ClientEvent::Ended { reason, text } => {
                     self.puppets.clear(herd);
                     self.world = None;
@@ -228,7 +236,16 @@ impl<S: DatagramSocket, C: Clock> ObserverClient<S, C> {
         }
 
         self.client.flush();
+        if let Some(c) = self.client.stats() {
+            self.bandwidth
+                .update(self.client.now_us(), c.bytes_sent, c.bytes_received);
+        }
         Ok(())
+    }
+
+    /// Current network and interpolation diagnostics for this observer client.
+    pub fn stats(&self) -> ClientNetStats {
+        client_net_stats(&self.client, &self.bandwidth, self.connection_problem)
     }
 
     /// Current high-level observer state.

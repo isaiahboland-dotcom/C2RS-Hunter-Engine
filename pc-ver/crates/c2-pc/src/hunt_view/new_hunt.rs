@@ -64,6 +64,7 @@ impl HuntView {
         Self::new_hunt_inner(view, species, infos, anims, seed, setup, mee, false)
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn new_hunt_inner(
         view: &AreaView,
         species: Vec<c2_core::dino::Species>,
