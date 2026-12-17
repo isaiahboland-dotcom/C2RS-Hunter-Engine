@@ -22,6 +22,7 @@ mod home;
 mod lan;
 mod menu;
 mod new_instance;
+mod picture;
 mod play;
 mod recipes;
 mod screen;

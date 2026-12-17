@@ -12,9 +12,12 @@ const MIN_W: f32 = 250.0;
 const H: f32 = 132.0;
 const GAP: f32 = 8.0;
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn show(
     ui: &mut egui::Ui,
     items: &[Item],
+    art: &mut art::Pictures,
+    choices: &std::collections::BTreeMap<PathBuf, art::Choice>,
     in_use: Option<&Path>,
     mode: crate::Mode,
     busy: bool,
@@ -24,6 +27,7 @@ pub(super) fn show(
     let cols = (((avail + GAP) / (MIN_W + GAP)).floor() as usize).max(1);
     let w = ((avail - GAP * (cols - 1) as f32) / cols as f32).floor();
     let n = items.len() + 1;
+    art.begin_frame();
     for row in 0..n.div_ceil(cols) {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = GAP;
@@ -37,10 +41,20 @@ pub(super) fn show(
                 } else {
                     (1.0, theme::card_line())
                 };
-                ui.painter().rect(
+                ui.painter().rect_filled(rect, 6.0, theme::panel());
+                // Only a box that shows on screen reads its folders.
+                if let Some(it) = items.get(i).filter(|_| ui.is_rect_visible(rect)) {
+                    let picture = art
+                        .found(&it.path, &it.art_folders)
+                        .and_then(|f| art::Pictures::chosen(f, &it.path, choices.get(&it.path)))
+                        .map(Path::to_path_buf);
+                    if let Some(tex) = picture.and_then(|p| art.texture(ui.ctx(), &p)) {
+                        art::paint(ui, rect.shrink(1.0), 6, &tex);
+                    }
+                }
+                ui.painter().rect_stroke(
                     rect,
                     6.0,
-                    theme::panel(),
                     egui::Stroke::new(width, line),
                     egui::StrokeKind::Inside,
                 );
@@ -70,6 +84,9 @@ pub(super) fn show(
             }
         });
         ui.add_space(GAP);
+    }
+    if art.waiting() {
+        ui.ctx().request_repaint();
     }
 }
 
@@ -160,6 +177,13 @@ fn options_menu(ui: &mut egui::Ui, it: &Item, mode: crate::Mode, ask: &mut Ask) 
         *ask = Ask::Clone(p());
     }
     if ui
+        .button("Picture...")
+        .on_hover_text("The picture behind this box, from its base game and add-ons.")
+        .clicked()
+    {
+        *ask = Ask::Picture(p());
+    }
+    if ui
         .button("Fix missing")
         .on_hover_text(
             "Looks for its base game and downloads in the mod and add-on folders (Settings) \
@@ -246,6 +270,7 @@ mod tests {
             base: "c2".into(),
             missing: 2,
             played: 0,
+            art_folders: Vec::new(),
         }
     }
 
@@ -267,7 +292,16 @@ mod tests {
             let mut out = ctx.run_ui(input, |ui| {
                 egui::CentralPanel::default().show(ui, |ui| {
                     let mut ask = Ask::Nothing;
-                    show(ui, &items, None, crate::Mode::Full, false, &mut ask);
+                    show(
+                        ui,
+                        &items,
+                        &mut art::Pictures::default(),
+                        &Default::default(),
+                        None,
+                        crate::Mode::Full,
+                        false,
+                        &mut ask,
+                    );
                     match ask {
                         Ask::Nothing => {}
                         Ask::Play(_) => got = Some("play".to_string()),
@@ -340,7 +374,16 @@ mod tests {
                     .show(ui, |ui| {
                         view = ui.clip_rect();
                         let mut ask = Ask::Nothing;
-                        show(ui, &items, None, crate::Mode::Full, false, &mut ask);
+                        show(
+                            ui,
+                            &items,
+                            &mut art::Pictures::default(),
+                            &Default::default(),
+                            None,
+                            crate::Mode::Full,
+                            false,
+                            &mut ask,
+                        );
                     });
             });
         });

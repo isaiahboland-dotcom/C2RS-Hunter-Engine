@@ -19,6 +19,8 @@ pub(super) enum Dialog {
     /// The DHC OS terminal recommended before the instance's first Play
     /// (`dhc_hint.rs`); the game starts after the answer.
     Dhc(PathBuf),
+    /// The picture behind its box (`picture.rs`).
+    Picture(PathBuf),
 }
 
 /// Where Fix missing is.
@@ -68,6 +70,7 @@ impl Launcher {
                     .unwrap_or_default();
                 self.ui.dialog = Some(Dialog::Clone(p, name));
             }
+            Ask::Picture(p) => self.ui.dialog = Some(Dialog::Picture(p)),
             Ask::Delete(p) => self.ui.dialog = Some(Dialog::Delete(p)),
             Ask::FixMissing(p) => self.fix_missing(p),
             Ask::New => self.ui.dialog = Some(Dialog::New(String::new())),
@@ -225,10 +228,22 @@ impl Launcher {
             }
             return;
         }
+        if let Dialog::Picture(p) = &d {
+            let p = p.clone();
+            let mut done = false;
+            egui::Modal::new(egui::Id::unique("picture-dialog")).show(ctx, |ui| {
+                ui.set_width(560.0);
+                done = self.picture_ui(ui, &p);
+            });
+            if !done {
+                self.ui.dialog = Some(d);
+            }
+            return;
+        }
         egui::Modal::new(egui::Id::unique("instance-dialog")).show(ctx, |ui| {
             ui.set_width(420.0);
             match &mut d {
-                Dialog::Review(_) => done = true,
+                Dialog::Review(_) | Dialog::Picture(_) => done = true,
                 Dialog::Dhc(p) => {
                     if let Some(on) = Self::dhc_hint_ui(ui, "Turn on and play", "Play as it is") {
                         let p = p.clone();
@@ -317,7 +332,7 @@ impl Launcher {
             Dialog::Clone(from, name) => self.clone_recipe(&from, &name),
             Dialog::Delete(p) if !p.as_os_str().is_empty() => self.delete_instance(&p),
             Dialog::Dhc(_) => self.launch_game(false),
-            Dialog::Delete(_) | Dialog::Review(_) => {}
+            Dialog::Delete(_) | Dialog::Review(_) | Dialog::Picture(_) => {}
         }
     }
 
@@ -399,6 +414,7 @@ impl Launcher {
         self.cfg.accepted_overlays.remove(path);
         self.cfg.instance_builds.remove(path);
         self.cfg.playtime.remove(path);
+        self.cfg.card_art.remove(path);
         if self.cfg.recipe.as_ref().is_some_and(|u| u.path == path) {
             self.cfg.recipe = None;
         }
