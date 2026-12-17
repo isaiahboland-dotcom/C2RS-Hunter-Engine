@@ -32,12 +32,16 @@ pub(super) fn show(
                 let using = items
                     .get(i)
                     .is_some_and(|it| Some(it.path.as_path()) == in_use);
-                let width = if using { 2.5 } else { 1.5 };
+                let (width, line) = if using {
+                    (2.0, theme::gold())
+                } else {
+                    (1.0, theme::card_line())
+                };
                 ui.painter().rect(
                     rect,
                     6.0,
                     theme::panel(),
-                    egui::Stroke::new(width, theme::yellow()),
+                    egui::Stroke::new(width, line),
                     egui::StrokeKind::Inside,
                 );
                 let mut inner = ui.new_child(

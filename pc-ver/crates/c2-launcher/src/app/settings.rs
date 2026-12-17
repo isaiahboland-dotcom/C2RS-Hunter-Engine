@@ -13,7 +13,8 @@ impl Launcher {
             );
             let mut changed = false;
             for (look, name) in [
-                (theme::Look::Dhc, "DHC OS (default)"),
+                (theme::Look::Clean, "Clean (default)"),
+                (theme::Look::Dhc, "DHC OS"),
                 (theme::Look::Legacy, "Legacy"),
             ] {
                 changed |= ui.radio_value(&mut self.cfg.look, look, name).changed();

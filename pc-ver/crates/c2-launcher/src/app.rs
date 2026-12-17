@@ -156,11 +156,18 @@ pub(crate) fn style(ctx: &egui::Context) {
     ctx.set_visuals(v);
     let family = match theme::look() {
         theme::Look::Dhc => egui::FontFamily::Monospace,
-        theme::Look::Legacy => egui::FontFamily::Proportional,
+        theme::Look::Legacy | theme::Look::Clean => egui::FontFamily::Proportional,
     };
+    let clean = theme::look() == theme::Look::Clean;
     ctx.all_styles_mut(|s| {
         for font in s.text_styles.values_mut() {
             font.family = family.clone();
+        }
+        // Clean: roomier rows and buttons, easier to hit on a touch screen.
+        if clean {
+            s.spacing.item_spacing = egui::vec2(8.0, 6.0);
+            s.spacing.button_padding = egui::vec2(10.0, 4.0);
+            s.spacing.interact_size.y = 24.0;
         }
     });
     screen::scroll_style(ctx);

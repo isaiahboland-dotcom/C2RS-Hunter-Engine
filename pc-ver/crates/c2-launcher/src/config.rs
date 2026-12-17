@@ -977,10 +977,12 @@ mod tests {
     }
 
     #[test]
-    fn look_defaults_to_dhc_and_keeps_legacy() {
+    fn look_defaults_to_clean_and_keeps_the_others() {
         use crate::theme::Look;
         let old: Config = toml::from_str("show_advanced = true").expect("config before the look");
-        assert_eq!(old.look, Look::Dhc);
+        assert_eq!(old.look, Look::Clean);
+        let dhc: Config = toml::from_str("look = \"dhc\"").expect("dhc look");
+        assert_eq!(dhc.look, Look::Dhc);
         let legacy: Config = toml::from_str("look = \"legacy\"").expect("legacy look");
         assert_eq!(legacy.look, Look::Legacy);
     }
