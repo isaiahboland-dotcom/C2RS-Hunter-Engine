@@ -271,7 +271,7 @@ impl Menu {
         let g = self.geom();
         if !g.compact {
             let p = g.opt_panel();
-            self.term_text(out, p.0 + 20.0, HELP_Y, SMALL, AMBER(), &text, p.2 - 40.0);
+            self.term_text(out, p.0 + 20.0, HELP_Y, SMALL, AMBER, &text, p.2 - 40.0);
             return;
         }
         let back = self.back_rect();
@@ -279,7 +279,7 @@ impl Menu {
         let px = self.text_size(SMALL);
         let lines = wrap(&self.hud, px, g.right() - x, std::slice::from_ref(&text));
         for (i, l) in lines.iter().take(2).enumerate() {
-            self.text(out, x, 550.0 + i as f32 * 24.0, SMALL, AMBER(), l);
+            self.text(out, x, 550.0 + i as f32 * 24.0, SMALL, AMBER, l);
         }
     }
 
