@@ -38,18 +38,36 @@ impl PuppetBridge {
 
     /// Ensures a C2RS puppet exists for `wire_id` and `ctype`, returning its index in `herd.chars`.
     pub fn ensure_puppet(&mut self, herd: &mut Herd, wire_id: u16, ctype: usize) -> Option<usize> {
+        if wire_id == 0 {
+            return None;
+        }
+        let ai = herd
+            .species
+            .get(ctype)
+            .map(|s| s.info.ai)
+            .filter(|&ai| ai != 0)
+            .unwrap_or(1);
         let target_uid = PUPPET_UID | u32::from(wire_id);
         if let Some(idx) = herd.chars.iter().position(|c| c.uid() == target_uid) {
             herd.chars[idx].ctype = ctype;
+            herd.chars[idx].ai = ai;
+            if herd.chars[idx].scale <= 0.0 {
+                herd.chars[idx].scale = 1.0;
+            }
             return Some(idx);
         }
         let ch = Character {
             ctype,
+            ai,
+            scale: 1.0,
             ..Default::default()
         };
         let idx = herd.chars.len();
         herd.chars.push(ch);
-        herd.set_puppet_uid(idx, u32::from(wire_id))?;
+        if herd.set_puppet_uid(idx, u32::from(wire_id)).is_none() {
+            herd.chars.pop();
+            return None;
+        }
         self.meta.insert(
             wire_id,
             PuppetMeta {
@@ -99,6 +117,11 @@ impl PuppetBridge {
             ch.phase = usize::from(s.view.clip);
             ch.ftime = i32::from(s.view.clip_time);
             ch.health = i32::from(s.view.health.0);
+            ch.scale = if s.view.scale > 0.0 {
+                s.view.scale
+            } else {
+                1.0
+            };
 
             if let Some(meta) = self.meta.get_mut(&s.id) {
                 meta.hidden = hidden;
@@ -139,5 +162,121 @@ impl PuppetBridge {
         }
         out.sort_by_key(|c| c.id);
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::synthetic::{SyntheticBase, SYNTHETIC_SPECIES};
+    use c2_core::dino::{DinoInfo, Species};
+    use hnet_proto::interp::CreatureView;
+    use hnet_proto::msg::{IdEntry, IdKind, IdTable, SoundMode, SpeciesClips, BASE_GAME_MOD};
+    use hnet_proto::snapshot::AiFlags;
+    use hnet_proto::types::{ContentId, Frac8, Ref};
+
+    fn test_species_map() -> SpeciesMap {
+        let mut entries = Vec::new();
+        for (name, clips) in SYNTHETIC_SPECIES {
+            entries.push(IdEntry {
+                kind: IdKind::Species,
+                mod_index: BASE_GAME_MOD,
+                id: ContentId::new(name).expect("valid id"),
+                species: Some(SpeciesClips {
+                    clips: vec![500; clips],
+                    sounds: SoundMode::Derived,
+                }),
+            });
+        }
+        let ids = IdTable { entries };
+        let species_ids: Vec<&str> = SYNTHETIC_SPECIES.iter().map(|(id, _)| *id).collect();
+        let (map, unknown) = SpeciesMap::bind_with_unknown(&ids, &species_ids);
+        assert!(unknown.is_empty());
+        map
+    }
+
+    #[test]
+    fn wire_id_zero_does_not_leak_non_puppet_character() {
+        let mut bridge = PuppetBridge::default();
+        let mut herd = Herd::default();
+
+        assert_eq!(bridge.ensure_puppet(&mut herd, 0, 0), None);
+        assert!(
+            herd.chars.is_empty(),
+            "wire_id == 0 must not push a character into herd.chars"
+        );
+
+        let species = test_species_map();
+        let sample = CreatureSample {
+            id: 0,
+            species: Ref(0),
+            view: CreatureView {
+                pos: [0.0, 0.0, 0.0],
+                heading: 0.0,
+                tilt_pitch: 0.0,
+                tilt_roll: 0.0,
+                clip: 0,
+                clip_time: 0,
+                flags: CreatureFlags(0),
+                health: Frac8(255),
+                ai: AiFlags(0),
+                ai_player: 0,
+                scale: 1.0,
+            },
+            time: 0,
+            newest: 0,
+        };
+        bridge.apply_samples(&mut herd, &species, &[sample]);
+        assert!(
+            herd.chars.is_empty(),
+            "apply_samples with wire_id == 0 must not leak a character"
+        );
+    }
+
+    #[test]
+    fn puppet_gets_nonzero_scale_and_species_ai() {
+        let base = SyntheticBase::new().expect("synthetic base");
+        let mut herd = Herd::default();
+        let mut info = DinoInfo::from_def(&Default::default());
+        info.ai = 12;
+        herd.species.push(Species::new(info, &base.cars[0]));
+
+        let mut bridge = PuppetBridge::default();
+        let species = test_species_map();
+
+        let zero_scale_sample = CreatureSample {
+            id: 7,
+            species: Ref(0),
+            view: CreatureView {
+                pos: [100.0, 0.0, -200.0],
+                heading: 45.0,
+                tilt_pitch: 0.0,
+                tilt_roll: 0.0,
+                clip: 0,
+                clip_time: 0,
+                flags: CreatureFlags(0),
+                health: Frac8(255),
+                ai: AiFlags(0),
+                ai_player: 0,
+                scale: 0.0,
+            },
+            time: 0,
+            newest: 0,
+        };
+        bridge.apply_samples(&mut herd, &species, &[zero_scale_sample]);
+        assert_eq!(herd.chars.len(), 1);
+        assert!(herd.chars[0].puppet);
+        assert_eq!(herd.chars[0].ai, 12);
+        assert_eq!(herd.chars[0].scale, 1.0);
+
+        let scaled_sample = CreatureSample {
+            view: CreatureView {
+                scale: 1.75,
+                ..zero_scale_sample.view
+            },
+            ..zero_scale_sample
+        };
+        bridge.apply_samples(&mut herd, &species, &[scaled_sample]);
+        assert_eq!(herd.chars[0].scale, 1.75);
     }
 }

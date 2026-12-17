@@ -8,7 +8,7 @@ use alloc::vec::Vec;
 
 use super::{GameEvent, Harm, Hook, Hunt, HuntInput, WeaponState};
 use crate::area::Area;
-use crate::dino::{hunt, Ctx, DinoEvent, PI};
+use crate::dino::{hunt, Ctx, DinoEvent, HunterView, PI};
 use crate::player::PlayerEvent;
 use crate::ship::ShipEvent;
 use c2_formats::car::Car;
@@ -21,6 +21,19 @@ impl Hunt {
         cars: &[Option<&Car>],
         input: &HuntInput,
         dt: i32,
+        out: &mut Vec<GameEvent>,
+    ) {
+        self.tick_with_others(area, cars, input, dt, &[], out);
+    }
+
+    /// Advances one tick of `dt` ms with remote hunters visible to the AI.
+    pub fn tick_with_others(
+        &mut self,
+        area: &Area,
+        cars: &[Option<&Car>],
+        input: &HuntInput,
+        dt: i32,
+        others: &[HunterView],
         out: &mut Vec<GameEvent>,
     ) {
         if self.opts.session {
@@ -164,7 +177,7 @@ impl Hunt {
             dt,
             real_time: self.real_time,
             hunter: hv,
-            others: &[],
+            others,
             target: Default::default(),
             struck: None,
             opt_agres: self.opts.opt_agres,
