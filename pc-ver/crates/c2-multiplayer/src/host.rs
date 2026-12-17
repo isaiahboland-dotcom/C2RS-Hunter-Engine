@@ -15,8 +15,10 @@ use std::net::{SocketAddr, UdpSocket};
 
 use c2_core::area::{Area, TimeOfDay};
 use c2_core::dino::Character;
-use c2_core::frame::{creature_yaw, hunter_alpha, hunter_pitch, hunter_yaw, local, shared};
-use c2_core::game::{GameEvent, Hunt};
+use c2_core::frame::{
+    creature_yaw, hunter_alpha, hunter_beta, hunter_pitch, hunter_yaw, local, shared,
+};
+use c2_core::game::{GameEvent, Hunt, KNIFE_WEAPON};
 use c2_core::trace::Hit;
 use c2_formats::dhc::Dhc;
 use c2_formats::world::World;
@@ -35,7 +37,9 @@ use hnet_proto::msg::{
     ImpactTarget, Kill, LifeCause, LobbySettings, Message, Shot, ShotSeen, Zone,
 };
 use hnet_proto::rules::base_species;
-use hnet_proto::snapshot::{AiFlags, CreatureEntry, WeatherTarget, WorldState, NO_AI_PLAYER};
+use hnet_proto::snapshot::{
+    AiFlags, CreatureEntry, FogVolume, Water, WeatherTarget, WorldState, NO_AI_PLAYER,
+};
 use hnet_proto::types::{
     Engine, Frac8, Heading, Life, Pitch, Pos, Reason, Ref, Scale, Tilt, Time32,
     TimeOfDay as NetTimeOfDay,
@@ -510,6 +514,7 @@ pub struct HostAdapter<S: DatagramSocket, C: Clock> {
     base: HostBaseKind,
     spawned_creatures: BTreeSet<u16>,
     remote_hunters: Vec<RemoteHunter>,
+    last_fired_weapon: Option<usize>,
 }
 
 impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
@@ -522,6 +527,7 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
             base,
             spawned_creatures: BTreeSet::new(),
             remote_hunters: Vec::new(),
+            last_fired_weapon: None,
         })
     }
 
@@ -702,7 +708,7 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
     /// and flushes outgoing packets.
     pub fn step(
         &mut self,
-        hunt: &Hunt,
+        hunt: &mut Hunt,
         area: &Area,
         events: &[GameEvent],
         species_ids: &[&str],
@@ -735,21 +741,64 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
         };
         let wind_deg = hunter_yaw(hunt.wind.alpha);
         let wind_speed = (hunt.wind.speed * 2.0).clamp(0.0, 255.0) as u8;
+        let snow = area
+            .snow
+            .as_ref()
+            .map_or(0, |s| (s.dens.max(0) * 128 / 2000).clamp(1, 255) as u8);
+        let view_distance = if hunt.opts.view_r > 0 {
+            (hunt.opts.view_r * 16).clamp(32, 3648) as u16
+        } else {
+            0
+        };
+        let fog_volumes = hunt
+            .fogs
+            .as_ref()
+            .map(|fogs| {
+                fogs.iter()
+                    .take(32)
+                    .enumerate()
+                    .map(|(i, &(y_begin, poisonous))| FogVolume {
+                        index: (i + 1) as u8,
+                        altitude: (y_begin * 16.0).round() as i32,
+                        poisonous,
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let waters = area
+            .rsc
+            .waters
+            .iter()
+            .take(32)
+            .enumerate()
+            .map(|(i, w)| {
+                let rgb = w.fog_rgb as u32;
+                Water {
+                    index: (i + 1) as u8,
+                    rgb: [
+                        ((rgb >> 16) & 0xff) as u8,
+                        ((rgb >> 8) & 0xff) as u8,
+                        (rgb & 0xff) as u8,
+                    ],
+                    opacity: Frac8((w.transp.clamp(0.0, 1.0) * 255.0).round() as u8),
+                }
+            })
+            .collect();
         let state = WorldState {
             time_of_day,
             wind_toward: Heading::from_degrees(wind_deg),
             wind_speed,
             rain: Frac8(0),
-            snow: Frac8(if area.snow.is_some() { 128 } else { 0 }),
+            snow: Frac8(snow),
             cover: Frac8(0),
             fog: Frac8(0),
             lightning: 0,
             fog_override: None,
             color_override: None,
-            view_distance: 0,
+            view_distance,
             clouds_speed: 256,
-            fog_volumes: Vec::new(),
-            waters: Vec::new(),
+            fog_volumes,
+            waters,
             preset: 255,
             fade_left: 0,
             target: WeatherTarget::default(),
@@ -760,23 +809,30 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
             .map_err(|e| Error::Session(e.to_string()))
     }
 
-    fn sync_herd(&mut self, hunt: &Hunt, species_ids: &[&str]) -> Result<(), Error> {
+    fn sync_herd(&mut self, hunt: &mut Hunt, species_ids: &[&str]) -> Result<(), Error> {
         let mut active_ids = BTreeSet::new();
         let now_ms = self.host.session().session_time();
 
-        for (idx, ch) in hunt.herd.chars.iter().enumerate() {
-            if ch.puppet {
+        for idx in 0..hunt.herd.chars.len() {
+            if hunt.herd.chars[idx].puppet {
                 continue;
             }
-            let Some(species_id) = species_ids.get(ch.ctype).copied() else {
+            let ctype = hunt.herd.chars[idx].ctype;
+            let Some(species_id) = species_ids.get(ctype).copied() else {
                 continue;
             };
             let Some(species_ref) = self.species_ref(species_id) else {
                 continue;
             };
-            let wire_id = (idx as u16).saturating_add(1);
+            let uid = hunt.herd.uid_of(idx);
+            let Ok(wire_id) = u16::try_from(uid) else {
+                continue;
+            };
+            if wire_id == 0 {
+                continue;
+            }
             active_ids.insert(wire_id);
-            let entry = creature_entry_from_character(ch, now_ms);
+            let entry = creature_entry_from_character(&hunt.herd.chars[idx], now_ms);
 
             if self.spawned_creatures.contains(&wire_id) {
                 self.host
@@ -835,7 +891,7 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
 
     fn send_local_events(
         &mut self,
-        hunt: &Hunt,
+        hunt: &mut Hunt,
         events: &[GameEvent],
         weapon_refs: &[Ref],
         call_refs: &[Ref],
@@ -849,6 +905,7 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
             match ev {
                 GameEvent::WeaponSound { weapon, sound: 0 } => {
                     fired_weapon = Some(*weapon);
+                    self.last_fired_weapon = Some(*weapon);
                 }
                 GameEvent::Impact { hit, pos } => {
                     let s = shared(*pos);
@@ -860,7 +917,12 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
                         Hit::Character { index, mortal } => {
                             if let Some(ch) = hunt.herd.chars.get(index) {
                                 if !ch.puppet {
-                                    let creature = (index as u16).saturating_add(1);
+                                    let Ok(creature) = u16::try_from(ch.uid()) else {
+                                        continue;
+                                    };
+                                    if creature == 0 {
+                                        continue;
+                                    }
                                     let zone = if mortal { Zone::Mortal } else { Zone::Body };
                                     ImpactTarget::Creature { creature, zone }
                                 } else {
@@ -905,34 +967,47 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
             }
         }
 
-        if let Some(w_idx) = fired_weapon {
-            if let Some(&weapon_ref) = weapon_refs.get(w_idx) {
-                if !weapon_ref.is_none() {
-                    let ammo = if hunt.weapons.darts.get(w_idx).copied().unwrap_or(false) {
-                        Ammo::Dart
-                    } else {
-                        Ammo::Regular
-                    };
-                    let origin = shared([
-                        hunt.player.x,
-                        hunt.player.y + hunt.player.head_y,
-                        hunt.player.z,
-                    ]);
-                    let shot = Shot {
-                        hunt: 0,
-                        shot: 0,
-                        fire_time: now_ms,
-                        view_time: now_ms,
-                        weapon: weapon_ref,
-                        ammo,
-                        origin: Pos::from_units(origin[0], origin[1], origin[2]),
-                        yaw: Heading::from_degrees(hunter_yaw(hunt.player.alpha)),
-                        pitch: Pitch::from_degrees(hunter_pitch(hunt.player.beta)),
-                        impacts,
-                    };
-                    if let Ok(accepted) = self.host.session_mut().shot(shot) {
-                        out.host_shots.push(accepted);
-                    }
+        let shot_weapon = fired_weapon.or(if impacts.is_empty() {
+            None
+        } else {
+            self.last_fired_weapon
+        });
+
+        if let Some(w_idx) = shot_weapon {
+            let weapon_ref = if w_idx == KNIFE_WEAPON {
+                weapon_refs
+                    .get(hunt.weapons.current)
+                    .copied()
+                    .filter(|r| !r.is_none())
+                    .or_else(|| weapon_refs.iter().copied().find(|r| !r.is_none()))
+            } else {
+                weapon_refs.get(w_idx).copied().filter(|r| !r.is_none())
+            };
+            if let Some(weapon_ref) = weapon_ref {
+                let ammo = if hunt.weapons.darts.get(w_idx).copied().unwrap_or(false) {
+                    Ammo::Dart
+                } else {
+                    Ammo::Regular
+                };
+                let origin = shared([
+                    hunt.player.x,
+                    hunt.player.y + hunt.player.head_y,
+                    hunt.player.z,
+                ]);
+                let shot = Shot {
+                    hunt: 0,
+                    shot: 0,
+                    fire_time: now_ms,
+                    view_time: now_ms,
+                    weapon: weapon_ref,
+                    ammo,
+                    origin: Pos::from_units(origin[0], origin[1], origin[2]),
+                    yaw: Heading::from_degrees(hunter_yaw(hunt.player.alpha)),
+                    pitch: Pitch::from_degrees(hunter_pitch(hunt.player.beta)),
+                    impacts,
+                };
+                if let Ok(accepted) = self.host.session_mut().shot(shot) {
+                    out.host_shots.push(accepted);
                 }
             }
         }
@@ -963,7 +1038,7 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
                 name,
                 pos: [lx, u[1], lz],
                 alpha: hunter_alpha(f64::from(h.yaw.to_degrees())),
-                beta: (f64::from(h.pitch.to_degrees()) * std::f64::consts::PI / 180.0) as f32,
+                beta: hunter_beta(f64::from(h.pitch.to_degrees())),
                 stance: h.stance,
                 life: h.life,
                 health: h.health.0,
@@ -1177,7 +1252,7 @@ mod tests {
             &mut HunterClient<VirtualSocket, SimClock>,
             &mut c2_core::dino::Herd,
         )],
-        hunt: &Hunt,
+        hunt: &mut Hunt,
         area: &Area,
         terrain: &dyn Ground,
         species_ids: &[&str],
@@ -1238,7 +1313,7 @@ mod tests {
         // Pump until client reaches lobby.
         for _ in 0..30 {
             clock.advance_ms(16);
-            host.step(&base.hunt, &base.area, &[], &species_ids, &[w_ref], &[])
+            host.step(&mut base.hunt, &base.area, &[], &species_ids, &[w_ref], &[])
                 .expect("host step");
             client
                 .step(&mut client_herd, &base.terrain, &species_ids)
@@ -1265,7 +1340,7 @@ mod tests {
         pump_host_and_clients(
             &mut host,
             &mut [(&mut client, &mut client_herd)],
-            &base.hunt,
+            &mut base.hunt,
             &base.area,
             &base.terrain,
             &species_ids,
@@ -1324,7 +1399,7 @@ mod tests {
 
         for _ in 0..30 {
             clock.advance_ms(16);
-            host.step(&base.hunt, &base.area, &[], &species_ids, &[w_ref], &[])
+            host.step(&mut base.hunt, &base.area, &[], &species_ids, &[w_ref], &[])
                 .expect("host step");
             client
                 .step(&mut client_herd, &base.terrain, &species_ids)
@@ -1339,7 +1414,7 @@ mod tests {
         client.set_loadout(&[w_ref], &[]).expect("client loadout");
         for _ in 0..10 {
             clock.advance_ms(16);
-            host.step(&base.hunt, &base.area, &[], &species_ids, &[w_ref], &[])
+            host.step(&mut base.hunt, &base.area, &[], &species_ids, &[w_ref], &[])
                 .expect("host step");
             client
                 .step(&mut client_herd, &base.terrain, &species_ids)
@@ -1360,7 +1435,7 @@ mod tests {
         pump_host_and_clients(
             &mut host,
             &mut [(&mut client, &mut client_herd)],
-            &base.hunt,
+            &mut base.hunt,
             &base.area,
             &base.terrain,
             &species_ids,
@@ -1371,14 +1446,17 @@ mod tests {
         assert_eq!(*client.state(), HunterState::Hunting);
 
         // Client arrives and fires a shot hitting creature 1.
-        let p = &base.hunt.player;
-        let ps = shared([p.x, p.y + p.head_y, p.z]);
-        client.arrive([p.x, p.y, p.z]).expect("arrive");
+        let (px, py, pz, palpha, pbeta) = {
+            let p = &base.hunt.player;
+            (p.x, p.y + p.head_y, p.z, p.alpha, p.beta)
+        };
+        let ps = shared([px, py, pz]);
+        client.arrive([px, base.hunt.player.y, pz]).expect("arrive");
         client.sync_local_from_hunt(&base.hunt, &[w_ref]);
         pump_host_and_clients(
             &mut host,
             &mut [(&mut client, &mut client_herd)],
-            &base.hunt,
+            &mut base.hunt,
             &base.area,
             &base.terrain,
             &species_ids,
@@ -1390,9 +1468,9 @@ mod tests {
             .send_shot(
                 w_ref,
                 Ammo::Regular,
-                [p.x, p.y + p.head_y, p.z],
-                p.alpha,
-                p.beta,
+                [px, py, pz],
+                palpha,
+                pbeta,
                 vec![Impact {
                     target: ImpactTarget::Creature {
                         creature: 1,
@@ -1406,7 +1484,7 @@ mod tests {
         let outputs = pump_host_and_clients(
             &mut host,
             &mut [(&mut client, &mut client_herd)],
-            &base.hunt,
+            &mut base.hunt,
             &base.area,
             &base.terrain,
             &species_ids,
@@ -1632,7 +1710,7 @@ mod tests {
 
         for _ in 0..40 {
             clock.advance_ms(16);
-            host.step(&base.hunt, &base.area, &[], &species_ids, &[w_ref], &[])
+            host.step(&mut base.hunt, &base.area, &[], &species_ids, &[w_ref], &[])
                 .expect("host step");
             bot1.step(&mut herd1, &base.terrain, &species_ids)
                 .expect("bot1 step");
@@ -1659,7 +1737,7 @@ mod tests {
         pump_host_and_clients(
             &mut host,
             &mut [(&mut bot1, &mut herd1), (&mut bot2, &mut herd2)],
-            &base.hunt,
+            &mut base.hunt,
             &base.area,
             &base.terrain,
             &species_ids,
@@ -1679,7 +1757,7 @@ mod tests {
         pump_host_and_clients(
             &mut host,
             &mut [(&mut bot1, &mut herd1), (&mut bot2, &mut herd2)],
-            &base.hunt,
+            &mut base.hunt,
             &base.area,
             &base.terrain,
             &species_ids,
@@ -1707,7 +1785,7 @@ mod tests {
         let host_sock = net.bind(host_addr).expect("bind host");
         let attacker_sock = net.bind(attacker_addr).expect("bind attacker");
 
-        let base = SyntheticBase::new().expect("synthetic base");
+        let mut base = SyntheticBase::new().expect("synthetic base");
         let ids = test_id_table(&SYNTHETIC_SPECIES, &["c2:area1"], &["c2:rifle"]);
         let w_ref = Ref((SYNTHETIC_SPECIES.len() + 1) as u16);
 
@@ -1743,7 +1821,7 @@ mod tests {
         // Host must process the flood without panicking and still let valid_bot join and hunt.
         for _ in 0..40 {
             clock.advance_ms(16);
-            host.step(&base.hunt, &base.area, &[], &species_ids, &[w_ref], &[])
+            host.step(&mut base.hunt, &base.area, &[], &species_ids, &[w_ref], &[])
                 .expect("host step");
             valid_bot
                 .step(&mut herd, &base.terrain, &species_ids)
@@ -1758,7 +1836,7 @@ mod tests {
         pump_host_and_clients(
             &mut host,
             &mut [(&mut valid_bot, &mut herd)],
-            &base.hunt,
+            &mut base.hunt,
             &base.area,
             &base.terrain,
             &species_ids,
@@ -1802,7 +1880,7 @@ mod tests {
         let client_addr: SocketAddr = "127.0.0.1:40105".parse().expect("addr");
         let host_sock = net.bind(host_addr).expect("bind host");
 
-        let base = SyntheticBase::new().expect("synthetic base");
+        let mut base = SyntheticBase::new().expect("synthetic base");
         let ids = test_id_table(&SYNTHETIC_SPECIES, &["c2:area1"], &["c2:rifle"]);
         let w_ref = Ref((SYNTHETIC_SPECIES.len() + 1) as u16);
 
@@ -1826,7 +1904,7 @@ mod tests {
         pump_host_and_clients(
             &mut host,
             &mut [(&mut bot, &mut herd)],
-            &base.hunt,
+            &mut base.hunt,
             &base.area,
             &base.terrain,
             &species_ids,
@@ -1844,7 +1922,7 @@ mod tests {
         for _ in 0..10 {
             clock.advance_ms(33);
             let h_out = host
-                .step(&base.hunt, &base.area, &[], &species_ids, &[w_ref], &[])
+                .step(&mut base.hunt, &base.area, &[], &species_ids, &[w_ref], &[])
                 .expect("host step");
             host_got.extend(h_out.chat.into_iter().map(|(_, _, t)| t));
             let b_out = bot
@@ -1859,5 +1937,194 @@ mod tests {
         assert!(bot_got.iter().any(|t| t == "hello from hunter"));
         assert_eq!(host.player_name(0), Some("Host".to_owned()));
         assert_eq!(bot.player_name(0xFE), Some("NOTICE"));
+    }
+
+    #[test]
+    fn stable_uid_survives_character_removal() {
+        let clock = SimClock::new();
+        let net = VirtualNet::new();
+        let host_addr: SocketAddr = "127.0.0.1:29206".parse().expect("addr");
+        let client_addr: SocketAddr = "127.0.0.1:40106".parse().expect("addr");
+        let host_sock = net.bind(host_addr).expect("bind host");
+
+        let mut base = SyntheticBase::new().expect("synthetic base");
+        let ids = test_id_table(&SYNTHETIC_SPECIES, &["c2:area1"], &["c2:rifle"]);
+        let w_ref = Ref((SYNTHETIC_SPECIES.len() + 1) as u16);
+
+        let cfg = HostAdapterConfig::classic("UidTest", "Host", "0.11.0", [8u8; 32], ids);
+        let mut host = HostAdapter::open(cfg, host_sock, clock.clone()).expect("open host");
+        host.set_ground(Box::new(base.terrain.clone()));
+
+        let (lx, lz) = local(0.0, 0.0);
+        base.hunt.herd.chars.push(Character {
+            ctype: 0,
+            pos: [lx, 0.0, lz],
+            health: 100,
+            ..Default::default()
+        });
+        base.hunt.herd.chars.push(Character {
+            ctype: 1,
+            pos: [lx + 100.0, 0.0, lz],
+            health: 100,
+            ..Default::default()
+        });
+
+        let mut bot = connect_virtual_hunter(
+            &net,
+            &clock,
+            host_addr,
+            client_addr,
+            "Hunter",
+            Engine::Classic,
+            "c2",
+            [8u8; 32],
+        );
+        let mut herd = c2_core::dino::Herd::default();
+        let species_ids: Vec<&str> = SYNTHETIC_SPECIES.iter().map(|(id, _)| *id).collect();
+
+        pump_host_and_clients(
+            &mut host,
+            &mut [(&mut bot, &mut herd)],
+            &mut base.hunt,
+            &base.area,
+            &base.terrain,
+            &species_ids,
+            &[w_ref],
+            &clock,
+            20,
+        );
+        host.start_hunt(&[], &[]).expect("start hunt");
+        pump_host_and_clients(
+            &mut host,
+            &mut [(&mut bot, &mut herd)],
+            &mut base.hunt,
+            &base.area,
+            &base.terrain,
+            &species_ids,
+            &[w_ref],
+            &clock,
+            30,
+        );
+
+        let uid0 = base.hunt.herd.chars[0].uid();
+        let uid1 = base.hunt.herd.chars[1].uid();
+        assert_ne!(uid0, 0);
+        assert_ne!(uid1, 0);
+        assert_ne!(uid0, uid1);
+
+        // Remove the first character, shifting indices in herd.chars.
+        base.hunt.remove_character(0);
+        assert_eq!(base.hunt.herd.chars.len(), 1);
+        assert_eq!(base.hunt.herd.chars[0].uid(), uid1);
+
+        pump_host_and_clients(
+            &mut host,
+            &mut [(&mut bot, &mut herd)],
+            &mut base.hunt,
+            &base.area,
+            &base.terrain,
+            &species_ids,
+            &[w_ref],
+            &clock,
+            15,
+        );
+
+        let surviving_wire_id = u16::try_from(uid1).expect("u16 uid");
+        assert!(
+            host.spawned_creatures.contains(&surviving_wire_id),
+            "surviving creature should keep its original wire_id"
+        );
+        assert_eq!(host.spawned_creatures.len(), 1);
+        assert_eq!(herd.chars.len(), 1);
+        assert_eq!(
+            (herd.chars[0].uid() & !c2_core::dino::PUPPET_UID) as u16,
+            surviving_wire_id
+        );
+        assert_eq!(herd.chars[0].ctype, 1);
+    }
+
+    #[test]
+    fn remote_hunter_pitch_sign_matches_hunter_beta() {
+        let clock = SimClock::new();
+        let net = VirtualNet::new();
+        let host_addr: SocketAddr = "127.0.0.1:29207".parse().expect("addr");
+        let client_addr: SocketAddr = "127.0.0.1:40107".parse().expect("addr");
+        let host_sock = net.bind(host_addr).expect("bind host");
+
+        let mut base = SyntheticBase::new().expect("synthetic base");
+        let ids = test_id_table(&SYNTHETIC_SPECIES, &["c2:area1"], &["c2:rifle"]);
+        let w_ref = Ref((SYNTHETIC_SPECIES.len() + 1) as u16);
+
+        let cfg = HostAdapterConfig::classic("PitchTest", "Host", "0.11.0", [9u8; 32], ids);
+        let mut host = HostAdapter::open(cfg, host_sock, clock.clone()).expect("open host");
+        host.set_ground(Box::new(base.terrain.clone()));
+
+        let mut bot = connect_virtual_hunter(
+            &net,
+            &clock,
+            host_addr,
+            client_addr,
+            "Hunter",
+            Engine::Classic,
+            "c2",
+            [9u8; 32],
+        );
+        let mut herd = c2_core::dino::Herd::default();
+        let species_ids: Vec<&str> = SYNTHETIC_SPECIES.iter().map(|(id, _)| *id).collect();
+
+        pump_host_and_clients(
+            &mut host,
+            &mut [(&mut bot, &mut herd)],
+            &mut base.hunt,
+            &base.area,
+            &base.terrain,
+            &species_ids,
+            &[w_ref],
+            &clock,
+            20,
+        );
+        host.start_hunt(&[], &[]).expect("start hunt");
+        pump_host_and_clients(
+            &mut host,
+            &mut [(&mut bot, &mut herd)],
+            &mut base.hunt,
+            &base.area,
+            &base.terrain,
+            &species_ids,
+            &[w_ref],
+            &clock,
+            30,
+        );
+
+        let (lx, lz) = local(0.0, 0.0);
+        bot.arrive([lx, 0.0, lz]).expect("arrive");
+        // Positive C2RS beta looks down; hunter_beta(20.0) is negative.
+        let expected_beta = hunter_beta(20.0);
+        base.hunt.player.x = lx;
+        base.hunt.player.y = 0.0;
+        base.hunt.player.z = lz;
+        base.hunt.player.alpha = hunter_alpha(0.0);
+        base.hunt.player.beta = expected_beta;
+        bot.sync_local_from_hunt(&base.hunt, &[w_ref]);
+
+        pump_host_and_clients(
+            &mut host,
+            &mut [(&mut bot, &mut herd)],
+            &mut base.hunt,
+            &base.area,
+            &base.terrain,
+            &species_ids,
+            &[w_ref],
+            &clock,
+            10,
+        );
+
+        let remote = host.remote_hunters();
+        assert_eq!(remote.len(), 1);
+        assert!(
+            (remote[0].beta - expected_beta).abs() < 0.02,
+            "remote[0].beta={} should match hunter_beta(20.0)={expected_beta}",
+            remote[0].beta
+        );
     }
 }

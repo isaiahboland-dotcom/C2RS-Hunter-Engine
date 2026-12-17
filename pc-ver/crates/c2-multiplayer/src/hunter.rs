@@ -7,7 +7,7 @@ use std::net::{SocketAddr, UdpSocket};
 
 use c2_core::dino::{Herd, PUPPET_UID};
 use c2_core::frame::{hunter_alpha, hunter_beta, hunter_pitch, hunter_yaw, local, shared};
-use c2_core::game::{GameEvent, Hunt, WeaponState as C2WeaponState};
+use c2_core::game::{GameEvent, Hunt, WeaponState as C2WeaponState, KNIFE_WEAPON};
 use c2_core::player::{HEAD_CROUCH, HEAD_STAND};
 use c2_core::trace::Hit;
 use hnet::authority::{KillCheck, Settled};
@@ -165,6 +165,7 @@ pub struct HunterClient<S: DatagramSocket, C: Clock> {
     world: Option<WorldView>,
     remote_hunters: Vec<RemoteHunter>,
     last_render_time: Option<Time32>,
+    last_fired_weapon: Option<usize>,
 }
 
 impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
@@ -197,6 +198,7 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
             world: None,
             remote_hunters: Vec::new(),
             last_render_time: None,
+            last_fired_weapon: None,
         })
     }
 
@@ -458,6 +460,7 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
             match ev {
                 GameEvent::WeaponSound { weapon, sound: 0 } => {
                     fired_weapon = Some(*weapon);
+                    self.last_fired_weapon = Some(*weapon);
                 }
                 GameEvent::Impact { hit, pos } => {
                     let s = shared(*pos);
@@ -498,11 +501,18 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
                     if !hit_puppet_uids.contains(uid) && (*uid & PUPPET_UID) != 0 {
                         let creature = (*uid & !PUPPET_UID) as u16;
                         let zone = if *mortal { Zone::Mortal } else { Zone::Body };
-                        let s = shared([
-                            hunt.player.x,
-                            hunt.player.y + hunt.player.head_y,
-                            hunt.player.z,
-                        ]);
+                        let hit_pos = hunt
+                            .herd
+                            .chars
+                            .iter()
+                            .find(|c| c.uid() == *uid)
+                            .map(|c| c.pos)
+                            .unwrap_or([
+                                hunt.player.x,
+                                hunt.player.y + hunt.player.head_y,
+                                hunt.player.z,
+                            ]);
+                        let s = shared(hit_pos);
                         let point = Pos::from_units(s[0], s[1], s[2]);
                         if impacts.len() < 16 {
                             impacts.push(Impact {
@@ -533,29 +543,42 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
             }
         }
 
-        if let Some(w_idx) = fired_weapon {
-            if let Some(&weapon_ref) = weapon_refs.get(w_idx) {
-                if !weapon_ref.is_none() {
-                    let ammo = if hunt.weapons.darts.get(w_idx).copied().unwrap_or(false) {
-                        Ammo::Dart
-                    } else {
-                        Ammo::Regular
-                    };
-                    let origin = [
-                        hunt.player.x,
-                        hunt.player.y + hunt.player.head_y,
-                        hunt.player.z,
-                    ];
-                    let id = self.send_shot(
-                        weapon_ref,
-                        ammo,
-                        origin,
-                        hunt.player.alpha,
-                        hunt.player.beta,
-                        impacts,
-                    )?;
-                    shot_ids.push(id);
-                }
+        let shot_weapon = fired_weapon.or(if impacts.is_empty() {
+            None
+        } else {
+            self.last_fired_weapon
+        });
+
+        if let Some(w_idx) = shot_weapon {
+            let weapon_ref = if w_idx == KNIFE_WEAPON {
+                weapon_refs
+                    .get(hunt.weapons.current)
+                    .copied()
+                    .filter(|r| !r.is_none())
+                    .or_else(|| weapon_refs.iter().copied().find(|r| !r.is_none()))
+            } else {
+                weapon_refs.get(w_idx).copied().filter(|r| !r.is_none())
+            };
+            if let Some(weapon_ref) = weapon_ref {
+                let ammo = if hunt.weapons.darts.get(w_idx).copied().unwrap_or(false) {
+                    Ammo::Dart
+                } else {
+                    Ammo::Regular
+                };
+                let origin = [
+                    hunt.player.x,
+                    hunt.player.y + hunt.player.head_y,
+                    hunt.player.z,
+                ];
+                let id = self.send_shot(
+                    weapon_ref,
+                    ammo,
+                    origin,
+                    hunt.player.alpha,
+                    hunt.player.beta,
+                    impacts,
+                )?;
+                shot_ids.push(id);
             }
         }
 
@@ -1207,5 +1230,246 @@ mod tests {
             host.flush();
         }
         assert!(h1_banked, "h1 should bank trophy on evacuation");
+    }
+
+    #[test]
+    fn knife_weapon_puppet_hit_sends_shot_with_puppet_coords() {
+        let clock = SimClock::new();
+        let net = VirtualNet::new();
+        let host_addr: SocketAddr = "127.0.0.1:29172".parse().expect("host addr");
+        let h1_addr: SocketAddr = "127.0.0.1:40103".parse().expect("h1 addr");
+
+        let ids = test_ids();
+        let w_ref = weapon_ref(&ids);
+        let mut host = Host::<VirtualSocket, SimClock>::open(
+            test_host_config(ids),
+            net.bind(host_addr).expect("bind host"),
+            clock.clone(),
+        )
+        .expect("open host");
+
+        let mut cfg1 = HunterConfig::new("Hunter1", "0.11.0", "c2-test", [7u8; 32]);
+        cfg1.engine = Engine::Test;
+        let mut h1 = HunterClient::connect(
+            host_addr,
+            cfg1,
+            net.bind(h1_addr).expect("bind h1"),
+            clock.clone(),
+        )
+        .expect("connect h1");
+
+        let mut base1 = SyntheticBase::new().expect("synthetic base");
+        let species_ids: Vec<&str> = SYNTHETIC_SPECIES.iter().map(|(name, _)| *name).collect();
+
+        for _ in 0..20 {
+            clock.advance_ms(10);
+            host.update().expect("host update");
+            h1.step(&mut base1.hunt.herd, &base1.terrain, &species_ids)
+                .expect("h1 step");
+            host.flush();
+        }
+        assert_eq!(*h1.state(), HunterState::Lobby);
+        h1.set_loadout(&[w_ref], &[]).expect("h1 loadout");
+        for _ in 0..10 {
+            clock.advance_ms(10);
+            host.update().expect("host update");
+            h1.step(&mut base1.hunt.herd, &base1.terrain, &species_ids)
+                .expect("h1 step");
+            host.flush();
+        }
+        host.session_mut().start_hunt(&[], &[]).expect("start hunt");
+        let (px, pz) = local(100.0, 0.0);
+        base1.hunt.player.x = px;
+        base1.hunt.player.y = 0.0;
+        base1.hunt.player.z = pz;
+        base1.hunt.player.alpha = hunter_alpha(0.0);
+        base1.hunt.player.beta = 0.0;
+
+        let (cx, cz) = local(100.0, -120.0);
+        let y = base1.terrain.ground(100.0, -120.0);
+        base1.hunt.player.beta =
+            ((base1.hunt.player.y + base1.hunt.player.head_y - y) as f64).atan2(120.0) as f32;
+        let entry = CreatureEntry {
+            flags: CreatureFlags(CreatureLife::Alive as u8 | CreatureFlags::GROUNDED),
+            pos: Pos::from_units(100.0, f64::from(y), -120.0),
+            health: Frac8(255),
+            scale: Scale::from_f32(1.0),
+            ..Default::default()
+        };
+        host.session_mut()
+            .spawn(42, Ref(1), 0, entry)
+            .expect("spawn");
+
+        for _ in 0..30 {
+            clock.advance_ms(10);
+            host.update().expect("host update");
+            while host.poll_event().is_some() {}
+            h1.step(&mut base1.hunt.herd, &base1.terrain, &species_ids)
+                .expect("h1 step");
+            host.flush();
+        }
+
+        h1.arrive([px, 0.0, pz]).expect("arrive");
+        for _ in 0..20 {
+            clock.advance_ms(10);
+            h1.sync_local_from_hunt(&base1.hunt, &[w_ref]);
+            host.update().expect("host update");
+            while host.poll_event().is_some() {}
+            h1.step(&mut base1.hunt.herd, &base1.terrain, &species_ids)
+                .expect("h1 step");
+            host.flush();
+        }
+
+        assert_eq!(h1.life(), Life::Alive);
+        let puppet_uid = PUPPET_UID | 42;
+        assert!(base1.hunt.herd.chars.iter().any(|c| c.uid() == puppet_uid));
+        let puppet_pos = base1
+            .hunt
+            .herd
+            .chars
+            .iter()
+            .find(|c| c.uid() == puppet_uid)
+            .expect("puppet")
+            .pos;
+        assert!((puppet_pos[0] - cx).abs() < 1.0);
+        assert!((puppet_pos[2] - cz).abs() < 1.0);
+
+        let shot_ids = h1
+            .send_events_from_hunt(
+                &base1.hunt,
+                &[GameEvent::PuppetHit {
+                    uid: puppet_uid,
+                    weapon: KNIFE_WEAPON,
+                    damage: 100.0,
+                    mortal: false,
+                    dart: false,
+                }],
+                &[w_ref],
+                &[],
+            )
+            .expect("send knife hit");
+        assert_eq!(shot_ids.len(), 1, "KNIFE_WEAPON PuppetHit must send a shot");
+
+        let mut saw_puppet_impact = false;
+        for _ in 0..20 {
+            clock.advance_ms(10);
+            host.update().expect("host update");
+            while let Some(ev) = host.poll_event() {
+                if let HostEvent::Shot { seen, .. } = ev {
+                    let s = shared(puppet_pos);
+                    let expected = Pos::from_units(s[0], s[1], s[2]).to_units();
+                    for imp in &seen.impacts {
+                        if matches!(imp.target, ImpactTarget::Creature { creature: 42, .. }) {
+                            let got = imp.point.to_units();
+                            assert!(
+                                (got[0] - expected[0]).abs() < 1.0
+                                    && (got[2] - expected[2]).abs() < 1.0,
+                                "impact point {got:?} should match puppet pos {expected:?}, not player eye"
+                            );
+                            saw_puppet_impact = true;
+                        }
+                    }
+                }
+            }
+            h1.step(&mut base1.hunt.herd, &base1.terrain, &species_ids)
+                .expect("h1 step");
+            host.flush();
+        }
+        assert!(
+            saw_puppet_impact,
+            "host should receive knife PuppetHit impact"
+        );
+    }
+
+    #[test]
+    fn delayed_projectile_impact_uses_last_fired_weapon() {
+        let clock = SimClock::new();
+        let net = VirtualNet::new();
+        let host_addr: SocketAddr = "127.0.0.1:29173".parse().expect("host addr");
+        let h1_addr: SocketAddr = "127.0.0.1:40104".parse().expect("h1 addr");
+
+        let ids = test_ids();
+        let w_ref = weapon_ref(&ids);
+        let mut host = Host::<VirtualSocket, SimClock>::open(
+            test_host_config(ids),
+            net.bind(host_addr).expect("bind host"),
+            clock.clone(),
+        )
+        .expect("open host");
+
+        let mut cfg1 = HunterConfig::new("Hunter1", "0.11.0", "c2-test", [7u8; 32]);
+        cfg1.engine = Engine::Test;
+        let mut h1 = HunterClient::connect(
+            host_addr,
+            cfg1,
+            net.bind(h1_addr).expect("bind h1"),
+            clock.clone(),
+        )
+        .expect("connect h1");
+
+        let mut base1 = SyntheticBase::new().expect("synthetic base");
+        let species_ids: Vec<&str> = SYNTHETIC_SPECIES.iter().map(|(name, _)| *name).collect();
+
+        for _ in 0..20 {
+            clock.advance_ms(10);
+            host.update().expect("host update");
+            h1.step(&mut base1.hunt.herd, &base1.terrain, &species_ids)
+                .expect("h1 step");
+            host.flush();
+        }
+        host.session_mut().start_hunt(&[], &[]).expect("start hunt");
+        for _ in 0..30 {
+            clock.advance_ms(10);
+            host.update().expect("host update");
+            h1.step(&mut base1.hunt.herd, &base1.terrain, &species_ids)
+                .expect("h1 step");
+            host.flush();
+        }
+
+        let (px, pz) = local(100.0, 200.0);
+        base1.hunt.player.x = px;
+        base1.hunt.player.y = 0.0;
+        base1.hunt.player.z = pz;
+        h1.arrive([px, 0.0, pz]).expect("arrive");
+        h1.sync_local_from_hunt(&base1.hunt, &[w_ref]);
+
+        // Tick 1: weapon fires (WeaponSound), projectile still in flight (no Impact yet).
+        let fired = h1
+            .send_events_from_hunt(
+                &base1.hunt,
+                &[GameEvent::WeaponSound {
+                    weapon: 0,
+                    sound: 0,
+                }],
+                &[w_ref],
+                &[],
+            )
+            .expect("tick 1 fire");
+        assert_eq!(fired.len(), 1);
+
+        // Idle tick: no WeaponSound and no Impact -> must not emit a spurious Shot.
+        let idle = h1
+            .send_events_from_hunt(&base1.hunt, &[], &[w_ref], &[])
+            .expect("idle tick");
+        assert!(idle.is_empty());
+
+        // Later tick: delayed projectile Impact arrives without WeaponSound.
+        let (ix, iz) = local(120.0, 220.0);
+        let delayed = h1
+            .send_events_from_hunt(
+                &base1.hunt,
+                &[GameEvent::Impact {
+                    hit: Hit::Ground,
+                    pos: [ix, 0.0, iz],
+                }],
+                &[w_ref],
+                &[],
+            )
+            .expect("delayed impact");
+        assert_eq!(
+            delayed.len(),
+            1,
+            "delayed projectile Impact on a later tick must not be dropped"
+        );
     }
 }
