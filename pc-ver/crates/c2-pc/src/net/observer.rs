@@ -53,6 +53,12 @@ impl ObserverSession {
     /// Steps the observer client once, updating `hunt.herd` puppets from the latest
     /// `hnet` snapshot at render time.
     pub fn step(&mut self, hunt: &mut Hunt) -> Result<()> {
+        c2_core::game::validate_session(false, hunt.hooks.is_some(), false)
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
+        if !hunt.opts.session {
+            hunt.opts.session = true;
+            hunt.opts.apply_session_rules();
+        }
         let refs: Vec<&str> = self.species_ids.iter().map(String::as_str).collect();
         self.client
             .step(&mut hunt.herd, &self.terrain, &refs)

@@ -286,6 +286,7 @@ fn hunt_options(o: &c2_formats::sav::Options, setup: &HuntSetup) -> HuntOptions 
         // An APK base turns it off by its kit (`instance_rules::sways`), which
         // the caller knows.
         rifle_sway: true,
+        session: false,
     };
     let mut opts = opts;
     opts.render_r = if trophy {

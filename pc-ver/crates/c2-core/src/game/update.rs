@@ -23,11 +23,17 @@ impl Hunt {
         dt: i32,
         out: &mut Vec<GameEvent>,
     ) {
+        if self.opts.session {
+            self.paused = false;
+            self.opts.dynamic_night = None;
+            self.hooks = None;
+        }
         if !self.queued.is_empty() {
             out.append(&mut self.queued);
         }
-        // The main loop skips processing while paused, unless dead.
-        if self.paused && self.health > 0 {
+        // The main loop skips processing while paused, unless dead (or in a
+        // multiplayer session, which never pauses).
+        if self.paused && self.health > 0 && !self.opts.session {
             return;
         }
         // Hardcore hunt: nothing moves until the zones are picked.
@@ -36,7 +42,7 @@ impl Hunt {
             self.exit_step(dt);
             return;
         }
-        if self.time_stopped && self.free_observer() && self.health > 0 {
+        if self.time_stopped && self.free_observer() && self.health > 0 && !self.opts.session {
             self.stopped_tick(area, input, dt, out);
             return;
         }
@@ -84,6 +90,7 @@ impl Hunt {
             }
             // Kept on the hunter across teleports and respawns.
             self.player.scuba = self.opts.scuba;
+            self.player.session = self.opts.session;
             if !self.fly_step(area, input, dt) {
                 self.player.tick(area, &controls, dt as u32, &mut pev);
             }

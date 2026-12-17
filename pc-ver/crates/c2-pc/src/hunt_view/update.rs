@@ -91,20 +91,33 @@ fn step_hunt(
     #[cfg(feature = "lua")] message: &mut Option<(String, f32)>,
 ) {
     *prev_cam = hunt.camera().0;
-    hunt.opts.dynamic_night = view.area.cycle.map(|c| c.is_night());
-    if let Some(c) = view.area.cycle {
-        hunt.herd.set_eco_time(c.period());
+    if hunt.opts.session {
+        view.area.cycle = None;
+    }
+    hunt.opts.dynamic_night = if hunt.opts.session {
+        None
+    } else {
+        view.area.cycle.map(|c| c.is_night())
+    };
+    if !hunt.opts.session {
+        if let Some(c) = view.area.cycle {
+            hunt.herd.set_eco_time(c.period());
+        }
     }
     hunt.opts.night_vision_active = view.night_vision == Some(true);
     let before = hunt.real_time;
     #[cfg(feature = "lua")]
     let seen = events.len();
     hunt.tick(view.area(), cars, input, TICK_MS as i32, events);
-    if let Some(cycle) = &mut view.area.cycle {
-        cycle.advance(hunt.real_time.wrapping_sub(before) as u32);
+    if !hunt.opts.session {
+        if let Some(cycle) = &mut view.area.cycle {
+            cycle.advance(hunt.real_time.wrapping_sub(before) as u32);
+        }
     }
     #[cfg(feature = "lua")]
-    crate::scripts::hunt_tick(hunt, view.area(), cars, &events[seen..], message);
+    if !hunt.opts.session {
+        crate::scripts::hunt_tick(hunt, view.area(), cars, &events[seen..], message);
+    }
     if let Some(push) = touch_axes {
         let w = stick::walk(push);
         let p = &mut hunt.player;
@@ -116,8 +129,13 @@ fn step_hunt(
             } else {
                 0.3
             };
-            p.vspeed = stick::limit(p.vspeed, w.fwd, top);
-            p.sspeed = stick::limit(p.sspeed, w.side, top);
+            if hunt.opts.session {
+                p.vspeed = stick::limit(p.vspeed, w.fwd, 1.3 * top);
+                p.sspeed = stick::limit(p.sspeed, w.side, 0.7 * top);
+            } else {
+                p.vspeed = stick::limit(p.vspeed, w.fwd, top);
+                p.sspeed = stick::limit(p.sspeed, w.side, top);
+            }
         }
     }
 }
@@ -371,7 +389,7 @@ impl HuntView {
         self.touch_last = input.touch_mode;
         if let Some(row) = self.picker {
             self.update_picker(input, row);
-            if self.setup.pc.pause_pickers == 0 {
+            if self.setup.pc.pause_pickers == 0 || self.hunt.opts.session {
                 let hin = if self.picker.is_none() {
                     self.pending
                 } else {

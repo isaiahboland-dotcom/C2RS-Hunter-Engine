@@ -250,7 +250,7 @@ impl HuntView {
             observer: None,
         };
         #[cfg(feature = "lua")]
-        if !loaded.setup.trophy() {
+        if !loaded.setup.trophy() && !loaded.hunt.opts.session {
             crate::scripts::hunt_new(
                 &mut loaded.hunt,
                 loaded.view.area(),

@@ -331,11 +331,17 @@ impl Scene for HuntView {
         self.open_settings(gpu);
         if self.settings_open() {
             self.update_settings(gpu, dt, input);
+            if self.hunt.opts.session {
+                self.run_ticks(HuntInput::default(), dt);
+                self.handle_events();
+                self.age_notices(dt);
+                self.check_outcome();
+            }
             return self.look_update(true);
         }
         self.update_hunt(gpu, dt, input);
         #[cfg(feature = "lua")]
-        {
+        if !self.hunt.opts.session {
             let cars: Vec<_> = self
                 .dinos
                 .cars
@@ -376,9 +382,10 @@ impl Scene for HuntView {
     }
 
     fn before_update(&mut self, input: &mut Input) {
-        // Script mods see the keys first (not while the settings are open).
+        // Script mods see the keys first (not while the settings are open or
+        // in a multiplayer session).
         #[cfg(feature = "lua")]
-        if !self.settings_open() {
+        if !self.settings_open() && !self.hunt.opts.session {
             let cars: Vec<_> = self
                 .dinos
                 .cars
