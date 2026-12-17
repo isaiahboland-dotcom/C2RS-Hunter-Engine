@@ -145,6 +145,35 @@ impl SyntheticBase {
 }
 
 impl SpeciesMap {
+    /// Binds a session's [`IdTable`] against an ordered list of species identifiers
+    /// (indexed by C2RS `ctype`), returning the map and any unknown species [`Ref`]s.
+    pub fn bind_with_unknown(ids: &IdTable, species_ids: &[&str]) -> (Self, Vec<Ref>) {
+        let mut map = Self::default();
+        let mut unknown = Vec::new();
+        for (idx, entry) in ids.entries.iter().enumerate() {
+            if entry.kind != IdKind::Species {
+                continue;
+            }
+            let r = Ref(idx as u16);
+            let Some(ctype) = species_ids.iter().position(|&id| id == entry.id.as_str()) else {
+                unknown.push(r);
+                continue;
+            };
+            let derived_sounds = entry
+                .species
+                .as_ref()
+                .is_some_and(|s| s.sounds == SoundMode::Derived);
+            let info = SpeciesEntry {
+                id: entry.id.to_string(),
+                ctype,
+                derived_sounds,
+            };
+            map.by_ref.insert(r.0, info.clone());
+            map.by_ctype.insert(ctype, info);
+        }
+        (map, unknown)
+    }
+
     /// C2RS `ctype` for a wire species `Ref`.
     pub fn ctype_for(&self, r: Ref) -> Option<usize> {
         self.by_ref.get(&r.0).map(|e| e.ctype)

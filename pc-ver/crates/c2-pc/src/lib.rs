@@ -35,6 +35,8 @@ mod menu;
 mod mips;
 mod model_view;
 mod mods_cli;
+#[cfg(feature = "multiplayer")]
+pub mod net;
 mod notice;
 #[cfg(test)]
 mod overlay_accept_tests;

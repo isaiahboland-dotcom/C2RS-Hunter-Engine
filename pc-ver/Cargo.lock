@@ -670,6 +670,7 @@ dependencies = [
  "c2-core",
  "c2-formats",
  "hnet",
+ "hnet-mods",
  "hnet-proto",
  "serde_json",
  "thiserror 2.0.21",

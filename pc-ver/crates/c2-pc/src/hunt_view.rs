@@ -70,6 +70,8 @@ mod settings;
 mod settings_tests;
 mod stick;
 mod survival_hud;
+#[cfg(test)]
+mod tick_tests;
 mod touch;
 #[cfg(test)]
 mod touch_hud_tests;
@@ -272,6 +274,9 @@ pub struct HuntView {
     kept_options: Option<c2_formats::sav::Options>,
     /// What script mods change of the look and sound (`crate::look`).
     look: script_look::ScriptLook,
+    /// Read-only multiplayer observer session (`multiplayer` feature).
+    #[cfg(feature = "multiplayer")]
+    observer: Option<crate::net::ObserverSession>,
 }
 
 impl HuntView {
