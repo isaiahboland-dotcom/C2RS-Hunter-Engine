@@ -250,6 +250,7 @@ impl Menu {
                 value(out, toggle_word(name, *f(&mut self.pc.clone())));
             }
             Opt::ClearTrophies => label(out, "Remove unlocked trophies"),
+            Opt::GetFromPc => label(out, "Get game from PC"),
         }
     }
 
@@ -259,6 +260,9 @@ impl Menu {
         let text = match target {
             Target::Key(i) => help::key_help(control_label(&self.pc, i), self.pc.pad_controls != 0),
             Target::Row(Opt::ClearTrophies) => help::clear_help(self.unlocked_trophies()),
+            Target::Row(Opt::GetFromPc) => {
+                "Download a game from the PC launcher on your network.".into()
+            }
             Target::Row(o) => option_rows::label_of(&o)
                 .map(help::option_help)
                 .unwrap_or_default()

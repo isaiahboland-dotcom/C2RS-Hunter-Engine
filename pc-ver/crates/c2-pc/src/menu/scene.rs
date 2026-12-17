@@ -209,6 +209,11 @@ impl Scene for Menu {
     }
 
     fn next(&mut self) -> Option<MakeScene> {
+        #[cfg(target_os = "android")]
+        if self.open_from_pc {
+            self.open_from_pc = false;
+            return Some(crate::from_pc::menu_scene());
+        }
         if !self.shown_loading {
             return None;
         }

@@ -23,7 +23,7 @@ use c2_core::model::PreparedModel;
 use c2_core::sound::SAMPLE_RATE;
 use c2_formats::cooked::{tile, write_pack_sharing, write_texture, TexFormat};
 use c2_formats::limits::{bounded, MAX_SOUND_BYTES};
-use c2_formats::net::PackIdentity;
+use c2_net::PackIdentity;
 use c2_vfs::{MemBackend, Vfs};
 
 mod area_sounds;
