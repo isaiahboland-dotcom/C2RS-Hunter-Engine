@@ -4,6 +4,7 @@
 
 pub mod host;
 pub mod hunter;
+pub mod multicast;
 pub mod observer;
 
 pub use host::HostSession;

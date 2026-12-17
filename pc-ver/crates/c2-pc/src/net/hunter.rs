@@ -132,6 +132,19 @@ impl HunterSession {
         &self.last_output
     }
 
+    /// Sends a chat line to the session.
+    pub fn chat(&mut self, line: &str) -> Result<()> {
+        self.client.chat(line).context("failed to send chat")
+    }
+
+    /// Display name for `player` in the session roster (or `"NOTICE"` for `0xFE`).
+    pub fn player_name(&self, player: u8) -> String {
+        self.client
+            .player_name(player)
+            .map(str::to_owned)
+            .unwrap_or_else(|| format!("Player {player}"))
+    }
+
     /// Underlying [`BoxedHunterClient`].
     pub fn client(&self) -> &BoxedHunterClient {
         &self.client

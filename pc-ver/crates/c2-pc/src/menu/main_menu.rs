@@ -2,6 +2,9 @@
 
 use super::*;
 
+#[cfg(feature = "multiplayer")]
+const MP_BUTTON: Rect = (18.0, 518.0, 180.0, 30.0);
+
 impl Menu {
     pub(super) fn update_main(&mut self, input: &Input, region: u8) {
         if input.pressed(KeyCode::Escape) {
@@ -35,6 +38,11 @@ impl Menu {
         };
         if survive {
             self.survival_pick = !self.survival_modes().is_empty();
+            return;
+        }
+        #[cfg(feature = "multiplayer")]
+        if self.kit.is_none() && inside(self.cursor, MP_BUTTON) {
+            self.open_multiplayer();
             return;
         }
         // The name field: change hunter.
@@ -106,6 +114,10 @@ impl Menu {
             }
         } else if !modes.is_empty() && !kit {
             buttons.push((SURVIVAL_BUTTON, "SURVIVAL"));
+        }
+        #[cfg(feature = "multiplayer")]
+        if !self.survival_pick && !kit {
+            buttons.push((MP_BUTTON, "MULTIPLAYER"));
         }
         for (r, label) in buttons {
             self.fill(out, r, [0.0, 0.0, 0.0, 0.6]);

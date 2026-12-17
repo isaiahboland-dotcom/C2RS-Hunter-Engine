@@ -329,6 +329,7 @@ dependencies = [
  "c2-vfs",
  "font8x8",
  "glam",
+ "jni-sys 0.4.1",
  "kira",
  "png",
  "pollster",

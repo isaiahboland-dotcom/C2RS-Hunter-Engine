@@ -607,6 +607,13 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
             .map_err(|e| Error::Session(e.to_string()))
     }
 
+    /// Sends a chat line to the session.
+    pub fn chat(&mut self, line: &str) -> Result<(), Error> {
+        self.client
+            .chat(line)
+            .map_err(|e| Error::Session(e.to_string()))
+    }
+
     /// Current high-level hunter state.
     pub fn state(&self) -> &HunterState {
         &self.state
@@ -635,6 +642,14 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
     /// Latest sampled remote hunters (excluding the local player) at the current render time.
     pub fn remote_hunters(&self) -> &[RemoteHunter] {
         &self.remote_hunters
+    }
+
+    /// Looks up the display name for `player` in the session roster (or `"NOTICE"` for `0xFE`).
+    pub fn player_name(&self, player: u8) -> Option<&str> {
+        if player == 0xFE {
+            return Some("NOTICE");
+        }
+        self.client.roster().get(&player).map(|p| p.name.as_str())
     }
 
     /// Puppet bridge tracking active wire-to-C2RS puppets.

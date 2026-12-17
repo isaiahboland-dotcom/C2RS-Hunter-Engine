@@ -277,9 +277,23 @@ pub struct HuntView {
     /// Read-only multiplayer observer session (`multiplayer` feature).
     #[cfg(feature = "multiplayer")]
     observer: Option<crate::net::ObserverSession>,
+    /// Whether the in-hunt chat input prompt is open (`multiplayer` feature).
+    #[cfg(feature = "multiplayer")]
+    chat_open: bool,
+    /// Current in-hunt chat line being typed (`multiplayer` feature).
+    #[cfg(feature = "multiplayer")]
+    chat_input: String,
 }
 
 impl HuntView {
+    /// Attaches a multiplayer session (`ObserverSession` / `HunterSession` / `HostSession`).
+    #[cfg(feature = "multiplayer")]
+    pub fn set_observer(&mut self, session: crate::net::ObserverSession) {
+        self.observer = Some(session);
+        self.hunt.opts.session = true;
+        self.hunt.opts.apply_session_rules();
+    }
+
     /// Dead with the death camera turned off: nothing but the prompt.
     fn blacked_out(&self) -> bool {
         self.hunt.death.is_some() && !self.hunt.opts.death_anim

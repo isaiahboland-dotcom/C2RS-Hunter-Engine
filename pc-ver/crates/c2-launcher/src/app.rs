@@ -21,6 +21,7 @@ mod hands_offer;
 mod home;
 mod lan;
 mod menu;
+mod multiplayer;
 mod new_instance;
 mod play;
 mod recipes;
@@ -116,6 +117,8 @@ struct View {
     /// Their folder: [`crate::scripts::dir`] (a folder of their own in
     /// tests).
     scripts_dir: PathBuf,
+    /// Multiplayer launch options forwarded to `c2-pc play`.
+    multiplayer: multiplayer::MultiplayerLaunch,
 }
 
 /// The egui style for the chosen look: colours, square or rounded frames,
@@ -310,6 +313,7 @@ impl Launcher {
             lan: Default::default(),
             scripts: None,
             scripts_dir: crate::scripts::dir(),
+            multiplayer: multiplayer::MultiplayerLaunch::default(),
         };
         Self {
             cfg,

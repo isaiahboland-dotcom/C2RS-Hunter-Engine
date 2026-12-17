@@ -386,6 +386,15 @@ impl HuntView {
         if self.dialog_open() {
             return self.update_dialog(gpu, dt, input);
         }
+        #[cfg(feature = "multiplayer")]
+        if self.update_chat_input(input) {
+            self.run_ticks(HuntInput::default(), dt);
+            self.handle_events();
+            self.age_notices(dt);
+            self.check_outcome();
+            self.follow_camera(gpu, dt, &Input::default());
+            return;
+        }
         self.touch_last = input.touch_mode;
         if let Some(row) = self.picker {
             self.update_picker(input, row);
@@ -807,6 +816,58 @@ fn fresh_fire(was_down: &mut bool, down: bool, pressed: bool) -> bool {
     let fresh = (down && !*was_down) || pressed;
     *was_down = down;
     fresh
+}
+
+impl HuntView {
+    /// Handles in-hunt multiplayer chat input (`T` to open, `Enter` to send, `Esc` to cancel).
+    /// Returns `true` when chat input consumed this frame.
+    #[cfg(feature = "multiplayer")]
+    fn update_chat_input(&mut self, input: &Input) -> bool {
+        let can_chat = self.observer.as_ref().is_some_and(|o| o.can_chat());
+        if !can_chat {
+            self.chat_open = false;
+            return false;
+        }
+        if !self.chat_open {
+            if !self.hunt.paused
+                && !self.hunt.show_exit()
+                && self.picker.is_none()
+                && input.pressed(KeyCode::KeyT)
+            {
+                self.chat_open = true;
+                self.chat_input.clear();
+                return true;
+            }
+            return false;
+        }
+        if input.pressed(KeyCode::Escape) {
+            self.chat_open = false;
+            self.chat_input.clear();
+            return true;
+        }
+        if input.pressed(KeyCode::Enter) {
+            let line = self.chat_input.trim().to_owned();
+            if !line.is_empty() {
+                if let Some(obs) = self.observer.as_mut() {
+                    if let Err(e) = obs.send_chat(&line) {
+                        tracing::warn!("chat send failed: {e}");
+                    }
+                }
+            }
+            self.chat_open = false;
+            self.chat_input.clear();
+            return true;
+        }
+        if input.pressed(KeyCode::Backspace) {
+            self.chat_input.pop();
+        }
+        for c in input.typed.chars() {
+            if !c.is_control() && self.chat_input.len() + c.len_utf8() <= 200 {
+                self.chat_input.push(c);
+            }
+        }
+        true
+    }
 }
 
 #[cfg(test)]

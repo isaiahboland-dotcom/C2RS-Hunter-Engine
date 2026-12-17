@@ -30,9 +30,21 @@ enum SessionInner {
     Host(Box<HostSession>),
 }
 
+/// A formatted chat line received from a multiplayer session.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ChatLine {
+    /// Display name of the sender (never an IP address).
+    pub sender: String,
+    /// Cleaned chat text.
+    pub text: String,
+}
+
+const MAX_CHAT_HISTORY: usize = 64;
+
 /// PC-side multiplayer session driving either a read-only observer or an active [`HunterSession`].
 pub struct ObserverSession {
     inner: SessionInner,
+    chat_log: Vec<ChatLine>,
 }
 
 impl ObserverSession {
@@ -63,6 +75,7 @@ impl ObserverSession {
                 },
                 species_ids,
             })),
+            chat_log: Vec::new(),
         })
     }
 
@@ -70,6 +83,7 @@ impl ObserverSession {
     pub fn from_hunter(hunter: HunterSession) -> Self {
         Self {
             inner: SessionInner::Hunter(Box::new(hunter)),
+            chat_log: Vec::new(),
         }
     }
 
@@ -77,6 +91,7 @@ impl ObserverSession {
     pub fn from_host(host: HostSession) -> Self {
         Self {
             inner: SessionInner::Host(Box::new(host)),
+            chat_log: Vec::new(),
         }
     }
 
@@ -122,12 +137,68 @@ impl ObserverSession {
                     .context("observer client step failed")?;
                 Ok(())
             }
-            SessionInner::Hunter(hunter) => hunter.step(hunt, events),
+            SessionInner::Hunter(hunter) => {
+                hunter.step(hunt, events)?;
+                let lines: Vec<ChatLine> = hunter
+                    .last_output()
+                    .chat
+                    .iter()
+                    .map(|(player, _, text)| ChatLine {
+                        sender: hunter.player_name(*player),
+                        text: text.clone(),
+                    })
+                    .collect();
+                self.push_chat(lines);
+                Ok(())
+            }
             SessionInner::Host(host) => {
                 let area = area.context("host session step requires area context")?;
-                host.step(hunt, area, events)
+                host.step(hunt, area, events)?;
+                let lines: Vec<ChatLine> = host
+                    .last_output()
+                    .chat
+                    .iter()
+                    .map(|(player, _, text)| ChatLine {
+                        sender: host.player_name(*player),
+                        text: text.clone(),
+                    })
+                    .collect();
+                self.push_chat(lines);
+                Ok(())
             }
         }
+    }
+
+    fn push_chat(&mut self, lines: Vec<ChatLine>) {
+        if lines.is_empty() {
+            return;
+        }
+        self.chat_log.extend(lines);
+        if self.chat_log.len() > MAX_CHAT_HISTORY {
+            let excess = self.chat_log.len() - MAX_CHAT_HISTORY;
+            self.chat_log.drain(..excess);
+        }
+    }
+
+    /// Sends a chat line if this session is a host or active hunter.
+    pub fn send_chat(&mut self, line: &str) -> Result<()> {
+        match &mut self.inner {
+            SessionInner::Observer(_) => {
+                anyhow::bail!("read-only observers cannot send chat")
+            }
+            SessionInner::Hunter(hunter) => hunter.chat(line),
+            SessionInner::Host(host) => host.chat(line),
+        }
+    }
+
+    /// Whether this session supports sending chat (host or active hunter).
+    pub fn can_chat(&self) -> bool {
+        !matches!(self.inner, SessionInner::Observer(_))
+    }
+
+    /// Recent chat lines received in this session.
+    pub fn chat_log(&self) -> &[ChatLine] {
+        &self.chat_log
     }
 
     /// Current connection lifecycle state (in observer mode; `Hunting` in hunter/host mode).

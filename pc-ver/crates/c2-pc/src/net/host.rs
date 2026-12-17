@@ -135,6 +135,32 @@ impl HostSession {
             .context("failed to report kill")
     }
 
+    /// Sends a chat line from the host player.
+    pub fn chat(&mut self, line: &str) -> Result<()> {
+        self.adapter.chat(line).context("failed to send host chat")
+    }
+
+    /// Sends a system notice to all connected players.
+    pub fn notice(&mut self, line: &str) -> Result<()> {
+        self.adapter
+            .notice(line)
+            .context("failed to send host notice")
+    }
+
+    /// Mutes or unmutes `player`.
+    pub fn mute(&mut self, player: u8, muted: bool) -> Result<()> {
+        self.adapter
+            .mute(player, muted)
+            .context("failed to update player mute")
+    }
+
+    /// Display name for `player` in the session roster (or `"NOTICE"` for `0xFE`).
+    pub fn player_name(&self, player: u8) -> String {
+        self.adapter
+            .player_name(player)
+            .unwrap_or_else(|| format!("Player {player}"))
+    }
+
     /// Current host session phase.
     pub fn phase(&self) -> HostPhase {
         self.adapter.phase()

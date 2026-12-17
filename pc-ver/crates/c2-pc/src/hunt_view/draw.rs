@@ -141,6 +141,8 @@ impl HuntView {
         part.part("health", &self.hud, sprites);
         self.draw_crosshair_dot(screen, sprites);
         part.part("crosshair", &self.hud, sprites);
+        #[cfg(feature = "multiplayer")]
+        self.draw_chat(screen, scale, sprites);
         self.draw_dialog(screen, sprites);
     }
 
@@ -636,6 +638,48 @@ pub(super) fn dot_sprites(hud: &Hud, screen: (u32, u32)) -> Vec<Sprite> {
         [1.0, 1.0, 1.0, 1.0],
     ));
     out
+}
+
+#[cfg(feature = "multiplayer")]
+impl HuntView {
+    /// Renders recent multiplayer chat lines and the active chat prompt (`T` to type).
+    fn draw_chat(&self, screen: (u32, u32), scale: f32, out: &mut Vec<Sprite>) {
+        let Some(obs) = &self.observer else {
+            return;
+        };
+        let log = obs.chat_log();
+        let shown = log.len().min(6);
+        if shown == 0 && !self.chat_open {
+            return;
+        }
+        let line_h = 12.0 * scale;
+        let x = 12.0 * scale;
+        let bottom = screen.1 as f32 - 36.0 * scale;
+        let rows = shown + usize::from(self.chat_open);
+        let box_h = rows as f32 * line_h + 8.0 * scale;
+        let box_w = (460.0 * scale).min(screen.0 as f32 - 24.0 * scale);
+        let top = bottom - box_h;
+        if self.chat_open {
+            out.extend(
+                self.hud
+                    .rect(x - 4.0 * scale, top, box_w, box_h, [0.0, 0.0, 0.0, 0.55]),
+            );
+        }
+        let start = log.len() - shown;
+        for (i, line) in log[start..].iter().enumerate() {
+            let y = top + 4.0 * scale + i as f32 * line_h;
+            let formatted = format!("{}: {}", line.sender, line.text);
+            out.extend(
+                self.hud
+                    .text(x, y, scale, [0.85, 0.95, 0.85, 1.0], &formatted),
+            );
+        }
+        if self.chat_open {
+            let y = top + 4.0 * scale + shown as f32 * line_h;
+            let prompt = format!("> {}_", self.chat_input);
+            out.extend(self.hud.text(x, y, scale, [1.0, 0.95, 0.55, 1.0], &prompt));
+        }
+    }
 }
 
 /// Whether a game with (`kit`) or without the phone's kit counts its rounds

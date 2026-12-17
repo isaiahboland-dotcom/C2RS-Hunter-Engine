@@ -490,6 +490,8 @@ pub struct HostStepOutput {
     pub hunt_running: bool,
     /// Hunt id if `HuntEnded` fired this step.
     pub hunt_ended: Option<u8>,
+    /// Chat lines `(player, time, text)` received this step.
+    pub chat: Vec<(u8, Time32, String)>,
 }
 
 /// Type-erased [`HostAdapter`] usable with either real UDP sockets or virtual links.
@@ -610,6 +612,27 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
         self.set_local_life(Life::Evacuated, LifeCause::Survived)
     }
 
+    /// Sends a chat line from the host player to all connected clients.
+    pub fn chat(&mut self, line: &str) -> Result<(), Error> {
+        self.host
+            .chat(line)
+            .map_err(|e| Error::Session(e.to_string()))
+    }
+
+    /// Sends a system notice (`player = 0xFE`) to all connected clients.
+    pub fn notice(&mut self, line: &str) -> Result<(), Error> {
+        self.host
+            .notice(line)
+            .map_err(|e| Error::Session(e.to_string()))
+    }
+
+    /// Mutes or unmutes `player`.
+    pub fn mute(&mut self, player: u8, muted: bool) -> Result<(), Error> {
+        self.host
+            .mute(player, muted)
+            .map_err(|e| Error::Session(e.to_string()))
+    }
+
     /// Steps the host once: receives packets, drains `HostEvent`s, syncs `hunt.herd`
     /// creatures, weather, local hunter pose/shots/events, updates `remote_hunters`,
     /// and flushes outgoing packets.
@@ -651,6 +674,9 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
                 HostEvent::HuntEnded { hunt: id, .. } => {
                     self.spawned_creatures.clear();
                     out.hunt_ended = Some(id);
+                }
+                HostEvent::Chat { player, time, text } => {
+                    out.chat.push((player, time, text));
                 }
                 _ => {}
             }
@@ -944,6 +970,19 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
     /// Latest remote hunters (excluding the host player).
     pub fn remote_hunters(&self) -> &[RemoteHunter] {
         &self.remote_hunters
+    }
+
+    /// Looks up the display name for `player` in the current roster (or `"NOTICE"` for `0xFE`).
+    pub fn player_name(&self, player: u8) -> Option<String> {
+        if player == 0xFE {
+            return Some("NOTICE".to_owned());
+        }
+        self.host
+            .session()
+            .roster()
+            .into_iter()
+            .find(|p| p.player == player)
+            .map(|p| p.name)
     }
 
     /// Bound local socket address.
@@ -1723,5 +1762,72 @@ mod tests {
                 rule: Rule::P,
             }
         );
+    }
+
+    #[test]
+    fn host_and_hunter_exchange_chat_messages() {
+        let clock = SimClock::new();
+        let net = VirtualNet::new();
+        let host_addr: SocketAddr = "127.0.0.1:29205".parse().expect("addr");
+        let client_addr: SocketAddr = "127.0.0.1:40105".parse().expect("addr");
+        let host_sock = net.bind(host_addr).expect("bind host");
+
+        let base = SyntheticBase::new().expect("synthetic base");
+        let ids = test_id_table(&SYNTHETIC_SPECIES, &["c2:area1"], &["c2:rifle"]);
+        let w_ref = Ref((SYNTHETIC_SPECIES.len() + 1) as u16);
+
+        let cfg = HostAdapterConfig::classic("Chat Test", "Host", "0.11.0", [7u8; 32], ids);
+        let mut host = HostAdapter::open(cfg, host_sock, clock.clone()).expect("open host");
+        host.set_ground(Box::new(base.terrain.clone()));
+
+        let mut bot = connect_virtual_hunter(
+            &net,
+            &clock,
+            host_addr,
+            client_addr,
+            "Chatter",
+            Engine::Classic,
+            "c2",
+            [7u8; 32],
+        );
+        let mut herd = c2_core::dino::Herd::default();
+        let species_ids: Vec<&str> = SYNTHETIC_SPECIES.iter().map(|(id, _)| *id).collect();
+
+        pump_host_and_clients(
+            &mut host,
+            &mut [(&mut bot, &mut herd)],
+            &base.hunt,
+            &base.area,
+            &base.terrain,
+            &species_ids,
+            &[w_ref],
+            &clock,
+            30,
+        );
+        assert_eq!(*bot.state(), HunterState::Lobby);
+
+        host.chat("hello from host").expect("host chat");
+        bot.chat("hello from hunter").expect("hunter chat");
+
+        let mut host_got = Vec::new();
+        let mut bot_got = Vec::new();
+        for _ in 0..10 {
+            clock.advance_ms(33);
+            let h_out = host
+                .step(&base.hunt, &base.area, &[], &species_ids, &[w_ref], &[])
+                .expect("host step");
+            host_got.extend(h_out.chat.into_iter().map(|(_, _, t)| t));
+            let b_out = bot
+                .step(&mut herd, &base.terrain, &species_ids)
+                .expect("bot step");
+            bot_got.extend(b_out.chat.into_iter().map(|(_, _, t)| t));
+        }
+
+        assert!(host_got.iter().any(|t| t == "hello from host"));
+        assert!(host_got.iter().any(|t| t == "hello from hunter"));
+        assert!(bot_got.iter().any(|t| t == "hello from host"));
+        assert!(bot_got.iter().any(|t| t == "hello from hunter"));
+        assert_eq!(host.player_name(0), Some("Host".to_owned()));
+        assert_eq!(bot.player_name(0xFE), Some("NOTICE"));
     }
 }

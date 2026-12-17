@@ -48,6 +48,7 @@ font8x8.workspace = true
 [target.'cfg(target_os = "android")'.dependencies]
 winit = { workspace = true, features = ["android-native-activity"] }
 android-activity = { version = "0.6.1", features = ["native-activity"] }
+jni-sys = "0.4.1"
 raw-window-handle = "0.6"
 
 # The PC's shaders parsed and checked without a GPU (render_shader_tests.rs).

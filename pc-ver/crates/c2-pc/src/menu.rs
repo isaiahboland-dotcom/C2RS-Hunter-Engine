@@ -40,6 +40,8 @@ mod load;
 mod load_lists;
 mod main_menu;
 mod mobile;
+#[cfg(feature = "multiplayer")]
+mod multiplayer;
 mod option_scroll;
 mod options;
 mod parity;
@@ -83,6 +85,9 @@ enum Screen {
     /// The DinoHunt Corp terminal (`terminal`), standing in for the main
     /// menu and hunt setup when its option is on.
     Terminal,
+    /// Multiplayer host, join, LAN discovery, and lobby (`multiplayer` feature).
+    #[cfg(feature = "multiplayer")]
+    Multiplayer,
 }
 
 /// Hunt setup choices.
@@ -268,6 +273,8 @@ pub struct Menu {
     /// (0 maps, 1 animals, 2 weapons and gear).
     mobile: Option<mobile::Art>,
     mobile_page: usize,
+    #[cfg(feature = "multiplayer")]
+    mp: multiplayer::MpState,
     /// The current sheet of each mobile selection page.
     comb_page: [usize; 3],
     mobile_card_layout: bool,
@@ -374,6 +381,11 @@ impl Menu {
             "register" => Screen::Register,
             "loading" => Screen::Loading,
             "quit" => Screen::Quit,
+            #[cfg(feature = "multiplayer")]
+            "multiplayer" => {
+                self.open_multiplayer();
+                Screen::Multiplayer
+            }
             // The terminal, on for this run only (not stored).
             "terminal"
             | "terminal-hunt"

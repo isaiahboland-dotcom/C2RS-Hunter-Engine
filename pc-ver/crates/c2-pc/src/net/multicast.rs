@@ -1,0 +1,252 @@
+//! Android `WifiManager.MulticastLock` acquisition and release via JNI.
+//!
+//! On Android, Wi-Fi chips filter out UDP multicast/broadcast packets unless a
+//! `MulticastLock` is held (and `CHANGE_WIFI_MULTICAST_STATE` is declared in the
+//! manifest). On non-Android platforms, [`MulticastLock::acquire`] is a no-op.
+
+#[cfg(target_os = "android")]
+mod android_jni {
+    #![allow(unsafe_code)] // Raw JNI vtable calls against Android's JavaVM / Activity.
+
+    use std::ffi::{c_void, CStr};
+    use std::ptr::null_mut;
+
+    use anyhow::{bail, Context, Result};
+    use jni_sys::{
+        jclass, jmethodID, jobject, jvalue, JNIEnv, JavaVM, JNI_EDETACHED, JNI_OK, JNI_VERSION_1_6,
+    };
+
+    /// RAII guard holding an acquired Android `WifiManager.MulticastLock`.
+    pub struct MulticastLock {
+        vm: *mut JavaVM,
+        lock: jobject,
+    }
+
+    impl MulticastLock {
+        /// Acquires `WifiManager.MulticastLock("c2rs-lan")` on the current Android activity.
+        pub fn acquire() -> Result<Self> {
+            let app = crate::app::android_app().context("AndroidApp not initialized")?;
+            let vm = app.vm_as_ptr().cast::<JavaVM>();
+            let activity = app.activity_as_ptr().cast::<jni_sys::_jobject>();
+            if vm.is_null() || activity.is_null() {
+                bail!("Android JavaVM or Activity pointer is null");
+            }
+            // SAFETY: `vm` and `activity` are valid for the lifetime of `AndroidApp`.
+            unsafe { acquire_lock(vm, activity) }
+        }
+    }
+
+    impl Drop for MulticastLock {
+        fn drop(&mut self) {
+            if self.vm.is_null() || self.lock.is_null() {
+                return;
+            }
+            // SAFETY: `self.vm` and `self.lock` (a JNI global ref) remain valid until `DeleteGlobalRef`.
+            unsafe {
+                release_lock(self.vm, self.lock);
+            }
+            self.lock = null_mut();
+        }
+    }
+
+    unsafe fn with_env<T>(vm: *mut JavaVM, f: impl FnOnce(*mut JNIEnv) -> Result<T>) -> Result<T> {
+        let mut env: *mut c_void = null_mut();
+        let get_env = (**vm).GetEnv.context("JNI GetEnv missing")?;
+        let status = get_env(vm, &mut env, JNI_VERSION_1_6 as i32);
+        let mut attached = false;
+        if status == JNI_EDETACHED {
+            let attach = (**vm)
+                .AttachCurrentThread
+                .context("JNI AttachCurrentThread missing")?;
+            let rc = attach(vm, &mut env, null_mut());
+            if rc != JNI_OK || env.is_null() {
+                bail!("JNI AttachCurrentThread failed ({rc})");
+            }
+            attached = true;
+        } else if status != JNI_OK || env.is_null() {
+            bail!("JNI GetEnv failed ({status})");
+        }
+        let result = f(env.cast::<JNIEnv>());
+        if attached {
+            if let Some(detach) = (**vm).DetachCurrentThread {
+                let _ = detach(vm);
+            }
+        }
+        result
+    }
+
+    unsafe fn check_exc(env: *mut JNIEnv, context: &str) -> Result<()> {
+        let exc_check = (**env)
+            .ExceptionCheck
+            .context("JNI ExceptionCheck missing")?;
+        if exc_check(env) != 0 {
+            if let Some(clear) = (**env).ExceptionClear {
+                clear(env);
+            }
+            bail!("Java exception during {context}");
+        }
+        Ok(())
+    }
+
+    unsafe fn method(
+        env: *mut JNIEnv,
+        class: jclass,
+        name: &CStr,
+        sig: &CStr,
+    ) -> Result<jmethodID> {
+        let get_method = (**env).GetMethodID.context("JNI GetMethodID missing")?;
+        let mid = get_method(env, class, name.as_ptr(), sig.as_ptr());
+        check_exc(env, name.to_str().unwrap_or("GetMethodID"))?;
+        if mid.is_null() {
+            bail!("JNI method {:?} not found", name);
+        }
+        Ok(mid)
+    }
+
+    unsafe fn acquire_lock(vm: *mut JavaVM, activity: jobject) -> Result<MulticastLock> {
+        with_env(vm, |env| {
+            let get_class = (**env)
+                .GetObjectClass
+                .context("JNI GetObjectClass missing")?;
+            let del_local = (**env)
+                .DeleteLocalRef
+                .context("JNI DeleteLocalRef missing")?;
+            let new_str = (**env).NewStringUTF.context("JNI NewStringUTF missing")?;
+            let call_obj = (**env)
+                .CallObjectMethodA
+                .context("JNI CallObjectMethodA missing")?;
+            let call_void = (**env)
+                .CallVoidMethodA
+                .context("JNI CallVoidMethodA missing")?;
+            let new_global = (**env).NewGlobalRef.context("JNI NewGlobalRef missing")?;
+
+            let act_cls = get_class(env, activity);
+            check_exc(env, "GetObjectClass(activity)")?;
+            let get_svc = method(
+                env,
+                act_cls,
+                c"getSystemService",
+                c"(Ljava/lang/String;)Ljava/lang/Object;",
+            )?;
+            del_local(env, act_cls);
+
+            let wifi_str = new_str(env, c"wifi".as_ptr());
+            check_exc(env, "NewStringUTF(wifi)")?;
+            let arg = [jvalue { l: wifi_str }];
+            let wifi_mgr = call_obj(env, activity, get_svc, arg.as_ptr());
+            del_local(env, wifi_str);
+            check_exc(env, "getSystemService(wifi)")?;
+            if wifi_mgr.is_null() {
+                bail!("WifiManager unavailable");
+            }
+
+            let wifi_cls = get_class(env, wifi_mgr);
+            check_exc(env, "GetObjectClass(WifiManager)")?;
+            let create_lock = method(
+                env,
+                wifi_cls,
+                c"createMulticastLock",
+                c"(Ljava/lang/String;)Landroid/net/wifi/WifiManager$MulticastLock;",
+            )?;
+            del_local(env, wifi_cls);
+
+            let tag_str = new_str(env, c"c2rs-lan".as_ptr());
+            check_exc(env, "NewStringUTF(c2rs-lan)")?;
+            let tag_arg = [jvalue { l: tag_str }];
+            let lock_local = call_obj(env, wifi_mgr, create_lock, tag_arg.as_ptr());
+            del_local(env, tag_str);
+            del_local(env, wifi_mgr);
+            check_exc(env, "createMulticastLock")?;
+            if lock_local.is_null() {
+                bail!("createMulticastLock returned null");
+            }
+
+            let lock_cls = get_class(env, lock_local);
+            check_exc(env, "GetObjectClass(MulticastLock)")?;
+            let set_ref = method(env, lock_cls, c"setReferenceCounted", c"(Z)V")?;
+            let acquire = method(env, lock_cls, c"acquire", c"()V")?;
+            del_local(env, lock_cls);
+
+            let ref_arg = [jvalue { z: 0 }];
+            call_void(env, lock_local, set_ref, ref_arg.as_ptr());
+            check_exc(env, "MulticastLock.setReferenceCounted")?;
+
+            call_void(env, lock_local, acquire, null_mut());
+            check_exc(env, "MulticastLock.acquire")?;
+
+            let lock_global = new_global(env, lock_local);
+            del_local(env, lock_local);
+            if lock_global.is_null() {
+                bail!("NewGlobalRef(MulticastLock) failed");
+            }
+            Ok(MulticastLock {
+                vm,
+                lock: lock_global,
+            })
+        })
+    }
+
+    unsafe fn release_lock(vm: *mut JavaVM, lock: jobject) {
+        let _ = with_env(vm, |env| {
+            let get_class = (**env)
+                .GetObjectClass
+                .context("JNI GetObjectClass missing")?;
+            let del_local = (**env)
+                .DeleteLocalRef
+                .context("JNI DeleteLocalRef missing")?;
+            let call_bool = (**env)
+                .CallBooleanMethodA
+                .context("JNI CallBooleanMethodA missing")?;
+            let call_void = (**env)
+                .CallVoidMethodA
+                .context("JNI CallVoidMethodA missing")?;
+            let del_global = (**env)
+                .DeleteGlobalRef
+                .context("JNI DeleteGlobalRef missing")?;
+
+            let lock_cls = get_class(env, lock);
+            if !lock_cls.is_null() {
+                if let Ok(is_held) = method(env, lock_cls, c"isHeld", c"()Z") {
+                    let held = call_bool(env, lock, is_held, null_mut());
+                    let _ = check_exc(env, "MulticastLock.isHeld");
+                    if held != 0 {
+                        if let Ok(release) = method(env, lock_cls, c"release", c"()V") {
+                            call_void(env, lock, release, null_mut());
+                            let _ = check_exc(env, "MulticastLock.release");
+                        }
+                    }
+                }
+                del_local(env, lock_cls);
+            }
+            del_global(env, lock);
+            Ok(())
+        });
+    }
+}
+
+#[cfg(target_os = "android")]
+pub use android_jni::MulticastLock;
+
+/// No-op multicast lock guard on non-Android platforms.
+#[cfg(not(target_os = "android"))]
+#[derive(Debug, Default)]
+pub struct MulticastLock;
+
+#[cfg(not(target_os = "android"))]
+impl MulticastLock {
+    /// Acquires the platform multicast lock (no-op outside Android).
+    pub fn acquire() -> anyhow::Result<Self> {
+        Ok(Self)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::MulticastLock;
+
+    #[test]
+    fn desktop_multicast_lock_is_a_clean_noop() {
+        let lock = MulticastLock::acquire().expect("acquire");
+        drop(lock);
+    }
+}

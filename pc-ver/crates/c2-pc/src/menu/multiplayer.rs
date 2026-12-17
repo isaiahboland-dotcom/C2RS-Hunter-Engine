@@ -1,0 +1,848 @@
+//! Multiplayer host, join, LAN discovery, and lobby screens (`multiplayer` feature).
+//!
+//! Never logs peer IP addresses and never leaks `"world"` for map groups into C2RS identifiers.
+
+use std::net::{IpAddr, SocketAddr};
+
+use anyhow::{Context, Result};
+use c2_core::area::TimeOfDay;
+use c2_formats::bits::Bits;
+use c2_formats::map::Map;
+use c2_multiplayer::discovery::{LanDiscovery, LanEntry};
+use c2_multiplayer::hnet::session::HostPhase;
+use c2_multiplayer::hnet_proto::msg::DropPoint;
+use c2_multiplayer::hnet_proto::types::{IdEntry, IdKind, IdTable, Ref};
+use c2_multiplayer::host::{drop_plan_from_world, HostAdapterConfig};
+use c2_multiplayer::hunter::{HunterConfig, HunterState};
+use c2_multiplayer::observer::{ObserverConfig, ObserverState};
+
+use super::*;
+use crate::cli::{MultiplayerLaunch, MultiplayerMode, DEFAULT_MP_PORT};
+use crate::net::host::{game_id_from_dir, host_base_from_dir};
+use crate::net::{HostSession, HunterSession, ObserverSession};
+
+/// Sub-tab in the multiplayer menu screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(super) enum MpTab {
+    #[default]
+    Join,
+    Host,
+    Lobby,
+}
+
+/// Active text field in the multiplayer menu screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum MpField {
+    SessionName,
+    Port,
+    JoinAddr,
+    Password,
+    Chat,
+}
+
+/// Active multiplayer session held in the menu lobby before launching `HuntView`.
+enum LobbySession {
+    Host(HostSession),
+    Hunter(HunterSession),
+    Observer(ObserverSession),
+}
+
+/// Presentation and session state for `Screen::Multiplayer`.
+pub(super) struct MpState {
+    tab: MpTab,
+    field: Option<MpField>,
+    session_name: String,
+    port_text: String,
+    join_addr: String,
+    password: String,
+    chat_input: String,
+    chat_log: Vec<String>,
+    status: String,
+    discovery: Option<LanDiscovery>,
+    discovered: Vec<LanEntry>,
+    selected_lan: Option<usize>,
+    session: Option<LobbySession>,
+    ready: bool,
+    pending_session: Option<ObserverSession>,
+    #[cfg(target_os = "android")]
+    _multicast_lock: Option<crate::net::multicast::MulticastLock>,
+}
+
+impl Default for MpState {
+    fn default() -> Self {
+        Self {
+            tab: MpTab::Join,
+            field: None,
+            session_name: "C2RS Hunt".to_owned(),
+            port_text: DEFAULT_MP_PORT.to_string(),
+            join_addr: format!("127.0.0.1:{DEFAULT_MP_PORT}"),
+            password: String::new(),
+            chat_input: String::new(),
+            chat_log: Vec::new(),
+            status: "Pick a LAN host or enter an address.".to_owned(),
+            discovery: None,
+            discovered: Vec::new(),
+            selected_lan: None,
+            session: None,
+            ready: false,
+            pending_session: None,
+            #[cfg(target_os = "android")]
+            _multicast_lock: None,
+        }
+    }
+}
+
+impl MpState {
+    fn push_chat(&mut self, sender: &str, text: &str) {
+        self.chat_log.push(format!("{sender}: {text}"));
+        if self.chat_log.len() > 16 {
+            let excess = self.chat_log.len() - 16;
+            self.chat_log.drain(..excess);
+        }
+    }
+}
+
+struct SessionAssets {
+    map: Map,
+    species_ids: Vec<String>,
+    weapon_refs: Vec<Ref>,
+    call_refs: Vec<Ref>,
+    ids: IdTable,
+    base_hash: [u8; 32],
+    game_id: String,
+}
+
+impl Menu {
+    /// Opens `Screen::Multiplayer` and starts LAN discovery.
+    pub(super) fn open_multiplayer(&mut self) {
+        self.mp.field = None;
+        self.mp.tab = if self.mp.session.is_some() {
+            MpTab::Lobby
+        } else {
+            MpTab::Join
+        };
+        #[cfg(target_os = "android")]
+        if self.mp._multicast_lock.is_none() {
+            self.mp._multicast_lock = crate::net::multicast::MulticastLock::acquire().ok();
+        }
+        if self.mp.discovery.is_none() {
+            match LanDiscovery::open() {
+                Ok(d) => self.mp.discovery = Some(d),
+                Err(e) => self.mp.status = format!("LAN discovery unavailable: {e}"),
+            }
+        } else if let Some(d) = self.mp.discovery.as_mut() {
+            d.refresh();
+        }
+        self.screen = Screen::Multiplayer;
+    }
+
+    /// Applies CLI multiplayer launch flags (`--mp-host`, `--mp-join`, `--mp-observe`).
+    pub fn open_multiplayer_launch(&mut self, launch: MultiplayerLaunch) -> Result<()> {
+        if self.player.is_none() && !self.players.is_empty() {
+            self.sign_in(0);
+        }
+        self.open_multiplayer();
+        let name = launch.player_name.unwrap_or_else(|| self.mp_player_name());
+        let password = launch.password;
+        match launch.mode {
+            MultiplayerMode::Host { port, session_name } => {
+                self.mp.session_name = session_name;
+                self.mp.port_text = port.to_string();
+                self.mp.password = password.unwrap_or_default();
+                self.mp_start_host(Some(name))?;
+            }
+            MultiplayerMode::Join { addr } => {
+                self.mp.join_addr = addr.to_string();
+                self.mp.password = password.unwrap_or_default();
+                self.mp_connect_hunter(addr, Some(name))?;
+            }
+            MultiplayerMode::Observe { addr } => {
+                self.mp.join_addr = addr.to_string();
+                self.mp.password = password.unwrap_or_default();
+                self.mp_connect_observer(addr, Some(name))?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Takes the pending multiplayer session when launching into `HuntView`.
+    pub(super) fn take_mp_session(&mut self) -> Option<ObserverSession> {
+        self.mp.pending_session.take()
+    }
+
+    fn mp_player_name(&self) -> String {
+        self.me()
+            .map(|p| p.player_name())
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| "Hunter".to_owned())
+    }
+
+    fn mp_assets(&self) -> Result<SessionAssets> {
+        let area_path = self
+            .areas
+            .get(self.choice.area)
+            .context("no area available for multiplayer session")?;
+        let map_bytes = std::fs::read(area_path)
+            .with_context(|| format!("reading map {}", area_path.display()))?;
+        let map = Map::parse(&map_bytes).context("parsing map")?;
+
+        let res = load_res(&self.huntdat).context("reading game resources")?;
+        let mut entries = Vec::new();
+        let mut species_ids = Vec::new();
+        for dino in &res.dinos {
+            let id = format!("c2:{}", dino.name.to_ascii_lowercase());
+            species_ids.push(id.clone());
+            entries.push(IdEntry {
+                kind: IdKind::Species,
+                id,
+                species: None,
+            });
+        }
+        let mut weapon_refs = Vec::new();
+        for w in &res.weapons {
+            let r = Ref(entries.len() as u16);
+            weapon_refs.push(r);
+            entries.push(IdEntry {
+                kind: IdKind::Weapon,
+                id: format!("c2:{}", w.name.to_ascii_lowercase()),
+                species: None,
+            });
+        }
+        let mut call_refs = Vec::new();
+        for (i, dino) in res.dinos.iter().enumerate() {
+            let r = Ref(entries.len() as u16);
+            call_refs.push(r);
+            entries.push(IdEntry {
+                kind: IdKind::Call,
+                id: format!("c2:call_{i}_{}", dino.name.to_ascii_lowercase()),
+                species: None,
+            });
+        }
+        let map_stem = area_path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("area1")
+            .to_ascii_lowercase();
+        entries.push(IdEntry {
+            kind: IdKind::Map,
+            id: format!("c2:{map_stem}"),
+            species: None,
+        });
+
+        let base_hash = c2_mods::vanilla(&self.game_dir)
+            .and_then(|vfs| c2_mods::fingerprint::compute(&vfs))
+            .map(|fp| fp.0)
+            .unwrap_or([0u8; 32]);
+        let game_id = game_id_from_dir(&self.game_dir).to_owned();
+
+        Ok(SessionAssets {
+            map,
+            species_ids,
+            weapon_refs,
+            call_refs,
+            ids: IdTable { entries },
+            base_hash,
+            game_id,
+        })
+    }
+
+    fn mp_start_host(&mut self, player_name: Option<String>) -> Result<()> {
+        let port: u16 = self
+            .mp
+            .port_text
+            .trim()
+            .parse()
+            .ok()
+            .filter(|&p| p > 0)
+            .context("invalid port number")?;
+        let assets = self.mp_assets()?;
+        let base = host_base_from_dir(&self.game_dir);
+        let host_name = player_name.unwrap_or_else(|| self.mp_player_name());
+        let mut cfg = HostAdapterConfig::with_base(
+            self.mp.session_name.trim(),
+            &host_name,
+            base,
+            env!("CARGO_PKG_VERSION"),
+            assets.base_hash,
+            assets.ids,
+        );
+        let pw = self.mp.password.trim();
+        if !pw.is_empty() {
+            cfg.password = Some(pw.to_owned());
+        }
+        let addr = SocketAddr::from(([0, 0, 0, 0], port));
+        let host = HostSession::bind_udp(
+            addr,
+            cfg,
+            &assets.map,
+            assets.species_ids,
+            assets.weapon_refs,
+            assets.call_refs,
+        )?;
+        self.mp.session = Some(LobbySession::Host(host));
+        self.mp.tab = MpTab::Lobby;
+        self.mp.field = None;
+        self.mp.status = format!("Hosting on port {port}.");
+        Ok(())
+    }
+
+    fn mp_connect_hunter(&mut self, addr: SocketAddr, player_name: Option<String>) -> Result<()> {
+        let assets = self.mp_assets()?;
+        let name = player_name.unwrap_or_else(|| self.mp_player_name());
+        let mut cfg = HunterConfig::new(
+            &name,
+            env!("CARGO_PKG_VERSION"),
+            &assets.game_id,
+            assets.base_hash,
+        );
+        let pw = self.mp.password.trim();
+        if !pw.is_empty() {
+            cfg.password = Some(pw.to_owned());
+        }
+        let hunter = HunterSession::connect_udp(
+            addr,
+            cfg,
+            &assets.map,
+            assets.species_ids,
+            assets.weapon_refs,
+            assets.call_refs,
+        )?;
+        self.mp.session = Some(LobbySession::Hunter(hunter));
+        self.mp.tab = MpTab::Lobby;
+        self.mp.field = None;
+        self.mp.ready = false;
+        self.mp.status = "Connecting as hunter...".to_owned();
+        Ok(())
+    }
+
+    fn mp_connect_observer(&mut self, addr: SocketAddr, player_name: Option<String>) -> Result<()> {
+        let assets = self.mp_assets()?;
+        let name = player_name.unwrap_or_else(|| self.mp_player_name());
+        let mut cfg = ObserverConfig::new(
+            &name,
+            env!("CARGO_PKG_VERSION"),
+            &assets.game_id,
+            assets.base_hash,
+        );
+        let pw = self.mp.password.trim();
+        if !pw.is_empty() {
+            cfg.password = Some(pw.to_owned());
+        }
+        let observer = ObserverSession::connect_udp(addr, cfg, &assets.map, assets.species_ids)?;
+        self.mp.session = Some(LobbySession::Observer(observer));
+        self.mp.tab = MpTab::Lobby;
+        self.mp.field = None;
+        self.mp.status = "Connecting as observer...".to_owned();
+        Ok(())
+    }
+
+    fn mp_launch_hunt(&mut self, session: ObserverSession) {
+        self.mp.pending_session = Some(session);
+        let map = self
+            .areas
+            .get(self.choice.area)
+            .cloned()
+            .unwrap_or_default();
+        let weapons = if self.choice.weapons == 0 {
+            1
+        } else {
+            self.choice.weapons
+        };
+        let targets = if self.choice.dinos.is_empty() {
+            Bits::bit(0)
+        } else {
+            self.choice.dinos
+        };
+        let observer =
+            matches!(self.mp.session, None) && !session_can_play(&self.mp.pending_session);
+        self.start(map, TimeOfDay::Day, targets, weapons, false, observer);
+    }
+
+    pub(super) fn update_multiplayer(&mut self, input: &Input) {
+        if let Some(d) = self.mp.discovery.as_mut() {
+            if d.step().is_ok() {
+                self.mp.discovered = d.entries().to_vec();
+            }
+        }
+        self.step_lobby_session();
+
+        if input.pressed(KeyCode::Escape) {
+            if self.mp.field.is_some() {
+                self.mp.field = None;
+            } else {
+                self.mp.session = None;
+                self.screen = Screen::Main;
+            }
+            return;
+        }
+
+        if let Some(field) = self.mp.field {
+            self.handle_mp_typing(input, field);
+        }
+
+        if !input.clicked {
+            return;
+        }
+        let p = self.cursor;
+        // Top navigation tabs and Back button.
+        if inside(p, MP_BACK_RECT) {
+            self.mp.session = None;
+            self.mp.field = None;
+            self.screen = Screen::Main;
+            return;
+        }
+        if inside(p, MP_TAB_JOIN) && self.mp.session.is_none() {
+            self.mp.tab = MpTab::Join;
+            self.mp.field = None;
+            return;
+        }
+        if inside(p, MP_TAB_HOST) && self.mp.session.is_none() {
+            self.mp.tab = MpTab::Host;
+            self.mp.field = None;
+            return;
+        }
+
+        match self.mp.tab {
+            MpTab::Join => self.click_mp_join(p),
+            MpTab::Host => self.click_mp_host(p),
+            MpTab::Lobby => self.click_mp_lobby(p),
+        }
+    }
+
+    fn step_lobby_session(&mut self) {
+        let mut launch: Option<ObserverSession> = None;
+        let dummy_hunt = c2_core::game::Hunt::default();
+        let dummy_area = c2_core::area::Area::default();
+
+        match self.mp.session.take() {
+            Some(LobbySession::Host(mut host)) => {
+                if let Err(e) = host.step(&dummy_hunt, &dummy_area, &[]) {
+                    self.mp.status = format!("Host error: {e}");
+                    self.mp.session = Some(LobbySession::Host(host));
+                    return;
+                }
+                let chat: Vec<_> = host
+                    .last_output()
+                    .chat
+                    .iter()
+                    .map(|(p, _, t)| (host.player_name(*p), t.clone()))
+                    .collect();
+                for (sender, text) in chat {
+                    self.mp.push_chat(&sender, &text);
+                }
+                if matches!(host.phase(), HostPhase::Loading | HostPhase::Hunting) {
+                    launch = Some(ObserverSession::from_host(host));
+                } else {
+                    self.mp.status =
+                        format!("Lobby ({} remote hunters)", host.remote_hunters().len());
+                    self.mp.session = Some(LobbySession::Host(host));
+                }
+            }
+            Some(LobbySession::Hunter(mut hunter)) => {
+                let mut h = dummy_hunt;
+                if let Err(e) = hunter.step(&mut h, &[]) {
+                    self.mp.status = format!("Hunter error: {e}");
+                    self.mp.session = Some(LobbySession::Hunter(hunter));
+                    return;
+                }
+                let chat: Vec<_> = hunter
+                    .last_output()
+                    .chat
+                    .iter()
+                    .map(|(p, _, t)| (hunter.player_name(*p), t.clone()))
+                    .collect();
+                for (sender, text) in chat {
+                    self.mp.push_chat(&sender, &text);
+                }
+                match hunter.state() {
+                    HunterState::Hunting => {
+                        launch = Some(ObserverSession::from_hunter(hunter));
+                    }
+                    HunterState::Ended(_, msg) => {
+                        self.mp.status = format!("Session ended: {msg}");
+                        self.mp.tab = MpTab::Join;
+                    }
+                    state => {
+                        self.mp.status = format!("Hunter: {state:?}");
+                        self.mp.session = Some(LobbySession::Hunter(hunter));
+                    }
+                }
+            }
+            Some(LobbySession::Observer(mut obs)) => {
+                let mut h = dummy_hunt;
+                if let Err(e) = obs.step(&mut h) {
+                    self.mp.status = format!("Observer error: {e}");
+                    self.mp.session = Some(LobbySession::Observer(obs));
+                    return;
+                }
+                match obs.state() {
+                    ObserverState::Hunting => {
+                        launch = Some(obs);
+                    }
+                    ObserverState::Ended(_, msg) => {
+                        self.mp.status = format!("Session ended: {msg}");
+                        self.mp.tab = MpTab::Join;
+                    }
+                    state => {
+                        self.mp.status = format!("Observer: {state:?}");
+                        self.mp.session = Some(LobbySession::Observer(obs));
+                    }
+                }
+            }
+            None => {}
+        }
+
+        if let Some(session) = launch {
+            self.mp_launch_hunt(session);
+        }
+    }
+
+    fn handle_mp_typing(&mut self, input: &Input, field: MpField) {
+        if input.pressed(KeyCode::Enter) {
+            if field == MpField::Chat {
+                self.send_lobby_chat();
+            } else {
+                self.mp.field = None;
+            }
+            return;
+        }
+        let target = match field {
+            MpField::SessionName => &mut self.mp.session_name,
+            MpField::Port => &mut self.mp.port_text,
+            MpField::JoinAddr => &mut self.mp.join_addr,
+            MpField::Password => &mut self.mp.password,
+            MpField::Chat => &mut self.mp.chat_input,
+        };
+        if input.pressed(KeyCode::Backspace) {
+            target.pop();
+        }
+        let max_len = match field {
+            MpField::Port => 5,
+            MpField::SessionName | MpField::JoinAddr | MpField::Password => 64,
+            MpField::Chat => 200,
+        };
+        for c in input.typed.chars() {
+            if !c.is_control()
+                && (field != MpField::Port || c.is_ascii_digit())
+                && target.len() + c.len_utf8() <= max_len
+            {
+                target.push(c);
+            }
+        }
+    }
+
+    fn send_lobby_chat(&mut self) {
+        let line = self.mp.chat_input.trim().to_owned();
+        self.mp.chat_input.clear();
+        if line.is_empty() {
+            return;
+        }
+        let res = match self.mp.session.as_mut() {
+            Some(LobbySession::Host(host)) => host.chat(&line),
+            Some(LobbySession::Hunter(hunter)) => hunter.chat(&line),
+            Some(LobbySession::Observer(_)) | None => Ok(()),
+        };
+        if let Err(e) = res {
+            self.mp.status = format!("Chat failed: {e}");
+        }
+    }
+
+    fn click_mp_join(&mut self, p: Option<(f32, f32)>) {
+        if inside(p, MP_REFRESH_RECT) {
+            if let Some(d) = self.mp.discovery.as_mut() {
+                d.refresh();
+                self.mp.status = "Refreshing LAN hosts...".to_owned();
+            }
+            return;
+        }
+        if inside(p, MP_ADDR_RECT) {
+            self.mp.field = Some(MpField::JoinAddr);
+            return;
+        }
+        if inside(p, MP_PASS_RECT) {
+            self.mp.field = Some(MpField::Password);
+            return;
+        }
+        for i in 0..self.mp.discovered.len().min(6) {
+            let r = (60.0, 160.0 + i as f32 * 34.0, 680.0, 30.0);
+            if inside(p, r) {
+                self.mp.selected_lan = Some(i);
+                self.mp.join_addr = self.mp.discovered[i].addr.to_string();
+                self.mp.field = None;
+                return;
+            }
+        }
+        let join = inside(p, MP_JOIN_BTN);
+        let observe = inside(p, MP_OBSERVE_BTN);
+        if join || observe {
+            match parse_socket_addr(&self.mp.join_addr) {
+                Ok(addr) => {
+                    let res = if join {
+                        self.mp_connect_hunter(addr, None)
+                    } else {
+                        self.mp_connect_observer(addr, None)
+                    };
+                    if let Err(e) = res {
+                        self.mp.status = format!("Connect failed: {e}");
+                    }
+                }
+                Err(e) => self.mp.status = e,
+            }
+        }
+    }
+
+    fn click_mp_host(&mut self, p: Option<(f32, f32)>) {
+        if inside(p, MP_SESSION_RECT) {
+            self.mp.field = Some(MpField::SessionName);
+        } else if inside(p, MP_PORT_RECT) {
+            self.mp.field = Some(MpField::Port);
+        } else if inside(p, MP_PASS_RECT) {
+            self.mp.field = Some(MpField::Password);
+        } else if inside(p, MP_START_HOST_BTN) {
+            if let Err(e) = self.mp_start_host(None) {
+                self.mp.status = format!("Host failed: {e}");
+            }
+        }
+    }
+
+    fn click_mp_lobby(&mut self, p: Option<(f32, f32)>) {
+        if inside(p, MP_CHAT_INPUT_RECT) {
+            self.mp.field = Some(MpField::Chat);
+            return;
+        }
+        if inside(p, MP_LEAVE_BTN) {
+            self.mp.session = None;
+            self.mp.tab = MpTab::Join;
+            self.mp.field = None;
+            self.mp.status = "Left session.".to_owned();
+            return;
+        }
+        if inside(p, MP_ACTION_BTN) {
+            match self.mp.session.as_mut() {
+                Some(LobbySession::Host(host)) => {
+                    let drops = self.host_drop_points();
+                    if let Err(e) = host.start_hunt(&drops, &[]) {
+                        self.mp.status = format!("Start hunt failed: {e}");
+                    }
+                }
+                Some(LobbySession::Hunter(hunter)) => {
+                    let next = !self.mp.ready;
+                    match hunter.client_mut().set_ready(next) {
+                        Ok(()) => self.mp.ready = next,
+                        Err(e) => self.mp.status = format!("Ready failed: {e}"),
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn host_drop_points(&self) -> Vec<DropPoint> {
+        let Some(area_path) = self.areas.get(self.choice.area) else {
+            return vec![DropPoint { x: 128.0, z: 128.0 }];
+        };
+        let Ok(bytes) = std::fs::read(area_path) else {
+            return vec![DropPoint { x: 128.0, z: 128.0 }];
+        };
+        let Ok(map) = Map::parse(&bytes) else {
+            return vec![DropPoint { x: 128.0, z: 128.0 }];
+        };
+        let world_txt = area_path
+            .parent()
+            .and_then(|d| crate::area_view::find_file(d, "_WORLD.TXT"))
+            .and_then(|p| std::fs::read_to_string(p).ok());
+        drop_plan_from_world(world_txt.as_deref(), &map).drops
+    }
+
+    pub(super) fn draw_multiplayer(&self, out: &mut Vec<Sprite>) {
+        self.fill(out, (0.0, 0.0, 800.0, 600.0), [0.06, 0.09, 0.06, 1.0]);
+        self.fill(out, (36.0, 24.0, 728.0, 552.0), [0.10, 0.14, 0.10, 0.95]);
+        self.text(out, 56.0, 40.0, 20.0, SAND, "MULTIPLAYER");
+
+        self.mp_button(out, MP_BACK_RECT, "BACK", false);
+        if self.mp.session.is_none() {
+            self.mp_button(out, MP_TAB_JOIN, "JOIN / LAN", self.mp.tab == MpTab::Join);
+            self.mp_button(out, MP_TAB_HOST, "HOST", self.mp.tab == MpTab::Host);
+        }
+
+        match self.mp.tab {
+            MpTab::Join => self.draw_mp_join(out),
+            MpTab::Host => self.draw_mp_host(out),
+            MpTab::Lobby => self.draw_mp_lobby(out),
+        }
+
+        self.text(out, 56.0, 544.0, 14.0, HOVER, &self.mp.status);
+    }
+
+    fn draw_mp_join(&self, out: &mut Vec<Sprite>) {
+        self.text(out, 60.0, 130.0, 14.0, SAND, "LAN SESSIONS");
+        self.mp_button(out, MP_REFRESH_RECT, "REFRESH", false);
+        for (i, entry) in self.mp.discovered.iter().take(6).enumerate() {
+            let r = (60.0, 160.0 + i as f32 * 34.0, 680.0, 30.0);
+            let selected = self.mp.selected_lan == Some(i) || inside(self.cursor, r);
+            self.fill(
+                out,
+                r,
+                if selected {
+                    [0.20, 0.30, 0.20, 0.9]
+                } else {
+                    [0.05, 0.08, 0.05, 0.8]
+                },
+            );
+            let label = match &entry.info {
+                Some(info) => format!(
+                    "{}  |  {}  |  {}/{}  |  {}",
+                    info.session_name, info.map_name, info.players, info.max_players, info.game
+                ),
+                None => format!("Incompatible host (protocol {})", entry.protocol),
+            };
+            self.text(out, r.0 + 10.0, r.1 + 8.0, 14.0, SAND, &label);
+        }
+        if self.mp.discovered.is_empty() {
+            self.text(out, 64.0, 176.0, 14.0, DIM, "No LAN hosts found yet.");
+        }
+        self.mp_field(
+            out,
+            MP_ADDR_RECT,
+            "ADDRESS",
+            &self.mp.join_addr,
+            self.mp.field == Some(MpField::JoinAddr),
+        );
+        self.mp_field(
+            out,
+            MP_PASS_RECT,
+            "PASSWORD",
+            &self.mp.password,
+            self.mp.field == Some(MpField::Password),
+        );
+        self.mp_button(out, MP_JOIN_BTN, "JOIN HUNT", false);
+        self.mp_button(out, MP_OBSERVE_BTN, "OBSERVE", false);
+    }
+
+    fn draw_mp_host(&self, out: &mut Vec<Sprite>) {
+        self.mp_field(
+            out,
+            MP_SESSION_RECT,
+            "SESSION NAME",
+            &self.mp.session_name,
+            self.mp.field == Some(MpField::SessionName),
+        );
+        self.mp_field(
+            out,
+            MP_PORT_RECT,
+            "UDP PORT",
+            &self.mp.port_text,
+            self.mp.field == Some(MpField::Port),
+        );
+        self.mp_field(
+            out,
+            MP_PASS_RECT,
+            "PASSWORD",
+            &self.mp.password,
+            self.mp.field == Some(MpField::Password),
+        );
+        self.mp_button(out, MP_START_HOST_BTN, "START HOST", false);
+    }
+
+    fn draw_mp_lobby(&self, out: &mut Vec<Sprite>) {
+        self.text(out, 60.0, 124.0, 16.0, SAND, "SESSION LOBBY");
+        self.fill(out, (60.0, 152.0, 680.0, 260.0), [0.04, 0.06, 0.04, 0.85]);
+        let start = self.mp.chat_log.len().saturating_sub(12);
+        for (i, line) in self.mp.chat_log[start..].iter().enumerate() {
+            self.text(out, 72.0, 164.0 + i as f32 * 20.0, 14.0, SAND, line);
+        }
+        self.mp_field(
+            out,
+            MP_CHAT_INPUT_RECT,
+            "CHAT",
+            &self.mp.chat_input,
+            self.mp.field == Some(MpField::Chat),
+        );
+        let action_label = match &self.mp.session {
+            Some(LobbySession::Host(_)) => "START HUNT",
+            Some(LobbySession::Hunter(_)) => {
+                if self.mp.ready {
+                    "READY (ON)"
+                } else {
+                    "READY"
+                }
+            }
+            _ => "WAITING",
+        };
+        self.mp_button(out, MP_ACTION_BTN, action_label, self.mp.ready);
+        self.mp_button(out, MP_LEAVE_BTN, "LEAVE", false);
+    }
+
+    fn mp_button(&self, out: &mut Vec<Sprite>, r: Rect, label: &str, active: bool) {
+        let hovered = inside(self.cursor, r);
+        let bg = if active {
+            [0.22, 0.36, 0.22, 0.95]
+        } else if hovered {
+            [0.18, 0.25, 0.18, 0.95]
+        } else {
+            [0.08, 0.11, 0.08, 0.9]
+        };
+        self.fill(out, r, bg);
+        let col = if hovered || active { HOVER } else { SAND };
+        let x = r.0 + (r.2 - self.text_width(14.0, label)) / 2.0;
+        self.text(out, x, r.1 + 9.0, 14.0, col, label);
+    }
+
+    fn mp_field(&self, out: &mut Vec<Sprite>, r: Rect, label: &str, value: &str, focused: bool) {
+        self.text(out, r.0, r.1 - 18.0, 12.0, DIM, label);
+        self.fill(
+            out,
+            r,
+            if focused {
+                [0.16, 0.22, 0.16, 0.95]
+            } else {
+                [0.04, 0.06, 0.04, 0.9]
+            },
+        );
+        let shown = if focused {
+            format!("{value}_")
+        } else {
+            value.to_owned()
+        };
+        self.text(
+            out,
+            r.0 + 8.0,
+            r.1 + 9.0,
+            14.0,
+            if focused { HOVER } else { SAND },
+            &shown,
+        );
+    }
+}
+
+fn session_can_play(session: &Option<ObserverSession>) -> bool {
+    session
+        .as_ref()
+        .is_some_and(|s| s.hunter().is_some() || s.host().is_some())
+}
+
+fn parse_socket_addr(raw: &str) -> std::result::Result<SocketAddr, String> {
+    let trimmed = raw.trim();
+    if let Ok(addr) = trimmed.parse::<SocketAddr>() {
+        return Ok(addr);
+    }
+    if let Ok(ip) = trimmed.parse::<IpAddr>() {
+        return Ok(SocketAddr::new(ip, DEFAULT_MP_PORT));
+    }
+    Err("Invalid address (expected IP or IP:PORT).".to_owned())
+}
+
+const MP_BACK_RECT: Rect = (630.0, 36.0, 110.0, 32.0);
+const MP_TAB_JOIN: Rect = (60.0, 82.0, 150.0, 32.0);
+const MP_TAB_HOST: Rect = (220.0, 82.0, 120.0, 32.0);
+const MP_REFRESH_RECT: Rect = (610.0, 122.0, 130.0, 30.0);
+const MP_ADDR_RECT: Rect = (60.0, 396.0, 340.0, 32.0);
+const MP_PASS_RECT: Rect = (420.0, 396.0, 320.0, 32.0);
+const MP_JOIN_BTN: Rect = (60.0, 456.0, 160.0, 34.0);
+const MP_OBSERVE_BTN: Rect = (236.0, 456.0, 160.0, 34.0);
+const MP_SESSION_RECT: Rect = (60.0, 180.0, 340.0, 32.0);
+const MP_PORT_RECT: Rect = (60.0, 250.0, 160.0, 32.0);
+const MP_START_HOST_BTN: Rect = (60.0, 456.0, 180.0, 34.0);
+const MP_CHAT_INPUT_RECT: Rect = (60.0, 444.0, 480.0, 32.0);
+const MP_ACTION_BTN: Rect = (556.0, 444.0, 184.0, 32.0);
+const MP_LEAVE_BTN: Rect = (556.0, 488.0, 184.0, 32.0);

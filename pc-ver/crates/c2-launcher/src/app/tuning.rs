@@ -183,15 +183,17 @@ impl Launcher {
 
     /// [`Self::play_args`], with `--classic` for Play Vanilla (an
     /// instance only), else the script mods that load (`crate::scripts`;
-    /// the VR app runs none).
+    /// the VR app runs none). Multiplayer sessions refuse script mods.
     pub(super) fn game_args(&self, classic: bool) -> Vec<String> {
         let mut args = self.play_args();
         if classic && self.active_recipe().is_some() {
             args.push("--classic".into());
         }
-        if !classic {
+        let mp = self.ui.multiplayer.to_args();
+        if !classic && mp.is_empty() {
             args.extend(crate::scripts::play_args(&self.ui.scripts_dir));
         }
+        args.extend(mp);
         args
     }
 
