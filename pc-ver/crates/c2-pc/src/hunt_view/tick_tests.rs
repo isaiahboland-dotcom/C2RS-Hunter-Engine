@@ -489,7 +489,7 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
     let Some(player_id) = session.hunter().and_then(|h| h.client().player()) else {
         panic!("expected player id");
     };
-    let (lx, lz) = local(100.0, -100.0);
+    let (lx, lz) = local(10240.0, -10240.0);
     let ground_y = base.area.land_height_m(lx, lz);
     base.hunt.player.x = lx;
     base.hunt.player.y = ground_y;
@@ -499,10 +499,10 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
 
     let drop = DropPoint {
         player: player_id,
-        pos: Pos::from_units(100.0, f64::from(ground_y), -100.0),
+        pos: Pos::from_units(10240.0, f64::from(ground_y), -10240.0),
         heading: Heading::from_degrees(0.0),
     };
-    let (cx, cz) = local(100.0, -120.0);
+    let (cx, cz) = local(10240.0, -10260.0);
     let creature_y = base.area.land_height_m(cx, cz);
     let _ = host.session_mut().start_hunt(&[drop], &[]);
     let _ = host.session_mut().spawn(
@@ -511,7 +511,7 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
         0,
         CreatureEntry {
             flags: CreatureFlags(CreatureFlags::GROUNDED).with_life(CreatureLife::Alive),
-            pos: Pos::from_units(100.0, f64::from(creature_y), -120.0),
+            pos: Pos::from_units(10240.0, f64::from(creature_y), -10260.0),
             heading: Heading::from_degrees(0.0),
             tilt_pitch: Tilt::default(),
             tilt_roll: Tilt::default(),
@@ -609,7 +609,7 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
         creature: 42,
         species: Ref(1),
         scale: Scale::ONE,
-        at: Pos::from_units(100.0, f64::from(creature_y), -120.0),
+        at: Pos::from_units(10240.0, f64::from(creature_y), -10260.0),
         time: kill_time,
         killer: Some(KillerShot {
             player: player_id,
