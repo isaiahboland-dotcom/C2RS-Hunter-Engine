@@ -34,6 +34,8 @@ pub struct Built {
     /// The animals in `_RES.TXT`, as `name (file, ai)`.
     pub animals: Vec<String>,
     pub weapons: Vec<String>,
+    /// `sha256:<hex>` of every `.3dn` model in the APK, keyed by APK path.
+    pub model_hashes: BTreeMap<String, String>,
     /// What was left out, and why.
     pub notes: Vec<String>,
 }
@@ -971,6 +973,21 @@ fn water_ring() -> Car {
 /// from, for recipes whose base is an APK (`recipe::check_apk`).
 pub const SOURCE_APK: &str = "from-apk.txt";
 
+/// Beside `from-apk.txt`: `<path> sha256:<hex>` of every `.3dn` model in the
+/// source APK, sorted by path.
+pub const MODEL_HASHES: &str = "3dn-hashes.txt";
+
+fn collect_3dn_hashes(apk: &Apk) -> Result<BTreeMap<String, String>, ModError> {
+    let mut hashes = BTreeMap::new();
+    for path in apk.0.files() {
+        if path.to_ascii_lowercase().ends_with(".3dn") {
+            let bytes = apk.0.read(&path)?;
+            hashes.insert(path, crate::recipe::sha256(&bytes));
+        }
+    }
+    Ok(hashes)
+}
+
 /// Rebuilds what is done so far of `apk` as a game folder at `out`.
 pub fn build(apk: &Path, out: &Path) -> Result<Built, ModError> {
     let zip = Apk(c2_vfs::ZipBackend::new(apk, "")?);
@@ -980,7 +997,18 @@ pub fn build(apk: &Path, out: &Path) -> Result<Built, ModError> {
     let sum = crate::recipe::sha256_file(apk).map_err(io(apk))?;
     let p = out.join(SOURCE_APK);
     write(&p, format!("{sum}\n").as_bytes())?;
-    let mut built = Built::default();
+    let model_hashes = collect_3dn_hashes(&zip)?;
+    if !model_hashes.is_empty() {
+        let mut lines = String::new();
+        for (path, hash) in &model_hashes {
+            let _ = writeln!(lines, "{path} {hash}");
+        }
+        write(&out.join(MODEL_HASHES), lines.as_bytes())?;
+    }
+    let mut built = Built {
+        model_hashes,
+        ..Built::default()
+    };
     for n in 1.. {
         if zip.get(&format!("assets/areas/area{n}.man")).is_none() {
             break;
@@ -1164,5 +1192,61 @@ mod tests {
         ] {
             assert_eq!(cut(x, y, w, h), None, "{x} {y} {w} {h}");
         }
+    }
+
+    #[test]
+    fn build_records_3dn_hashes() {
+        use std::io::Write as _;
+
+        let root = std::env::temp_dir().join(format!("c2-3dn-hashes-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).expect("mkdir");
+        let apk_path = root.join("sample.apk");
+        let out_dir = root.join("out");
+
+        let hunter_bytes = b"synthetic-hunter-3dn";
+        let rifle_bytes = b"synthetic-rifle-3dn";
+        {
+            let file = std::fs::File::create(&apk_path).expect("create apk");
+            let mut zip = zip::ZipWriter::new(file);
+            let opts = zip::write::SimpleFileOptions::default();
+            zip.start_file("assets/models/characters/hunter1.3dn", opts)
+                .expect("start hunter1.3dn");
+            zip.write_all(hunter_bytes).expect("write hunter1.3dn");
+            zip.start_file("assets/models/weapons/rifle.3DN", opts)
+                .expect("start rifle.3DN");
+            zip.write_all(rifle_bytes).expect("write rifle.3DN");
+            zip.start_file("assets/readme.txt", opts)
+                .expect("start readme.txt");
+            zip.write_all(b"ignored").expect("write readme.txt");
+            zip.finish().expect("finish zip");
+        }
+
+        let built = build(&apk_path, &out_dir).expect("build succeeds");
+        let expected_hunter = crate::recipe::sha256(hunter_bytes);
+        let expected_rifle = crate::recipe::sha256(rifle_bytes);
+
+        assert_eq!(built.model_hashes.len(), 2);
+        assert_eq!(
+            built
+                .model_hashes
+                .get("assets/models/characters/hunter1.3dn"),
+            Some(&expected_hunter)
+        );
+        assert_eq!(
+            built.model_hashes.get("assets/models/weapons/rifle.3DN"),
+            Some(&expected_rifle)
+        );
+
+        let recorded = std::fs::read_to_string(out_dir.join(MODEL_HASHES)).expect("3dn-hashes.txt");
+        assert!(recorded.contains(&format!(
+            "assets/models/characters/hunter1.3dn {expected_hunter}\n"
+        )));
+        assert!(recorded.contains(&format!(
+            "assets/models/weapons/rifle.3DN {expected_rifle}\n"
+        )));
+        assert!(!recorded.contains("readme.txt"));
+
+        let _ = std::fs::remove_dir_all(&root);
     }
 }
