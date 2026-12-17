@@ -47,9 +47,11 @@ const GREY_FOOT: f32 = 0.6;
 /// reaching red as the share left falls (spec §8, linear between them).
 pub(super) fn points_colour(score: i32, remaining: i32) -> [f32; 4] {
     let left = c2_core::dhc::prep::points_left(score, remaining);
-    let mut c = RED();
-    for k in 0..3 {
-        c[k] = RED()[k] + (ORANGE()[k] - RED()[k]) * left;
+    let red = RED();
+    let orange = ORANGE();
+    let mut c = red;
+    for (k, ch) in c[..3].iter_mut().enumerate() {
+        *ch = red[k] + (orange[k] - red[k]) * left;
     }
     c
 }

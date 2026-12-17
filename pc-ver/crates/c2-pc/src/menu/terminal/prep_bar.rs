@@ -13,8 +13,6 @@ use super::palette::*;
 use super::prep_draw::{points_colour, PrepGeom};
 use super::*;
 
-/// The observation probe button's fills.
-
 impl Menu {
     /// The points remaining (orange towards red as the balance is spent),
     /// the permits and earnings, the last refusal, and the buttons.
