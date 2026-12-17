@@ -479,17 +479,20 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
         panic!("expected player id");
     };
     let (lx, lz) = local(100.0, -100.0);
+    let ground_y = base.area.land_height_m(lx, lz);
     base.hunt.player.x = lx;
-    base.hunt.player.y = 0.0;
+    base.hunt.player.y = ground_y;
     base.hunt.player.z = lz;
     base.hunt.player.alpha = hunter_alpha(0.0);
     base.hunt.player.beta = 0.0;
 
     let drop = DropPoint {
         player: player_id,
-        pos: Pos::from_units(100.0, 0.0, -100.0),
+        pos: Pos::from_units(100.0, ground_y, -100.0),
         heading: Heading::from_degrees(0.0),
     };
+    let (cx, cz) = local(100.0, -120.0);
+    let creature_y = base.area.land_height_m(cx, cz);
     let _ = host.session_mut().start_hunt(&[drop], &[]);
     let _ = host.session_mut().spawn(
         42,
@@ -497,7 +500,7 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
         0,
         CreatureEntry {
             flags: CreatureFlags(CreatureFlags::GROUNDED).with_life(CreatureLife::Alive),
-            pos: Pos::from_units(100.0, 0.0, -120.0),
+            pos: Pos::from_units(100.0, creature_y, -120.0),
             heading: Heading::from_degrees(0.0),
             tilt_pitch: Tilt::default(),
             tilt_roll: Tilt::default(),
@@ -549,7 +552,6 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
         .iter()
         .position(|c| c.puppet && (c.uid() & !PUPPET_UID) == 42)
         .expect("puppet 42");
-    let (cx, cz) = local(100.0, -120.0);
     let shot_events = vec![
         GameEvent::WeaponSound {
             weapon: 0,
@@ -560,7 +562,7 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
                 index: puppet_idx,
                 mortal: true,
             },
-            pos: [cx, base.hunt.player.head_y, cz],
+            pos: [cx, creature_y + base.hunt.player.head_y, cz],
         },
         GameEvent::PuppetHit {
             uid: base.hunt.herd.uid_of(puppet_idx),
@@ -573,7 +575,7 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
     let _ = session.step_events(&mut base.hunt, &shot_events);
 
     let mut accepted_shot_id = None;
-    for _ in 0..5 {
+    for _ in 0..20 {
         clock.advance_ms(TICK_MS as u64);
         let _ = host.update();
         while let Some(ev) = host.poll_event() {
@@ -585,6 +587,9 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
         }
         let _ = session.step_events(&mut base.hunt, &[]);
         host.flush();
+        if accepted_shot_id.is_some() {
+            break;
+        }
     }
     let shot_id = accepted_shot_id.expect("host accepted hunter shot");
 
@@ -593,7 +598,7 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
         creature: 42,
         species: Ref(1),
         scale: Scale::ONE,
-        at: Pos::from_units(100.0, 0.0, -120.0),
+        at: Pos::from_units(100.0, creature_y, -120.0),
         time: kill_time,
         killer: Some(KillerShot {
             player: player_id,
@@ -602,9 +607,9 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
     });
 
     if let Some(h) = session.hunter_mut() {
-        let _ = h.client_mut().evacuate([lx, 0.0, lz]);
+        let _ = h.client_mut().evacuate([lx, ground_y, lz]);
     }
-    for _ in 0..3 {
+    for _ in 0..10 {
         clock.advance_ms(TICK_MS as u64);
         let _ = host.update();
         while host.poll_event().is_some() {}
@@ -612,14 +617,17 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
         host.flush();
     }
     if let Some(h) = session.hunter_mut() {
-        let _ = h.client_mut().complete_evacuation([lx, 0.0, lz]);
+        let _ = h.client_mut().complete_evacuation([lx, ground_y, lz]);
     }
-    for _ in 0..5 {
+    for _ in 0..20 {
         clock.advance_ms(TICK_MS as u64);
         let _ = host.update();
         while host.poll_event().is_some() {}
         let _ = session.step_events(&mut base.hunt, &[]);
         host.flush();
+        if base.hunt.successes >= 1 {
+            break;
+        }
     }
     assert!(base.hunt.successes >= 1);
     assert!(base.hunt.room.score > 0);
