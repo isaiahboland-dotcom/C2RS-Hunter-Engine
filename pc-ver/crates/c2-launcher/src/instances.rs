@@ -211,12 +211,20 @@ impl List {
             self.refresh(cfg);
         }
         let mut ask = Ask::Nothing;
-        help(
-            ui,
-            "Each instance is a whole game: a base game, its add-ons and its choices. Play it, \
-             build it for another platform, or use Options (or right click) to edit it.",
-        );
-        ui.horizontal_wrapped(|ui| {
+        ui.horizontal(|ui| {
+            if ui
+                .add_enabled(
+                    !busy,
+                    egui::Button::new(RichText::new("+ New instance").color(theme::bg()).strong())
+                        .fill(theme::yellow()),
+                )
+                .on_hover_text(
+                    "Each instance is a whole game: a base game, its add-ons and its choices.",
+                )
+                .clicked()
+            {
+                ask = Ask::New;
+            }
             if ui
                 .add_enabled(!busy, egui::Button::new("Import recipe..."))
                 .on_hover_text("A recipe someone shared (.toml): copied in as a new instance.")
@@ -224,27 +232,31 @@ impl List {
             {
                 ask = Ask::Import;
             }
-            if ui.button("Refresh").clicked() {
-                self.refresh(cfg);
-            }
-            if ui.button("Open the instances folder").clicked() {
-                let _ = std::fs::create_dir_all(&self.dir);
-                ui.ctx().open_url(egui::OpenUrl::new_tab(format!(
-                    "file://{}",
-                    self.dir.display()
-                )));
-            }
-            if cfg.base.is_some()
-                && ui
-                    .add_enabled(!busy, egui::Button::new("Instance from the old setup..."))
-                    .on_hover_text(
-                        "The game, overlays, add-ons and standalone games set up on the old \
-                         Game and Add-ons tabs, saved as an instance.",
-                    )
-                    .clicked()
-            {
-                ask = Ask::FromOldSetup;
-            }
+            ui.menu_button("⋯", |ui| {
+                if ui.button("Refresh").clicked() {
+                    self.refresh(cfg);
+                }
+                if ui.button("Open the instances folder").clicked() {
+                    let _ = std::fs::create_dir_all(&self.dir);
+                    ui.ctx().open_url(egui::OpenUrl::new_tab(format!(
+                        "file://{}",
+                        self.dir.display()
+                    )));
+                }
+                if cfg.base.is_some()
+                    && ui
+                        .add_enabled(!busy, egui::Button::new("Instance from the old setup..."))
+                        .on_hover_text(
+                            "The game, overlays, add-ons and standalone games set up on the old \
+                             Game and Add-ons tabs, saved as an instance.",
+                        )
+                        .clicked()
+                {
+                    ask = Ask::FromOldSetup;
+                }
+            })
+            .response
+            .on_hover_text("Refresh, the instances folder, and more");
         });
         ui.add_space(6.0);
         for u in &self.unloadable {

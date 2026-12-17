@@ -26,7 +26,8 @@ pub(super) fn show(
     let avail = ui.available_width().max(MIN_W);
     let cols = (((avail + GAP) / (MIN_W + GAP)).floor() as usize).max(1);
     let w = ((avail - GAP * (cols - 1) as f32) / cols as f32).floor();
-    let n = items.len() + 1;
+    // The New box only where there is nothing else (New is above the grid).
+    let n = items.len().max(1);
     art.begin_frame();
     for row in 0..n.div_ceil(cols) {
         ui.horizontal(|ui| {
@@ -118,40 +119,55 @@ fn instance_box(
     if !r.standalones.is_empty() {
         line += &format!(" · {} standalone", r.standalones.len());
     }
+    if it.played > 0 {
+        line += &format!(" · {} played", played_text(it.played));
+    }
     ui.add(egui::Label::new(RichText::new(line).color(theme::text())).truncate());
-    ui.horizontal(|ui| {
-        if it.missing > 0 {
-            ui.label(RichText::new(format!("⚠ {} missing", it.missing)).color(theme::warn()))
-                .on_hover_text(
-                    "Its base game or downloads have no folder here (or it moved): Fix missing \
-                     in Options looks for them.",
-                );
-        }
-        if it.played == 0 {
-            ui.label(RichText::new("Unplayed").color(theme::dim()));
-        } else {
-            ui.label(RichText::new(played_text(it.played)).color(theme::dim()))
-                .on_hover_text("Played from this launcher");
-        }
-    });
-    ui.add_space(4.0);
-    ui.horizontal(|ui| {
-        if mode == crate::Mode::Full
-            && ui
-                .add_enabled(
-                    !busy,
-                    egui::Button::new(RichText::new("Play").color(theme::bg()).strong())
-                        .fill(theme::yellow()),
+    if it.missing > 0 {
+        let fix = ui
+            .add_enabled(
+                !busy,
+                egui::Button::new(
+                    RichText::new(format!("⚠ {} missing · Fix", it.missing)).color(theme::warn()),
                 )
+                .frame(false),
+            )
+            .on_hover_text(
+                "Its base game or downloads have no folder here (or it moved). Fix looks for \
+                 them in the mod and add-on folders (Settings).",
+            );
+        if fix.clicked() {
+            *ask = Ask::FixMissing(it.path.clone());
+        }
+    }
+    // The buttons sit on the box's bottom edge, whatever is above them.
+    ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
+        ui.horizontal(|ui| {
+            if mode == crate::Mode::Full
+                && ui
+                    .add_enabled(
+                        !busy,
+                        egui::Button::new(RichText::new("  Play  ").color(theme::bg()).strong())
+                            .fill(theme::yellow()),
+                    )
+                    .clicked()
+            {
+                *ask = Ask::Play(it.path.clone());
+            }
+            if ui
+                .add_enabled(!busy, egui::Button::new("Build"))
+                .on_hover_text("Make it for Windows, Android, 3DS or Wii U.")
                 .clicked()
-        {
-            *ask = Ask::Play(it.path.clone());
-        }
-        if ui.add_enabled(!busy, egui::Button::new("Build")).clicked() {
-            *ask = Ask::Build(it.path.clone());
-        }
-        ui.add_enabled_ui(!busy, |ui| {
-            ui.menu_button("Options", |ui| options_menu(ui, it, mode, ask));
+            {
+                *ask = Ask::Build(it.path.clone());
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.add_enabled_ui(!busy, |ui| {
+                    ui.menu_button("⋯", |ui| options_menu(ui, it, mode, ask))
+                        .response
+                        .on_hover_text("Options (or right click the box)");
+                });
+            });
         });
     });
 }
