@@ -561,27 +561,51 @@ impl Launcher {
     }
 }
 
+/// The current job as one line (what it is, how it went and its newest
+/// line), with its whole log behind Show log. A failed job opens its log.
 fn log_panel(ui: &mut egui::Ui, job: &Job) {
-    let (status, col) = match job.result() {
-        None => ("working...", theme::gold()),
-        Some(true) => ("done", theme::text()),
-        Some(false) => ("failed", theme::red()),
-    };
+    let failed = job.result() == Some(false);
+    let id = ui.make_persistent_id(("job-log-open", &job.title));
+    let mut open = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(failed);
+    let lines = job.lines();
     ui.horizontal(|ui| {
-        ui.label(RichText::new(&job.title).color(theme::sand()).strong());
-        ui.label(RichText::new(status).color(col));
-        if job.result().is_none() {
-            ui.spinner();
-        }
-    });
-    egui::ScrollArea::vertical()
-        .stick_to_bottom(true)
-        .max_height(160.0)
-        .show(ui, |ui| {
-            for l in job.lines() {
-                ui.label(RichText::new(l).monospace().size(12.0));
+        match job.result() {
+            None => {
+                ui.spinner();
             }
+            Some(true) => {
+                ui.label(RichText::new("✓ Done").color(theme::text()));
+            }
+            Some(false) => {
+                ui.label(RichText::new("⚠ Failed").color(theme::red()));
+            }
+        }
+        ui.label(RichText::new(&job.title).color(theme::sand()).strong());
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            if !lines.is_empty() {
+                let label = if open { "Hide log" } else { "Show log" };
+                if ui.small_button(label).clicked() {
+                    open = !open;
+                }
+            }
+            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                if let Some(last) = lines.last().filter(|_| !open) {
+                    ui.add(egui::Label::new(RichText::new(last).color(theme::dim())).truncate());
+                }
+            });
         });
+    });
+    if open {
+        egui::ScrollArea::vertical()
+            .stick_to_bottom(true)
+            .max_height(160.0)
+            .show(ui, |ui| {
+                for l in lines {
+                    ui.label(RichText::new(l).monospace().size(12.0));
+                }
+            });
+    }
+    ui.data_mut(|d| d.insert_temp(id, open));
 }
 
 impl eframe::App for Launcher {

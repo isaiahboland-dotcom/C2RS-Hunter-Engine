@@ -11121,3 +11121,11 @@ which runs every case on a thread with a time limit, so a hang fails instead of 
   card's Separate option or Move takes "Secret too", so a skin is placed and made secret in one step.
 - **Variant manager drop-downs stay open while their search box is typed in** (`PopupCloseBehavior::
   CloseOnClickOutside`); egui closed them on the click into the search box.
+- **Add-ons and standalone games are rows**: place in the load order, name and credit, where the files come
+  from, the reorder arrows and a `⋯` menu (its folder, credit and download page, Remove). The credit and page
+  edit under the row. There is no on/off switch: the recipe has no way to keep an entry but leave it out, and
+  adding one is a recipe format change, not a launcher one.
+- **Settings shows one section at a time**, picked on its left: Appearance, Folders, Script mods, Consoles,
+  Storage, Advanced. The tools folder says how many tools were found, with each behind a toggle.
+- **The job log is one line** (spinner, Done or Failed, the job and its newest line) with Show log for the rest.
+  A failed job opens its log.

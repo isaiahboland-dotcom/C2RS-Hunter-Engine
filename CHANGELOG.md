@@ -5,6 +5,7 @@
 - Launcher: a cleaner default look (Clean); DHC OS and Legacy stay in Settings > Look.
 - Launcher: each instance box shows a darkened picture from its own base game and add-ons, picked automatically or chosen in Options > Picture...
 - Variant manager: typing in a drop-down's search box no longer closes it.
+- Launcher: add-ons as rows with their load order and an options menu; Settings in sections; the job log is one line until opened.
 
 ## 0.11.0 — 2026-12-15
 

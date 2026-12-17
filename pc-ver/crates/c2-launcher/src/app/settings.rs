@@ -163,7 +163,7 @@ impl Launcher {
             .collect();
             let missing = found.iter().filter(|(_, p)| p.is_none()).count();
             let (summary, col) = if missing == 0 {
-                (format!("All {} tools found.", found.len()), theme::green())
+                (format!("All {} tools found.", found.len()), theme::text())
             } else {
                 (
                     format!("{missing} of {} tools not found.", found.len()),

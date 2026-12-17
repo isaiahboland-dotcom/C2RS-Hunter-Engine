@@ -553,3 +553,45 @@ fn settings_lay_out_the_script_mods_as_last_read() {
     // Not read again each frame.
     assert_eq!(app.ui.scripts, Some(mods));
 }
+
+#[test]
+fn the_job_log_is_one_line_until_shown_and_a_failed_job_opens_it() {
+    fn wait(job: &Job) {
+        for _ in 0..200 {
+            if job.result().is_some() {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        panic!("job did not finish");
+    }
+    fn open_after_render(job: &Job) -> bool {
+        let ctx = egui::Context::default();
+        let mut open = None;
+        let mut output = ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                super::log_panel(ui, job);
+                let id = ui.make_persistent_id(("job-log-open", &job.title));
+                open = ui.data(|d| d.get_temp::<bool>(id));
+            });
+        });
+        output.textures_delta.clear();
+        open.expect("the panel keeps whether its log is open")
+    }
+    let done = Job::start("fine", Vec::new());
+    done.log("a line");
+    wait(&done);
+    assert_eq!(done.result(), Some(true));
+    assert!(!open_after_render(&done), "a finished job shows one line");
+
+    let failed = Job::start(
+        "broken",
+        vec![Step::Run {
+            program: "/no/such/program".into(),
+            args: Vec::new(),
+        }],
+    );
+    wait(&failed);
+    assert_eq!(failed.result(), Some(false));
+    assert!(open_after_render(&failed), "a failed job shows its log");
+}
