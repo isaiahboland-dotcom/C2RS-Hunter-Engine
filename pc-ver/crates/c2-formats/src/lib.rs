@@ -28,6 +28,7 @@ pub mod flee;
 pub mod guide_class;
 pub mod hands;
 pub mod hardcore;
+pub mod hfig;
 pub mod item_keys;
 pub mod limits;
 pub mod map;
