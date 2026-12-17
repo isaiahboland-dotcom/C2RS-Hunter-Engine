@@ -1,5 +1,16 @@
 # Decisions and deviations
 
+## 2026-12-15 — DHC OS menu colours are named slots in the recipe
+
+- **Decision.** The terminal's colours are the 19 slots of `c2_formats::dhc_theme`, overridden by
+  `[settings.dhc.theme]` and carried to the game as `theme` lines in `_DHC.TXT`. An override wins over the
+  player's hue theme; unset slots still follow it. The slot list and defaults live in one table, and a test
+  keeps the PC palette's base colours equal to those defaults.
+- **Viewer.** The launcher's live viewer redraws the layout with egui from the same slots (placeholder names,
+  empty picture frames, no CRT effects). It is a picture of the colours, not the game's renderer; a layout
+  change in `menu/terminal` needs the viewer updated by hand.
+- **Not themed.** Map group (World) hologram colours keep their own `color` keys; the 3D plinth is unchanged.
+
 ## 2026-12-14 — APK-built areas disable visual zone fog
 
 - **Cause.** APK area data (`.man` fog map and `.rst` `[fog]`) matches the PC `AREA1` data, but the mobile Dinosaur Hunter engine parses `[fog]` only for gameplay (`altitude` and `poisonous`, e.g., `AREA5`'s volcanic gas). Its terrain shader has no zone-fog colour or density uniform and draws only distance fog. The PC renderer draws zone fog via `CalcFogLevel`; when the camera or spawn lands inside a zone patch below its altitude, ground and cliffs saturate with that zone's colour (about 78% olive on `AREA1` with `distance = 200`, `density = 200`).

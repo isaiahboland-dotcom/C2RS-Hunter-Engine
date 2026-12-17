@@ -1397,11 +1397,10 @@ fn roam_areas<'a>(
         let t = c2_formats::mee::Tables::read(raw, &h);
         let raw_chars = raw.section("characters").map_or(&[][..], |s| &s.blocks);
         for (i, ch) in t.characters.iter().enumerate() {
-            let ai = ch.block.get(&["ai"]).map(c2_formats::res_txt::c_atoi);
             // `menuSlot = -2`: never offered, spawning by its own rules.
             let roams = c2_formats::mee::menu_identity(raw_chars.get(i), &ch.block)
                 == c2_formats::mee::MenuIdentity::Roaming
-                && ai.is_some_and(|a| (10..30).contains(&a));
+                && c2_core::mee::is_roaming_ai(&t, i, &ch.block);
             if roams && (!ch.spawn.is_empty() || !ch.packs.is_empty()) {
                 by_char.entry(i).or_default().push(name);
             }

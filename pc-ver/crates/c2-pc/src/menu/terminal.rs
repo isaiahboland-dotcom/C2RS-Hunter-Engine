@@ -91,15 +91,19 @@ pub(super) struct TermView {
 
 /// The game's `_DHC.TXT`, when the recipe has one (never in Play Vanilla).
 pub(super) fn read_rules(huntdat: &Path) -> Option<Dhc> {
-    if crate::classic::on() {
-        return None;
-    }
-    find_file(
-        huntdat,
-        c2_formats::dhc::PATH.trim_start_matches("HUNTDAT/"),
-    )
-    .and_then(|p| std::fs::read(p).ok())
-    .map(|b| Dhc::parse(&b))
+    let rules = if crate::classic::on() {
+        None
+    } else {
+        find_file(
+            huntdat,
+            c2_formats::dhc::PATH.trim_start_matches("HUNTDAT/"),
+        )
+        .and_then(|p| std::fs::read(p).ok())
+        .map(|b| Dhc::parse(&b))
+    };
+    // The recipe's menu colours (`[settings.dhc.theme]`) go with its rules.
+    palette::set_overrides(rules.as_ref().map(|d| d.theme).unwrap_or_default());
+    rules
 }
 
 /// Whether the terminal's look is in use with settings `pc`: its option

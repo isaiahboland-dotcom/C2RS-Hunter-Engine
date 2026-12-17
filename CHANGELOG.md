@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- PC: a DHC OS theme API. `[settings.dhc.theme]` in a recipe sets any of 19 menu colours, and the recipe editor's
+  Advanced page edits them beside a live viewer of the main menu and the dinosaur and map carousels.
+
 ## 0.11.0 — 2026-12-15
 
 Lua script mods for PC and Android, following The Herbivores Project's shared script API 1, and the groundwork

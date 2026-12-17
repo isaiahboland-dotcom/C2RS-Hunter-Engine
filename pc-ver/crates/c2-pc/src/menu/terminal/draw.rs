@@ -348,7 +348,7 @@ impl Menu {
         match &t.rules.dhc {
             Some(d) => {
                 let islands = d.islands.iter().filter(|i| !i.is_open()).count();
-                lines.push(("RULES    RECIPE".into(), AMBER));
+                lines.push(("RULES    RECIPE".into(), AMBER()));
                 lines.push((format!("ISLANDS  {islands} RESTRICTED"), MD()));
                 lines.push((format!("LICENCE  {} PTS", d.licence_cost), MD()));
             }
@@ -459,7 +459,7 @@ impl Menu {
             self.text(out, x, y, PX, if on { INV() } else { MD() }, &label);
         }
         if t.hardcore && !g.compact {
-            self.text(out, g.l + 544.0, 50.0, PX, AMBER, "HARDCORE HUNT");
+            self.text(out, g.l + 544.0, 50.0, PX, AMBER(), "HARDCORE HUNT");
         }
         // The list: [x] name ... price, or why it can't be picked.
         self.term_box(out, list_r, PANEL(), LINE());
@@ -494,7 +494,7 @@ impl Menu {
                 self.fill(out, r, LO());
                 (INV(), INV())
             } else {
-                (text_c, if allowed && !afford { RED } else { text_c })
+                (text_c, if allowed && !afford { RED() } else { text_c })
             };
             let rw = self.text_width(SMALL, &right);
             let y = self.row_text_y(r, SMALL, 4.0);
@@ -572,7 +572,7 @@ impl Menu {
         self.term_box(out, budget, PANEL(), LINE());
         let (score, spent, left) = (t.score, t.spent(), t.remaining());
         let line = format!("ACCOUNT {score}   PERMITS -{spent}   BALANCE {left}");
-        let c = if left < 0 { RED } else { MD() };
+        let c = if left < 0 { RED() } else { MD() };
         self.term_text(out, g.l + 12.0, 486.0, PX, c, &line, g.w - 24.0);
         // The budget meter: the share of the account spent.
         self.term_box(out, meter, [0.0, 0.0, 0.0, 0.4], LINE());
@@ -584,9 +584,9 @@ impl Menu {
             0.0
         };
         let c = if left < 0 {
-            RED
+            RED()
         } else if share > 0.85 {
-            AMBER
+            AMBER()
         } else {
             MD()
         };
@@ -606,7 +606,7 @@ impl Menu {
         } else {
             format!("EARNINGS x{k:.2}")
         };
-        let ec = if k < 1.0 { AMBER } else { MD() };
+        let ec = if k < 1.0 { AMBER() } else { MD() };
         self.text(out, meter.0 + meter.2 + 12.0, meter.1, SMALL, ec, &earn);
         let time = format!("TIME: {}  [T]", TIMES[t.time.min(2)]);
         let tc = if inside(self.cursor, time_r) {
@@ -628,7 +628,7 @@ impl Menu {
             let c = if inside(self.cursor, r) {
                 HI()
             } else if on {
-                AMBER
+                AMBER()
             } else {
                 MD()
             };
@@ -640,7 +640,7 @@ impl Menu {
                 g.l + 12.0,
                 546.0,
                 SMALL,
-                AMBER,
+                AMBER(),
                 &format!("! {}", n.text()),
             );
         }
@@ -661,11 +661,11 @@ impl Menu {
 /// What the detail panel says of the focused item of the setup's tab.
 pub(super) fn item_status(t: &Terminal, focus: usize) -> (&'static str, [f32; 4]) {
     if !t.allowed(t.tab, focus) {
-        ("RESTRICTED ON THIS ISLAND", AMBER)
+        ("RESTRICTED ON THIS ISLAND", AMBER())
     } else if t.picked(t.tab, focus) {
         ("ISSUED", HI())
     } else if !t.affordable(t.tab, focus) {
-        ("INSUFFICIENT FUNDS", RED)
+        ("INSUFFICIENT FUNDS", RED())
     } else {
         ("AVAILABLE", MD())
     }

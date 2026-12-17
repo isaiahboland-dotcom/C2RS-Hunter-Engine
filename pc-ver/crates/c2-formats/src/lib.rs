@@ -22,6 +22,7 @@ pub mod bmfont;
 pub mod car;
 pub mod cooked;
 pub mod dhc;
+pub mod dhc_theme;
 pub mod ecosystem;
 pub mod flee;
 pub mod guide_class;
