@@ -301,3 +301,326 @@ fn run_ticks_observer_updates_puppets_from_virtual_link_host() {
     assert_eq!(base.hunt.herd.chars[0].health, 100);
     assert!(obs.world().is_some_and(|w| w.rain > 0.5));
 }
+
+#[cfg(feature = "multiplayer")]
+#[test]
+fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
+    use c2_core::dino::PUPPET_UID;
+    use c2_core::frame::{hunter_alpha, local};
+    use c2_core::game::GameEvent;
+    use c2_core::trace::Hit;
+    use c2_multiplayer::hnet::authority::{KillReport, KillerShot, SpeciesRules, WeaponRules};
+    use c2_multiplayer::hnet::clock::Clock;
+    use c2_multiplayer::hnet::session::{Host, HostConfig, HostEvent, SessionData};
+    use c2_multiplayer::hnet::socket::DatagramSocket;
+    use c2_multiplayer::hnet_mods::ModSettings;
+    use c2_multiplayer::hnet_proto::clip::ClipTriple;
+    use c2_multiplayer::hnet_proto::msg::{
+        CreatureFlags, CreatureLife, DropPoint, IdEntry, IdKind, IdTable, SoundMode, SpeciesClips,
+        BASE_GAME_MOD,
+    };
+    use c2_multiplayer::hnet_proto::rules::DhSpecies;
+    use c2_multiplayer::hnet_proto::snapshot::{AiFlags, CreatureEntry};
+    use c2_multiplayer::hnet_proto::types::{
+        ContentId, Engine, Frac8, Heading, Life, Pos, Ref, Scale, Tilt,
+    };
+    use c2_multiplayer::hunter::{BoxedHunterClient, HunterClient, HunterConfig, HunterState};
+    use c2_multiplayer::sim::{SimClock, VirtualNet, VirtualSocket};
+    use c2_multiplayer::synthetic::{SyntheticBase, SYNTHETIC_SPECIES};
+
+    use crate::net::{HunterSession, ObserverSession};
+
+    let clock = SimClock::new();
+    let net = VirtualNet::new();
+    let Ok(host_addr) = "127.0.0.1:29172".parse() else {
+        panic!("valid host addr");
+    };
+    let Ok(client_addr) = "127.0.0.1:40003".parse() else {
+        panic!("valid client addr");
+    };
+    let Ok(host_sock) = net.bind(host_addr) else {
+        panic!("bind host");
+    };
+    let Ok(client_sock) = net.bind(client_addr) else {
+        panic!("bind client");
+    };
+
+    let mut entries: Vec<IdEntry> = SYNTHETIC_SPECIES
+        .iter()
+        .map(|(name, clips)| {
+            let Some(id) = ContentId::new(name) else {
+                panic!("valid content id");
+            };
+            IdEntry {
+                kind: IdKind::Species,
+                mod_index: BASE_GAME_MOD,
+                id,
+                species: Some(SpeciesClips {
+                    clips: vec![500; *clips],
+                    sounds: SoundMode::Derived,
+                }),
+            }
+        })
+        .collect();
+    let Some(map_id) = ContentId::new("dh:area1") else {
+        panic!("valid map id");
+    };
+    entries.push(IdEntry {
+        kind: IdKind::Map,
+        mod_index: BASE_GAME_MOD,
+        id: map_id,
+        species: None,
+    });
+    let Some(weapon_id) = ContentId::new("dh:rifle") else {
+        panic!("valid weapon id");
+    };
+    let w_ref = Ref(entries.len() as u16);
+    entries.push(IdEntry {
+        kind: IdKind::Weapon,
+        mod_index: BASE_GAME_MOD,
+        id: weapon_id,
+        species: None,
+    });
+
+    let data = SessionData {
+        game_id: "c2-test".to_owned(),
+        base_hash: [7u8; 32],
+        engine: Engine::Test,
+        engine_version: "0.11.0".to_owned(),
+        mod_settings: ModSettings::default(),
+        mods: Vec::new(),
+    };
+    let mut host_cfg = HostConfig::new("TestHost", "Host", data, IdTable { entries });
+    host_cfg.weapons.insert(w_ref, WeaponRules::new(500, 1));
+    host_cfg.species.insert(
+        Ref(1),
+        SpeciesRules {
+            bounds: None,
+            model: None,
+            score: Some(DhSpecies {
+                id: "dh:velociraptor",
+                base_score: 50.0,
+                weight_base: 0.5,
+                length_base: 2.0,
+                scale0: 1.0,
+                scale_a: 0.3,
+                hunted: true,
+            }),
+        },
+    );
+    let Ok(mut host) = Host::<VirtualSocket, SimClock>::open(host_cfg, host_sock, clock.clone())
+    else {
+        panic!("open host");
+    };
+
+    let mut cfg = HunterConfig::new("Hunter", "0.11.0", "c2-test", [7u8; 32]);
+    cfg.engine = Engine::Test;
+    let boxed_sock: Box<dyn DatagramSocket> = Box::new(client_sock);
+    let boxed_clock: Box<dyn Clock> = Box::new(clock.clone());
+    let Ok(client): std::io::Result<BoxedHunterClient> =
+        HunterClient::connect(host_addr, cfg, boxed_sock, boxed_clock)
+    else {
+        panic!("connect hunter");
+    };
+
+    let Ok(mut base) = SyntheticBase::new() else {
+        panic!("synthetic base");
+    };
+    let species_ids: Vec<String> = SYNTHETIC_SPECIES
+        .iter()
+        .map(|(s, _)| (*s).to_owned())
+        .collect();
+    let Ok(hunter_sess) =
+        HunterSession::with_client(client, &base.area.map, species_ids, vec![w_ref], Vec::new())
+    else {
+        panic!("hunter session");
+    };
+    let mut session = ObserverSession::from_hunter(hunter_sess);
+
+    let mut acc_ms = 0.0f32;
+    let mut empty_reload = None;
+    let mut pending = HuntInput::default();
+    let mut events = Vec::new();
+
+    for _ in 0..10 {
+        run_tick_loop(
+            &mut acc_ms,
+            &mut base.hunt,
+            &mut empty_reload,
+            &mut pending,
+            HuntInput::default(),
+            0.1,
+            |hunt, input| {
+                clock.advance_ms(TICK_MS as u64);
+                let _ = host.update();
+                while host.poll_event().is_some() {}
+                let seen = events.len();
+                hunt.tick(&base.area, &[], input, TICK_MS as i32, &mut events);
+                let _ = session.step_events(hunt, &events[seen..]);
+                host.flush();
+            },
+        );
+        if session
+            .hunter()
+            .is_some_and(|h| *h.state() == HunterState::Lobby)
+        {
+            break;
+        }
+    }
+    assert_eq!(
+        session.hunter().map(|h| h.state()),
+        Some(&HunterState::Lobby)
+    );
+
+    if let Some(h) = session.hunter_mut() {
+        let _ = h.client_mut().set_loadout(&[w_ref], &[]);
+    }
+    let Some(player_id) = session.hunter().and_then(|h| h.client().player()) else {
+        panic!("expected player id");
+    };
+    let (lx, lz) = local(100.0, -100.0);
+    base.hunt.player.x = lx;
+    base.hunt.player.y = 0.0;
+    base.hunt.player.z = lz;
+    base.hunt.player.alpha = hunter_alpha(0.0);
+    base.hunt.player.beta = 0.0;
+
+    let drop = DropPoint {
+        player: player_id,
+        pos: Pos::from_units(100.0, 0.0, -100.0),
+        heading: Heading::from_degrees(0.0),
+    };
+    let _ = host.session_mut().start_hunt(&[drop], &[]);
+    let _ = host.session_mut().spawn(
+        42,
+        Ref(1),
+        0,
+        CreatureEntry {
+            flags: CreatureFlags(CreatureFlags::GROUNDED).with_life(CreatureLife::Alive),
+            pos: Pos::from_units(100.0, 0.0, -120.0),
+            heading: Heading::from_degrees(0.0),
+            tilt_pitch: Tilt::default(),
+            tilt_roll: Tilt::default(),
+            clip: ClipTriple {
+                clip: 1,
+                time: 0,
+                at: 0,
+            },
+            health: Frac8(100),
+            ai: AiFlags::default(),
+            ai_player: c2_multiplayer::hnet_proto::snapshot::NO_AI_PLAYER,
+            scale: Scale::ONE,
+        },
+    );
+
+    for _ in 0..15 {
+        run_tick_loop(
+            &mut acc_ms,
+            &mut base.hunt,
+            &mut empty_reload,
+            &mut pending,
+            HuntInput::default(),
+            0.1,
+            |hunt, input| {
+                clock.advance_ms(TICK_MS as u64);
+                let _ = host.update();
+                while host.poll_event().is_some() {}
+                let seen = events.len();
+                hunt.tick(&base.area, &[], input, TICK_MS as i32, &mut events);
+                let _ = session.step_events(hunt, &events[seen..]);
+                host.flush();
+            },
+        );
+    }
+
+    assert_eq!(
+        session.hunter().map(|h| h.state()),
+        Some(&HunterState::Hunting)
+    );
+    assert_eq!(
+        session.hunter().map(|h| h.client().life()),
+        Some(Life::Alive)
+    );
+
+    let puppet_idx = base
+        .hunt
+        .herd
+        .chars
+        .iter()
+        .position(|c| c.puppet && (c.uid() & !PUPPET_UID) == 42)
+        .expect("puppet 42");
+    let (cx, cz) = local(100.0, -120.0);
+    let shot_events = vec![
+        GameEvent::WeaponSound {
+            weapon: 0,
+            sound: 0,
+        },
+        GameEvent::Impact {
+            hit: Hit::Character {
+                index: puppet_idx,
+                mortal: true,
+            },
+            pos: [cx, base.hunt.player.head_y, cz],
+        },
+        GameEvent::PuppetHit {
+            uid: base.hunt.herd.uid_of(puppet_idx),
+            weapon: 0,
+            damage: 100.0,
+            mortal: true,
+            dart: false,
+        },
+    ];
+    let _ = session.step_events(&mut base.hunt, &shot_events);
+
+    let mut accepted_shot_id = None;
+    for _ in 0..5 {
+        clock.advance_ms(TICK_MS as u64);
+        let _ = host.update();
+        while let Some(ev) = host.poll_event() {
+            if let HostEvent::Shot { player, seen, hits } = ev {
+                if player == player_id && !hits.is_empty() {
+                    accepted_shot_id = Some(seen.shot);
+                }
+            }
+        }
+        let _ = session.step_events(&mut base.hunt, &[]);
+        host.flush();
+    }
+    let shot_id = accepted_shot_id.expect("host accepted hunter shot");
+
+    let kill_time = host.session().session_time();
+    let _ = host.session_mut().kill(KillReport {
+        creature: 42,
+        species: Ref(1),
+        scale: Scale::ONE,
+        at: Pos::from_units(100.0, 0.0, -120.0),
+        time: kill_time,
+        killer: Some(KillerShot {
+            player: player_id,
+            shot: shot_id,
+        }),
+    });
+
+    if let Some(h) = session.hunter_mut() {
+        let _ = h.client_mut().evacuate([lx, 0.0, lz]);
+    }
+    for _ in 0..3 {
+        clock.advance_ms(TICK_MS as u64);
+        let _ = host.update();
+        while host.poll_event().is_some() {}
+        let _ = session.step_events(&mut base.hunt, &[]);
+        host.flush();
+    }
+    if let Some(h) = session.hunter_mut() {
+        let _ = h.client_mut().complete_evacuation([lx, 0.0, lz]);
+    }
+    for _ in 0..5 {
+        clock.advance_ms(TICK_MS as u64);
+        let _ = host.update();
+        while host.poll_event().is_some() {}
+        let _ = session.step_events(&mut base.hunt, &[]);
+        host.flush();
+    }
+    assert!(base.hunt.successes >= 1);
+    assert!(base.hunt.room.score > 0);
+}

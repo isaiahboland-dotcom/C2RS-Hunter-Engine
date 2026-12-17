@@ -7,18 +7,27 @@
 use std::net::SocketAddr;
 
 use anyhow::{Context, Result};
-use c2_core::game::Hunt;
+use c2_core::game::{GameEvent, Hunt};
 use c2_formats::map::Map;
 use c2_multiplayer::hnet_proto::ground::{Rule, Terrain};
 use c2_multiplayer::hnet_proto::interp::WorldView;
 use c2_multiplayer::observer::{connect_udp, BoxedObserverClient, ObserverConfig, ObserverState};
 use c2_multiplayer::synthetic::grid_from_map;
 
-/// PC-side observer session driving [`BoxedObserverClient`] against a map's [`Terrain`].
+use super::hunter::HunterSession;
+
+enum SessionInner {
+    Observer {
+        client: BoxedObserverClient,
+        terrain: Terrain,
+        species_ids: Vec<String>,
+    },
+    Hunter(Box<HunterSession>),
+}
+
+/// PC-side multiplayer session driving either a read-only observer or an active [`HunterSession`].
 pub struct ObserverSession {
-    client: BoxedObserverClient,
-    terrain: Terrain,
-    species_ids: Vec<String>,
+    inner: SessionInner,
 }
 
 impl ObserverSession {
@@ -41,38 +50,83 @@ impl ObserverSession {
     ) -> Result<Self> {
         let grid = grid_from_map(map).context("failed to build shared terrain grid from map")?;
         Ok(Self {
-            client,
-            terrain: Terrain {
-                grid,
-                rule: Rule::M,
+            inner: SessionInner::Observer {
+                client,
+                terrain: Terrain {
+                    grid,
+                    rule: Rule::M,
+                },
+                species_ids,
             },
-            species_ids,
         })
     }
 
-    /// Steps the observer client once, updating `hunt.herd` puppets from the latest
-    /// `hnet` snapshot at render time.
-    pub fn step(&mut self, hunt: &mut Hunt) -> Result<()> {
-        c2_core::game::validate_session(false, hunt.hooks.is_some(), false)
-            .map_err(|e| anyhow::anyhow!("{e}"))?;
-        if !hunt.opts.session {
-            hunt.opts.session = true;
-            hunt.opts.apply_session_rules();
+    /// Wraps an active [`HunterSession`] so `HuntView` can run it through `ObserverSession`.
+    pub fn from_hunter(hunter: HunterSession) -> Self {
+        Self {
+            inner: SessionInner::Hunter(Box::new(hunter)),
         }
-        let refs: Vec<&str> = self.species_ids.iter().map(String::as_str).collect();
-        self.client
-            .step(&mut hunt.herd, &self.terrain, &refs)
-            .context("observer client step failed")?;
-        Ok(())
     }
 
-    /// Current connection lifecycle state.
+    /// Steps the session once without tick events (read-only observer or idle hunter sync).
+    pub fn step(&mut self, hunt: &mut Hunt) -> Result<()> {
+        self.step_events(hunt, &[])
+    }
+
+    /// Steps the session once with the tick's [`GameEvent`]s, syncing local hunter state
+    /// and shots (in hunter mode) and updating `hunt.herd` puppets from the latest snapshot.
+    pub fn step_events(&mut self, hunt: &mut Hunt, events: &[GameEvent]) -> Result<()> {
+        match &mut self.inner {
+            SessionInner::Observer {
+                client,
+                terrain,
+                species_ids,
+            } => {
+                c2_core::game::validate_session(false, hunt.hooks.is_some(), false)
+                    .map_err(|e| anyhow::anyhow!("{e}"))?;
+                if !hunt.opts.session {
+                    hunt.opts.session = true;
+                    hunt.opts.apply_session_rules();
+                }
+                let refs: Vec<&str> = species_ids.iter().map(String::as_str).collect();
+                client
+                    .step(&mut hunt.herd, terrain, &refs)
+                    .context("observer client step failed")?;
+                Ok(())
+            }
+            SessionInner::Hunter(hunter) => hunter.step(hunt, events),
+        }
+    }
+
+    /// Current connection lifecycle state (in observer mode; `None` if active hunter).
     pub fn state(&self) -> &ObserverState {
-        self.client.state()
+        match &self.inner {
+            SessionInner::Observer { client, .. } => client.state(),
+            SessionInner::Hunter(_) => &ObserverState::Hunting,
+        }
     }
 
     /// Latest sampled world/weather state, if hunting.
     pub fn world(&self) -> Option<&WorldView> {
-        self.client.world()
+        match &self.inner {
+            SessionInner::Observer { client, .. } => client.world(),
+            SessionInner::Hunter(hunter) => hunter.world(),
+        }
+    }
+
+    /// Active [`HunterSession`], if this session is in hunter mode.
+    pub fn hunter(&self) -> Option<&HunterSession> {
+        match &self.inner {
+            SessionInner::Observer { .. } => None,
+            SessionInner::Hunter(hunter) => Some(hunter),
+        }
+    }
+
+    /// Mutable access to the active [`HunterSession`], if in hunter mode.
+    pub fn hunter_mut(&mut self) -> Option<&mut HunterSession> {
+        match &mut self.inner {
+            SessionInner::Observer { .. } => None,
+            SessionInner::Hunter(hunter) => Some(hunter),
+        }
     }
 }
