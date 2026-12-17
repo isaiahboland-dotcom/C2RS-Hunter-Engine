@@ -10,6 +10,7 @@
   starts it in its own folder and counts the time played.
 - Launcher: each instance box shows a darkened picture from its own base game and add-ons, picked automatically or
   chosen in Options > Picture...
+- VR: hold real 3D guns in the hunt. The grip draws the gun into your hand, the trigger fires from its muzzle, the off-hand trigger switches guns, and shots buzz the controller. Guns that are only pictures (scopes and similar) are dimmed in the setup with the reason, so mods with both kinds work. The crossbow, which has no hands in its model, is held whole. `c2-vr play --left-handed` swaps the hands.
 
 ### Changed
 
