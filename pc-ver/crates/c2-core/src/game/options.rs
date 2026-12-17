@@ -1,6 +1,9 @@
 //! Hunt options, input and call limits.
 
 use crate::player::Controls;
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)] // Shadowed by std's inherent methods in test builds.
+use crate::portable_math::FloatMath;
 use c2_formats::bits::Bits;
 use c2_formats::rules::{Lock, Rules};
 
