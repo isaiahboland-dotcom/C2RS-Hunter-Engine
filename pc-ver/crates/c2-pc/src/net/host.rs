@@ -176,6 +176,11 @@ impl HostSession {
         self.adapter.phase()
     }
 
+    /// Session `hs1:` mod set hash.
+    pub fn set_hash(&self) -> Option<c2_multiplayer::hnet_mods::SetHash> {
+        self.adapter.set_hash()
+    }
+
     /// Latest remote hunters (excluding the host player).
     pub fn remote_hunters(&self) -> &[RemoteHunter] {
         self.adapter.remote_hunters()

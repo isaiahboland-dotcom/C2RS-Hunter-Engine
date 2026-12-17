@@ -7,6 +7,7 @@
 pub mod discovery;
 pub mod host;
 pub mod hunter;
+pub mod mod_join;
 pub mod observer;
 pub mod puppets;
 pub mod replay;

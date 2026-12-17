@@ -22,11 +22,12 @@ use c2_formats::dhc::Dhc;
 use c2_formats::world::World;
 use hnet::authority::{AcceptedShot, CreatureHit, KillReport, Settled, SpeciesRules, WeaponRules};
 use hnet::clock::{Clock, RealClock};
+use hnet::session::data::set_hash;
 use hnet::session::{
     EquipmentRefs, Host, HostConfig, HostEvent, HostPhase, HostSession, SessionData,
 };
 use hnet::socket::DatagramSocket;
-use hnet_mods::ModSettings;
+use hnet_mods::{ModSettings, SessionModEntry, SetHash};
 use hnet_proto::clip::ClipTriple;
 use hnet_proto::ground::{Ground, Rule};
 use hnet_proto::msg::{
@@ -151,6 +152,10 @@ pub struct HostAdapterConfig {
     pub equipment: EquipmentRefs,
     /// Optional stand-in AI species ids.
     pub stand_ins: Vec<String>,
+    /// Host mod policy settings.
+    pub mod_settings: ModSettings,
+    /// Session mod list in load order.
+    pub mods: Vec<SessionModEntry>,
 }
 
 impl HostAdapterConfig {
@@ -230,6 +235,8 @@ impl HostAdapterConfig {
             weapon_rules: BTreeMap::new(),
             equipment: EquipmentRefs::default(),
             stand_ins: Vec::new(),
+            mod_settings: ModSettings::default(),
+            mods: Vec::new(),
         }
     }
 
@@ -239,8 +246,8 @@ impl HostAdapterConfig {
             base_hash: self.base_hash,
             engine: self.base.engine(),
             engine_version: self.engine_version,
-            mod_settings: ModSettings::default(),
-            mods: Vec::new(),
+            mod_settings: self.mod_settings,
+            mods: self.mods,
         };
         let mut cfg = HostConfig::new(&self.session_name, &self.host_name, data, self.ids);
         cfg.max_players = self.max_players;
@@ -523,6 +530,17 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
         self.host.session_mut().set_ground(ground);
     }
 
+    /// Returns the session's `hs1:` set hash.
+    pub fn set_hash(&self) -> Option<SetHash> {
+        let h = self.host.session().set_hash();
+        set_hash(&h)
+    }
+
+    /// Returns the kept own mods reported by `player` in `JOIN_REPORT`.
+    pub fn player_mods(&self, player: u8) -> &[hnet_proto::msg::OwnMod] {
+        self.host.session().player_mods(player)
+    }
+
     /// Updates the lobby settings while in [`HostPhase::Lobby`].
     pub fn set_lobby(&mut self, settings: LobbySettings) -> Result<(), Error> {
         self.host
@@ -636,7 +654,9 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
     /// Polls pending [`HostEvent`]s without stepping world or creature state (used in lobby).
     pub fn step_lobby(&mut self) -> Result<HostStepOutput, Error> {
         self.host.update()?;
-        Ok(self.poll_events())
+        let out = self.poll_events();
+        self.host.flush();
+        Ok(out)
     }
 
     fn poll_events(&mut self) -> HostStepOutput {

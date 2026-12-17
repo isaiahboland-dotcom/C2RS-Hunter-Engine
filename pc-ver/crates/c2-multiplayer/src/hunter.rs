@@ -12,10 +12,9 @@ use c2_core::player::{HEAD_CROUCH, HEAD_STAND};
 use c2_core::trace::Hit;
 use hnet::authority::{KillCheck, Settled};
 use hnet::clock::{Clock, RealClock};
-use hnet::session::data::set_hash;
-use hnet::session::{Client, ClientConfig, ClientEvent, ClientPhase, JoinRequest};
+use hnet::session::{Client, ClientConfig, ClientEvent, ClientPhase};
 use hnet::socket::DatagramSocket;
-use hnet_mods::decision::JoinReport;
+use hnet_mods::decision::JoinDecision;
 use hnet_proto::figure::{FigurePose, FIGURE_LENGTHS};
 use hnet_proto::ground::Ground;
 use hnet_proto::interp::WorldView;
@@ -30,6 +29,7 @@ use hnet_proto::types::{
     Stance, Time32, WeaponState,
 };
 
+use crate::mod_join::{apply_client_caps, ModJoinConfig, ModJoinState};
 use crate::puppets::PuppetBridge;
 use crate::synthetic::SpeciesMap;
 use crate::Error;
@@ -51,6 +51,8 @@ pub struct HunterConfig {
     pub password: Option<String>,
     /// Draw distance in 16-unit steps (relevance).
     pub view_distance: u16,
+    /// Client-side mod policy and capabilities.
+    pub mods: ModJoinConfig,
 }
 
 impl HunterConfig {
@@ -64,6 +66,7 @@ impl HunterConfig {
             base_hash,
             password: None,
             view_distance: 512,
+            mods: ModJoinConfig::for_game(game_id),
         }
     }
 }
@@ -155,6 +158,7 @@ pub struct HunterClient<S: DatagramSocket, C: Clock> {
     client: Client<S, C>,
     password: Option<String>,
     set_hash: Hash33,
+    mod_join: ModJoinState,
     state: HunterState,
     puppets: PuppetBridge,
     species: SpeciesMap,
@@ -179,11 +183,14 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
             config.base_hash,
         );
         client_cfg.view_distance = config.view_distance;
+        apply_client_caps(&mut client_cfg, &config.mods);
+        let mod_join = ModJoinState::new(config.engine, &config.engine_version, config.mods);
         let client = Client::connect(host, client_cfg, socket, clock)?;
         Ok(Self {
             client,
             password: config.password,
             set_hash: Hash33::default(),
+            mod_join,
             state: HunterState::Connecting,
             puppets: PuppetBridge::default(),
             species: SpeciesMap::default(),
@@ -210,22 +217,19 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
             match ev {
                 ClientEvent::SessionInfo(info) => {
                     self.set_hash = info.set_hash;
-                    self.state = HunterState::Joining;
-                    self.client
-                        .join(JoinRequest {
-                            password: self.password.clone(),
-                            observer: false,
-                        })
-                        .map_err(|e| Error::Session(e.to_string()))?;
+                    if let Some((reason, text)) = self.mod_join.on_session_info(
+                        &mut self.client,
+                        self.password.clone(),
+                        false,
+                    )? {
+                        self.state = HunterState::Ended(reason, text.clone());
+                        out.ended = Some((reason, text));
+                    } else {
+                        self.state = HunterState::Joining;
+                    }
                 }
                 ClientEvent::Welcome { .. } => {
-                    let hash = set_hash(&self.set_hash).ok_or_else(|| {
-                        Error::Session("session info had invalid set_hash".to_owned())
-                    })?;
-                    let report = JoinReport {
-                        set_hash: hash,
-                        own_mods: Vec::new(),
-                    };
+                    let report = self.mod_join.build_join_report(&self.set_hash)?;
                     self.client
                         .join_report(&report)
                         .map_err(|e| Error::Session(e.to_string()))?;
@@ -622,6 +626,11 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
     /// Underlying `hnet` client phase.
     pub fn phase(&self) -> ClientPhase {
         self.client.phase()
+    }
+
+    /// Last mod join decision computed on `SESSION_INFO`, if any.
+    pub fn last_decision(&self) -> Option<&JoinDecision> {
+        self.mod_join.decision()
     }
 
     /// Local player id assigned by `WELCOME`, if any.

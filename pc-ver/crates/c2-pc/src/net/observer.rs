@@ -224,6 +224,15 @@ impl ObserverSession {
         }
     }
 
+    /// Last mod join decision computed on `SESSION_INFO`, if any.
+    pub fn last_decision(&self) -> Option<&c2_multiplayer::hnet_mods::decision::JoinDecision> {
+        match &self.inner {
+            SessionInner::Observer(obs) => obs.client.last_decision(),
+            SessionInner::Hunter(hunter) => hunter.last_decision(),
+            SessionInner::Host(_) => None,
+        }
+    }
+
     /// Latest sampled world/weather state, if hunting.
     pub fn world(&self) -> Option<&WorldView> {
         match &self.inner {

@@ -144,6 +144,11 @@ impl HunterSession {
         &self.last_output
     }
 
+    /// Last mod join decision computed on `SESSION_INFO`, if any.
+    pub fn last_decision(&self) -> Option<&c2_multiplayer::hnet_mods::decision::JoinDecision> {
+        self.client.last_decision()
+    }
+
     /// Sends a chat line to the session.
     pub fn chat(&mut self, line: &str) -> Result<()> {
         self.client.chat(line).context("failed to send chat")
