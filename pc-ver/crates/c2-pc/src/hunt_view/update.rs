@@ -71,6 +71,8 @@ impl HuntView {
             &mut self.prev_cam,
             self.touch.axes,
             self.touch.run,
+            #[cfg(feature = "multiplayer")]
+            &[],
             #[cfg(feature = "lua")]
             &mut self.message,
         );
@@ -88,6 +90,7 @@ fn step_hunt(
     prev_cam: &mut [f32; 3],
     touch_axes: Option<[f32; 2]>,
     touch_run: bool,
+    #[cfg(feature = "multiplayer")] others: &[c2_core::dino::HunterView],
     #[cfg(feature = "lua")] message: &mut Option<(String, f32)>,
 ) {
     *prev_cam = hunt.camera().0;
@@ -108,6 +111,9 @@ fn step_hunt(
     let before = hunt.real_time;
     #[cfg(feature = "lua")]
     let seen = events.len();
+    #[cfg(feature = "multiplayer")]
+    hunt.tick_with_others(view.area(), cars, input, TICK_MS as i32, others, events);
+    #[cfg(not(feature = "multiplayer"))]
     hunt.tick(view.area(), cars, input, TICK_MS as i32, events);
     if !hunt.opts.session {
         if let Some(cycle) = &mut view.area.cycle {
@@ -703,6 +709,36 @@ impl HuntView {
             |hunt, input| {
                 #[cfg(feature = "multiplayer")]
                 let seen = events.len();
+                #[cfg(feature = "multiplayer")]
+                let others: Vec<c2_core::dino::HunterView> = observer
+                    .as_ref()
+                    .map(|obs| {
+                        obs.remote_hunters()
+                            .iter()
+                            .map(|rh| {
+                                let head_y = if rh.stance
+                                    == c2_multiplayer::hnet_proto::types::Stance::Crouch
+                                {
+                                    c2_core::player::HEAD_CROUCH
+                                } else {
+                                    c2_core::player::HEAD_STAND
+                                };
+                                c2_core::dino::HunterView {
+                                    alpha: rh.alpha,
+                                    x: rh.pos[0],
+                                    y: rh.pos[1],
+                                    z: rh.pos[2],
+                                    head_y,
+                                    alive: rh.life
+                                        == c2_multiplayer::hnet_proto::types::Life::Alive,
+                                    underwater: rh.stance
+                                        == c2_multiplayer::hnet_proto::types::Stance::Underwater,
+                                    observer: false,
+                                }
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default();
                 step_hunt(
                     hunt,
                     view,
@@ -712,6 +748,8 @@ impl HuntView {
                     prev_cam,
                     touch_axes,
                     touch_run,
+                    #[cfg(feature = "multiplayer")]
+                    &others,
                     #[cfg(feature = "lua")]
                     message,
                 );
