@@ -573,7 +573,7 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
                 index: puppet_idx,
                 mortal: true,
             },
-            pos: [cx, creature_y + base.hunt.player.head_y, cz],
+            pos: [cx, base.hunt.player.y + base.hunt.player.head_y, cz],
         },
         GameEvent::PuppetHit {
             uid: base.hunt.herd.uid_of(puppet_idx),
