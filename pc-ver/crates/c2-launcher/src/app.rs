@@ -570,7 +570,7 @@ impl Launcher {
 /// line), with its whole log behind Show log. A failed job opens its log.
 fn log_panel(ui: &mut egui::Ui, job: &Job) {
     let failed = job.result() == Some(false);
-    let id = ui.make_persistent_id(("job-log-open", &job.title));
+    let id = ui.make_persistent_id(("job-log-open", job.serial));
     let mut open = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(failed);
     let lines = job.lines();
     ui.horizontal(|ui| {
@@ -591,6 +591,9 @@ fn log_panel(ui: &mut egui::Ui, job: &Job) {
                 let label = if open { "Hide log" } else { "Show log" };
                 if ui.small_button(label).clicked() {
                     open = !open;
+                    // Only the player's choice is kept: until then the log
+                    // follows the result, which arrives while it shows.
+                    ui.data_mut(|d| d.insert_temp(id, open));
                 }
             }
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
@@ -610,7 +613,6 @@ fn log_panel(ui: &mut egui::Ui, job: &Job) {
                 }
             });
     }
-    ui.data_mut(|d| d.insert_temp(id, open));
 }
 
 impl eframe::App for Launcher {
