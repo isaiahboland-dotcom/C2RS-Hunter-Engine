@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Launcher: a cleaner default look (Clean); DHC OS and Legacy stay in Settings > Look.
+- Launcher: each instance box shows a darkened picture from its own base game and add-ons, picked automatically or chosen in Options > Picture...
+- Variant manager: typing in a drop-down's search box no longer closes it.
+
 ## 0.11.0 — 2026-12-15
 
 Lua script mods for PC and Android, following The Herbivores Project's shared script API 1, and the groundwork

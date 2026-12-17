@@ -11099,3 +11099,20 @@ which runs every case on a thread with a time limit, so a hang fails instead of 
 - **The key name starts past the widest label** (`Menu::key_value_offset`): "Swap ammo / stop time" and "Call ship / Escape" ran into the key name in the original board and the terminal.
 - **The Android phone-style Controls tab scrolls nine rows at a time**, like its Game tab, so Back no longer covers the last rows.
 
+## 2026-12-17 - Launcher: a Clean look by default, pictures behind the instance boxes
+
+- **Clean is the launcher's default look.** Dark grey panels, a proportional font, rounded corners and one amber
+  accent; DHC OS and Legacy stay in Settings > Look. A `launcher.toml` without `look` gets Clean. A file that
+  already says `look = "dhc"` keeps DHC OS, since a saved value cannot tell a choice from the old default. This
+  replaces "a file without it gets DHC OS" (2026-11-16). The game's own DHC OS terminal settings are unchanged.
+- **Each instance box shows a picture from that instance's own files**, darkened so its words and buttons read
+  over it. Only `.TGA` and `.PNG` files under a `MENU` folder, at least 200 x 112, count; weapon, call and other
+  icon names are left out. The last loaded add-on's pictures come first, then standalones, overlays and the base
+  game; area pictures before the main menu, then dinosaur pictures. The automatic pick is one of the best group,
+  the same each time for an instance (by its recipe path), so instances on one base game differ.
+- **Options > Picture... chooses another picture**, no picture, or automatic. The choice is `card_art` in
+  `launcher.toml`, by recipe path, not in the recipe: the pictures are the player's own files and nothing is
+  copied. Folders are read only for boxes on screen, two reads a frame, so a large add-on folder never stalls the
+  home screen.
+- **Variant manager drop-downs stay open while their search box is typed in** (`PopupCloseBehavior::
+  CloseOnClickOutside`); egui closed them on the click into the search box.
