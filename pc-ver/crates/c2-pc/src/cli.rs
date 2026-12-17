@@ -3,6 +3,20 @@
 use crate::{app, area_view, menu, mods_cli, save, scene};
 use crate::{hands_edit, hunt_view, model_view, settings};
 use std::path::PathBuf;
+use std::sync::OnceLock;
+
+static HAS_MODS: OnceLock<bool> = OnceLock::new();
+static HAS_BALANCE_FILE: OnceLock<bool> = OnceLock::new();
+
+/// Whether `--mod` was passed for this run.
+pub fn has_mods() -> bool {
+    HAS_MODS.get().copied().unwrap_or(false)
+}
+
+/// Whether `--balance` was passed for this run.
+pub fn has_balance_file() -> bool {
+    HAS_BALANCE_FILE.get().copied().unwrap_or(false)
+}
 
 use anyhow::{bail, Context, Result};
 use c2_core::area::TimeOfDay;
@@ -1042,6 +1056,20 @@ pub fn run(arguments: Vec<String>) -> Result<()> {
                 bail!(
                     "multiplayer support is not enabled in this build (compile with --features multiplayer)"
                 );
+            }
+            if mp.is_some() {
+                c2_core::game::validate_session(
+                    o.has("mod"),
+                    o.has("script-mod"),
+                    o.has("balance"),
+                )
+                .map_err(|e| anyhow::anyhow!("{e}"))?;
+            }
+            if o.has("mod") {
+                let _ = HAS_MODS.set(true);
+            }
+            if o.has("balance") {
+                let _ = HAS_BALANCE_FILE.set(true);
             }
             // Ice Age's hunters are its own.
             if mods_cli::is_ice_age(&path) {

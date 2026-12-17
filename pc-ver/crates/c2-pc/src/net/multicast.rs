@@ -103,6 +103,35 @@ mod android_jni {
         Ok(mid)
     }
 
+    struct LocalRef {
+        env: *mut JNIEnv,
+        obj: jobject,
+        del: unsafe extern "C" fn(*mut JNIEnv, jobject),
+    }
+
+    impl LocalRef {
+        fn new(
+            env: *mut JNIEnv,
+            obj: jobject,
+            del: unsafe extern "C" fn(*mut JNIEnv, jobject),
+        ) -> Self {
+            Self { env, obj, del }
+        }
+
+        fn as_ptr(&self) -> jobject {
+            self.obj
+        }
+    }
+
+    impl Drop for LocalRef {
+        fn drop(&mut self) {
+            if !self.obj.is_null() {
+                // SAFETY: `self.env` is valid for the `with_env` scope and `self.obj` is a local ref.
+                unsafe { (self.del)(self.env, self.obj) };
+            }
+        }
+    }
+
     unsafe fn acquire_lock(vm: *mut JavaVM, activity: jobject) -> Result<MulticastLock> {
         with_env(vm, |env| {
             let get_class = (**env)
@@ -120,62 +149,74 @@ mod android_jni {
                 .context("JNI CallVoidMethodA missing")?;
             let new_global = (**env).NewGlobalRef.context("JNI NewGlobalRef missing")?;
 
-            let act_cls = get_class(env, activity);
+            let act_cls = LocalRef::new(env, get_class(env, activity), del_local);
             check_exc(env, "GetObjectClass(activity)")?;
             let get_svc = method(
                 env,
-                act_cls,
+                act_cls.as_ptr(),
                 c"getSystemService",
                 c"(Ljava/lang/String;)Ljava/lang/Object;",
             )?;
-            del_local(env, act_cls);
+            drop(act_cls);
 
-            let wifi_str = new_str(env, c"wifi".as_ptr());
+            let wifi_str = LocalRef::new(env, new_str(env, c"wifi".as_ptr()), del_local);
             check_exc(env, "NewStringUTF(wifi)")?;
-            let arg = [jvalue { l: wifi_str }];
-            let wifi_mgr = call_obj(env, activity, get_svc, arg.as_ptr());
-            del_local(env, wifi_str);
+            let arg = [jvalue {
+                l: wifi_str.as_ptr(),
+            }];
+            let wifi_mgr = LocalRef::new(
+                env,
+                call_obj(env, activity, get_svc, arg.as_ptr()),
+                del_local,
+            );
+            drop(wifi_str);
             check_exc(env, "getSystemService(wifi)")?;
-            if wifi_mgr.is_null() {
+            if wifi_mgr.as_ptr().is_null() {
                 bail!("WifiManager unavailable");
             }
 
-            let wifi_cls = get_class(env, wifi_mgr);
+            let wifi_cls = LocalRef::new(env, get_class(env, wifi_mgr.as_ptr()), del_local);
             check_exc(env, "GetObjectClass(WifiManager)")?;
             let create_lock = method(
                 env,
-                wifi_cls,
+                wifi_cls.as_ptr(),
                 c"createMulticastLock",
                 c"(Ljava/lang/String;)Landroid/net/wifi/WifiManager$MulticastLock;",
             )?;
-            del_local(env, wifi_cls);
+            drop(wifi_cls);
 
-            let tag_str = new_str(env, c"c2rs-lan".as_ptr());
+            let tag_str = LocalRef::new(env, new_str(env, c"c2rs-lan".as_ptr()), del_local);
             check_exc(env, "NewStringUTF(c2rs-lan)")?;
-            let tag_arg = [jvalue { l: tag_str }];
-            let lock_local = call_obj(env, wifi_mgr, create_lock, tag_arg.as_ptr());
-            del_local(env, tag_str);
-            del_local(env, wifi_mgr);
+            let tag_arg = [jvalue {
+                l: tag_str.as_ptr(),
+            }];
+            let lock_local = LocalRef::new(
+                env,
+                call_obj(env, wifi_mgr.as_ptr(), create_lock, tag_arg.as_ptr()),
+                del_local,
+            );
+            drop(tag_str);
+            drop(wifi_mgr);
             check_exc(env, "createMulticastLock")?;
-            if lock_local.is_null() {
+            if lock_local.as_ptr().is_null() {
                 bail!("createMulticastLock returned null");
             }
 
-            let lock_cls = get_class(env, lock_local);
+            let lock_cls = LocalRef::new(env, get_class(env, lock_local.as_ptr()), del_local);
             check_exc(env, "GetObjectClass(MulticastLock)")?;
-            let set_ref = method(env, lock_cls, c"setReferenceCounted", c"(Z)V")?;
-            let acquire = method(env, lock_cls, c"acquire", c"()V")?;
-            del_local(env, lock_cls);
+            let set_ref = method(env, lock_cls.as_ptr(), c"setReferenceCounted", c"(Z)V")?;
+            let acquire = method(env, lock_cls.as_ptr(), c"acquire", c"()V")?;
+            drop(lock_cls);
 
             let ref_arg = [jvalue { z: 0 }];
-            call_void(env, lock_local, set_ref, ref_arg.as_ptr());
+            call_void(env, lock_local.as_ptr(), set_ref, ref_arg.as_ptr());
             check_exc(env, "MulticastLock.setReferenceCounted")?;
 
-            call_void(env, lock_local, acquire, null_mut());
+            call_void(env, lock_local.as_ptr(), acquire, null_mut());
             check_exc(env, "MulticastLock.acquire")?;
 
-            let lock_global = new_global(env, lock_local);
-            del_local(env, lock_local);
+            let lock_global = new_global(env, lock_local.as_ptr());
+            drop(lock_local);
             if lock_global.is_null() {
                 bail!("NewGlobalRef(MulticastLock) failed");
             }

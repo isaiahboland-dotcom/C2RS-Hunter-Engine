@@ -138,6 +138,8 @@ impl HuntView {
         part.part("lights", &self.hud, sprites);
         // Over the map and the call icon, as the original draws it last.
         self.draw_health_bar(screen, sprites);
+        #[cfg(feature = "multiplayer")]
+        self.draw_remote_hunter_names(screen, scale, aspect, sprites);
         part.part("health", &self.hud, sprites);
         self.draw_crosshair_dot(screen, sprites);
         part.part("crosshair", &self.hud, sprites);
@@ -264,6 +266,9 @@ impl HuntView {
             &self.hunt,
             &mut self.effects,
         );
+        #[cfg(feature = "multiplayer")]
+        let (observer, mp_streaks, mp_shots) =
+            (self.observer.as_ref(), &mut self.mp_streaks, &self.mp_shots);
         let (tints, snow_shown) = (&self.look.tints, self.look.snow_shown);
         // A followed creature's camera: no hands, no gauges.
         let first_person = !self.look.following;
@@ -313,6 +318,17 @@ impl HuntView {
                 }
                 if first_person {
                     weapons.draw(gpu, pass, globals, hunt, view, light, aspect);
+                }
+                #[cfg(feature = "multiplayer")]
+                if let Some(obs) = observer {
+                    let hunter_streaks = build_remote_hunter_streaks(obs.remote_hunters());
+                    let shot_streaks = build_remote_shot_streaks(mp_shots);
+                    if !hunter_streaks.is_empty() || !shot_streaks.is_empty() {
+                        let streaks = mp_streaks.get_or_insert_with(|| {
+                            crate::render::StreakRenderer::new(gpu, globals)
+                        });
+                        streaks.draw(gpu, pass, globals, &hunter_streaks, &shot_streaks);
+                    }
                 }
             },
         );
@@ -642,6 +658,59 @@ pub(super) fn dot_sprites(hud: &Hud, screen: (u32, u32)) -> Vec<Sprite> {
 
 #[cfg(feature = "multiplayer")]
 impl HuntView {
+    /// Projects remote hunter names into HUD space above their heads.
+    fn draw_remote_hunter_names(
+        &self,
+        screen: (u32, u32),
+        scale: f32,
+        aspect: f32,
+        out: &mut Vec<Sprite>,
+    ) {
+        let Some(obs) = &self.observer else {
+            return;
+        };
+        if self.blacked_out() {
+            return;
+        }
+        let far = self.view.radius as f32 * c2_core::CELL;
+        let vp = crate::camera::projection(aspect, far, self.hunt.zoom()) * self.view.cam.view();
+        for rh in obs.remote_hunters() {
+            if matches!(
+                rh.life,
+                c2_multiplayer::hnet_proto::types::Life::None
+                    | c2_multiplayer::hnet_proto::types::Life::Loading
+                    | c2_multiplayer::hnet_proto::types::Life::Spectating
+            ) {
+                continue;
+            }
+            let head_y = match rh.stance {
+                c2_multiplayer::hnet_proto::types::Stance::Crouch => 135.0,
+                _ => 205.0,
+            };
+            let world = glam::Vec4::new(rh.pos[0], rh.pos[1] + head_y, rh.pos[2], 1.0);
+            let clip = vp * world;
+            if clip.w <= 0.1 {
+                continue;
+            }
+            let ndc = clip.truncate() / clip.w;
+            if ndc.x.abs() > 1.05 || ndc.y.abs() > 1.05 || !(0.0..=1.0).contains(&ndc.z) {
+                continue;
+            }
+            let sx = (ndc.x * 0.5 + 0.5) * screen.0 as f32;
+            let sy = (0.5 - ndc.y * 0.5) * screen.1 as f32;
+            let color = if rh.life == c2_multiplayer::hnet_proto::types::Life::Dead {
+                [0.85, 0.35, 0.35, 0.9]
+            } else {
+                [0.9, 0.95, 0.75, 0.95]
+            };
+            let w = self.hud.text_width(scale, &rh.name);
+            out.extend(
+                self.hud
+                    .text(sx - w * 0.5, sy - 10.0 * scale, scale, color, &rh.name),
+            );
+        }
+    }
+
     /// Renders recent multiplayer chat lines and the active chat prompt (`T` to type).
     fn draw_chat(&self, screen: (u32, u32), scale: f32, out: &mut Vec<Sprite>) {
         let Some(obs) = &self.observer else {
@@ -686,6 +755,107 @@ impl HuntView {
 /// in numbers; only the phone's game offers the choice.
 fn ammo_is_count(kit: bool, s: &crate::settings::PcSettings) -> bool {
     kit && s.ammo_count != 0
+}
+
+#[cfg(feature = "multiplayer")]
+fn build_remote_hunter_streaks(
+    hunters: &[c2_multiplayer::hunter::RemoteHunter],
+) -> Vec<crate::render::Streak> {
+    use c2_multiplayer::hnet_proto::types::{Life, Stance};
+    let mut out = Vec::new();
+    for rh in hunters {
+        if matches!(rh.life, Life::None | Life::Loading | Life::Spectating) {
+            continue;
+        }
+        let [x, y, z] = rh.pos;
+        if rh.life == Life::Dead {
+            let color = [0.65, 0.25, 0.25, 0.9];
+            let dx = rh.alpha.cos() * 70.0;
+            let dz = rh.alpha.sin() * 70.0;
+            out.push(crate::render::Streak {
+                a: [x - dx, y + 14.0, z - dz],
+                wa: 18.0,
+                b: [x + dx, y + 14.0, z + dz],
+                wb: 18.0,
+                colour: color,
+            });
+            continue;
+        }
+        let height = if rh.stance == Stance::Crouch {
+            115.0
+        } else {
+            175.0
+        };
+        let body_color = [0.35, 0.65, 0.35, 0.95];
+        let head_color = [0.85, 0.72, 0.58, 0.95];
+        // Torso & legs
+        out.push(crate::render::Streak {
+            a: [x, y, z],
+            wa: 26.0,
+            b: [x, y + height * 0.82, z],
+            wb: 30.0,
+            colour: body_color,
+        });
+        // Head
+        out.push(crate::render::Streak {
+            a: [x, y + height * 0.82, z],
+            wa: 18.0,
+            b: [x, y + height, z],
+            wb: 16.0,
+            colour: head_color,
+        });
+        // Aim / weapon barrel line
+        let eye_y = y + height * 0.78;
+        let cp = rh.beta.cos();
+        let dir = [rh.alpha.cos() * cp, rh.beta.sin(), rh.alpha.sin() * cp];
+        out.push(crate::render::Streak {
+            a: [x, eye_y, z],
+            wa: 6.0,
+            b: [
+                x + dir[0] * 110.0,
+                eye_y + dir[1] * 110.0,
+                z + dir[2] * 110.0,
+            ],
+            wb: 4.0,
+            colour: [0.9, 0.85, 0.5, 0.9],
+        });
+    }
+    out
+}
+
+#[cfg(feature = "multiplayer")]
+fn build_remote_shot_streaks(
+    shots: &[(c2_multiplayer::hnet_proto::msg::ShotSeen, f32)],
+) -> Vec<crate::render::Streak> {
+    let mut out = Vec::new();
+    for (shot, ttl) in shots {
+        let u = shot.origin.to_units();
+        let (ax, az) = c2_core::frame::local(f64::from(u[0]), f64::from(u[2]));
+        let a = [ax, u[1], az];
+        let b = if let Some(imp) = shot.impacts.first() {
+            let iu = imp.point.to_units();
+            let (bx, bz) = c2_core::frame::local(f64::from(iu[0]), f64::from(iu[2]));
+            [bx, iu[1], bz]
+        } else {
+            let alpha = c2_core::frame::hunter_alpha(f64::from(shot.yaw.to_degrees()));
+            let beta = f64::from(shot.pitch.to_degrees()).to_radians() as f32;
+            let cp = beta.cos();
+            [
+                ax + alpha.cos() * cp * 4000.0,
+                u[1] + beta.sin() * 4000.0,
+                az + alpha.sin() * cp * 4000.0,
+            ]
+        };
+        let alpha = (*ttl / 0.25).clamp(0.0, 1.0);
+        out.push(crate::render::Streak {
+            a,
+            wa: 4.0,
+            b,
+            wb: 2.0,
+            colour: [1.0, 0.88, 0.45, alpha],
+        });
+    }
+    out
 }
 
 /// The breath bar starts to fade out below this share of full health.

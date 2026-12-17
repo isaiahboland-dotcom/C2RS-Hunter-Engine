@@ -10,8 +10,13 @@ use anyhow::{Context, Result};
 use c2_core::area::Area;
 use c2_core::game::{GameEvent, Hunt};
 use c2_formats::map::Map;
+use c2_multiplayer::hnet::session::HostPhase;
 use c2_multiplayer::hnet_proto::ground::{Rule, Terrain};
 use c2_multiplayer::hnet_proto::interp::WorldView;
+use c2_multiplayer::hnet_proto::msg::{DropPoint, IdTable, LobbySettings, ShotSeen};
+use c2_multiplayer::hnet_proto::types::{Reason, Ref};
+use c2_multiplayer::host::HOST_PLAYER_ID;
+use c2_multiplayer::hunter::{HunterState, RemoteHunter};
 use c2_multiplayer::observer::{connect_udp, BoxedObserverClient, ObserverConfig, ObserverState};
 use c2_multiplayer::synthetic::grid_from_map;
 
@@ -22,12 +27,24 @@ struct ObserverInner {
     client: BoxedObserverClient,
     terrain: Terrain,
     species_ids: Vec<String>,
+    has_mods: bool,
+    has_balance_file: bool,
 }
 
 enum SessionInner {
     Observer(Box<ObserverInner>),
     Hunter(Box<HunterSession>),
     Host(Box<HostSession>),
+}
+
+/// Session metadata needed to launch `HuntView` with host settings and drops.
+#[derive(Clone, Debug, Default)]
+pub struct LaunchInfo {
+    pub settings: Option<LobbySettings>,
+    pub ids: Option<IdTable>,
+    pub player: Option<u8>,
+    pub player_weapons: Vec<Ref>,
+    pub drops: Vec<DropPoint>,
 }
 
 /// A formatted chat line received from a multiplayer session.
@@ -45,6 +62,9 @@ const MAX_CHAT_HISTORY: usize = 64;
 pub struct ObserverSession {
     inner: SessionInner,
     chat_log: Vec<ChatLine>,
+    cached_state: ObserverState,
+    pending_shots: Vec<ShotSeen>,
+    drop_point: Option<([f32; 3], f32)>,
 }
 
 impl ObserverSession {
@@ -56,7 +76,12 @@ impl ObserverSession {
         species_ids: Vec<String>,
     ) -> Result<Self> {
         let client = connect_udp(host, config).context("failed to connect observer UDP socket")?;
-        Self::with_client(client, map, species_ids)
+        let mut sess = Self::with_client(client, map, species_ids)?;
+        if let SessionInner::Observer(obs) = &mut sess.inner {
+            obs.has_mods = crate::cli::has_mods();
+            obs.has_balance_file = crate::cli::has_balance_file();
+        }
+        Ok(sess)
     }
 
     /// Wraps an already-constructed [`BoxedObserverClient`] (e.g. over a virtual link in tests).
@@ -66,6 +91,7 @@ impl ObserverSession {
         species_ids: Vec<String>,
     ) -> Result<Self> {
         let grid = grid_from_map(map).context("failed to build shared terrain grid from map")?;
+        let cached_state = client.state().clone();
         Ok(Self {
             inner: SessionInner::Observer(Box::new(ObserverInner {
                 client,
@@ -74,30 +100,43 @@ impl ObserverSession {
                     rule: Rule::M,
                 },
                 species_ids,
+                has_mods: false,
+                has_balance_file: false,
             })),
             chat_log: Vec::new(),
+            cached_state,
+            pending_shots: Vec::new(),
+            drop_point: None,
         })
     }
 
     /// Wraps an active [`HunterSession`] so `HuntView` can run it through `ObserverSession`.
     pub fn from_hunter(hunter: HunterSession) -> Self {
+        let cached_state = map_hunter_state(hunter.state());
         Self {
             inner: SessionInner::Hunter(Box::new(hunter)),
             chat_log: Vec::new(),
+            cached_state,
+            pending_shots: Vec::new(),
+            drop_point: None,
         }
     }
 
     /// Wraps an authoritative [`HostSession`] so `HuntView` can run it through `ObserverSession`.
     pub fn from_host(host: HostSession) -> Self {
+        let cached_state = map_host_phase(host.phase());
         Self {
             inner: SessionInner::Host(Box::new(host)),
             chat_log: Vec::new(),
+            cached_state,
+            pending_shots: Vec::new(),
+            drop_point: None,
         }
     }
 
     /// Polls lobby events without requiring a `Hunt` or `Area`.
     pub fn step_lobby(&mut self) -> Result<()> {
-        match &mut self.inner {
+        let res = match &mut self.inner {
             SessionInner::Observer(obs) => {
                 let mut herd = c2_core::dino::Herd::default();
                 let refs: Vec<&str> = obs.species_ids.iter().map(String::as_str).collect();
@@ -107,7 +146,9 @@ impl ObserverSession {
             }
             SessionInner::Hunter(hunter) => hunter.step_lobby(),
             SessionInner::Host(host) => host.step_lobby(),
-        }
+        };
+        self.refresh_state();
+        res
     }
 
     /// Steps the session once without tick events (read-only observer or idle hunter sync).
@@ -138,10 +179,14 @@ impl ObserverSession {
         area: Option<&Area>,
         events: &[GameEvent],
     ) -> Result<()> {
-        match &mut self.inner {
+        let res = match &mut self.inner {
             SessionInner::Observer(obs) => {
-                c2_core::game::validate_session(false, hunt.hooks.is_some(), false)
-                    .map_err(|e| anyhow::anyhow!("{e}"))?;
+                c2_core::game::validate_session(
+                    obs.has_mods,
+                    hunt.hooks.is_some(),
+                    obs.has_balance_file,
+                )
+                .map_err(|e| anyhow::anyhow!("{e}"))?;
                 if !hunt.opts.session {
                     hunt.opts.session = true;
                     hunt.opts.apply_session_rules();
@@ -163,7 +208,9 @@ impl ObserverSession {
                         text: text.clone(),
                     })
                     .collect();
+                let shots = hunter.last_output().shots_seen.clone();
                 self.push_chat(lines);
+                self.pending_shots.extend(shots);
                 Ok(())
             }
             SessionInner::Host(host) => {
@@ -178,10 +225,19 @@ impl ObserverSession {
                         text: text.clone(),
                     })
                     .collect();
+                let shots: Vec<ShotSeen> = host
+                    .last_output()
+                    .shots
+                    .iter()
+                    .map(|(_, seen, _)| seen.clone())
+                    .collect();
                 self.push_chat(lines);
+                self.pending_shots.extend(shots);
                 Ok(())
             }
-        }
+        };
+        self.refresh_state();
+        res
     }
 
     fn push_chat(&mut self, lines: Vec<ChatLine>) {
@@ -216,11 +272,97 @@ impl ObserverSession {
         &self.chat_log
     }
 
-    /// Current connection lifecycle state (in observer mode; `Hunting` in hunter/host mode).
+    fn refresh_state(&mut self) {
+        self.cached_state = match &self.inner {
+            SessionInner::Observer(obs) => obs.client.state().clone(),
+            SessionInner::Hunter(hunter) => map_hunter_state(hunter.state()),
+            SessionInner::Host(host) => map_host_phase(host.phase()),
+        };
+    }
+
+    /// Current connection lifecycle state across observer, hunter, and host modes.
     pub fn state(&self) -> &ObserverState {
+        &self.cached_state
+    }
+
+    /// Latest remote hunters (excluding the local player).
+    pub fn remote_hunters(&self) -> &[RemoteHunter] {
         match &self.inner {
-            SessionInner::Observer(obs) => obs.client.state(),
-            SessionInner::Hunter(_) | SessionInner::Host(_) => &ObserverState::Hunting,
+            SessionInner::Observer(_) => &[],
+            SessionInner::Hunter(hunter) => hunter.remote_hunters(),
+            SessionInner::Host(host) => host.remote_hunters(),
+        }
+    }
+
+    /// Drains remote hunter shots received since the last call.
+    pub fn drain_shots_seen(&mut self) -> Vec<ShotSeen> {
+        std::mem::take(&mut self.pending_shots)
+    }
+
+    /// Sets the local player's initial spawn `(pos, alpha)` from `HUNT_START` drops.
+    pub fn set_drop_point(&mut self, pos: [f32; 3], alpha: f32) {
+        self.drop_point = Some((pos, alpha));
+    }
+
+    /// Returns the initial spawn `(pos, alpha)` if set from `HUNT_START`.
+    pub fn drop_point(&self) -> Option<([f32; 3], f32)> {
+        self.drop_point
+    }
+
+    /// Collects host settings, id table, loadout, and drop points for launching `HuntView`.
+    pub fn launch_info(&self) -> LaunchInfo {
+        match &self.inner {
+            SessionInner::Observer(obs) => {
+                let c = obs.client.client();
+                let start = c.hunt();
+                let player = c.player();
+                let player_weapons = player
+                    .and_then(|p| c.roster().get(&p))
+                    .map(|info| info.weapons.clone())
+                    .unwrap_or_default();
+                LaunchInfo {
+                    settings: start
+                        .map(|s| s.settings.clone())
+                        .or_else(|| c.lobby().cloned()),
+                    ids: c.ids().cloned(),
+                    player,
+                    player_weapons,
+                    drops: start.map(|s| s.drops.clone()).unwrap_or_default(),
+                }
+            }
+            SessionInner::Hunter(hunter) => {
+                let c = hunter.client().client();
+                let start = c.hunt();
+                let player = c.player();
+                let player_weapons = player
+                    .and_then(|p| c.roster().get(&p))
+                    .map(|info| info.weapons.clone())
+                    .unwrap_or_default();
+                LaunchInfo {
+                    settings: start
+                        .map(|s| s.settings.clone())
+                        .or_else(|| c.lobby().cloned()),
+                    ids: c.ids().cloned(),
+                    player,
+                    player_weapons,
+                    drops: start.map(|s| s.drops.clone()).unwrap_or_default(),
+                }
+            }
+            SessionInner::Host(host) => {
+                let s = host.adapter().session();
+                let player = Some(HOST_PLAYER_ID);
+                let player_weapons = s
+                    .player(HOST_PLAYER_ID)
+                    .map(|info| info.weapons.clone())
+                    .unwrap_or_default();
+                LaunchInfo {
+                    settings: Some(s.lobby().clone()),
+                    ids: Some(s.ids().clone()),
+                    player,
+                    player_weapons,
+                    drops: Vec::new(),
+                }
+            }
         }
     }
 
@@ -271,6 +413,26 @@ impl ObserverSession {
         match &mut self.inner {
             SessionInner::Host(host) => Some(host),
             SessionInner::Observer(_) | SessionInner::Hunter(_) => None,
+        }
+    }
+}
+
+fn map_hunter_state(state: &HunterState) -> ObserverState {
+    match state {
+        HunterState::Connecting => ObserverState::Connecting,
+        HunterState::Joining => ObserverState::Joining,
+        HunterState::Lobby => ObserverState::Lobby,
+        HunterState::Hunting => ObserverState::Hunting,
+        HunterState::Ended(reason, msg) => ObserverState::Ended(*reason, msg.clone()),
+    }
+}
+
+fn map_host_phase(phase: HostPhase) -> ObserverState {
+    match phase {
+        HostPhase::Lobby => ObserverState::Lobby,
+        HostPhase::Loading | HostPhase::Hunting => ObserverState::Hunting,
+        HostPhase::Closed => {
+            ObserverState::Ended(Reason::SessionEnded, "Host session closed".to_owned())
         }
     }
 }

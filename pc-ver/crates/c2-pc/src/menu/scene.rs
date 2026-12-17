@@ -227,11 +227,10 @@ impl Scene for Menu {
         #[cfg(feature = "multiplayer")]
         let mp_session = self.take_mp_session();
         Some(Box::new(move |gpu| {
-            let mut view = HuntView::load(gpu, setup)?;
             #[cfg(feature = "multiplayer")]
-            if let Some(session) = mp_session {
-                view.set_observer(session);
-            }
+            let view = HuntView::load_session(gpu, setup, mp_session)?;
+            #[cfg(not(feature = "multiplayer"))]
+            let view = HuntView::load(gpu, setup)?;
             Ok(Box::new(view) as Box<dyn Scene>)
         }))
     }

@@ -27,6 +27,8 @@ pub struct HunterSession {
     weapon_refs: Vec<Ref>,
     call_refs: Vec<Ref>,
     last_output: HunterStepOutput,
+    has_mods: bool,
+    has_balance_file: bool,
 }
 
 impl HunterSession {
@@ -40,7 +42,10 @@ impl HunterSession {
         call_refs: Vec<Ref>,
     ) -> Result<Self> {
         let client = connect_udp(host, config).context("failed to connect hunter UDP socket")?;
-        Self::with_client(client, map, species_ids, weapon_refs, call_refs)
+        let mut sess = Self::with_client(client, map, species_ids, weapon_refs, call_refs)?;
+        sess.has_mods = crate::cli::has_mods();
+        sess.has_balance_file = crate::cli::has_balance_file();
+        Ok(sess)
     }
 
     /// Wraps an already-constructed [`BoxedHunterClient`] (e.g. over a virtual link in tests).
@@ -62,6 +67,8 @@ impl HunterSession {
             weapon_refs,
             call_refs,
             last_output: HunterStepOutput::default(),
+            has_mods: false,
+            has_balance_file: false,
         })
     }
 
@@ -81,7 +88,7 @@ impl HunterSession {
     /// state and tick events (shots, puppet hits, calls, deaths) to the host,
     /// updates `hunt.herd` puppets, and applies host corrections and banked trophies.
     pub fn step(&mut self, hunt: &mut Hunt, events: &[GameEvent]) -> Result<()> {
-        c2_core::game::validate_session(false, hunt.hooks.is_some(), false)
+        c2_core::game::validate_session(self.has_mods, hunt.hooks.is_some(), self.has_balance_file)
             .map_err(|e| anyhow::anyhow!("{e}"))?;
         if !hunt.opts.session {
             hunt.opts.session = true;

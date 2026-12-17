@@ -9,15 +9,16 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 use c2_core::area::Area;
+use c2_core::frame::shared;
 use c2_core::game::{GameEvent, Hunt};
 use c2_formats::map::Map;
-use c2_multiplayer::hnet::authority::KillReport;
+use c2_multiplayer::hnet::authority::{HitEffect, KillReport, KillerShot};
 use c2_multiplayer::hnet::session::HostPhase;
 use c2_multiplayer::hnet_proto::ground::Terrain;
-use c2_multiplayer::hnet_proto::msg::{DropPoint, Kill, LobbySettings};
-use c2_multiplayer::hnet_proto::types::Ref;
+use c2_multiplayer::hnet_proto::msg::{DropPoint, IdKind, Kill, LobbySettings};
+use c2_multiplayer::hnet_proto::types::{Pos, Ref, Scale};
 use c2_multiplayer::host::{
-    bind_udp, BoxedHostAdapter, HostAdapterConfig, HostBaseKind, HostStepOutput,
+    bind_udp, BoxedHostAdapter, HostAdapterConfig, HostBaseKind, HostStepOutput, HOST_PLAYER_ID,
 };
 use c2_multiplayer::hunter::RemoteHunter;
 use c2_multiplayer::synthetic::grid_from_map;
@@ -29,6 +30,8 @@ pub struct HostSession {
     weapon_refs: Vec<Ref>,
     call_refs: Vec<Ref>,
     last_output: HostStepOutput,
+    has_mods: bool,
+    has_balance_file: bool,
 }
 
 impl HostSession {
@@ -42,7 +45,10 @@ impl HostSession {
         call_refs: Vec<Ref>,
     ) -> Result<Self> {
         let adapter = bind_udp(addr, config).context("failed to bind host UDP socket")?;
-        Self::with_adapter(adapter, map, species_ids, weapon_refs, call_refs)
+        let mut sess = Self::with_adapter(adapter, map, species_ids, weapon_refs, call_refs)?;
+        sess.has_mods = crate::cli::has_mods();
+        sess.has_balance_file = crate::cli::has_balance_file();
+        Ok(sess)
     }
 
     /// Wraps an already-constructed [`BoxedHostAdapter`] (e.g. over a virtual link in tests).
@@ -62,6 +68,8 @@ impl HostSession {
             weapon_refs,
             call_refs,
             last_output: HostStepOutput::default(),
+            has_mods: false,
+            has_balance_file: false,
         })
     }
 
@@ -76,9 +84,10 @@ impl HostSession {
     }
 
     /// Steps the host once: validates session rules, drives `HostAdapter::step`,
-    /// and records any banked trophies for the host player.
+    /// applies accepted remote shots to `hunt.herd.chars`, reports lethal kills
+    /// and host-authored kill events, and records any banked trophies for the host player.
     pub fn step(&mut self, hunt: &mut Hunt, area: &Area, events: &[GameEvent]) -> Result<()> {
-        c2_core::game::validate_session(false, hunt.hooks.is_some(), false)
+        c2_core::game::validate_session(self.has_mods, hunt.hooks.is_some(), self.has_balance_file)
             .map_err(|e| anyhow::anyhow!("{e}"))?;
         if !hunt.opts.session {
             hunt.opts.session = true;
@@ -98,6 +107,88 @@ impl HostSession {
             )
             .context("host adapter step failed")?;
 
+        for (player, seen, hits) in &out.shots {
+            let weapon_power = self
+                .weapon_refs
+                .iter()
+                .position(|&r| r == seen.weapon)
+                .and_then(|w| hunt.weapons.info.get(w))
+                .map(|w| w.power as i32)
+                .unwrap_or(1)
+                .max(1);
+            for hit in hits {
+                if hit.effect == HitEffect::EffectsOnly {
+                    continue;
+                }
+                let idx = hit.creature.saturating_sub(1) as usize;
+                let Some(ch) = hunt.herd.chars.get_mut(idx) else {
+                    continue;
+                };
+                if ch.puppet || ch.health == 0 {
+                    continue;
+                }
+                ch.damaged = true;
+                if hit.dart {
+                    ch.darted = true;
+                }
+                if hit.effect == HitEffect::Lethal {
+                    ch.health = 0;
+                } else {
+                    ch.health = (ch.health - weapon_power).max(0);
+                }
+                if ch.health == 0 {
+                    if let Some(species) = self.species_ref(ch.ctype) {
+                        let s = shared(ch.pos);
+                        let _ = self.adapter.report_kill(KillReport {
+                            creature: hit.creature,
+                            species,
+                            scale: Scale::from_f32(ch.scale),
+                            at: Pos::from_units(s[0], s[1], s[2]),
+                            time: self.adapter.session().session_time(),
+                            killer: Some(KillerShot {
+                                player: *player,
+                                shot: seen.shot,
+                            }),
+                        });
+                    }
+                }
+            }
+        }
+
+        for ev in events {
+            if let GameEvent::Killed { index, .. } = ev {
+                let Some(ch) = hunt.herd.chars.get(*index) else {
+                    continue;
+                };
+                if ch.puppet {
+                    continue;
+                }
+                let Some(species) = self.species_ref(ch.ctype) else {
+                    continue;
+                };
+                let wire_id = (*index as u16).saturating_add(1);
+                let killer = out.host_shots.iter().find_map(|accepted| {
+                    accepted
+                        .hits
+                        .iter()
+                        .any(|h| h.creature == wire_id)
+                        .then_some(KillerShot {
+                            player: HOST_PLAYER_ID,
+                            shot: accepted.seen.shot,
+                        })
+                });
+                let s = shared(ch.pos);
+                let _ = self.adapter.report_kill(KillReport {
+                    creature: wire_id,
+                    species,
+                    scale: Scale::from_f32(ch.scale),
+                    at: Pos::from_units(s[0], s[1], s[2]),
+                    time: self.adapter.session().session_time(),
+                    killer,
+                });
+            }
+        }
+
         for settled in &out.trophies {
             for trophy in &settled.banked {
                 hunt.successes = hunt.successes.saturating_add(1);
@@ -110,6 +201,18 @@ impl HostSession {
 
         self.last_output = out;
         Ok(())
+    }
+
+    fn species_ref(&self, ctype: usize) -> Option<Ref> {
+        let id = self.species_ids.get(ctype)?;
+        self.adapter
+            .session()
+            .ids()
+            .entries
+            .iter()
+            .enumerate()
+            .find(|(_, e)| e.kind == IdKind::Species && e.id.as_str() == id)
+            .map(|(i, _)| Ref(i as u16))
     }
 
     /// Starts a hunt on the host with `drops` and `required` refs.

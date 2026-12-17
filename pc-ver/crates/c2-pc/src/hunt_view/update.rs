@@ -690,6 +690,8 @@ impl HuntView {
         let message = &mut self.message;
         #[cfg(feature = "multiplayer")]
         let observer = &mut self.observer;
+        #[cfg(feature = "multiplayer")]
+        let mut mp_err: Option<anyhow::Error> = None;
 
         run_tick_loop(
             &mut self.acc_ms,
@@ -714,13 +716,72 @@ impl HuntView {
                     message,
                 );
                 #[cfg(feature = "multiplayer")]
-                if let Some(obs) = observer.as_mut() {
-                    if let Err(e) = obs.step_events_with_area(hunt, view.area(), &events[seen..]) {
-                        tracing::warn!("multiplayer step error: {e}");
+                if mp_err.is_none() {
+                    if let Some(obs) = observer.as_mut() {
+                        if let Err(e) =
+                            obs.step_events_with_area(hunt, view.area(), &events[seen..])
+                        {
+                            mp_err = Some(e);
+                        }
                     }
                 }
             },
         );
+
+        #[cfg(feature = "multiplayer")]
+        {
+            for (_, ttl) in &mut self.mp_shots {
+                *ttl -= dt;
+            }
+            self.mp_shots.retain(|(_, ttl)| *ttl > 0.0);
+
+            if let Some(obs) = self.observer.as_mut() {
+                for shot in obs.drain_shots_seen() {
+                    self.mp_shots.push((shot, 0.25));
+                }
+                if let Some(w) = obs.world().cloned() {
+                    self.apply_world_view(&w);
+                }
+            }
+
+            let ended = self.observer.as_ref().and_then(|obs| {
+                if let c2_multiplayer::observer::ObserverState::Ended(_, msg) = obs.state() {
+                    Some(msg.clone())
+                } else {
+                    None
+                }
+            });
+            if let Some(err) = mp_err {
+                tracing::warn!("multiplayer session error, exiting hunt: {err}");
+                self.observer = None;
+                self.flow.done = true;
+            } else if let Some(msg) = ended {
+                tracing::warn!("multiplayer session ended, exiting hunt: {msg}");
+                self.observer = None;
+                self.flow.done = true;
+            }
+        }
+    }
+
+    #[cfg(feature = "multiplayer")]
+    fn apply_world_view(&mut self, w: &c2_multiplayer::hnet_proto::interp::WorldView) {
+        use c2_multiplayer::hnet_proto::types::TimeOfDay as NetTimeOfDay;
+        let time = match w.time_of_day {
+            NetTimeOfDay::Dawn => TimeOfDay::Dusk,
+            NetTimeOfDay::Day => TimeOfDay::Day,
+            NetTimeOfDay::Night => TimeOfDay::Night,
+        };
+        if self.view.area().time != time || self.view.area().cycle.is_some() {
+            self.view.set_time_of_day(time);
+        }
+        self.hunt.wind.alpha = c2_core::frame::hunter_alpha(f64::from(w.wind_toward));
+        self.hunt.wind.speed = w.wind_speed / 2.0;
+        self.view.look_fog = w.fog_override.map(|f| (f.start as f32, f.end as f32));
+        if w.view_distance > 0 {
+            self.view.radius = ((w.view_distance as f32 * 16.0) / c2_core::CELL)
+                .round()
+                .max(1.0) as u32;
+        }
     }
 
     /// The message and kill notice count down and go.

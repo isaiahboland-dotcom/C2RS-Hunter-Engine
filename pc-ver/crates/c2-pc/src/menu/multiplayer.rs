@@ -11,11 +11,12 @@ use c2_formats::map::Map;
 use c2_formats::world::World;
 use c2_multiplayer::discovery::{LanDiscovery, LanEntry};
 use c2_multiplayer::hnet::session::HostPhase;
+use c2_multiplayer::hnet_mods::ModSettings;
 use c2_multiplayer::hnet_proto::ground::{Rule, Terrain};
 use c2_multiplayer::hnet_proto::msg::{
     DropPoint, IdEntry, IdKind, IdTable, SoundMode, SpeciesClips, BASE_GAME_MOD,
 };
-use c2_multiplayer::hnet_proto::types::{ContentId, Heading, Pos, Ref};
+use c2_multiplayer::hnet_proto::types::{ContentId, Heading, Pos, Ref, TimeOfDay as NetTimeOfDay};
 use c2_multiplayer::host::{drop_plan_from_world, HostAdapterConfig};
 use c2_multiplayer::hunter::{HunterConfig, HunterState};
 use c2_multiplayer::observer::{ObserverConfig, ObserverState};
@@ -191,20 +192,32 @@ impl Menu {
             .with_context(|| format!("reading map {}", area_path.display()))?;
         let map = c2_formats::map::parse(&map_bytes).context("parsing map")?;
 
+        let game_id = game_id_from_dir(&self.game_dir).to_owned();
+        let ns = match game_id.as_str() {
+            "dinohunter-apk" => "dh",
+            "iceage-apk" | "iceage-pc" => "ia",
+            "c2" => "c2",
+            other => other,
+        };
+        let clip_maps = c2_mods::mobile_base::read_clip_maps(&self.game_dir)
+            .context("reading clip-maps.txt")?;
+
         let res = load_res(&self.huntdat).context("reading game resources")?;
         let mut entries = Vec::new();
         let mut species_ids = Vec::new();
         for (i, dino) in res.characters.iter().enumerate() {
             let raw_name = dino.name.as_deref().unwrap_or("creature");
-            let id_str = content_id_str("c2", raw_name, &format!("species_{i}"));
+            let id_str = content_id_str(ns, raw_name, &format!("species_{i}"));
             let content_id = ContentId::new(&id_str).context("invalid species content id")?;
             species_ids.push(id_str);
+            let clips =
+                species_clips_for_dino(&self.huntdat, dino.file.as_deref(), clip_maps.as_ref());
             entries.push(IdEntry {
                 kind: IdKind::Species,
                 id: content_id,
                 mod_index: BASE_GAME_MOD,
                 species: Some(SpeciesClips {
-                    clips: Vec::new(),
+                    clips,
                     sounds: SoundMode::Derived,
                 }),
             });
@@ -212,7 +225,7 @@ impl Menu {
         let mut weapon_refs = Vec::new();
         for (i, w) in res.weapons.iter().enumerate() {
             let raw_name = w.name.as_deref().unwrap_or("weapon");
-            let id_str = content_id_str("c2", raw_name, &format!("weapon_{i}"));
+            let id_str = content_id_str(ns, raw_name, &format!("weapon_{i}"));
             let content_id = ContentId::new(&id_str).context("invalid weapon content id")?;
             let r = Ref(entries.len() as u16);
             weapon_refs.push(r);
@@ -223,13 +236,13 @@ impl Menu {
                 species: None,
             });
         }
-        let call_refs = vec![Ref(0); res.characters.len()];
+        let call_refs = vec![Ref::NONE; res.characters.len()];
         let map_stem = area_path
             .file_stem()
             .and_then(|s| s.to_str())
             .unwrap_or("area1")
             .to_ascii_lowercase();
-        let map_id_str = content_id_str("c2", &map_stem, "area1");
+        let map_id_str = content_id_str(ns, &map_stem, "area1");
         let map_id = ContentId::new(&map_id_str).context("invalid map content id")?;
         entries.push(IdEntry {
             kind: IdKind::Map,
@@ -238,11 +251,11 @@ impl Menu {
             species: None,
         });
 
-        let base_hash = c2_mods::vanilla(std::slice::from_ref(&self.game_dir))
-            .and_then(|vfs| c2_mods::fingerprint::compute(&vfs))
-            .map(|fp| fp.0)
-            .unwrap_or([0u8; 32]);
-        let game_id = game_id_from_dir(&self.game_dir).to_owned();
+        let base_vfs = c2_mods::vanilla(std::slice::from_ref(&self.game_dir))
+            .context("opening base game files for fingerprint")?;
+        let base_hash = c2_mods::fingerprint::compute(&base_vfs)
+            .context("computing base game fingerprint")?
+            .0;
 
         Ok(SessionAssets {
             map,
@@ -275,6 +288,8 @@ impl Menu {
             assets.base_hash,
             assets.ids,
         );
+        cfg.mod_settings = ModSettings::default();
+        cfg.mods = Vec::new();
         let pw = self.mp.password.trim();
         if !pw.is_empty() {
             cfg.password = Some(pw.to_owned());
@@ -345,25 +360,102 @@ impl Menu {
         Ok(())
     }
 
-    fn mp_launch_hunt(&mut self, session: ObserverSession) {
-        self.mp.pending_session = Some(session);
-        let map = self
+    fn mp_launch_hunt(&mut self, mut session: ObserverSession) {
+        let info = session.launch_info();
+        if let Some(pid) = info.player {
+            if let Some(drop) = info.drops.iter().find(|d| d.player == pid) {
+                let u = drop.pos.to_units();
+                let (lx, lz) = c2_core::frame::local(f64::from(u[0]), f64::from(u[2]));
+                let alpha = c2_core::frame::hunter_alpha(f64::from(drop.heading.to_degrees()));
+                session.set_drop_point([lx, u[1], lz], alpha);
+            }
+        }
+
+        let mut map = self
             .areas
             .get(self.choice.area)
             .cloned()
             .unwrap_or_default();
-        let weapons = if self.choice.weapons == 0 {
-            1
-        } else {
-            self.choice.weapons
-        };
-        let targets = if self.choice.dinos.is_empty() {
+        let mut time = TimeOfDay::Day;
+        let mut targets = if self.choice.dinos.is_empty() {
             Bits::bit(0)
         } else {
             self.choice.dinos
         };
+        let mut weapons = if self.choice.weapons == 0 {
+            1
+        } else {
+            self.choice.weapons
+        };
+
+        if let (Some(settings), Some(ids)) = (info.settings.as_ref(), info.ids.as_ref()) {
+            time = match settings.time_of_day {
+                NetTimeOfDay::Dawn => TimeOfDay::Dusk,
+                NetTimeOfDay::Day => TimeOfDay::Day,
+                NetTimeOfDay::Night => TimeOfDay::Night,
+            };
+            if let Some(entry) = ids.entries.get(settings.map.0 as usize) {
+                if entry.kind == IdKind::Map {
+                    let map_name = entry
+                        .id
+                        .as_str()
+                        .split_once(':')
+                        .map_or(entry.id.as_str(), |(_, s)| s);
+                    if let Some(found) = self.areas.iter().find(|p| {
+                        p.file_stem()
+                            .and_then(|s| s.to_str())
+                            .is_some_and(|s| s.eq_ignore_ascii_case(map_name))
+                    }) {
+                        map = found.clone();
+                    }
+                }
+            }
+
+            let species_refs: Vec<u16> = ids
+                .entries
+                .iter()
+                .enumerate()
+                .filter(|(_, e)| e.kind == IdKind::Species)
+                .map(|(i, _)| i as u16)
+                .collect();
+            let mut host_targets = Bits::NONE;
+            for r in &settings.species {
+                if let Some(idx) = species_refs.iter().position(|&i| i == r.0) {
+                    host_targets.set(idx);
+                }
+            }
+            if !host_targets.is_empty() {
+                targets = host_targets;
+            }
+
+            let weapon_refs: Vec<u16> = ids
+                .entries
+                .iter()
+                .enumerate()
+                .filter(|(_, e)| e.kind == IdKind::Weapon)
+                .map(|(i, _)| i as u16)
+                .collect();
+            let loadout = if info.player_weapons.is_empty() {
+                &settings.weapons
+            } else {
+                &info.player_weapons
+            };
+            let mut mask = 0u128;
+            for r in loadout {
+                if let Some(idx) = weapon_refs.iter().position(|&i| i == r.0) {
+                    if idx < 128 {
+                        mask |= 1u128 << idx;
+                    }
+                }
+            }
+            if mask != 0 {
+                weapons = mask;
+            }
+        }
+
+        self.mp.pending_session = Some(session);
         let observer = self.mp.session.is_none() && !session_can_play(&self.mp.pending_session);
-        self.start(map, TimeOfDay::Day, targets, weapons, false, observer);
+        self.start(map, time, targets, weapons, false, observer);
     }
 
     pub(super) fn update_multiplayer(&mut self, input: &Input) {
@@ -675,7 +767,31 @@ impl Menu {
             .and_then(|p| std::fs::read(p).ok())
             .map(|b| World::parse(&b))
             .unwrap_or_else(|| World::parse(&[]));
-        drop_plan_from_world(&world, map_stem, &terrain, &[0], [128.0, 0.0, 128.0], 0.0).drops
+        let players: Vec<u8> = match &self.mp.session {
+            Some(LobbySession::Host(host)) => {
+                let mut ids: Vec<u8> = host
+                    .adapter()
+                    .session()
+                    .roster()
+                    .iter()
+                    .map(|p| p.player)
+                    .collect();
+                if ids.is_empty() {
+                    ids.push(0);
+                }
+                ids
+            }
+            _ => vec![0],
+        };
+        drop_plan_from_world(
+            &world,
+            map_stem,
+            &terrain,
+            &players,
+            [128.0, 0.0, 128.0],
+            0.0,
+        )
+        .drops
     }
 
     pub(super) fn draw_multiplayer(&self, out: &mut Vec<Sprite>) {
@@ -864,6 +980,52 @@ fn session_can_play(session: &Option<ObserverSession>) -> bool {
     session
         .as_ref()
         .is_some_and(|s| s.hunter().is_some() || s.host().is_some())
+}
+
+fn species_clips_for_dino(
+    huntdat: &std::path::Path,
+    file: Option<&str>,
+    clip_maps: Option<&std::collections::BTreeMap<String, c2_mods::mobile_base::ClipMap>>,
+) -> Vec<u16> {
+    let Some(file) = file else {
+        return Vec::new();
+    };
+    let Some(path) = crate::area_view::find_file(huntdat, file) else {
+        return Vec::new();
+    };
+    let Ok(bytes) = std::fs::read(&path) else {
+        return Vec::new();
+    };
+    let Ok(car) = c2_formats::car::parse(&bytes) else {
+        return Vec::new();
+    };
+    let local_clips: Vec<u16> = car
+        .animations
+        .iter()
+        .take(64)
+        .map(|a| c2_core::model::car_anim_duration_ms(a).clamp(1, u16::MAX as u32) as u16)
+        .collect();
+    if let Some(maps) = clip_maps {
+        let stem = std::path::Path::new(file)
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or(file);
+        if let Some(map) = maps
+            .get(stem)
+            .or_else(|| maps.get(&stem.to_ascii_lowercase()))
+        {
+            let mut apk_clips = vec![500u16; map.apk_clips.min(64)];
+            for (local_idx, &apk_idx) in map.local_to_apk.iter().enumerate() {
+                if apk_idx < apk_clips.len() {
+                    if let Some(&ms) = local_clips.get(local_idx) {
+                        apk_clips[apk_idx] = ms;
+                    }
+                }
+            }
+            return apk_clips;
+        }
+    }
+    local_clips
 }
 
 fn parse_socket_addr(raw: &str) -> std::result::Result<SocketAddr, String> {

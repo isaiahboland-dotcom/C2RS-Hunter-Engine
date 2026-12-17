@@ -277,6 +277,12 @@ pub struct HuntView {
     /// Read-only multiplayer observer session (`multiplayer` feature).
     #[cfg(feature = "multiplayer")]
     observer: Option<crate::net::ObserverSession>,
+    /// 3D streak renderer for remote hunters and shots (`multiplayer` feature).
+    #[cfg(feature = "multiplayer")]
+    mp_streaks: Option<crate::render::StreakRenderer>,
+    /// Recent remote shots with remaining display time in seconds (`multiplayer` feature).
+    #[cfg(feature = "multiplayer")]
+    mp_shots: Vec<(c2_multiplayer::hnet_proto::msg::ShotSeen, f32)>,
     /// Whether the in-hunt chat input prompt is open (`multiplayer` feature).
     #[cfg(feature = "multiplayer")]
     chat_open: bool,
