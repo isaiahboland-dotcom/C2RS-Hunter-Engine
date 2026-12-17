@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- VR: hold real 3D guns in the hunt. The grip draws the gun into your hand, the trigger fires from its muzzle, the off-hand trigger switches guns, and shots buzz the controller. Guns that are only pictures (scopes and similar) are dimmed in the setup with the reason, so mods with both kinds work. The crossbow, which has no hands in its model, is held whole. `c2-vr play --left-handed` swaps the hands.
+
 ## 0.11.0 — 2026-12-15
 
 Lua script mods for PC and Android, following The Herbivores Project's shared script API 1, and the groundwork
