@@ -26,7 +26,7 @@ permissions:
   contents: read
 
 jobs:
-  3ds:
+  nintendo-3ds:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -98,7 +98,7 @@ jobs:
             boot-3ds/
           if-no-files-found: warn
 
-  wiiu:
+  wii-u:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
