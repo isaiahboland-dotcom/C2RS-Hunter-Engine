@@ -344,6 +344,13 @@ pub struct Config {
     pub tuning: Tuning,
     /// Seconds each instance (by recipe path) was played from the launcher.
     pub playtime: BTreeMap<PathBuf, u64>,
+    /// The picture behind each instance's box (by recipe path), where one
+    /// was chosen in its Picture window; no entry: picked automatically.
+    pub card_art: BTreeMap<PathBuf, crate::instances::art::Choice>,
+    /// Other games on the home screen (`crate::other_games`): any program,
+    /// started as it is, beside the instances.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub other_games: Vec<crate::other_games::OtherGame>,
     /// Instances (by recipe path) that have had the DHC OS terminal
     /// recommended (`app/dhc_hint.rs`): it is asked once each.
     pub dhc_recommended: std::collections::BTreeSet<PathBuf>,
@@ -1003,10 +1010,12 @@ mod tests {
     }
 
     #[test]
-    fn look_defaults_to_dhc_and_keeps_legacy() {
+    fn look_defaults_to_clean_and_keeps_the_others() {
         use crate::theme::Look;
         let old: Config = toml::from_str("show_advanced = true").expect("config before the look");
-        assert_eq!(old.look, Look::Dhc);
+        assert_eq!(old.look, Look::Clean);
+        let dhc: Config = toml::from_str("look = \"dhc\"").expect("dhc look");
+        assert_eq!(dhc.look, Look::Dhc);
         let legacy: Config = toml::from_str("look = \"legacy\"").expect("legacy look");
         assert_eq!(legacy.look, Look::Legacy);
     }

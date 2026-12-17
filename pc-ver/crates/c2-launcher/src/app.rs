@@ -8,9 +8,10 @@ use std::path::{Path, PathBuf};
 use eframe::egui::{self, Color32, RichText};
 
 use crate::config::{describe_game, install_name, AddOn, Config, MenuStyle, RecipeUse, Target};
-use crate::jobs::{is_archive, Job, Step};
+use crate::jobs::{is_archive, Step};
 use crate::theme;
 use crate::{find_tool, Mode};
+use job_log::{log_panel, log_popout_window};
 
 mod android;
 mod builds;
@@ -19,10 +20,13 @@ mod dhc_hint;
 mod edit;
 mod hands_offer;
 mod home;
+mod job_log;
 mod lan;
 mod menu;
 mod multiplayer;
 mod new_instance;
+mod other_games;
+mod picture;
 mod play;
 mod recipes;
 mod screen;
@@ -87,6 +91,8 @@ pub struct Launcher {
 struct View {
     mode: Mode,
     tab: Tab,
+    /// The Settings page's section on show.
+    settings_section: settings::Section,
     note: Option<(String, Color32)>,
     balance: crate::balance::Editor,
     recipe_page: Option<crate::recipe_page::Page>,
@@ -161,11 +167,18 @@ pub(crate) fn style(ctx: &egui::Context) {
     ctx.set_visuals(v);
     let family = match theme::look() {
         theme::Look::Dhc => egui::FontFamily::Monospace,
-        theme::Look::Legacy => egui::FontFamily::Proportional,
+        theme::Look::Legacy | theme::Look::Clean => egui::FontFamily::Proportional,
     };
+    let clean = theme::look() == theme::Look::Clean;
     ctx.all_styles_mut(|s| {
         for font in s.text_styles.values_mut() {
             font.family = family.clone();
+        }
+        // Clean: roomier rows and buttons, easier to hit on a touch screen.
+        if clean {
+            s.spacing.item_spacing = egui::vec2(8.0, 6.0);
+            s.spacing.button_padding = egui::vec2(10.0, 4.0);
+            s.spacing.interact_size.y = 24.0;
         }
     });
     screen::scroll_style(ctx);
@@ -298,6 +311,7 @@ impl Launcher {
         let ui = View {
             mode,
             tab: Tab::Instances,
+            settings_section: Default::default(),
             note: (!notes.is_empty()).then(|| (notes.join("\n"), theme::red())),
             balance,
             recipe_page: None,
@@ -381,6 +395,10 @@ impl Launcher {
                 Ok(crate::jobs::Completion::Played(p)) => {
                     let (instance, secs, error) = *p;
                     self.played(instance, secs, error);
+                }
+                Ok(crate::jobs::Completion::PlayedOther(p)) => {
+                    let (id, secs, error) = *p;
+                    self.played_other(&id, secs, error);
                 }
                 Ok(crate::jobs::Completion::Saved(saved)) => {
                     let (r, u) = *saved;
@@ -555,109 +573,6 @@ impl Launcher {
             self.ui.tab = Tab::AddOns;
         }
     }
-}
-
-fn job_status(job: &Job) -> (&'static str, egui::Color32) {
-    match job.result() {
-        None => ("working...", theme::gold()),
-        Some(true) => ("done", theme::text()),
-        Some(false) => ("failed", theme::red()),
-    }
-}
-
-fn log_panel(ui: &mut egui::Ui, job: &Job, pop_out: &mut bool) {
-    let (status, col) = job_status(job);
-    ui.horizontal(|ui| {
-        ui.label(RichText::new(&job.title).color(theme::sand()).strong());
-        ui.label(RichText::new(status).color(col));
-        if job.result().is_none() {
-            ui.spinner();
-        }
-        if ui
-            .small_button(if *pop_out { "Dock" } else { "Pop out" })
-            .clicked()
-        {
-            *pop_out = !*pop_out;
-        }
-    });
-    if *pop_out {
-        return;
-    }
-    egui::ScrollArea::vertical()
-        .stick_to_bottom(true)
-        .max_height(160.0)
-        .show(ui, |ui| {
-            for l in job.lines() {
-                ui.label(RichText::new(l).monospace().size(12.0));
-            }
-        });
-}
-
-fn export_log(job: &Job) -> Result<(), String> {
-    let Some(path) = rfd::FileDialog::new()
-        .add_filter("Log file", &["log", "txt"])
-        .set_file_name("c2rs-launcher.log")
-        .save_file()
-    else {
-        return Ok(());
-    };
-    let text = job.lines().join("\n");
-    std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))
-}
-
-fn log_popout_window(
-    ctx: &egui::Context,
-    job: &Job,
-    open: &mut bool,
-    note: &mut Option<(String, egui::Color32)>,
-) {
-    if !*open {
-        return;
-    }
-    let id = egui::ViewportId::from_hash_of("launcher-log-popout");
-    let builder = egui::ViewportBuilder::default()
-        .with_title("Launcher Log")
-        .with_inner_size([780.0, 500.0]);
-    ctx.show_viewport_immediate(id, builder, |ui, _class| {
-        if ui.ctx().input(|i| i.viewport().close_requested()) {
-            *open = false;
-            return;
-        }
-        egui::CentralPanel::default().show(ui, |ui| {
-            let (status, col) = job_status(job);
-            ui.horizontal(|ui| {
-                ui.label(RichText::new(&job.title).color(theme::sand()).strong());
-                ui.label(RichText::new(status).color(col));
-                if job.result().is_none() {
-                    ui.spinner();
-                }
-                ui.separator();
-                if ui.button("Export log...").clicked() {
-                    if let Err(e) = export_log(job) {
-                        *note = Some((e, theme::red()));
-                    }
-                }
-                if ui.button("Copy all").clicked() {
-                    ui.ctx().copy_text(job.lines().join("\n"));
-                }
-                if ui.button("Dock").clicked() {
-                    *open = false;
-                }
-            });
-            ui.separator();
-            let mut text = job.lines().join("\n");
-            egui::ScrollArea::vertical()
-                .stick_to_bottom(true)
-                .auto_shrink(false)
-                .show(ui, |ui| {
-                    ui.add(
-                        egui::TextEdit::multiline(&mut text)
-                            .font(egui::TextStyle::Monospace)
-                            .desired_width(f32::INFINITY),
-                    );
-                });
-        });
-    });
 }
 
 impl eframe::App for Launcher {

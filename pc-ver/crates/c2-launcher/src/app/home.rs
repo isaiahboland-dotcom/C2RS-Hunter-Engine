@@ -19,6 +19,12 @@ pub(super) enum Dialog {
     /// The DHC OS terminal recommended before the instance's first Play
     /// (`dhc_hint.rs`); the game starts after the answer.
     Dhc(PathBuf),
+    /// The picture behind its box (`picture.rs`).
+    Picture(PathBuf),
+    /// Adding or editing another game (`other_games.rs`).
+    Other(Box<super::other_games::Form>),
+    /// Taking another game off the launcher, by id.
+    DeleteOther(String),
 }
 
 /// Where Fix missing is.
@@ -68,12 +74,17 @@ impl Launcher {
                     .unwrap_or_default();
                 self.ui.dialog = Some(Dialog::Clone(p, name));
             }
+            Ask::Picture(p) => self.ui.dialog = Some(Dialog::Picture(p)),
             Ask::Delete(p) => self.ui.dialog = Some(Dialog::Delete(p)),
             Ask::FixMissing(p) => self.fix_missing(p),
             Ask::New => self.ui.dialog = Some(Dialog::New(String::new())),
             Ask::Import => self.import_recipe(),
             Ask::Export(p) => self.export_recipe(&p),
             Ask::FromOldSetup => self.save_instance(),
+            Ask::AddOther => self.add_other(),
+            Ask::PlayOther(id) => self.play_other(&id),
+            Ask::EditOther(id) => self.edit_other(&id),
+            Ask::DeleteOther(id) => self.ui.dialog = Some(Dialog::DeleteOther(id)),
         }
     }
 
@@ -225,10 +236,59 @@ impl Launcher {
             }
             return;
         }
+        if let Dialog::Picture(p) = &d {
+            let p = p.clone();
+            let mut done = false;
+            egui::Modal::new(egui::Id::unique("picture-dialog")).show(ctx, |ui| {
+                ui.set_width(560.0);
+                done = self.picture_ui(ui, &p);
+            });
+            if !done {
+                self.ui.dialog = Some(d);
+            }
+            return;
+        }
+        if let Dialog::Other(form) = &mut d {
+            let mut done = false;
+            egui::Modal::new(egui::Id::unique("other-game-dialog")).show(ctx, |ui| {
+                ui.set_width(480.0);
+                done = self.other_form_ui(ui, form);
+            });
+            if !done {
+                self.ui.dialog = Some(d);
+            }
+            return;
+        }
         egui::Modal::new(egui::Id::unique("instance-dialog")).show(ctx, |ui| {
             ui.set_width(420.0);
             match &mut d {
-                Dialog::Review(_) => done = true,
+                Dialog::Review(_) | Dialog::Picture(_) | Dialog::Other(_) => done = true,
+                Dialog::DeleteOther(id) => {
+                    let name = self
+                        .cfg
+                        .other_games
+                        .iter()
+                        .find(|g| &g.id == id)
+                        .map_or_else(|| id.clone(), |g| g.name.clone());
+                    ui.label(
+                        RichText::new(format!("Remove '{name}' from the launcher?"))
+                            .color(theme::sand())
+                            .strong(),
+                    );
+                    help(ui, "Its game files are not touched.");
+                    ui.horizontal(|ui| {
+                        if ui
+                            .button(RichText::new("Remove").color(theme::red()))
+                            .clicked()
+                        {
+                            done = true;
+                        }
+                        if ui.button("Cancel").clicked() {
+                            id.clear();
+                            done = true;
+                        }
+                    });
+                }
                 Dialog::Dhc(p) => {
                     if let Some(on) = Self::dhc_hint_ui(ui, "Turn on and play", "Play as it is") {
                         let p = p.clone();
@@ -317,7 +377,12 @@ impl Launcher {
             Dialog::Clone(from, name) => self.clone_recipe(&from, &name),
             Dialog::Delete(p) if !p.as_os_str().is_empty() => self.delete_instance(&p),
             Dialog::Dhc(_) => self.launch_game(false),
-            Dialog::Delete(_) | Dialog::Review(_) => {}
+            Dialog::DeleteOther(id) if !id.is_empty() => self.delete_other(&id),
+            Dialog::Delete(_)
+            | Dialog::Review(_)
+            | Dialog::Picture(_)
+            | Dialog::Other(_)
+            | Dialog::DeleteOther(_) => {}
         }
     }
 
@@ -399,6 +464,7 @@ impl Launcher {
         self.cfg.accepted_overlays.remove(path);
         self.cfg.instance_builds.remove(path);
         self.cfg.playtime.remove(path);
+        self.cfg.card_art.remove(path);
         if self.cfg.recipe.as_ref().is_some_and(|u| u.path == path) {
             self.cfg.recipe = None;
         }
