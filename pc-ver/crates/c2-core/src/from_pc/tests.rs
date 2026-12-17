@@ -290,6 +290,15 @@ fn a_build_that_is_not_what_was_listed_is_not_installed() {
     assert!(matches!(r, Err(Fail::Unusable(_))), "{r:?}");
     assert!(is_version(&t.0, 1));
 
+    // Same modset, but the package claimed areas its INFO.TXT does not have.
+    let (mut b, listed) = build("game", 2, &files);
+    b.areas = "AREA1,AREA2".into();
+    assert!(!wiiu().installed(&mut card(&t.0), &b));
+    let plan = downloaded(&t.0, &wiiu(), &b, &listed, &files);
+    let r = commit(&mut card(&t.0), &wiiu(), &b, &plan);
+    assert!(matches!(r, Err(Fail::Unusable(_))), "{r:?}");
+    assert!(is_version(&t.0, 1));
+
     // A FILES.TXT that names a file the build does not have.
     let mut files = wiiu_files(2);
     files.retain(|(p, _)| *p != "HUNTDAT/NEW.BIN");

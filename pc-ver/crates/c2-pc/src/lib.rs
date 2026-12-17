@@ -80,7 +80,7 @@ mod weapons;
 
 #[cfg(target_os = "android")]
 pub use app::set_android_app;
-pub use from_pc::{finish_download, get_from_pc};
+pub use from_pc::{finish_download, get_from_pc, set_from_pc_host};
 pub use notice::show as notice;
 pub use save::recovery::use_places as use_recovery_places;
 

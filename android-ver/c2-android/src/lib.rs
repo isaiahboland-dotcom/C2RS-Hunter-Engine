@@ -216,6 +216,7 @@ pub fn run(root: PathBuf, private: Option<PathBuf>) -> Result<()> {
         }
     };
     tracing::info!("c2rs {}: {args:?}", env!("CARGO_PKG_VERSION"));
+    c2_pc::set_from_pc_host(root, free_space);
     c2_pc::cli::run(args)
 }
 

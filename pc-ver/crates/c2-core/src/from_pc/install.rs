@@ -369,11 +369,16 @@ impl Plan {
                 return Err(format!("{} did not arrive", m.path));
             }
         }
-        let same = |info: &str| match build.identity {
-            Some(wanted) if PackIdentity::parse(info) != Some(wanted) => {
+        let same = |info: &str| {
+            if build
+                .identity
+                .is_some_and(|wanted| PackIdentity::parse(info) != Some(wanted))
+                || info_value(info, "areas").is_some_and(|a| a != build.areas)
+            {
                 Err(String::from("it is not the build that was listed"))
+            } else {
+                Ok(())
             }
-            _ => Ok(()),
         };
         let read = |card: &mut dyn Card, path: &str| {
             self.new_version(path)

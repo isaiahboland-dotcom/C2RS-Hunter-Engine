@@ -302,6 +302,7 @@ pub struct Menu {
     /// the options screen, which never writes the save and, leaving, sets
     /// `settings_done` instead of going to the main menu.
     settings_only: bool,
+    open_from_pc: bool,
     settings_done: bool,
     /// Script mods' sounds in the menus: an output made when the first
     /// comes (the menus play nothing else).
