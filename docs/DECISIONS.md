@@ -11144,5 +11144,6 @@ which runs every case on a thread with a time limit, so a hang fails instead of 
 - **Settings shows one section at a time**, picked on its left: Appearance, Folders, Script mods, Consoles,
   Storage, Advanced. The tools folder says how many tools were found, with each behind a toggle.
 - **The job log is one line** (spinner, Done or Failed, the job and its newest line) with Show log for the rest.
-- **+ Other game sits beside + New instance** above the grid (merged with the Other games change): the grid's New box shows only when there is nothing else, and an other game's box has Play and ⋯ like an instance's.
   A failed job opens its log.
+- **+ Other game sits beside + New instance** above the grid (merged with the Other games change): the grid's
+  New box shows only when there is nothing else, and an other game's box has Play and ⋯ like an instance's.
