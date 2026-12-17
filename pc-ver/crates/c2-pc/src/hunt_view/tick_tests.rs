@@ -733,8 +733,8 @@ fn run_ticks_host_session_syncs_herd_and_remote_hunter() {
 
     let mut acc_ms = 0.0f32;
     let mut empty_reload = None;
-    let mut pending = c2_core::input::Pending::default();
-    let hin = c2_core::input::HuntInput::default();
+    let mut pending = HuntInput::default();
+    let hin = HuntInput::default();
 
     for _ in 0..40 {
         clock.advance_ms(TICK_MS as u64);
@@ -744,7 +744,7 @@ fn run_ticks_host_session_syncs_herd_and_remote_hunter() {
             &mut empty_reload,
             &mut pending,
             hin,
-            TICK_MS / 1000.0,
+            TICK_MS as f32 / 1000.0,
             |hunt, _| {
                 let _ = session.step_events_with_area(hunt, &base.area, &[]);
             },
@@ -786,7 +786,7 @@ fn run_ticks_host_session_syncs_herd_and_remote_hunter() {
             &mut empty_reload,
             &mut pending,
             hin,
-            TICK_MS / 1000.0,
+            TICK_MS as f32 / 1000.0,
             |hunt, _| {
                 let _ = session.step_events_with_area(hunt, &base.area, &[]);
             },
@@ -812,7 +812,7 @@ fn run_ticks_host_session_syncs_herd_and_remote_hunter() {
             &mut empty_reload,
             &mut pending,
             hin,
-            TICK_MS / 1000.0,
+            TICK_MS as f32 / 1000.0,
             |hunt, _| {
                 let _ = session.step_events_with_area(hunt, &base.area, &[]);
             },
