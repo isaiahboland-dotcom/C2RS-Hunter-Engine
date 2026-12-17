@@ -217,4 +217,26 @@ pub struct HuntInput {
     pub reload: bool,
     pub rack: bool,
     pub switch_mode: bool,
+    /// A gun held in VR: shots start at its muzzle and go its way, with no
+    /// sway or recoil. `None`: from the head along the view (the flat
+    /// game's).
+    pub aim: Option<Aim>,
+}
+
+/// Where a held gun's shots start and which way they go (world units).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Aim {
+    pub origin: [f32; 3],
+    /// Any length but zero.
+    pub dir: [f32; 3],
+}
+
+impl Aim {
+    /// The view angles (`alpha`, `beta`) that look along `dir`: the inverse
+    /// of `process_shoot`'s `[sin a cos b, -sin b, -cos a cos b]`.
+    pub fn angles(&self) -> (f32, f32) {
+        let [x, y, z] = self.dir;
+        let flat = (x * x + z * z).sqrt();
+        (x.atan2(-z), (-y).atan2(flat))
+    }
 }
