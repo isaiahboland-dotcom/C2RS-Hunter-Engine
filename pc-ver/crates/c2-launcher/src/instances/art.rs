@@ -243,12 +243,16 @@ fn rgba(path: &Path) -> Option<(Vec<u8>, usize, usize)> {
         let px: Vec<u8> = match info.color_type {
             png::ColorType::Rgba => src.to_vec(),
             png::ColorType::Rgb => src
-                .chunks_exact(3)
-                .flat_map(|c| [c[0], c[1], c[2], 255])
+                .as_chunks::<3>()
+                .0
+                .iter()
+                .flat_map(|&[r, g, b]| [r, g, b, 255])
                 .collect(),
             png::ColorType::GrayscaleAlpha => src
-                .chunks_exact(2)
-                .flat_map(|c| [c[0], c[0], c[0], c[1]])
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .flat_map(|&[g, a]| [g, g, g, a])
                 .collect(),
             png::ColorType::Grayscale => src.iter().flat_map(|&g| [g, g, g, 255]).collect(),
             png::ColorType::Indexed => return None,
