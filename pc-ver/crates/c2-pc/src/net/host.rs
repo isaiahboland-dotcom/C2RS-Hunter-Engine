@@ -1,0 +1,159 @@
+//! Authoritative host session adapter for `HuntView` (P10).
+//!
+//! Wraps `c2_multiplayer::host::BoxedHostAdapter` so `HuntView` can host a
+//! multiplayer session, syncing `Hunt::herd` creatures, weather, and local
+//! hunter state/events during `run_ticks`. Never logs peer IP addresses.
+
+use std::net::SocketAddr;
+
+use anyhow::{Context, Result};
+use c2_core::area::Area;
+use c2_core::game::{GameEvent, Hunt};
+use c2_formats::map::Map;
+use c2_multiplayer::hnet::authority::KillReport;
+use c2_multiplayer::hnet::session::HostPhase;
+use c2_multiplayer::hnet_proto::ground::Terrain;
+use c2_multiplayer::hnet_proto::msg::{DropPoint, Kill, LobbySettings};
+use c2_multiplayer::hnet_proto::types::Ref;
+use c2_multiplayer::host::{bind_udp, BoxedHostAdapter, HostAdapterConfig, HostStepOutput};
+use c2_multiplayer::hunter::RemoteHunter;
+use c2_multiplayer::synthetic::grid_from_map;
+
+/// PC-side authoritative host session driving [`BoxedHostAdapter`] against a map's [`Terrain`].
+pub struct HostSession {
+    adapter: BoxedHostAdapter,
+    species_ids: Vec<String>,
+    weapon_refs: Vec<Ref>,
+    call_refs: Vec<Ref>,
+    last_output: HostStepOutput,
+}
+
+impl HostSession {
+    /// Binds a UDP host socket at `addr` and wraps the resulting [`BoxedHostAdapter`].
+    pub fn bind_udp(
+        addr: SocketAddr,
+        config: HostAdapterConfig,
+        map: &Map,
+        species_ids: Vec<String>,
+        weapon_refs: Vec<Ref>,
+        call_refs: Vec<Ref>,
+    ) -> Result<Self> {
+        let adapter = bind_udp(addr, config).context("failed to bind host UDP socket")?;
+        Self::with_adapter(adapter, map, species_ids, weapon_refs, call_refs)
+    }
+
+    /// Wraps an already-constructed [`BoxedHostAdapter`] (e.g. over a virtual link in tests).
+    pub fn with_adapter(
+        mut adapter: BoxedHostAdapter,
+        map: &Map,
+        species_ids: Vec<String>,
+        weapon_refs: Vec<Ref>,
+        call_refs: Vec<Ref>,
+    ) -> Result<Self> {
+        let grid = grid_from_map(map).context("failed to build shared terrain grid from map")?;
+        let rule = adapter.base().rule();
+        adapter.set_ground(Box::new(Terrain { grid, rule }));
+        Ok(Self {
+            adapter,
+            species_ids,
+            weapon_refs,
+            call_refs,
+            last_output: HostStepOutput::default(),
+        })
+    }
+
+    /// Steps the host once: validates session rules, drives `HostAdapter::step`,
+    /// and records any banked trophies for the host player.
+    pub fn step(&mut self, hunt: &mut Hunt, area: &Area, events: &[GameEvent]) -> Result<()> {
+        c2_core::game::validate_session(false, hunt.hooks.is_some(), false)
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
+        if !hunt.opts.session {
+            hunt.opts.session = true;
+            hunt.opts.apply_session_rules();
+        }
+
+        let refs: Vec<&str> = self.species_ids.iter().map(String::as_str).collect();
+        let out = self
+            .adapter
+            .step(
+                hunt,
+                area,
+                events,
+                &refs,
+                &self.weapon_refs,
+                &self.call_refs,
+            )
+            .context("host adapter step failed")?;
+
+        for settled in &out.trophies {
+            for trophy in &settled.banked {
+                hunt.successes = hunt.successes.saturating_add(1);
+                hunt.room.score = hunt
+                    .room
+                    .score
+                    .saturating_add(trophy.kill.score.min(i32::MAX as u32) as i32);
+            }
+        }
+
+        self.last_output = out;
+        Ok(())
+    }
+
+    /// Starts a hunt on the host with `drops` and `required` refs.
+    pub fn start_hunt(&mut self, drops: &[DropPoint], required: &[Ref]) -> Result<u8> {
+        self.adapter
+            .start_hunt(drops, required)
+            .context("failed to start host hunt")
+    }
+
+    /// Ends the active hunt and returns everyone to the lobby.
+    pub fn end_hunt(&mut self) -> Result<()> {
+        self.adapter.end_hunt().context("failed to end host hunt")
+    }
+
+    /// Updates the lobby settings while in [`HostPhase::Lobby`].
+    pub fn set_lobby(&mut self, settings: LobbySettings) -> Result<()> {
+        self.adapter
+            .set_lobby(settings)
+            .context("failed to update lobby settings")
+    }
+
+    /// Sets the host player's loadout in the lobby.
+    pub fn set_loadout(&mut self, weapons: &[Ref], equipment: &[Ref]) -> Result<()> {
+        self.adapter
+            .set_loadout(weapons, equipment)
+            .context("failed to set host loadout")
+    }
+
+    /// Reports a creature kill to the host authority.
+    pub fn report_kill(&mut self, report: KillReport) -> Result<Kill> {
+        self.adapter
+            .report_kill(report)
+            .context("failed to report kill")
+    }
+
+    /// Current host session phase.
+    pub fn phase(&self) -> HostPhase {
+        self.adapter.phase()
+    }
+
+    /// Latest remote hunters (excluding the host player).
+    pub fn remote_hunters(&self) -> &[RemoteHunter] {
+        self.adapter.remote_hunters()
+    }
+
+    /// Events drained during the most recent [`HostSession::step`] call.
+    pub fn last_output(&self) -> &HostStepOutput {
+        &self.last_output
+    }
+
+    /// Underlying [`BoxedHostAdapter`].
+    pub fn adapter(&self) -> &BoxedHostAdapter {
+        &self.adapter
+    }
+
+    /// Mutable access to the underlying [`BoxedHostAdapter`].
+    pub fn adapter_mut(&mut self) -> &mut BoxedHostAdapter {
+        &mut self.adapter
+    }
+}

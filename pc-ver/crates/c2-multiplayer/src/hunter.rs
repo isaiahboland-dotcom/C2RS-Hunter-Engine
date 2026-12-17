@@ -383,94 +383,11 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
     /// Converts C2RS [`Hunt`] player/weapon state into a wire [`HunterEntry`] and
     /// submits it to the underlying `hnet` client.
     pub fn sync_local_from_hunt(&mut self, hunt: &Hunt, weapon_refs: &[Ref]) {
-        let p = &hunt.player;
-        let s = shared([p.x, p.y, p.z]);
-        let pos = Pos::from_units(s[0], s[1], s[2]);
-        let yaw = Heading::from_degrees(hunter_yaw(p.alpha));
-        let pitch = Pitch::from_degrees(hunter_pitch(p.beta));
-
-        let stance = if p.underwater {
-            Stance::Underwater
-        } else if p.swim {
-            Stance::Swim
-        } else if p.yspeed.abs() > 1e-3 {
-            Stance::Airborne
-        } else if p.head_y < (HEAD_STAND + HEAD_CROUCH) * 0.5 {
-            Stance::Crouch
-        } else {
-            Stance::Stand
-        };
-
-        let speed_units_per_sec = p.vspeed.hypot(p.sspeed) * 1000.0;
-        let speed = Speed8::from_units_per_second(speed_units_per_sec);
-
-        let mut flags = HunterFlags::default();
-        if speed_units_per_sec > 350.0 {
-            flags.0 |= HunterFlags::RUNNING;
-        }
-        if hunt.paused {
-            flags.0 |= HunterFlags::AWAY;
-        }
-        if hunt.death.is_some() {
-            flags.0 |= HunterFlags::HIDDEN;
-        }
-
-        let weapon = if hunt.weapons.state == C2WeaponState::Hidden {
-            Ref::NONE
-        } else {
-            weapon_refs
-                .get(hunt.weapons.current)
-                .copied()
-                .unwrap_or(Ref::NONE)
-        };
-        let weapon_state = match hunt.weapons.state {
-            C2WeaponState::Hidden => WeaponState::None,
-            C2WeaponState::Drawing => WeaponState::Drawing,
-            C2WeaponState::Ready => {
-                if hunt.weapons.optic_mode {
-                    WeaponState::Aiming
-                } else {
-                    WeaponState::Ready
-                }
-            }
-            C2WeaponState::Hiding => WeaponState::Holstering,
-            C2WeaponState::Reloading
-            | C2WeaponState::PartReload
-            | C2WeaponState::Racking
-            | C2WeaponState::Switching => WeaponState::Reloading,
-        };
-
-        let mut gear = Gear::default();
-        if hunt.bin_mode {
-            gear.0 |= Gear::BINOCULARS;
-        }
-        if hunt.map_mode {
-            gear.0 |= Gear::MAP;
-        }
-        if hunt.opts.camo {
-            gear.0 |= Gear::CAMOUFLAGE;
-        }
-        if hunt.opts.scent {
-            gear.0 |= Gear::COVER_SCENT;
-        }
-        if hunt
-            .weapons
-            .darts
-            .get(hunt.weapons.current)
-            .copied()
-            .unwrap_or(false)
-        {
-            gear.0 |= Gear::DARTS;
-        }
-        if hunt.call_icon_time > 0 {
-            gear.0 |= Gear::CALLING;
-        }
-
-        let health = Frac8(hunt.health.clamp(0, 100) as u8);
         if self.client.phase() == ClientPhase::Hunting
             && self.client.life() == Life::Arriving
             && hunt.death.is_none()
         {
+            let p = &hunt.player;
             let _ = self.set_life(Life::Alive, LifeCause::None, [p.x, p.y, p.z]);
         }
         let life = if hunt.death.is_some() {
@@ -478,20 +395,8 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
         } else {
             self.client.life()
         };
-
-        self.client.set_local_hunter(HunterEntry {
-            pos,
-            yaw,
-            pitch,
-            stance,
-            flags,
-            speed,
-            weapon,
-            weapon_state,
-            gear,
-            health,
-            life,
-        });
+        let entry = hunter_entry_from_hunt(hunt, weapon_refs, life);
+        self.client.set_local_hunter(entry);
     }
 
     /// Sends a `SHOT` in C2RS local coordinates, returning the assigned shot id.
@@ -750,6 +655,108 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
     /// Mutable access to the underlying `hnet::Client`.
     pub fn client_mut(&mut self) -> &mut Client<S, C> {
         &mut self.client
+    }
+}
+
+/// Converts C2RS [`Hunt`] player/weapon state into a wire [`HunterEntry`].
+pub(crate) fn hunter_entry_from_hunt(hunt: &Hunt, weapon_refs: &[Ref], life: Life) -> HunterEntry {
+    let p = &hunt.player;
+    let s = shared([p.x, p.y, p.z]);
+    let pos = Pos::from_units(s[0], s[1], s[2]);
+    let yaw = Heading::from_degrees(hunter_yaw(p.alpha));
+    let pitch = Pitch::from_degrees(hunter_pitch(p.beta));
+
+    let stance = if p.underwater {
+        Stance::Underwater
+    } else if p.swim {
+        Stance::Swim
+    } else if p.yspeed.abs() > 1e-3 {
+        Stance::Airborne
+    } else if p.head_y < (HEAD_STAND + HEAD_CROUCH) * 0.5 {
+        Stance::Crouch
+    } else {
+        Stance::Stand
+    };
+
+    let speed_units_per_sec = p.vspeed.hypot(p.sspeed) * 1000.0;
+    let speed = Speed8::from_units_per_second(speed_units_per_sec);
+
+    let mut flags = HunterFlags::default();
+    if speed_units_per_sec > 350.0 {
+        flags.0 |= HunterFlags::RUNNING;
+    }
+    if hunt.paused {
+        flags.0 |= HunterFlags::AWAY;
+    }
+    if hunt.death.is_some() {
+        flags.0 |= HunterFlags::HIDDEN;
+    }
+
+    let weapon = if hunt.weapons.state == C2WeaponState::Hidden {
+        Ref::NONE
+    } else {
+        weapon_refs
+            .get(hunt.weapons.current)
+            .copied()
+            .unwrap_or(Ref::NONE)
+    };
+    let weapon_state = match hunt.weapons.state {
+        C2WeaponState::Hidden => WeaponState::None,
+        C2WeaponState::Drawing => WeaponState::Drawing,
+        C2WeaponState::Ready => {
+            if hunt.weapons.optic_mode {
+                WeaponState::Aiming
+            } else {
+                WeaponState::Ready
+            }
+        }
+        C2WeaponState::Hiding => WeaponState::Holstering,
+        C2WeaponState::Reloading
+        | C2WeaponState::PartReload
+        | C2WeaponState::Racking
+        | C2WeaponState::Switching => WeaponState::Reloading,
+    };
+
+    let mut gear = Gear::default();
+    if hunt.bin_mode {
+        gear.0 |= Gear::BINOCULARS;
+    }
+    if hunt.map_mode {
+        gear.0 |= Gear::MAP;
+    }
+    if hunt.opts.camo {
+        gear.0 |= Gear::CAMOUFLAGE;
+    }
+    if hunt.opts.scent {
+        gear.0 |= Gear::COVER_SCENT;
+    }
+    if hunt
+        .weapons
+        .darts
+        .get(hunt.weapons.current)
+        .copied()
+        .unwrap_or(false)
+    {
+        gear.0 |= Gear::DARTS;
+    }
+    if hunt.call_icon_time > 0 {
+        gear.0 |= Gear::CALLING;
+    }
+
+    let health = Frac8(hunt.health.clamp(0, 100) as u8);
+
+    HunterEntry {
+        pos,
+        yaw,
+        pitch,
+        stance,
+        flags,
+        speed,
+        weapon,
+        weapon_state,
+        gear,
+        health,
+        life,
     }
 }
 

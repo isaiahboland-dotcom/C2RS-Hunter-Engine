@@ -643,3 +643,187 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
     assert!(base.hunt.successes >= 1);
     assert!(base.hunt.room.score > 0);
 }
+
+#[cfg(feature = "multiplayer")]
+#[test]
+fn run_ticks_host_session_syncs_herd_and_remote_hunter() {
+    use c2_core::dino::{Character, Herd};
+    use c2_core::frame::local;
+    use c2_multiplayer::hnet::authority::WeaponRules;
+    use c2_multiplayer::hnet::clock::Clock;
+    use c2_multiplayer::hnet::socket::DatagramSocket;
+    use c2_multiplayer::hnet_proto::msg::{
+        IdEntry, IdKind, IdTable, SoundMode, SpeciesClips, BASE_GAME_MOD,
+    };
+    use c2_multiplayer::hnet_proto::types::{ContentId, Engine, Ref};
+    use c2_multiplayer::host::{BoxedHostAdapter, HostAdapter, HostAdapterConfig};
+    use c2_multiplayer::hunter::{HunterClient, HunterConfig, HunterState};
+    use c2_multiplayer::sim::{SimClock, VirtualNet};
+    use c2_multiplayer::synthetic::{SyntheticBase, SYNTHETIC_SPECIES};
+
+    use crate::net::{HostSession, ObserverSession};
+
+    let clock = SimClock::new();
+    let net = VirtualNet::new();
+    let host_addr: std::net::SocketAddr = "127.0.0.1:29173".parse().expect("valid host addr");
+    let client_addr: std::net::SocketAddr = "127.0.0.1:40004".parse().expect("valid client addr");
+    let host_sock = net.bind(host_addr).expect("bind host");
+    let client_sock = net.bind(client_addr).expect("bind client");
+
+    let mut entries: Vec<IdEntry> = SYNTHETIC_SPECIES
+        .iter()
+        .map(|(name, clips)| IdEntry {
+            kind: IdKind::Species,
+            mod_index: BASE_GAME_MOD,
+            id: ContentId::new(name).expect("valid content id"),
+            species: Some(SpeciesClips {
+                clips: vec![500; *clips],
+                sounds: SoundMode::Derived,
+            }),
+        })
+        .collect();
+    entries.push(IdEntry {
+        kind: IdKind::Map,
+        mod_index: BASE_GAME_MOD,
+        id: ContentId::new("c2:area1").expect("valid map id"),
+        species: None,
+    });
+    let w_ref = Ref(entries.len() as u16);
+    entries.push(IdEntry {
+        kind: IdKind::Weapon,
+        mod_index: BASE_GAME_MOD,
+        id: ContentId::new("c2:rifle").expect("valid weapon id"),
+        species: None,
+    });
+
+    let mut base = SyntheticBase::new().expect("synthetic base");
+    let mut cfg = HostAdapterConfig::classic(
+        "PcHostTest",
+        "Host",
+        "0.11.0",
+        [5u8; 32],
+        IdTable { entries },
+    );
+    cfg.weapon_rules.insert(w_ref, WeaponRules::new(500, 1));
+    let boxed_host_sock: Box<dyn DatagramSocket> = Box::new(host_sock);
+    let boxed_host_clock: Box<dyn Clock> = Box::new(clock.clone());
+    let adapter: BoxedHostAdapter =
+        HostAdapter::open(cfg, boxed_host_sock, boxed_host_clock).expect("open host adapter");
+
+    let species_ids: Vec<String> = SYNTHETIC_SPECIES
+        .iter()
+        .map(|(s, _)| (*s).to_owned())
+        .collect();
+    let host_sess = HostSession::with_adapter(
+        adapter,
+        &base.area.map,
+        species_ids.clone(),
+        vec![w_ref],
+        Vec::new(),
+    )
+    .expect("host session");
+    let mut session = ObserverSession::from_host(host_sess);
+
+    let mut client_cfg = HunterConfig::new("RemoteBot", "0.11.0", "c2", [5u8; 32]);
+    client_cfg.engine = Engine::Classic;
+    let mut client =
+        HunterClient::connect(host_addr, client_cfg, client_sock, clock.clone()).expect("connect");
+    let mut client_herd = Herd::default();
+    let species_refs: Vec<&str> = species_ids.iter().map(String::as_str).collect();
+
+    let mut acc_ms = 0.0f32;
+    let mut empty_reload = None;
+    let mut pending = c2_core::input::Pending::default();
+    let hin = c2_core::input::HuntInput::default();
+
+    for _ in 0..40 {
+        clock.advance_ms(TICK_MS as u64);
+        run_tick_loop(
+            &mut acc_ms,
+            &mut base.hunt,
+            &mut empty_reload,
+            &mut pending,
+            hin,
+            TICK_MS / 1000.0,
+            |hunt, _| {
+                let _ = session.step_events_with_area(hunt, &base.area, &[]);
+            },
+        );
+        client
+            .step(&mut client_herd, &base.terrain, &species_refs)
+            .expect("client step");
+        if *client.state() == HunterState::Lobby {
+            break;
+        }
+    }
+    assert_eq!(*client.state(), HunterState::Lobby);
+
+    let (lx, lz) = local(512.0 * 256.0, 512.0 * 256.0);
+    let y = c2_multiplayer::hnet_proto::ground::Ground::ground(
+        &base.terrain,
+        512.0 * 256.0,
+        512.0 * 256.0,
+    );
+    base.hunt.herd.chars.push(Character {
+        ctype: 1,
+        pos: [lx, y, lz],
+        health: 100,
+        scale: 1.0,
+        ..Default::default()
+    });
+
+    session
+        .host_mut()
+        .expect("host session")
+        .start_hunt(&[], &[])
+        .expect("start hunt");
+
+    for _ in 0..40 {
+        clock.advance_ms(TICK_MS as u64);
+        run_tick_loop(
+            &mut acc_ms,
+            &mut base.hunt,
+            &mut empty_reload,
+            &mut pending,
+            hin,
+            TICK_MS / 1000.0,
+            |hunt, _| {
+                let _ = session.step_events_with_area(hunt, &base.area, &[]);
+            },
+        );
+        client
+            .step(&mut client_herd, &base.terrain, &species_refs)
+            .expect("client step");
+    }
+
+    assert_eq!(*client.state(), HunterState::Hunting);
+    assert!(
+        client_herd.chars.iter().any(|c| c.puppet && c.ctype == 1),
+        "client should receive synced creature puppet from HostSession"
+    );
+
+    client.arrive([lx, y, lz]).expect("arrive");
+    client.sync_local_from_hunt(&base.hunt, &[w_ref]);
+    for _ in 0..10 {
+        clock.advance_ms(TICK_MS as u64);
+        run_tick_loop(
+            &mut acc_ms,
+            &mut base.hunt,
+            &mut empty_reload,
+            &mut pending,
+            hin,
+            TICK_MS / 1000.0,
+            |hunt, _| {
+                let _ = session.step_events_with_area(hunt, &base.area, &[]);
+            },
+        );
+        client
+            .step(&mut client_herd, &base.terrain, &species_refs)
+            .expect("client step");
+    }
+
+    assert_eq!(
+        session.host().expect("host session").remote_hunters().len(),
+        1
+    );
+}

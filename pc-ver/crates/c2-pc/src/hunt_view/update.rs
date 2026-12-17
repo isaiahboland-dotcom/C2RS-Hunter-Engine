@@ -706,7 +706,7 @@ impl HuntView {
                 );
                 #[cfg(feature = "multiplayer")]
                 if let Some(obs) = observer.as_mut() {
-                    if let Err(e) = obs.step_events(hunt, &events[seen..]) {
+                    if let Err(e) = obs.step_events_with_area(hunt, view.area(), &events[seen..]) {
                         tracing::warn!("multiplayer step error: {e}");
                     }
                 }

@@ -7,6 +7,7 @@
 use std::net::SocketAddr;
 
 use anyhow::{Context, Result};
+use c2_core::area::Area;
 use c2_core::game::{GameEvent, Hunt};
 use c2_formats::map::Map;
 use c2_multiplayer::hnet_proto::ground::{Rule, Terrain};
@@ -14,6 +15,7 @@ use c2_multiplayer::hnet_proto::interp::WorldView;
 use c2_multiplayer::observer::{connect_udp, BoxedObserverClient, ObserverConfig, ObserverState};
 use c2_multiplayer::synthetic::grid_from_map;
 
+use super::host::HostSession;
 use super::hunter::HunterSession;
 
 struct ObserverInner {
@@ -25,6 +27,7 @@ struct ObserverInner {
 enum SessionInner {
     Observer(Box<ObserverInner>),
     Hunter(Box<HunterSession>),
+    Host(Box<HostSession>),
 }
 
 /// PC-side multiplayer session driving either a read-only observer or an active [`HunterSession`].
@@ -70,6 +73,13 @@ impl ObserverSession {
         }
     }
 
+    /// Wraps an authoritative [`HostSession`] so `HuntView` can run it through `ObserverSession`.
+    pub fn from_host(host: HostSession) -> Self {
+        Self {
+            inner: SessionInner::Host(Box::new(host)),
+        }
+    }
+
     /// Steps the session once without tick events (read-only observer or idle hunter sync).
     pub fn step(&mut self, hunt: &mut Hunt) -> Result<()> {
         self.step_events(hunt, &[])
@@ -78,6 +88,26 @@ impl ObserverSession {
     /// Steps the session once with the tick's [`GameEvent`]s, syncing local hunter state
     /// and shots (in hunter mode) and updating `hunt.herd` puppets from the latest snapshot.
     pub fn step_events(&mut self, hunt: &mut Hunt, events: &[GameEvent]) -> Result<()> {
+        self.step_inner(hunt, None, events)
+    }
+
+    /// Steps the session once with the tick's [`GameEvent`]s and [`Area`] context
+    /// (required when running an authoritative [`HostSession`]).
+    pub fn step_events_with_area(
+        &mut self,
+        hunt: &mut Hunt,
+        area: &Area,
+        events: &[GameEvent],
+    ) -> Result<()> {
+        self.step_inner(hunt, Some(area), events)
+    }
+
+    fn step_inner(
+        &mut self,
+        hunt: &mut Hunt,
+        area: Option<&Area>,
+        events: &[GameEvent],
+    ) -> Result<()> {
         match &mut self.inner {
             SessionInner::Observer(obs) => {
                 c2_core::game::validate_session(false, hunt.hooks.is_some(), false)
@@ -93,14 +123,18 @@ impl ObserverSession {
                 Ok(())
             }
             SessionInner::Hunter(hunter) => hunter.step(hunt, events),
+            SessionInner::Host(host) => {
+                let area = area.context("host session step requires area context")?;
+                host.step(hunt, area, events)
+            }
         }
     }
 
-    /// Current connection lifecycle state (in observer mode; `None` if active hunter).
+    /// Current connection lifecycle state (in observer mode; `Hunting` in hunter/host mode).
     pub fn state(&self) -> &ObserverState {
         match &self.inner {
             SessionInner::Observer(obs) => obs.client.state(),
-            SessionInner::Hunter(_) => &ObserverState::Hunting,
+            SessionInner::Hunter(_) | SessionInner::Host(_) => &ObserverState::Hunting,
         }
     }
 
@@ -109,22 +143,39 @@ impl ObserverSession {
         match &self.inner {
             SessionInner::Observer(obs) => obs.client.world(),
             SessionInner::Hunter(hunter) => hunter.world(),
+            SessionInner::Host(_) => None,
         }
     }
 
     /// Active [`HunterSession`], if this session is in hunter mode.
     pub fn hunter(&self) -> Option<&HunterSession> {
         match &self.inner {
-            SessionInner::Observer(_) => None,
             SessionInner::Hunter(hunter) => Some(hunter),
+            SessionInner::Observer(_) | SessionInner::Host(_) => None,
         }
     }
 
     /// Mutable access to the active [`HunterSession`], if in hunter mode.
     pub fn hunter_mut(&mut self) -> Option<&mut HunterSession> {
         match &mut self.inner {
-            SessionInner::Observer(_) => None,
             SessionInner::Hunter(hunter) => Some(hunter),
+            SessionInner::Observer(_) | SessionInner::Host(_) => None,
+        }
+    }
+
+    /// Authoritative [`HostSession`], if this session is in host mode.
+    pub fn host(&self) -> Option<&HostSession> {
+        match &self.inner {
+            SessionInner::Host(host) => Some(host),
+            SessionInner::Observer(_) | SessionInner::Hunter(_) => None,
+        }
+    }
+
+    /// Mutable access to the authoritative [`HostSession`], if in host mode.
+    pub fn host_mut(&mut self) -> Option<&mut HostSession> {
+        match &mut self.inner {
+            SessionInner::Host(host) => Some(host),
+            SessionInner::Observer(_) | SessionInner::Hunter(_) => None,
         }
     }
 }
