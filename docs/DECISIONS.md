@@ -11124,8 +11124,9 @@ which runs every case on a thread with a time limit, so a hang fails instead of 
 - **Each instance box shows a picture from that instance's own files**, darkened so its words and buttons read
   over it. Only `.TGA` and `.PNG` files under a `MENU` folder, at least 200 x 112, count; weapon, call and other
   icon names are left out. The last loaded add-on's pictures come first, then standalones, overlays and the base
-  game; area pictures before the main menu, then dinosaur pictures. The automatic pick is one of the best group,
-  the same each time for an instance (by its recipe path), so instances on one base game differ.
+  game. The automatic pick is the main menu picture (`MENUM`) from the first of those folders that has one.
+  Without one it is an area picture (then another menu screen, then a dinosaur picture), the same each time for
+  an instance (by its recipe path).
 - **Options > Picture... chooses another picture**, no picture, or automatic. The choice is `card_art` in
   `launcher.toml`, by recipe path, not in the recipe: the pictures are the player's own files and nothing is
   copied. Folders are read only for boxes on screen, two reads a frame, so a large add-on folder never stalls the

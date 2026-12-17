@@ -7,9 +7,11 @@
 //!
 //! What counts: `.TGA` and `.PNG` files under a `MENU` folder, at least
 //! [`MIN_W`] x [`MIN_H`], leaving out weapon, call and other small icons.
-//! Area pictures (the map previews) come first, then the main menu, then
-//! dinosaur pictures; an add-on's own pictures before the base game's, the
-//! last loaded add-on first (it wins where two change the same thing).
+//! The main menu picture (`MENUM`) is the automatic pick, from the first
+//! folder that has one. Without one: area pictures (the map previews), then
+//! other menu screens, then dinosaur pictures. An add-on's own pictures come
+//! before the base game's, the last loaded add-on first (it wins where two
+//! change the same thing).
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -26,6 +28,8 @@ const MAX_VISITS: usize = 6000;
 const MAX_PER_FOLDER: usize = 48;
 /// Widest a decoded picture is kept (points; a box is about 280 wide).
 const KEEP_W: usize = 560;
+/// The rank of the game's main menu picture.
+const MAIN_MENU: u8 = 0;
 
 /// One picture found.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -67,22 +71,24 @@ fn is_icon(stem: &str) -> bool {
     .any(|p| s.starts_with(p))
 }
 
-/// Area pictures first, then menu backgrounds, then dinosaurs.
+/// The main menu first, then area pictures, other menu screens, dinosaurs.
 fn rank(stem: &str, rel: &Path) -> u8 {
     let s = stem.to_ascii_uppercase();
     let in_skins = rel
         .components()
         .any(|c| c.as_os_str().eq_ignore_ascii_case("SKINS"));
-    if s.starts_with("AREA") {
-        0
-    } else if s.starts_with("MENU") {
+    if s == "MENUM" {
+        MAIN_MENU
+    } else if s.starts_with("AREA") {
         1
-    } else if s.starts_with("DINO") && !in_skins {
+    } else if s.starts_with("MENU") {
         2
-    } else if in_skins {
-        4
-    } else {
+    } else if s.starts_with("DINO") && !in_skins {
         3
+    } else if in_skins {
+        5
+    } else {
+        4
     }
 }
 
@@ -182,10 +188,14 @@ pub fn find(folders: &[(String, PathBuf)]) -> Vec<Found> {
     out
 }
 
-/// The picture chosen automatically for the box of `recipe`: one of the
+/// The picture chosen automatically for the box of `recipe`: the main menu
+/// picture of the preferred folder that has one. Otherwise one of the
 /// preferred folder's best kind (its area pictures, say), the same each
 /// time, so instances of one base game do not all show the same picture.
 pub fn automatic<'a>(found: &'a [Found], recipe: &Path) -> Option<&'a Found> {
+    if let Some(menu) = found.iter().find(|f| f.rank == MAIN_MENU) {
+        return Some(menu);
+    }
     let first = found.first()?;
     let best: Vec<&Found> = found
         .iter()
@@ -463,19 +473,29 @@ mod tests {
             labels,
             [
                 "Raptor pack · DINO9",
+                "Base game · MENUM",
                 "Base game · AREA1",
                 "Base game · AREA2",
-                "Base game · MENUM",
                 "Base game · DINO3",
             ]
         );
         assert_eq!(
             automatic(&found, Path::new("a.toml")).map(|f| f.name.as_str()),
-            Some("DINO9"),
-            "an add-on's own picture comes first"
+            Some("MENUM"),
+            "the main menu picture wins over an add-on's other pictures"
         );
-        // The base game's alone: one of its area pictures, by instance.
-        let base_only = &found[1..];
+        // An add-on's own main menu picture wins over the base game's.
+        put(&addon, "Raptor pack/HUNTDAT/MENU/MENUM.TGA", &tga(400, 300));
+        let both = find(&[
+            ("Raptor pack".into(), addon.clone()),
+            ("Base game".into(), base.clone()),
+        ]);
+        assert_eq!(
+            automatic(&both, Path::new("a.toml")).map(Found::label),
+            Some("Raptor pack · MENUM".into())
+        );
+        // Without a main menu picture: an area picture, by instance.
+        let base_only = &found[2..];
         let picks: std::collections::BTreeSet<&str> = (0..40)
             .map(|i| format!("r{i}.toml"))
             .map(|r| automatic(base_only, Path::new(&r)).unwrap().name.as_str())
@@ -486,7 +506,7 @@ mod tests {
             automatic(base_only, Path::new("x.toml")),
             "the same instance gets the same picture"
         );
-        let img = decode(&found[1].path).expect("a TGA decodes");
+        let img = decode(&found[2].path).expect("a TGA decodes");
         assert_eq!(img.resolution(), [256, 160]);
         assert_eq!(img.pixels()[0], egui::Color32::from_rgb(123, 82, 41));
         let _ = std::fs::remove_dir_all(base);
@@ -499,7 +519,7 @@ mod tests {
             path: "a.tga".into(),
             from: "Base game".into(),
             name: "AREA1".into(),
-            rank: 0,
+            rank: 1,
         }];
         assert_eq!(
             Pictures::chosen(&found, Path::new("a.toml"), None),
