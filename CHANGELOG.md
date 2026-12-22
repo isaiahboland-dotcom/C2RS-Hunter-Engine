@@ -2,36 +2,80 @@
 
 ## 1.0.0 — unreleased
 
-The first release the project calls stable, covering everything since 0.9.0. Notes: `docs/releases/v1.0.0.md`.
+The first release the project calls stable. This entry lists the work since 0.11.0; the 0.10.0, 0.10.1 and 0.11.0
+entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0.md`.
 
-### Added
+### Launcher
 
-- Launcher: a first-run page finds the game folders and APKs, with a what's-new pop-up for existing users.
-- Launcher: **+ Other game** beside the instances, with a launch prefix, arguments and folder.
-- Launcher: **Animals per hunt** (256 to 1014, default 256), with a first-launch warning above 256.
-- Launcher: **Send games to consoles**, with **Connect to PC** and **Get from PC** on the consoles and Android (0.10.0).
-- Android: the phone launcher; each release attaches a signed `c2rs-vX.Y.Z-arm64.apk`.
-- Android: **Settings > Updates > Check for updates now** downloads a newer release, checks its package, version code and signer, and opens Android's installer, which asks to confirm.
-- PC and Android: Lua script mods following script API 1 (0.11.0).
-- PC: shadows, sun glare, a health bar, kill confirmation and DHC OS colour themes (0.10.0, 0.11.0).
-- PC: Field Guide groups, aquatic selection, and **Allow all dinos to be trophies** (off by default).
-- VR: held 3D guns in the hunt.
-- PC: a DHC OS theme API: `[settings.dhc.theme]` in a recipe sets any of 19 menu colours, and the recipe editor's Advanced page edits them beside a live viewer.
-- PC and Android: `.glb` character models can carry HD skins of 512 or 1024 pixels, in place of a `.CAR` named in `_RES.TXT`.
-- PC: [TODO for the maintainer: multiplayer wording after fine-tuning; PC only, off by default].
+- A first-run page finds game folders and APKs, and a what's-new pop-up greets existing users. [needs owner review]
+- **+ Other game** adds other games beside the instances, with a launch prefix.
+- A cleaner default look, add-ons as rows, and a drop-down fix.
+- **Animals per hunt** (256 to 1014, default 256), with a first-launch warning above 256.
+- A desktop update check and launcher self-update, verified against the release's `SHA256SUMS`. The automatic
+  check is off by default. It replaces the launcher only, not the game binaries.
+- APK-built games remember their source APK and converter version. **Fix missing** offers to rebuild what was made
+  from an APK, an APK-built game can be removed from an instance, and an APK build never replaces a folder that
+  has files.
+- A DHC OS theme API: `[settings.dhc.theme]` in a recipe sets menu colours, edited beside a live viewer on the
+  recipe editor's Advanced page.
+- DHC OS hue, touch colour and the terminal switch are kept per instance.
 
-### Changed
+### PC game
 
-- Variant manager: **Not in the hunt menu** and secret animals are set per dinosaur.
-- Wii U: animal and weapon menus hold 512 slots, matching the 3DS animal limit.
-- Launcher: a Clean default look; add-ons as rows.
+- **Overhauled graphics** (off by default, launcher Settings > Advanced, PC only, marked work in progress): a
+  moving sun and moon, animated fog, rain and dust, cascaded and contact shadows, and light shafts. [needs owner review]
+- A **Benchmark** with 1 minute and 5 minute passes (PC and Android).
+- HD skins (PC and Android): `.glb` character models with 512 or 1024 pixel textures.
+- Field Guide groups, aquatic selection, and **Allow all dinos to be trophies** (off by default).
+- In the original menu, **OPTIONS** becomes **MORE**, with Survival, Settings and Missions. [needs owner review]
+- The game writes a log file in its data folder and keeps the previous run's.
 
-### Fixed
+### Android
 
-- Mod folders no longer follow links outside them; packs built from zips stop at 8 GiB unpacked.
-- Modder's Edition: trophy rooms, scope cross-hairs, `HideBinoc`, `dontBend` and AI 28.
-- Survival respawn fills health; kill points are capped at 1,000,000 per kill.
-- Variant manager: drop-down search stays open while typing.
+- A touch launcher in the same app as the game: instances, add-ons, Play and **Get a game from the PC**.
+- **Settings > Updates > Check for updates now** downloads a newer release, checks its package, version code and
+  signer, and opens Android's installer, which asks to confirm. [needs owner review]
+- A PC game plays on the original menu board, with a one-time touch advisory. [needs owner review]
+- Touch control themes (a sprite sheet in the data folder) and drawn default buttons.
+- The release workflow builds a signed `c2rs-vX.Y.Z-arm64.apk`. [needs owner review]
+
+### 3DS
+
+- A **Missions** tab on the title page and a mission status screen on the bottom screen. [needs owner review]
+- Two Old 3DS speed-ups behind settings. [needs owner review]
+
+### Wii U
+
+- A **Missions** page on the title and a mission status screen on the GamePad. [needs owner review]
+- Animal and weapon menus hold 512 slots, matching the 3DS animal limit.
+
+### Multiplayer
+
+- Local (LAN) multiplayer on PC and Android: host, join or observe, from the launcher or the game's menu. It is off
+  by default for each instance; on Android it also has a launcher switch, **Settings > Multiplayer**. [needs owner review]
+- Up to 8 players, LAN host discovery or an address, chat, kill feed, scoreboard, hunt results, respawn, supply
+  bags, spectating after death, and host mute, kick and ban. [needs owner review]
+- Remote hunters are drawn with the game's hunter model and held weapon. [needs owner review]
+- The Windows and Linux bundles are now built with multiplayer. The 3DS and Wii U do not take part. [needs owner review]
+
+### Missions
+
+- Fixed challenges on one area with Easy and Hard types, on PC, Android, 3DS and Wii U. A hard mission is unlocked
+  once for points. [needs owner review]
+- A recipe mission editor, in touch form on the phone, with map checks for water, steep ground and animals the area
+  never places.
+
+### Mods and scripting
+
+- Variant manager: **Not in the hunt menu** and **Add a secret animal** per dinosaur.
+- Lua pattern functions have a step budget, and the script sandbox refuses `__gc` and `__close` explicitly.
+- Mod folders no longer follow links that lead outside them; packs built from archives stop at 8 GiB unpacked.
+- PC VR: held 3D guns in the hunt. [needs owner review]
+
+### Docs
+
+- Guides for touch themes and the benchmark, and a decision log split into topic folders.
+- The project's product name is C2RS Hunter Engine.
 
 ## 0.11.0 — 2026-12-15
 
