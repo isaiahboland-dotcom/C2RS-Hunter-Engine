@@ -17,6 +17,7 @@ The first release the project calls stable, covering everything since 0.9.0. Not
 - PC: Field Guide groups, aquatic selection, and **Allow all dinos to be trophies** (off by default).
 - VR: held 3D guns in the hunt.
 - PC: a DHC OS theme API: `[settings.dhc.theme]` in a recipe sets any of 19 menu colours, and the recipe editor's Advanced page edits them beside a live viewer.
+- PC and Android: `.glb` character models can carry HD skins of 512 or 1024 pixels, in place of a `.CAR` named in `_RES.TXT`.
 - PC: [TODO for the maintainer: multiplayer wording after fine-tuning; PC only, off by default].
 
 ### Changed
