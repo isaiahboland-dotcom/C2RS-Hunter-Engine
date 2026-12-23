@@ -36,8 +36,12 @@ impl HuntView {
                         self.map_cursor = None;
                         self.prev_cam = self.hunt.camera().0;
                         let key = keys::name(self.setup.pc.ship_key);
-                        self.message =
-                            Some((format!("The hunt begins. {key} calls the ship"), 4.0));
+                        let t = if self.touch_user() {
+                            "The hunt begins. At a green ring, tap MENU".to_string()
+                        } else {
+                            format!("The hunt begins. {key} calls the ship")
+                        };
+                        self.message = Some((t, 4.0));
                     }
                     Ok(()) => {}
                     Err(e) => self.message = Some((e, 3.0)),
@@ -133,9 +137,15 @@ impl HuntView {
         if !self.dhc() && self.hunt.show_exit() && self.hunt.exit_forfeits() {
             let key = keys::name(self.setup.pc.ship_key);
             let t = "Leaving this way forfeits the hunt: trophies and points are lost";
-            let u = format!("Extract through the green ring ({key}) to keep them");
-            centred(out, sh * 0.25, px, [1.0, 0.4, 0.3, 1.0], t);
-            centred(out, sh * 0.25 + px * 1.6, px, [1.0, 0.4, 0.3, 1.0], &u);
+            let u = if self.touch_user() {
+                "Extract through the green ring to keep them".to_string()
+            } else {
+                format!("Extract through the green ring ({key}) to keep them")
+            };
+            // Under the touch menu's hexagons.
+            let y = sh * if self.touch_exit_menu() { 0.66 } else { 0.25 };
+            centred(out, y, px, [1.0, 0.4, 0.3, 1.0], t);
+            centred(out, y + px * 1.6, px, [1.0, 0.4, 0.3, 1.0], &u);
         }
         // (Hidden HUD: only the warning above, which belongs to the prompt.)
         if self.hunt.death.is_some() || h.deploy.is_some() || self.hud_hidden() {
@@ -163,13 +173,13 @@ impl HuntView {
             && !self.hunt.show_exit()
         {
             let key = keys::name(self.setup.pc.ship_key);
-            centred(
-                out,
-                sh * 0.14,
-                px * 1.5,
-                GREEN,
-                &format!("Press {key} to escape"),
-            );
+            // The menu tab calls the ship in the ring, as Esc does.
+            let t = if self.touch_user() {
+                "Tap MENU to escape".to_string()
+            } else {
+                format!("Press {key} to escape")
+            };
+            centred(out, sh * 0.14, px * 1.5, GREEN, &t);
         }
         if !self.hunt.map_mode {
             self.draw_beacons(screen, px, out);
@@ -263,7 +273,8 @@ impl HuntView {
         let dodge = self
             .hunt
             .hardcore_rules()
-            .is_some_and(|r| r.knife_dodge)
+            .is_some_and(|r| r.knife_dodge && !self.touch_user())
+            // (Dodging has no touch button.)
             .then(|| match k.dodge_cooldown {
                 0 => format!("{}: dodge", keys::name(self.setup.pc.dodge_key)),
                 ms => format!("Dodge in {}s", (ms + 999) / 1000),

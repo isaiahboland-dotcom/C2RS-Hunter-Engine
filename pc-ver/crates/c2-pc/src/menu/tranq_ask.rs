@@ -151,7 +151,11 @@ impl Menu {
             let x = b.0 + (b.2 - self.text_width(14.0, label)) / 2.0;
             self.text(out, x, b.1 + b.3 / 2.0 - 7.0, 14.0, border, label);
         }
-        let keys = "H / F, Esc: no tranquilizer";
+        let keys = if self.ui.finger {
+            "Tap outside: no tranquilizer"
+        } else {
+            "H / F, Esc: no tranquilizer"
+        };
         let x = PANEL.0 + (PANEL.2 - self.text_width(11.0, keys)) / 2.0;
         self.text(out, x, PANEL.1 + PANEL.3 - 20.0, 11.0, DIM, keys);
     }

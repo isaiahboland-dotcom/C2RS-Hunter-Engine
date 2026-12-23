@@ -254,7 +254,14 @@ impl Menu {
             Opt::Benchmark(pass) => {
                 label(out, pass.label());
                 if self.bench_armed == Some(pass) {
-                    value(out, "Press again");
+                    value(
+                        out,
+                        if self.ui.finger {
+                            "Tap again"
+                        } else {
+                            "Press again"
+                        },
+                    );
                 }
             }
         }
@@ -318,7 +325,9 @@ impl Menu {
             self.text(out, p.0 + (p.2 - w) / 2.0, p.1 + dy, PX, c, &line);
         }
         self.term_choice(out, BIND_CANCEL, "CANCEL", true, false);
-        let keys = if self.pad_used && !pad {
+        let keys = if self.ui.finger {
+            "TAP CANCEL"
+        } else if self.pad_used && !pad {
             "[B] CANCELS"
         } else {
             "ESC CANCELS"

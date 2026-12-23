@@ -40,7 +40,7 @@ impl HuntView {
             let hint = pause_hints(PauseInput {
                 pad: self.pad_last,
                 // A tap ends the pause with the phone's buttons only.
-                tap: self.touch_last && self.kit.is_some(),
+                tap: self.touch_user(),
                 back: self.touch_last && cfg!(target_os = "android"),
                 trophy: self.hunt.opts.trophy,
                 p_free: !self.key_bound(80),
@@ -89,6 +89,10 @@ impl HuntView {
 
     /// Asking to leave: `EXIT.TGA` and its hints, or the kit's menu.
     fn draw_exit(&self, screen: (u32, u32), scale: f32, out: &mut Vec<Sprite>) {
+        if self.touch_exit_menu() {
+            self.draw_touch_exit_menu(screen, out);
+            return;
+        }
         let mut below = screen.1 as f32 / 2.0;
         if let Some((id, w, h)) = self
             .exit_img
@@ -140,14 +144,16 @@ impl HuntView {
             let key = if self.pad_last { "X" } else { "4" };
             entries.push(("OPTIONS", key, flow::Answer::Settings));
         }
+        if self.touch_exit_menu() {
+            touch_menu::for_touch(&mut entries);
+        }
         entries
     }
 
     /// The phone's menu has its OPTIONS hexagon: the hexagons are shown
     /// (not DHC OS's screens, not `EXIT.TGA`'s prompt) over a live hunter.
     pub(super) fn hex_settings(&self) -> bool {
-        self.kit.is_some()
-            && self.exit_img.is_none()
+        (self.touch_exit_menu() || self.kit.is_some() && self.exit_img.is_none())
             && !self.dhc()
             && self.hunt.death.is_none()
             && self.hunt.show_exit()
@@ -163,9 +169,9 @@ impl HuntView {
     /// hexagons, or (a game with `EXIT.TGA`, or no phone buttons) the hint
     /// bar.
     pub(super) fn prompt_answer_at(&self, at: (f32, f32)) -> Option<flow::Answer> {
-        if self.kit.is_some() && self.exit_img.is_none() {
+        if self.touch_exit_menu() || self.kit.is_some() && self.exit_img.is_none() {
             let order: Vec<_> = self.hex_entries().iter().map(|e| e.2).collect();
-            let places = HuntKit::menu_places(self.screen, order.len());
+            let places = self.exit_places(self.screen, order.len());
             flow::answer_at(&places, &order, at)
         } else {
             let order: Vec<_> = self.bar_entries().iter().map(|e| e.2).collect();
@@ -199,6 +205,14 @@ impl HuntView {
     fn map_hints(&self) -> &'static [(&'static str, &'static str)] {
         let zoom = self.setup.pc.map_zoom != 0;
         let teleport = self.hunt.can_teleport();
+        if self.touch_user() {
+            // The compass's place is the map button while the map is up.
+            return if teleport {
+                &[("Tap", "Mark"), ("Relocate", "Go"), ("MAP", "Close")]
+            } else {
+                &[("MAP", "Close")]
+            };
+        }
         if self.pad_last && !teleport {
             if zoom {
                 &[("R-stick", "Pointer"), ("RB", "Close")]

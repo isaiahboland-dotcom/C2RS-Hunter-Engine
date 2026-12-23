@@ -120,9 +120,10 @@ impl HuntView {
             _ => ModAction::Ban(player),
         };
         let Some(go) = admin.request(action) else {
+            let press = if self.touch_last { "Tap" } else { "Press" };
             self.message = Some((
                 format!(
-                    "Press again to {}",
+                    "{press} again to {}",
                     if kind == 'k' { "kick" } else { "ban" }
                 ),
                 3.0,
@@ -135,6 +136,12 @@ impl HuntView {
             None => return,
         };
         self.message = Some((text, 4.0));
+    }
+
+    /// Whether a tap at `at` is on the host's PLAYERS button.
+    pub(super) fn on_players_button(&self, at: (f32, f32)) -> bool {
+        self.observer.as_ref().is_some_and(|o| o.is_host())
+            && inside(at, panel_rects(self.screen, self.scale_for(), 0).1)
     }
 
     /// The button and the panel.

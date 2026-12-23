@@ -146,7 +146,8 @@ impl HuntView {
         // The original prompt's hint bar: its entries are buttons, without
         // the phone's hexagons or, over a dead hunter, beside `EXIT.TGA`.
         let bar = self.kit.is_none() || (self.exit_img.is_some() && self.dead_prompt());
-        if !self.dhc() && bar && self.hunt.show_exit() {
+        // The touch exit menu takes its own taps (`touch_menu`).
+        if !self.dhc() && bar && !self.touch_exit_menu() && self.hunt.show_exit() {
             self.touch_prompt(input);
         }
         if !live {
@@ -321,7 +322,9 @@ impl HuntView {
         // Not a shot.
         input.clicked = false;
         input.mouse_down = false;
-        if flow::answer(&mut self.hunt, answer) {
+        if answer == flow::Answer::Settings {
+            self.want_settings();
+        } else if flow::answer(&mut self.hunt, answer) {
             self.restart_hunt();
         }
     }
@@ -367,19 +370,14 @@ impl HuntView {
             return;
         };
         input.clicked = false;
-        // Without the phone's hexagons the original prompt's bar answers
-        // (`touch_prompt`).
-        if self.hunt.show_exit() && self.kit.is_none() {
-            return;
-        }
         if self.hunt.show_exit() {
-            let entries = self.hex_entries();
-            let places = HuntKit::menu_places(self.screen, entries.len());
-            let hit = places.iter().position(|&r| in_rect(tap, r));
-            if hit.is_some_and(|i| entries[i].2 == flow::Answer::Settings) {
-                self.want_settings();
-            } else if hit.is_some_and(|i| flow::answer(&mut self.hunt, entries[i].2)) {
-                self.restart_hunt();
+            // Without the phone's hexagons or the touch menu the original
+            // prompt's bar answers (`touch_prompt`).
+            if self.kit.is_none() && !self.touch_exit_menu() {
+                return;
+            }
+            if let Some(answer) = self.prompt_answer_at(tap) {
+                self.answer_prompt(input, answer);
             }
         } else if self.hunt.paused {
             self.hunt.toggle_pause();

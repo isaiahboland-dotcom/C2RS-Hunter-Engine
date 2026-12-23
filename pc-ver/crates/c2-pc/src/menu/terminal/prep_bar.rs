@@ -63,7 +63,12 @@ impl Menu {
             t.picked(t.tab, h),
         );
         let pad = self.pad_used;
-        let key = |kb: &'static str, pd: &'static str| if pad { pd } else { kb };
+        let finger = self.ui.finger;
+        let key = |kb: &'static str, pd: &'static str| match (finger, pad) {
+            (true, _) => "",
+            (false, true) => pd,
+            (false, false) => kb,
+        };
         match stage {
             Stage::World => {
                 let hint = key("(ENTER)", "(A)");

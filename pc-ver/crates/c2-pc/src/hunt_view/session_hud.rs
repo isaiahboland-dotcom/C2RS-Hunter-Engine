@@ -137,7 +137,11 @@ impl HuntView {
         }
         self.spectate_keys(input);
         self.admin_keys(input);
-        if self.session_waits() && input.pressed(KeyCode::Enter) {
+        // By touch a tap leaves, unless it is the host's players panel's.
+        let tap = input.touch_mode
+            && !self.mp_hud.admin.open
+            && input.taps.iter().any(|&at| !self.on_players_button(at));
+        if self.session_waits() && (input.pressed(KeyCode::Enter) || tap) {
             self.leave_session();
         }
     }
@@ -286,7 +290,11 @@ impl HuntView {
             self.draw_table(
                 screen,
                 scale,
-                "EVACUATED - waiting for the others (Enter: leave)",
+                if self.touch_last {
+                    "EVACUATED - waiting for the others (tap: leave)"
+                } else {
+                    "EVACUATED - waiting for the others (Enter: leave)"
+                },
                 &rows,
                 out,
             );
@@ -302,8 +310,9 @@ impl HuntView {
     }
 
     fn draw_results(&self, screen: (u32, u32), scale: f32, r: &HuntResults, out: &mut Vec<Sprite>) {
+        let leave = if self.touch_last { "tap" } else { "Enter" };
         let title = format!(
-            "HUNT OVER - {} ({}) - Enter: leave",
+            "HUNT OVER - {} ({}) - {leave}: leave",
             r.reason_text(),
             r.time_text()
         );

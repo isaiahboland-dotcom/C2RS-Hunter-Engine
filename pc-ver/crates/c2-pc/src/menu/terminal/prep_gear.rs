@@ -137,6 +137,7 @@ impl Menu {
             (tranq, if pad { "(SELECT)" } else { "(Q)" }),
         ];
         for (i, (label, hint)) in chips.iter().enumerate() {
+            let hint = if self.ui.finger { &"" } else { hint };
             let r = pg.gear_chip(i);
             let hot = inside(self.cursor, r);
             self.term_box(

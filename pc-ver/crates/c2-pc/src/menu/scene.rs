@@ -91,7 +91,9 @@ impl Scene for Menu {
         let cursor = input.cursor.map(|(x, y)| ((x - ox) / s, (y - oy) / s));
         self.ui.moved = cursor != self.cursor;
         self.cursor = cursor;
-        if input.touching() {
+        // Android starts in touch, before the first finger comes down.
+        let phone = cfg!(target_os = "android") && input.touch_mode && !self.pad_used;
+        if input.touching() || phone {
             self.ui.finger = true;
         } else if input.last_pressed.is_some() || input.clicked {
             self.ui.finger = false;

@@ -248,6 +248,8 @@ impl Menu {
                     )
                 } else if self.pad_used {
                     (name, "[A] SHOW IN THE 3D VIEW   [B] CLOSE")
+                } else if self.ui.finger {
+                    (name, "TAP: SHOW IN THE 3D VIEW")
                 } else {
                     (name, "CLICK OR ENTER: SHOW IN THE 3D VIEW   ESC: CLOSE")
                 }

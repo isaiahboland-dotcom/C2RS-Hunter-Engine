@@ -178,7 +178,8 @@ impl HuntView {
         );
         // Every mode has a way to the menu, the trophy room and observing
         // included.
-        if kitless {
+        // The kit draws its own tab, though not in the trophy room.
+        if kitless || self.hunt.opts.trophy {
             self.menu_tab(&lay, out);
         }
         if !self.touch_full() {
@@ -301,9 +302,34 @@ impl HuntView {
             (x + w / 2.0, y + h / 2.0),
             (h * 0.55).round(),
             [0.95, 0.86, 0.25, 1.0],
-            "MENU",
+            // The trophy room is left at once.
+            if self.hunt.opts.trophy {
+                "EXIT"
+            } else {
+                "MENU"
+            },
             out,
         );
+    }
+
+    /// The touch exit menu's hexagons for a game without the phone's art.
+    pub(super) fn draw_drawn_menu(
+        &self,
+        places: &[(f32, f32, f32, f32)],
+        labels: &[&str],
+        out: &mut Vec<Sprite>,
+    ) {
+        let Some(t) = &self.touch_art else { return };
+        for (&label, &(x, y, w, h)) in labels.iter().zip(places) {
+            out.push(Sprite {
+                size: Some([w, h]),
+                color: [1.0, 1.0, 1.0, 0.9],
+                ..Sprite::new(t.cell, x, y, 1.0)
+            });
+            let px = self.fit((h * 0.14).round(), w * 0.8, label);
+            let at = (x + w / 2.0, y + h / 2.0);
+            self.word(at, px, [0.95, 0.9, 0.7, 1.0], label, out);
+        }
     }
 
     /// The weapon or call picker as drawn hexagons (no phone art): each a

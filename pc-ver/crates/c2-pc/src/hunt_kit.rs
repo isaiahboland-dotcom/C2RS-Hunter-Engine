@@ -567,7 +567,9 @@ impl HuntKit {
                 });
             }
             let Some(f) = &self.kit.heading else { continue };
+            // A long word stays within the hexagon.
             let px = (sh * 0.034).round();
+            let px = px * (w * 0.9 / f.width(px, label)).min(1.0);
             let ty = y + (h - px) / 2.0 + if y < 0.0 { -y / 2.0 } else { 0.0 };
             Self::outlined(
                 f,

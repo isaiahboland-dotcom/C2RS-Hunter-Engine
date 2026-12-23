@@ -166,8 +166,11 @@ impl HuntView {
     /// The buttons' labels name the keys, or the pad's buttons after a pad
     /// was used.
     fn trophy_labels(&self) -> Vec<(Act, &'static str)> {
+        let touch = self.touch_user();
         if self.ask.is_some() {
-            return if self.pad_last {
+            return if touch {
+                vec![(Act::Yes, "Yes"), (Act::No, "No")]
+            } else if self.pad_last {
                 vec![(Act::Yes, "A  Yes"), (Act::No, "B  No")]
             } else {
                 vec![(Act::Yes, "Y  Yes"), (Act::No, "N  No")]
@@ -176,7 +179,14 @@ impl HuntView {
         if self.hunt.trophy_body.is_none() {
             return Vec::new();
         }
-        if self.pad_last {
+        if touch {
+            vec![
+                (Act::Move(-1), "< Move"),
+                (Act::Move(1), "Move >"),
+                (Act::Remove, "Remove"),
+                (Act::Lock, "Lock"),
+            ]
+        } else if self.pad_last {
             vec![
                 (Act::Move(-1), "Left  Move"),
                 (Act::Move(1), "Right  Move"),
@@ -297,7 +307,8 @@ impl HuntView {
 
     /// The trophy room's "Esc to exit" banner, top centre.
     pub(super) fn draw_trophy_banner(&self, screen: (u32, u32), scale: f32, out: &mut Vec<Sprite>) {
-        if !self.hunt.opts.trophy {
+        // The banner says Esc; by touch the EXIT tab is there instead.
+        if !self.hunt.opts.trophy || self.touch.on {
             return;
         }
         if let Some((id, w)) = self

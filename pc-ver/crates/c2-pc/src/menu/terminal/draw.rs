@@ -266,7 +266,21 @@ impl Menu {
     /// The status bar (key hints left, `right` at the right), then the
     /// CRT layer over everything. Compact: a taller bar with the Back
     /// button.
+    /// A button's label: a finger is not told its key.
+    pub(super) fn key_label<'a>(&self, label: &'a str) -> &'a str {
+        if self.ui.finger {
+            without_key(label)
+        } else {
+            label
+        }
+    }
+
     pub(super) fn term_status(&self, out: &mut Vec<Sprite>, hints: &str, right: &str) {
+        let hints = if self.ui.finger {
+            touch_status(hints, self.back_shown())
+        } else {
+            hints
+        };
         let g = self.geom();
         let back = g.compact && self.back_shown();
         // The Advanced UI's stages reach down to the normal bar.
@@ -685,10 +699,36 @@ impl Menu {
             (false, _) => (PANEL(), LINE(), FAINT()),
         };
         self.term_box(out, deploy_r, fill, line);
-        let label = "[F] DEPLOY";
+        let label = self.key_label("[F] DEPLOY");
         let x = deploy_r.0 + (deploy_r.2 - self.text_width(PX, label)) / 2.0;
         self.text(out, x, deploy_r.1 + 20.0, PX, tc, label);
     }
+}
+
+/// The status line for a finger: it is the Back button (`Geom::back`), so
+/// it says where that goes, not which keys do.
+pub(super) fn touch_status(hints: &str, back: bool) -> &'static str {
+    if hints.starts_with("ANY KEY") {
+        "TAP: SKIP"
+    } else if hints.starts_with("CLICK A KEY") {
+        "TAP A KEY"
+    } else if hints.is_empty() || !back {
+        ""
+    } else if hints.contains("] LOG OFF") {
+        "< LOG OFF"
+    } else if hints.contains("] CLOSE") {
+        "< CLOSE"
+    } else {
+        "< BACK"
+    }
+}
+
+/// `label` without the key in brackets before it ("[Y] DELETE").
+pub(super) fn without_key(label: &str) -> &str {
+    label
+        .strip_prefix('[')
+        .and_then(|l| l.split_once("] "))
+        .map_or(label, |(_, word)| word)
 }
 
 /// What the detail panel says of the focused item of the setup's tab.
@@ -701,5 +741,25 @@ pub(super) fn item_status(t: &Terminal, focus: usize) -> (&'static str, [f32; 4]
         ("INSUFFICIENT FUNDS", RED())
     } else {
         ("AVAILABLE", MD())
+    }
+}
+
+#[cfg(test)]
+mod touch_hint_tests {
+    use super::{touch_status, without_key};
+
+    #[test]
+    fn a_finger_reads_no_key_names() {
+        assert_eq!(touch_status("[ESC] BACK   UP/DOWN  ENTER", true), "< BACK");
+        assert_eq!(touch_status("[ESC] LOG OFF   UP/DOWN", true), "< LOG OFF");
+        assert_eq!(touch_status("[B] CLOSE FILE   D-PAD", true), "< CLOSE");
+        assert_eq!(
+            touch_status("ANY KEY: SKIP   [ESC] ABORT", true),
+            "TAP: SKIP"
+        );
+        assert_eq!(touch_status("CLICK A KEY   ENTER", true), "TAP A KEY");
+        assert_eq!(touch_status("TYPE A NAME   UP/DOWN", false), "");
+        assert_eq!(without_key("[Y] DELETE"), "DELETE");
+        assert_eq!(without_key("DELETE"), "DELETE");
     }
 }

@@ -85,6 +85,7 @@ mod touch_draw;
 #[cfg(test)]
 mod touch_hud_tests;
 mod touch_layout;
+mod touch_menu;
 #[cfg(test)]
 mod touch_modes_tests;
 mod trophy;

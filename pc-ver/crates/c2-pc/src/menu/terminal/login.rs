@@ -385,6 +385,11 @@ impl Menu {
             (false, false) => "LEFT/RIGHT, ENTER OR H / F ANSWER   ESC NO TRANQUILIZER",
             (false, true) => "TAP OUTSIDE: NO TRANQUILIZER",
         };
+        let keys = if self.ui.finger {
+            "TAP OUTSIDE: NO TRANQUILIZER"
+        } else {
+            keys
+        };
         let w = self.text_width(SMALL, keys).min(panel.2 - 20.0);
         let x = panel.0 + (panel.2 - w) / 2.0;
         let y = panel.1 + panel.3 - self.sized(22.0, 36.0);
@@ -545,9 +550,11 @@ impl Menu {
         } else {
             format!("[{enter}] REGISTER")
         };
-        self.term_button(out, g.login(), &label, !name.is_empty(), false);
+        let label = self.key_label(&label);
+        self.term_button(out, g.login(), label, !name.is_empty(), false);
         let del = format!("[{del}] DELETE");
-        self.term_button(out, g.delete(), &del, self.picked.is_some(), true);
+        let del = self.key_label(&del);
+        self.term_button(out, g.delete(), del, self.picked.is_some(), true);
     }
 
     /// A centred notice with two answers (waiver, delete).
@@ -589,6 +596,7 @@ impl Menu {
             self.text(out, r.0 + 20.0, y, PX, MD(), &l);
             y += 22.0;
         }
+        let (yes, no) = (self.key_label(yes), self.key_label(no));
         self.term_choice(out, g.yes(), yes, focus_yes, danger);
         self.term_choice(out, g.no(), no, !focus_yes, false);
     }

@@ -4,7 +4,7 @@
 //! `C2_ORIGINAL_DIR`, a GPU and symlinks (not run on Windows).
 #![cfg(unix)]
 
-use super::kit_tests::{differing_in, kit_game, lettering_in, touch_frame};
+use super::kit_tests::{centre, differing_in, kit_game, lettering_in, touch_frame};
 use super::view_tests::{load_view, step, wait, SIZE};
 use super::*;
 use crate::gpu::{Frame, Target};
@@ -395,5 +395,54 @@ fn the_drawn_pickers_answer_where_their_hexagons_are() {
         differing_in(&before, &after, places[0]) > 100,
         "a hexagon is drawn"
     );
+    crate::touch_theme::force_kitless(false);
+}
+
+/// The exit menu by touch, with the phone's art (over the original's
+/// `EXIT.TGA`) and without it: each button does its prompt's own thing.
+#[test]
+#[ignore = "needs a graphics adapter and C2_ORIGINAL_DIR"]
+fn the_exit_menu_answers_taps_with_and_without_the_kit() {
+    use super::flow::Answer;
+    let Some(rig) = Rig::new("touch_exit_menu") else {
+        return;
+    };
+    for kit in [true, false] {
+        let mut v = if kit {
+            rig.view(|p| p.dhc_terminal = 0)
+        } else {
+            let mut v = kitless(&rig);
+            v.setup.pc.dhc_terminal = 0;
+            v
+        };
+        for answer in [
+            Answer::Resume,
+            Answer::Settings,
+            Answer::Leave,
+            Answer::Restart,
+        ] {
+            v.hunt.exit_prompt = true;
+            step(&mut v, &rig.gpu, 0.0, touch_frame());
+            assert!(v.touch_exit_menu(), "{kit} {answer:?}");
+            rig.pixels(&mut v);
+            let entries = v.hex_entries();
+            assert!(entries.iter().all(|e| e.1.is_empty()), "no keys");
+            let at = entries.iter().position(|e| e.2 == answer).expect("offered");
+            let place = v.exit_places(v.screen, entries.len())[at];
+            let seed = v.seed;
+            // A real finger is a tap and a finger.
+            let mut input = super::kit_tests::tap(centre(place));
+            input.taps.push(centre(place));
+            v.before_update(&mut input);
+            match answer {
+                Answer::Resume => {
+                    assert!(!v.hunt.show_exit() && v.hunt.evacuation_seconds().is_none())
+                }
+                Answer::Settings => assert!(std::mem::take(&mut v.settings_wanted)),
+                Answer::Leave => assert!(v.hunt.evacuation_seconds().is_some(), "evacuating"),
+                Answer::Restart => assert_ne!(v.seed, seed, "a new hunt"),
+            }
+        }
+    }
     crate::touch_theme::force_kitless(false);
 }

@@ -220,8 +220,8 @@ fn the_kit_screen_with_the_hud_hidden_and_the_options_hexagon() {
         assert!(v.hunt.show_exit() && v.hex_settings());
         let entries = v.hex_entries();
         assert_eq!(entries.len(), 4);
-        // Touch plays as a pad (its key is X, not the keyboard's 4).
-        assert_eq!(entries[3], ("OPTIONS", "X", flow::Answer::Settings));
+        // By touch the hexagons name no keys.
+        assert_eq!(entries[3], ("SETTINGS", "", flow::Answer::Settings));
         let places = HuntKit::menu_places(SIZE, 4);
         assert_eq!(
             v.prompt_answer_at(centre(places[3])),

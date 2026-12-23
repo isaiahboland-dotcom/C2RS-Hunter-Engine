@@ -272,7 +272,7 @@ impl Menu {
         }
         let open = if self.pad_used {
             "[A] OPEN FILE"
-        } else if g.compact {
+        } else if g.compact || self.ui.finger {
             "TAP A ROW: OPEN FILE"
         } else {
             "[ENTER] OPEN FILE"
@@ -296,7 +296,7 @@ impl Menu {
                 ""
             };
             let (text, c) = match (f.query.is_empty(), typing) {
-                (true, false) if self.pad_used => ("SEARCH".to_string(), FAINT()),
+                (true, false) if self.pad_used || self.ui.finger => ("SEARCH".to_string(), FAINT()),
                 (true, false) => ("SEARCH  [/]".to_string(), FAINT()),
                 _ => (format!("> {}{cursor}", f.query.to_uppercase()), HI()),
             };
