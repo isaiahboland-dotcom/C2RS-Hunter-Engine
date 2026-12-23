@@ -177,3 +177,6 @@ console file never runs.
 - The audit does not run the portable loader suite, the Android host tests or
   the real-data report.
 - `c2-vr` headset behaviour, sound and console input have no automated check.
+- Known failure, not from the combined 3DS branch (it also fails on the base commit):
+  `every_variable_a_test_needs_has_a_catalog_entry` (`c2-testkit`) fails because `C2_TEST_PHONE_UI`
+  (`c2-pc` `menu/phone_ui_tests.rs`) has no entry in `catalog/data.toml`.
