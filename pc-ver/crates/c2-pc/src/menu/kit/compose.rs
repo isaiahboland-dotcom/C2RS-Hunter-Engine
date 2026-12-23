@@ -93,6 +93,9 @@ pub(super) enum Part<'a> {
     Panel(Rect),
     /// A button: its region, rectangle, sprite and word.
     Button(u8, Rect, &'a str, &'a str),
+    /// A click area over the picture that draws nothing (a button the
+    /// picture already shows, such as the PC's top-bar STATISTICS).
+    Hit(u8, Rect),
     /// Words (heading size when `true`), placed at `x`, `y`.
     Words(f32, f32, &'a str, bool),
 }
@@ -145,6 +148,7 @@ impl Kit {
                         centred: true,
                     });
                 }
+                Part::Hit(id, r) => mark(&mut hit, id, r),
                 Part::Words(x, y, text, title) => labels.push(Label {
                     rect: (x, y, 0.0, 0.0),
                     text: text.to_string(),

@@ -48,6 +48,19 @@ fn the_overlay_blurs_every_button_including_mee_survival_and_multiplayer() {
     assert_eq!(px(&rgba, 450, 300)[0], 0);
 }
 
+#[test]
+fn the_overlay_leaves_the_top_bar_statistics_as_drawn() {
+    let mut rgba = stripes();
+    let hit = hit_map(&[(1, 400, 100, 499, 139), (6, 400, 200, 499, 239)]);
+    blur_wording(&mut rgba, &hit);
+    assert_ne!(px(&rgba, 450, 120)[0], 0, "a column button is blurred");
+    assert_eq!(
+        px(&rgba, 450, 220)[0],
+        0,
+        "the statistics keep their wording"
+    );
+}
+
 /// Vertical stripes, which a blur changes wherever it reaches.
 fn stripes() -> Vec<u8> {
     (0..W * H)

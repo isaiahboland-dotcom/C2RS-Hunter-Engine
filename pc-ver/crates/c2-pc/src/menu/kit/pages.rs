@@ -8,6 +8,8 @@ use super::*;
 pub(crate) struct Overlay {
     pub(super) picture: Pic,
     pub(super) column: Rect,
+    /// The PC's top-bar STATISTICS, which is the PC's own button.
+    pub(super) stats: Option<Rect>,
 }
 
 impl Overlay {
@@ -21,6 +23,7 @@ impl Overlay {
                 px: art.rgba,
             },
             column: art.column,
+            stats: art.stats,
         })
     }
 }
@@ -73,6 +76,7 @@ pub(super) fn phone_main_parts(survive: bool, multiplayer: bool) -> Vec<Part<'st
 fn pc_column_parts<'a>(o: &'a Overlay, words: &[Option<(u8, &'static str)>]) -> Vec<Part<'a>> {
     use Part::*;
     let mut p = vec![Picture(&o.picture)];
+    p.extend(o.stats.map(|r| Hit(super::super::patch::STATS_REGION, r)));
     for (slot, word) in super::super::patch::column_slots(o.column, words.len()).zip(words) {
         if let &Some((id, word)) = word {
             p.push(Button(id, slot, "button_med_01", word));
@@ -103,11 +107,11 @@ pub(super) fn main_menu_parts(
     }
 }
 
-/// The MORE page over a PC game's picture: Statistics, Options, Credits,
-/// Multiplayer when offered, Quit and Back in its left column.
+/// The MORE page over a PC game's picture: Options, Credits, Multiplayer
+/// when offered, Quit and Back in its left column. Statistics is the PC's
+/// top-bar button, as on the main page.
 pub(super) fn more_parts(o: &Overlay, multiplayer: bool) -> Vec<Part<'_>> {
     let words: Vec<_> = [
-        (6, w::STATISTICS),
         (2, w::OPTIONS),
         (4, w::CREDITS),
         (11, w::MULTIPLAYER),

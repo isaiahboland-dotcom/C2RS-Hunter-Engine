@@ -117,7 +117,7 @@ fn kit_main_menus_hold_every_option() {
         more: true,
         ..overlay
     };
-    assert_eq!(actions(page), [Stats, Options, Credits, Quit, Back]);
+    assert_eq!(actions(page), [Options, Credits, Quit, Back]);
     assert!(!main.offers(&More) && !main.offers(&Multiplayer) && !main.offers(&Missions));
 }
 
@@ -139,10 +139,7 @@ fn kit_menus_hold_multiplayer_when_offered() {
         more: true,
         ..overlay
     };
-    assert_eq!(
-        actions(page),
-        [Stats, Options, Credits, Multiplayer, Quit, Back]
-    );
+    assert_eq!(actions(page), [Options, Credits, Multiplayer, Quit, Back]);
 }
 
 #[test]

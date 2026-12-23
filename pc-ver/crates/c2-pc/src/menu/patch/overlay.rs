@@ -13,16 +13,28 @@ pub(in crate::menu) fn overlay_art(dir: &Path) -> Option<OverlayArt> {
         .ok()
         .filter(|h| h.len() == W / 2 * (H / 2))?;
     let column = column_box(&hit)?;
+    let stats = button_box(&hit, STATS_REGION).map(|(b, _)| b.rect());
     blur_wording(&mut rgba, &hit);
-    Some(OverlayArt { rgba, column })
+    Some(OverlayArt {
+        rgba,
+        column,
+        stats,
+    })
 }
+
+/// The PC board's top-bar STATISTICS region. It keeps its wording in an
+/// overlay: the PC's own button does the job, so it is not blurred.
+pub(in crate::menu) const STATS_REGION: u8 = 6;
 
 /// Blurs every button of the PC board: none of its wording or plates may show
 /// under the touch buttons or beside them. That covers the left column (1 to
-/// 5), the top bar's STATISTICS (6, too small for [`super::plan::plan`] to erase) and the
-/// MEE boards' Survival and Multiplayer (7 and 8).
+/// 5) and the MEE boards' Survival and Multiplayer (7 and 8). The top bar's
+/// STATISTICS (6) is left as drawn.
 pub(super) fn blur_wording(rgba: &mut [u8], hit: &[u8]) {
-    for (b, _) in (1..=8).filter_map(|r| button_box(hit, r)) {
+    for (b, _) in (1..=8)
+        .filter(|&r| r != STATS_REGION)
+        .filter_map(|r| button_box(hit, r))
+    {
         blur_box(rgba, b, WORDING_BLUR);
     }
 }

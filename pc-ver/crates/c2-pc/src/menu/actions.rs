@@ -120,8 +120,8 @@ impl Offer {
             }
         };
         if self.kit && self.more {
-            // The overlay's MORE page: the PC's column, with Back.
-            add(true, Stats, w::STATISTICS);
+            // The overlay's MORE page: the PC's column, with Back. The PC's
+            // top-bar STATISTICS is its own button, not one of these.
             add(true, Options, w::OPTIONS);
             add(true, Credits, w::CREDITS);
             add(self.multiplayer, Multiplayer, w::MULTIPLAYER);

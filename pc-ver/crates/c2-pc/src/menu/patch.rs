@@ -31,7 +31,7 @@ mod relabel;
 #[cfg(test)]
 mod tests;
 
-pub(super) use overlay::{column_slots, overlay_art};
+pub(super) use overlay::{column_slots, overlay_art, STATS_REGION};
 use page::build_page;
 use regions::button_box;
 use relabel::{lettered_main, replace_options, stamp_wording};
@@ -108,10 +108,12 @@ pub(super) enum Prepared {
 
 /// The PC board for a phone overlay: its idle picture (the PC's background,
 /// logo and top bar) with its button wording blurred out, and the box of the
-/// left column, where the phone's touch buttons are laid over the blur.
+/// left column, where the phone's touch buttons are laid over the blur. The
+/// top bar's STATISTICS keeps its wording and is the PC's own button (`stats`).
 pub(super) struct OverlayArt {
     pub rgba: Vec<u8>,
     pub column: Rect,
+    pub stats: Option<Rect>,
 }
 
 /// Reads the board's art from `dir` and makes the MORE button and page;

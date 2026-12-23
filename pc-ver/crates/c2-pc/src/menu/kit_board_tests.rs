@@ -13,6 +13,7 @@ fn overlay() -> Overlay {
             px: vec![0; 4],
         },
         column: (22.0, 214.0, 284.0, 350.0),
+        stats: None,
     }
 }
 
@@ -37,6 +38,30 @@ fn offered(offer: Offer) -> Vec<(MainAction, String)> {
 
 fn actions(buttons: &[(MainAction, String)]) -> Vec<MainAction> {
     buttons.iter().map(|b| b.0.clone()).collect()
+}
+
+/// The PC's top-bar STATISTICS is a click area on the overlay's pages, not a
+/// touch button: the MORE column has no Statistics of its own.
+#[test]
+fn the_overlay_keeps_the_pc_statistics_as_its_own_click_area() {
+    let o = Overlay {
+        stats: Some((300.0, 40.0, 200.0, 30.0)),
+        ..overlay()
+    };
+    for parts in [
+        main_menu_parts(false, false, Some(&o)),
+        more_parts(&o, false),
+    ] {
+        assert!(parts.iter().any(|p| matches!(p, Part::Hit(6, _))));
+        assert!(!actions(&buttons(&parts)).contains(&Stats));
+    }
+    let without = Overlay {
+        stats: None,
+        ..overlay()
+    };
+    assert!(!main_menu_parts(false, false, Some(&without))
+        .iter()
+        .any(|p| matches!(p, Part::Hit(6, _))));
 }
 
 /// The overlay's boards draw exactly the buttons the menu's logic offers.
