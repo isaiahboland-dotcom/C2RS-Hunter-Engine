@@ -169,7 +169,9 @@ impl Menu {
                     hud.add_image_filtered(gpu, l.rect.2 as u32, l.rect.3 as u32, rgba, true)
                 };
                 let (idle, hover) = (add(&l.idle), add(&l.hover));
-                more_page.labels.push((l.region, l.rect, idle, hover));
+                more_page
+                    .labels
+                    .push((l.region, l.text, l.rect, idle, hover));
             }
         }
         // A game built from the player's APK keeps the phone's interface
@@ -204,6 +206,7 @@ impl Menu {
                     gpu,
                     &game_title(&huntdat),
                     survive,
+                    actions::multiplayer_offered(),
                     overlay.as_ref(),
                 );
                 kit_loading = Some(b.loading);

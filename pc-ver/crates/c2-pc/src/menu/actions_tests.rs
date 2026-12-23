@@ -70,6 +70,8 @@ fn kit_regions_are_the_phone_buttons_and_the_overlays_more() {
     assert_eq!(region_action(true, 8), Some(More));
     assert_eq!(region_action(true, 9), Some(Back));
     assert_eq!(region_action(true, 10), Some(Profile));
+    assert_eq!(region_action(true, 11), Some(Multiplayer));
+    assert_eq!(region_action(false, 11), None);
     assert_eq!(region_action(true, 0), None);
     // The phone's own main menu has no MORE; the overlay's does.
     assert!(!Offer {
@@ -117,6 +119,52 @@ fn kit_main_menus_hold_every_option() {
     };
     assert_eq!(actions(page), [Stats, Options, Credits, Quit, Back]);
     assert!(!main.offers(&More) && !main.offers(&Multiplayer) && !main.offers(&Missions));
+}
+
+#[test]
+fn kit_menus_hold_multiplayer_when_offered() {
+    let main = Offer {
+        kit: true,
+        multiplayer: true,
+        ..Offer::default()
+    };
+    assert_eq!(actions(main).last(), Some(&Multiplayer));
+    assert!(main.offers(&Multiplayer));
+    let overlay = Offer {
+        overlay: true,
+        ..main
+    };
+    assert!(!actions(overlay).contains(&Multiplayer));
+    let page = Offer {
+        more: true,
+        ..overlay
+    };
+    assert_eq!(
+        actions(page),
+        [Stats, Options, Credits, Multiplayer, Quit, Back]
+    );
+}
+
+#[test]
+fn classic_multiplayer_is_on_the_more_page_of_a_patched_board() {
+    let base = Offer {
+        multiplayer: true,
+        ..Offer::default()
+    };
+    assert!(base.wants_more(true));
+    let board = Offer {
+        options_is_more: true,
+        ..base
+    };
+    assert!(!actions(board).contains(&Multiplayer));
+    let shown = Offer {
+        more: true,
+        ..board
+    };
+    assert_eq!(page(shown), ["OPTIONS", "", "MULTIPLAYER", "", "GO BACK"]);
+    // Unpatched art has no MORE: the button stays under the board.
+    assert!(!base.wants_more(false));
+    assert!(actions(base).contains(&Multiplayer));
 }
 
 #[test]

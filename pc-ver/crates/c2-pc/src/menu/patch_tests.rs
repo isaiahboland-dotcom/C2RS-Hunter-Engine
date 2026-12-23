@@ -455,7 +455,7 @@ fn real_board_is_patched_in_memory_when_the_game_is_here() {
         plain.is_none(),
         "no relabelled plain board without a reason"
     );
-    assert_eq!(page.labels.len() + page.badges.len(), 5);
+    assert_eq!(page.labels.len() + page.badges.len(), PAGE_TEXT.len());
     assert!(page.badges.is_empty(), "{:?}", page.badges);
     assert_eq!(art.idle.len(), W * H * 4);
     // The five main-board buttons are lettered; nothing outside them moved.
@@ -574,9 +574,9 @@ fn page_relabels_every_button_not_only_region_2() {
     let (art, hit) = board_of(&specs);
     let page = build_page(&art.idle, &art.hover, &hit).expect("page");
     assert!(page.badges.is_empty());
-    assert_eq!(page.labels.len(), 5);
-    for (i, l) in page.labels.iter().enumerate() {
-        assert_eq!(l.region as usize, i + 1);
+    assert_eq!(page.labels.len(), PAGE_TEXT.len());
+    for (l, (region, text)) in page.labels.iter().zip(PAGE_TEXT) {
+        assert_eq!((l.region, l.text), (region, text));
         assert_eq!(l.idle.len(), l.rect.2 as usize * l.rect.3 as usize * 4);
         // The sprite has lettering in the idle colour, a brighter hover one.
         let lit = |v: &[u8]| v.chunks(4).filter(|p| p[3] > 128).count();
@@ -675,7 +675,7 @@ fn unreadable_button_gets_a_badge_and_keeps_its_art() {
     let page = build_page(&art.idle, &art.hover, &hit).expect("page");
     assert_eq!(page.badges.len(), 1);
     assert_eq!(page.badges[0].0, 4);
-    assert_eq!(page.labels.len(), 4);
+    assert_eq!(page.labels.len(), PAGE_TEXT.len() - 1);
     let y = Y0 + 3 * 80 - 200 + 30;
     assert_eq!(px(&page.idle, X0 + 100, y), px(&art.idle, X0 + 100, y));
 }
@@ -713,27 +713,51 @@ fn vanilla_column(skip: Option<u8>) -> Vec<u8> {
 
 #[test]
 fn the_column_slots_cover_the_five_left_buttons() {
-    let slots = column_slots(&vanilla_column(None)).expect("five buttons");
-    // One slot per button, each inside the column, the gap kept.
-    for (i, s) in slots.iter().enumerate() {
-        assert_eq!(s.0, 22.0);
-        assert_eq!(s.2, 284.0);
-        assert!(s.1 >= 214.0 + 70.0 * i as f32 && s.1 + s.3 <= 214.0 + 70.0 * (i + 1) as f32);
+    let column = column_box(&vanilla_column(None)).expect("five buttons");
+    assert_eq!(column, (22.0, 214.0, 284.0, 350.0));
+    // Five or six rows, each inside the column, in order with a gap.
+    for n in [5, 6] {
+        let slots: Vec<_> = column_slots(column, n).collect();
+        assert_eq!(slots.len(), n);
+        let mut bottom = column.1;
+        for s in slots {
+            assert_eq!((s.0, s.2), (column.0, column.2));
+            assert!(s.1 > bottom, "{s:?}");
+            bottom = s.1 + s.3;
+        }
+        assert!(bottom <= column.1 + column.3);
     }
-    assert!(slots[0].1 < slots[1].1 && slots[4].1 + slots[4].3 <= 564.0);
 }
 
 #[test]
-fn a_missing_region_still_gives_five_slots() {
-    // Bilewaters has no region 3: the column is still five rows.
-    let slots = column_slots(&vanilla_column(Some(3))).expect("four buttons");
-    assert_eq!(slots.len(), 5);
-    assert!(slots[4].1 + slots[4].3 <= 564.0);
+fn a_missing_region_keeps_the_column() {
+    // Bilewaters has no region 3: the column is the same.
+    assert_eq!(
+        column_box(&vanilla_column(Some(3))),
+        column_box(&vanilla_column(None))
+    );
 }
 
 #[test]
 fn a_column_needs_two_regions() {
     let one = hit_map(&[(1, 22, 214, 305, 283)]);
-    assert!(column_slots(&one).is_none());
-    assert!(column_slots(&hit_map(&[])).is_none());
+    assert!(column_box(&one).is_none());
+    assert!(column_box(&hit_map(&[])).is_none());
+}
+
+#[test]
+fn the_overlay_blurs_every_button_including_mee_survival_and_multiplayer() {
+    // Vertical stripes: a blur changes them wherever it reaches.
+    let mut rgba: Vec<u8> = (0..W * H)
+        .flat_map(|i| {
+            let v = if (i % W).is_multiple_of(2) { 0 } else { 200 };
+            [v, v, v, 255]
+        })
+        .collect();
+    let hit = hit_map(&[(7, 400, 100, 499, 139), (8, 400, 200, 499, 239)]);
+    blur_wording(&mut rgba, &hit);
+    for y in [120, 220] {
+        assert_ne!(px(&rgba, 450, y)[0], 0, "row {y}");
+    }
+    assert_eq!(px(&rgba, 450, 300)[0], 0);
 }

@@ -265,8 +265,9 @@ mod snap_tests {
 #[derive(Default)]
 pub(super) struct MorePage {
     pub(super) board: Board,
-    /// Region, canvas box, idle and hover sprite of each button's wording.
-    pub(super) labels: Vec<(u8, Rect, usize, usize)>,
+    /// Region, wording, canvas box, idle and hover sprite of each button's
+    /// lettering.
+    pub(super) labels: Vec<(u8, &'static str, Rect, usize, usize)>,
     /// Buttons whose art could not be read: region and box, to be badged.
     pub(super) badges: Vec<(u8, Rect)>,
 }

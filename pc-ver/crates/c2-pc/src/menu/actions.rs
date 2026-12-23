@@ -3,7 +3,8 @@
 //! The boards come from three sources whose region ids overlap: the
 //! original `MAIN_MAP.RAW` (1 hunt, 2 options, 3 trophy, 4 credits, 5 quit,
 //! 6 statistics; MEE 1.2 maps add 7 survival and 8 multiplayer), and the
-//! phone kit's boards (7 survive; the kit's main menu has no more button).
+//! phone kit's boards (7 survive, 8 more, 9 back, 10 profile, 11
+//! multiplayer).
 //! [`region_action`] is the
 //! single place that tells them apart; [`Offer::entries`] lists what a menu
 //! shows from the game state, so dispatch, drawing and tests share it.
@@ -72,15 +73,24 @@ pub(super) struct Offer {
     /// The pack has a mission this build can play.
     pub missions: bool,
     /// The classic board's OPTIONS button is MORE (`patch.rs`): the board
-    /// is patched and at least one of Survival, Hardcore Hunt and Missions
-    /// is offered. Options (the settings screen) then sits on the MORE
+    /// is patched and at least one of Survival, Hardcore Hunt, Missions and
+    /// Multiplayer is offered. Options (the settings screen) then sits on the MORE
     /// page. With none of them the art stays vanilla, with OPTIONS.
     pub options_is_more: bool,
 }
 
+/// Whether the menus offer Multiplayer: the build has it and it was not
+/// switched off (`--no-multiplayer`).
+pub(super) fn multiplayer_offered() -> bool {
+    #[cfg(feature = "multiplayer")]
+    return super::OFFER_MULTIPLAYER.get().copied().unwrap_or(true);
+    #[cfg(not(feature = "multiplayer"))]
+    false
+}
+
 /// What clicking region `region` of a main-menu board does; `None` for an
-/// id the board does not use. The MEE board's region 8 is Multiplayer; the
-/// kit has no region 8 (its MORE button is gone), hence `kit`.
+/// id the board does not use. The MEE board's region 8 is Multiplayer, the
+/// kit's is MORE (the overlay's), hence `kit`.
 pub(super) fn region_action(kit: bool, region: u8) -> Option<MainAction> {
     Some(match (region, kit) {
         (1, _) => MainAction::Hunt,
@@ -94,6 +104,7 @@ pub(super) fn region_action(kit: bool, region: u8) -> Option<MainAction> {
         (8, false) => MainAction::Multiplayer,
         (9, true) => MainAction::Back,
         (10, true) => MainAction::Profile,
+        (11, true) => MainAction::Multiplayer,
         _ => return None,
     })
 }
@@ -113,6 +124,7 @@ impl Offer {
             add(true, Stats, w::STATISTICS);
             add(true, Options, w::OPTIONS);
             add(true, Credits, w::CREDITS);
+            add(self.multiplayer, Multiplayer, w::MULTIPLAYER);
             add(true, Quit, w::QUIT);
             add(true, Back, w::BACK);
         } else if self.kit && self.overlay {
@@ -130,12 +142,14 @@ impl Offer {
             add(true, Credits, w::CREDITS);
             add(true, Profile, w::PROFILE);
             add(true, Quit, w::QUIT);
+            add(self.multiplayer, Multiplayer, w::MULTIPLAYER);
         } else if self.more {
             // The classic board's MORE page: the entries of its slots.
             v.extend(self.more_slots().into_iter().flatten());
         } else {
             add(true, Hunt, w::HUNT);
-            // Behind MORE, Survival and Hardcore Hunt are only on its page.
+            // Behind MORE, Survival, Hardcore Hunt and Multiplayer are only
+            // on its page.
             add(
                 self.hardcore_entry && self.hardcore_rules && !self.options_is_more,
                 HardcoreHunt,
@@ -147,7 +161,11 @@ impl Offer {
                 w::SURVIVAL,
             );
             add(true, Trophy, w::TROPHY);
-            add(self.multiplayer, Multiplayer, w::MULTIPLAYER);
+            add(
+                self.multiplayer && !self.options_is_more,
+                Multiplayer,
+                w::MULTIPLAYER,
+            );
             // The patched art says MORE where it said OPTIONS (same region).
             add(!self.options_is_more, Options, w::OPTIONS);
             add(self.options_is_more, More, w::MORE);
@@ -165,7 +183,9 @@ impl Offer {
     }
 
     /// The classic MORE page's five buttons in the main board's positions
-    /// (region 1 to 5): Options, Survival, Hardcore Hunt, Missions, Back.
+    /// (region 1 to 5): Options, Survival, Hardcore Hunt or Multiplayer,
+    /// Missions, Back. Hardcore Hunt is the terminal look's entry, and the
+    /// terminal has its own Multiplayer, so the two share a slot.
     /// A button the pack does not offer is `None` (blank, no hit area);
     /// Options and Back are always there, so Settings stays reachable.
     pub(super) fn more_slots(&self) -> [Option<MenuEntry>; 5] {
@@ -178,7 +198,8 @@ impl Offer {
                 self.hardcore_entry && self.hardcore_rules,
                 HardcoreHunt,
                 w::HARDCORE_HUNT,
-            ),
+            )
+            .or_else(|| slot(self.multiplayer, Multiplayer, w::MULTIPLAYER)),
             slot(self.missions, Missions, w::MISSIONS),
             slot(true, Back, w::GO_BACK),
         ]
@@ -189,7 +210,10 @@ impl Offer {
     pub(super) fn wants_more(&self, patched: bool) -> bool {
         patched
             && !self.kit
-            && (self.survival || (self.hardcore_entry && self.hardcore_rules) || self.missions)
+            && (self.survival
+                || (self.hardcore_entry && self.hardcore_rules)
+                || self.missions
+                || self.multiplayer)
     }
 
     /// Whether `action` is offered now (an unoffered region click is ignored).
@@ -217,11 +241,7 @@ impl Menu {
             hardcore_rules: !crate::instance_rules::get().hunt.is_empty(),
             hardcore_entry: self.hardcore_entry(),
             options_is_more: false,
-            #[cfg(feature = "multiplayer")]
-            multiplayer: super::OFFER_MULTIPLAYER.get().copied().unwrap_or(true)
-                && !self.kit.is_some(),
-            #[cfg(not(feature = "multiplayer"))]
-            multiplayer: false,
+            multiplayer: multiplayer_offered(),
         };
         let demo = |i: usize| DEMO_OFFERS[i].load(std::sync::atomic::Ordering::Relaxed);
         o.missions |= demo(0);

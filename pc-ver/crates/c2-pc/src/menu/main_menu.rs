@@ -15,7 +15,10 @@ fn extra_button_rect(offer: &super::actions::Offer, action: &MainAction) -> Rect
             MainAction::Survival,
             offer.survival && !offer.options_is_more,
         ),
-        (MainAction::Multiplayer, offer.multiplayer),
+        (
+            MainAction::Multiplayer,
+            offer.multiplayer && !offer.options_is_more,
+        ),
         (
             MainAction::Missions,
             offer.missions && !offer.options_is_more,
@@ -62,6 +65,11 @@ impl Menu {
                 self.more = false;
                 self.open_missions_screen();
             }
+            #[cfg(feature = "multiplayer")]
+            Some(MainAction::Multiplayer) => {
+                self.more = false;
+                self.open_multiplayer();
+            }
             Some(MainAction::Back) => self.more = false,
             _ => {}
         }
@@ -76,9 +84,12 @@ impl Menu {
         region: u8,
         slots: &[Option<MenuEntry>; 5],
     ) {
-        let has = |r: u8| slots[usize::from(r) - 1].is_some();
-        for &(r, rect, idle, hover) in &self.more_page.labels {
-            if has(r) {
+        for &(r, text, rect, idle, hover) in &self.more_page.labels {
+            // A slot can have more than one wording; draw the one offered.
+            if slots[usize::from(r) - 1]
+                .as_ref()
+                .is_some_and(|e| e.label == text)
+            {
                 self.image(out, Some(if r == region { hover } else { idle }), rect);
             }
         }
@@ -172,14 +183,16 @@ impl Menu {
             return;
         }
         #[cfg(feature = "multiplayer")]
-        if !kit
-            && offer.multiplayer
+        if offer.multiplayer
             && (action == Some(MainAction::Multiplayer)
-                || inside(
-                    self.cursor,
-                    extra_button_rect(&offer, &MainAction::Multiplayer),
-                ))
+                || !kit
+                    && !offer.options_is_more
+                    && inside(
+                        self.cursor,
+                        extra_button_rect(&offer, &MainAction::Multiplayer),
+                    ))
         {
+            (self.more, self.stats) = (false, false);
             self.open_multiplayer();
             return;
         }
@@ -352,7 +365,7 @@ impl Menu {
         lines
     }
 
-    /// The kit's statistics pop-up (`kit.rs`, `stats_popup_parts`): the last
+    /// The kit's statistics pop-up (`kit.rs`, `stats_popup_tail`): the last
     /// hunt and the overall figures on the left, the records on the right.
     fn draw_stats_popup(
         &self,

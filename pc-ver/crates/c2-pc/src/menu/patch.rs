@@ -2,7 +2,8 @@
 //! is offered, OPTIONS becomes MORE on the main board and the other four
 //! buttons are lettered in the same face (HUNT, TROPHY, CREDITS, QUIT), and
 //! the MORE page is the same board with its five buttons relettered
-//! (OPTIONS, SURVIVAL, HARDCORE HUNT, MISSIONS, GO BACK; [`PAGE_TEXT`]).
+//! (OPTIONS, SURVIVAL, HARDCORE HUNT or MULTIPLAYER, MISSIONS, GO BACK;
+//! [`PAGE_TEXT`]).
 //!
 //! The board is baked art (`MENUM`, `MENUM_ON`, `MENUS`, 800x600) with a hit
 //! map (`MAIN_MAP.RAW`, regions 1 to 5 = hunt, options, trophy, credits,
@@ -69,13 +70,16 @@ pub(super) struct Art {
     pub stats: Vec<u8>,
 }
 
-/// The MORE page's wording, top to bottom: the main board's regions 1 to 5.
-pub(super) const PAGE_TEXT: [&str; 5] = [
-    w::OPTIONS,
-    w::SURVIVAL,
-    w::HARDCORE_HUNT,
-    w::MISSIONS,
-    w::GO_BACK,
+/// The MORE page's wording and the main board region each goes on. Region 3
+/// has two: Hardcore Hunt and Multiplayer share its slot
+/// (`Offer::more_slots`).
+pub(super) const PAGE_TEXT: [(u8, &str); 6] = [
+    (1, w::OPTIONS),
+    (2, w::SURVIVAL),
+    (3, w::HARDCORE_HUNT),
+    (3, w::MULTIPLAYER),
+    (4, w::MISSIONS),
+    (5, w::GO_BACK),
 ];
 
 /// The main board's region 4 wording where the Fallen Kings Dinopedia art
@@ -97,6 +101,7 @@ pub(super) struct Patch {
 /// of the region's box, in the idle and the hover colour.
 pub(super) struct PageLabel {
     pub region: u8,
+    pub text: &'static str,
     pub rect: Rect,
     pub idle: Vec<u8>,
     pub hover: Vec<u8>,
@@ -315,13 +320,13 @@ fn build_page(idle: &[u8], hover: &[u8], hit: &[u8]) -> Option<Page> {
         labels: Vec::new(),
         badges: Vec::new(),
     };
-    for (i, text) in PAGE_TEXT.iter().enumerate() {
-        let region = i as u8 + 1;
+    for (region, text) in PAGE_TEXT {
         // Measured on the original art; the buttons do not overlap.
         let read =
             plan(idle, hover, hit, region).and_then(|p| Some((lettering(&font, &p, text)?, p)));
         let Some((cov, p)) = read else {
-            if let Some((b, _)) = button_box(hit, region) {
+            let badged = page.badges.iter().any(|&(r, _)| r == region);
+            if let Some((b, _)) = button_box(hit, region).filter(|_| !badged) {
                 page.badges.push((region, b.rect()));
             }
             continue;
@@ -330,6 +335,7 @@ fn build_page(idle: &[u8], hover: &[u8], hit: &[u8]) -> Option<Page> {
         erase(&mut page.hover, p.erase, p.strip);
         page.labels.push(PageLabel {
             region,
+            text,
             rect: cov.bx.rect(),
             idle: sprite(&cov, p.idle_fg, false),
             hover: sprite(&cov, p.hover_fg, true),
@@ -822,12 +828,11 @@ fn stamp(img: &mut [u8], cov: &Coverage, fg: [u8; 3], bloom: bool) {
 }
 
 /// The PC board for a phone overlay: its idle picture (the PC's background,
-/// logo and top bar) with its button wording blurred out (the left column
-/// and the top bar's STATISTICS), and the five boxes of the left column,
-/// where the phone's touch buttons are laid over the blur.
+/// logo and top bar) with its button wording blurred out, and the box of the
+/// left column, where the phone's touch buttons are laid over the blur.
 pub(super) struct OverlayArt {
     pub rgba: Vec<u8>,
-    pub column: [Rect; 5],
+    pub column: Rect,
 }
 
 /// The overlay's art from the PC game's `dir` (its MENU frames). `None`
@@ -838,41 +843,50 @@ pub(super) fn overlay_art(dir: &Path) -> Option<OverlayArt> {
     let hit = std::fs::read(find_file(dir, "MAIN_MAP.RAW")?)
         .ok()
         .filter(|h| h.len() == W / 2 * (H / 2))?;
-    let column = column_slots(&hit)?;
-    // The PC's own wording must not show: the left column's boxes (under the
-    // touch buttons, and under any slot left empty) and region 6, the top
-    // bar's STATISTICS, which is too small for [`plan`] to erase.
-    for region in (1..=6).filter_map(|r| button_box(&hit, r)) {
-        blur_box(&mut rgba, region.0, STATS_BLUR);
-    }
+    let column = column_box(&hit)?;
+    blur_wording(&mut rgba, &hit);
     Some(OverlayArt { rgba, column })
 }
 
-/// Blur radius (pixels) of the PC wording boxes in an overlay (the words stay unreadable).
-const STATS_BLUR: usize = 14;
+/// Blurs every button of the PC board: none of its wording or plates may show
+/// under the touch buttons or beside them. That covers the left column (1 to
+/// 5), the top bar's STATISTICS (6, too small for [`plan`] to erase) and the
+/// MEE boards' Survival and Multiplayer (7 and 8).
+fn blur_wording(rgba: &mut [u8], hit: &[u8]) {
+    for (b, _) in (1..=8).filter_map(|r| button_box(hit, r)) {
+        blur_box(rgba, b, WORDING_BLUR);
+    }
+}
 
-/// The five slots of the PC's left column: the boxes of regions 1 to 5 taken
-/// together, cut into five equal rows with a small gap. `None` when fewer
-/// than two of the regions exist.
-pub(super) fn column_slots(hit: &[u8]) -> Option<[Rect; 5]> {
+/// Blur radius (pixels) of the PC wording boxes in an overlay (the words stay
+/// unreadable).
+const WORDING_BLUR: usize = 14;
+
+/// The box of the PC's left column: the boxes of regions 1 to 5 taken
+/// together. `None` when fewer than two of the regions exist.
+pub(super) fn column_box(hit: &[u8]) -> Option<Rect> {
     let boxes: Vec<Bx> = (1..=5)
         .filter_map(|r| button_box(hit, r).map(|(b, _)| b))
         .collect();
     if boxes.len() < 2 {
         return None;
     }
-    let x0 = boxes.iter().map(|b| b.x0).min()?;
-    let x1 = boxes.iter().map(|b| b.x1).max()?;
-    let y0 = boxes.iter().map(|b| b.y0).min()?;
-    let y1 = boxes.iter().map(|b| b.y1).max()?;
-    let row = (y1 - y0 + 1) as f32 / 5.0;
-    let gap = 2.0;
-    let mut slots = [(0.0, 0.0, 0.0, 0.0); 5];
-    for (i, slot) in slots.iter_mut().enumerate() {
-        let y = y0 as f32 + i as f32 * row;
-        *slot = (x0 as f32, y + gap, (x1 - x0 + 1) as f32, row - 2.0 * gap);
-    }
-    Some(slots)
+    Some(
+        Bx {
+            x0: boxes.iter().map(|b| b.x0).min()?,
+            y0: boxes.iter().map(|b| b.y0).min()?,
+            x1: boxes.iter().map(|b| b.x1).max()?,
+            y1: boxes.iter().map(|b| b.y1).max()?,
+        }
+        .rect(),
+    )
+}
+
+/// `column` cut into `n` equal rows with a small gap.
+pub(super) fn column_slots((x, y, w, h): Rect, n: usize) -> impl Iterator<Item = Rect> {
+    const GAP: f32 = 2.0;
+    let row = h / n as f32;
+    (0..n).map(move |i| (x, y + i as f32 * row + GAP, w, row - 2.0 * GAP))
 }
 
 /// Blurs the pixels in `b` with a box of radius `r` (two separable passes,
