@@ -194,13 +194,15 @@ impl Character {
         self.tggamma = ((hlook - hlook2) / (glook * 3.2)).clamp(-glim, glim);
     }
 
-    /// `CheckPossiblePath`: blocked samples along `tgalpha` (20 x 64 units).
+    /// `CheckPossiblePath`: blocked samples along `tgalpha` (20 x 64 units),
+    /// counted no further than `limit`.
     pub(crate) fn check_possible_path(
         &self,
         area: &Area,
         wc: bool,
         mc: bool,
         avoid: &[Region],
+        limit: i32,
     ) -> i32 {
         let mut p = self.pos;
         let (lx, lz) = (self.tgalpha.cos(), self.tgalpha.sin());
@@ -210,6 +212,9 @@ impl Character {
             p[2] += lz * 64.0;
             if check_place_collision_avoid(area, &mut p, wc, mc, avoid) {
                 c += 1;
+                if c >= limit {
+                    break;
+                }
             }
         }
         c
@@ -222,18 +227,22 @@ impl Character {
 
     /// [`Self::look_for_a_way`] also steering clear of `avoid` regions.
     pub fn look_for_a_way_avoid(&mut self, area: &Area, wc: bool, mc: bool, avoid: &[Region]) {
-        self.look_for_a_way_by(|c| c.check_possible_path(area, wc, mc, avoid));
+        self.look_for_a_way_by(|c, limit| c.check_possible_path(area, wc, mc, avoid, limit));
     }
 
     /// `LookForAWay` with the AI's own `CheckPossiblePath` (`path` counts
     /// blocked samples along `tgalpha`).
-    pub fn look_for_a_way_by(&mut self, path: impl Fn(&Character) -> i32) {
+    ///
+    /// `path`'s second argument is the count at which the heading is no
+    /// longer of use: it may stop there and return any count from it up.
+    /// The original counts all 20 samples; the heading chosen is the same.
+    pub fn look_for_a_way_by(&mut self, path: impl Fn(&Character, i32) -> i32) {
         let alpha = self.tgalpha;
         let mut dalpha = 15.0f32;
         let mut afound = alpha;
         let mut maxp = 16;
         // A direct survival wave's: every way is free.
-        if self.direct_wave || path(self) == 0 {
+        if self.direct_wave || path(self, 1) == 0 {
             self.no_way_cnt = 0;
             return;
         }
@@ -241,7 +250,12 @@ impl Character {
         for i in 0..12 {
             for sign in [1.0, -1.0] {
                 self.tgalpha = alpha + sign * dalpha * PI / 180.0;
-                let curp = path(self) + (i >> 1);
+                // Only a count below this beats the best so far.
+                let limit = maxp - (i >> 1);
+                if limit <= 0 {
+                    continue;
+                }
+                let curp = path(self, limit) + (i >> 1);
                 if curp == 0 {
                     return;
                 }

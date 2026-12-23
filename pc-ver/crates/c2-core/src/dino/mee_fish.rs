@@ -105,7 +105,14 @@ impl Character {
     }
 
     /// `MoveCharacterFish`.
-    fn move_fish(&mut self, area: &Area, m: &MeeInfo, dx: f32, dz: f32, avoid: &[Region]) {
+    pub(super) fn move_fish(
+        &mut self,
+        area: &Area,
+        m: &MeeInfo,
+        dx: f32,
+        dz: f32,
+        avoid: &[Region],
+    ) {
         let (lo, hi) = (m.min_depth as f32, m.max_depth as f32);
         let blocked = |p: &[f32; 3]| check_place_collision_fish(area, p, lo, hi, avoid);
         if blocked(&self.pos) {
@@ -131,8 +138,8 @@ impl Character {
     }
 }
 
-/// The fish branch of `CheckPossiblePath`.
-fn path(c: &Character, area: &Area, m: &MeeInfo, avoid: &[Region]) -> i32 {
+/// The fish branch of `CheckPossiblePath`, counting no further than `limit`.
+pub(super) fn path(c: &Character, area: &Area, m: &MeeInfo, avoid: &[Region], limit: i32) -> i32 {
     let (lx, lz) = (c.tgalpha.cos(), c.tgalpha.sin());
     let (lo, hi) = (m.min_depth as f32, m.max_depth as f32);
     let mut p = c.pos;
@@ -141,6 +148,9 @@ fn path(c: &Character, area: &Area, m: &MeeInfo, avoid: &[Region]) -> i32 {
         p[0] += lx * 64.0;
         p[2] += lz * 64.0;
         n += i32::from(check_place_collision_fish(area, &p, lo, hi, avoid));
+        if n >= limit {
+            break;
+        }
     }
     n
 }
@@ -366,7 +376,7 @@ pub fn animate(
             wrap_angle(&mut c.tgalpha);
         }
     }
-    c.look_for_a_way_by(|c| path(c, area, m, avoid));
+    c.look_for_a_way_by(|c, limit| path(c, area, m, avoid, limit));
     if c.no_way_cnt > 12 {
         c.no_way_cnt = 0;
         c.no_find_cnt = 16 + ctx.rng.r_rand(20);

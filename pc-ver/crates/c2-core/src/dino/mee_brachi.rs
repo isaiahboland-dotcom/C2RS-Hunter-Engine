@@ -188,8 +188,14 @@ fn medium(m: &MeeInfo) -> flee::Medium {
 
 /// The dangerous brachiosaur's `CheckPossiblePath`: its own wading check
 /// every `collisiondist`, and (a missing `else` in the original) the
-/// common land check 64 further on as well.
-fn path_danger(c: &Character, area: &Area, m: &MeeInfo, avoid: &[Region]) -> i32 {
+/// common land check 64 further on as well. Counts no further than `limit`.
+pub(super) fn path_danger(
+    c: &Character,
+    area: &Area,
+    m: &MeeInfo,
+    avoid: &[Region],
+    limit: i32,
+) -> i32 {
     let (lx, lz) = (c.tgalpha.cos(), c.tgalpha.sin());
     let step = m.collision_dist as f32;
     let mut p = c.pos;
@@ -198,15 +204,27 @@ fn path_danger(c: &Character, area: &Area, m: &MeeInfo, avoid: &[Region]) -> i32
         p[0] += lx * step;
         p[2] += lz * step;
         n += i32::from(check_place_collision_brahi(area, &mut p, true, true, avoid));
+        if n >= limit {
+            break;
+        }
         p[0] += lx * 64.0;
         p[2] += lz * 64.0;
         n += i32::from(check_place_collision_avoid(area, &mut p, true, true, avoid));
+        if n >= limit {
+            break;
+        }
     }
     n
 }
 
-/// The land brachiosaur's `CheckPossiblePath`.
-fn path_land(c: &Character, area: &Area, m: &MeeInfo, avoid: &[Region]) -> i32 {
+/// The land brachiosaur's `CheckPossiblePath`, counting no further than `limit`.
+pub(super) fn path_land(
+    c: &Character,
+    area: &Area,
+    m: &MeeInfo,
+    avoid: &[Region],
+    limit: i32,
+) -> i32 {
     let (lx, lz) = (c.tgalpha.cos(), c.tgalpha.sin());
     let step = m.collision_dist as f32;
     let mut p = c.pos;
@@ -223,6 +241,9 @@ fn path_land(c: &Character, area: &Area, m: &MeeInfo, avoid: &[Region]) -> i32 {
             avoid,
             wl,
         ));
+        if n >= limit {
+            break;
+        }
     }
     n
 }
@@ -383,9 +404,9 @@ pub fn animate(
             weave(c, ctx);
         }
         if c.ai == mee_ai::LANDBRACH {
-            c.look_for_a_way_by(|c| path_land(c, area, m, avoid));
+            c.look_for_a_way_by(|c, limit| path_land(c, area, m, avoid, limit));
         } else {
-            c.look_for_a_way_by(|c| path_danger(c, area, m, avoid));
+            c.look_for_a_way_by(|c, limit| path_danger(c, area, m, avoid, limit));
         }
         if c.no_way_cnt > 12 {
             c.no_way_cnt = 0;

@@ -175,12 +175,18 @@ fn slope_too_steep(area: &Area, x: f32, z: f32, h: f32) -> bool {
         .any(|(dx, dz)| (area.land_height(x + dx, z + dz) - h).abs() > 100.0)
 }
 
+/// `GetLandUpH - GetLandH`: 0 where the cell has no water.
+fn water_depth(area: &Area, x: f32, z: f32) -> f32 {
+    area.water_surface_at(x, z)
+        .map_or(0.0, |up| up - area.land_height(x, z))
+}
+
 /// Is the water deeper than `limit` at (x, z) or `range` around it?
 fn deep_around(area: &Area, x: f32, z: f32, limit: f32, range: f32) -> bool {
     [-range, 0.0, range].iter().any(|&dx| {
         [-range, 0.0, range]
             .iter()
-            .any(|&dz| area.land_up_h(x + dx, z + dz) - area.land_height(x + dx, z + dz) > limit)
+            .any(|&dz| water_depth(area, x + dx, z + dz) > limit)
     })
 }
 
@@ -270,13 +276,20 @@ pub(crate) fn check_place_collision_brahi_p(area: &Area, v: &mut [f32; 3]) -> bo
 }
 
 /// Is the water at (x, z) and 256 around it between `lo` and `hi` deep?
+///
+/// The surface is a cell lookup, the ground an interpolation: with `lo`
+/// above 0 any dry point refuses the spot before a ground height is taken.
 fn depth_band_around(area: &Area, x: f32, z: f32, lo: f32, hi: f32) -> bool {
-    !deep_around(area, x, z, hi, 256.0)
-        && [-256.0, 0.0, 256.0].iter().all(|&dx| {
-            [-256.0, 0.0, 256.0]
-                .iter()
-                .all(|&dz| area.land_up_h(x + dx, z + dz) - area.land_height(x + dx, z + dz) >= lo)
-        })
+    const AROUND: [f32; 3] = [-256.0, 0.0, 256.0];
+    let points = || {
+        AROUND
+            .iter()
+            .flat_map(|&dx| AROUND.iter().map(move |&dz| (x + dx, z + dz)))
+    };
+    if lo > 0.0 && points().any(|(x, z)| area.water_surface_at(x, z).is_none()) {
+        return false;
+    }
+    points().all(|(x, z)| (lo..=hi).contains(&water_depth(area, x, z)))
 }
 
 /// `CheckPlaceCollisionFish`: outside the species' depth band (or an

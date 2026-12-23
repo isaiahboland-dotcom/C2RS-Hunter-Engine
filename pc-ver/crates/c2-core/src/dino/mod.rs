@@ -53,6 +53,8 @@ mod mee_titan;
 #[cfg(test)]
 mod mee_titan_tests;
 mod mee_trex;
+#[cfg(test)]
+mod path_tests;
 mod place;
 pub mod pose;
 pub mod predation;
