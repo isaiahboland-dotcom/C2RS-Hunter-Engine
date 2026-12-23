@@ -143,18 +143,22 @@ fn runs(modes: Modes) -> Vec<Run> {
 const LARGEST_STEP: usize = 16 * 1024;
 
 /// Memory as it stands, at a scene boundary. Never call it inside a timed
-/// frame: finding the largest block allocates and frees to search.
+/// frame: with `bench-largest-block`, finding the largest block allocates
+/// and frees to search.
 fn memory() -> Memory {
     let used = unsafe { crate::mallinfo() }.uordblks;
     let free = (unsafe { crate::__ctru_heap_size } as usize).saturating_sub(used);
-    let largest = bench_modes::largest(free, LARGEST_STEP, |size| {
-        // The C allocator: a refusal is a null pointer, not the
-        // out-of-memory screen. `black_box` keeps the unused allocation
-        // from being optimised away.
-        let block = std::hint::black_box(unsafe { libc::malloc(size) });
-        let fits = !block.is_null();
-        unsafe { libc::free(block) };
-        fits
+    // `cfg!`, not `#[cfg]`: both builds type-check the search.
+    let largest = cfg!(feature = "bench-largest-block").then(|| {
+        bench_modes::largest(free, LARGEST_STEP, |size| {
+            // The C allocator: a refusal is a null pointer, not the
+            // out-of-memory screen. `black_box` keeps the unused allocation
+            // from being optimised away.
+            let block = std::hint::black_box(unsafe { libc::malloc(size) });
+            let fits = !block.is_null();
+            unsafe { libc::free(block) };
+            fits
+        })
     });
     Memory {
         heap_used: used,

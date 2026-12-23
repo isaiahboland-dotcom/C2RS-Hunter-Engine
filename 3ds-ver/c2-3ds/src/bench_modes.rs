@@ -164,20 +164,23 @@ fn known(value: Option<&str>) -> String {
 pub struct Memory {
     pub heap_used: usize,
     pub heap_free: usize,
-    /// The largest single block the heap could still hand out.
-    pub heap_largest: usize,
+    /// The largest single block the heap could still hand out; `None`: not
+    /// searched for (the build lacks `bench-largest-block`).
+    pub heap_largest: Option<usize>,
     pub linear_free: usize,
 }
 
 impl Memory {
     /// The results file's line, `at` naming the boundary.
     pub fn line(&self, scene: &str, at: &str) -> String {
+        let largest = self
+            .heap_largest
+            .map_or("-".into(), |b| (b / 1024).to_string());
         format!(
-            "# mem {scene} {at}: heap_used_kib={} heap_free_kib={} heap_largest_kib={} \
+            "# mem {scene} {at}: heap_used_kib={} heap_free_kib={} heap_largest_kib={largest} \
              linear_free_kib={}\n",
             self.heap_used / 1024,
             self.heap_free / 1024,
-            self.heap_largest / 1024,
             self.linear_free / 1024,
         )
     }
@@ -371,12 +374,27 @@ mod tests {
         let memory = Memory {
             heap_used: 2048,
             heap_free: 4096,
-            heap_largest: 1024,
+            heap_largest: Some(1024),
             linear_free: 8192,
         };
         assert_eq!(
             memory.line("hunt-32", "loaded"),
             "# mem hunt-32 loaded: heap_used_kib=2 heap_free_kib=4 heap_largest_kib=1 \
+             linear_free_kib=8\n"
+        );
+    }
+
+    #[test]
+    fn a_memory_line_without_the_search_shows_a_dash() {
+        let memory = Memory {
+            heap_used: 2048,
+            heap_free: 4096,
+            heap_largest: None,
+            linear_free: 8192,
+        };
+        assert_eq!(
+            memory.line("hunt-32", "start"),
+            "# mem hunt-32 start: heap_used_kib=2 heap_free_kib=4 heap_largest_kib=- \
              linear_free_kib=8\n"
         );
     }

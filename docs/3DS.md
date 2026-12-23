@@ -366,8 +366,9 @@ builder or cooker that made that part did not record it.
 
 Each scene also has two `# mem` lines, `start` (before it loads) and `loaded`
 (before its first frame), in KiB: `heap_used`, `heap_free`, `heap_largest`
-(the largest single block, to within 16 KiB) and `linear_free`. Memory is not
-read while frames are timed.
+(the largest single block, to within 16 KiB; `-` unless the app was built with
+`--features bench-largest-block`, because the search can change the heap's
+layout) and `linear_free`. Memory is not read while frames are timed.
 
 `-` means not applicable (a survival has no memory plan). Frame times step in
 multiples of the 16.7 ms vblank, so compare `sim`, `world` and `2d` for small
