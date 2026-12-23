@@ -361,6 +361,12 @@ impl Page {
         }
     }
 
+    /// The page's queued checks, for a caller that runs them itself
+    /// (Batch build).
+    pub(crate) fn take_checks(&mut self) -> Vec<crate::jobs::recipe::Check> {
+        std::mem::take(&mut self.requests)
+    }
+
     /// Submit the page's queued checks together to the launcher's one worker.
     pub(crate) fn dispatch(&mut self, handle: &mut crate::jobs::Handle) {
         if self.requests.is_empty() || handle.busy() {

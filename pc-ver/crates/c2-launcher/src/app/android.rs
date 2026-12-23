@@ -318,7 +318,7 @@ impl Launcher {
 
     /// The source tree to rebuild the engine APK from, when the one the
     /// package would carry is older than the engine source.
-    fn stale_engine(&self) -> Option<PathBuf> {
+    pub(super) fn stale_engine(&self) -> Option<PathBuf> {
         if !cfg!(unix) {
             return None;
         }
@@ -343,7 +343,7 @@ impl Launcher {
                 }
                 self.start_job("Building Android package", steps);
             }
-            Err(plan::Blocker::Hard(e)) => self.ui.note = Some((e, theme::red())),
+            Err(e) => self.ui.note = Some((e.why(), theme::red())),
         }
     }
 

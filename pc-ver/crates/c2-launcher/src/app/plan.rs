@@ -11,6 +11,17 @@ pub(super) const NO_SD: &str = "choose the SD card (or a folder) above";
 pub(super) enum Blocker {
     /// Something is missing or refused.
     Hard(String),
+    /// Built only once the player agrees (Batch build; the Build pages ask
+    /// their own questions).
+    Confirmable(String),
+}
+
+impl Blocker {
+    pub(super) fn why(self) -> String {
+        match self {
+            Blocker::Hard(why) | Blocker::Confirmable(why) => why,
+        }
+    }
 }
 
 fn hard<T>(why: impl Into<String>) -> Result<T, Blocker> {

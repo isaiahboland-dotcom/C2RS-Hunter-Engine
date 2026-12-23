@@ -20,6 +20,7 @@ mod animals;
 mod apk_choice;
 mod apk_repair;
 mod apk_target;
+mod batch;
 mod builds;
 mod console_stale;
 mod dhc_hint;
@@ -162,6 +163,44 @@ struct View {
     log_window: bool,
     /// The first-run screens, the repair prompt and what's new.
     sources: sources::SourcesUi,
+    /// The Batch build page.
+    batch: batch::Batch,
+}
+
+impl View {
+    /// A window with nothing open or read yet.
+    fn blank(mode: Mode) -> Self {
+        Self {
+            mode,
+            tab: Tab::Instances,
+            settings_section: Default::default(),
+            note: None,
+            balance: Default::default(),
+            recipe_page: None,
+            recipe_edit: None,
+            instances: Default::default(),
+            build_for: None,
+            fixing: None,
+            dialog: None,
+            #[cfg(feature = "hands-editor")]
+            hands_offer: None,
+            adb_confirm: false,
+            engine_confirm: None,
+            console_stale: None,
+            skip_probe: None,
+            apk_ui_for: None,
+            apk_keep: None,
+            chooser: None,
+            storage: Default::default(),
+            lan: Default::default(),
+            scripts: None,
+            scripts_dir: PathBuf::new(),
+            multiplayer: Default::default(),
+            log_window: false,
+            sources: Default::default(),
+            batch: Default::default(),
+        }
+    }
 }
 
 /// The egui style for the chosen look: colours, square or rounded frames,
@@ -371,33 +410,11 @@ impl Launcher {
             .collect();
         balance.mobile = cfg_mobile(&cfg);
         let ui = View {
-            mode,
-            tab: Tab::Instances,
-            settings_section: Default::default(),
             note: (!notes.is_empty()).then(|| (notes.join("\n"), theme::red())),
             balance,
-            recipe_page: None,
-            recipe_edit: None,
-            instances: Default::default(),
-            build_for: None,
-            fixing: None,
-            dialog: None,
-            #[cfg(feature = "hands-editor")]
-            hands_offer: None,
-            adb_confirm: false,
-            engine_confirm: None,
-            console_stale: None,
-            skip_probe: None,
-            apk_ui_for: None,
-            apk_keep: None,
-            chooser: None,
-            storage: Default::default(),
-            lan: Default::default(),
-            scripts: None,
             scripts_dir: crate::scripts::dir(),
-            multiplayer: multiplayer::MultiplayerLaunch::default(),
-            log_window: false,
             sources: sources::SourcesUi::at_start(&mut cfg, new_player),
+            ..View::blank(mode)
         };
         let update = update::Stage::at_start(cfg.check_updates);
         Self {
@@ -488,7 +505,10 @@ impl Launcher {
                     self.saving_done(r, u);
                 }
                 Ok(crate::jobs::Completion::Sources(report)) => self.sources_report(*report),
+                Ok(crate::jobs::Completion::BatchChecked(found)) => self.batch_checked(found),
+                Ok(crate::jobs::Completion::BatchMissions(found)) => self.batch_missions(found),
                 Err(e) => {
+                    self.ui.batch.stopped();
                     self.ui.apk_keep = None;
                     self.sources_job_failed();
                     if let Some(editor) = &mut self.ui.recipe_edit {

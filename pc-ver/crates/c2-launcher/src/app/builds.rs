@@ -1,6 +1,5 @@
 //! The build buttons: each plans its steps (`plan.rs`) and starts them.
 use super::*;
-use plan::Blocker;
 
 impl Launcher {
     pub(super) fn console_script_mod_blocker(&self) -> Option<String> {
@@ -58,7 +57,7 @@ impl Launcher {
                 }
                 self.probe_then_build(plan.title, plan.steps, plan.probe, plan.files);
             }
-            Err(Blocker::Hard(why)) => self.ui.note = Some((why, theme::red())),
+            Err(e) => self.ui.note = Some((e.why(), theme::red())),
         }
     }
 
@@ -195,8 +194,12 @@ impl Launcher {
         }
         match self.plan_wiiu() {
             Ok(steps) => self.start_job("Building the Wii U installs", steps),
-            Err(Blocker::Hard(why)) if why == plan::NO_SD => {}
-            Err(Blocker::Hard(why)) => self.ui.note = Some((why, theme::red())),
+            Err(e) => {
+                let why = e.why();
+                if why != plan::NO_SD {
+                    self.ui.note = Some((why, theme::red()));
+                }
+            }
         }
     }
 
@@ -206,7 +209,7 @@ impl Launcher {
         }
         match self.plan_windows() {
             Ok(steps) => self.start_job("Building Windows package", steps),
-            Err(Blocker::Hard(why)) => self.ui.note = Some((why, theme::red())),
+            Err(e) => self.ui.note = Some((e.why(), theme::red())),
         }
     }
 }

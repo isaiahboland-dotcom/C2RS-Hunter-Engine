@@ -17,7 +17,7 @@ impl Launcher {
         });
         let file = match tuned {
             Some(b) if !b.is_empty() => {
-                let f = crate::config::data_dir().join("balance-tuned.toml");
+                let f = self.ui.balance.tuned_file();
                 std::fs::write(&f, b.to_toml()).ok().map(|()| f)
             }
             _ => edits.map(|(f, _)| f),

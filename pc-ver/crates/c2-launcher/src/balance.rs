@@ -35,6 +35,8 @@ pub struct Editor {
     /// The mobile game's values for this game's entries (written by the
     /// APK import, `mobile-values.toml`), offered where they differ.
     pub mobile: Option<Balance>,
+    /// Its file, when not the player's own (Batch build's, per instance).
+    at: Option<PathBuf>,
 }
 
 /// The values a balance item can carry: name, read, write.
@@ -121,16 +123,34 @@ impl Editor {
         }
     }
 
+    /// `edits` kept in `file` instead of the player's balance file.
+    pub(crate) fn kept_at(edits: Balance, file: PathBuf) -> Self {
+        Self {
+            at: Some(file),
+            ..Self::over(edits)
+        }
+    }
+
+    /// Where the changes are saved.
+    fn saved_at(&self) -> PathBuf {
+        self.at.clone().unwrap_or_else(path)
+    }
+
+    /// Where the balance with the phone's rules is written.
+    pub fn tuned_file(&self) -> PathBuf {
+        self.saved_at().with_file_name("balance-tuned.toml")
+    }
+
     /// The balance file to pass on, if it changes anything.
     pub fn file(&self) -> Option<PathBuf> {
-        let p = path();
+        let p = self.saved_at();
         (!self.edits.is_empty() && p.exists()).then_some(p)
     }
 
     /// Saves, removing the file when nothing is changed; the message is for
     /// a file set aside to make room.
     pub fn store(&self) -> Result<Option<String>, String> {
-        self.store_to(&path())
+        self.store_to(&self.saved_at())
     }
 
     fn store_to(&self, file: &Path) -> Result<Option<String>, String> {

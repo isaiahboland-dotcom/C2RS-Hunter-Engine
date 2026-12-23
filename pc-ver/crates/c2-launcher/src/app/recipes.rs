@@ -9,22 +9,30 @@ impl Launcher {
         if !self.can_start_operation() {
             return;
         }
-        // No game is lent to an instance: one without its own looks for
-        // its base in the candidates (the old Game tab's game was used, and
-        // instances played it: owner's reports 2026-11-05).
-        let dirs = Vec::new();
-        let candidates = self.base_candidates();
-        match crate::recipe_page::Page::open(&path, self.cfg.remembered(&path), dirs, candidates) {
+        match self.recipe_page_for(&path) {
             Ok(mut p) => {
-                p.set_accepted(self.cfg.accepted_bases.get(&path).cloned());
-                let overlays = self.cfg.accepted_overlays.get(&path).cloned();
-                p.set_accepted_overlays(overlays.unwrap_or_default());
-                p.scan(self.cfg.search_dirs());
                 p.dispatch(&mut self.job);
                 self.ui.recipe_page = Some(p);
             }
             Err(e) => self.ui.note = Some((format!("Not a recipe: {e}"), theme::red())),
         }
+    }
+
+    /// The recipe page of `path`, its checks queued: the folders it was
+    /// last given, the rest looked for in the search folders.
+    pub(super) fn recipe_page_for(&self, path: &Path) -> Result<crate::recipe_page::Page, String> {
+        // No game is lent to an instance: one without its own looks for
+        // its base in the candidates (the old Game tab's game was used, and
+        // instances played it: owner's reports 2026-11-05).
+        let dirs = Vec::new();
+        let candidates = self.base_candidates();
+        let mut p =
+            crate::recipe_page::Page::open(path, self.cfg.remembered(path), dirs, candidates)?;
+        p.set_accepted(self.cfg.accepted_bases.get(path).cloned());
+        let overlays = self.cfg.accepted_overlays.get(path).cloned();
+        p.set_accepted_overlays(overlays.unwrap_or_default());
+        p.scan(self.cfg.search_dirs());
+        Ok(p)
     }
 
     /// The recipe page's recipe in use (its choices taken in), and played.

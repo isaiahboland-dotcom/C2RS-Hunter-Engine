@@ -8,21 +8,22 @@ impl Launcher {
     /// the question is shown and the build waits for the answer. Skipped
     /// without a source tree (an installed launcher).
     pub(super) fn ask_if_console_stale(&mut self, console: Console) -> bool {
+        let Some(root) = self.stale_console(console) else {
+            return false;
+        };
+        self.ui.console_stale = Some((console, root));
+        true
+    }
+
+    /// The source tree a console app older than it was built from.
+    pub(super) fn stale_console(&self, console: Console) -> Option<PathBuf> {
         let name = match console {
             Console::ThreeDs => "c2-3ds.3dsx",
             Console::WiiU => crate::wiiu::APP,
         };
-        let Some(app) = find_tool(name, self.cfg.tools.as_deref()) else {
-            return false;
-        };
-        let Some(root) = source_root(console, &app) else {
-            return false;
-        };
-        if !is_stale(console, &root, &app) {
-            return false;
-        }
-        self.ui.console_stale = Some((console, root));
-        true
+        let app = find_tool(name, self.cfg.tools.as_deref())?;
+        let root = source_root(console, &app)?;
+        is_stale(console, &root, &app).then_some(root)
     }
 
     /// The 3DS rebuild: `cargo 3ds build` in `3ds-ver` with devkitARM on

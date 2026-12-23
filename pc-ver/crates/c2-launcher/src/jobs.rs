@@ -57,6 +57,10 @@ pub(crate) enum Completion {
         )>,
     ),
     Recipe(Vec<crate::recipe_page::Msg>),
+    /// Batch build's instances checked, each as its recipe page would.
+    BatchChecked(Vec<Vec<crate::recipe_page::Msg>>),
+    /// The missions each instance's 3DS build would leave out.
+    BatchMissions(Vec<Vec<crate::skip_list::SkippedMission>>),
     /// A folder from another instance checked against its entry's files.
     ReuseChecked(
         Box<(

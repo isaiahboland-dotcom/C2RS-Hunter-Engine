@@ -81,6 +81,13 @@ impl Page {
         Some((row.entry.clone(), files))
     }
 
+    /// Ticks "Use this folder anyway" for every overlay that differs.
+    pub(crate) fn accept_all_overlays(&mut self) {
+        for row in &mut self.rows {
+            row.accept |= row.differs.is_some();
+        }
+    }
+
     /// The overlays used although they differ, each with its folder (kept by
     /// the launcher for that folder).
     pub fn accepted_overlays(&self) -> BTreeMap<String, PathBuf> {
