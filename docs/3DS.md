@@ -310,7 +310,7 @@ carry the instance's id. `--game` cooks a game folder with nothing added, named
 already cooked, with mods or a recipe (by the launcher or `c2-cook`), and
 keeps the target it was cooked for. Either goes into `SD_DIR/3ds/benchmark/`,
 apart from any install you play. Start `benchmark` on the console and press A
-to run everything (about 25 minutes), X for the observer scenes only, Y for
+to run everything (about 17 minutes), X for the observer scenes only, Y for
 survival and hunt only (B plays the pack normally). START stops it.
 
 | Run | Mode | What it does |
@@ -378,16 +378,15 @@ number (in the file's first line; 2 since survival and hunt were added).
 Emulator timings say nothing about the console.
 
 ### Old 3DS speed-ups under test (`perf_ab.rs`)
-For now the benchmark plays every run three times, so one file compares two
+For now the benchmark plays every run twice, so one file compares two
 changes taken from the OoT 3DS port's Old 3DS notes:
 
 | Rows | Settings |
 |---|---|
 | `<scene>` | both off, as released |
-| `<scene>+flush` | `fast_frame_flush`: a frame's end flushes from the CPU cache only the GPU buffers written that frame, not the whole linear heap |
-| `<scene>+both` | that and `split_animal_buffers`: an animal drawn by index writes only its posed positions each frame (12 bytes a corner, not 24); its texture coordinates stay in a buffer per species written at load |
+| `<scene>+both` | `fast_frame_flush`: a frame's end flushes from the CPU cache only the GPU buffers written that frame, not the whole linear heap; and `split_animal_buffers`: an animal drawn by index writes only its posed positions each frame (12 bytes a corner, not 24); its texture coordinates stay in a buffer per species written at load |
 
-The `state` checksum should match across a run's three rows. On the Old 3DS
+The `state` checksum should match across a run's two rows. On the Old 3DS
 the flush cost lands in `2d` (it ends with the frame end) and the animal writes
 in `world`. To play with either on, set `fast_frame_flush = 1` or
 `split_animal_buffers = 1` in `settings.txt` (no menu entry yet). Both are off

@@ -28,11 +28,7 @@ const GOLD: [u8; 4] = [240, 200, 70, 255];
 /// The `perf_ab.rs` settings each scene is played with, in order: the
 /// suffix its rows' scene names get, `fast_frame_flush`,
 /// `split_animal_buffers`.
-const VARIANTS: [(&str, bool, bool); 3] = [
-    ("", false, false),
-    ("+flush", true, false),
-    ("+both", true, true),
-];
+const VARIANTS: [(&str, bool, bool); 2] = [("", false, false), ("+both", true, true)];
 
 /// Whether this install was built as a benchmark.
 pub fn requested() -> bool {
@@ -73,12 +69,12 @@ fn page(vfs: &Vfs, gpu: &mut Gpu, io: &mut Io, lines: &[String], keys: KeyPad) -
 pub fn offer(vfs: &Vfs, gpu: &mut Gpu, io: &mut Io) -> Choice {
     let lines = [
         "Observer scenes, survivals and hunts,".into(),
-        "each three times, to compare two speed-ups.".into(),
+        "each twice, without and with two speed-ups.".into(),
         "Survival and hunt: the player cannot die.".into(),
         "Leave the console alone while it runs,".into(),
         "plugged in and with the lid open.".into(),
         String::new(),
-        "A: run all (about 25 minutes)".into(),
+        "A: run all (about 17 minutes)".into(),
         "X: observer only    Y: survival and hunt only".into(),
         "B: play normally    START: quit".into(),
     ];
@@ -188,8 +184,8 @@ fn preamble(info: &PackInfo, source: &Source, build: &Build) -> String {
          and attack as in play); observers are never harmed\n\
          # limits: {MAX_PICKS} animals, {MAX_PICKS} weapons, ambient {AMBIENT_CAP}, \
          picked animals {HUNTABLE_LIMIT}, survival wave {SURVIVAL_MAX}\n\
-         # A/B: each scene three times: as released, \"+flush\" with fast_frame_flush, \
-         \"+both\" with fast_frame_flush and split_animal_buffers (perf_ab.rs)\n\
+         # A/B: each scene twice: as released, then \"+both\" with fast_frame_flush \
+         and split_animal_buffers (perf_ab.rs)\n\
          {columns}{extra}\n",
         source = source.line(),
         build = build.lines(),
@@ -214,10 +210,7 @@ pub fn run(vfs: &Vfs, info: &PackInfo, modes: Modes, gpu: &mut Gpu, io: &mut Io)
         &pack_info,
     );
     append(&path, &preamble(info, &source, &build))?;
-    let mut summary = vec![format!(
-        "{:<14} {:>6} {:>6} {:>6}",
-        "fps", "off", "flush", "both"
-    )];
+    let mut summary = vec![format!("{:<14} {:>6} {:>6}", "fps", "off", "both")];
     let list = runs(modes);
     let total = list.len() * VARIANTS.len();
     let mut ladder_ended = false;
