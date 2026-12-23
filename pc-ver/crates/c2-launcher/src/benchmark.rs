@@ -7,7 +7,9 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::config::Target;
+use c2_mods::recipe::{sha256_file, Base, Recipe};
+
+use crate::config::{find_ci, RecipeUse, Target};
 use crate::jobs::Step;
 
 /// The install's name, so a benchmark never touches a played install's
@@ -23,10 +25,61 @@ pub fn folder(sd: &Path) -> PathBuf {
 
 /// What the 3DS benchmark runs.
 pub enum Source<'a> {
-    /// The original game, with nothing added, cooked here.
-    Game(&'a Path),
+    /// A game folder, with nothing added, cooked here, and the name the
+    /// results give it ([`game_name`]).
+    Game(&'a Path, String),
     /// A pack `c2-cook` already made, copied as it is; `cook` is not run.
     Pack(&'a Path),
+}
+
+/// The name of the original game in the results.
+const VANILLA: &str = "vanilla";
+
+/// What the results call the game in `game`: `vanilla` for the original,
+/// else the id of the first of `instances` that is that game on its own
+/// (nothing added, as the benchmark cooks it), else the folder's name.
+/// Games are told apart by their `_RES.TXT`, so a copy of a folder is the
+/// same game.
+pub fn game_name<'a>(game: &Path, instances: impl IntoIterator<Item = &'a RecipeUse>) -> String {
+    let rules = |dir: &Path| {
+        let file = find_ci(&find_ci(dir, "HUNTDAT")?, "_RES.TXT")?;
+        sha256_file(&file).ok()
+    };
+    let cooked = rules(game);
+    let original = crate::sources::bundled::text("c2-vanilla")
+        .and_then(|t| Base::parse(t).ok())
+        .and_then(|mut b| b.files.remove("HUNTDAT/_RES.TXT"));
+    if cooked.is_some() && cooked == original {
+        return VANILLA.into();
+    }
+    let same = |dir: &Path| dir == game || (cooked.is_some() && rules(dir) == cooked);
+    for used in instances {
+        if !used.game.as_deref().is_some_and(same) {
+            continue;
+        }
+        let Ok(r) = Recipe::load(&used.path) else {
+            continue;
+        };
+        if r.mods.is_empty() && r.overlays.is_empty() && r.standalones.is_empty() {
+            if r.recipe.base == "c2-vanilla" {
+                return VANILLA.into();
+            }
+            if !r.recipe.id.is_empty() {
+                return r.recipe.id;
+            }
+        }
+    }
+    // The name alone: the results must not carry the PC's folders.
+    let name = game.file_name().unwrap_or_default().to_string_lossy();
+    name.into_owned()
+}
+
+fn game_marker(name: &str) -> String {
+    if name == VANILLA {
+        format!("source = {VANILLA}\n")
+    } else {
+        format!("source = game\nname = {name}\n")
+    }
 }
 
 /// Cooks or copies the source's pack, copies the app and writes the marker.
@@ -34,7 +87,7 @@ pub fn steps(cook: PathBuf, app: PathBuf, source: Source, sd: &Path, target: Tar
     let dir = folder(sd);
     let pack = dir.join("c2rs.c2pk");
     let (make, marker) = match source {
-        Source::Game(game) => (
+        Source::Game(game, name) => (
             Step::Run {
                 program: cook,
                 args: vec![
@@ -46,7 +99,7 @@ pub fn steps(cook: PathBuf, app: PathBuf, source: Source, sd: &Path, target: Tar
                     pack.display().to_string(),
                 ],
             },
-            "source = vanilla\n".into(),
+            game_marker(&name),
         ),
         Source::Pack(from) => {
             // The name alone: the results must not carry the PC's folders.
@@ -107,7 +160,7 @@ mod tests {
         let s = steps(
             "c2-cook".into(),
             "c2-3ds.3dsx".into(),
-            Source::Game(Path::new("game")),
+            Source::Game(Path::new("game"), "vanilla".into()),
             Path::new("sd"),
             Target::New,
         );
@@ -130,6 +183,35 @@ mod tests {
             matches!(s.get(1), Some(Step::Copy { to, .. }) if to.ends_with("3ds/benchmark/benchmark.3dsx"))
         );
         assert!(matches!(s.get(2), Some(Step::Task(_))));
+    }
+
+    #[test]
+    fn the_game_is_named_for_the_instance_that_is_it_on_its_own() {
+        let dir = std::env::temp_dir().join(format!("c2rs-bench-name-{}", std::process::id()));
+        let game = |folder: &str| {
+            let g = dir.join(folder);
+            std::fs::create_dir_all(g.join("HUNTDAT")).unwrap();
+            std::fs::write(g.join("HUNTDAT/_RES.TXT"), "legends").unwrap();
+            g
+        };
+        let (cooked, copy) = (game("Legends Edition"), game("copy"));
+        let instance = |file: &str, extra: &str| {
+            let path = dir.join(file);
+            let text = format!("[recipe]\nid = \"{file}\"\nbase = \"jphl\"\n{extra}");
+            std::fs::write(&path, text).unwrap();
+            RecipeUse {
+                path,
+                game: Some(copy.clone()),
+                ..Default::default()
+            }
+        };
+        let modded = instance("modded", "[[mods]]\nid = \"m\"\nsha256 = {}\n");
+        let plain = instance("jphl", "");
+        assert_eq!(game_name(&cooked, [&modded, &plain]), "jphl");
+        assert_eq!(game_name(&cooked, [&modded]), "Legends Edition");
+        assert_eq!(game_marker("jphl"), "source = game\nname = jphl\n");
+        assert_eq!(game_marker("vanilla"), "source = vanilla\n");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

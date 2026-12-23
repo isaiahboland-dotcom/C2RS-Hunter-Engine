@@ -58,34 +58,41 @@ pub fn ladder(limit: usize) -> [usize; 4] {
 /// Where the pack on the card came from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Source {
-    /// The pack's name; `None`: the original game, cooked by the builder.
+    /// The pack's name; `None`: a game folder, cooked by the builder.
     pub pack: Option<String>,
+    /// That game's name, `vanilla` for the original.
+    pub game: String,
 }
 
 impl Source {
-    /// From the builder's `benchmark.txt` (`source = pack`, `name = ...`)
-    /// and the pack's `INFO.TXT`, whose own `name` wins when it has one.
+    /// From the builder's `benchmark.txt` (`source = vanilla`, `game` or
+    /// `pack`, the last two with `name = ...`) and the pack's `INFO.TXT`, whose own `name` wins when it has one.
     pub fn read(marker: &str, info: &str) -> Self {
         let marker = kv(marker);
-        let pack = (marker.get("source").map(String::as_str) == Some("pack")).then(|| {
+        let source = marker.get("source").map(String::as_str);
+        let game = match (source, marker.get("name")) {
+            (Some("game"), Some(name)) => clean(name),
+            _ => "vanilla".into(),
+        };
+        let pack = (source == Some("pack")).then(|| {
             let name = kv(info).remove("name");
             let name = name.or_else(|| marker.get("name").cloned());
             clean(&name.unwrap_or_default())
         });
-        Self { pack }
+        Self { pack, game }
     }
 
-    pub fn label(&self) -> &'static str {
+    pub fn label(&self) -> &str {
         match self.pack {
             Some(_) => "pack",
-            None => "vanilla",
+            None => &self.game,
         }
     }
 
     pub fn line(&self) -> String {
         match &self.pack {
             Some(name) => format!("# source: pack \"{name}\"\n"),
-            None => "# source: vanilla\n".into(),
+            None => format!("# source: {}\n", self.game),
         }
     }
 }
@@ -229,6 +236,14 @@ mod tests {
     }
 
     #[test]
+    fn a_games_name_reaches_the_header_and_the_rows() {
+        let source = Source::read("c2rs benchmark install\nsource = game\nname = jphl\n", "");
+        assert_eq!(source.line(), "# source: jphl\n");
+        let columns = Figures::default().columns(Mode::Observer, &source);
+        assert_eq!(columns.split(',').nth(3), Some("jphl"));
+    }
+
+    #[test]
     fn rows_keep_their_columns_and_gain_the_new_ones() {
         let figures = Figures {
             requested: Some(64),
@@ -237,7 +252,8 @@ mod tests {
             skins: 3,
             ..Figures::default()
         };
-        let columns = figures.columns(Mode::Hunt, &Source { pack: None });
+        let vanilla = Source::read("", "");
+        let columns = figures.columns(Mode::Hunt, &vanilla);
         assert_eq!(columns, ",hunt,1,vanilla,64,14,14,3,-,-,-,-,-");
         assert_eq!(columns.split(',').count(), COLUMNS.split(',').count());
         assert_eq!(with_columns("a,b\nc,d\n", ",e"), "a,b,e\nc,d,e\n");

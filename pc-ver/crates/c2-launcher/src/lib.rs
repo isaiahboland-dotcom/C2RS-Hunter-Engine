@@ -355,7 +355,7 @@ pub fn benchmark_cli(args: &[String]) -> Result<std::path::PathBuf, String> {
         Some(t) => return Err(format!("--target is o3ds or n3ds, not {t}")),
     };
     let source = match (&game, &pack) {
-        (Some(g), None) => benchmark::Source::Game(g),
+        (Some(g), None) => benchmark::Source::Game(g, benchmark::game_name(g, [])),
         (None, Some(_)) if asked.is_some() => {
             return Err("--pack keeps the target it was cooked for: leave out --target".into())
         }
@@ -367,7 +367,7 @@ pub fn benchmark_cli(args: &[String]) -> Result<std::path::PathBuf, String> {
         find_tool(n, tools.as_deref()).ok_or_else(|| format!("{n} not found (--tools DIR)"))
     };
     let cook = match source {
-        benchmark::Source::Game(_) => tool("c2-cook")?,
+        benchmark::Source::Game(..) => tool("c2-cook")?,
         benchmark::Source::Pack(_) => PathBuf::new(),
     };
     let steps = benchmark::steps(cook, tool("c2-3ds.3dsx")?, source, &out, target);

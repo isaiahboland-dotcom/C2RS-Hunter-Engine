@@ -304,7 +304,7 @@ Build benchmark, the original game), or:
 c2-3ds-builder --benchmark --game <your Carnivores 2> --out SD_DIR [--tools DIR] [--target o3ds|n3ds]
 c2-3ds-builder --benchmark --pack <pack.c2pk> --out SD_DIR [--tools DIR]
 ```
-`--game` cooks the original game, with nothing added; `--pack` copies a pack
+`--game` cooks a game folder, with nothing added (the button takes the Settings' game folder, not the instance's mods), and the results name it; `--pack` copies a pack
 already cooked, with mods or a recipe (by the launcher or `c2-cook`), and
 keeps the target it was cooked for. Either goes into `SD_DIR/3ds/benchmark/`,
 apart from any install you play. Start `benchmark` on the console and press A
@@ -349,7 +349,7 @@ source and mode with the same value did the same work. After it come:
 
 | Column | Meaning |
 |---|---|
-| `mode`, `invincible`, `source` | `observer`, `survival` or `hunt`; 1 or 0; `vanilla` or `pack` (the pack's name is in the file's `# source` line) |
+| `mode`, `invincible`, `source` | `observer`, `survival` or `hunt`; 1 or 0; the game cooked (`vanilla` for the original, else its instance's or folder's name) or `pack` (the pack's name is in the file's `# source` line) |
 | `requested`, `placed`, `planned` | the step's count; main animals on the map as measuring starts; the plan's most picked animals |
 | `skins` | picked characters loaded |
 | `secrets`, `secrets_dropped` | secret animals planned; the instance rules' ones there was no room for |
