@@ -28,6 +28,8 @@ pub(super) enum MainAction {
     LuaMods,
     Multiplayer,
     Missions,
+    /// The phone's hunter list (switch profile).
+    Profile,
     Custom(String),
 }
 
@@ -54,8 +56,11 @@ impl MenuEntry {
 pub(super) struct Offer {
     /// The phone's kit boards are in use (an APK-built game or `--mobile-menu`).
     pub kit: bool,
-    /// The MORE page is open (the kit's, or the classic board's).
+    /// The MORE page is open (the overlay's kit page, or the classic board's).
     pub more: bool,
+    /// A PC game's picture with the phone's touch buttons over it (the
+    /// overlay): MORE is on its main column.
+    pub overlay: bool,
     /// `survival_modes()` is not empty.
     pub survival: bool,
     /// The instance turned the hardcore hunt ruleset on.
@@ -85,7 +90,10 @@ pub(super) fn region_action(kit: bool, region: u8) -> Option<MainAction> {
         (5, _) => MainAction::Quit,
         (6, _) => MainAction::Stats,
         (7, _) => MainAction::Survival,
+        (8, true) => MainAction::More,
         (8, false) => MainAction::Multiplayer,
+        (9, true) => MainAction::Back,
+        (10, true) => MainAction::Profile,
         _ => return None,
     })
 }
@@ -100,13 +108,27 @@ impl Offer {
                 v.push(MenuEntry::new(a, label));
             }
         };
-        if self.kit {
+        if self.kit && self.more {
+            // The overlay's MORE page: the PC's column, with Back.
+            add(true, Stats, w::STATISTICS);
+            add(true, Options, w::OPTIONS);
+            add(true, Credits, w::CREDITS);
+            add(true, Quit, w::QUIT);
+            add(true, Back, w::BACK);
+        } else if self.kit && self.overlay {
+            add(true, Hunt, w::HUNT);
+            add(self.survival, Survival, w::SURVIVE);
+            add(true, Trophy, w::TROPHY);
+            add(true, Profile, w::PROFILE);
+            add(true, More, w::MORE);
+        } else if self.kit {
             add(true, Hunt, w::HUNT);
             add(self.survival, Survival, w::SURVIVE);
             add(true, Trophy, w::TROPHY);
             add(true, Stats, w::STATISTICS);
             add(true, Options, w::OPTIONS);
             add(true, Credits, w::CREDITS);
+            add(true, Profile, w::PROFILE);
             add(true, Quit, w::QUIT);
         } else if self.more {
             // The classic board's MORE page: the entries of its slots.
@@ -176,7 +198,7 @@ impl Offer {
             MainAction::Survival => self.survival,
             MainAction::Multiplayer => self.multiplayer,
             MainAction::Missions => self.missions && !self.kit,
-            MainAction::More => self.options_is_more,
+            MainAction::More => self.options_is_more || self.overlay,
             MainAction::Back => self.more,
             _ => true,
         }
@@ -188,6 +210,7 @@ impl Menu {
     pub(super) fn offer(&self) -> Offer {
         let mut o = Offer {
             kit: self.kit.is_some(),
+            overlay: self.overlay,
             more: self.more,
             survival: !self.survival_modes().is_empty(),
             missions: self.has_missions(),

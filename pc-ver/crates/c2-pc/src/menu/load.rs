@@ -191,10 +191,23 @@ impl Menu {
         // from the APK has it, a PC game with the UI-only overlay only when
         // its instance does (`is_apk_base`).
         let survive = survival_offered;
+        // A PC game with the phone's overlay: its picture and touch buttons
+        // (the MORE page included). A base game has the phone's own art.
+        let overlay = (kit.is_some() && !is_apk_base(&game_dir, &huntdat))
+            .then(|| kit::Overlay::load(&dir))
+            .flatten();
+        let mut more_board = Board::default();
         let (main, stats_board, quit_board, reg, waiver, delete, options, credits) = match &kit {
             Some(k) => {
-                let b = k.boards(&mut hud, gpu, &game_title(&huntdat), survive);
+                let b = k.boards(
+                    &mut hud,
+                    gpu,
+                    &game_title(&huntdat),
+                    survive,
+                    overlay.as_ref(),
+                );
                 kit_loading = Some(b.loading);
+                more_board = b.more;
                 (
                     b.main, b.stats, b.quit, b.reg, b.waiver, b.delete, b.options, b.credits,
                 )
@@ -333,6 +346,8 @@ impl Menu {
             more_page,
             classic_survival: lists.classic_survival,
             survival_offered,
+            more_board,
+            overlay: overlay.is_some(),
             survival_pick: false,
             name: String::new(),
             picked: None,

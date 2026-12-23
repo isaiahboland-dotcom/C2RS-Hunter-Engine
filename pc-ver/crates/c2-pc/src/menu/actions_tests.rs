@@ -63,22 +63,31 @@ fn mee_regions_7_and_8_are_survival_and_multiplayer_without_the_kit() {
 }
 
 #[test]
-fn kit_regions_are_survive_and_the_options_on_one_menu() {
+fn kit_regions_are_the_phone_buttons_and_the_overlays_more() {
     assert_eq!(region_action(true, 2), Some(Options));
     assert_eq!(region_action(true, 6), Some(Stats));
     assert_eq!(region_action(true, 7), Some(Survival));
-    // The kit's board has no MORE button: its regions 8 and 9 are nothing.
-    assert_eq!(region_action(true, 8), None);
-    assert_eq!(region_action(true, 9), None);
+    assert_eq!(region_action(true, 8), Some(More));
+    assert_eq!(region_action(true, 9), Some(Back));
+    assert_eq!(region_action(true, 10), Some(Profile));
+    assert_eq!(region_action(true, 0), None);
+    // The phone's own main menu has no MORE; the overlay's does.
     assert!(!Offer {
         kit: true,
+        ..Offer::default()
+    }
+    .offers(&More));
+    assert!(Offer {
+        kit: true,
+        overlay: true,
         ..Offer::default()
     }
     .offers(&More));
 }
 
 #[test]
-fn kit_main_menu_holds_every_option() {
+fn kit_main_menus_hold_every_option() {
+    // The phone's main menu: every option, Profile beside Quit.
     let main = Offer {
         kit: true,
         survival: true,
@@ -86,7 +95,7 @@ fn kit_main_menu_holds_every_option() {
     };
     assert_eq!(
         actions(main),
-        [Hunt, Survival, Trophy, Stats, Options, Credits, Quit]
+        [Hunt, Survival, Trophy, Stats, Options, Credits, Profile, Quit]
     );
     let no_survival = Offer {
         survival: false,
@@ -94,9 +103,19 @@ fn kit_main_menu_holds_every_option() {
     };
     assert_eq!(
         actions(no_survival),
-        [Hunt, Trophy, Stats, Options, Credits, Quit]
+        [Hunt, Trophy, Stats, Options, Credits, Profile, Quit]
     );
-    // No MORE button, and the kit's other extras stay off.
+    // The overlay: the PC's column, with MORE; its MORE page has Back.
+    let overlay = Offer {
+        overlay: true,
+        ..main
+    };
+    assert_eq!(actions(overlay), [Hunt, Survival, Trophy, Profile, More]);
+    let page = Offer {
+        more: true,
+        ..overlay
+    };
+    assert_eq!(actions(page), [Stats, Options, Credits, Quit, Back]);
     assert!(!main.offers(&More) && !main.offers(&Multiplayer) && !main.offers(&Missions));
 }
 
@@ -329,7 +348,10 @@ fn kit_and_unpatched_boards_keep_options() {
         options_is_more: false,
         ..Offer::default()
     };
-    assert_eq!(actions(kit), [Hunt, Trophy, Stats, Options, Credits, Quit]);
+    assert_eq!(
+        actions(kit),
+        [Hunt, Trophy, Stats, Options, Credits, Profile, Quit]
+    );
     assert_eq!(region_action(false, 2), Some(Options));
     assert!(actions(Offer::default()).contains(&Options));
     assert!(!actions(Offer::default()).contains(&More));

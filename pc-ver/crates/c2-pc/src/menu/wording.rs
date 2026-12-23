@@ -27,11 +27,10 @@ pub(super) const MODDED: &str = "MODDED";
 pub(super) const HARDCORE: &str = "HARDCORE";
 
 /// The phone kit's statistics and registration pages.
-pub(super) const NAME: &str = "NAME";
-pub(super) const POINTS: &str = "POINTS";
 pub(super) const LAST_HUNT: &str = "LAST HUNT";
 pub(super) const OVERALL: &str = "OVERALL";
 pub(super) const RECORDS: &str = "RECORDS";
+pub(super) const PROFILE: &str = "PROFILE";
 pub(super) const PLEASE_REGISTER: &str = "PLEASE REGISTER";
 pub(super) const DELETE: &str = "DELETE";
 pub(super) const CANCEL: &str = "CANCEL";
@@ -64,11 +63,10 @@ mod tests {
             (CLASSIC, "CLASSIC"),
             (MODDED, "MODDED"),
             (HARDCORE, "HARDCORE"),
-            (NAME, "NAME"),
-            (POINTS, "POINTS"),
             (LAST_HUNT, "LAST HUNT"),
             (OVERALL, "OVERALL"),
             (RECORDS, "RECORDS"),
+            (PROFILE, "PROFILE"),
             (PLEASE_REGISTER, "PLEASE REGISTER"),
             (DELETE, "DELETE"),
             (CANCEL, "CANCEL"),

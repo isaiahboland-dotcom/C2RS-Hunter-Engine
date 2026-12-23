@@ -92,6 +92,15 @@ impl Menu {
         }
     }
 
+    /// The hunter list (Profile, or the name field): the registration
+    /// screen with the signed-in hunter picked.
+    fn open_profiles(&mut self) {
+        self.name = self.me().map(|p| p.player_name()).unwrap_or_default();
+        self.picked = self.player;
+        (self.more, self.stats) = (false, false);
+        self.screen = Screen::Register;
+    }
+
     pub(super) fn update_main(&mut self, input: &Input, region: u8) {
         // The kit's statistics pop-up: a click or Escape closes it, and
         // nothing under it reacts.
@@ -174,12 +183,10 @@ impl Menu {
             self.open_multiplayer();
             return;
         }
-        // The name field: change hunter.
-        if inside(self.cursor, (84.0, 4.0, 272.0, 34.0)) {
-            self.name = self.me().map(|p| p.player_name()).unwrap_or_default();
-            self.picked = self.player;
-            self.stats = false;
-            self.screen = Screen::Register;
+        // The name field (the classic board's and the overlay's top bar):
+        // change hunter. The phone's main menu has Profile for that.
+        if (!kit || self.overlay) && inside(self.cursor, (84.0, 4.0, 272.0, 34.0)) {
+            self.open_profiles();
             return;
         }
         match action {
@@ -196,7 +203,11 @@ impl Menu {
             Some(MainAction::Credits) if !self.dinopedia_incompatible => {
                 self.screen = Screen::Credits
             }
-            Some(MainAction::Quit) => self.screen = Screen::Quit,
+            Some(MainAction::Profile) => self.open_profiles(),
+            Some(MainAction::Quit) => {
+                self.more = false;
+                self.screen = Screen::Quit;
+            }
             Some(MainAction::More) => (self.more, self.stats) = (true, false),
             Some(MainAction::Back) => (self.more, self.stats) = (false, false),
             Some(MainAction::Stats) => {
@@ -217,6 +228,8 @@ impl Menu {
             } else {
                 &self.stats_board
             }
+        } else if self.more && self.kit.is_some() {
+            &self.more_board
         } else if self.more && more {
             &self.more_page.board
         } else if more {
@@ -253,8 +266,9 @@ impl Menu {
         }
         let Some(p) = self.me() else { return };
         let kit = self.kit.is_some();
-        // The kit's statistics pop-up covers the name and points.
-        if !(kit && self.stats) {
+        // The overlay's top bar shows the hunter; the phone's main menu does
+        // not, and the statistics pop-up covers it.
+        if !kit || (self.overlay && !self.stats) {
             self.text(out, 92.0, 14.0, 16.0, SAND, &p.player_name());
             self.text(out, 474.0, 14.0, 16.0, SAND, &p.score.to_string());
         }

@@ -17,7 +17,7 @@ mod cutout;
 
 /// An RGBA picture.
 #[derive(Clone)]
-struct Pic {
+pub(super) struct Pic {
     w: usize,
     h: usize,
     px: Vec<u8>,
@@ -210,6 +210,8 @@ pub(super) enum Part<'a> {
     /// The picture behind it all, filling the window (drawn apart: the
     /// board is the 800 x 600 middle of a wider screen).
     Back(&'a str),
+    /// A PC board's whole picture, drawn 1:1 over the canvas.
+    Picture(&'a Pic),
     /// A sprite filling a rectangle.
     Art(&'a str, Rect),
     /// A darkened panel.
@@ -238,6 +240,7 @@ impl Kit {
         for p in parts {
             match *p {
                 Part::Back(name) => back = self.image(name, hud, gpu),
+                Part::Picture(pic) => c.blit(pic, FULL, 1.0),
                 Part::Art(name, r) => {
                     if let Some(s) = self.sprite(name) {
                         c.blit(&s, r, 1.0);
@@ -363,9 +366,33 @@ impl KitFont {
     }
 }
 
+/// The PC board a phone overlay draws over: its picture, and the five boxes
+/// of its left button column (where the touch buttons go).
+pub(crate) struct Overlay {
+    picture: Pic,
+    column: [Rect; 5],
+}
+
+impl Overlay {
+    /// The overlay over the PC game whose MENU frames are in `dir`.
+    pub(crate) fn load(dir: &Path) -> Option<Self> {
+        let art = super::patch::overlay_art(dir)?;
+        Some(Self {
+            picture: Pic {
+                w: CW as usize,
+                h: CH as usize,
+                px: art.rgba,
+            },
+            column: art.column,
+        })
+    }
+}
+
 /// The menus' boards, composed.
 pub(super) struct Boards {
     pub main: Board,
+    /// The overlay's MORE page (an empty board over the phone's art).
+    pub more: Board,
     pub stats: Board,
     pub quit: Board,
     pub reg: Board,
@@ -378,14 +405,14 @@ pub(super) struct Boards {
 
 const FULL: Rect = (0.0, 0.0, CW, CH);
 
-/// The kit's main-menu buttons: (region, rectangle, word). Two
-/// columns of rows (Hunt and Survive, Trophy and Statistics, Options and
-/// Credits) with Quit alone below. Survive's place is empty unless offered.
-/// The right column ends at x 524, inside the canvas.
+/// The phone's main-menu buttons over its own art: (region, rectangle,
+/// word). Two columns of rows (Hunt and Survive, Trophy and Statistics,
+/// Options and Credits) with Profile and Quit on the last. The columns are
+/// 234 wide, 16 apart, centred on x 400. Survive's place is empty unless
+/// offered.
 fn apk_grid(survive: bool) -> Vec<(u8, Rect, &'static str)> {
-    const LEFT: f32 = 48.0;
-    const RIGHT: f32 = 290.0;
-    const QUIT_X: f32 = 169.0;
+    const LEFT: f32 = 158.0;
+    const RIGHT: f32 = 408.0;
     let row = |i: usize| 254.0 + i as f32 * 73.0;
     [
         (1, LEFT, 0, w::HUNT),
@@ -394,7 +421,8 @@ fn apk_grid(survive: bool) -> Vec<(u8, Rect, &'static str)> {
         (6, RIGHT, 1, w::STATISTICS),
         (2, LEFT, 2, w::OPTIONS),
         (4, RIGHT, 2, w::CREDITS),
-        (5, QUIT_X, 3, w::QUIT),
+        (10, LEFT, 3, w::PROFILE),
+        (5, RIGHT, 3, w::QUIT),
     ]
     .into_iter()
     .filter(|&(id, ..)| survive || id != 7)
@@ -402,18 +430,14 @@ fn apk_grid(survive: bool) -> Vec<(u8, Rect, &'static str)> {
     .collect()
 }
 
-/// The kit's main menu: the phone's picture and logo, the hunter's name and
-/// points (where the MORE page had them), and the [`apk_grid`] buttons.
-fn apk_main_parts(survive: bool) -> Vec<Part<'static>> {
+/// The phone's main menu over its own art: the background, the logo and the
+/// [`apk_grid`] buttons.
+fn phone_main_parts(survive: bool) -> Vec<Part<'static>> {
     use Part::*;
     let mut p = vec![
         Back("menu_main_background"),
-        Art("menu_main_logo", (10.0, 44.0, 588.0, 156.0)),
-        Art("menu_main_pro", (590.0, 168.0, 92.0, 50.0)),
-        Panel((8.0, 6.0, 300.0, 34.0)),
-        Words(16.0, 13.0, w::NAME, false),
-        Panel((380.0, 6.0, 200.0, 34.0)),
-        Words(388.0, 13.0, w::POINTS, false),
+        Art("menu_main_logo", (130.0, 44.0, 588.0, 156.0)),
+        Art("menu_main_pro", (710.0, 168.0, 92.0, 50.0)),
     ];
     p.extend(
         apk_grid(survive)
@@ -423,14 +447,58 @@ fn apk_main_parts(survive: bool) -> Vec<Part<'static>> {
     p
 }
 
-/// The statistics pop-up: the main menu under a dim, a panel with the
-/// headings of the last hunt, the overall figures and the records (their
-/// figures are drawn over it by `main_menu::draw_stats_popup`), and a
-/// button to close it. A click anywhere closes it (`update_main`).
-fn stats_popup_parts(survive: bool) -> Vec<Part<'static>> {
+/// A PC board's picture with the touch buttons in its left column: one
+/// button per slot that has a word (`None` leaves the slot empty).
+fn pc_column_parts<'a>(o: &'a Overlay, words: [Option<(u8, &'static str)>; 5]) -> Vec<Part<'a>> {
     use Part::*;
-    let mut p = apk_main_parts(survive);
-    p.extend([
+    let mut p = vec![Picture(&o.picture)];
+    for (slot, word) in o.column.iter().zip(words) {
+        if let Some((id, word)) = word {
+            p.push(Button(id, *slot, "button_med_01", word));
+        }
+    }
+    p
+}
+
+/// The main menu: the phone's over its art, or over a PC game's picture
+/// its left column (Hunt, Survive when offered, Trophy, Profile, More).
+fn main_menu_parts(survive: bool, overlay: Option<&Overlay>) -> Vec<Part<'_>> {
+    match overlay {
+        Some(o) => pc_column_parts(
+            o,
+            [
+                Some((1, w::HUNT)),
+                survive.then_some((7, w::SURVIVE)),
+                Some((3, w::TROPHY)),
+                Some((10, w::PROFILE)),
+                Some((8, w::MORE)),
+            ],
+        ),
+        None => phone_main_parts(survive),
+    }
+}
+
+/// The MORE page over a PC game's picture: Statistics, Options, Credits,
+/// Quit and Back in its left column.
+fn more_parts(o: &Overlay) -> Vec<Part<'_>> {
+    pc_column_parts(
+        o,
+        [
+            Some((6, w::STATISTICS)),
+            Some((2, w::OPTIONS)),
+            Some((4, w::CREDITS)),
+            Some((5, w::QUIT)),
+            Some((9, w::BACK)),
+        ],
+    )
+}
+
+/// The statistics pop-up's parts, added over the board it opens from: a dim,
+/// the popup's art and headings (the figures are drawn by `main_menu`), and
+/// a button to close it. A click anywhere closes it (`update_main`).
+fn stats_popup_tail() -> Vec<Part<'static>> {
+    use Part::*;
+    vec![
         Panel(FULL),
         Art("base_popup_background", (150.0, 30.0, 500.0, 540.0)),
         Words(176.0, 52.0, w::STATISTICS, true),
@@ -438,18 +506,35 @@ fn stats_popup_parts(survive: bool) -> Vec<Part<'static>> {
         Words(176.0, 236.0, w::OVERALL, true),
         Words(340.0, 96.0, w::RECORDS, true),
         Button(1, (283.0, 486.0, 234.0, 52.0), "button_med_01", w::BACK),
-    ]);
-    p
+    ]
 }
 
 impl Kit {
-    /// The boards of the menus. Every kit game's main menu is the phone's
-    /// (`apk_main_parts`); its statistics are a pop-up over it.
-    pub(super) fn boards(&self, hud: &mut Hud, gpu: &Gpu, title: &str, survive: bool) -> Boards {
+    /// The boards of the menus. A phone game's main menu is the phone's; a
+    /// PC game with the overlay has the PC's picture and touch buttons in its
+    /// column, with MORE. The statistics pop-up opens over the board it is
+    /// asked from (the MORE page over an overlay).
+    pub(super) fn boards(
+        &self,
+        hud: &mut Hud,
+        gpu: &Gpu,
+        title: &str,
+        survive: bool,
+        overlay: Option<&Overlay>,
+    ) -> Boards {
         use Part::*;
-        let main_parts = apk_main_parts(survive);
+        let main_parts = main_menu_parts(survive, overlay);
         let main = self.board(hud, gpu, &main_parts);
-        let stats = self.board(hud, gpu, &stats_popup_parts(survive));
+        let more = match overlay {
+            Some(o) => self.board(hud, gpu, &more_parts(o)),
+            None => Board::default(),
+        };
+        let mut stats_parts = match overlay {
+            Some(o) => more_parts(o),
+            None => phone_main_parts(survive),
+        };
+        stats_parts.extend(stats_popup_tail());
+        let stats = self.board(hud, gpu, &stats_parts);
         let mut quit_parts = main_parts;
         quit_parts.append(&mut vec![
             Panel(FULL),
@@ -544,6 +629,7 @@ impl Kit {
         );
         Boards {
             main,
+            more,
             stats,
             quit,
             reg,
@@ -752,16 +838,22 @@ mod apk_grid_tests {
         let grid = apk_grid(true);
         let mut ids: Vec<u8> = grid.iter().map(|b| b.0).collect();
         ids.sort_unstable();
-        assert_eq!(ids, [1, 2, 3, 4, 5, 6, 7]);
+        assert_eq!(ids, [1, 2, 3, 4, 5, 6, 7, 10]);
         for (i, (_, a, _)) in grid.iter().enumerate() {
-            // Inside the canvas.
-            assert!(a.0 + a.2 <= CW && a.1 + a.3 <= CH, "{a:?}");
+            assert!(a.0 >= 0.0 && a.0 + a.2 <= CW && a.1 + a.3 <= CH, "{a:?}");
             for (_, b, _) in &grid[i + 1..] {
                 let apart =
                     a.0 + a.2 <= b.0 || b.0 + b.2 <= a.0 || a.1 + a.3 <= b.1 || b.1 + b.3 <= a.1;
                 assert!(apart, "{a:?} overlaps {b:?}");
             }
         }
+        // Centred on the 800-wide board.
+        let left = grid.iter().map(|b| b.1 .0).fold(f32::MAX, f32::min);
+        let right = grid.iter().map(|b| b.1 .0 + b.1 .2).fold(0.0, f32::max);
+        assert!(
+            ((left + right) / 2.0 - CW / 2.0).abs() < 0.5,
+            "{left} {right}"
+        );
         // Without Survive its place stays empty, the rest keep their rectangles.
         let plain = apk_grid(false);
         assert_eq!(plain.len(), grid.len() - 1);

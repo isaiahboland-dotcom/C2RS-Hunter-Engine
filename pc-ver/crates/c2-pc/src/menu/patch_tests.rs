@@ -684,3 +684,56 @@ fn unreadable_button_gets_a_badge_and_keeps_its_art() {
 fn page_rejects_wrongly_sized_art() {
     assert!(build_page(&[0; 16], &[0; 16], &[0; 4]).is_none());
 }
+
+/// A main-board hit map (half resolution) with the given regions' boxes,
+/// given in full-resolution pixels as `(region, x0, y0, x1, y1)`.
+fn hit_map(boxes: &[(u8, usize, usize, usize, usize)]) -> Vec<u8> {
+    let mut hit = vec![0u8; W / 2 * (H / 2)];
+    for &(r, x0, y0, x1, y1) in boxes {
+        for y in y0 / 2..=y1 / 2 {
+            for x in x0 / 2..=x1 / 2 {
+                hit[y * (W / 2) + x] = r;
+            }
+        }
+    }
+    hit
+}
+
+/// The vanilla left column: five 284 x 70 buttons from y 214.
+fn vanilla_column(skip: Option<u8>) -> Vec<u8> {
+    let boxes: Vec<_> = (1u8..=5)
+        .filter(|r| Some(*r) != skip)
+        .map(|r| {
+            let y = 214 + 70 * (r as usize - 1);
+            (r, 22, y, 305, y + 69)
+        })
+        .collect();
+    hit_map(&boxes)
+}
+
+#[test]
+fn the_column_slots_cover_the_five_left_buttons() {
+    let slots = column_slots(&vanilla_column(None)).expect("five buttons");
+    // One slot per button, each inside the column, the gap kept.
+    for (i, s) in slots.iter().enumerate() {
+        assert_eq!(s.0, 22.0);
+        assert_eq!(s.2, 284.0);
+        assert!(s.1 >= 214.0 + 70.0 * i as f32 && s.1 + s.3 <= 214.0 + 70.0 * (i + 1) as f32);
+    }
+    assert!(slots[0].1 < slots[1].1 && slots[4].1 + slots[4].3 <= 564.0);
+}
+
+#[test]
+fn a_missing_region_still_gives_five_slots() {
+    // Bilewaters has no region 3: the column is still five rows.
+    let slots = column_slots(&vanilla_column(Some(3))).expect("four buttons");
+    assert_eq!(slots.len(), 5);
+    assert!(slots[4].1 + slots[4].3 <= 564.0);
+}
+
+#[test]
+fn a_column_needs_two_regions() {
+    let one = hit_map(&[(1, 22, 214, 305, 283)]);
+    assert!(column_slots(&one).is_none());
+    assert!(column_slots(&hit_map(&[])).is_none());
+}

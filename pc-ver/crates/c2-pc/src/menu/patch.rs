@@ -821,6 +821,101 @@ fn stamp(img: &mut [u8], cov: &Coverage, fg: [u8; 3], bloom: bool) {
     }
 }
 
+/// The PC board for a phone overlay: its idle picture (the PC's background,
+/// logo and top bar) with its button wording blurred out (the left column
+/// and the top bar's STATISTICS), and the five boxes of the left column,
+/// where the phone's touch buttons are laid over the blur.
+pub(super) struct OverlayArt {
+    pub rgba: Vec<u8>,
+    pub column: [Rect; 5],
+}
+
+/// The overlay's art from the PC game's `dir` (its MENU frames). `None`
+/// when the board is missing, not the 800x600 one, or has no left column.
+pub(super) fn overlay_art(dir: &Path) -> Option<OverlayArt> {
+    let t = board::read_tga(dir, "MENUM.TGA").filter(|t| t.width == W && t.height == H)?;
+    let mut rgba = c2_core::color::image_to_rgba8(&t.pixels, false);
+    let hit = std::fs::read(find_file(dir, "MAIN_MAP.RAW")?)
+        .ok()
+        .filter(|h| h.len() == W / 2 * (H / 2))?;
+    let column = column_slots(&hit)?;
+    // The PC's own wording must not show: the left column's boxes (under the
+    // touch buttons, and under any slot left empty) and region 6, the top
+    // bar's STATISTICS, which is too small for [`plan`] to erase.
+    for region in (1..=6).filter_map(|r| button_box(&hit, r)) {
+        blur_box(&mut rgba, region.0, STATS_BLUR);
+    }
+    Some(OverlayArt { rgba, column })
+}
+
+/// Blur radius (pixels) of the PC wording boxes in an overlay (the words stay unreadable).
+const STATS_BLUR: usize = 14;
+
+/// The five slots of the PC's left column: the boxes of regions 1 to 5 taken
+/// together, cut into five equal rows with a small gap. `None` when fewer
+/// than two of the regions exist.
+pub(super) fn column_slots(hit: &[u8]) -> Option<[Rect; 5]> {
+    let boxes: Vec<Bx> = (1..=5)
+        .filter_map(|r| button_box(hit, r).map(|(b, _)| b))
+        .collect();
+    if boxes.len() < 2 {
+        return None;
+    }
+    let x0 = boxes.iter().map(|b| b.x0).min()?;
+    let x1 = boxes.iter().map(|b| b.x1).max()?;
+    let y0 = boxes.iter().map(|b| b.y0).min()?;
+    let y1 = boxes.iter().map(|b| b.y1).max()?;
+    let row = (y1 - y0 + 1) as f32 / 5.0;
+    let gap = 2.0;
+    let mut slots = [(0.0, 0.0, 0.0, 0.0); 5];
+    for (i, slot) in slots.iter_mut().enumerate() {
+        let y = y0 as f32 + i as f32 * row;
+        *slot = (x0 as f32, y + gap, (x1 - x0 + 1) as f32, row - 2.0 * gap);
+    }
+    Some(slots)
+}
+
+/// Blurs the pixels in `b` with a box of radius `r` (two separable passes,
+/// clamped at the picture's edges). The box is read as it was before, so the
+/// blur does not spread across it as it goes.
+fn blur_box(img: &mut [u8], b: Bx, r: usize) {
+    let src = img.to_vec();
+    let top = b.y0.saturating_sub(r);
+    let bottom = (b.y1 + r).min(H - 1);
+    let cols = b.w();
+    // Horizontal pass over the rows the vertical pass reads.
+    let mut mid = vec![[0f32; 3]; (bottom - top + 1) * cols];
+    for y in top..=bottom {
+        for (ci, x) in (b.x0..=b.x1).enumerate() {
+            let (xa, xb) = (x.saturating_sub(r), (x + r).min(W - 1));
+            let mut sum = [0f32; 3];
+            for xx in xa..=xb {
+                let c = px(&src, xx, y);
+                for k in 0..3 {
+                    sum[k] += f32::from(c[k]);
+                }
+            }
+            let n = (xb - xa + 1) as f32;
+            mid[(y - top) * cols + ci] = sum.map(|v| v / n);
+        }
+    }
+    // Vertical pass, written into the box.
+    for y in b.y0..=b.y1 {
+        let (ya, yb) = (y.saturating_sub(r), (y + r).min(H - 1));
+        for (ci, x) in (b.x0..=b.x1).enumerate() {
+            let mut sum = [0f32; 3];
+            for yy in ya..=yb {
+                let m = mid[(yy - top) * cols + ci];
+                for k in 0..3 {
+                    sum[k] += m[k];
+                }
+            }
+            let n = (yb - ya + 1) as f32;
+            set(img, x, y, sum.map(|v| (v / n).round() as u8));
+        }
+    }
+}
+
 #[cfg(test)]
 #[path = "patch_tests.rs"]
 mod tests;
