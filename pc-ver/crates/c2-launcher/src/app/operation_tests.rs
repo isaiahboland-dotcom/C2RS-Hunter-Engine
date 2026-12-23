@@ -642,7 +642,7 @@ fn script_mod_instances_are_refused_for_3ds_and_wiiu() {
     app.build_3ds_now(None);
     assert!(!app.busy());
 
-    app.build_wiiu_now();
+    app.build_wiiu_now(None);
     assert!(!app.busy());
 }
 

@@ -141,7 +141,8 @@ impl Launcher {
             _ => return None,
         };
         let rebuild = match platform {
-            Destination::ThreeDs => Self::three_ds_rebuild_step(&root).is_some(),
+            Destination::ThreeDs => Self::console_rebuild_step(Console::ThreeDs, &root).is_some(),
+            Destination::WiiU => Self::console_rebuild_step(Console::WiiU, &root).is_some(),
             Destination::Android => true,
             _ => false,
         };
