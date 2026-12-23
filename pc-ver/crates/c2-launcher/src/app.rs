@@ -48,6 +48,7 @@ mod other_games;
 mod phone;
 mod picks;
 mod picture;
+mod plan;
 mod play;
 mod recipes;
 mod screen;

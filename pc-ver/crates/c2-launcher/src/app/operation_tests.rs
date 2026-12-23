@@ -5,6 +5,7 @@ use crate::jobs::Job;
 mod accepted_base;
 mod first_run;
 mod overlay;
+mod plans;
 
 pub(super) fn launcher() -> Launcher {
     Launcher {

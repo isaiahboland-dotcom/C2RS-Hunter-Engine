@@ -330,7 +330,7 @@ impl Launcher {
     /// Builds the package; with `rebuild` (a source tree) the engine APK is
     /// rebuilt first by `android-ver/build-apk.sh`.
     fn start_android_build(&mut self, rebuild: Option<PathBuf>) {
-        match self.android_steps() {
+        match self.plan_android() {
             Ok(mut steps) => {
                 if let Some(root) = &rebuild {
                     steps.insert(
@@ -343,7 +343,7 @@ impl Launcher {
                 }
                 self.start_job("Building Android package", steps);
             }
-            Err(e) => self.ui.note = Some((e, theme::red())),
+            Err(plan::Blocker::Hard(e)) => self.ui.note = Some((e, theme::red())),
         }
     }
 
@@ -426,122 +426,5 @@ impl Launcher {
         }
         let app = crate::android::app_package(&self.cfg.android_name);
         Ok(crate::android::install_steps(&adb, &out, &app))
-    }
-
-    fn android_steps(&self) -> Result<Vec<Step>, String> {
-        let r = self
-            .active_recipe()
-            .ok_or("Choose a saved instance first.")?;
-        let tools = self.cfg.tools.as_deref();
-        let pc = find_tool("c2-pc", tools).ok_or("c2-pc not found in the tools folder.")?;
-        let apk = find_tool(crate::android::APK, tools).ok_or(
-            "c2rs.apk not found. Build it with android-ver/build-apk.sh, then set the tools \
-             folder in Settings.",
-        )?;
-        crate::android::validate_apk(&apk)?;
-        let games = self.recipe_game_with_overlays(r);
-        let base = games
-            .first()
-            .ok_or("Set the instance's base game first.")?
-            .clone();
-        crate::android::validate_base(&base)?;
-        let work = crate::config::data_dir()
-            .join("android")
-            .join(install_name(&r.id()));
-        let mut args = vec![
-            "recipe".into(),
-            "build".into(),
-            r.path.display().to_string(),
-            "--base".into(),
-            base.display().to_string(),
-        ];
-        for overlay in games.iter().skip(1) {
-            args.extend(["--overlay".into(), overlay.display().to_string()]);
-        }
-        args.extend(r.mods_args());
-        args.extend(self.cfg.accept_base_args(r));
-        args.extend(self.cfg.accept_overlay_args(r));
-        args.extend(["--out".into(), work.display().to_string()]);
-        let out = self
-            .cfg
-            .android_out
-            .as_ref()
-            .ok_or("Choose an output folder.")?
-            .join(install_name(&r.id()));
-        // The app takes no arguments: the balance goes beside the game.
-        let balance = self
-            .balance_args()
-            .windows(2)
-            .find(|p| p[0] == "--balance")
-            .map(|p| PathBuf::from(&p[1]));
-        let survival = !self.survival_args().is_empty();
-        let multiplayer = self.cfg.multiplayer;
-        // The APK is relabelled and given the game's launcher icon: as an
-        // app of its own when named, else as the shared app. Without the
-        // SDK's tools only a name needs them.
-        let name = self.cfg.android_name.trim().to_string();
-        let named = !name.is_empty();
-        let app = crate::android::app_package(&name);
-        let label = if named {
-            name
-        } else {
-            crate::android::LABEL.to_string()
-        };
-        let sdk = match crate::android::rename::find_sdk() {
-            Ok(sdk) => Some(sdk),
-            Err(e) if named => return Err(e),
-            Err(_) => None,
-        };
-        let renamed = work.with_extension("apk-build");
-        let app_id = app.clone();
-        let steps = vec![
-            Step::Run { program: pc, args },
-            Step::Task(Box::new(move |job| {
-                let apk = match &sdk {
-                    Some(sdk) => {
-                        let icon_path = work.join("HUNTDAT").join("MOBILE").join("ICON.PNG");
-                        let icon = std::fs::read(&icon_path).ok();
-                        if named {
-                            job.log(format!("Naming the app \"{label}\" ({app_id})"));
-                        }
-                        if icon.is_none() {
-                            job.log("No launcher icon in the game: the app keeps the default");
-                        }
-                        crate::android::rename::renamed_apk(
-                            sdk,
-                            &apk,
-                            &label,
-                            &app_id,
-                            icon.as_deref(),
-                            &renamed,
-                        )?
-                    }
-                    None => {
-                        job.log("Android SDK not found: the APK is used as it is (no icon)");
-                        apk
-                    }
-                };
-                crate::android::package(
-                    &work,
-                    &base,
-                    &apk,
-                    balance.as_deref(),
-                    survival,
-                    multiplayer,
-                    &app_id,
-                    &out,
-                )
-                .map_err(|e| e.to_string())?;
-                let game = out.join("files/game");
-                match crate::hands::bake(&game, &crate::hands::player()) {
-                    Ok(0) => {}
-                    Ok(n) => job.log(format!("Your weapon hands for {n} model(s) go with it")),
-                    Err(e) => return Err(format!("{}: {e}", game.display())),
-                }
-                job.log(format!("Android package ready: {}", out.display()));
-                Ok(())
-            })),
-        ];
-        Ok(steps)
     }
 }
