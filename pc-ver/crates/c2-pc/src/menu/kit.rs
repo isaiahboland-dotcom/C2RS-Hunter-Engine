@@ -366,7 +366,6 @@ impl KitFont {
 /// The menus' boards, composed.
 pub(super) struct Boards {
     pub main: Board,
-    pub more: Board,
     pub stats: Board,
     pub quit: Board,
     pub reg: Board,
@@ -379,10 +378,10 @@ pub(super) struct Boards {
 
 const FULL: Rect = (0.0, 0.0, CW, CH);
 
-/// The APK base game's main-menu buttons: (region, rectangle, word). Two
+/// The kit's main-menu buttons: (region, rectangle, word). Two
 /// columns of rows (Hunt and Survive, Trophy and Statistics, Options and
 /// Credits) with Quit alone below. Survive's place is empty unless offered.
-/// The right column ends at x 524, clear of the statistics panel (x 532).
+/// The right column ends at x 524, inside the canvas.
 fn apk_grid(survive: bool) -> Vec<(u8, Rect, &'static str)> {
     const LEFT: f32 = 48.0;
     const RIGHT: f32 = 290.0;
@@ -403,24 +402,19 @@ fn apk_grid(survive: bool) -> Vec<(u8, Rect, &'static str)> {
     .collect()
 }
 
-/// The APK base game's main menu: the phone's picture and logo, the hunter's
-/// name and points (where the MORE page had them), and the [`apk_grid`]
-/// buttons. `pro`: the phone's "pro" picture, left off the statistics board.
-fn apk_main_parts(survive: bool, pro: bool) -> Vec<Part<'static>> {
+/// The kit's main menu: the phone's picture and logo, the hunter's name and
+/// points (where the MORE page had them), and the [`apk_grid`] buttons.
+fn apk_main_parts(survive: bool) -> Vec<Part<'static>> {
     use Part::*;
     let mut p = vec![
         Back("menu_main_background"),
         Art("menu_main_logo", (10.0, 44.0, 588.0, 156.0)),
-    ];
-    if pro {
-        p.push(Art("menu_main_pro", (590.0, 168.0, 92.0, 50.0)));
-    }
-    p.extend([
+        Art("menu_main_pro", (590.0, 168.0, 92.0, 50.0)),
         Panel((8.0, 6.0, 300.0, 34.0)),
         Words(16.0, 13.0, w::NAME, false),
         Panel((380.0, 6.0, 200.0, 34.0)),
         Words(388.0, 13.0, w::POINTS, false),
-    ]);
+    ];
     p.extend(
         apk_grid(survive)
             .into_iter()
@@ -429,78 +423,33 @@ fn apk_main_parts(survive: bool, pro: bool) -> Vec<Part<'static>> {
     p
 }
 
+/// The statistics pop-up: the main menu under a dim, a panel with the
+/// headings of the last hunt, the overall figures and the records (their
+/// figures are drawn over it by `main_menu::draw_stats_popup`), and a
+/// button to close it. A click anywhere closes it (`update_main`).
+fn stats_popup_parts(survive: bool) -> Vec<Part<'static>> {
+    use Part::*;
+    let mut p = apk_main_parts(survive);
+    p.extend([
+        Panel(FULL),
+        Art("base_popup_background", (150.0, 30.0, 500.0, 540.0)),
+        Words(176.0, 52.0, w::STATISTICS, true),
+        Words(176.0, 96.0, w::LAST_HUNT, true),
+        Words(176.0, 236.0, w::OVERALL, true),
+        Words(340.0, 96.0, w::RECORDS, true),
+        Button(1, (283.0, 486.0, 234.0, 52.0), "button_med_01", w::BACK),
+    ]);
+    p
+}
+
 impl Kit {
-    /// The boards of the menus. `apk_base`: a game built from the player's
-    /// APK, whose main menu and statistics board hold every option (no MORE).
-    pub(super) fn boards(
-        &self,
-        hud: &mut Hud,
-        gpu: &Gpu,
-        title: &str,
-        survive: bool,
-        apk_base: bool,
-    ) -> Boards {
+    /// The boards of the menus. Every kit game's main menu is the phone's
+    /// (`apk_main_parts`); its statistics are a pop-up over it.
+    pub(super) fn boards(&self, hud: &mut Hud, gpu: &Gpu, title: &str, survive: bool) -> Boards {
         use Part::*;
-        // The main menu as the phone's: its picture, the logo, four
-        // buttons (hunt, survive when offered, trophy, more); the rest
-        // under MORE.
-        let main_parts: Vec<Part> = if apk_base {
-            apk_main_parts(survive, true)
-        } else {
-            let mut p: Vec<Part> = vec![
-                Back("menu_main_background"),
-                Art("menu_main_logo", (10.0, 44.0, 588.0, 156.0)),
-                Art("menu_main_pro", (590.0, 168.0, 92.0, 50.0)),
-            ];
-            let buttons = [(1, w::HUNT), (7, w::SURVIVE), (3, w::TROPHY), (8, w::MORE)];
-            for (i, &(id, w)) in buttons.iter().filter(|b| survive || b.0 != 7).enumerate() {
-                let y = 254.0 + i as f32 * 73.0;
-                p.push(Button(id, (205.0, y, 234.0, 58.0), "button_med_01", w));
-            }
-            p
-        };
+        let main_parts = apk_main_parts(survive);
         let main = self.board(hud, gpu, &main_parts);
-        // More: the hunter (name, points, statistics), options, credits,
-        // quit; back to the main menu.
-        let more_parts = |extra: &mut Vec<Part<'static>>| {
-            let mut p: Vec<Part<'static>> = vec![
-                Back("menu_more_background"),
-                Panel((8.0, 6.0, 300.0, 34.0)),
-                Words(16.0, 13.0, w::NAME, false),
-                Panel((380.0, 6.0, 200.0, 34.0)),
-                Words(388.0, 13.0, w::POINTS, false),
-            ];
-            for (i, (id, w)) in [
-                (6, w::STATISTICS),
-                (2, w::OPTIONS),
-                (4, w::CREDITS),
-                (5, w::QUIT),
-                (9, w::BACK),
-            ]
-            .into_iter()
-            .enumerate()
-            {
-                let y = 120.0 + i as f32 * 73.0;
-                p.push(Button(id, (205.0, y, 234.0, 58.0), "button_med_01", w));
-            }
-            p.append(extra);
-            p
-        };
-        let more = self.board(hud, gpu, &more_parts(&mut Vec::new()));
-        let mut stats_panel = vec![
-            Panel((532.0, 50.0, 260.0, 268.0)),
-            Words(548.0, 54.0, w::LAST_HUNT, true),
-            Words(548.0, 184.0, w::OVERALL, true),
-        ];
-        let stats_parts = if apk_base {
-            // The main menu's board, its "pro" picture under the panel.
-            let mut p = apk_main_parts(survive, false);
-            p.extend(stats_panel);
-            p
-        } else {
-            more_parts(&mut stats_panel)
-        };
-        let stats = self.board(hud, gpu, &stats_parts);
+        let stats = self.board(hud, gpu, &stats_popup_parts(survive));
         let mut quit_parts = main_parts;
         quit_parts.append(&mut vec![
             Panel(FULL),
@@ -595,7 +544,6 @@ impl Kit {
         );
         Boards {
             main,
-            more,
             stats,
             quit,
             reg,
@@ -800,14 +748,14 @@ mod apk_grid_tests {
     use super::*;
 
     #[test]
-    fn apk_grid_is_two_columns_clear_of_the_statistics_panel() {
+    fn apk_grid_is_two_columns_inside_the_canvas() {
         let grid = apk_grid(true);
         let mut ids: Vec<u8> = grid.iter().map(|b| b.0).collect();
         ids.sort_unstable();
         assert_eq!(ids, [1, 2, 3, 4, 5, 6, 7]);
         for (i, (_, a, _)) in grid.iter().enumerate() {
-            // Left of the statistics panel (x 532) and above the bottom edge.
-            assert!(a.0 + a.2 <= 532.0 && a.1 + a.3 <= CH, "{a:?}");
+            // Inside the canvas.
+            assert!(a.0 + a.2 <= CW && a.1 + a.3 <= CH, "{a:?}");
             for (_, b, _) in &grid[i + 1..] {
                 let apart =
                     a.0 + a.2 <= b.0 || b.0 + b.2 <= a.0 || a.1 + a.3 <= b.1 || b.1 + b.3 <= a.1;

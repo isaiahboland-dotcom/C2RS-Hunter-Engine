@@ -1,5 +1,6 @@
-//! The main menu, its statistics panel, and the MORE pages: the phone's,
-//! and the classic board's (the main board relettered, `patch.rs`).
+//! The main menu, its statistics (the phone's pop-up, the classic board's
+//! panel), and the classic board's MORE page (the main board relettered,
+//! `patch.rs`).
 
 use super::actions::{region_action, MainAction, MenuEntry};
 use super::wording as w;
@@ -92,13 +93,19 @@ impl Menu {
     }
 
     pub(super) fn update_main(&mut self, input: &Input, region: u8) {
+        // The kit's statistics pop-up: a click or Escape closes it, and
+        // nothing under it reacts.
+        if self.stats && self.kit.is_some() {
+            if input.clicked || input.pressed(KeyCode::Escape) {
+                self.stats = false;
+            }
+            return;
+        }
         if input.pressed(KeyCode::Escape) {
             if self.survival_pick {
                 self.survival_pick = false;
             } else if self.more {
                 (self.more, self.stats) = (false, false);
-            } else if self.apk_base && self.stats {
-                self.stats = false;
             } else {
                 self.screen = Screen::Quit;
             }
@@ -168,7 +175,7 @@ impl Menu {
             return;
         }
         // The name field: change hunter.
-        if (!kit || self.more || self.apk_base) && inside(self.cursor, (84.0, 4.0, 272.0, 34.0)) {
+        if inside(self.cursor, (84.0, 4.0, 272.0, 34.0)) {
             self.name = self.me().map(|p| p.player_name()).unwrap_or_default();
             self.picked = self.player;
             self.stats = false;
@@ -210,8 +217,6 @@ impl Menu {
             } else {
                 &self.stats_board
             }
-        } else if self.more && self.kit.is_some() {
-            &self.more_board
         } else if self.more && more {
             &self.more_page.board
         } else if more {
@@ -225,7 +230,12 @@ impl Menu {
         let b = self.main_board();
         let classic_more = self.more && self.kit.is_none();
         let slots = classic_more.then(|| self.more_page_slots());
-        let mut lit = vec![region];
+        // The survival chooser covers the board: nothing under it lights.
+        let mut lit = if self.survival_pick {
+            Vec::new()
+        } else {
+            vec![region]
+        };
         if let Some(slots) = &slots {
             // Only the buttons the page has light up.
             lit.retain(|&r| {
@@ -243,7 +253,8 @@ impl Menu {
         }
         let Some(p) = self.me() else { return };
         let kit = self.kit.is_some();
-        if !kit || self.more || self.apk_base {
+        // The kit's statistics pop-up covers the name and points.
+        if !(kit && self.stats) {
             self.text(out, 92.0, 14.0, 16.0, SAND, &p.player_name());
             self.text(out, 474.0, 14.0, 16.0, SAND, &p.score.to_string());
         }
@@ -287,15 +298,18 @@ impl Menu {
         if !self.stats {
             return;
         }
-        // The panel: the PC's at the right edge, the phone's wider.
-        let (sx, sw) = if kit { (548.0, 252.0) } else { (612.0, 186.0) };
         let us = p.options.sys != 0;
-        for (y0, lines) in super::stats_panel::panel_blocks(&p.last, &p.total, p.rank, us) {
-            for (i, l) in lines.iter().enumerate() {
-                self.text(out, sx, y0 + i as f32 * 18.0, 12.0, SAND, l);
-            }
+        let records = self.records_lines(us);
+        if kit {
+            self.draw_stats_popup(out, p, us, &records);
+        } else {
+            self.draw_stats_panel(out, p, us, &records);
         }
-        // Records (ours: `trophy0N.rec`).
+    }
+
+    /// The signed-in hunter's records (ours: `trophy0N.rec`), as the
+    /// statistics show them under their heading.
+    fn records_lines(&self, us: bool) -> Vec<(String, [f32; 4])> {
         use c2_core::record::Mode;
         let r = &self.record;
         let dist = |m: f32| {
@@ -306,7 +320,7 @@ impl Menu {
             }
         };
         let short = |s: &str| s.chars().take(12).collect::<String>();
-        let mut lines = vec![("Records".to_string(), PICKED)];
+        let mut lines = Vec::new();
         if let Some(k) = r.longest() {
             lines.push((format!("Longest: {}", dist(k.range)), SAND));
             lines.push((
@@ -321,6 +335,46 @@ impl Menu {
         lines.push((format!("Kills: {} hunt", r.count(Mode::Hunt)), SAND));
         lines.push((format!("  {} survival", r.count(Mode::Survival)), SAND));
         lines.push((format!("Best wave: {}", r.best_wave), SAND));
+        lines
+    }
+
+    /// The kit's statistics pop-up (`kit.rs`, `stats_popup_parts`): the last
+    /// hunt and the overall figures on the left, the records on the right.
+    fn draw_stats_popup(
+        &self,
+        out: &mut Vec<Sprite>,
+        p: &Save,
+        us: bool,
+        records: &[(String, [f32; 4])],
+    ) {
+        let blocks = super::stats_panel::panel_blocks(&p.last, &p.total, p.rank, us);
+        for (i, (_, lines)) in blocks.iter().enumerate() {
+            let top = if i == 0 { 116.0 } else { 256.0 };
+            for (j, l) in lines.iter().enumerate() {
+                self.text(out, 176.0, top + j as f32 * 20.0, 14.0, SAND, l);
+            }
+        }
+        for (i, (l, c)) in records.iter().enumerate() {
+            self.text(out, 340.0, 116.0 + i as f32 * 20.0, 13.0, *c, l);
+        }
+    }
+
+    /// The classic board's statistics panel at the right edge (the PC's).
+    fn draw_stats_panel(
+        &self,
+        out: &mut Vec<Sprite>,
+        p: &Save,
+        us: bool,
+        records: &[(String, [f32; 4])],
+    ) {
+        let (sx, sw) = (612.0, 186.0);
+        for (y0, lines) in super::stats_panel::panel_blocks(&p.last, &p.total, p.rank, us) {
+            for (i, l) in lines.iter().enumerate() {
+                self.text(out, sx, y0 + i as f32 * 18.0, 12.0, SAND, l);
+            }
+        }
+        let mut lines = vec![("Records".to_string(), PICKED)];
+        lines.extend(records.iter().map(|(l, c)| (l.clone(), *c)));
         let h = lines.len() as f32 * 18.0 + 10.0;
         self.fill(out, (sx - 8.0, 322.0, sw, h), [0.0, 0.0, 0.0, 0.65]);
         for (i, (l, c)) in lines.iter().enumerate() {

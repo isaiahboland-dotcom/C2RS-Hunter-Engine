@@ -210,9 +210,6 @@ pub struct Menu {
     /// Survival is offered at all ([`OFFER_SURVIVAL`], the instance's
     /// rule, or a game built from the APK).
     survival_offered: bool,
-    /// A base game built from the player's APK, with the kit: its main menu
-    /// holds every option, with no MORE page (`is_apk_base` in `load.rs`).
-    apk_base: bool,
     /// Which survival? (more than one offered).
     survival_pick: bool,
     /// The pack's playable missions, read once ([`Menu::missions`]).
@@ -251,10 +248,8 @@ pub struct Menu {
     screen: Screen,
     /// The statistics panel is open on the main menu.
     stats: bool,
-    /// The phone's MORE page of the main menu (an APK-built game): the
-    /// hunter, options, credits, quit.
+    /// The classic board's MORE page is open (the phone's kit has none).
     more: bool,
-    more_board: Board,
     /// The classic board's art could be patched (`patch.rs`): its OPTIONS
     /// is MORE while the pack offers something behind it. Never with the
     /// kit or `--classic`.
@@ -401,12 +396,11 @@ impl Menu {
         self.screen = match screen {
             "main" => Screen::Main,
             "more" => {
-                self.more = (self.kit.is_some() && !self.apk_base) || self.offer().options_is_more;
+                self.more = self.offer().options_is_more;
                 Screen::Main
             }
             "stats" => {
                 self.stats = true;
-                self.more = self.kit.is_some() && !self.apk_base;
                 if let Some(p) = self.me() {
                     self.record = crate::save::load_record(p.reg_number);
                 }

@@ -103,7 +103,9 @@ impl Scene for Menu {
         }
         // A finger covers more than the board's small buttons: it lands on
         // the nearest one within reach.
-        if input.touch_mode {
+        // Not under the survival chooser: a tap outside it closes it, and
+        // must not snap to a button the chooser covers.
+        if input.touch_mode && !self.survival_pick {
             if let (Some(p), Some(b)) = (self.cursor, self.pointed_board()) {
                 let slots = self.more_page_buttons();
                 let live = |r: u8| {

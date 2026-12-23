@@ -63,12 +63,14 @@ fn mee_regions_7_and_8_are_survival_and_multiplayer_without_the_kit() {
 }
 
 #[test]
-fn kit_regions_7_to_9_are_survive_more_back() {
+fn kit_regions_are_survive_and_the_options_on_one_menu() {
+    assert_eq!(region_action(true, 2), Some(Options));
+    assert_eq!(region_action(true, 6), Some(Stats));
     assert_eq!(region_action(true, 7), Some(Survival));
-    assert_eq!(region_action(true, 8), Some(More));
-    assert_eq!(region_action(true, 9), Some(Back));
-    assert_eq!(region_action(true, 0), None);
-    assert!(Offer {
+    // The kit's board has no MORE button: its regions 8 and 9 are nothing.
+    assert_eq!(region_action(true, 8), None);
+    assert_eq!(region_action(true, 9), None);
+    assert!(!Offer {
         kit: true,
         ..Offer::default()
     }
@@ -76,50 +78,26 @@ fn kit_regions_7_to_9_are_survive_more_back() {
 }
 
 #[test]
-fn apk_base_main_and_more_pages() {
+fn kit_main_menu_holds_every_option() {
     let main = Offer {
         kit: true,
         survival: true,
         ..Offer::default()
     };
-    assert_eq!(actions(main), [Hunt, Survival, Trophy, More]);
-    let no_survival = Offer {
-        survival: false,
-        ..main
-    };
-    assert_eq!(actions(no_survival), [Hunt, Trophy, More]);
-    let more = Offer { more: true, ..main };
-    assert_eq!(actions(more), [Stats, Options, Credits, Quit, Back]);
-}
-
-#[test]
-fn apk_base_main_menu_holds_every_option() {
-    let base = Offer {
-        kit: true,
-        apk_base: true,
-        survival: true,
-        ..Offer::default()
-    };
     assert_eq!(
-        actions(base),
+        actions(main),
         [Hunt, Survival, Trophy, Stats, Options, Credits, Quit]
     );
     let no_survival = Offer {
         survival: false,
-        ..base
+        ..main
     };
     assert_eq!(
         actions(no_survival),
         [Hunt, Trophy, Stats, Options, Credits, Quit]
     );
     // No MORE button, and the kit's other extras stay off.
-    assert!(!base.offers(&More) && !base.offers(&Multiplayer) && !base.offers(&Missions));
-    // The UI-only overlay over a PC game keeps its MORE page.
-    assert!(Offer {
-        kit: true,
-        ..Offer::default()
-    }
-    .offers(&More));
+    assert!(!main.offers(&More) && !main.offers(&Multiplayer) && !main.offers(&Missions));
 }
 
 #[test]
@@ -174,12 +152,12 @@ fn more_page_back_returns_to_classic_board() {
 
 #[test]
 fn more_is_not_offered_without_an_entry_behind_it() {
-    // The kit's MORE page always holds statistics and options.
+    // The kit has no MORE button: its main menu holds every option.
     let kit = Offer {
         kit: true,
         ..Offer::default()
     };
-    assert!(actions(kit).contains(&More));
+    assert!(!actions(kit).contains(&More));
     // Without the patch there is no MORE, only a Missions button.
     let o = Offer {
         missions: true,
@@ -345,13 +323,13 @@ fn more_button_follows_what_the_pack_offers() {
 
 #[test]
 fn kit_and_unpatched_boards_keep_options() {
-    // The phone's MORE page and the unpatched (`--classic`) board are unchanged.
+    // The phone's main menu and the unpatched (`--classic`) board keep Options.
     let kit = Offer {
         kit: true,
         options_is_more: false,
         ..Offer::default()
     };
-    assert_eq!(actions(kit), [Hunt, Trophy, More]);
+    assert_eq!(actions(kit), [Hunt, Trophy, Stats, Options, Credits, Quit]);
     assert_eq!(region_action(false, 2), Some(Options));
     assert!(actions(Offer::default()).contains(&Options));
     assert!(!actions(Offer::default()).contains(&More));

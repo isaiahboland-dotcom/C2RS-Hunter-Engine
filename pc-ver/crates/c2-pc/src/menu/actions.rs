@@ -3,7 +3,8 @@
 //! The boards come from three sources whose region ids overlap: the
 //! original `MAIN_MAP.RAW` (1 hunt, 2 options, 3 trophy, 4 credits, 5 quit,
 //! 6 statistics; MEE 1.2 maps add 7 survival and 8 multiplayer), and the
-//! phone kit's boards (7 survive, 8 more, 9 back). [`region_action`] is the
+//! phone kit's boards (7 survive; the kit's main menu has no more button).
+//! [`region_action`] is the
 //! single place that tells them apart; [`Offer::entries`] lists what a menu
 //! shows from the game state, so dispatch, drawing and tests share it.
 
@@ -53,9 +54,6 @@ impl MenuEntry {
 pub(super) struct Offer {
     /// The phone's kit boards are in use (an APK-built game or `--mobile-menu`).
     pub kit: bool,
-    /// The kit's base game built from the player's APK: every option is on
-    /// its main menu, so the kit has no MORE button there.
-    pub apk_base: bool,
     /// The MORE page is open (the kit's, or the classic board's).
     pub more: bool,
     /// `survival_modes()` is not empty.
@@ -76,7 +74,8 @@ pub(super) struct Offer {
 }
 
 /// What clicking region `region` of a main-menu board does; `None` for an
-/// id the board does not use. Kit and MEE ids 7 to 9 differ, hence `kit`.
+/// id the board does not use. The MEE board's region 8 is Multiplayer; the
+/// kit has no region 8 (its MORE button is gone), hence `kit`.
 pub(super) fn region_action(kit: bool, region: u8) -> Option<MainAction> {
     Some(match (region, kit) {
         (1, _) => MainAction::Hunt,
@@ -86,9 +85,7 @@ pub(super) fn region_action(kit: bool, region: u8) -> Option<MainAction> {
         (5, _) => MainAction::Quit,
         (6, _) => MainAction::Stats,
         (7, _) => MainAction::Survival,
-        (8, true) => MainAction::More,
         (8, false) => MainAction::Multiplayer,
-        (9, true) => MainAction::Back,
         _ => return None,
     })
 }
@@ -103,13 +100,7 @@ impl Offer {
                 v.push(MenuEntry::new(a, label));
             }
         };
-        if self.kit && self.more {
-            add(true, Stats, w::STATISTICS);
-            add(true, Options, w::OPTIONS);
-            add(true, Credits, w::CREDITS);
-            add(true, Quit, w::QUIT);
-            add(true, Back, w::BACK);
-        } else if self.kit && self.apk_base {
+        if self.kit {
             add(true, Hunt, w::HUNT);
             add(self.survival, Survival, w::SURVIVE);
             add(true, Trophy, w::TROPHY);
@@ -117,11 +108,6 @@ impl Offer {
             add(true, Options, w::OPTIONS);
             add(true, Credits, w::CREDITS);
             add(true, Quit, w::QUIT);
-        } else if self.kit {
-            add(true, Hunt, w::HUNT);
-            add(self.survival, Survival, w::SURVIVE);
-            add(true, Trophy, w::TROPHY);
-            add(true, More, w::MORE);
         } else if self.more {
             // The classic board's MORE page: the entries of its slots.
             v.extend(self.more_slots().into_iter().flatten());
@@ -190,8 +176,8 @@ impl Offer {
             MainAction::Survival => self.survival,
             MainAction::Multiplayer => self.multiplayer,
             MainAction::Missions => self.missions && !self.kit,
-            MainAction::More => (self.kit && !self.apk_base) || self.options_is_more,
-            MainAction::Back => self.kit || self.more,
+            MainAction::More => self.options_is_more,
+            MainAction::Back => self.more,
             _ => true,
         }
     }
@@ -202,7 +188,6 @@ impl Menu {
     pub(super) fn offer(&self) -> Offer {
         let mut o = Offer {
             kit: self.kit.is_some(),
-            apk_base: self.apk_base,
             more: self.more,
             survival: !self.survival_modes().is_empty(),
             missions: self.has_missions(),
@@ -239,20 +224,6 @@ impl Menu {
             ..self.offer()
         }
         .more_slots()
-    }
-
-    /// The phone's MORE page entries (empty without the kit).
-    #[allow(dead_code)] // listed for the tests; the kit's board draws its own buttons.
-    pub(super) fn more_entries(&self) -> Vec<MenuEntry> {
-        let o = Offer {
-            more: true,
-            ..self.offer()
-        };
-        if o.kit {
-            o.entries()
-        } else {
-            Vec::new()
-        }
     }
 }
 

@@ -31,6 +31,7 @@ pub(super) const NAME: &str = "NAME";
 pub(super) const POINTS: &str = "POINTS";
 pub(super) const LAST_HUNT: &str = "LAST HUNT";
 pub(super) const OVERALL: &str = "OVERALL";
+pub(super) const RECORDS: &str = "RECORDS";
 pub(super) const PLEASE_REGISTER: &str = "PLEASE REGISTER";
 pub(super) const DELETE: &str = "DELETE";
 pub(super) const CANCEL: &str = "CANCEL";
@@ -67,6 +68,7 @@ mod tests {
             (POINTS, "POINTS"),
             (LAST_HUNT, "LAST HUNT"),
             (OVERALL, "OVERALL"),
+            (RECORDS, "RECORDS"),
             (PLEASE_REGISTER, "PLEASE REGISTER"),
             (DELETE, "DELETE"),
             (CANCEL, "CANCEL"),

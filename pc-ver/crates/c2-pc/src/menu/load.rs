@@ -27,10 +27,9 @@ fn has_dinopedia(game_dir: &Path) -> bool {
 
 /// Whether the game is built from the player's APK (a base game, not a PC
 /// game with the UI-only overlay `HUNTDAT/MOBILE/phone-ui.txt`). A base game
-/// offers Survival (the phone has its own Survive mode) and has no MORE
-/// page: its main menu holds every option (`kit::Kit::boards`). The overlay
+/// offers Survival, which the phone has as its own Survive mode. The overlay
 /// over another game follows that game's own offer (`--offer-survival`, the
-/// instance's `survival` rule) and keeps the phone's MORE page.
+/// instance's `survival` rule).
 fn is_apk_base(game_dir: &Path, huntdat: &Path) -> bool {
     let Some(mobile) = find_file(huntdat, "MOBILE") else {
         return false;
@@ -188,17 +187,14 @@ impl Menu {
         // The options offer rifle sway only to a game with the phone's kit.
         crate::instance_rules::set_phone_kit(kit.is_some());
         let mut kit_loading = None;
-        let mut more_board = Board::default();
         // The phone's Survive button follows the game's own offer: a game built
         // from the APK has it, a PC game with the UI-only overlay only when
         // its instance does (`is_apk_base`).
         let survive = survival_offered;
-        let apk_base = kit.is_some() && is_apk_base(&game_dir, &huntdat);
         let (main, stats_board, quit_board, reg, waiver, delete, options, credits) = match &kit {
             Some(k) => {
-                let b = k.boards(&mut hud, gpu, &game_title(&huntdat), survive, apk_base);
+                let b = k.boards(&mut hud, gpu, &game_title(&huntdat), survive);
                 kit_loading = Some(b.loading);
-                more_board = b.more;
                 (
                     b.main, b.stats, b.quit, b.reg, b.waiver, b.delete, b.options, b.credits,
                 )
@@ -329,7 +325,6 @@ impl Menu {
             },
             stats: false,
             more: false,
-            more_board,
             more_patched: kit_none && patched.is_some(),
             dinopedia_incompatible: incompatible && kit_none && patched.is_some(),
             main_more,
@@ -338,7 +333,6 @@ impl Menu {
             more_page,
             classic_survival: lists.classic_survival,
             survival_offered,
-            apk_base,
             survival_pick: false,
             name: String::new(),
             picked: None,
