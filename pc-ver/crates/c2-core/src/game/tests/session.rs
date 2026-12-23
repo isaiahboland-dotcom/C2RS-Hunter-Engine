@@ -338,3 +338,11 @@ fn revive_brings_the_hunter_back_into_the_same_hunt() {
     assert_eq!(after, uids);
     assert_eq!(h.outcome(), None);
 }
+
+/// The consoles' savings in the animals' step are theirs to ask for.
+#[test]
+fn the_console_schedules_are_off_by_default() {
+    let opts = crate::game::HuntOptions::default();
+    assert_eq!(opts.distant_every, 1);
+    assert_eq!(opts.path_checks, crate::dino::PathChecks::Full);
+}

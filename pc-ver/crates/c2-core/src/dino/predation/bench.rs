@@ -201,6 +201,7 @@ fn ctx<'a>(
         view_r: 42,
         render_r: 42,
         run_k: 1.0,
+        path_checks: crate::dino::PathChecks::Full,
         flee: None,
         eco: None,
         events,

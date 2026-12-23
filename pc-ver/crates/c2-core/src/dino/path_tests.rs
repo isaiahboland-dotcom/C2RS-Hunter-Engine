@@ -1,6 +1,7 @@
 //! The path checks stop early ([`Character::look_for_a_way_by`]'s limit) and
 //! the fish's depth test takes one pass. [`old`] keeps the full counts they
-//! replaced: both must choose the same headings and reach the same places.
+//! replaced, and both kinds of [`PathChecks`] must choose the same headings
+//! and reach the same places as it.
 
 use alloc::{vec, vec::Vec};
 
@@ -141,6 +142,8 @@ mod old {
 }
 
 const SEEDS: core::ops::Range<u32> = 0..12;
+/// The PC's checks and the consoles'.
+const KINDS: [PathChecks; 2] = [PathChecks::Full, PathChecks::Quick];
 /// Cells the scenes keep to, in the middle of the map.
 const MID: usize = 480;
 const SPAN: usize = 48;
@@ -252,7 +255,7 @@ impl Seen {
     }
 }
 
-/// Walks an animal per route twice, once with each version of the checks,
+/// Walks an animal per route twice, once with `kind` and once with [`old`],
 /// comparing the heading and the place bit for bit at every step.
 fn walk_both(
     name: &str,
@@ -304,19 +307,21 @@ fn walk_both(
 
 #[test]
 fn land_animals_choose_the_same_headings() {
-    for (wc, mc) in [(true, true), (false, true), (false, false)] {
-        walk_both(
-            &alloc::format!("land wc {wc} mc {mc}"),
-            |c, area, avoid| c.look_for_a_way_avoid(area, wc, mc, avoid),
-            |c, area, avoid| {
-                old::look_for_a_way_by(c, |c| {
-                    old::count(c, 64.0, |p| {
-                        check_place_collision_avoid(area, p, wc, mc, avoid)
-                    })
-                });
-            },
-            |c, area, avoid, dx, dz, _| c.move_character_avoid(area, dx, dz, wc, avoid),
-        );
+    for checks in KINDS {
+        for (wc, mc) in [(true, true), (false, true), (false, false)] {
+            walk_both(
+                &alloc::format!("{checks:?} land wc {wc} mc {mc}"),
+                |c, area, avoid| c.look_for_a_way_avoid(area, wc, mc, avoid, checks),
+                |c, area, avoid| {
+                    old::look_for_a_way_by(c, |c| {
+                        old::count(c, 64.0, |p| {
+                            check_place_collision_avoid(area, p, wc, mc, avoid)
+                        })
+                    });
+                },
+                |c, area, avoid, dx, dz, _| c.move_character_avoid(area, dx, dz, wc, avoid),
+            );
+        }
     }
 }
 
@@ -325,60 +330,70 @@ const BANDS: [(i32, i32); 4] = [(200, 8000), (900, 1600), (0, 700), (-50, 8000)]
 
 #[test]
 fn fish_choose_the_same_headings_and_swim_the_same_way() {
-    for (lo, hi) in BANDS {
-        let mut m = MeeInfo::new(mee_ai::FISH);
-        (m.min_depth, m.max_depth) = (lo, hi);
-        let band = (lo as f32, hi as f32);
-        walk_both(
-            &alloc::format!("fish {lo}..{hi}"),
-            |c, area, avoid| {
-                c.look_for_a_way_by(|c, limit| mee_fish::path(c, area, &m, avoid, limit));
-            },
-            |c, area, avoid| {
-                old::look_for_a_way_by(c, |c| {
-                    old::count(c, 64.0, |p| old::fish(area, p, band, avoid))
-                });
-            },
-            |c, area, avoid, dx, dz, is_new| {
-                if is_new {
-                    c.move_fish(area, &m, dx, dz, avoid);
-                } else {
-                    old::move_fish(c, dx, dz, |p| old::fish(area, p, band, avoid));
-                }
-            },
-        );
+    for checks in KINDS {
+        for (lo, hi) in BANDS {
+            let mut m = MeeInfo::new(mee_ai::FISH);
+            (m.min_depth, m.max_depth) = (lo, hi);
+            let band = (lo as f32, hi as f32);
+            walk_both(
+                &alloc::format!("{checks:?} fish {lo}..{hi}"),
+                |c, area, avoid| {
+                    c.look_for_a_way_by(checks, |c, limit| {
+                        mee_fish::path(c, area, &m, avoid, limit, checks)
+                    });
+                },
+                |c, area, avoid| {
+                    old::look_for_a_way_by(c, |c| {
+                        old::count(c, 64.0, |p| old::fish(area, p, band, avoid))
+                    });
+                },
+                |c, area, avoid, dx, dz, is_new| {
+                    if is_new {
+                        c.move_fish(area, &m, dx, dz, avoid, checks);
+                    } else {
+                        old::move_fish(c, dx, dz, |p| old::fish(area, p, band, avoid));
+                    }
+                },
+            );
+        }
     }
 }
 
 #[test]
 fn brachiosaurs_choose_the_same_headings() {
-    let mut m = MeeInfo::new(mee_ai::LANDBRACH);
-    (m.collision_dist, m.can_swim) = (128, true);
-    for level in [300, 900] {
-        m.water_level = level;
+    for checks in KINDS {
+        let mut m = MeeInfo::new(mee_ai::LANDBRACH);
+        (m.collision_dist, m.can_swim) = (128, true);
+        for level in [300, 900] {
+            m.water_level = level;
+            walk_both(
+                &alloc::format!("{checks:?} land brachiosaur {level}"),
+                |c, area, avoid| {
+                    c.look_for_a_way_by(checks, |c, limit| {
+                        mee_brachi::path_land(c, area, &m, avoid, limit, checks)
+                    });
+                },
+                |c, area, avoid| {
+                    old::look_for_a_way_by(c, |c| {
+                        old::count(c, 128.0, |p| old::land_brahi(area, p, avoid, level as f32))
+                    });
+                },
+                |c, area, avoid, dx, dz, _| c.move_character_avoid(area, dx, dz, false, avoid),
+            );
+        }
         walk_both(
-            &alloc::format!("land brachiosaur {level}"),
+            &alloc::format!("{checks:?} dangerous brachiosaur"),
             |c, area, avoid| {
-                c.look_for_a_way_by(|c, limit| mee_brachi::path_land(c, area, &m, avoid, limit));
-            },
-            |c, area, avoid| {
-                old::look_for_a_way_by(c, |c| {
-                    old::count(c, 128.0, |p| old::land_brahi(area, p, avoid, level as f32))
+                c.look_for_a_way_by(checks, |c, limit| {
+                    mee_brachi::path_danger(c, area, &m, avoid, limit, checks)
                 });
             },
-            |c, area, avoid, dx, dz, _| c.move_character_avoid(area, dx, dz, false, avoid),
+            |c, area, avoid| {
+                old::look_for_a_way_by(c, |c| old::path_danger(c, area, 128.0, avoid));
+            },
+            |c, area, avoid, dx, dz, _| c.move_character_avoid(area, dx, dz, true, avoid),
         );
     }
-    walk_both(
-        "dangerous brachiosaur",
-        |c, area, avoid| {
-            c.look_for_a_way_by(|c, limit| mee_brachi::path_danger(c, area, &m, avoid, limit));
-        },
-        |c, area, avoid| {
-            old::look_for_a_way_by(c, |c| old::path_danger(c, area, 128.0, avoid));
-        },
-        |c, area, avoid, dx, dz, _| c.move_character_avoid(area, dx, dz, true, avoid),
-    );
 }
 
 /// The spot tests alone, at places no route may reach (the map's edges).
@@ -398,10 +413,12 @@ fn spots_are_refused_as_before() {
             for (lo, hi) in BANDS {
                 let (l, h) = (lo as f32, hi as f32);
                 for avoid in [&avoid[..], &[]] {
-                    let new = check_place_collision_fish(&area, &p, l, h, avoid);
                     let old = old::fish(&area, &p, (l, h), avoid);
-                    assert_eq!(new, old, "seed {seed} {p:?} {lo}..{hi}");
-                    if new {
+                    for checks in KINDS {
+                        let new = check_place_collision_fish(&area, &p, l, h, avoid, checks);
+                        assert_eq!(new, old, "{checks:?} seed {seed} {p:?} {lo}..{hi}");
+                    }
+                    if old {
                         refused += 1;
                     } else {
                         free += 1;
@@ -410,13 +427,16 @@ fn spots_are_refused_as_before() {
             }
             // Below 0 every place is too deep, dry ground included.
             for level in [-1.0, 0.0, 300.0] {
-                let (mut a, mut b) = (p, p);
-                assert_eq!(
-                    check_place_collision_land_brahi(&area, &mut a, false, true, &avoid, level),
-                    old::land_brahi(&area, &mut b, &avoid, level),
-                    "seed {seed} {p:?} level {level}"
-                );
-                assert_eq!(a, b);
+                let mut b = p;
+                let old = old::land_brahi(&area, &mut b, &avoid, level);
+                for checks in KINDS {
+                    let mut a = p;
+                    let new = check_place_collision_land_brahi(
+                        &area, &mut a, false, true, &avoid, level, checks,
+                    );
+                    assert_eq!(new, old, "{checks:?} seed {seed} {p:?} level {level}");
+                    assert_eq!(a, b);
+                }
             }
         }
     }
@@ -427,22 +447,26 @@ fn spots_are_refused_as_before() {
 }
 
 /// The point of the limit: a walled-in animal no longer takes every sample.
+/// The PC still does.
 #[test]
 fn a_hopeless_heading_stops_at_the_limit() {
-    let samples = core::cell::Cell::new(0);
-    let mut c = Character::default();
-    c.look_for_a_way_by(|_, limit| {
-        let mut n = 0;
-        for _ in 0..20 {
-            samples.set(samples.get() + 1);
-            n += 1;
-            if n >= limit {
-                break;
+    // 1 ahead, then 16 less the turn's own cost to each side.
+    let quick = 1 + 4 * (16 + 15 + 14 + 13 + 12 + 11);
+    for (checks, expected) in [(PathChecks::Full, 25 * 20), (PathChecks::Quick, quick)] {
+        let samples = core::cell::Cell::new(0);
+        let mut c = Character::default();
+        c.look_for_a_way_by(checks, |_, limit| {
+            let mut n = 0;
+            for _ in 0..20 {
+                samples.set(samples.get() + 1);
+                n += 1;
+                if n >= limit {
+                    break;
+                }
             }
-        }
-        n
-    });
-    assert_eq!(c.no_way_cnt, 1);
-    // 1 ahead, then 16 less the turn's own cost to each side; 500 before.
-    assert_eq!(samples.get(), 1 + 4 * (16 + 15 + 14 + 13 + 12 + 11));
+            n
+        });
+        assert_eq!(c.no_way_cnt, 1);
+        assert_eq!(samples.get(), expected, "{checks:?}");
+    }
 }

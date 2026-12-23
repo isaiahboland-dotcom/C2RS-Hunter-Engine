@@ -335,6 +335,7 @@ fn distant_ai_at(tick_ms: i32) {
     let (area, mut hunt) = (&l.area, restart(&l, &l.hunt, &choice, 1));
     let every = hunt.opts.distant_every as i32;
     assert!(every > 1);
+    assert_eq!(hunt.opts.path_checks, c2_core::dino::PathChecks::Quick);
     let refs = refs(&l.cars);
     let mut events = Vec::new();
     let mut deferred = None;

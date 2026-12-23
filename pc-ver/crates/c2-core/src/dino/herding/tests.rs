@@ -103,6 +103,7 @@ fn run(h: &mut Herd, area: &Area, hv: HunterView, ms: i32, until: impl Fn(&Herd)
             view_r: 74,
             render_r: 74,
             run_k: 1.0,
+            path_checks: crate::dino::PathChecks::Full,
             flee: None,
             eco: None,
             events: &mut events,

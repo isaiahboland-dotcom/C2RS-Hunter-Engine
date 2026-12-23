@@ -169,7 +169,7 @@ pub fn animate(c: &mut Character, index: usize, sp: &Species, ctx: &mut Ctx<'_>,
     } else {
         c.tgalpha = corrected_alpha(find_vector_alpha(targetdx, targetdz), c.alpha);
     }
-    c.look_for_a_way(ctx.area, true, true);
+    c.look_for_a_way(ctx.area, true, true, ctx.path_checks);
     if c.no_way_cnt > 8 {
         c.no_way_cnt = 0;
         c.no_find_cnt = 8 + ctx.rng.r_rand(p.no_find_rand);

@@ -48,6 +48,7 @@ fn tick(herd: &mut Herd, area: &Area, rng: &mut MsRand, hunter_x: f32, dt: i32) 
         view_r: 56,
         render_r: 56,
         run_k: 1.0,
+        path_checks: PathChecks::Full,
         flee: None,
         eco: None,
         events: &mut events,

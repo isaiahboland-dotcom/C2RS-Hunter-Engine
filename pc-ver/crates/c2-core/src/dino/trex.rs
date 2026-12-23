@@ -126,7 +126,7 @@ pub fn animate(c: &mut Character, index: usize, sp: &Species, ctx: &mut Ctx<'_>)
     }
     // Ignores trees while hunting (`mc = !State`).
     let mc = c.state == 0;
-    c.look_for_a_way(area, false, mc);
+    c.look_for_a_way(area, false, mc, ctx.path_checks);
     if c.no_way_cnt > 12 {
         c.no_way_cnt = 0;
         c.no_find_cnt = 16 + ctx.rng.r_rand(20);

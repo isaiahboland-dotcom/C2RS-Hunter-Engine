@@ -23,8 +23,8 @@ use super::huntable::{calm_phase, kill_now, wander, World};
 use super::mee::{mee_ai, MeeInfo};
 use super::{
     check_place_collision_avoid, check_place_collision_brahi, check_place_collision_land_brahi,
-    corrected_alpha, delta_func, find_vector_alpha, flee, sgn, wrap_angle, Character, Ctx, Species,
-    CS_ON_WATER, PI,
+    corrected_alpha, delta_func, find_vector_alpha, flee, sgn, wrap_angle, Character, Ctx,
+    PathChecks, Species, CS_ON_WATER, PI,
 };
 use crate::area::Area;
 use c2_formats::mee::Region;
@@ -189,12 +189,14 @@ fn medium(m: &MeeInfo) -> flee::Medium {
 /// The dangerous brachiosaur's `CheckPossiblePath`: its own wading check
 /// every `collisiondist`, and (a missing `else` in the original) the
 /// common land check 64 further on as well. Counts no further than `limit`.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn path_danger(
     c: &Character,
     area: &Area,
     m: &MeeInfo,
     avoid: &[Region],
     limit: i32,
+    checks: PathChecks,
 ) -> i32 {
     let (lx, lz) = (c.tgalpha.cos(), c.tgalpha.sin());
     let step = m.collision_dist as f32;
@@ -203,7 +205,9 @@ pub(super) fn path_danger(
     for _ in 0..20 {
         p[0] += lx * step;
         p[2] += lz * step;
-        n += i32::from(check_place_collision_brahi(area, &mut p, true, true, avoid));
+        n += i32::from(check_place_collision_brahi(
+            area, &mut p, true, true, avoid, checks,
+        ));
         if n >= limit {
             break;
         }
@@ -218,12 +222,14 @@ pub(super) fn path_danger(
 }
 
 /// The land brachiosaur's `CheckPossiblePath`, counting no further than `limit`.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn path_land(
     c: &Character,
     area: &Area,
     m: &MeeInfo,
     avoid: &[Region],
     limit: i32,
+    checks: PathChecks,
 ) -> i32 {
     let (lx, lz) = (c.tgalpha.cos(), c.tgalpha.sin());
     let step = m.collision_dist as f32;
@@ -240,6 +246,7 @@ pub(super) fn path_land(
             true,
             avoid,
             wl,
+            checks,
         ));
         if n >= limit {
             break;
@@ -403,10 +410,15 @@ pub fn animate(
             c.tgalpha = corrected_alpha(find_vector_alpha(targetdx, targetdz), c.alpha);
             weave(c, ctx);
         }
+        let checks = ctx.path_checks;
         if c.ai == mee_ai::LANDBRACH {
-            c.look_for_a_way_by(|c, limit| path_land(c, area, m, avoid, limit));
+            c.look_for_a_way_by(checks, |c, limit| {
+                path_land(c, area, m, avoid, limit, checks)
+            });
         } else {
-            c.look_for_a_way_by(|c, limit| path_danger(c, area, m, avoid, limit));
+            c.look_for_a_way_by(checks, |c, limit| {
+                path_danger(c, area, m, avoid, limit, checks)
+            });
         }
         if c.no_way_cnt > 12 {
             c.no_way_cnt = 0;

@@ -24,7 +24,8 @@ use super::huntable::World;
 use super::mee::{ai_info, mee_ai, MeeInfo};
 use super::{
     angle_difference, check_place_collision_fish, corrected_alpha, delta_func, find_vector_alpha,
-    flee, hunt, in_region, mee_spray, sgn, wrap_angle, Character, Ctx, Species, CS_ON_WATER, PI,
+    flee, hunt, in_region, mee_spray, sgn, wrap_angle, Character, Ctx, PathChecks, Species,
+    CS_ON_WATER, PI,
 };
 use crate::area::Area;
 use crate::rng::MsRand;
@@ -112,9 +113,10 @@ impl Character {
         dx: f32,
         dz: f32,
         avoid: &[Region],
+        checks: PathChecks,
     ) {
         let (lo, hi) = (m.min_depth as f32, m.max_depth as f32);
-        let blocked = |p: &[f32; 3]| check_place_collision_fish(area, p, lo, hi, avoid);
+        let blocked = |p: &[f32; 3]| check_place_collision_fish(area, p, lo, hi, avoid, checks);
         if blocked(&self.pos) {
             self.pos[0] += dx / 2.0;
             self.pos[2] += dz / 2.0;
@@ -139,7 +141,14 @@ impl Character {
 }
 
 /// The fish branch of `CheckPossiblePath`, counting no further than `limit`.
-pub(super) fn path(c: &Character, area: &Area, m: &MeeInfo, avoid: &[Region], limit: i32) -> i32 {
+pub(super) fn path(
+    c: &Character,
+    area: &Area,
+    m: &MeeInfo,
+    avoid: &[Region],
+    limit: i32,
+    checks: PathChecks,
+) -> i32 {
     let (lx, lz) = (c.tgalpha.cos(), c.tgalpha.sin());
     let (lo, hi) = (m.min_depth as f32, m.max_depth as f32);
     let mut p = c.pos;
@@ -147,7 +156,7 @@ pub(super) fn path(c: &Character, area: &Area, m: &MeeInfo, avoid: &[Region], li
     for _ in 0..20 {
         p[0] += lx * 64.0;
         p[2] += lz * 64.0;
-        n += i32::from(check_place_collision_fish(area, &p, lo, hi, avoid));
+        n += i32::from(check_place_collision_fish(area, &p, lo, hi, avoid, checks));
         if n >= limit {
             break;
         }
@@ -325,7 +334,14 @@ pub fn animate(
                 if pdist < md
                     && pdist > md - 200.0
                     && angle_difference(c.alpha, find_vector_alpha(playerdx, playerdz)) < 0.2
-                    && !check_place_collision_fish(area, &[h.x, 0.0, h.z], lo, hi, avoid)
+                    && !check_place_collision_fish(
+                        area,
+                        &[h.x, 0.0, h.z],
+                        lo,
+                        hi,
+                        avoid,
+                        ctx.path_checks,
+                    )
                 {
                     c.phase = m.jump;
                     new_phase = true;
@@ -376,7 +392,8 @@ pub fn animate(
             wrap_angle(&mut c.tgalpha);
         }
     }
-    c.look_for_a_way_by(|c, limit| path(c, area, m, avoid, limit));
+    let checks = ctx.path_checks;
+    c.look_for_a_way_by(checks, |c, limit| path(c, area, m, avoid, limit, checks));
     if c.no_way_cnt > 12 {
         c.no_way_cnt = 0;
         c.no_find_cnt = 16 + ctx.rng.r_rand(20);
@@ -532,7 +549,7 @@ pub fn animate(
         c.vspeed = m.jump_speed;
     }
     let k = c.vspeed * dt as f32 * c.scale;
-    c.move_fish(area, m, c.lookx * k, c.lookz * k, avoid);
+    c.move_fish(area, m, c.lookx * k, c.lookz * k, avoid, ctx.path_checks);
 
     // Pitch toward the target depth, easing in after a new target.
     let tdist = ((c.tgx - c.pos[0]).powi(2) + (c.tgz - c.pos[2]).powi(2)).sqrt();

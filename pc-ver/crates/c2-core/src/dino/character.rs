@@ -12,7 +12,8 @@ use c2_formats::mee::{Region, SpawnGroup};
 use super::{
     ai, anim, check_place_collision2_avoid, check_place_collision_avoid,
     check_place_collision_brahi_p, check_place_collision_fish_p, check_place_collision_p,
-    delta_func, in_region, mee, Character, Ctx, DinoEvent, HunterView, Species, PI, PMORPH_TIME,
+    delta_func, in_region, mee, Character, Ctx, DinoEvent, HunterView, PathChecks, Species, PI,
+    PMORPH_TIME,
 };
 use crate::area::Area;
 use crate::rng::MsRand;
@@ -221,13 +222,22 @@ impl Character {
     }
 
     /// `LookForAWay`: fan out +-15..180 degrees for a clearer heading.
-    pub fn look_for_a_way(&mut self, area: &Area, wc: bool, mc: bool) {
-        self.look_for_a_way_avoid(area, wc, mc, &[]);
+    pub fn look_for_a_way(&mut self, area: &Area, wc: bool, mc: bool, checks: PathChecks) {
+        self.look_for_a_way_avoid(area, wc, mc, &[], checks);
     }
 
     /// [`Self::look_for_a_way`] also steering clear of `avoid` regions.
-    pub fn look_for_a_way_avoid(&mut self, area: &Area, wc: bool, mc: bool, avoid: &[Region]) {
-        self.look_for_a_way_by(|c, limit| c.check_possible_path(area, wc, mc, avoid, limit));
+    pub fn look_for_a_way_avoid(
+        &mut self,
+        area: &Area,
+        wc: bool,
+        mc: bool,
+        avoid: &[Region],
+        checks: PathChecks,
+    ) {
+        self.look_for_a_way_by(checks, |c, limit| {
+            c.check_possible_path(area, wc, mc, avoid, limit)
+        });
     }
 
     /// `LookForAWay` with the AI's own `CheckPossiblePath` (`path` counts
@@ -235,14 +245,19 @@ impl Character {
     ///
     /// `path`'s second argument is the count at which the heading is no
     /// longer of use: it may stop there and return any count from it up.
-    /// The original counts all 20 samples; the heading chosen is the same.
-    pub fn look_for_a_way_by(&mut self, path: impl Fn(&Character, i32) -> i32) {
+    /// The original counts all 20 samples, as [`PathChecks::Full`] does by
+    /// setting no limit; the heading chosen is the same.
+    pub fn look_for_a_way_by(&mut self, checks: PathChecks, path: impl Fn(&Character, i32) -> i32) {
+        let limit_at = |count: i32| match checks {
+            PathChecks::Full => i32::MAX,
+            PathChecks::Quick => count,
+        };
         let alpha = self.tgalpha;
         let mut dalpha = 15.0f32;
         let mut afound = alpha;
         let mut maxp = 16;
         // A direct survival wave's: every way is free.
-        if self.direct_wave || path(self, 1) == 0 {
+        if self.direct_wave || path(self, limit_at(1)) == 0 {
             self.no_way_cnt = 0;
             return;
         }
@@ -251,7 +266,7 @@ impl Character {
             for sign in [1.0, -1.0] {
                 self.tgalpha = alpha + sign * dalpha * PI / 180.0;
                 // Only a count below this beats the best so far.
-                let limit = maxp - (i >> 1);
+                let limit = limit_at(maxp - (i >> 1));
                 if limit <= 0 {
                     continue;
                 }
@@ -549,9 +564,15 @@ impl Character {
             .is_some_and(|m| matches!(m.ai, mee::mee_ai::BRACH | mee::mee_ai::BRACHDANGER));
         let fish = sp.mee.as_ref().filter(|m| mee::is_fish(m.ai));
         let blocked = if let Some(m) = fish {
-            check_place_collision_fish_p(ctx.area, &p, m.min_depth as f32, m.max_depth as f32)
+            check_place_collision_fish_p(
+                ctx.area,
+                &p,
+                m.min_depth as f32,
+                m.max_depth as f32,
+                ctx.path_checks,
+            )
         } else if wader {
-            check_place_collision_brahi_p(ctx.area, &mut p)
+            check_place_collision_brahi_p(ctx.area, &mut p, ctx.path_checks)
         } else {
             check_place_collision_p(ctx.area, &mut p)
         };

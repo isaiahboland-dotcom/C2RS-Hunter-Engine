@@ -14,6 +14,7 @@ use alloc::{
 };
 
 use super::eco::{self, Spawn};
+use super::PathChecks;
 use super::{
     ai, check_place_collision_aquatic, check_place_collision_p, in_region, Character, Herd, Pack,
 };
@@ -751,9 +752,15 @@ impl Herd {
                 // Without depths in its entry (0 to 0) the original's
                 // check passes only on dry ground; a fish is kept to water.
                 area.land_up_h(p[0], p[2]) - area.land_height(p[0], p[2]) <= 0.0
-                    || super::check_place_collision_fish_p(area, p, lo as f32, hi as f32)
+                    || super::check_place_collision_fish_p(
+                        area,
+                        p,
+                        lo as f32,
+                        hi as f32,
+                        PathChecks::Full,
+                    )
             }
-            Habitat::Wades => super::check_place_collision_brahi_p(area, p),
+            Habitat::Wades => super::check_place_collision_brahi_p(area, p, PathChecks::Full),
             Habitat::Land => check_place_collision_p(area, p),
         }
     }

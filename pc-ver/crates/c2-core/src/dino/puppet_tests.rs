@@ -35,6 +35,7 @@ fn step(herd: &mut Herd, area: &Area, ms: i32) -> i32 {
             view_r: 74,
             render_r: 74,
             run_k: 1.0,
+            path_checks: PathChecks::Full,
             flee: None,
             eco: None,
             events: &mut events,

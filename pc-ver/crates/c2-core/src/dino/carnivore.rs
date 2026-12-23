@@ -331,7 +331,7 @@ pub fn animate(
             wrap_angle(&mut c.tgalpha);
         }
     }
-    c.look_for_a_way(ctx.area, false, true);
+    c.look_for_a_way(ctx.area, false, true, ctx.path_checks);
     if c.no_way_cnt > 12 {
         c.no_way_cnt = 0;
         c.no_find_cnt = 16 + ctx.rng.r_rand(20);

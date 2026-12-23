@@ -284,7 +284,7 @@ fn steer(
     }
     if !c.gliding {
         let avoid = w.group.map_or(&[][..], |g| &g.avoid);
-        c.look_for_a_way_avoid(ctx.area, !m.can_swim, true, avoid);
+        c.look_for_a_way_avoid(ctx.area, !m.can_swim, true, avoid, ctx.path_checks);
         if c.no_way_cnt > a.no_way_cnt_min {
             c.no_way_cnt = 0;
             c.no_find_cnt = a.no_find_way_med + ctx.rng.r_rand(a.no_find_way_range);

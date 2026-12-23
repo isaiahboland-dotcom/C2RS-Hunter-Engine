@@ -186,6 +186,7 @@ impl Hunt {
             view_r: self.opts.view_r,
             render_r: self.opts.render_r.max(self.opts.view_r),
             run_k: self.opts.dino_run_k,
+            path_checks: self.opts.path_checks,
             flee: None,
             eco: None,
             events: &mut dev,

@@ -34,7 +34,7 @@ use super::collide::{
     check_place_collision_land_brahi,
 };
 use super::eco::Eco;
-use super::{check_place_collision_p, in_region, Character, Ctx, Species};
+use super::{check_place_collision_p, in_region, Character, Ctx, PathChecks, Species};
 use crate::area::Area;
 use crate::collide::WALK_CELLS;
 use crate::CELL;
@@ -326,18 +326,18 @@ pub enum Medium {
 }
 
 impl Medium {
-    fn blocked(self, area: &Area, x: f32, z: f32) -> bool {
+    fn blocked(self, area: &Area, x: f32, z: f32, checks: PathChecks) -> bool {
         let mut p = [x, 0.0, z];
         match self {
             Medium::Land => check_place_collision_p(area, &mut p),
             Medium::Wet => check_place_collision_aquatic(area, &mut p),
-            Medium::Water { lo, hi } => check_place_collision_fish_p(area, &p, lo, hi),
-            Medium::Wading => check_place_collision_brahi_p(area, &mut p),
+            Medium::Water { lo, hi } => check_place_collision_fish_p(area, &p, lo, hi, checks),
+            Medium::Wading => check_place_collision_brahi_p(area, &mut p, checks),
             Medium::Shore { dry, level } => {
                 // The check compares the ground with the walker's height
                 // (a step too high); a far point has only its own.
                 p[1] = area.land_height(x, z);
-                check_place_collision_land_brahi(area, &mut p, dry, true, &[], level)
+                check_place_collision_land_brahi(area, &mut p, dry, true, &[], level, checks)
             }
             Medium::Air => false,
         }
@@ -367,6 +367,7 @@ pub struct Keep<'a> {
     pub group: Option<&'a SpawnGroup>,
     pub medium: Medium,
     pub fence: Option<Fence<'a>>,
+    pub path_checks: PathChecks,
 }
 
 /// Can an animal stand at (x, z)? `margin`: also keep clear of the edge.
@@ -387,7 +388,7 @@ fn walkable(area: &Area, keep: Keep<'_>, x: f32, z: f32, margin: bool) -> bool {
     if group.is_some_and(|g| g.avoid.iter().any(|r| in_region(r, x, z))) {
         return false;
     }
-    !keep.medium.blocked(area, x, z)
+    !keep.medium.blocked(area, x, z, keep.path_checks)
 }
 
 /// Is the straight way from (x, z) along (`dx`, `dz`) for `len` units clear?
@@ -507,6 +508,7 @@ pub fn step(
     let dt = ctx.dt;
     let hunter = (ctx.target.view.x, ctx.target.view.z);
     let eco = ctx.eco.clone();
+    let path_checks = ctx.path_checks;
     let keep = |c: &Character| Keep {
         group: habitat.group,
         medium: habitat.medium,
@@ -515,6 +517,7 @@ pub fn step(
             home: c.home_zone,
             from: (c.pos[0], c.pos[2]),
         }),
+        path_checks,
     };
     if !c.flight.active {
         c.flight = Flight {
