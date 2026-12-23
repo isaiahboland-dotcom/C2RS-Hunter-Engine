@@ -9,23 +9,39 @@ pub(super) const NO_SD: &str = "choose the SD card (or a folder) above";
 /// Why a build can't start.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Blocker {
-    /// Something is missing or refused.
-    Hard(String),
-    /// Built only once the player agrees (Batch build; the Build pages ask
-    /// their own questions).
-    Confirmable(String),
+    /// Game files the build needs aren't there: the only thing Batch build
+    /// skips an instance for.
+    MissingFiles(String),
+    /// A missing tool, a refused mod or a choice on the Build page.
+    Other(String),
 }
 
 impl Blocker {
     pub(super) fn why(self) -> String {
         match self {
-            Blocker::Hard(why) | Blocker::Confirmable(why) => why,
+            Blocker::MissingFiles(why) | Blocker::Other(why) => why,
         }
     }
 }
 
+impl From<String> for Blocker {
+    fn from(why: String) -> Self {
+        Blocker::Other(why)
+    }
+}
+
+impl From<&str> for Blocker {
+    fn from(why: &str) -> Self {
+        Blocker::Other(why.into())
+    }
+}
+
 fn hard<T>(why: impl Into<String>) -> Result<T, Blocker> {
-    Err(Blocker::Hard(why.into()))
+    Err(Blocker::Other(why.into()))
+}
+
+fn no_files<T>(why: impl Into<String>) -> Result<T, Blocker> {
+    Err(Blocker::MissingFiles(why.into()))
 }
 
 /// A 3DS build: its steps, and the check run first (`skip_probe.rs`) with
@@ -57,8 +73,12 @@ impl Launcher {
             Some(g) => g.first().cloned(),
             None => None,
         };
-        let (Some(base), Some(out)) = (base, self.cfg.three_ds.out.clone()) else {
-            return hard("Set the game folder and the SD card first.");
+        let unset = "Set the game folder and the SD card first.";
+        let Some(base) = base else {
+            return no_files(unset);
+        };
+        let Some(out) = self.cfg.three_ds.out.clone() else {
+            return hard(unset);
         };
         let t = &self.cfg.three_ds;
         let name = install_name(&t.name);
@@ -245,6 +265,9 @@ impl Launcher {
         let mut steps = Vec::new();
         if let Some(r) = self.active_recipe().filter(|_| self.cfg.wiiu.addons) {
             let games = self.recipe_game_with_overlays(r);
+            if games.is_empty() {
+                return no_files("Set the instance's base game first.");
+            }
             let input = match crate::console::RecipeInput::new(
                 r,
                 &games,
@@ -294,10 +317,6 @@ impl Launcher {
     }
 
     pub(super) fn plan_windows(&self) -> Result<Vec<Step>, Blocker> {
-        self.windows_steps().map_err(Blocker::Hard)
-    }
-
-    fn windows_steps(&self) -> Result<Vec<Step>, String> {
         let r = self
             .active_recipe()
             .ok_or("Choose a saved instance first.")?;
@@ -305,7 +324,9 @@ impl Launcher {
             .ok_or("c2-pc not found in the tools folder.")?;
         let exe = find_tool("c2-pc.exe", self.cfg.tools.as_deref()).ok_or("Windows c2-pc.exe not found. Download a Windows engine build or build it on Windows, then set the tools folder in Settings.")?;
         let games = self.recipe_game_with_overlays(r);
-        let base = games.first().ok_or("Set the instance's base game first.")?;
+        let Some(base) = games.first() else {
+            return no_files("Set the instance's base game first.");
+        };
         let work = crate::config::data_dir()
             .join("windows")
             .join(install_name(&r.id()));
@@ -352,10 +373,6 @@ impl Launcher {
     }
 
     pub(super) fn plan_android(&self) -> Result<Vec<Step>, Blocker> {
-        self.android_steps().map_err(Blocker::Hard)
-    }
-
-    fn android_steps(&self) -> Result<Vec<Step>, String> {
         let r = self
             .active_recipe()
             .ok_or("Choose a saved instance first.")?;
@@ -367,11 +384,10 @@ impl Launcher {
         )?;
         crate::android::validate_apk(&apk)?;
         let games = self.recipe_game_with_overlays(r);
-        let base = games
-            .first()
-            .ok_or("Set the instance's base game first.")?
-            .clone();
-        crate::android::validate_base(&base)?;
+        let Some(base) = games.first().cloned() else {
+            return no_files("Set the instance's base game first.");
+        };
+        crate::android::validate_base(&base).map_err(Blocker::MissingFiles)?;
         let work = crate::config::data_dir()
             .join("android")
             .join(install_name(&r.id()));
@@ -416,7 +432,7 @@ impl Launcher {
         };
         let sdk = match crate::android::rename::find_sdk() {
             Ok(sdk) => Some(sdk),
-            Err(e) if named => return Err(e),
+            Err(e) if named => return Err(e.into()),
             Err(_) => None,
         };
         let renamed = work.with_extension("apk-build");

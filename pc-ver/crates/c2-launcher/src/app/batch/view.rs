@@ -1,4 +1,4 @@
-//! The Batch build page: the choices, the skipped instances to decide on,
+//! The Batch build page: the choices, what needs a decision,
 //! then each instance's progress and the summary.
 
 use super::*;
@@ -25,8 +25,8 @@ impl Launcher {
     fn batch_setup(&mut self, ui: &mut egui::Ui) {
         help(
             ui,
-            "Builds the ticked instances one after another, each into the folder saved on its \
-             Build page. Instances that can't be built are skipped.",
+            "Builds the ticked instances one after another, each into its own folder in the \
+             save folder. Instances with missing game files are skipped.",
         );
         ui.add_space(6.0);
         self.ui.instances.look(&self.cfg);
@@ -48,6 +48,22 @@ impl Launcher {
                 ui.label(RichText::new("Platform").color(theme::section()));
                 for &(platform, label) in Destination::builds(mode) {
                     ui.radio_value(&mut b.platform, Some(platform), label);
+                }
+            });
+        });
+        ui.add_space(8.0);
+        panel(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label("Save folder:");
+                let shown = b
+                    .save_to
+                    .as_ref()
+                    .map_or("not set".to_string(), |p| p.display().to_string());
+                ui.label(RichText::new(shown).color(theme::path()));
+                if ui.button("Browse...").clicked() {
+                    if let Some(p) = crate::pick::FileDialog::new().pick_folder() {
+                        b.save_to = Some(p);
+                    }
                 }
             });
         });
@@ -80,29 +96,45 @@ impl Launcher {
         });
         ui.add_space(12.0);
         let ticked = items.iter().any(|(p, _, _)| b.ticked.contains(p));
-        let ready = idle && b.platform.is_some() && ticked;
+        let saved = b.save_to.is_some();
+        let ready = idle && b.platform.is_some() && ticked && saved;
         if big_button(ui, "Build selected", ready) {
             self.batch_start();
         } else if !idle {
             help(ui, "Wait for the current operation to finish.");
+        } else if !saved {
+            help(ui, "Choose the save folder first.");
         } else if !ready {
             help(ui, "Pick a platform and at least one instance.");
         }
     }
 
     fn batch_review(&mut self, ui: &mut egui::Ui) {
-        help(ui, "Some instances will be skipped.");
+        help(ui, "Check these before building.");
         ui.add_space(6.0);
         let b = &mut self.ui.batch;
+        if b.can_rebuild() {
+            let mut rebuild = b.rebuild;
+            if ui.checkbox(&mut rebuild, "Rebuild app first").changed() {
+                b.set_rebuild(rebuild);
+            }
+            help(
+                ui,
+                "The app is older than its source. Rebuilding takes a few minutes.",
+            );
+            ui.add_space(6.0);
+        }
         panel(ui, |ui| {
             for (i, e) in b.entries.iter().enumerate() {
-                ui.horizontal_wrapped(|ui| {
-                    entry_row(ui, &e.name, &e.state);
-                    if matches!(e.state, State::Skipped(Blocker::Confirmable(_)))
-                        && ui.button("Build anyway").clicked()
-                    {
-                        b.asking = Some(i);
+                ui.horizontal_wrapped(|ui| match e.question(b.rebuild) {
+                    Some(why) => {
+                        ui.label(RichText::new(&e.name).color(theme::text()));
+                        ui.label(RichText::new(format!("Needs a yes: {why}")).color(theme::gold()));
+                        if ui.button("Build anyway").clicked() {
+                            b.asking = Some(i);
+                        }
                     }
+                    None => entry_row(ui, &e.name, &e.state),
                 });
             }
         });
@@ -112,7 +144,12 @@ impl Launcher {
         let mut go = false;
         let mut back = false;
         ui.horizontal(|ui| {
-            go = big_button(ui, &format!("Build {ready}"), idle && ready > 0);
+            let label = if ready == 0 {
+                "Finish".to_string()
+            } else {
+                format!("Build {ready}")
+            };
+            go = big_button(ui, &label, idle);
             back = ui.button("Cancel").clicked();
         });
         if go {
@@ -125,15 +162,19 @@ impl Launcher {
         self.batch_ask(ui.ctx());
     }
 
-    /// The question before a skipped instance is built after all.
+    /// The question before an instance is built anyway.
     fn batch_ask(&mut self, ctx: &egui::Context) {
         let Some(i) = self.ui.batch.asking else {
             return;
         };
-        let Some((name, why)) = self.ui.batch.entries.get(i).and_then(|e| match &e.state {
-            State::Skipped(Blocker::Confirmable(why)) => Some((e.name.clone(), why.clone())),
-            _ => None,
-        }) else {
+        let rebuild = self.ui.batch.rebuild;
+        let Some((name, why)) = self
+            .ui
+            .batch
+            .entries
+            .get(i)
+            .and_then(|e| Some((e.name.clone(), e.question(rebuild)?)))
+        else {
             self.ui.batch.asking = None;
             return;
         };
@@ -179,7 +220,7 @@ impl Launcher {
                 RichText::new(format!(
                     "Done: {} built, {} failed, {} skipped, {} interrupted, {} not run",
                     count(|s| *s == State::Built),
-                    count(|s| matches!(s, State::Failed(_))),
+                    count(State::failed),
                     count(|s| matches!(s, State::Skipped(_))),
                     count(|s| *s == State::Interrupted),
                     count(|s| *s == State::NotRun),
@@ -231,7 +272,7 @@ impl Launcher {
 
 fn entry_row(ui: &mut egui::Ui, name: &str, state: &State) {
     let color = match state {
-        State::Failed(_) => theme::red(),
+        State::Failed(_) | State::NotBuilt(_) => theme::red(),
         State::Built => theme::green(),
         State::Building => theme::gold(),
         _ => theme::dim(),

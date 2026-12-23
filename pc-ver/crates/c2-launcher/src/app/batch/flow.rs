@@ -1,5 +1,5 @@
 //! The batch's stages: check the files, plan (and, on the 3DS, list the
-//! missions left out), ask about the skipped ones, build.
+//! missions left out), ask if something needs a decision, build.
 
 use super::*;
 use crate::jobs::Completion;
@@ -7,21 +7,33 @@ use crate::jobs::Completion;
 impl Batch {
     /// Its files: per-instance balance and lists, and the logs. They name
     /// local folders, so they stay out of the source tree.
-    fn root(&self) -> PathBuf {
+    fn files(&self) -> PathBuf {
         self.dir.clone().unwrap_or_else(crate::config::data_dir)
     }
 
     fn work(&self, i: usize) -> PathBuf {
-        self.root().join("batch").join(i.to_string())
+        self.files().join("batch").join(i.to_string())
     }
 }
 
 impl Launcher {
     /// Build selected: checks each ticked instance's files.
     pub(in crate::app) fn batch_start(&mut self) {
-        if !self.can_start_operation() || self.ui.batch.platform.is_none() {
+        let batch = &self.ui.batch;
+        if batch.platform.is_none() || batch.save_to.is_none() || !self.can_start_operation() {
             return;
         }
+        let ids = self.ui.instances.items.iter().map(|i| {
+            let id = match &i.recipe.recipe.id {
+                id if !id.is_empty() => id.clone(),
+                _ => i
+                    .path
+                    .file_stem()
+                    .map_or_else(String::new, |s| s.to_string_lossy().into_owned()),
+            };
+            (i.path.clone(), id)
+        });
+        let folders = folder_names(ids.collect());
         let items: Vec<(PathBuf, String)> = self
             .ui
             .instances
@@ -41,7 +53,13 @@ impl Launcher {
                 name.clone(),
                 page.as_mut().map(Page::take_checks).unwrap_or_default(),
             ));
-            checking.push(Checking { path, name, page });
+            let folder = folders.get(&path).cloned().unwrap_or_default();
+            checking.push(Checking {
+                path,
+                name,
+                folder,
+                page,
+            });
         }
         let stop = Arc::new(AtomicBool::new(false));
         let stopped = stop.clone();
@@ -66,6 +84,8 @@ impl Launcher {
                 self.ui.note = None;
                 self.ui.batch.stop = stop;
                 self.ui.batch.entries.clear();
+                self.ui.batch.rebuild = false;
+                self.ui.batch.asking = None;
                 self.ui.batch.phase = Phase::Checking(checking);
             }
             Err(e) => self.ui.note = Some((e, theme::red())),
@@ -82,7 +102,9 @@ impl Launcher {
         let Phase::Checking(checking) = std::mem::take(&mut self.ui.batch.phase) else {
             return;
         };
-        let Some(platform) = self.ui.batch.platform else {
+        let (Some(platform), Some(save_to)) =
+            (self.ui.batch.platform, self.ui.batch.save_to.clone())
+        else {
             return;
         };
         let mut planned = Vec::new();
@@ -90,10 +112,10 @@ impl Launcher {
             let dir = self.ui.batch.work(i);
             let plan = c
                 .page
-                .map_err(|e| format!("{}: {e}", c.path.display()))
+                .map_err(|e| Blocker::Other(format!("{}: {e}", c.path.display())))
                 .and_then(|mut page| {
                     page.apply(messages);
-                    self.batch_plan(platform, page, &dir)
+                    self.batch_plan(platform, page, &dir, &save_to.join(&c.folder))
                 });
             planned.push((c.name, plan));
         }
@@ -162,11 +184,10 @@ impl Launcher {
         self.batch_review_or_run();
     }
 
-    /// With nothing skipped the builds start at once; else the list waits.
+    /// With nothing to decide the builds start at once; else the list waits.
     fn batch_review_or_run(&mut self) {
-        let all = self.ui.batch.ready() == self.ui.batch.entries.len();
         self.ui.batch.phase = Phase::Review;
-        if all {
+        if !self.ui.batch.needs_review() {
             self.batch_run();
         }
     }
@@ -181,13 +202,13 @@ impl Launcher {
             .map_or(0, |d| d.as_secs());
         let b = &mut self.ui.batch;
         let log = b
-            .root()
+            .files()
             .join("batch-logs")
             .join(format!("batch-{secs}.log"));
         b.progress = Default::default();
         b.stop = Default::default();
         b.asking = None;
-        let steps = run_steps(&mut b.entries, &b.progress, &b.stop, log);
+        let steps = run::run_steps(&mut b.entries, b.rebuild, &b.progress, &b.stop, log);
         b.phase = Phase::Run;
         self.start_job("Batch build", steps);
     }

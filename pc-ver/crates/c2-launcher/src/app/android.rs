@@ -327,19 +327,21 @@ impl Launcher {
         crate::android::engine_is_stale(&root, &apk).then_some(root)
     }
 
+    /// `android-ver/build-apk.sh` of the source tree `root`.
+    pub(super) fn engine_rebuild_step(root: &Path) -> Step {
+        Step::Run {
+            program: "bash".into(),
+            args: vec![root.join("android-ver/build-apk.sh").display().to_string()],
+        }
+    }
+
     /// Builds the package; with `rebuild` (a source tree) the engine APK is
     /// rebuilt first by `android-ver/build-apk.sh`.
     fn start_android_build(&mut self, rebuild: Option<PathBuf>) {
         match self.plan_android() {
             Ok(mut steps) => {
                 if let Some(root) = &rebuild {
-                    steps.insert(
-                        0,
-                        Step::Run {
-                            program: "bash".into(),
-                            args: vec![root.join("android-ver/build-apk.sh").display().to_string()],
-                        },
-                    );
+                    steps.insert(0, Self::engine_rebuild_step(root));
                 }
                 self.start_job("Building Android package", steps);
             }

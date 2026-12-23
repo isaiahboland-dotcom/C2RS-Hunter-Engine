@@ -30,7 +30,7 @@ impl Launcher {
     /// the path. Unix shells only. `RUSTUP_TOOLCHAIN` is cleared because a
     /// launcher started through `cargo run` inherits it, and it overrides the
     /// nightly pin in `3ds-ver/rust-toolchain.toml` that cargo-3ds requires.
-    fn three_ds_rebuild_step(root: &Path) -> Option<Step> {
+    pub(super) fn three_ds_rebuild_step(root: &Path) -> Option<Step> {
         cfg!(unix).then(|| Step::Run {
             program: "sh".into(),
             args: vec![
