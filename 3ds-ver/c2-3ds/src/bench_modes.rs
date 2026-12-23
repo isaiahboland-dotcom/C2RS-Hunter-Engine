@@ -112,6 +112,91 @@ fn clean(name: &str) -> String {
     }
 }
 
+/// What produced a results file, for its header. A value nothing recorded
+/// is `-`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Build {
+    /// The app's commit (short hash), from its own build.
+    pub commit: String,
+    /// `clean` or `dirty`: the tree the app was built from.
+    pub tree: String,
+    /// The `.3dsx` and pack checksums, from the builder's `benchmark.txt`.
+    pub app_sha256: String,
+    pub pack_sha256: String,
+    /// The pack's model texture size, from its `INFO.TXT`.
+    pub model_tex: String,
+}
+
+impl Build {
+    pub fn read(commit: &str, tree: &str, marker: &str, info: &str) -> Self {
+        let marker = kv(marker);
+        let sha256 = |key: &str| {
+            let v = marker.get(key).map(String::as_str);
+            known(v.filter(|v| v.len() == 64 && v.bytes().all(|b| b.is_ascii_hexdigit())))
+        };
+        let model_tex = kv(info).remove("model_tex");
+        Self {
+            commit: known(Some(commit)),
+            tree: known(Some(tree)),
+            app_sha256: sha256("app_sha256"),
+            pack_sha256: sha256("pack_sha256"),
+            model_tex: known(model_tex.as_deref().filter(|v| v.parse::<u32>().is_ok())),
+        }
+    }
+
+    pub fn lines(&self) -> String {
+        format!(
+            "# build: commit {}, tree {}\n\
+             # 3dsx sha256: {}\n\
+             # pack sha256: {}\n\
+             # model_tex: {}\n",
+            self.commit, self.tree, self.app_sha256, self.pack_sha256, self.model_tex
+        )
+    }
+}
+
+fn known(value: Option<&str>) -> String {
+    value.filter(|v| !v.is_empty()).unwrap_or("-").into()
+}
+
+/// The console's memory at a scene boundary, in bytes.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Memory {
+    pub heap_used: usize,
+    pub heap_free: usize,
+    /// The largest single block the heap could still hand out.
+    pub heap_largest: usize,
+    pub linear_free: usize,
+}
+
+impl Memory {
+    /// The results file's line, `at` naming the boundary.
+    pub fn line(&self, scene: &str, at: &str) -> String {
+        format!(
+            "# mem {scene} {at}: heap_used_kib={} heap_free_kib={} heap_largest_kib={} \
+             linear_free_kib={}\n",
+            self.heap_used / 1024,
+            self.heap_free / 1024,
+            self.heap_largest / 1024,
+            self.linear_free / 1024,
+        )
+    }
+}
+
+/// The largest size up to `limit` that `fits`, to within `step` below it.
+pub fn largest(limit: usize, step: usize, mut fits: impl FnMut(usize) -> bool) -> usize {
+    let (mut low, mut high) = (0, limit);
+    while high - low > step {
+        let mid = low + (high - low).div_ceil(2);
+        if fits(mid) {
+            low = mid;
+        } else {
+            high = mid - 1;
+        }
+    }
+    low
+}
+
 /// What a run had on the map: the plan's figures and the herd's. `None`:
 /// not applicable (no plan, say).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -242,6 +327,66 @@ mod tests {
         assert_eq!(source.line(), "# source: jphl\n");
         let columns = Figures::default().columns(Mode::Observer, &source);
         assert_eq!(columns.split(',').nth(3), Some("jphl"));
+    }
+
+    #[test]
+    fn a_build_is_read_from_the_marker_and_the_pack() {
+        let (app, pack) = ("a1".repeat(32), "B2".repeat(32));
+        let marker = format!(
+            "c2rs benchmark install\nsource = game\nname = jphl\n\
+             app_sha256 = {app}\npack_sha256 = {pack}\n"
+        );
+        let build = Build::read("7085c3eb", "dirty", &marker, "model_tex = 64\n");
+        assert_eq!(
+            build.lines(),
+            format!(
+                "# build: commit 7085c3eb, tree dirty\n# 3dsx sha256: {app}\n\
+                 # pack sha256: {pack}\n# model_tex: 64\n"
+            )
+        );
+        assert_eq!(Source::read(&marker, "").label(), "jphl");
+    }
+
+    #[test]
+    fn an_old_marker_and_pack_still_make_a_header() {
+        let build = Build::read("", "", "c2rs benchmark install\nsource = vanilla\n", "");
+        assert_eq!(
+            build.lines(),
+            "# build: commit -, tree -\n# 3dsx sha256: -\n# pack sha256: -\n# model_tex: -\n"
+        );
+        let bad = Build::read(
+            "a",
+            "clean",
+            "app_sha256 = /a/path\npack_sha256 = 12\n",
+            "model_tex = x",
+        );
+        assert_eq!(
+            (bad.app_sha256, bad.pack_sha256, bad.model_tex),
+            ("-".into(), "-".into(), "-".into())
+        );
+    }
+
+    #[test]
+    fn a_memory_line_is_in_kib() {
+        let memory = Memory {
+            heap_used: 2048,
+            heap_free: 4096,
+            heap_largest: 1024,
+            linear_free: 8192,
+        };
+        assert_eq!(
+            memory.line("hunt-32", "loaded"),
+            "# mem hunt-32 loaded: heap_used_kib=2 heap_free_kib=4 heap_largest_kib=1 \
+             linear_free_kib=8\n"
+        );
+    }
+
+    #[test]
+    fn the_largest_block_is_found_from_below() {
+        for most in [0, 1, 999, 70_000, 100_000] {
+            let found = largest(100_000, 64, |n| n <= most);
+            assert!(found <= most && most - found <= 64, "{most}: {found}");
+        }
     }
 
     #[test]

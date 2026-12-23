@@ -101,5 +101,8 @@ fn the_benchmark_cooks_and_names_the_instance_in_use() {
          Copied $T/tools/c2-3ds.3dsx -> $T/sd/3ds/benchmark/benchmark.3dsx"
     );
     let marker = std::fs::read_to_string(t.0.join("sd/3ds/benchmark/benchmark.txt")).unwrap();
-    assert_eq!(marker, "c2rs benchmark install\nsource = game\nname = r\n");
+    // The app was copied, so it is summed; the faked cook wrote no pack.
+    let sum = marker.strip_prefix("c2rs benchmark install\nsource = game\nname = r\n");
+    let sum = sum.and_then(|s| s.strip_prefix("app_sha256 = "));
+    assert_eq!(sum.map(|s| s.trim_end().len()), Some(64), "{marker}");
 }

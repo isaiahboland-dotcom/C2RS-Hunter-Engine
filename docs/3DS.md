@@ -358,6 +358,17 @@ source and mode with the same value did the same work. After it come:
 | `ambient`, `ambient_dropped` | ambient animals planned; how many under the setting |
 | `wave` | the survival wave reached |
 
+The `#` lines before the rows identify the build: `build` (the app's commit
+and whether its tree had changes), `3dsx sha256` and `pack sha256` (the files
+as the builder installed them; a file replaced by hand afterwards is not
+noticed) and `model_tex` (the pack's model texture size). `-` means the app,
+builder or cooker that made that part did not record it.
+
+Each scene also has two `# mem` lines, `start` (before it loads) and `loaded`
+(before its first frame), in KiB: `heap_used`, `heap_free`, `heap_largest`
+(the largest single block, to within 16 KiB) and `linear_free`. Memory is not
+read while frames are timed.
+
 `-` means not applicable (a survival has no memory plan). Frame times step in
 multiples of the 16.7 ms vblank, so compare `sim`, `world` and `2d` for small
 changes.

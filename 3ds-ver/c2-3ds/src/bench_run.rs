@@ -212,12 +212,14 @@ fn drive(game: &mut Game, frame: u32) -> Pad {
     }
 }
 
-/// One run; `None` if stopped.
+/// One run; `None` if stopped. `loaded` is called once everything is
+/// loaded, before the first frame.
 pub fn measure(
     vfs: &Vfs,
     info: &PackInfo,
     run: Run,
     title: &str,
+    loaded: &mut dyn FnMut() -> Result<()>,
     gpu: &mut crate::gpu::Gpu,
     io: &mut Io,
 ) -> Result<Option<Measured>> {
@@ -272,6 +274,7 @@ pub fn measure(
     let ms = |from: u64, to: u64| ((to - from) as f64 / TICKS_PER_SEC * 1000.0) as f32;
     let mut message: Option<(String, u32)> = None;
     let mut kill: Option<(String, i32, u32)> = None;
+    loaded()?;
     let mut last = ticks();
     for frame in 0..plan::SETTLE + plan::MEASURE {
         if !io.apt.main_loop() || io.quit() {

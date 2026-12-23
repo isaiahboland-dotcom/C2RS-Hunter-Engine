@@ -12,7 +12,7 @@ use anyhow::{Context, Result};
 use c2_vfs::Vfs;
 use ctru::prelude::KeyPad;
 
-use crate::bench_modes::{self, Modes, Source};
+use crate::bench_modes::{self, Build, Memory, Modes, Source};
 use crate::bench_plan as plan;
 use crate::bench_run::{self, Run};
 use crate::budget::HUNTABLE_LIMIT;
@@ -143,9 +143,34 @@ fn runs(modes: Modes) -> Vec<Run> {
     v
 }
 
+/// How close below the true size the largest heap block is found.
+const LARGEST_STEP: usize = 16 * 1024;
+
+/// Memory as it stands, at a scene boundary. Never call it inside a timed
+/// frame: finding the largest block allocates and frees to search.
+fn memory() -> Memory {
+    let used = unsafe { crate::mallinfo() }.uordblks;
+    let free = (unsafe { crate::__ctru_heap_size } as usize).saturating_sub(used);
+    let largest = bench_modes::largest(free, LARGEST_STEP, |size| {
+        // The C allocator: a refusal is a null pointer, not the
+        // out-of-memory screen. `black_box` keeps the unused allocation
+        // from being optimised away.
+        let block = std::hint::black_box(unsafe { libc::malloc(size) });
+        let fits = !block.is_null();
+        unsafe { libc::free(block) };
+        fits
+    });
+    Memory {
+        heap_used: used,
+        heap_free: free,
+        heap_largest: largest,
+        linear_free: unsafe { ctru_sys::linearSpaceFree() } as usize,
+    }
+}
+
 /// The results file's lines before its rows: the shared header with the
 /// 3DS's columns, then what this run is.
-fn preamble(info: &PackInfo, source: &Source) -> String {
+fn preamble(info: &PackInfo, source: &Source, build: &Build) -> String {
     let header = plan::header_numbered(
         bench_modes::NUMBER,
         env!("CARGO_PKG_VERSION"),
@@ -158,6 +183,7 @@ fn preamble(info: &PackInfo, source: &Source) -> String {
     format!(
         "{first}\n\
          {source}\
+         {build}\
          # invincible: yes in survival and hunt runs (the player cannot die; animals notice \
          and attack as in play); observers are never harmed\n\
          # limits: {MAX_PICKS} animals, {MAX_PICKS} weapons, ambient {AMBIENT_CAP}, \
@@ -166,6 +192,7 @@ fn preamble(info: &PackInfo, source: &Source) -> String {
          \"+both\" with fast_frame_flush and split_animal_buffers (perf_ab.rs)\n\
          {columns}{extra}\n",
         source = source.line(),
+        build = build.lines(),
         extra = bench_modes::COLUMNS,
     )
 }
@@ -178,8 +205,15 @@ pub fn run(vfs: &Vfs, info: &PackInfo, modes: Modes, gpu: &mut Gpu, io: &mut Io)
     crate::instance_rules::load(vfs);
     let marker = std::fs::read_to_string(format!("{}/benchmark.txt", dir())).unwrap_or_default();
     let pack_info = vfs.read("C2RS/INFO.TXT").unwrap_or_default();
-    let source = Source::read(&marker, &String::from_utf8_lossy(&pack_info));
-    append(&path, &preamble(info, &source))?;
+    let pack_info = String::from_utf8_lossy(&pack_info);
+    let source = Source::read(&marker, &pack_info);
+    let build = Build::read(
+        env!("C2_BUILD_COMMIT"),
+        env!("C2_BUILD_TREE"),
+        &marker,
+        &pack_info,
+    );
+    append(&path, &preamble(info, &source, &build))?;
     let mut summary = vec![format!(
         "{:<14} {:>6} {:>6} {:>6}",
         "fps", "off", "flush", "both"
@@ -200,7 +234,11 @@ pub fn run(vfs: &Vfs, info: &PackInfo, modes: Modes, gpu: &mut Gpu, io: &mut Io)
             crate::perf_ab::set(flush, split);
             let name = format!("{}{suffix}", what.name());
             let title = format!("{name} ({}/{total})", n * VARIANTS.len() + k + 1);
-            match bench_run::measure(vfs, info, what, &title, gpu, io) {
+            // Written before the load, so a run that dies in it leaves what
+            // was free.
+            append(&path, &memory().line(&name, "start"))?;
+            let mut loaded = || append(&path, &memory().line(&name, "loaded"));
+            match bench_run::measure(vfs, info, what, &title, &mut loaded, gpu, io) {
                 Ok(Some(m)) => {
                     let f = m.figures;
                     if let (0, Some((animals, weapons))) = (k, m.picks) {

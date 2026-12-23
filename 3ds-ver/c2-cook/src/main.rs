@@ -1410,7 +1410,8 @@ fn main() -> Result<()> {
     // linear memory (`cost.`) and main memory (`heap.`), KiB.
     let mut info = format!(
         "pack = 5\ntarget = {}\ndialect = {}\nareas = {}\nview = {}\ndetail = {}\n\
-         object_view = {}\nsound_rate = {}\nsound = {}\nlinear_kb = {}\nheap_kb = {}\n",
+         object_view = {}\nsound_rate = {}\nsound = {}\nlinear_kb = {}\nheap_kb = {}\n\
+         model_tex = {}\n",
         profile.name,
         u8::from(rules.dialect),
         areas.join(","),
@@ -1421,6 +1422,7 @@ fn main() -> Result<()> {
         u8::from(c.sound_on),
         profile.linear_kb,
         profile.heap_kb,
+        profile.model_tex,
     );
     info += &pack_budget::lines(&pack_budget::Figures {
         linear: c
