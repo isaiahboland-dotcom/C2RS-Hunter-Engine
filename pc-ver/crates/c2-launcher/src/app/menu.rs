@@ -24,18 +24,24 @@ impl Launcher {
     /// The game played has the phone's menus in some layer: its base built
     /// from an APK, or a UI-only overlay of the phone's menus over a PC game
     /// (`HUNTDAT/MOBILE`, added on the Base game page).
+    /// Overlays pinned by the recipe count too (their folders are in
+    /// `folders`, not in `overlays`).
     pub(super) fn has_phone_menus(&self) -> bool {
-        match self.active_recipe() {
+        let layers: Vec<PathBuf> = match self.active_recipe() {
             Some(r) => self
                 .recipe_game(r)
-                .iter()
-                .any(|g| crate::android::has_phone_kit(g)),
+                .into_iter()
+                .chain(self.recipe_overlay_folders(r))
+                .collect(),
             None => self
                 .cfg
                 .base
-                .as_deref()
-                .is_some_and(crate::android::has_phone_kit),
-        }
+                .iter()
+                .chain(&self.cfg.overlays)
+                .cloned()
+                .collect(),
+        };
+        layers.iter().any(|g| crate::android::has_phone_kit(g))
     }
 
     /// The standalone games played, each `(name, game folder)`: the

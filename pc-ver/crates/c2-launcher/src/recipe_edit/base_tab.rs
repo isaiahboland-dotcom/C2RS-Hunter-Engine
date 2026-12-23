@@ -87,12 +87,18 @@ impl Editor {
         });
         ui.add_space(6.0);
         self.list_ui(ui, Kind::Overlay);
-        // A game built from an APK already has the phone's menus.
+        // A game built from an APK, or an instance with its phone menus
+        // pinned as an overlay, already has them.
         let has_menus = self
             .draft
             .game
             .as_deref()
-            .is_some_and(crate::config::is_phone_game);
+            .is_some_and(crate::config::is_phone_game)
+            || self
+                .recipe
+                .overlays
+                .iter()
+                .any(crate::apk_repair::is_menu_overlay);
         if !has_menus {
             ui.add_space(6.0);
             panel(ui, |ui| {

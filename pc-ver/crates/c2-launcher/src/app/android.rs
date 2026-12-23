@@ -223,7 +223,7 @@ impl Launcher {
     }
 
     /// The folders of the recipe's pinned overlays that this instance has.
-    fn recipe_overlay_folders(&self, r: &RecipeUse) -> Vec<PathBuf> {
+    pub(super) fn recipe_overlay_folders(&self, r: &RecipeUse) -> Vec<PathBuf> {
         let Ok(rc) = c2_mods::recipe::Recipe::load(&r.path) else {
             return Vec::new();
         };
@@ -275,7 +275,8 @@ impl Launcher {
                 self.ui.tab = Tab::BaseGame;
                 self.ui.note = Some((
                     "The phone's menus and touch art are being pinned as an overlay: save the \
-                     instance, then build the Android package."
+                     instance, choose Android under Menu on this page, then build the Android \
+                     package."
                         .into(),
                     theme::text(),
                 ));
