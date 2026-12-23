@@ -1,0 +1,204 @@
+# Everything free: a copy of carnivores-genesis-2-0.toml in which every menu price is 0 (areas, animals and weapons of [settings.balance]; start and the rest unchanged).
+#
+mods = []
+
+[recipe]
+id = "carnivores-genesis-2-0-everything-free"
+name = "Carnivores genesis 2.0 - Everything free"
+version = "1"
+base = ""
+
+[load_order]
+order = []
+
+[settings]
+menu = "mod"
+three_ds_target = "o3ds"
+ice_age_title = false
+offer_survival = true
+
+[settings.rules.survival]
+hardcore = true
+
+[[settings.hands]]
+model = "sha256:6cd349c65514b8dbb826d1039791b26be0d0ad27d0aee3407cd825ee13ea24a6"
+note = "HUNTDAT/WEAPONS/c2allo.car"
+drop_pieces = [
+    11,
+    12,
+    13,
+    14,
+]
+
+[[settings.hands]]
+model = "sha256:50bc369fbc1351e16de7671f6f85d40297c3c381ce69396cf0b32f7ca1f6942c"
+note = "HUNTDAT/WEAPONS/compbow2.car"
+drop_pieces = [
+    0,
+    1,
+]
+
+[[settings.hands]]
+model = "sha256:9531decd9d917ab950748c7a924328c2a650f24930d1fd0890c20f1088c185dc"
+note = "HUNTDAT/WEAPONS/oushot.car"
+drop_pieces = [
+    9,
+    10,
+    11,
+    12,
+]
+
+[[settings.hands]]
+model = "sha256:39208fb461c309b0506bd6032a4e9d6749c555ef3f8de4ce460c5c21c0a09b54"
+note = "HUNTDAT/WEAPONS/revolver.car"
+drop_pieces = [
+    11,
+    12,
+    13,
+    14,
+]
+
+[[settings.hands]]
+model = "sha256:e1a1e30548c746b2944d4496dda0d5f7807f5e8ae7cb5e40e0b569febe74a93b"
+note = "HUNTDAT/WEAPONS/xbow2.car"
+drop_pieces = [
+    0,
+    1,
+]
+
+[[settings.hands]]
+model = "sha256:b17a85b9ccda92e14dc0c6e8a4f1dde95dab6ef665340dee0edfc3ff682f2081"
+note = "HUNTDAT/WEAPONS/rebornsniper.car"
+drop_pieces = [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    9,
+]
+
+[[settings.hands]]
+model = "sha256:bb166f55a6813899dfb3d3b917e88565aa5bd587b4fb68e8460bd54eef90401f"
+note = "HUNTDAT/WEAPONS/rexrekt.car"
+drop_pieces = [
+    13,
+    14,
+]
+
+[[settings.hands]]
+model = "sha256:4acbd9959a38f31d12924b8e7cc9556eda58af9a01157d2ca6a6b26a6991493c"
+note = "HUNTDAT/WEAPONS/lazerrifle.car"
+drop_pieces = [
+    0,
+    1,
+    2,
+    3,
+]
+
+# Balance: every menu price is 0 (names from the built game's balance list).
+
+[[settings.balance.areas]]
+name = "Turan Woodland"
+price = 0
+
+[[settings.balance.areas]]
+name = "Trokhi Beachhead"
+price = 0
+
+[[settings.balance.areas]]
+name = "Bezinda Desert"
+price = 0
+
+[[settings.balance.areas]]
+name = "Forzin Range"
+price = 0
+
+[[settings.balance.areas]]
+name = "Ruins of Vataar"
+price = 0
+
+[[settings.balance.areas]]
+name = "Morbuzad Swamp"
+price = 0
+
+[[settings.balance.areas]]
+name = "Ashes of Eden"
+price = 0
+
+[[settings.balance.areas]]
+name = "Nibelungen Paradise"
+price = 0
+
+[[settings.balance.animals]]
+name = "Stegosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Ankylosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Iguanodon"
+price = 0
+
+[[settings.balance.animals]]
+name = "Oviraptor"
+price = 0
+
+[[settings.balance.animals]]
+name = "Triceratops"
+price = 0
+
+[[settings.balance.animals]]
+name = "Coelophysis"
+price = 0
+
+[[settings.balance.animals]]
+name = "Dilophosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Carnotaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Tyrannosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Utahraptor (F)"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Rifle"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Turok-Bow"
+price = 0
+
+[[settings.balance.weapons]]
+name = "OU Shotgun"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Revolver"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Crossbow"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Sniper rifle"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Rex-Wrecker"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Laser Rifle"
+price = 0

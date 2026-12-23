@@ -1,0 +1,347 @@
+# Everything free: a copy of jphl.toml in which every menu price is 0 (areas, animals and weapons of [settings.balance]; start and the rest unchanged).
+#
+# JPHL Special Edition: the standalone game on its own (no add-ons).
+#
+# Credits, download pages and file hashes only; no game or mod files.
+# Download: https://www.moddb.com/mods/jurassic-park-hunter-legends/downloads/jurassic-park-hunter-legends-special-edition
+# The game is the base: unpack it and use that folder as the game.
+#
+#   c2-pc recipe verify THIS.toml --base GAME
+#   c2-pc play GAME
+#
+# 3DS pack (Old 3DS: --target o3ds), into sdmc:/3ds/<install>/:
+#   c2-cook --game GAME --target o3ds --out jphl.c2pk
+#
+
+mods = []
+
+[recipe]
+id = "jphl-everything-free"
+name = "JPHL Special Edition - Everything free"
+version = "0.1"
+base = "jphl"
+
+[load_order]
+order = []
+
+[settings]
+menu = "mod"
+three_ds_target = "o3ds"
+ice_age_title = false
+offer_survival = true
+
+[settings.balance]
+start = 9999
+
+[[settings.species.skin]]
+id = "base:jwpara.car"
+entry = "base:menu:parasaurolophus"
+
+[[settings.species.skin]]
+id = "base:pachy.car"
+entry = "base:roam:jwpachy.car"
+
+[[settings.species.skin]]
+id = "base:raptormaletlw.car"
+entry = "base:menu:velociraptor"
+
+[[settings.species.skin]]
+id = "base:raptoralphajp3.car"
+entry = "base:menu:velociraptor"
+
+[[settings.species.skin]]
+id = "base:raptormalejp3.car"
+entry = "base:menu:velociraptor"
+
+[[settings.species.skin]]
+id = "base:t-rexmaletlw.car"
+entry = "base:menu:tyrannosaurus rex"
+
+[[settings.species.skin]]
+id = "base:t-rextlw.car"
+entry = "base:menu:tyrannosaurus rex"
+
+[settings.rules.survival]
+animals = "modded"
+
+# Balance: every menu price is 0 (names from the built game's balance list).
+
+[[settings.balance.areas]]
+name = "Isla Taca\ufffdo"
+price = 0
+
+[[settings.balance.areas]]
+name = "Abandoned Ingen Facility"
+price = 0
+
+[[settings.balance.areas]]
+name = "Isla Poco"
+price = 0
+
+[[settings.balance.areas]]
+name = "Isla Nublar"
+price = 0
+
+[[settings.balance.areas]]
+name = "Isla Sorna"
+price = 0
+
+[[settings.balance.areas]]
+name = "Hammond's Sanctuary"
+price = 0
+
+[[settings.balance.areas]]
+name = "Site X"
+price = 0
+
+[[settings.balance.animals]]
+name = "Parasaurolophus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Ankylosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Stegosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Dilophosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Triceratops"
+price = 0
+
+[[settings.balance.animals]]
+name = "Proceratosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Velociraptor"
+price = 0
+
+[[settings.balance.animals]]
+name = "Metriacanthosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Tyrannosaurus Rex"
+price = 0
+
+[[settings.balance.animals]]
+name = "Suchomimus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Achillobator"
+price = 0
+
+[[settings.balance.animals]]
+name = "Baryonyx"
+price = 0
+
+[[settings.balance.animals]]
+name = "Dracorex"
+price = 0
+
+[[settings.balance.animals]]
+name = "Dynamoterror"
+price = 0
+
+[[settings.balance.animals]]
+name = "Euoplocephalus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Oviraptor"
+price = 0
+
+[[settings.balance.animals]]
+name = "Citipati"
+price = 0
+
+[[settings.balance.animals]]
+name = "Stygimoloch"
+price = 0
+
+[[settings.balance.animals]]
+name = "Titanoceratops"
+price = 0
+
+[[settings.balance.animals]]
+name = "Majungasaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Carnotaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Ekrixinatosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Eotriceratops"
+price = 0
+
+[[settings.balance.animals]]
+name = "Eustreptospondylus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Genyodectes"
+price = 0
+
+[[settings.balance.animals]]
+name = "Charonosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Prosaurolophus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Saurolophus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Tsintaosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Zupaysaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Liliensternus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Dracovenator"
+price = 0
+
+[[settings.balance.animals]]
+name = "Monolophosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Lophostropheus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Cryolophosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Fukuiraptor"
+price = 0
+
+[[settings.balance.animals]]
+name = "Acrocanthosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Pachycephalosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Edmontosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Saurornithoides"
+price = 0
+
+[[settings.balance.animals]]
+name = "Austroraptor"
+price = 0
+
+[[settings.balance.animals]]
+name = "Lythronax"
+price = 0
+
+[[settings.balance.animals]]
+name = "Crichtonsaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Chilantaisaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Supersaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Teratophoneus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Oxalaia"
+price = 0
+
+[[settings.balance.animals]]
+name = "Tarbosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Daspletosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Nipponosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Utahraptor"
+price = 0
+
+[[settings.balance.animals]]
+name = "Omega 09"
+price = 0
+
+[[settings.balance.animals]]
+name = "Junior T-Rex"
+price = 0
+
+[[settings.balance.animals]]
+name = "Ceratosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Spinosaurus"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Pistol"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Colt Python"
+price = 0
+
+[[settings.balance.weapons]]
+name = "UZI Pistol"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Compound Bow"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Hunting Shotgun"
+price = 0
+
+[[settings.balance.weapons]]
+name = "SMG"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Rifle"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Sniper Rifle"
+price = 0

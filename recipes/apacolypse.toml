@@ -1,0 +1,111 @@
+mods = []
+
+[recipe]
+id = "apacolypse"
+name = "Apacolypse"
+version = "1"
+schema = 3
+base = ""
+
+[load_order]
+order = []
+
+[settings]
+menu = "original"
+offer_survival = true
+three_ds_target = "o3ds"
+ice_age_title = false
+
+[settings.species]
+version = 1
+reviewed = "0.8.0"
+
+[settings.rules.locks]
+survival_budget = 110
+dynamic_time = true
+advanced_observer = true
+mobile_radar = true
+teleport = true
+blood = true
+death_animation = true
+
+[settings.rules.survival]
+animals = "modded"
+hardcore = true
+
+[settings.tuning]
+shotgun = "pc"
+scoring = "pc"
+animals = "pc"
+
+[[settings.balance.weapons]]
+name = "G17"
+shots = 999.0
+
+[[settings.hands]]
+model = "sha256:c6cb576c97be7cc5e9dc05543dc7d41f209b134a549581b625be024690b5f18c"
+note = "HUNTDAT/WEAPONS/pistol.car"
+drop_pieces = [
+    6,
+    7,
+    8,
+    9,
+]
+
+[[settings.hands]]
+model = "sha256:c3e9c1e2c37ea07bacc0d02a38ba994cd1a31e3e99fe0cda98242f889c6f10bc"
+note = "HUNTDAT/WEAPONS/spas12.car"
+drop_pieces = [
+    10,
+    11,
+]
+
+[[settings.hands]]
+model = "sha256:92dfd0d40f8b670bcd20686805120aab9e8fa30deb8cdd83d6a1f20f2332930e"
+note = "HUNTDAT/WEAPONS/rapid revolver2.car"
+drop_pieces = [
+    0,
+    1,
+    2,
+    3,
+]
+
+[[settings.hands]]
+model = "sha256:e3b38fccc99aaece54067f24f5fbbbd2427b9adba5fd725a59bb9837c64c5adc"
+note = "HUNTDAT/WEAPONS/pulse rifle.car"
+drop_pieces = [
+    0,
+    1,
+]
+
+[[settings.hands]]
+model = "sha256:1b3d0fc4502bc74670d7d79f57fe068f6ffc934fb4183145f5380969a51e333c"
+note = "HUNTDAT/WEAPONS/proto.car"
+drop_pieces = [
+    5,
+    6,
+]
+
+[[settings.hands]]
+model = "sha256:7fe561bd59faa15b38d7b33dc61b4bba0d1f6e089b22145239c2be55448608bb"
+note = "HUNTDAT/WEAPONS/hyper sniper.car"
+drop_pieces = [
+    5,
+    6,
+]
+
+[[settings.hands]]
+model = "sha256:88372557982b4ad3577bd11496a09bdf1441284d8d2553fc5602b925dd99ea92"
+note = "HUNTDAT/WEAPONS/HMG.car"
+drop_pieces = [
+    4,
+    5,
+]
+
+[[settings.hands]]
+model = "sha256:b2f856167c2407ccec9e47c760d0bcea4a42e6f704e4985142e10589235add3d"
+note = "HUNTDAT/WEAPONS/RAILGUN.car"
+drop_pieces = [
+    20,
+    21,
+]

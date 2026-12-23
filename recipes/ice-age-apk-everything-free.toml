@@ -1,4 +1,5 @@
 # Everything free: a copy of ice-age-apk.toml in which every menu price is 0 (areas, animals and weapons of [settings.balance]; start and the rest unchanged).
+#
 # Carnivores: Ice Age (Android): the mobile game as the base game, on its own.
 #
 # Credits, download pages and file hashes only; no game or mod files.
@@ -137,260 +138,6 @@ entry = "anachronous:ambient:models/ambients/cearadactylus.car"
 [[settings.species.skin]]
 id = "anachronous:models/ambients/noasaurus2.car"
 entry = "anachronous:ambient:models/ambients/noasaurus.car"
-
-[settings.balance]
-
-[[settings.balance.areas]]
-name = "MCRATH ISLAND"
-price = 0
-
-[[settings.balance.areas]]
-name = "RAVAREN'S BRIDGE"
-price = 0
-
-[[settings.balance.areas]]
-name = "RING OF INFERNUS"
-price = 0
-
-[[settings.balance.areas]]
-name = "DRY NODUS LAKE"
-price = 0
-
-[[settings.balance.areas]]
-name = "THE GIANT'S BOOT"
-price = 0
-
-[[settings.balance.areas]]
-name = "Patet Pratum"
-price = 0
-
-[[settings.balance.areas]]
-name = "Will's Woods"
-price = 0
-
-[[settings.balance.areas]]
-name = "Rocky Outcrops"
-price = 0
-
-[[settings.balance.areas]]
-name = "Turan's Wasteland"
-price = 0
-
-[[settings.balance.areas]]
-name = "Labebantur Rivers"
-price = 0
-
-[[settings.balance.animals]]
-name = "Brontoteriy"
-price = 0
-
-[[settings.balance.animals]]
-name = "Wild Boar"
-price = 0
-
-[[settings.balance.animals]]
-name = "Wolf"
-price = 0
-
-[[settings.balance.animals]]
-name = "Wooly Rhinoceros"
-price = 0
-
-[[settings.balance.animals]]
-name = "Diatryma"
-price = 0
-
-[[settings.balance.animals]]
-name = "Megaloceros"
-price = 0
-
-[[settings.balance.animals]]
-name = "Smilodon"
-price = 0
-
-[[settings.balance.animals]]
-name = "Mammoth"
-price = 0
-
-[[settings.balance.animals]]
-name = "Bear"
-price = 0
-
-[[settings.balance.animals]]
-name = "The Yeti"
-price = 0
-
-[[settings.balance.animals]]
-name = "Indricotherium"
-price = 0
-
-[[settings.balance.animals]]
-name = "Hyaenodon"
-price = 0
-
-[[settings.balance.animals]]
-name = "Doedicurus"
-price = 0
-
-[[settings.balance.animals]]
-name = "Andrewsarchus"
-price = 0
-
-[[settings.balance.animals]]
-name = "Titanis"
-price = 0
-
-[[settings.balance.animals]]
-name = "Isaberrysaura (anachronous)"
-price = 0
-
-[[settings.balance.animals]]
-name = "Herrerasaurus (anachronous)"
-price = 0
-
-[[settings.balance.animals]]
-name = "Ingentia (anachronous)"
-price = 0
-
-[[settings.balance.animals]]
-name = "Aucasaurus (anachronous)"
-price = 0
-
-[[settings.balance.animals]]
-name = "Aerosteon (anachronous)"
-price = 0
-
-[[settings.balance.animals]]
-name = "Bonapartesaurus (anachronous)"
-price = 0
-
-[[settings.balance.animals]]
-name = "Austroraptor (anachronous)"
-price = 0
-
-[[settings.balance.animals]]
-name = "Irritator (anachronous)"
-price = 0
-
-[[settings.balance.animals]]
-name = "Mapusaurus (anachronous)"
-price = 0
-
-[[settings.balance.animals]]
-name = "Agustinia (anachronous)"
-price = 0
-
-[[settings.balance.animals]]
-name = "Indoraptor"
-price = 0
-
-[[settings.balance.animals]]
-name = "Alvarezsaurus"
-price = 0
-
-[[settings.balance.animals]]
-name = "Pampaphoneus"
-price = 0
-
-[[settings.balance.animals]]
-name = "Gualicho"
-price = 0
-
-[[settings.balance.animals]]
-name = "Genyodectes"
-price = 0
-
-[[settings.balance.animals]]
-name = "Provelosaurus"
-price = 0
-
-[[settings.balance.animals]]
-name = "Carnotaurus"
-price = 0
-
-[[settings.balance.animals]]
-name = "Bicentenaria"
-price = 0
-
-[[settings.balance.animals]]
-name = "Andalgalornis"
-price = 0
-
-[[settings.balance.animals]]
-name = "Rauisuchus"
-price = 0
-
-[[settings.balance.animals]]
-name = "Pampaphoneus (anachronous)"
-price = 0
-
-[[settings.balance.animals]]
-name = "Carnotaurus (anachronous)"
-price = 0
-
-[[settings.balance.animals]]
-name = "Rauisuchus (anachronous)"
-price = 0
-
-[[settings.balance.weapons]]
-name = "Pistol"
-price = 0
-
-[[settings.balance.weapons]]
-name = "Shotgun"
-price = 0
-
-[[settings.balance.weapons]]
-name = "DB Shotgun"
-price = 0
-
-[[settings.balance.weapons]]
-name = "X-Bow"
-price = 0
-
-[[settings.balance.weapons]]
-name = "Rifle"
-price = 0
-
-[[settings.balance.weapons]]
-name = "Sniper rifle"
-price = 0
-
-[[settings.balance.weapons]]
-name = "Revolver"
-price = 0
-
-[[settings.balance.weapons]]
-name = "8-Shot Revolver"
-price = 0
-
-[[settings.balance.weapons]]
-name = "Sighted Shotgun"
-price = 0
-
-[[settings.balance.weapons]]
-name = "Burst-fire Pistol"
-price = 0
-
-[[settings.balance.weapons]]
-name = "X-Bow Model 2"
-price = 0
-
-[[settings.balance.weapons]]
-name = "Sniper Rifle #2"
-price = 0
-
-[[settings.balance.weapons]]
-name = "M32-Speargun"
-price = 0
-
-[[settings.balance.weapons]]
-name = "D.K. Rifle"
-price = 0
-
-[[settings.balance.weapons]]
-name = "D.B. Shotgun"
-price = 0
 
 [[mods]]
 id = "indoraptor-addon"
@@ -738,3 +485,257 @@ folder = "anachronous"
 
 [combine]
 ambients = "tied"
+
+# Balance: every menu price is 0 (names from the built game's balance list).
+
+[[settings.balance.areas]]
+name = "MCRATH ISLAND"
+price = 0
+
+[[settings.balance.areas]]
+name = "RAVAREN'S BRIDGE"
+price = 0
+
+[[settings.balance.areas]]
+name = "RING OF INFERNUS"
+price = 0
+
+[[settings.balance.areas]]
+name = "DRY NODUS LAKE"
+price = 0
+
+[[settings.balance.areas]]
+name = "THE GIANT'S BOOT"
+price = 0
+
+[[settings.balance.areas]]
+name = "Patet Pratum"
+price = 0
+
+[[settings.balance.areas]]
+name = "Will's Woods"
+price = 0
+
+[[settings.balance.areas]]
+name = "Rocky Outcrops"
+price = 0
+
+[[settings.balance.areas]]
+name = "Turan's Wasteland"
+price = 0
+
+[[settings.balance.areas]]
+name = "Labebantur Rivers"
+price = 0
+
+[[settings.balance.animals]]
+name = "Brontoteriy"
+price = 0
+
+[[settings.balance.animals]]
+name = "Wild Boar"
+price = 0
+
+[[settings.balance.animals]]
+name = "Wolf"
+price = 0
+
+[[settings.balance.animals]]
+name = "Wooly Rhinoceros"
+price = 0
+
+[[settings.balance.animals]]
+name = "Diatryma"
+price = 0
+
+[[settings.balance.animals]]
+name = "Megaloceros"
+price = 0
+
+[[settings.balance.animals]]
+name = "Smilodon"
+price = 0
+
+[[settings.balance.animals]]
+name = "Mammoth"
+price = 0
+
+[[settings.balance.animals]]
+name = "Bear"
+price = 0
+
+[[settings.balance.animals]]
+name = "The Yeti"
+price = 0
+
+[[settings.balance.animals]]
+name = "Indricotherium"
+price = 0
+
+[[settings.balance.animals]]
+name = "Hyaenodon"
+price = 0
+
+[[settings.balance.animals]]
+name = "Doedicurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Andrewsarchus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Titanis"
+price = 0
+
+[[settings.balance.animals]]
+name = "Isaberrysaura (anachronous)"
+price = 0
+
+[[settings.balance.animals]]
+name = "Herrerasaurus (anachronous)"
+price = 0
+
+[[settings.balance.animals]]
+name = "Ingentia (anachronous)"
+price = 0
+
+[[settings.balance.animals]]
+name = "Aucasaurus (anachronous)"
+price = 0
+
+[[settings.balance.animals]]
+name = "Aerosteon (anachronous)"
+price = 0
+
+[[settings.balance.animals]]
+name = "Bonapartesaurus (anachronous)"
+price = 0
+
+[[settings.balance.animals]]
+name = "Austroraptor (anachronous)"
+price = 0
+
+[[settings.balance.animals]]
+name = "Irritator (anachronous)"
+price = 0
+
+[[settings.balance.animals]]
+name = "Mapusaurus (anachronous)"
+price = 0
+
+[[settings.balance.animals]]
+name = "Agustinia (anachronous)"
+price = 0
+
+[[settings.balance.animals]]
+name = "Indoraptor"
+price = 0
+
+[[settings.balance.animals]]
+name = "Alvarezsaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Pampaphoneus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Gualicho"
+price = 0
+
+[[settings.balance.animals]]
+name = "Genyodectes"
+price = 0
+
+[[settings.balance.animals]]
+name = "Provelosaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Carnotaurus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Bicentenaria"
+price = 0
+
+[[settings.balance.animals]]
+name = "Andalgalornis"
+price = 0
+
+[[settings.balance.animals]]
+name = "Rauisuchus"
+price = 0
+
+[[settings.balance.animals]]
+name = "Pampaphoneus (anachronous)"
+price = 0
+
+[[settings.balance.animals]]
+name = "Carnotaurus (anachronous)"
+price = 0
+
+[[settings.balance.animals]]
+name = "Rauisuchus (anachronous)"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Pistol"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Shotgun"
+price = 0
+
+[[settings.balance.weapons]]
+name = "DB Shotgun"
+price = 0
+
+[[settings.balance.weapons]]
+name = "X-Bow"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Rifle"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Sniper rifle"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Revolver"
+price = 0
+
+[[settings.balance.weapons]]
+name = "8-Shot Revolver"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Sighted Shotgun"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Burst-fire Pistol"
+price = 0
+
+[[settings.balance.weapons]]
+name = "X-Bow Model 2"
+price = 0
+
+[[settings.balance.weapons]]
+name = "Sniper Rifle #2"
+price = 0
+
+[[settings.balance.weapons]]
+name = "M32-Speargun"
+price = 0
+
+[[settings.balance.weapons]]
+name = "D.K. Rifle"
+price = 0
+
+[[settings.balance.weapons]]
+name = "D.B. Shotgun"
+price = 0

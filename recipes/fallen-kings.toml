@@ -25,3 +25,4 @@ offer_survival = true
 
 [settings.rules.survival]
 hardcore = true
+animals = "modded"

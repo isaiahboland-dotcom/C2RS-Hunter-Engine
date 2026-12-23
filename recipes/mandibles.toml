@@ -1,0 +1,30 @@
+mods = []
+
+[recipe]
+id = "mandibles"
+name = "mandibles"
+version = "1"
+base = ""
+
+[load_order]
+order = []
+
+[settings]
+menu = "mod"
+three_ds_target = "o3ds"
+ice_age_title = false
+offer_survival = true
+
+[[settings.hands]]
+model = "sha256:64cacd929377881ad25e987ab4d1a11bd8f2fb285790c6c068263a9180a058b5"
+note = "HUNTDAT/WEAPONS/HKHK417.car"
+drop_pieces = [
+    0,
+    1,
+    2,
+    3,
+]
+
+[settings.rules.survival]
+hardcore = true
+animals = "modded"
