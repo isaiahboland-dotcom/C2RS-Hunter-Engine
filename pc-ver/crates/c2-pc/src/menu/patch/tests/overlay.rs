@@ -4,6 +4,61 @@
 use super::*;
 
 #[test]
+fn the_column_slots_cover_the_five_left_buttons() {
+    let column = column_box(&vanilla_column(None)).expect("five buttons");
+    assert_eq!(column, (22.0, 214.0, 284.0, 350.0));
+    // Five or six rows, each inside the column, in order with a gap.
+    for n in [5, 6] {
+        let slots: Vec<_> = column_slots(column, n).collect();
+        assert_eq!(slots.len(), n);
+        let mut bottom = column.1;
+        for s in slots {
+            assert_eq!((s.0, s.2), (column.0, column.2));
+            assert!(s.1 > bottom, "{s:?}");
+            bottom = s.1 + s.3;
+        }
+        assert!(bottom <= column.1 + column.3);
+    }
+}
+
+#[test]
+fn a_missing_region_keeps_the_column() {
+    // Bilewaters has no region 3: the column is the same.
+    assert_eq!(
+        column_box(&vanilla_column(Some(3))),
+        column_box(&vanilla_column(None))
+    );
+}
+
+#[test]
+fn a_column_needs_two_regions() {
+    let one = hit_map(&[(1, 22, 214, 305, 283)]);
+    assert!(column_box(&one).is_none());
+    assert!(column_box(&hit_map(&[])).is_none());
+}
+
+#[test]
+fn the_overlay_blurs_every_button_including_mee_survival_and_multiplayer() {
+    let mut rgba = stripes();
+    let hit = hit_map(&[(7, 400, 100, 499, 139), (8, 400, 200, 499, 239)]);
+    blur_wording(&mut rgba, &hit);
+    for y in [120, 220] {
+        assert_ne!(px(&rgba, 450, y)[0], 0, "row {y}");
+    }
+    assert_eq!(px(&rgba, 450, 300)[0], 0);
+}
+
+/// Vertical stripes, which a blur changes wherever it reaches.
+fn stripes() -> Vec<u8> {
+    (0..W * H)
+        .flat_map(|i| {
+            let v = if (i % W).is_multiple_of(2) { 0 } else { 200 };
+            [v, v, v, 255]
+        })
+        .collect()
+}
+
+#[test]
 fn a_blur_at_the_canvas_corner_stays_in_its_box() {
     let before = stripes();
     let mut after = before.clone();
