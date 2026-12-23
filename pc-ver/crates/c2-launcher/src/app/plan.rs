@@ -235,6 +235,46 @@ impl Launcher {
         })
     }
 
+    /// The 3DS benchmark install of the instance in use: its pack, cooked
+    /// as [`Self::plan_3ds`] cooks it, and named by its id in the results.
+    pub(super) fn plan_benchmark(&self) -> Result<Vec<Step>, Blocker> {
+        if let Some(why) = self.console_script_mod_blocker() {
+            return hard(format!("Cannot build for 3DS: {why}."));
+        }
+        let tools = self.cfg.tools.clone();
+        let (Some(cook), Some(app)) = (
+            find_tool("c2-cook", tools.as_deref()),
+            find_tool("c2-3ds.3dsx", tools.as_deref()),
+        ) else {
+            return hard("c2-cook or c2-3ds.3dsx not found: set the tools folder in Settings.");
+        };
+        let Some(r) = self.active_recipe() else {
+            return hard("Choose a saved instance first.");
+        };
+        let games = self.recipe_game_with_overlays(r);
+        if games.is_empty() {
+            return no_files("Set the instance's base game first.");
+        }
+        let Some(out) = self.cfg.three_ds.out.clone() else {
+            return hard("Choose the SD card (or a folder) first.");
+        };
+        let input = crate::console::RecipeInput::new(
+            r,
+            &games,
+            &crate::config::data_dir().join("recipes"),
+            self.cfg.base_accepted(&r.path, r.game.as_deref()),
+            &self.cfg.accept_overlay_args(r),
+        )?;
+        let mut steps = input.prepare(find_tool("c2-pc", tools.as_deref()))?;
+        let mut args = input.cook_args();
+        args.extend(self.balance_args());
+        args.extend(self.cook_extras());
+        let source = crate::benchmark::Source::Cook { args, name: r.id() };
+        let target = self.cfg.three_ds.target;
+        steps.extend(crate::benchmark::steps(cook, app, source, &out, target));
+        Ok(steps)
+    }
+
     pub(super) fn plan_wiiu(&self) -> Result<Vec<Step>, Blocker> {
         if let Some(why) = self.console_script_mod_blocker() {
             return hard(format!("Cannot build for Wii U: {why}."));

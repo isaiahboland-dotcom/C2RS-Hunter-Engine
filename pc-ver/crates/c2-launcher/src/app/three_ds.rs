@@ -110,18 +110,16 @@ impl Launcher {
         self.benchmark_panel(ui);
     }
 
-    /// The benchmark install: the original game and the app's fixed test
+    /// The benchmark install: the instance in use and the app's fixed test
     /// run, for comparing frame rates between versions.
     fn benchmark_panel(&mut self, ui: &mut egui::Ui) {
-        let game = self.cfg.base.clone();
-        let mut blockers: Vec<String> = Vec::new();
-        match &game {
-            None => blockers.push("set the original game's folder in Settings".into()),
-            Some(g) if describe_game(g).is_none() => {
-                blockers.push(format!("no game (a HUNTDAT folder) in {}", g.display()));
-            }
-            Some(_) => {}
-        }
+        let recipe = self.active_recipe();
+        let game = recipe.and_then(|r| self.recipe_game(r).first().cloned());
+        let what = recipe.map_or_else(|| "the instance in use".into(), |r| r.id());
+        let mut blockers: Vec<String> = game_blocker(game.as_deref(), recipe.is_some())
+            .into_iter()
+            .chain(self.console_script_mod_blocker())
+            .collect();
         if self.cfg.three_ds.out.is_none() {
             blockers.push("choose the SD card (or a folder) above".into());
         }
@@ -130,9 +128,11 @@ impl Launcher {
             ui.label(RichText::new("Benchmark").color(theme::section()));
             help(
                 ui,
-                "Makes 3ds/benchmark/ with the original game only (nothing from the instance) for \
-                 the console chosen above. Start it on the 3DS and press A: it plays the same \
-                 scenes every time and saves the frame times in 3ds/benchmark/benchmark/.",
+                &format!(
+                    "Makes 3ds/benchmark/ with {what} for the console chosen above; the results \
+                     carry that name. Start it on the 3DS and press A: it plays the same scenes \
+                     every time and saves the frame times in 3ds/benchmark/benchmark/."
+                ),
             );
             for b in &blockers {
                 ui.label(RichText::new(format!("Not ready: {b}")).color(theme::red()));

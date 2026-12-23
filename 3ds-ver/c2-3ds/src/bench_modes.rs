@@ -60,7 +60,8 @@ pub fn ladder(limit: usize) -> [usize; 4] {
 pub struct Source {
     /// The pack's name; `None`: a game folder, cooked by the builder.
     pub pack: Option<String>,
-    /// That game's name, `vanilla` for the original.
+    /// That game's name: the instance's id, or for a game folder cooked on
+    /// the command line `vanilla` (the original) or the folder's name.
     pub game: String,
 }
 

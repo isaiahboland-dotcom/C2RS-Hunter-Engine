@@ -65,25 +65,10 @@ impl Launcher {
         if !self.can_start_operation() {
             return;
         }
-        let tools = self.cfg.tools.clone();
-        let (Some(cook), Some(app)) = (
-            find_tool("c2-cook", tools.as_deref()),
-            find_tool("c2-3ds.3dsx", tools.as_deref()),
-        ) else {
-            self.ui.note = Some((
-                "c2-cook or c2-3ds.3dsx not found: set the tools folder in Settings.".into(),
-                theme::red(),
-            ));
-            return;
-        };
-        let (Some(game), Some(out)) = (self.cfg.base.clone(), self.cfg.three_ds.out.clone()) else {
-            return;
-        };
-        let instances = self.active_recipe().into_iter().chain(&self.cfg.remembered);
-        let name = crate::benchmark::game_name(&game, instances);
-        let source = crate::benchmark::Source::Game(&game, name);
-        let steps = crate::benchmark::steps(cook, app, source, &out, self.cfg.three_ds.target);
-        self.start_job("Building the 3DS benchmark", steps);
+        match self.plan_benchmark() {
+            Ok(steps) => self.start_job("Building the 3DS benchmark", steps),
+            Err(e) => self.ui.note = Some((e.why(), theme::red())),
+        }
     }
 
     /// The base game's files and the Wii U app onto the SD card
