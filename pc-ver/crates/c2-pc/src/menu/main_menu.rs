@@ -97,6 +97,8 @@ impl Menu {
                 self.survival_pick = false;
             } else if self.more {
                 (self.more, self.stats) = (false, false);
+            } else if self.apk_base && self.stats {
+                self.stats = false;
             } else {
                 self.screen = Screen::Quit;
             }
@@ -166,9 +168,10 @@ impl Menu {
             return;
         }
         // The name field: change hunter.
-        if (!kit || self.more) && inside(self.cursor, (84.0, 4.0, 272.0, 34.0)) {
+        if (!kit || self.more || self.apk_base) && inside(self.cursor, (84.0, 4.0, 272.0, 34.0)) {
             self.name = self.me().map(|p| p.player_name()).unwrap_or_default();
             self.picked = self.player;
+            self.stats = false;
             self.screen = Screen::Register;
             return;
         }
@@ -240,7 +243,7 @@ impl Menu {
         }
         let Some(p) = self.me() else { return };
         let kit = self.kit.is_some();
-        if !kit || self.more {
+        if !kit || self.more || self.apk_base {
             self.text(out, 92.0, 14.0, 16.0, SAND, &p.player_name());
             self.text(out, 474.0, 14.0, 16.0, SAND, &p.score.to_string());
         }

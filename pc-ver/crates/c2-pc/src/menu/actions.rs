@@ -53,6 +53,9 @@ impl MenuEntry {
 pub(super) struct Offer {
     /// The phone's kit boards are in use (an APK-built game or `--mobile-menu`).
     pub kit: bool,
+    /// The kit's base game built from the player's APK: every option is on
+    /// its main menu, so the kit has no MORE button there.
+    pub apk_base: bool,
     /// The MORE page is open (the kit's, or the classic board's).
     pub more: bool,
     /// `survival_modes()` is not empty.
@@ -106,6 +109,14 @@ impl Offer {
             add(true, Credits, w::CREDITS);
             add(true, Quit, w::QUIT);
             add(true, Back, w::BACK);
+        } else if self.kit && self.apk_base {
+            add(true, Hunt, w::HUNT);
+            add(self.survival, Survival, w::SURVIVE);
+            add(true, Trophy, w::TROPHY);
+            add(true, Stats, w::STATISTICS);
+            add(true, Options, w::OPTIONS);
+            add(true, Credits, w::CREDITS);
+            add(true, Quit, w::QUIT);
         } else if self.kit {
             add(true, Hunt, w::HUNT);
             add(self.survival, Survival, w::SURVIVE);
@@ -179,7 +190,7 @@ impl Offer {
             MainAction::Survival => self.survival,
             MainAction::Multiplayer => self.multiplayer,
             MainAction::Missions => self.missions && !self.kit,
-            MainAction::More => self.kit || self.options_is_more,
+            MainAction::More => (self.kit && !self.apk_base) || self.options_is_more,
             MainAction::Back => self.kit || self.more,
             _ => true,
         }
@@ -191,6 +202,7 @@ impl Menu {
     pub(super) fn offer(&self) -> Offer {
         let mut o = Offer {
             kit: self.kit.is_some(),
+            apk_base: self.apk_base,
             more: self.more,
             survival: !self.survival_modes().is_empty(),
             missions: self.has_missions(),

@@ -93,6 +93,36 @@ fn apk_base_main_and_more_pages() {
 }
 
 #[test]
+fn apk_base_main_menu_holds_every_option() {
+    let base = Offer {
+        kit: true,
+        apk_base: true,
+        survival: true,
+        ..Offer::default()
+    };
+    assert_eq!(
+        actions(base),
+        [Hunt, Survival, Trophy, Stats, Options, Credits, Quit]
+    );
+    let no_survival = Offer {
+        survival: false,
+        ..base
+    };
+    assert_eq!(
+        actions(no_survival),
+        [Hunt, Trophy, Stats, Options, Credits, Quit]
+    );
+    // No MORE button, and the kit's other extras stay off.
+    assert!(!base.offers(&More) && !base.offers(&Multiplayer) && !base.offers(&Missions));
+    // The UI-only overlay over a PC game keeps its MORE page.
+    assert!(Offer {
+        kit: true,
+        ..Offer::default()
+    }
+    .offers(&More));
+}
+
+#[test]
 fn missions_are_behind_more_on_the_patched_classic_board() {
     let main = Offer {
         survival: true,

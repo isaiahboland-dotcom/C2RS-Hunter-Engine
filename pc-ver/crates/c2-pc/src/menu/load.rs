@@ -25,12 +25,13 @@ fn has_dinopedia(game_dir: &Path) -> bool {
             .is_some_and(|p| find_file(p, FOLDER).is_some())
 }
 
-/// Whether the phone's kit makes Survival an offered mode. A game built
-/// from the APK offers it (the phone has its own Survive mode). The UI-only
-/// overlay (`HUNTDAT/MOBILE/phone-ui.txt`) over another game does not:
-/// there it follows that game's own offer (`--offer-survival`, the
-/// instance's `survival` rule).
-fn forces_survival(game_dir: &Path, huntdat: &Path) -> bool {
+/// Whether the game is built from the player's APK (a base game, not a PC
+/// game with the UI-only overlay `HUNTDAT/MOBILE/phone-ui.txt`). A base game
+/// offers Survival (the phone has its own Survive mode) and has no MORE
+/// page: its main menu holds every option (`kit::Kit::boards`). The overlay
+/// over another game follows that game's own offer (`--offer-survival`, the
+/// instance's `survival` rule) and keeps the phone's MORE page.
+fn is_apk_base(game_dir: &Path, huntdat: &Path) -> bool {
     let Some(mobile) = find_file(huntdat, "MOBILE") else {
         return false;
     };
@@ -84,7 +85,7 @@ impl Menu {
         let rules = crate::instance_rules::load(&huntdat);
         let survival_offered = OFFER_SURVIVAL.get().copied().unwrap_or(false)
             || rules.survival
-            || forces_survival(&game_dir, &huntdat);
+            || is_apk_base(&game_dir, &huntdat);
         let dir = find_file(&huntdat, "MENU").unwrap_or_else(|| huntdat.join("MENU"));
         let mut hud = Hud::new(gpu);
         // The style's frames where it has them (else the game's).
@@ -190,11 +191,12 @@ impl Menu {
         let mut more_board = Board::default();
         // The phone's Survive button follows the game's own offer: a game built
         // from the APK has it, a PC game with the UI-only overlay only when
-        // its instance does (`forces_survival`).
+        // its instance does (`is_apk_base`).
         let survive = survival_offered;
+        let apk_base = kit.is_some() && is_apk_base(&game_dir, &huntdat);
         let (main, stats_board, quit_board, reg, waiver, delete, options, credits) = match &kit {
             Some(k) => {
-                let b = k.boards(&mut hud, gpu, &game_title(&huntdat), survive);
+                let b = k.boards(&mut hud, gpu, &game_title(&huntdat), survive, apk_base);
                 kit_loading = Some(b.loading);
                 more_board = b.more;
                 (
@@ -336,6 +338,7 @@ impl Menu {
             more_page,
             classic_survival: lists.classic_survival,
             survival_offered,
+            apk_base,
             survival_pick: false,
             name: String::new(),
             picked: None,
@@ -503,20 +506,20 @@ mod gate_tests {
         // No kit: nothing forced.
         let pc = Scratch::new("surv-pc");
         pc.put("HUNTDAT/_RES.TXT");
-        assert!(!forces_survival(&pc.0, &huntdat(&pc)));
+        assert!(!is_apk_base(&pc.0, &huntdat(&pc)));
         // A game built from the APK: the phone's Survive mode is offered.
         let apk = Scratch::new("surv-apk");
         apk.put("HUNTDAT/MOBILE/SPRITES.CFG");
         apk.put("from-apk.txt");
-        assert!(forces_survival(&apk.0, &huntdat(&apk)));
+        assert!(is_apk_base(&apk.0, &huntdat(&apk)));
         // A PC game with the UI-only overlay: it follows the game's own rule.
         let ui = Scratch::new("surv-ui");
         ui.put("HUNTDAT/_RES.TXT");
         ui.put("HUNTDAT/MOBILE/SPRITES.CFG");
         ui.put("HUNTDAT/MOBILE/phone-ui.txt");
-        assert!(!forces_survival(&ui.0, &huntdat(&ui)));
+        assert!(!is_apk_base(&ui.0, &huntdat(&ui)));
         // The overlay over a game built from the APK changes nothing there.
         ui.put("from-apk.txt");
-        assert!(forces_survival(&ui.0, &huntdat(&ui)));
+        assert!(is_apk_base(&ui.0, &huntdat(&ui)));
     }
 }
