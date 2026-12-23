@@ -174,10 +174,7 @@ fn patched_board_has_more_where_options_was() {
         ..Offer::default()
     };
     // MORE takes OPTIONS's place in the list; Settings is on its page.
-    assert_eq!(
-        actions(o),
-        [Hunt, Survival, Trophy, More, Stats, Credits, Quit]
-    );
+    assert_eq!(actions(o), [Hunt, Trophy, More, Stats, Credits, Quit]);
     assert!(o.offers(&More));
     // Offered even with no mission (the page still holds Settings).
     assert!(Offer {
@@ -185,6 +182,26 @@ fn patched_board_has_more_where_options_was() {
         ..Offer::default()
     }
     .offers(&More));
+}
+
+#[test]
+fn survival_hardcore_and_missions_are_only_on_the_more_page() {
+    let board = Offer {
+        survival: true,
+        hardcore_rules: true,
+        hardcore_entry: true,
+        missions: true,
+        options_is_more: true,
+        ..Offer::default()
+    };
+    let page = Offer {
+        more: true,
+        ..board
+    };
+    for a in [Survival, HardcoreHunt, Missions] {
+        assert!(!actions(board).contains(&a), "{a:?} on the main board");
+        assert!(actions(page).contains(&a), "{a:?} not on the MORE page");
+    }
 }
 
 /// Labels of the page's five slots; `""` for a blank one.

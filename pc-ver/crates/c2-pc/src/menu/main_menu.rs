@@ -10,7 +10,10 @@ use super::*;
 /// multiplayer, more), or the first's place when it is not offered.
 fn extra_button_rect(offer: &super::actions::Offer, action: &MainAction) -> Rect {
     let order = [
-        (MainAction::Survival, offer.survival),
+        (
+            MainAction::Survival,
+            offer.survival && !offer.options_is_more,
+        ),
         (MainAction::Multiplayer, offer.multiplayer),
         (
             MainAction::Missions,
@@ -125,11 +128,14 @@ impl Menu {
             self.click_more_page(region, offer.survival);
             return;
         }
+        // Behind MORE no button is drawn under the board, so only art with
+        // its own SURVIVAL region (MEE 1.2) starts it from here.
         let survive = if kit {
             action == Some(MainAction::Survival)
         } else {
             offer.survival
-                && (action == Some(MainAction::Survival) || inside(self.cursor, SURVIVAL_BUTTON))
+                && (action == Some(MainAction::Survival)
+                    || !offer.options_is_more && inside(self.cursor, SURVIVAL_BUTTON))
         };
         if survive {
             self.survival_pick = offer.survival;

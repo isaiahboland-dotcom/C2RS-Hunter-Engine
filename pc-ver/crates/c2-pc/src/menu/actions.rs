@@ -116,12 +116,17 @@ impl Offer {
             v.extend(self.more_slots().into_iter().flatten());
         } else {
             add(true, Hunt, w::HUNT);
+            // Behind MORE, Survival and Hardcore Hunt are only on its page.
             add(
-                self.hardcore_entry && self.hardcore_rules,
+                self.hardcore_entry && self.hardcore_rules && !self.options_is_more,
                 HardcoreHunt,
                 w::HARDCORE_HUNT,
             );
-            add(self.survival, Survival, w::SURVIVAL);
+            add(
+                self.survival && !self.options_is_more,
+                Survival,
+                w::SURVIVAL,
+            );
             add(true, Trophy, w::TROPHY);
             add(self.multiplayer, Multiplayer, w::MULTIPLAYER);
             // The patched art says MORE where it said OPTIONS (same region).
