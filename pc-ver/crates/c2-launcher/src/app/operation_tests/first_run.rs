@@ -15,6 +15,7 @@ mod apk_imports;
 mod apk_remove;
 mod apk_repair;
 mod findings;
+mod menu_apk;
 mod new_instance;
 mod settings_apk;
 mod sources;

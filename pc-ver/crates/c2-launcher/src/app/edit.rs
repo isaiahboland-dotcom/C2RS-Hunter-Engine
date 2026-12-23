@@ -150,12 +150,17 @@ impl Launcher {
                 {
                     self.save();
                 }
-                if let BaseAsk::ChooseApk = ask {
+                let apk = |intent| {
                     crate::pick::ask(
-                        crate::pick::Intent::BaseApk,
+                        intent,
                         crate::pick::Spec::new(crate::pick::Want::File)
                             .filter("Android app", &["apk"]),
                     );
+                };
+                match ask {
+                    BaseAsk::ChooseApk => apk(crate::pick::Intent::BaseApk),
+                    BaseAsk::MenuApk => apk(crate::pick::Intent::MenuApk),
+                    BaseAsk::Nothing => {}
                 }
             }
             Tab::Advanced => {

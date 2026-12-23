@@ -15,6 +15,8 @@ pub enum BaseAsk {
     Nothing,
     /// Build the game from the player's APK, for this instance.
     ChooseApk,
+    /// Make the phone's menus from the player's APK, as an overlay.
+    MenuApk,
 }
 
 impl Editor {
@@ -85,6 +87,26 @@ impl Editor {
         });
         ui.add_space(6.0);
         self.list_ui(ui, Kind::Overlay);
+        // A game built from an APK already has the phone's menus.
+        let has_menus = self
+            .draft
+            .game
+            .as_deref()
+            .is_some_and(crate::config::is_phone_game);
+        if !has_menus {
+            ui.add_space(6.0);
+            panel(ui, |ui| {
+                ui.label(RichText::new("Phone menus").color(theme::section()));
+                help(ui, text::PHONE_MENUS_HELP);
+                if ui
+                    .add_enabled(!busy, egui::Button::new(text::PHONE_MENUS_BUTTON))
+                    .on_hover_text(text::PHONE_MENUS_TIP)
+                    .clicked()
+                {
+                    ask = BaseAsk::MenuApk;
+                }
+            });
+        }
         if !self.draft.overlays.is_empty() {
             ui.add_space(6.0);
             self.loose_overlays_ui(ui);

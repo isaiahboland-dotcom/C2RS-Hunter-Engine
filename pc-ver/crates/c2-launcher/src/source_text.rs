@@ -159,6 +159,13 @@ pub const APK_USE_HELP: &str =
     "The path in Settings applies to every instance that needs this game's APK. If you only use it here, your Settings path stays untouched.";
 pub const APK_USE_SETTINGS: &str = "Update Settings";
 pub const APK_USE_INSTANCE: &str = "Only this instance";
+pub const PHONE_MENUS_HELP: &str =
+    "A PC game has no phone menus or touch art. Your own Android APK \
+    (Carnivores: Dinosaur Hunter or Ice Age) adds them as an overlay: the menus and touch controls \
+    only, with this game's animals, weapons and maps unchanged. The Android package needs them.";
+pub const PHONE_MENUS_BUTTON: &str = "Phone menus from an Android APK...";
+pub const PHONE_MENUS_TIP: &str =
+    "Extracts the phone's menus and touch art from the APK as an overlay of this instance, and pins its files.";
 pub const APK_OWN_DIFFERENT: &str =
     "The Android APK set for this instance doesn't match the version it was built from, so it was skipped.";
 

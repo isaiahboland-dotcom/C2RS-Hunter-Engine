@@ -69,6 +69,11 @@ impl Launcher {
                         self.apk_chosen(apk, Making::BaseGame);
                     }
                 }
+                Intent::MenuApk => {
+                    if let Some(apk) = first {
+                        self.apk_chosen(apk, Making::MenuOverlay);
+                    }
+                }
                 Intent::ApkBuildFolder => {
                     if let Some(dir) = first {
                         self.apk_folder_picked(dir);
