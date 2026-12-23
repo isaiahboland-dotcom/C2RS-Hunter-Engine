@@ -74,6 +74,11 @@ impl Launcher {
 
     /// The files are checked: each instance planned.
     pub(in crate::app) fn batch_checked(&mut self, found: Vec<Vec<crate::recipe_page::Msg>>) {
+        // Interrupt pressed while the last check ran: nothing starts.
+        if self.ui.batch.stop.load(Ordering::Relaxed) {
+            self.ui.batch.stopped();
+            return;
+        }
         let Phase::Checking(checking) = std::mem::take(&mut self.ui.batch.phase) else {
             return;
         };
@@ -145,6 +150,9 @@ impl Launcher {
     }
 
     pub(in crate::app) fn batch_missions(&mut self, found: Vec<Vec<SkippedMission>>) {
+        if self.ui.batch.stop.load(Ordering::Relaxed) {
+            self.ui.batch.stopped();
+        }
         if !matches!(self.ui.batch.phase, Phase::Missions) {
             return;
         }

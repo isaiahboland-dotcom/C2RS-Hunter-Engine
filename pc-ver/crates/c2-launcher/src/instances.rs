@@ -191,6 +191,14 @@ impl List {
         self.scan(crate::config::recipes_dir(), cfg);
     }
 
+    /// Reads the recipes if they weren't yet (Batch build can be the first
+    /// page to list them).
+    pub(crate) fn look(&mut self, cfg: &Config) {
+        if !self.looked {
+            self.refresh(cfg);
+        }
+    }
+
     /// Reads every recipe under `dir`.
     fn scan(&mut self, dir: PathBuf, cfg: &Config) {
         self.dir = dir;

@@ -19,6 +19,7 @@ use crate::skip_list::SkippedMission;
 mod flow;
 #[cfg(test)]
 mod tests;
+mod view;
 
 const NO_OUTPUT: &str = "no output folder set";
 
@@ -109,12 +110,15 @@ pub(super) fn lock(p: &Mutex<Progress>) -> MutexGuard<'_, Progress> {
 }
 
 impl Batch {
-    /// A check failed or was interrupted: back to the choices.
-    pub(super) fn stopped(&mut self) {
-        if matches!(self.phase, Phase::Checking(_) | Phase::Missions) {
-            self.phase = Phase::Setup;
-            self.entries.clear();
+    /// A check failed or was interrupted: back to the choices. True when
+    /// the player interrupted it.
+    pub(super) fn stopped(&mut self) -> bool {
+        if !matches!(self.phase, Phase::Checking(_) | Phase::Missions) {
+            return false;
         }
+        self.phase = Phase::Setup;
+        self.entries.clear();
+        self.stop.load(Ordering::Relaxed)
     }
 
     /// Lets a skipped instance that only needs a yes be built, this run.

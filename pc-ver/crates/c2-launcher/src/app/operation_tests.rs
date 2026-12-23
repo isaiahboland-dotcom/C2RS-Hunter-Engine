@@ -86,6 +86,7 @@ fn all_tabs_render_without_game_data() {
     for tab in [
         Tab::Instances,
         Tab::Settings,
+        Tab::Batch,
         Tab::BaseGame,
         Tab::AddOns,
         Tab::Balance,

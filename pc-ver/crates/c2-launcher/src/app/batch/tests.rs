@@ -326,3 +326,57 @@ fn a_batch_checks_plans_and_builds_each_ticked_instance() {
     }
     assert_eq!(app.cfg, before);
 }
+
+#[test]
+fn the_tab_is_not_offered_on_the_phone() {
+    let has = |mode| {
+        super::super::home_tabs(mode)
+            .iter()
+            .any(|(t, _)| *t == Tab::Batch)
+    };
+    assert!(has(Mode::Full) && !has(Mode::Phone));
+}
+
+/// Each stage of the page draws.
+#[test]
+fn every_stage_renders() {
+    let t = Temp::new();
+    let mut app = fixture(&t);
+    app.ui.tab = Tab::Batch;
+    let ctx = egui::Context::default();
+    let draw = |app: &mut Launcher| {
+        let mut out = ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| app.batch_tab(ui));
+        });
+        out.textures_delta.clear();
+    };
+    let listed = || {
+        entries(vec![
+            ("a".into(), stub("1", Vec::new())),
+            ("b".into(), Err("horns not found".into())),
+        ])
+    };
+    draw(&mut app);
+    app.ui.batch.entries = listed();
+    missions_left_out(
+        &mut app.ui.batch.entries[0],
+        &crate::skip_list::parse("m\tM\ta\tr\n"),
+    );
+    app.ui.batch.phase = Phase::Review;
+    app.ui.batch.asking = Some(0);
+    draw(&mut app);
+    app.ui.batch.phase = Phase::Run;
+    lock(&app.ui.batch.progress).states = vec![State::Built, State::Failed("x".into())];
+    draw(&mut app);
+}
+
+#[test]
+fn an_interrupt_during_the_checks_starts_nothing() {
+    let mut app = launcher();
+    app.ui.batch.platform = Some(Destination::Windows);
+    app.ui.batch.phase = Phase::Checking(Vec::new());
+    app.batch_interrupt();
+    app.batch_checked(Vec::new());
+    assert!(matches!(app.ui.batch.phase, Phase::Setup));
+    assert!(!app.busy());
+}

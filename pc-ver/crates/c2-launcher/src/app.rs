@@ -72,6 +72,8 @@ enum Tab {
     /// The home screen.
     Instances,
     Settings,
+    /// Building several instances at once (not on the phone).
+    Batch,
     /// Editing an instance.
     BaseGame,
     AddOns,
@@ -508,7 +510,11 @@ impl Launcher {
                 Ok(crate::jobs::Completion::BatchChecked(found)) => self.batch_checked(found),
                 Ok(crate::jobs::Completion::BatchMissions(found)) => self.batch_missions(found),
                 Err(e) => {
-                    self.ui.batch.stopped();
+                    let e = if self.ui.batch.stopped() {
+                        "Interrupted.".into()
+                    } else {
+                        e
+                    };
                     self.ui.apk_keep = None;
                     self.sources_job_failed();
                     if let Some(editor) = &mut self.ui.recipe_edit {
@@ -809,7 +815,8 @@ impl eframe::App for Launcher {
             .recipe_edit
             .as_ref()
             .is_some_and(|e| e.reading() || e.working());
-        let enabled = !self.busy() || editor_job;
+        // Batch build keeps its Interrupt button while its job runs.
+        let enabled = !self.busy() || editor_job || self.ui.tab == Tab::Batch;
         egui::CentralPanel::default().show(ui, |ui| {
             if self.ui.chooser.is_some() {
                 self.chooser_page(ui);
@@ -858,6 +865,7 @@ impl Launcher {
         match self.ui.tab {
             Tab::Instances => self.instances_tab(ui),
             Tab::Settings => self.settings_tab(ui),
+            Tab::Batch => self.batch_tab(ui),
             Tab::BaseGame | Tab::AddOns | Tab::Balance | Tab::Advanced => self.edit_tab(ui),
             Tab::Hands => self.hands_tab(ui),
             Tab::Build => self.build_pick_tab(ui),
@@ -920,7 +928,7 @@ impl Launcher {
                 }
                 Vec::new()
             } else {
-                vec![(Tab::Instances, "Instances"), (Tab::Settings, "Settings")]
+                home_tabs(self.ui.mode)
             };
             for (t, name) in tabs {
                 let col = if self.ui.tab == t {
@@ -956,6 +964,16 @@ impl Launcher {
             }
         });
     }
+}
+
+/// The home screen's tabs.
+fn home_tabs(mode: Mode) -> Vec<(Tab, &'static str)> {
+    let mut tabs = vec![(Tab::Instances, "Instances")];
+    if mode != Mode::Phone {
+        tabs.push((Tab::Batch, "Batch build"));
+    }
+    tabs.push((Tab::Settings, "Settings"));
+    tabs
 }
 
 /// The mobile values file the config names, if it reads.
