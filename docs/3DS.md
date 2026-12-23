@@ -299,12 +299,14 @@ quit
 ## Benchmark
 A fixed test run for comparing frame rates between versions of the app, and
 for finding its limits. Build it with the launcher's 3DS page (**Benchmark** >
-Build benchmark, the original game), or:
+Build benchmark, the instance in use), or:
 ```
 c2-3ds-builder --benchmark --game <your Carnivores 2> --out SD_DIR [--tools DIR] [--target o3ds|n3ds]
 c2-3ds-builder --benchmark --pack <pack.c2pk> --out SD_DIR [--tools DIR]
 ```
-`--game` cooks the original game, with nothing added; `--pack` copies a pack
+The button cooks the instance in use as its 3DS build does, and the results
+carry the instance's id. `--game` cooks a game folder with nothing added, named
+`vanilla` for the original, else by the folder; `--pack` copies a pack
 already cooked, with mods or a recipe (by the launcher or `c2-cook`), and
 keeps the target it was cooked for. Either goes into `SD_DIR/3ds/benchmark/`,
 apart from any install you play. Start `benchmark` on the console and press A
@@ -349,7 +351,7 @@ source and mode with the same value did the same work. After it come:
 
 | Column | Meaning |
 |---|---|
-| `mode`, `invincible`, `source` | `observer`, `survival` or `hunt`; 1 or 0; `vanilla` or `pack` (the pack's name is in the file's `# source` line) |
+| `mode`, `invincible`, `source` | `observer`, `survival` or `hunt`; 1 or 0; the instance's id (with `--game`: `vanilla` or the folder's name) or `pack` (the pack's name is in the file's `# source` line) |
 | `requested`, `placed`, `planned` | the step's count; main animals on the map as measuring starts; the plan's most picked animals |
 | `skins` | picked characters loaded |
 | `secrets`, `secrets_dropped` | secret animals planned; the instance rules' ones there was no room for |

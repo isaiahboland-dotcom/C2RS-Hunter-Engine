@@ -87,3 +87,19 @@ fn every_single_build_runs_the_same_steps() {
         assert_eq!(ran(&t, &mut app, build), want, "{name}");
     }
 }
+
+#[test]
+fn the_benchmark_cooks_and_names_the_instance_in_use() {
+    let t = crate::publish::tests::Temp::new();
+    let mut app = ready(&t);
+    // The Settings' game is not what is cooked.
+    app.cfg.base = Some(t.0.join("another game"));
+    assert_eq!(
+        ran(&t, &mut app, Launcher::build_benchmark),
+        "> $T/tools/c2-cook --game $T/game --recipe $T/r.toml --mods me=$T/me \
+         --accept-overlay me --offer-survival --target o3ds --out $T/sd/3ds/benchmark/c2rs.c2pk\n\
+         Copied $T/tools/c2-3ds.3dsx -> $T/sd/3ds/benchmark/benchmark.3dsx"
+    );
+    let marker = std::fs::read_to_string(t.0.join("sd/3ds/benchmark/benchmark.txt")).unwrap();
+    assert_eq!(marker, "c2rs benchmark install\nsource = game\nname = r\n");
+}

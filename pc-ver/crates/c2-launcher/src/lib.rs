@@ -334,7 +334,7 @@ fn run_job(title: String, steps: Vec<jobs::Step>) -> bool {
 
 /// `c2-3ds-builder --benchmark (--game DIR | --pack FILE.c2pk) --out SD_DIR
 /// [--tools DIR] [--target o3ds|n3ds]`: the benchmark install
-/// (`benchmark.rs`) without the window. `--game` cooks the original game;
+/// (`benchmark.rs`) without the window. `--game` cooks a game folder;
 /// `--pack` takes a pack already cooked (its target is its own). Returns
 /// the install's folder.
 pub fn benchmark_cli(args: &[String]) -> Result<std::path::PathBuf, String> {
@@ -355,7 +355,10 @@ pub fn benchmark_cli(args: &[String]) -> Result<std::path::PathBuf, String> {
         Some(t) => return Err(format!("--target is o3ds or n3ds, not {t}")),
     };
     let source = match (&game, &pack) {
-        (Some(g), None) => benchmark::Source::Game(g),
+        (Some(g), None) => benchmark::Source::Cook {
+            args: vec!["--game".into(), g.display().to_string()],
+            name: benchmark::game_name(g),
+        },
         (None, Some(_)) if asked.is_some() => {
             return Err("--pack keeps the target it was cooked for: leave out --target".into())
         }
@@ -367,7 +370,7 @@ pub fn benchmark_cli(args: &[String]) -> Result<std::path::PathBuf, String> {
         find_tool(n, tools.as_deref()).ok_or_else(|| format!("{n} not found (--tools DIR)"))
     };
     let cook = match source {
-        benchmark::Source::Game(_) => tool("c2-cook")?,
+        benchmark::Source::Cook { .. } => tool("c2-cook")?,
         benchmark::Source::Pack(_) => PathBuf::new(),
     };
     let steps = benchmark::steps(cook, tool("c2-3ds.3dsx")?, source, &out, target);

@@ -1,13 +1,15 @@
 //! The benchmark installs: one pack in its own folder, with the marker that
 //! makes the app offer its fixed test run. The 3DS's (docs/3DS.md,
-//! Benchmark) is shared by the launcher and `c2-3ds-builder --benchmark`,
-//! and takes the original game or a pack already cooked (with mods or a
-//! recipe); the Wii U's (wiiu-ver/perf-probe/README.md) is
+//! Benchmark) is shared by the launcher, which cooks the instance in use,
+//! and `c2-3ds-builder --benchmark`, which takes a game folder with nothing
+//! added or a pack already cooked (with mods or a recipe); the Wii U's (wiiu-ver/perf-probe/README.md) is
 //! `c2-wiiu-builder --benchmark`, of the original game only.
 
 use std::path::{Path, PathBuf};
 
-use crate::config::Target;
+use c2_mods::recipe::{sha256_file, Base};
+
+use crate::config::{find_ci, Target};
 use crate::jobs::Step;
 
 /// The install's name, so a benchmark never touches a played install's
@@ -23,10 +25,41 @@ pub fn folder(sd: &Path) -> PathBuf {
 
 /// What the 3DS benchmark runs.
 pub enum Source<'a> {
-    /// The original game, with nothing added, cooked here.
-    Game(&'a Path),
+    /// Cooked here: `c2-cook`'s arguments without the target and output,
+    /// and the name the results give it (the instance's id, or
+    /// [`game_name`] for a game folder).
+    Cook { args: Vec<String>, name: String },
     /// A pack `c2-cook` already made, copied as it is; `cook` is not run.
     Pack(&'a Path),
+}
+
+/// The name of the original game in the results.
+const VANILLA: &str = "vanilla";
+
+/// What the results call the game folder `game`, cooked on the command
+/// line with nothing added: `vanilla` for the original (by its
+/// `_RES.TXT`), else the folder's name.
+pub fn game_name(game: &Path) -> String {
+    let cooked = find_ci(game, "HUNTDAT")
+        .and_then(|h| find_ci(&h, "_RES.TXT"))
+        .and_then(|f| sha256_file(&f).ok());
+    let original = crate::sources::bundled::text("c2-vanilla")
+        .and_then(|t| Base::parse(t).ok())
+        .and_then(|mut b| b.files.remove("HUNTDAT/_RES.TXT"));
+    if cooked.is_some() && cooked == original {
+        return VANILLA.into();
+    }
+    // The name alone: the results must not carry the PC's folders.
+    let name = game.file_name().unwrap_or_default().to_string_lossy();
+    name.into_owned()
+}
+
+fn game_marker(name: &str) -> String {
+    if name == VANILLA {
+        format!("source = {VANILLA}\n")
+    } else {
+        format!("source = game\nname = {name}\n")
+    }
 }
 
 /// Cooks or copies the source's pack, copies the app and writes the marker.
@@ -34,20 +67,19 @@ pub fn steps(cook: PathBuf, app: PathBuf, source: Source, sd: &Path, target: Tar
     let dir = folder(sd);
     let pack = dir.join("c2rs.c2pk");
     let (make, marker) = match source {
-        Source::Game(game) => (
-            Step::Run {
+        Source::Cook { mut args, name } => {
+            args.extend([
+                "--target".into(),
+                target.arg().into(),
+                "--out".into(),
+                pack.display().to_string(),
+            ]);
+            let cook = Step::Run {
                 program: cook,
-                args: vec![
-                    "--game".into(),
-                    game.display().to_string(),
-                    "--target".into(),
-                    target.arg().into(),
-                    "--out".into(),
-                    pack.display().to_string(),
-                ],
-            },
-            "source = vanilla\n".into(),
-        ),
+                args,
+            };
+            (cook, game_marker(&name))
+        }
         Source::Pack(from) => {
             // The name alone: the results must not carry the PC's folders.
             let name = from.file_stem().unwrap_or_default().to_string_lossy();
@@ -81,8 +113,8 @@ pub fn wiiu_marker(dir: &Path) -> Step {
     write_marker(dir.join(MARKER), String::new())
 }
 
-/// A benchmark cooks the original game with nothing added, so `cook_args`
-/// may only name the game.
+/// The Wii U benchmark cooks the original game with nothing added, so
+/// `cook_args` may only name the game.
 pub fn only_the_game(cook_args: &[String]) -> Result<(), String> {
     match cook_args {
         [flag, _] if flag == "--game" => Ok(()),
@@ -103,11 +135,14 @@ mod tests {
     }
 
     #[test]
-    fn cooks_only_the_game_into_its_own_folder() {
+    fn cooks_into_its_own_folder() {
         let s = steps(
             "c2-cook".into(),
             "c2-3ds.3dsx".into(),
-            Source::Game(Path::new("game")),
+            Source::Cook {
+                args: vec!["--game".into(), "game".into()],
+                name: "vanilla".into(),
+            },
             Path::new("sd"),
             Target::New,
         );
@@ -130,6 +165,16 @@ mod tests {
             matches!(s.get(1), Some(Step::Copy { to, .. }) if to.ends_with("3ds/benchmark/benchmark.3dsx"))
         );
         assert!(matches!(s.get(2), Some(Step::Task(_))));
+    }
+
+    #[test]
+    fn a_game_folder_is_named_without_its_path() {
+        assert_eq!(
+            game_name(Path::new("games/Legends Edition")),
+            "Legends Edition"
+        );
+        assert_eq!(game_marker("jphl"), "source = game\nname = jphl\n");
+        assert_eq!(game_marker("vanilla"), "source = vanilla\n");
     }
 
     #[test]
