@@ -316,6 +316,13 @@ fn actor_culling_keeps_boundary_spheres() {
 
 #[test]
 fn distant_ai_bounds_pending_time_and_resumes_immediately() {
+    // The Wii U's tick, and the 3DS's (and the console benchmarks').
+    for tick_ms in [16, 20] {
+        distant_ai_at(tick_ms);
+    }
+}
+
+fn distant_ai_at(tick_ms: i32) {
     let Some((_, inst)) = wiiu_common::original() else {
         return;
     };
@@ -326,17 +333,18 @@ fn distant_ai_bounds_pending_time_and_resumes_immediately() {
     };
     let l = load(&inst, &choice, 1);
     let (area, mut hunt) = (&l.area, restart(&l, &l.hunt, &choice, 1));
-    assert!(hunt.opts.distant_every > 1);
+    let every = hunt.opts.distant_every as i32;
+    assert!(every > 1);
     let refs = refs(&l.cars);
     let mut events = Vec::new();
     let mut deferred = None;
     for _ in 0..8 {
-        hunt.tick(area, &refs, &HuntInput::default(), 16, &mut events);
+        hunt.tick(area, &refs, &HuntInput::default(), tick_ms, &mut events);
         assert!(hunt
             .herd
             .chars
             .iter()
-            .all(|c| (0..=48).contains(&c.pending_ai_ms)));
+            .all(|c| (0..=(every - 1) * tick_ms).contains(&c.pending_ai_ms)));
         deferred = hunt.herd.chars.iter().position(|c| c.pending_ai_ms > 0);
         if deferred.is_some() {
             break;
@@ -344,10 +352,10 @@ fn distant_ai_bounds_pending_time_and_resumes_immediately() {
     }
     let i = deferred.expect("far calm animals should defer work");
     hunt.herd.chars[i].afraid_time = 1000;
-    hunt.tick(area, &refs, &HuntInput::default(), 16, &mut events);
+    hunt.tick(area, &refs, &HuntInput::default(), tick_ms, &mut events);
     assert_eq!(hunt.herd.chars[i].pending_ai_ms, 0);
     hunt.opts.distant_every = 1;
-    hunt.tick(area, &refs, &HuntInput::default(), 16, &mut events);
+    hunt.tick(area, &refs, &HuntInput::default(), tick_ms, &mut events);
     assert!(hunt.herd.chars.iter().all(|c| c.pending_ai_ms == 0));
 }
 

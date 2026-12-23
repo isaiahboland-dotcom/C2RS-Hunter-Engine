@@ -64,6 +64,8 @@ pub mod shadow;
 mod small;
 mod species;
 #[cfg(test)]
+mod stagger_tests;
+#[cfg(test)]
 mod tests;
 mod trex;
 pub mod trust;

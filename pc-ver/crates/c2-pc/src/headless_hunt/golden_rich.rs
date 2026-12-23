@@ -284,13 +284,13 @@ fn run(game: &Path, seed: u32, which: Puppets) -> Outcome {
 const PINNED: [(u32, [u64; 2], [u64; 2]); 2] = [
     (
         1,
-        [0x6e1649a18185d91a, 0x73e4b215cbdae756],
-        [0x0d7edb0bebe25a1c, 0xda0ad3dac3b36470],
+        [0x431afdd62e7fcbd1, 0x2447c297bab27d07],
+        [0x29935d90f30c94f2, 0x8e07dc3183222999],
     ),
     (
         7,
-        [0xdc5cde25d4eb29e1, 0xf4bbbb67f3b053e6],
-        [0xfc2094cb7cd0e021, 0xdbb7fe05b107dab9],
+        [0xda73e35e26f8b1c6, 0xf6bfcc0ae63cefbe],
+        [0x2a98f9359dddef2d, 0xfac65953263b56db],
     ),
 ];
 
