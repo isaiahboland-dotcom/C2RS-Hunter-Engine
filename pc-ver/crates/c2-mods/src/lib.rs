@@ -32,6 +32,7 @@ mod mobile_anims;
 pub mod mobile_base;
 pub mod net_mods;
 pub mod pack;
+pub mod packaged_menu;
 pub mod patch;
 pub mod predation;
 pub mod recipe;

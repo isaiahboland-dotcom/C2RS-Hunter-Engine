@@ -102,8 +102,29 @@ impl MenuStyle {
             MenuStyle::Mod => "mod",
             MenuStyle::Original => "original",
             MenuStyle::IceAge => "ice-age",
-            MenuStyle::Mobile => "mobile",
+            MenuStyle::Mobile => c2_mods::packaged_menu::PHONE,
             MenuStyle::Game => "game",
+        }
+    }
+
+    /// Its name in the launcher (a standalone's menu goes by that game's).
+    pub fn label(self) -> &'static str {
+        match self {
+            MenuStyle::Mod => "Mod",
+            MenuStyle::Original => "Original",
+            MenuStyle::IceAge => "Ice Age",
+            MenuStyle::Mobile => "Android",
+            MenuStyle::Game => "Standalone",
+        }
+    }
+
+    /// The menu setting of a recipe: [`Self::name`], with the standalone
+    /// `game` a [`MenuStyle::Game`] is of.
+    pub fn setting(self, game: Option<&str>) -> String {
+        match (self, game) {
+            (MenuStyle::Game, Some(g)) => format!("game:{g}"),
+            (MenuStyle::Game, None) => MenuStyle::Mod.name().into(),
+            (m, _) => m.name().into(),
         }
     }
 
@@ -628,11 +649,7 @@ impl Config {
     /// recipe's own, which keep what the launcher has no control for).
     pub fn settings(&self, old: &Settings) -> Settings {
         Settings {
-            menu: match (self.menu_style, &self.menu_game) {
-                (MenuStyle::Game, Some(g)) => format!("game:{g}"),
-                (MenuStyle::Game, None) => MenuStyle::Mod.name().into(),
-                (m, _) => m.name().into(),
-            },
+            menu: self.menu_style.setting(self.menu_game.as_deref()),
             three_ds_target: self.three_ds.target.arg().into(),
             ice_age_title: Some(self.three_ds.ice_age_title),
             offer_survival: self.survival,

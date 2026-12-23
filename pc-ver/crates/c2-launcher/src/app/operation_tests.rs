@@ -4,6 +4,7 @@ use crate::jobs::Job;
 
 mod accepted_base;
 mod first_run;
+mod menu;
 mod overlay;
 mod plans;
 
@@ -764,84 +765,4 @@ fn a_game_that_fails_marks_the_job_failed_and_opens_its_log() {
             Some(Ok(crate::jobs::Completion::Played(p))) if p.2.is_some()
         ));
     }
-}
-
-/// A PC game with the phone's menus as a UI-only overlay (the Apacolypse
-/// case) can show them: Android is offered and chosen, and the PC menus
-/// stay the choice of a PC game. Without the overlay it cannot.
-#[test]
-fn a_pc_game_with_the_phone_menus_as_an_overlay_offers_android() {
-    let mut app = launcher();
-    let t = crate::publish::tests::Temp::new();
-    let (pc, ui) = (t.0.join("pc-game"), t.0.join("ui"));
-    std::fs::create_dir_all(pc.join("HUNTDAT")).unwrap();
-    std::fs::create_dir_all(ui.join("HUNTDAT/MOBILE")).unwrap();
-    std::fs::write(
-        ui.join(c2_mods::mobile_base::UI_MARKER),
-        "c2rs-phone-ui 1\nkind = ui-overlay\nsource-apk = sha256:0\n",
-    )
-    .unwrap();
-    let used = |overlays: Vec<PathBuf>| RecipeUse {
-        path: t.0.join("r.toml"),
-        game: Some(pc.clone()),
-        overlays: Some(overlays),
-        on: true,
-        ..Default::default()
-    };
-    app.cfg.recipe = Some(used(vec![ui.clone()]));
-    // Played with the overlay and the phone's menus, which the app draws.
-    app.cfg.menu_style = MenuStyle::Mobile;
-    let args = app.play_args();
-    assert!(args
-        .windows(2)
-        .any(|a| a == ["--overlay", &ui.display().to_string()]));
-    assert!(args.iter().any(|a| a == "--mobile-menu"), "{args:?}");
-    assert!(app.has_phone_menus());
-    assert!(!app.has_phone_base(), "the base is a PC game");
-    // The overlay does not force Android: Original, Mod and Android each hold.
-    for style in [MenuStyle::Original, MenuStyle::Mod, MenuStyle::Mobile] {
-        app.cfg.menu_style = style;
-        assert_eq!(app.menu_style(), style);
-    }
-    // Without the overlay there is no Android menu to choose.
-    app.cfg.recipe = Some(used(Vec::new()));
-    assert!(!app.has_phone_menus());
-    app.cfg.menu_style = MenuStyle::Mobile;
-    assert_eq!(app.menu_style(), MenuStyle::Mod);
-}
-
-/// An overlay pinned by the recipe (its folder in `folders`, its entry in
-/// `[[overlays]]`, not in `RecipeUse.overlays`) gives the phone's menus too:
-/// that is what the Base game page's "Phone menus" button makes.
-#[test]
-fn a_pinned_phone_overlay_offers_android() {
-    let mut app = launcher();
-    let t = crate::publish::tests::Temp::new();
-    let (pc, ui) = (t.0.join("pc-game"), t.0.join("ui"));
-    std::fs::create_dir_all(pc.join("HUNTDAT")).unwrap();
-    std::fs::create_dir_all(ui.join("HUNTDAT/MOBILE")).unwrap();
-    std::fs::write(
-        ui.join(c2_mods::mobile_base::UI_MARKER),
-        "c2rs-phone-ui 1\nkind = ui-overlay\nsource-apk = sha256:0\n",
-    )
-    .unwrap();
-    let recipe = t.0.join("pinned.toml");
-    std::fs::write(
-        &recipe,
-        "[recipe]\nid = 'pinned'\nbase = ''\n\n[[overlays]]\nid = 'ui'\ncredit = ''\nurl = ''\nfolder = 'ui'\n\n[overlays.files]\n\"HUNTDAT/MOBILE/GUI.PNG\" = \"sha256:{}\"\n".replace("{}", &"0".repeat(64)),
-    )
-    .unwrap();
-    let used = RecipeUse {
-        path: recipe,
-        game: Some(pc.clone()),
-        overlays: Some(Vec::new()),
-        folders: [("ui".to_string(), ui.clone())].into_iter().collect(),
-        on: true,
-        ..Default::default()
-    };
-    app.cfg.recipe = Some(used);
-    assert!(app.has_phone_menus(), "a pinned overlay with the kit");
-    app.cfg.menu_style = MenuStyle::Mobile;
-    assert_eq!(app.menu_style(), MenuStyle::Mobile);
-    assert!(app.play_args().iter().any(|a| a == "--mobile-menu"));
 }

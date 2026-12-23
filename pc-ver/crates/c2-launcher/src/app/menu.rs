@@ -3,36 +3,29 @@
 //! 2026-11-05: an instance with several standalones and/or an APK picks
 //! whose menu screens it shows). The 3DS takes the title art only.
 use super::*;
+use c2_mods::packaged_menu::frames;
 
 impl Launcher {
-    /// The game played has a base built from an APK (with or without
-    /// standalones beside it).
+    /// The base of the game played is one built from an APK: it has the
+    /// phone's menus and rules, and always offers Survival.
     pub(super) fn has_phone_base(&self) -> bool {
-        match self.active_recipe() {
-            Some(r) => self
-                .recipe_game(r)
-                .first()
-                .is_some_and(|g| crate::config::is_phone_game(g)),
-            None => self
-                .cfg
-                .base
-                .as_deref()
-                .is_some_and(crate::config::is_phone_game),
-        }
+        self.game_layers()
+            .first()
+            .is_some_and(|g| crate::config::is_phone_game(g))
     }
 
-    /// The game played has the phone's menus in some layer: its base built
-    /// from an APK, or a UI-only overlay of the phone's menus over a PC game
-    /// (`HUNTDAT/MOBILE`, added on the Base game page).
-    /// Overlays pinned by the recipe count too (their folders are in
-    /// `folders`, not in `overlays`).
+    /// Some layer of the game played has the phone's menus: a base built
+    /// from an APK, or a UI-only overlay over a PC game.
     pub(super) fn has_phone_menus(&self) -> bool {
-        let layers: Vec<PathBuf> = match self.active_recipe() {
-            Some(r) => self
-                .recipe_game(r)
-                .into_iter()
-                .chain(self.recipe_overlay_folders(r))
-                .collect(),
+        self.game_layers()
+            .iter()
+            .any(|g| crate::android::has_phone_kit(g))
+    }
+
+    /// The folders of the game played: its base, then every overlay.
+    fn game_layers(&self) -> Vec<PathBuf> {
+        match self.active_recipe() {
+            Some(r) => self.recipe_layers(r),
             None => self
                 .cfg
                 .base
@@ -40,8 +33,15 @@ impl Launcher {
                 .chain(&self.cfg.overlays)
                 .cloned()
                 .collect(),
-        };
-        layers.iter().any(|g| crate::android::has_phone_kit(g))
+        }
+    }
+
+    /// The folders of `r`'s game: its base, its overlays and those pinned by
+    /// the recipe (their folders are in `folders`, not in `overlays`).
+    pub(super) fn recipe_layers(&self, r: &RecipeUse) -> Vec<PathBuf> {
+        let mut layers = self.recipe_game_with_overlays(r);
+        layers.extend(self.recipe_overlay_folders(r));
+        layers
     }
 
     /// The standalone games played, each `(name, game folder)`: the
@@ -67,26 +67,30 @@ impl Launcher {
         }
     }
 
-    /// The menu the game is played with. A phone game on its own has the
-    /// phone's menus only; beside standalones it has Android's, Ice Age's
-    /// or a standalone's (its own folder has no PC frames). A PC game with
-    /// the phone's menus as an overlay may show either. Android needs the
-    /// phone's menus in some layer: without them it is the mod's.
+    /// A game built from an APK with no standalone beside it: there are no
+    /// PC frames to choose, only the phone's menus.
+    fn phone_menus_only(&self) -> bool {
+        self.has_phone_base() && self.menu_games().is_empty()
+    }
+
+    /// The menu the game is played with: the one chosen where the game has
+    /// it, else the game's own. A game built from an APK has the phone's in
+    /// place of Original and Mod, and Ice Age's or a standalone's only
+    /// beside standalones. A PC game has Android's if a layer brings it.
     pub(super) fn menu_style(&self) -> MenuStyle {
-        if self.plays_phone_game() {
+        if self.phone_menus_only() {
             return MenuStyle::Mobile;
         }
-        let menus = self.has_phone_menus();
         let phone = self.has_phone_base();
-        let fallback = if phone {
+        let own = if phone {
             MenuStyle::Mobile
         } else {
             MenuStyle::Mod
         };
         match self.cfg.menu_style {
-            MenuStyle::Mobile if !menus => MenuStyle::Mod,
-            MenuStyle::Original | MenuStyle::Mod if phone => MenuStyle::Mobile,
-            MenuStyle::Game if self.menu_game_dir().is_none() => fallback,
+            MenuStyle::Original | MenuStyle::Mod if phone => own,
+            MenuStyle::Mobile if !self.has_phone_menus() => own,
+            MenuStyle::Game if self.menu_game_dir().is_none() => own,
             s => s,
         }
     }
@@ -117,17 +121,57 @@ impl Launcher {
             .find(|g| describe_game(g).is_some())
     }
 
-    /// `c2-pc` arguments for the menu (`--menu-art DIR`, `--mobile-menu`).
-    pub(super) fn menu_args(&self) -> Vec<String> {
-        let art = match self.menu_style() {
+    /// The game folder the menu's frames come from, when not the game's own.
+    fn menu_art(&self) -> Option<PathBuf> {
+        match self.menu_style() {
             MenuStyle::Original => self.original_c2(),
             MenuStyle::IceAge => self.cfg.ice_age.clone(),
             MenuStyle::Game => self.menu_game_dir(),
-            MenuStyle::Mod => None,
-            MenuStyle::Mobile => return vec!["--mobile-menu".into()],
-        };
-        art.map(|a| vec!["--menu-art".into(), a.display().to_string()])
+            MenuStyle::Mod | MenuStyle::Mobile => None,
+        }
+    }
+
+    /// `c2-pc` arguments for the menu (`--menu-art DIR`, `--mobile-menu`).
+    pub(super) fn menu_args(&self) -> Vec<String> {
+        if self.menu_style() == MenuStyle::Mobile {
+            return vec!["--mobile-menu".into()];
+        }
+        self.menu_art()
+            .map(|a| vec!["--menu-art".into(), a.display().to_string()])
             .unwrap_or_default()
+    }
+
+    /// The menu an Android package carries: the one Play uses.
+    pub(super) fn package_menu(&self) -> crate::android::Menu {
+        crate::android::Menu {
+            name: self.menu_style().setting(self.cfg.menu_game.as_deref()),
+            art: self.menu_art().filter(|a| frames(a).is_some()),
+        }
+    }
+
+    /// The Android tab's line: the instance's menu, and what the app shows
+    /// where that menu's pictures are missing.
+    pub(super) fn package_menu_text(&self) -> (String, Option<&'static str>) {
+        let style = self.menu_style();
+        let label = match (style, &self.cfg.menu_game) {
+            (MenuStyle::Game, Some(game)) => game.clone(),
+            _ => style.label().into(),
+        };
+        let has_art = self.package_menu().art.is_some();
+        let note = if style == MenuStyle::Mobile || has_art {
+            None
+        } else if self.game_layers().iter().any(|g| frames(g).is_some()) {
+            (style != MenuStyle::Mod).then_some(
+                "The pictures of this menu were not found, so the app shows the game's own PC \
+                 menu, as Play does.",
+            )
+        } else {
+            // With no phone menus either, the tab says so and does not build.
+            self.has_phone_menus().then_some(
+                "The PC menu pictures were not found, so the app shows the Android menu.",
+            )
+        };
+        (label, note)
     }
 
     /// Menu style choice (PC: the game's menus; the 3DS: the title art).
@@ -143,7 +187,7 @@ impl Launcher {
                 changed |= ui
                     .radio_value(&mut t.ice_age_title, true, "Ice Age")
                     .changed();
-            } else if self.plays_phone_game() {
+            } else if self.phone_menus_only() {
                 ui.label(
                     RichText::new("Android (a game built from an APK has the phone's menus only)")
                         .color(theme::sand()),
@@ -222,16 +266,20 @@ impl Launcher {
         let menus = self.has_phone_menus();
         let mut choices: Vec<(MenuStyle, Option<String>, String)> = Vec::new();
         if phone {
-            choices.push((MenuStyle::Mobile, None, "Android".into()));
+            choices.push((MenuStyle::Mobile, None, MenuStyle::Mobile.label().into()));
         } else {
-            choices.push((MenuStyle::Original, None, "Original".into()));
-            choices.push((MenuStyle::Mod, None, "Mod".into()));
+            choices.push((
+                MenuStyle::Original,
+                None,
+                MenuStyle::Original.label().into(),
+            ));
+            choices.push((MenuStyle::Mod, None, MenuStyle::Mod.label().into()));
             // A PC game with the phone's menus as an overlay can show them.
             if menus {
-                choices.push((MenuStyle::Mobile, None, "Android".into()));
+                choices.push((MenuStyle::Mobile, None, MenuStyle::Mobile.label().into()));
             }
         }
-        choices.push((MenuStyle::IceAge, None, "Ice Age".into()));
+        choices.push((MenuStyle::IceAge, None, MenuStyle::IceAge.label().into()));
         for (name, _) in self.menu_games() {
             choices.push((MenuStyle::Game, Some(name.clone()), name));
         }

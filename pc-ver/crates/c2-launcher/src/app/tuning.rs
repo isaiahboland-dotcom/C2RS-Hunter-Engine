@@ -38,31 +38,16 @@ impl Launcher {
             t.scoring.mobile(false),
             t.animals.mobile(false),
         );
-        if !(s || c || a) || self.game_is_phone() {
+        if !(s || c || a) || self.has_phone_base() {
             return None;
         }
         Some(self.ui.balance.mobile.as_ref()?.phone_tuning(s, c, a))
     }
 
-    /// The game is one built from the APK (the recipe's or the Game tab's).
-    pub(super) fn game_is_phone(&self) -> bool {
-        match self.active_recipe() {
-            Some(r) => self
-                .recipe_game(r)
-                .first()
-                .is_some_and(|g| crate::config::is_phone_game(g)),
-            None => self
-                .cfg
-                .base
-                .as_deref()
-                .is_some_and(crate::config::is_phone_game),
-        }
-    }
-
     /// PC or phone rules (shotgun, scoring, animals' health).
     pub(super) fn tuning_ui(&mut self, ui: &mut egui::Ui) -> bool {
         use c2_mods::recipe::Source;
-        let phone = self.game_is_phone();
+        let phone = self.has_phone_base();
         let have = self.ui.balance.mobile.is_some() && !phone;
         let mut changed = false;
         let t = &mut self.cfg.tuning;

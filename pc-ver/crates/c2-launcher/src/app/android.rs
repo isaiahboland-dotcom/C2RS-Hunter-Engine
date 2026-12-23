@@ -51,6 +51,9 @@ impl Launcher {
                  changing the name later makes another app. Needs the Android SDK's build \
                  tools (the APK is relabelled and signed with the debug key).",
             );
+            if self.active_recipe().is_some() {
+                self.package_menu_ui(ui);
+            }
         });
         ui.add_space(8.0);
         let problem = self
@@ -149,6 +152,20 @@ impl Launcher {
         );
     }
 
+    /// Which menu the package shows on the phone.
+    fn package_menu_ui(&self, ui: &mut egui::Ui) {
+        let (menu, note) = self.package_menu_text();
+        ui.label(format!("Menu: {menu}"));
+        if let Some(note) = note {
+            ui.label(RichText::new(note).color(theme::sand()));
+        }
+        help(
+            ui,
+            "The app shows the same menu as Play. Choose it under Menu on the instance's Base game \
+             page, then build the package again.",
+        );
+    }
+
     /// The APK remembered on the first-run screen that goes with this
     /// instance's PC base game, for this Android build only
     /// ([`crate::sources::Sources::android_overlay`]).
@@ -215,11 +232,7 @@ impl Launcher {
         if let Err(e) = crate::android::validate_base(base) {
             return Some(e);
         }
-        // Any layer with the phone's kit gives the app its menus: the base
-        // built from an APK, or the UI-only overlay over a PC game.
-        let mut layers = games;
-        layers.extend(self.recipe_overlay_folders(r));
-        crate::android::phone_kit_problem(&layers).map(str::to_owned)
+        crate::android::phone_kit_problem(&self.recipe_layers(r)).map(str::to_owned)
     }
 
     /// The folders of the recipe's pinned overlays that this instance has.

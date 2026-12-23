@@ -9,10 +9,12 @@
 //!   APK"), or that game with standalones combined beside it on the PC
 //!   (`c2-pc combine`, which keeps its `from-apk.txt`), or a PC game (their
 //!   Carnivores 2 install or a standalone, with or without add-ons) with the
-//!   UI-only overlay over it (`c2-pc mobile-ui APK --out DIR`): any game with
+//!   UI-only overlay over it (`c2-pc mobile-ui APK --out DIR`): a game with
 //!   `HUNTDAT/MOBILE` plays with the phone's own menus and touch buttons
-//!   (`--mobile-menu`; the DHC OS terminal stays a choice in the options). A
-//!   game without it has no phone art, so it is locked into the DHC OS menu
+//!   (`--mobile-menu`; the DHC OS terminal stays a choice in the options),
+//!   unless the launcher's package chose a PC menu (`C2RS/MENU.TXT` in it,
+//!   `c2_mods::packaged_menu`). A game without it that has the PC's menu
+//!   pictures plays with the PC menu; one with neither has no phone art, so it is locked into the DHC OS menu
 //!   (`--dhc-only`).
 //! - `addons/` (optional): add-on folders, combined over the game in name
 //!   order.
@@ -36,6 +38,7 @@ mod phone;
 mod share;
 
 use anyhow::{ensure, Result};
+use c2_mods::packaged_menu;
 
 /// Most animals and most weapons one hunt takes on a phone (owner,
 /// 2026-11-06: more gets too hectic on a small touch screen, for now).
@@ -100,14 +103,15 @@ pub fn launch_args(root: &Path) -> Result<Vec<String>> {
 }
 
 /// The arguments the launcher asked for (`LAUNCH_ARGS_FILE`), with the
-/// phone's flags: the menus the game offers (`has_phone_kit`) and the limit
-/// on picks. `text`'s first line is `play`, the second the game's folder.
+/// phone's flags: the menu where the launcher's needs one
+/// (`instance_menu_args`) and the limit on picks. `text`'s first line is `play`, the second the game's folder.
 pub fn instance_args(text: &str) -> Vec<String> {
     let mut args = dev_args(text);
     let game = args.get(1).filter(|a| !a.starts_with("--")).cloned();
     if args.first().map(String::as_str) == Some("play") {
         if let Some(g) = game {
-            args.extend(menu_args(Path::new(&g)));
+            let menu = instance_menu_args(Path::new(&g), &args);
+            args.extend(menu);
         }
         args.extend(["--max-picks".into(), MAX_PICKS.to_string()]);
     }
@@ -131,8 +135,8 @@ pub const ADVISORY_HIDDEN_FILE: &str = "pc-menu-advisory-hidden";
 /// The menu a game at `game` is played with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum MenuKind {
-    /// The phone's menus (`HUNTDAT/MOBILE`: built from a mobile APK, or any
-    /// game with the UI-only overlay over it). The player can still switch
+    /// The phone's menus (`HUNTDAT/MOBILE`: built from a mobile APK, or a
+    /// game with the UI-only overlay over it), unless a PC menu was chosen. The player can still switch
     /// to the DHC OS terminal in the options.
     Phone,
     /// The PC's classic board, drawn from the game's own menu pictures,
@@ -142,25 +146,60 @@ enum MenuKind {
     Dhc,
 }
 
+/// The menu of the installed game at `game`: the PC's when the launcher's
+/// package says so (`packaged_menu`) or there is no phone kit, as far as the
+/// game has the pictures for it.
 fn menu_kind(game: &Path) -> MenuKind {
-    if has_phone_kit(game) {
-        MenuKind::Phone
-    } else if has_pc_menu(game) {
-        MenuKind::Pc
-    } else {
-        MenuKind::Dhc
+    let chosen = packaged_menu::read(game);
+    let asks_pc = chosen.is_some_and(|m| m != packaged_menu::PHONE);
+    let has_pc = packaged_menu::frames(game).is_some() || packaged_menu::art(game).is_some();
+    match (has_phone_kit(game), has_pc) {
+        (true, true) if asks_pc => MenuKind::Pc,
+        (true, _) => MenuKind::Phone,
+        (false, true) => MenuKind::Pc,
+        (false, false) => MenuKind::Dhc,
     }
 }
 
-/// The `c2-pc` arguments that choose the menu of the game at `game`.
+/// The `c2-pc` arguments that choose the menu of the installed game at
+/// `game`.
 fn menu_args(game: &Path) -> Vec<String> {
-    match menu_kind(game) {
+    let kind = menu_kind(game);
+    let mut args = kind_args(kind);
+    if let Some(art) = packaged_menu::art(game).filter(|_| kind == MenuKind::Pc) {
+        args.extend(["--menu-art".into(), path_arg(&art)]);
+    }
+    args
+}
+
+fn kind_args(kind: MenuKind) -> Vec<String> {
+    match kind {
         MenuKind::Phone => vec!["--mobile-menu".into()],
         // No flag: without `--dhc-only` or `--mobile-menu` the game starts
         // on the classic board, as on the PC.
         MenuKind::Pc => vec!["--pc-menu-advisory".into(), ADVISORY_HIDDEN_FILE.into()],
         MenuKind::Dhc => vec!["--dhc-only".into()],
     }
+}
+
+/// What the app adds to `args`, the launcher's own for the game at `game`:
+/// they name the menu already (`--mobile-menu`, `--menu-art`, or neither for
+/// the game's own), so only a game without that menu's pictures gets another.
+fn instance_menu_args(game: &Path, args: &[String]) -> Vec<String> {
+    if args.iter().any(|a| a == "--mobile-menu") {
+        return Vec::new();
+    }
+    let art = args
+        .windows(2)
+        .find(|a| a[0] == "--menu-art")
+        .and_then(|a| packaged_menu::frames(Path::new(&a[1])));
+    kind_args(if art.is_some() || packaged_menu::frames(game).is_some() {
+        MenuKind::Pc
+    } else if has_phone_kit(game) {
+        MenuKind::Phone
+    } else {
+        MenuKind::Dhc
+    })
 }
 
 /// The entry of `dir` called `name`, in any case.
@@ -173,15 +212,6 @@ fn child_ci(dir: &Path, name: &str) -> Option<PathBuf> {
             p.file_name()
                 .is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case(name))
         })
-}
-
-/// Whether `game` has the PC's main menu picture (`HUNTDAT/MENU/MENUM.TGA`,
-/// any case).
-fn has_pc_menu(game: &Path) -> bool {
-    child_ci(game, "HUNTDAT")
-        .and_then(|h| child_ci(&h, "MENU"))
-        .and_then(|m| child_ci(&m, "MENUM.TGA"))
-        .is_some_and(|f| f.is_file())
 }
 
 /// Whether `game` plays with the phone's kit: `HUNTDAT/MOBILE` (any case),
@@ -516,6 +546,55 @@ mod tests {
         std::fs::create_dir_all(other.join(GAME_DIR).join("HUNTDAT"))?;
         std::fs::write(other.join(GAME_DIR).join("HUNTDAT").join("MOBILE"), "x")?;
         assert!(launch_args(&other)?.contains(&"--dhc-only".to_string()));
+        Ok(())
+    }
+
+    /// A game with the phone kit and its own PC menu pictures.
+    fn game_with_both_menus(root: &Path) -> Result<PathBuf> {
+        let game = root.join(GAME_DIR);
+        std::fs::create_dir_all(game.join("HUNTDAT").join("MOBILE"))?;
+        std::fs::create_dir_all(game.join("HUNTDAT").join("MENU"))?;
+        std::fs::write(game.join("HUNTDAT").join("MENU").join("MENUM.TGA"), "x")?;
+        Ok(game)
+    }
+
+    #[test]
+    fn the_packages_menu_choice_is_followed() -> Result<()> {
+        let root = temp("chosen");
+        let game = game_with_both_menus(&root)?;
+        let has = |args: &[String], flag: &str| args.iter().any(|a| a == flag);
+        packaged_menu::write(&game, packaged_menu::PHONE, None)?;
+        assert!(has(&launch_args(&root)?, "--mobile-menu"));
+        packaged_menu::write(&game, "mod", None)?;
+        let args = launch_args(&root)?;
+        assert!(has(&args, "--pc-menu-advisory"));
+        assert!(!has(&args, "--mobile-menu") && !has(&args, "--menu-art"));
+        // Another game's frames come with the package.
+        packaged_menu::write(&game, "original", Some(&game))?;
+        let args = launch_args(&root)?;
+        let art = path_arg(&game.join(packaged_menu::ART));
+        assert!(args.windows(2).any(|w| w == ["--menu-art", art.as_str()]));
+        assert!(!has(&args, "--mobile-menu"));
+        // A PC menu with no pictures anywhere: the phone's.
+        let bare = temp("chosen-bare");
+        let game = bare.join(GAME_DIR);
+        std::fs::create_dir_all(game.join("HUNTDAT").join("MOBILE"))?;
+        packaged_menu::write(&game, "original", None)?;
+        assert!(has(&launch_args(&bare)?, "--mobile-menu"));
+        Ok(())
+    }
+
+    #[test]
+    fn an_instance_started_from_the_launcher_keeps_its_menu() -> Result<()> {
+        let game = game_with_both_menus(&temp("instance-menu"))?;
+        let play = |more: &str| instance_args(&format!("play\n{}\n{more}", game.display()));
+        let count = |args: &[String], flag: &str| args.iter().filter(|a| *a == flag).count();
+        let own = play("");
+        assert_eq!(count(&own, "--mobile-menu"), 0);
+        assert_eq!(count(&own, "--pc-menu-advisory"), 1);
+        let phone = play("--mobile-menu\n");
+        assert_eq!(count(&phone, "--mobile-menu"), 1);
+        assert_eq!(count(&phone, "--pc-menu-advisory"), 0);
         Ok(())
     }
 

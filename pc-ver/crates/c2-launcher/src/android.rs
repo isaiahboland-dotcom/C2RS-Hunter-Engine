@@ -7,6 +7,8 @@ use std::fs;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
+use c2_mods::packaged_menu;
+
 use crate::jobs::Step;
 
 pub mod rename;
@@ -127,15 +129,6 @@ pub fn has_phone_kit(dir: &Path) -> bool {
         .is_some_and(|m| m.is_dir())
 }
 
-/// Whether the game folder `dir` has the PC's main menu picture
-/// (`HUNTDAT/MENU/MENUM.TGA`), which the app draws as the PC menu.
-pub fn has_pc_menu(dir: &Path) -> bool {
-    crate::config::find_ci(dir, "HUNTDAT")
-        .and_then(|h| crate::config::find_ci(&h, "MENU"))
-        .and_then(|m| crate::config::find_ci(&m, "MENUM.TGA"))
-        .is_some_and(|f| f.is_file())
-}
-
 /// Why an instance made of `layers` (its base game, then overlays in
 /// order) would reach the app with no menu to show, if it would: no layer
 /// has the phone's kit (the base built from an APK, or a UI-only overlay,
@@ -144,11 +137,23 @@ pub fn has_pc_menu(dir: &Path) -> bool {
 /// the player can switch to the DHC OS terminal). The launcher does not
 /// build a DHC-OS-only package.
 pub fn phone_kit_problem(layers: &[PathBuf]) -> Option<&'static str> {
-    (!layers.iter().any(|l| has_phone_kit(l) || has_pc_menu(l))).then_some(UI_OVERLAY_PROBLEM)
+    (!layers
+        .iter()
+        .any(|l| has_phone_kit(l) || packaged_menu::frames(l).is_some()))
+    .then_some(UI_OVERLAY_PROBLEM)
+}
+
+/// The menu a package shows (`c2_mods::packaged_menu`).
+pub struct Menu {
+    /// As in a recipe's `[settings] menu`.
+    pub name: String,
+    /// The game folder its frames come from, when not the package's game.
+    pub art: Option<PathBuf>,
 }
 
 /// Writes `out`: `c2rs.apk` and `files/` (`game/` from the merged `game`,
-/// with the base's APK marker and Survive waves, and `balance.toml`).
+/// with the base's APK marker and Survive waves and the chosen `menu`, and
+/// `balance.toml`).
 #[allow(clippy::too_many_arguments)]
 pub fn package(
     game: &Path,
@@ -157,11 +162,16 @@ pub fn package(
     balance: Option<&Path>,
     survival: bool,
     multiplayer: bool,
+    menu: &Menu,
     app: &str,
     out: &Path,
 ) -> io::Result<()> {
     validate_apk(apk).map_err(io::Error::other)?;
-    crate::windows::replace_generated(out, &[game, base], MARKER, "Android", |stage| {
+    let inputs: Vec<&Path> = [game, base]
+        .into_iter()
+        .chain(menu.art.as_deref())
+        .collect();
+    crate::windows::replace_generated(out, &inputs, MARKER, "Android", |stage| {
         let files = stage.join("files");
         let dest = files.join("game");
         crate::windows::copy_tree(game, &dest)?;
@@ -175,6 +185,7 @@ pub fn package(
                 fs::copy(&src, dest.join(name))?;
             }
         }
+        packaged_menu::write(&dest, &menu.name, menu.art.as_deref())?;
         if let Some(b) = balance {
             fs::copy(b, files.join(BALANCE))?;
         }
@@ -345,6 +356,13 @@ mod tests {
     #![allow(clippy::unwrap_used)]
     use super::*;
 
+    fn phone_menu() -> Menu {
+        Menu {
+            name: packaged_menu::PHONE.into(),
+            art: None,
+        }
+    }
+
     #[test]
     fn an_engine_older_than_its_source_is_stale() {
         use std::time::{Duration, SystemTime};
@@ -403,7 +421,18 @@ mod tests {
         assert!(validate_base(&game).is_ok(), "a PC game is taken too");
         assert!(validate_base(&base).is_ok());
         assert!(validate_base(&t.0.join("nothing")).is_err());
-        package(&game, &base, &apk, Some(&bal), true, true, PACKAGE, &out).unwrap();
+        package(
+            &game,
+            &base,
+            &apk,
+            Some(&bal),
+            true,
+            true,
+            &phone_menu(),
+            PACKAGE,
+            &out,
+        )
+        .unwrap();
         assert!(out.join(APK).is_file());
         assert!(out.join("files/game/HUNTDAT/_RES.TXT").is_file());
         let info = out.join("files/game").join(c2_net::INFO_PATH);
@@ -419,13 +448,46 @@ mod tests {
         assert!(out.join("files/offer-survival").is_file());
         assert!(out.join("files/offer-multiplayer").is_file());
         // A rebuild replaces it; a folder it did not make is left alone.
-        package(&game, &base, &apk, None, false, false, PACKAGE, &out).unwrap();
+        package(
+            &game,
+            &base,
+            &apk,
+            None,
+            false,
+            false,
+            &phone_menu(),
+            PACKAGE,
+            &out,
+        )
+        .unwrap();
         assert!(!out.join("files/balance.toml").exists());
         assert!(!out.join("files/offer-survival").exists());
         assert!(!out.join("files/offer-multiplayer").exists());
-        assert!(package(&game, &base, &apk, None, false, false, PACKAGE, &game).is_err());
+        assert!(package(
+            &game,
+            &base,
+            &apk,
+            None,
+            false,
+            false,
+            &phone_menu(),
+            PACKAGE,
+            &game
+        )
+        .is_err());
         fs::write(&apk, b"ELF").unwrap();
-        assert!(package(&game, &base, &apk, None, false, false, PACKAGE, &out).is_err());
+        assert!(package(
+            &game,
+            &base,
+            &apk,
+            None,
+            false,
+            false,
+            &phone_menu(),
+            PACKAGE,
+            &out
+        )
+        .is_err());
         let steps = install_steps(Path::new("adb"), &out, PACKAGE);
         assert_eq!(steps.len(), 7);
     }
@@ -440,10 +502,10 @@ mod tests {
         let t = crate::publish::tests::Temp::new();
         let pc = t.0.join("pc");
         fs::create_dir_all(pc.join("HUNTDAT/MENU")).unwrap();
-        assert!(!has_pc_menu(&pc));
+        assert!(packaged_menu::frames(&pc).is_none());
         assert!(phone_kit_problem(std::slice::from_ref(&pc)).is_some());
         fs::write(pc.join("HUNTDAT/MENU/MENUM.TGA"), "").unwrap();
-        assert!(has_pc_menu(&pc));
+        assert!(packaged_menu::frames(&pc).is_some());
         assert!(phone_kit_problem(std::slice::from_ref(&pc)).is_none());
     }
 
@@ -461,12 +523,47 @@ mod tests {
         let out = t.0.join("out/instance");
         assert!(phone_kit_problem(std::slice::from_ref(&base)).is_some());
         assert!(phone_kit_problem(&[base.clone(), game.clone()]).is_none());
-        package(&game, &base, &apk, None, false, false, PACKAGE, &out).unwrap();
+        package(
+            &game,
+            &base,
+            &apk,
+            None,
+            false,
+            false,
+            &phone_menu(),
+            PACKAGE,
+            &out,
+        )
+        .unwrap();
         let shipped = out.join("files/game");
         assert!(has_phone_kit(&shipped));
         assert!(shipped.join(c2_mods::mobile_base::UI_MARKER).is_file());
         assert!(!shipped.join(c2_mods::mobile_base::SOURCE_APK).exists());
         assert!(!shipped.join(c2_mods::mobile::MOBILE_SURVIVAL).exists());
+    }
+
+    /// The choice goes with the package, over the phone's kit in the game,
+    /// with another game's frames where it needs them; a rebuild replaces it.
+    #[test]
+    fn a_package_carries_the_chosen_menu() {
+        let t = crate::publish::tests::Temp::new();
+        let (game, other) = (t.0.join("merged"), t.0.join("other"));
+        fs::create_dir_all(game.join("HUNTDAT/MOBILE")).unwrap();
+        fs::create_dir_all(other.join("HUNTDAT/MENU")).unwrap();
+        fs::write(other.join("HUNTDAT/MENU/MENUM.TGA"), "original").unwrap();
+        let apk = t.0.join("engine.apk");
+        fs::write(&apk, b"PK\x03\x04rest").unwrap();
+        let out = t.0.join("out/instance");
+        let shipped = out.join("files/game");
+        for (name, art) in [("original", true), ("mod", false), ("mobile", false)] {
+            let menu = Menu {
+                name: name.into(),
+                art: art.then(|| other.clone()),
+            };
+            package(&game, &game, &apk, None, false, false, &menu, PACKAGE, &out).unwrap();
+            assert_eq!(packaged_menu::read(&shipped).as_deref(), Some(name));
+            assert_eq!(packaged_menu::art(&shipped).is_some(), art, "{name}");
+        }
     }
 
     #[test]

@@ -127,6 +127,7 @@ adb push addons  /sdcard/Android/data/io.github.c2rs/files/addons   # optional
 | In `files/` | |
 |---|---|
 | `game/` | your PC Carnivores 2 game or the game built from your mobile APK, alone or with standalones combined beside it (required) |
+| `game/C2RS/MENU.TXT` | the instance's **Menu** choice, written by the launcher (`menu = mobile` for the phone's menus, any other name for a PC menu); other games' menu pictures are beside it in `MENU-ART/`. Without it, a game with the phone's art shows the phone's menus (optional) |
 | `addons/` | add-on folders, combined over the game in name order (optional; prefix numbers to set the order) |
 | `balance.toml` | prices and scores, as the launcher's balance editor writes them (optional) |
 | `offer-survival` | empty file written when the instance's Survival mode is on: the menus offer survival (optional; a game built from a mobile APK always does) |
