@@ -747,13 +747,7 @@ fn a_column_needs_two_regions() {
 
 #[test]
 fn the_overlay_blurs_every_button_including_mee_survival_and_multiplayer() {
-    // Vertical stripes: a blur changes them wherever it reaches.
-    let mut rgba: Vec<u8> = (0..W * H)
-        .flat_map(|i| {
-            let v = if (i % W).is_multiple_of(2) { 0 } else { 200 };
-            [v, v, v, 255]
-        })
-        .collect();
+    let mut rgba = stripes();
     let hit = hit_map(&[(7, 400, 100, 499, 139), (8, 400, 200, 499, 239)]);
     blur_wording(&mut rgba, &hit);
     for y in [120, 220] {
@@ -761,3 +755,16 @@ fn the_overlay_blurs_every_button_including_mee_survival_and_multiplayer() {
     }
     assert_eq!(px(&rgba, 450, 300)[0], 0);
 }
+
+/// Vertical stripes, which a blur changes wherever it reaches.
+fn stripes() -> Vec<u8> {
+    (0..W * H)
+        .flat_map(|i| {
+            let v = if (i % W).is_multiple_of(2) { 0 } else { 200 };
+            [v, v, v, 255]
+        })
+        .collect()
+}
+
+#[path = "patch_overlay_tests.rs"]
+mod overlay;

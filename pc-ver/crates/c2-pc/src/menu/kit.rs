@@ -866,3 +866,7 @@ mod apk_grid_tests {
         assert!(plain.iter().all(|b| grid.iter().any(|g| g == b)));
     }
 }
+
+#[cfg(test)]
+#[path = "kit_board_tests.rs"]
+mod board_tests;
