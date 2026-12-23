@@ -269,6 +269,20 @@ fn rebuild_first_answers_only_the_old_app() {
     assert_eq!(batch.ready(), 1);
 }
 
+#[cfg(unix)]
+#[test]
+fn an_old_wii_u_app_can_be_rebuilt_first() {
+    let mut list = entries(vec![("a".into(), stub("o", Vec::new()))]);
+    list[0].plan.as_mut().unwrap().stale = Some(Stale {
+        why: "the Wii U app is older than its source",
+        rebuild: Some((Destination::WiiU, "r".into())),
+    });
+    let (progress, stop) = Default::default();
+    // The rebuild, the instance and the log.
+    let steps = run_steps(&mut list, true, &progress, &stop, "batch.log".into());
+    assert_eq!(steps.len(), 3);
+}
+
 /// A source tree whose APK build script counts its runs, then exits `code`.
 #[cfg(unix)]
 fn source_tree(t: &Temp, code: u8) -> PathBuf {

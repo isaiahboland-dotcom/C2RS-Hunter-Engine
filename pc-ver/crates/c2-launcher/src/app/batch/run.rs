@@ -1,6 +1,7 @@
 //! The batch as one job: the app rebuild, each instance, then the log.
 
 use super::*;
+use crate::console_stale::Console;
 
 /// The batch as one job's steps: the app rebuild if chosen, then each
 /// waiting instance in turn (a failure is recorded and the next still
@@ -79,7 +80,8 @@ pub(super) fn run_steps(
 /// The Build page's own rebuild of an old app.
 fn rebuild_step(stale: &Stale) -> Option<Step> {
     match stale.rebuild.as_ref()? {
-        (Destination::ThreeDs, root) => Launcher::three_ds_rebuild_step(root),
+        (Destination::ThreeDs, root) => Launcher::console_rebuild_step(Console::ThreeDs, root),
+        (Destination::WiiU, root) => Launcher::console_rebuild_step(Console::WiiU, root),
         (Destination::Android, root) => Some(Launcher::engine_rebuild_step(root)),
         _ => None,
     }

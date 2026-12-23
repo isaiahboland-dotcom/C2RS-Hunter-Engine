@@ -44,11 +44,44 @@ impl Launcher {
         })
     }
 
+    /// The Wii U rebuild: the steps of "Build and install" in
+    /// `wiiu-ver/perf-probe/README.md` (nightly Rust, then the devkitPPC
+    /// Docker image). Unix shells only.
+    pub(super) fn wiiu_rebuild_step(root: &Path) -> Option<Step> {
+        cfg!(unix).then(|| Step::Run {
+            program: "sh".into(),
+            args: vec![
+                "-c".into(),
+                "cd \"$1\" && unset RUSTUP_TOOLCHAIN && cargo +nightly build --release \
+                 --manifest-path wiiu-ver/perf-probe/Cargo.toml \
+                 --target wiiu-ver/perf-probe/powerpc-wiiu.json \
+                 -Z json-target-spec -Z build-std=core,alloc,compiler_builtins && \
+                 docker run --rm --user \"$(id -u):$(id -g)\" \
+                 -v \"$1/wiiu-ver/perf-probe:/src\" -w /src devkitpro/devkitppc sh -c \
+                 '/opt/devkitpro/devkitPPC/bin/powerpc-eabi-objcopy --remove-section .note.GNU-stack \
+                 target/powerpc-wiiu/release/libc2_wiiu_terrain_probe.a target/wiiu-terrain.a && \
+                 /opt/devkitpro/portlibs/wiiu/bin/powerpc-eabi-cmake -S . -B build && cmake --build build'"
+                    .into(),
+                "sh".into(),
+                root.display().to_string(),
+            ],
+        })
+    }
+
+    /// The rebuild of `console`'s app from the tree at `root`, where one can
+    /// be run.
+    pub(super) fn console_rebuild_step(console: Console, root: &Path) -> Option<Step> {
+        match console {
+            Console::ThreeDs => Self::three_ds_rebuild_step(root),
+            Console::WiiU => Self::wiiu_rebuild_step(root),
+        }
+    }
+
     pub(super) fn console_stale_confirm(&mut self, ctx: &egui::Context) {
         let Some((console, root)) = self.ui.console_stale.clone() else {
             return;
         };
-        let rebuild = Self::three_ds_rebuild_step(&root).filter(|_| console == Console::ThreeDs);
+        let rebuild = Self::console_rebuild_step(console, &root);
         let mut answer = None;
         egui::Modal::new(egui::Id::unique("console-stale-modal")).show(ctx, |ui| {
             ui.set_width(440.0);
@@ -65,24 +98,27 @@ impl Launcher {
                 "Engine code changed after the app was built, so a pack made now would not have \
                  those changes.",
             );
-            match console {
-                Console::ThreeDs if rebuild.is_some() => help(
-                    ui,
-                    "Rebuilding runs cargo 3ds build (devkitARM from DEVKITPRO) and takes a few \
-                     minutes.",
-                ),
-                Console::ThreeDs => help(
-                    ui,
-                    "Rebuild it in 3ds-ver (cargo 3ds build --release -p c2-3ds), then build \
-                     the pack again.",
-                ),
-                Console::WiiU => help(
-                    ui,
-                    "The Wii U app needs the nightly Rust build and the devkitPPC image. Rebuild \
-                     it as wiiu-ver/perf-probe/README.md describes (Build and install), then \
-                     build the pack again.",
-                ),
-            }
+            help(
+                ui,
+                match (console, rebuild.is_some()) {
+                    (Console::ThreeDs, true) => {
+                        "Rebuilding runs cargo 3ds build (devkitARM from DEVKITPRO) and takes a \
+                         few minutes."
+                    }
+                    (Console::ThreeDs, false) => {
+                        "Rebuild it in 3ds-ver (cargo 3ds build --release -p c2-3ds), then build \
+                         the pack again."
+                    }
+                    (Console::WiiU, true) => {
+                        "Rebuilding needs nightly Rust and Docker (the devkitPPC image) and takes \
+                         a few minutes."
+                    }
+                    (Console::WiiU, false) => {
+                        "Rebuild it as wiiu-ver/perf-probe/README.md describes (Build and \
+                         install), then build the pack again."
+                    }
+                },
+            );
             ui.horizontal(|ui| {
                 if rebuild.is_some()
                     && ui
@@ -108,7 +144,9 @@ impl Launcher {
             (Console::ThreeDs, Some(rebuild_first)) => {
                 self.build_3ds_now(rebuild.filter(|_| rebuild_first));
             }
-            (Console::WiiU, Some(_)) => self.build_wiiu_now(),
+            (Console::WiiU, Some(rebuild_first)) => {
+                self.build_wiiu_now(rebuild.filter(|_| rebuild_first));
+            }
         }
     }
 }

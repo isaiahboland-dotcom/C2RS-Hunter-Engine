@@ -185,15 +185,21 @@ impl Launcher {
         if self.ask_if_console_stale(crate::console_stale::Console::WiiU) {
             return;
         }
-        self.build_wiiu_now();
+        self.build_wiiu_now(None);
     }
 
-    pub(super) fn build_wiiu_now(&mut self) {
+    /// Builds the installs; `rebuild` first rebuilds the app from source.
+    pub(super) fn build_wiiu_now(&mut self, rebuild: Option<Step>) {
         if !self.can_start_operation() {
             return;
         }
         match self.plan_wiiu() {
-            Ok(steps) => self.start_job("Building the Wii U installs", steps),
+            Ok(mut steps) => {
+                if let Some(step) = rebuild {
+                    steps.insert(0, step);
+                }
+                self.start_job("Building the Wii U installs", steps);
+            }
             Err(e) => {
                 let why = e.why();
                 if why != plan::NO_SD {
