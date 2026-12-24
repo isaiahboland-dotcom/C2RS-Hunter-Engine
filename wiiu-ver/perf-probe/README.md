@@ -784,4 +784,8 @@ Add `--rpx` for a Homebrew Launcher build instead of a `.wuhb` (it reads `wiiu/a
 To run it in Cemu, cook into Cemu's SD card (`c2-cook --target wiiu --out
 ~/.local/share/Cemu/sdcard/wiiu/apps/carnivores-probe ...`) and start the `.rpx`. Hardware frame-time
 captures and session results are kept locally in the ignored `wiiu-ver/perf-probe/hardware-logs/` directory.
+
+The CMake step runs `patch_cemu_ops.py` on the linked program (Python 3, in the Docker image): Cemu 2.6 hangs on the
+`crnand` instruction, so each one is rewritten ([decision](../../docs/decisions/platforms/2026-12-16-31.md)).
+
 Plan: [docs/WIIU.md](../../docs/WIIU.md).
