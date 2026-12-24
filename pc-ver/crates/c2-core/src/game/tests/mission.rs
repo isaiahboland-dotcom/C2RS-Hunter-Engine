@@ -9,7 +9,7 @@ use crate::game::{
 };
 use crate::CELL;
 #[cfg(not(feature = "std"))]
-use alloc::{string::String, vec, vec::Vec};
+use alloc::{boxed::Box, string::String, vec, vec::Vec};
 use c2_formats::bits::Bits;
 use c2_formats::mission::Kill;
 
@@ -385,4 +385,71 @@ fn a_mission_left_early_says_no_points_banked() {
         "{:?}",
         r.totals
     );
+}
+
+#[test]
+fn a_completed_run_banks_its_points_and_biggest_animal() {
+    let p = MissionPlan {
+        trophies: true,
+        ..plan(vec![req("Rex", 1)])
+    };
+    let (area, mut h) = hunt_with(p);
+    h.herd.species[0].info.length = 10.0;
+    h.kills.push(HuntKill {
+        score: 40,
+        scale: 2.5,
+        ..kill(0)
+    });
+    h.kills.push(HuntKill {
+        score: 60,
+        scale: 4.0,
+        ..kill(0)
+    });
+    // A tranquilized animal is not a kill: its points and size do not count.
+    h.kills.push(HuntKill {
+        score: 500,
+        scale: 9.0,
+        tranq: true,
+        ..kill(0)
+    });
+    ticks(&mut h, &area, 50);
+    let end = h.mission_end().unwrap();
+    assert_eq!(end.seconds, Some(1));
+    // The longest animal: 10 m at scale 4.0 (the tranquilized 9.0 is not a kill).
+    assert_eq!((end.score, end.size), (100, 40.0));
+}
+
+#[test]
+fn a_failed_or_unbanked_run_records_no_points() {
+    // Trophies off: the completed run banks no points, so no record.
+    let (area, mut h) = hunt_with(plan(vec![req("Rex", 1)]));
+    h.kills.push(kill(0));
+    ticks(&mut h, &area, 50);
+    let end = h.mission_end().unwrap();
+    assert_eq!(end.seconds, Some(1));
+    assert_eq!((end.score, end.size), (0, 0.0));
+    // Trophies on, but the time runs out: a failed try banks nothing.
+    let p = MissionPlan {
+        trophies: true,
+        limit_s: 1,
+        ..plan(vec![req("Rex", 3)])
+    };
+    let (area, mut h) = hunt_with(p);
+    h.kills.push(kill(0));
+    ticks(&mut h, &area, 1500);
+    let end = h.mission_end().unwrap();
+    assert_eq!(end.seconds, None);
+    assert_eq!((end.score, end.size), (0, 0.0));
+}
+
+#[test]
+fn a_mission_gets_no_ammunition_drops() {
+    // A hardcore ruleset with drops: a mission restocks between missions only.
+    let (_area, mut h, _) = setup(false);
+    let mut hc = crate::game::hardcore::Hardcore::default();
+    hc.rules.ammo_drops = 3;
+    h.hardcore = Some(Box::new(hc));
+    h.start_mission(plan(vec![req("Rex", 1)]));
+    assert_eq!(h.hardcore.as_ref().unwrap().rules.ammo_drops, 0);
+    assert_eq!(h.ammo_drops().count(), 0);
 }

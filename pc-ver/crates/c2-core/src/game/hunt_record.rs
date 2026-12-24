@@ -55,11 +55,15 @@ pub struct MissionUnlock {
 }
 
 /// How a mission hunt ended.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct MissionEnd {
     pub id: String,
     /// Completed, in this many seconds; none: failed.
     pub seconds: Option<u32>,
+    /// The points of the run's kills and the longest animal's length in
+    /// metres: kept only for a completed run with trophies on (else 0).
+    pub score: i32,
+    pub size: f32,
 }
 
 impl HuntRecord {
@@ -78,7 +82,10 @@ impl HuntRecord {
         }
         if let Some(m) = self.mission {
             match m.seconds {
-                Some(t) => r.missions.complete(&m.id, t),
+                Some(t) => {
+                    r.missions.complete(&m.id, t);
+                    r.missions.best_run(&m.id, m.score, m.size);
+                }
                 None => r.missions.fail(&m.id),
             }
         }

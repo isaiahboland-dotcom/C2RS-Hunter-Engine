@@ -119,12 +119,20 @@ fn same(a: &str, b: &str) -> bool {
 impl Hunt {
     /// Starts the mission `plan` on this hunt: the weapons locked to the
     /// mission's. Not in a survival, the trophy room or an observer's hunt.
+    ///
+    /// Ammunition and supplies come back between missions, not during one:
+    /// every mission starts with its full loadout (a new hunt does), and a
+    /// mission gets no ammunition drops from the hardcore rules.
     pub fn start_mission(&mut self, plan: MissionPlan) {
         if self.survival.is_some() || self.opts.trophy || self.opts.observer {
             return;
         }
         if !plan.weapons.is_empty() {
             self.weapons.keep_named(&plan.weapons);
+        }
+        if let Some(hc) = self.hardcore.as_deref_mut() {
+            hc.rules.ammo_drops = 0;
+            hc.drops.clear();
         }
         self.mission = Some(Box::new(MissionPlay {
             plan,
@@ -284,12 +292,40 @@ impl Hunt {
         if self.mission_left_early() {
             return None;
         }
+        let seconds = match m.result {
+            Some(MissionResult::Complete(s)) => Some(s),
+            _ => None,
+        };
+        // The score and size records need the points banked: a completed
+        // run with trophies on (`mission_unbanked`).
+        let (score, size) = if seconds.is_some() && self.mission_unbanked().is_none() {
+            self.run_totals()
+        } else {
+            (0, 0.0)
+        };
         Some(MissionEnd {
             id: m.plan.id.clone(),
-            seconds: match m.result {
-                Some(MissionResult::Complete(s)) => Some(s),
-                _ => None,
-            },
+            seconds,
+            score,
+            size,
         })
+    }
+
+    /// The points of the kills so far, and the longest animal killed in
+    /// metres (the species' length at scale 1, times the animal's scale; the
+    /// tranquilized do not count as kills).
+    fn run_totals(&self) -> (i32, f32) {
+        self.kills
+            .iter()
+            .filter(|k| !k.tranq)
+            .fold((0i32, 0.0f32), |(score, size), k| {
+                let length = self
+                    .herd
+                    .species
+                    .get(k.ctype)
+                    .map_or(0.0, |s| s.info.length)
+                    * k.scale;
+                (score.saturating_add(k.score), size.max(length))
+            })
     }
 }

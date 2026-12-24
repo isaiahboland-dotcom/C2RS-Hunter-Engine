@@ -149,7 +149,15 @@ impl Menu {
         }
         let n = self.mission_rows(hard).len();
         let s = self.mission_screen.as_deref_mut()?;
-        s.notice = None;
+        // A message stays until the next press or tap, not one frame.
+        let pressed = tap.is_some()
+            || [
+                k.up, k.down, k.left, k.right, k.a, k.b, k.x, k.y, k.l, k.r, k.select,
+            ]
+            .contains(&true);
+        if pressed {
+            s.notice = None;
+        }
         let mut pick = None;
         if k.b || k.l {
             self.close_missions();

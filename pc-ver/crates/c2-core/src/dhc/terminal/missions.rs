@@ -14,7 +14,7 @@ use super::{Action, Notice, Outcome, Screen, Terminal};
 use crate::dhc::missions::{Lock, Missions, State};
 
 /// What the platform draws for one row.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Row {
     /// Index into [`Missions::list`].
     pub index: usize,
@@ -24,7 +24,11 @@ pub struct Row {
     pub done: bool,
     /// Tried and failed (and not yet completed): the glowing row.
     pub failed: bool,
+    /// The hunter's three records: fastest time (seconds, 0: none),
+    /// highest score and largest animal size (0: none).
     pub best: u32,
+    pub score: i32,
+    pub size: f32,
 }
 
 impl Terminal {
@@ -68,6 +72,8 @@ impl Terminal {
                     done: rec.is_some_and(|r| r.done),
                     failed: rec.is_some_and(|r| r.failed && !r.done),
                     best: rec.map_or(0, |r| r.best),
+                    score: rec.map_or(0, |r| r.score),
+                    size: rec.map_or(0.0, |r| r.size),
                 }
             })
             .collect()

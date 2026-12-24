@@ -155,20 +155,45 @@ fn a_hunt_record_carries_the_mission_into_the_hunters_record() {
     use crate::game::{HuntRecord, MissionEnd};
     use crate::record::Record;
     let mut r = Record::default();
-    let end = |seconds| HuntRecord {
+    let end = |seconds, score, size| HuntRecord {
         mission: Some(MissionEnd {
             id: "e1".into(),
             seconds,
+            score,
+            size,
         }),
         ..HuntRecord::default()
     };
-    end(None).apply(&mut r);
-    end(Some(300)).apply(&mut r);
-    end(Some(200)).apply(&mut r);
+    end(None, 900, 9.0).apply(&mut r);
+    end(Some(300), 1200, 4.5).apply(&mut r);
+    end(Some(200), 800, 6.0).apply(&mut r);
     let back = Record::parse(&r.write());
     let m = back.missions.record("e1").unwrap();
     assert!(m.done && m.failed);
     assert_eq!(m.best, 200);
+    // A failed run banks no score or size; each record keeps its highest.
+    assert_eq!(m.score, 1200);
+    assert_eq!(m.size, 6.0);
+}
+
+#[test]
+fn score_and_size_records_keep_the_highest_and_read_old_lines() {
+    let mut s = State::default();
+    s.best_run("e1", 500, 3.25);
+    s.best_run("e1", 300, 5.0);
+    let r = s.record("e1").unwrap();
+    assert_eq!((r.score, r.size), (500, 5.0));
+    // A line from before the two records reads them as none.
+    let old = State::parse(b"mission\th1\t1\t0\t5\t1\n");
+    let r = old.record("h1").unwrap();
+    assert!(r.done && r.unlocked);
+    assert_eq!((r.score, r.size), (0, 0.0));
+    // A bad size reads as none; the rest of the line still counts.
+    let bad = State::parse(b"mission\th2\t1\t0\t5\t0\t40\tnan\n");
+    let r = bad.record("h2").unwrap();
+    assert_eq!((r.score, r.size, r.best), (40, 0.0, 5));
+    // Written and read back, both records survive.
+    assert_eq!(State::parse(s.to_text().as_bytes()), s);
 }
 
 mod screen {
