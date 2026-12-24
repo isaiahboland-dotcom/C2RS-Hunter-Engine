@@ -253,3 +253,4 @@ jobs:
             cc -std=c11 -Wall -Wextra -UNDEBUG "$source" -lm -o "$binary"
             "$binary"
           done
+          python3 wiiu-ver/perf-probe/tests/patch_cemu_ops_test.py

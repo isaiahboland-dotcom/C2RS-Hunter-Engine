@@ -8,9 +8,16 @@ configure_file(terrain.gsh terrain.gsh COPYONLY)
 configure_file(terrain_opaque.gsh terrain_opaque.gsh COPYONLY)
 configure_file(menu.gsh menu.gsh COPYONLY)
 set_source_files_properties(shader.S PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/terrain.gsh;${CMAKE_CURRENT_BINARY_DIR}/terrain_opaque.gsh;${CMAKE_CURRENT_BINARY_DIR}/menu.gsh")
-add_executable(c2-wiiu-perf-probe main.c shader.S)
+add_executable(c2-wiiu-perf-probe main.c shader.S cemu_stubs.S)
 option(C2_RANGE_UPLOAD "Flush only written dynamic geometry ranges" ON)
 option(C2_AUTOHUNT "Testing in Cemu: start the menu's hunt by itself" OFF)
 target_compile_definitions(c2-wiiu-perf-probe PRIVATE C2_RANGE_UPLOAD=$<BOOL:${C2_RANGE_UPLOAD}> C2_AUTOHUNT=$<BOOL:${C2_AUTOHUNT}>)
 target_link_libraries(c2-wiiu-perf-probe PRIVATE "${RUST_ARCHIVE}" m)
+# Cemu 2.6 hangs on `crnand`: rewrite it before the .rpx is made (CEMU-01).
+find_program(PYTHON3 python3 REQUIRED NO_CMAKE_FIND_ROOT_PATH)
+target_link_options(c2-wiiu-perf-probe PRIVATE "-Wl,--undefined=c2_cemu_stubs")
+set_property(TARGET c2-wiiu-perf-probe PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/patch_cemu_ops.py")
+add_custom_command(TARGET c2-wiiu-perf-probe POST_BUILD
+  COMMAND "${PYTHON3}" "${CMAKE_CURRENT_SOURCE_DIR}/patch_cemu_ops.py" "$<TARGET_FILE:c2-wiiu-perf-probe>"
+  VERBATIM)
 wut_create_rpx(c2-wiiu-perf-probe)
