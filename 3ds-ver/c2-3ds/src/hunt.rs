@@ -513,9 +513,10 @@ impl Game {
         seed: u32,
         progress: &mut dyn FnMut(&str),
     ) -> Result<Self> {
-        // The area first, while the heap is empty: its map is the biggest
-        // file, and is briefly in memory twice (file and parsed).
+        // The area first, while the heap is empty: it needs the largest
+        // blocks. Its map, the biggest file, is read in pieces.
         // `c2-cook`'s `load_peak` repeats these steps; keep them in step.
+        // It reads the map whole, so its figure errs high.
         let mut setup = setup;
         setup.silent_calls = (10..Bits::LEN as i32)
             .filter(|&ai| setup.targets.has(ai as usize))

@@ -238,11 +238,10 @@ pub fn area(vfs: &Vfs, name: &str, time: TimeOfDay) -> Result<Area, LoadError> {
 
 /// [`area`]; `lean` keeps only `time`'s light map and drops `texture2`
 /// (see [`map::parse_lean`]), for a renderer that never changes time of day.
+/// The `.MAP` is read in pieces ([`map::read_lean`]).
 pub fn area_with(vfs: &Vfs, name: &str, time: TimeOfDay, lean: bool) -> Result<Area, LoadError> {
     let light = lean.then_some(time as usize);
-    let mut m = parse(vfs, &format!("HUNTDAT/AREAS/{name}.MAP"), |d| {
-        map::parse_lean(d, light)
-    })?;
+    let mut m = area_map(vfs, &format!("HUNTDAT/AREAS/{name}.MAP"), light)?;
     let mut r = parse(vfs, &format!("HUNTDAT/AREAS/{name}.RSC"), rsc::parse)?;
     apply_object_side_files(vfs, name, &mut m, &mut r)?;
     let mut a = Area::new(m, r, time);
@@ -261,6 +260,20 @@ pub fn area_with(vfs: &Vfs, name: &str, time: TimeOfDay, lean: bool) -> Result<A
         }
     }
     Ok(a)
+}
+
+/// The `.MAP` at `path`, without holding the whole file in memory: on a 3DS
+/// no free block may be left that is as large as it.
+fn area_map(vfs: &Vfs, path: &str, light: Option<usize>) -> Result<map::Map, LoadError> {
+    let mut entry = vfs.open_entry(path)?;
+    let len = entry.len();
+    map::read_lean(len, light, |at, out| entry.read_exact_at(at, out)).map_err(|e| match e {
+        map::ReadError::Format(source) => LoadError::Format {
+            path: path.into(),
+            source,
+        },
+        map::ReadError::Source(e) => e.into(),
+    })
 }
 
 /// `AREAn.OBX` / `AREAn.RSX` (docs/EXPANSION.md): an object grid with

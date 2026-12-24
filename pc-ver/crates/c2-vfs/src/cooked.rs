@@ -7,7 +7,7 @@ use std::sync::Mutex;
 
 use c2_formats::cooked::{parse_pack_header, parse_pack_index, PackEntry, PACK_HEADER_LEN};
 
-use crate::{Backend, VfsError};
+use crate::{past_end, Backend, Entry, VfsError};
 
 pub struct PackBackend {
     path: PathBuf,
@@ -71,6 +71,47 @@ impl PackBackend {
     pub fn entries(&self) -> &[PackEntry] {
         &self.entries
     }
+
+    fn entry(&self, path: &str) -> Result<&PackEntry, VfsError> {
+        self.by_name
+            .binary_search_by(|&i| self.entries[i as usize].name.as_str().cmp(path))
+            .ok()
+            .map(|j| &self.entries[self.by_name[j] as usize])
+            .ok_or_else(|| VfsError::NotFound { path: path.into() })
+    }
+
+    /// Fills `out` from `offset` in the pack file.
+    fn read_at(&self, offset: u64, out: &mut [u8]) -> Result<(), VfsError> {
+        let mut f = self
+            .file
+            .lock()
+            .map_err(|_| bad(&self.path, "pack lock poisoned"))?;
+        f.seek(SeekFrom::Start(offset)).map_err(io(&self.path))?;
+        f.read_exact(out).map_err(io(&self.path))
+    }
+}
+
+/// An entry of a pack file, read on demand.
+struct Ranged<'a> {
+    pack: &'a PackBackend,
+    offset: u32,
+    size: u32,
+}
+
+impl Entry for Ranged<'_> {
+    fn len(&self) -> usize {
+        self.size as usize
+    }
+    fn read_exact_at(&mut self, offset: usize, out: &mut [u8]) -> Result<(), VfsError> {
+        if offset
+            .checked_add(out.len())
+            .is_none_or(|end| end > self.len())
+        {
+            return Err(past_end());
+        }
+        self.pack
+            .read_at(u64::from(self.offset) + offset as u64, out)
+    }
 }
 
 impl Backend for PackBackend {
@@ -79,21 +120,19 @@ impl Backend for PackBackend {
     }
 
     fn read(&self, path: &str) -> Result<Vec<u8>, VfsError> {
-        let e = self
-            .by_name
-            .binary_search_by(|&i| self.entries[i as usize].name.as_str().cmp(path))
-            .ok()
-            .map(|j| &self.entries[self.by_name[j] as usize])
-            .ok_or_else(|| VfsError::NotFound { path: path.into() })?;
-        let mut f = self
-            .file
-            .lock()
-            .map_err(|_| bad(&self.path, "pack lock poisoned"))?;
-        f.seek(SeekFrom::Start(u64::from(e.offset)))
-            .map_err(io(&self.path))?;
+        let e = self.entry(path)?;
         let mut out = vec![0u8; e.size as usize];
-        f.read_exact(&mut out).map_err(io(&self.path))?;
+        self.read_at(u64::from(e.offset), &mut out)?;
         Ok(out)
+    }
+
+    fn open_entry(&self, path: &str) -> Result<Box<dyn Entry + '_>, VfsError> {
+        let e = self.entry(path)?;
+        Ok(Box::new(Ranged {
+            pack: self,
+            offset: e.offset,
+            size: e.size,
+        }))
     }
 }
 
@@ -114,9 +153,17 @@ mod tests {
         if let Ok(b) = PackBackend::open(&p) {
             v.push("pack", Box::new(b));
         }
-        std::fs::remove_file(&p).ok();
         assert_eq!(v.read("huntdat/areas/area1.map").ok(), Some(vec![1, 2, 3]));
+        let mut e = v
+            .open_entry("huntdat/areas/area1.map")
+            .unwrap_or_else(|e| panic!("{e}"));
+        let mut tail = [0; 2];
+        assert_eq!((e.len(), e.read_exact_at(1, &mut tail).is_ok()), (3, true));
+        assert_eq!(tail, [2, 3]);
+        // The next entry's bytes follow in the file but are not this one's.
+        assert!(e.read_exact_at(2, &mut tail).is_err());
         assert_eq!(v.read("HUNTDAT/_res.txt").ok(), Some(b"res".to_vec()));
+        std::fs::remove_file(&p).ok();
     }
 
     #[test]
