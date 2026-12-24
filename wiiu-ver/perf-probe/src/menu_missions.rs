@@ -28,6 +28,12 @@ const ROW_H: f32 = 88.0;
 const ROW_PITCH: f32 = 94.0;
 const ROW_X: f32 = 40.0;
 const ROW_W: f32 = WIDTH - 80.0;
+/// A row's animal pictures: their size, the step from one to the next, and
+/// how many stand side by side before they close up.
+const PIC_W: f32 = 64.0;
+const PIC_H: f32 = 56.0;
+const PIC_STEP: f32 = 70.0;
+const PIC_SIDE_BY_SIDE: usize = 5;
 const EASY_TAB: Rect = rect(40.0, 96.0, 190.0, 48.0);
 const HARD_TAB: Rect = rect(240.0, 96.0, 190.0, 48.0);
 const SCROLL_UP: Rect = rect(1090.0, 96.0, 70.0, 48.0);
@@ -176,6 +182,20 @@ pub fn clock(seconds: u32) -> String {
 /// The colour `0xRRGGBB` as the canvas has it.
 fn rgb(c: u32) -> Rgba {
     [(c >> 16) as u8, (c >> 8) as u8, c as u8, 255]
+}
+
+/// The step between `n` pictures of a row (past [`PIC_SIDE_BY_SIDE`] they
+/// overlap, in the same width) and the width the column of them takes: at
+/// least three, so short rows keep their text where it was.
+pub fn picture_column(n: usize) -> (f32, f32) {
+    let shown = n.clamp(3, PIC_SIDE_BY_SIDE);
+    let width = shown as f32 * PIC_STEP;
+    let step = if n > PIC_SIDE_BY_SIDE {
+        (width - PIC_STEP) / (n - 1) as f32
+    } else {
+        PIC_STEP
+    };
+    (step, width)
 }
 
 /// The row slot `i` (0 at the top of the list) on the screen.
@@ -484,6 +504,17 @@ impl Menu {
         let rows = term.mission_rows();
         let Some(list) = term.missions() else { return };
         let (done_ink, failed_ink) = (rgb(list.rules.done_color), rgb(list.rules.failed_color));
+        // One text column for the whole tab, clear of its widest picture row.
+        let most = rows
+            .iter()
+            .filter_map(|r| list.list.get(r.index))
+            .map(|e| {
+                self.mission_pictures(&e.mission.animals, &e.mission.kills)
+                    .len()
+            })
+            .max()
+            .unwrap_or(0);
+        let column = picture_column(most).1;
         for (slot, row) in rows.iter().skip(b.first).take(VISIBLE).enumerate() {
             let Some(e) = list.list.get(row.index) else {
                 continue;
@@ -501,31 +532,27 @@ impl Menu {
             };
             c.frame(at, if focused || row.failed { 3.0 } else { 2.0 }, edge);
             // The mission's animals, greyed once it is completed.
-            let mut x = at.x + 10.0;
-            for pic in self
-                .mission_pictures(&e.mission.animals, &e.mission.kills)
-                .into_iter()
-                .take(3)
-            {
+            let pictures = self.mission_pictures(&e.mission.animals, &e.mission.kills);
+            let step = picture_column(pictures.len()).0;
+            for (k, pic) in pictures.into_iter().enumerate() {
                 if let Some(img) = self.pic(pic) {
                     let bright = if row.done { 0.3 } else { 1.0 };
                     c.image_fit(
                         &mut self.tiles.borrow_mut(),
                         pic as u32,
                         img,
-                        rect(x, at.y + 12.0, 64.0, 56.0),
+                        rect(at.x + 10.0 + k as f32 * step, at.y + 12.0, PIC_W, PIC_H),
                         bright,
                     );
                 }
-                x += 70.0;
             }
-            let (tx, ink) = (at.x + 224.0, if open { t.white } else { t.dim });
+            let (tx, ink) = (at.x + 14.0 + column, if open { t.white } else { t.dim });
             let name = if e.mission.title.is_empty() {
                 &e.mission.id
             } else {
                 &e.mission.title
             };
-            c.text(&self.font, tx, at.y + 6.0, 26.0, ink, name);
+            c.text(&self.font, tx, at.y + 4.0, 26.0, ink, name);
             let join = |v: &[String], none: &str| {
                 if v.is_empty() {
                     String::from(none)
@@ -537,7 +564,7 @@ impl Menu {
             c.text(
                 &self.font,
                 tx,
-                at.y + 36.0,
+                at.y + 31.0,
                 20.0,
                 if open { t.text } else { t.dim },
                 &guns,
@@ -546,7 +573,7 @@ impl Menu {
             c.text(
                 &self.font,
                 tx,
-                at.y + 58.0,
+                at.y + 51.0,
                 20.0,
                 if open { t.text } else { t.dim },
                 &gear,
@@ -571,7 +598,7 @@ impl Menu {
                 &status,
             );
             // The bar: empty until completed, then green; red once failed.
-            let bar = rect(tx, at.y + ROW_H - 14.0, at.w - (tx - at.x) - 16.0, 8.0);
+            let bar = rect(tx, at.y + ROW_H - 11.0, at.w - (tx - at.x) - 16.0, 7.0);
             c.fill(bar, t.well);
             c.frame(bar, 1.0, t.edge);
             if row.done || row.failed {

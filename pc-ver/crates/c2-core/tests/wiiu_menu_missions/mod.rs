@@ -318,19 +318,32 @@ fn the_bar_is_empty_until_completed_then_green_and_red_once_failed() {
     let (w, h) = (ui::WIDTH as usize, ui::HEIGHT as usize);
     let mut px = vec![0u8; w * h * 4];
     m.draw(&mut ui::Canvas::new(&mut px, w, w, h), Surface::Tv);
-    // Row 0 (completed) and row 1 (failed): the bar is 14 units above each row's foot.
-    assert_eq!(pixel(&px, 700, 234), [0x33, 0xcc, 0x55]);
-    assert_eq!(pixel(&px, 700, 234 + 94), [0xdd, 0x33, 0x33]);
+    // Row 0 (completed) and row 1 (failed): the bar is near each row's foot.
+    assert_eq!(pixel(&px, 700, 236), [0x33, 0xcc, 0x55]);
+    assert_eq!(pixel(&px, 700, 236 + 94), [0xdd, 0x33, 0x33]);
     // A mission not tried: the bar's well, neither colour.
     let mut fresh = open(WORLD, 300);
     page(&mut fresh);
     let mut px = vec![0u8; w * h * 4];
     fresh.draw(&mut ui::Canvas::new(&mut px, w, w, h), Surface::Tv);
-    let empty = pixel(&px, 700, 234);
+    let empty = pixel(&px, 700, 236);
     assert!(
         empty != [0x33, 0xcc, 0x55] && empty != [0xdd, 0x33, 0x33],
         "{empty:?}"
     );
+}
+
+#[test]
+fn every_animal_of_a_mission_has_its_place_beside_the_text() {
+    use menu::missions::picture_column;
+    // Up to three keep the text where it was; five stand side by side.
+    for (n, width) in [(0, 210.0), (3, 210.0), (4, 280.0), (5, 350.0)] {
+        assert_eq!(picture_column(n), (70.0, width));
+    }
+    // More than five close up: the last one ends inside the same column.
+    let (step, width) = picture_column(9);
+    assert_eq!(width, 350.0);
+    assert!(8.0 * step + 64.0 <= width);
 }
 
 #[test]

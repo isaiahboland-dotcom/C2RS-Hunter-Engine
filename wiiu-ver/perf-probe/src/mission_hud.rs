@@ -5,7 +5,7 @@
 //! own 1024x1024 texture at the GamePad's resolution; C shows the one quad
 //! over the GamePad's view. Independent of GX2.
 use crate::menu::Menu;
-use crate::ui::{rect, wrap, Canvas, Rect, HEIGHT, WIDTH};
+use crate::ui::{rect, wrap, Canvas, Rect, Rgba, HEIGHT, WIDTH};
 use alloc::{format, string::String};
 use c2_core::game::{HudView, Hunt};
 
@@ -17,10 +17,25 @@ pub const QUAD_FLOATS: usize = 24;
 
 /// The status screen's place in the texture, and the button's, below it.
 const STATUS_SRC: Rect = rect(0.0, 0.0, WIDTH, HEIGHT);
-const BUTTON_SRC: Rect = rect(0.0, 740.0, 180.0, 60.0);
+const BUTTON_SRC: Rect = rect(0.0, 740.0, 180.0, 66.0);
 /// The button on the GamePad screen (logical 1280x720): right of the MENU
-/// button, clear of the map's zoom button.
-const BUTTON: Rect = rect(417.0, 9.0, 180.0, 60.0);
+/// button and as tall as it, clear of the map's zoom button.
+const BUTTON: Rect = rect(417.0, 9.0, 180.0, 66.0);
+/// The MENU button's look (`hud_update` in main.c), in logical units: its
+/// yellow on black, its frame, and the size of one dot of its 5x7 letters.
+const MENU_INK: Rgba = [242, 217, 51, 255];
+const MENU_EDGE: (f32, f32) = (3.4, 4.1);
+const MENU_DOT: (f32, f32) = (3.4, 4.1);
+/// MISSION in the MENU button's letters: each row's five dots, bit 4 left.
+const MISSION_LETTERS: [[u8; 7]; 7] = [
+    [17, 27, 21, 21, 17, 17, 17],
+    [14, 4, 4, 4, 4, 4, 14],
+    [15, 16, 16, 14, 1, 1, 30],
+    [15, 16, 16, 14, 1, 1, 30],
+    [14, 4, 4, 4, 4, 4, 14],
+    [14, 17, 17, 17, 17, 17, 14],
+    [17, 25, 21, 19, 17, 17, 17],
+];
 /// Back on the status screen.
 const BACK: Rect = rect(24.0, 636.0, 220.0, 60.0);
 const LINE: f32 = 46.0;
@@ -90,7 +105,7 @@ impl MissionHud {
             if let (Some(s), Some(_)) = (&status, &key) {
                 match view {
                     HudView::Status => paint_status(menu, c, s),
-                    HudView::Normal => paint_button(menu, c),
+                    HudView::Normal => paint_button(c),
                 }
             }
             self.drawn = key.clone();
@@ -105,12 +120,26 @@ impl MissionHud {
     }
 }
 
-fn paint_button(menu: &Menu, c: &mut Canvas) {
-    let t = menu.theme();
+fn paint_button(c: &mut Canvas) {
     let at = rect(0.0, BUTTON_SRC.y, BUTTON_SRC.w, BUTTON_SRC.h);
-    c.fill(at, t.edge);
-    c.fill(at.inset(3.0), t.panel);
-    c.text_centered(&menu.font, at, SIZE, t.white, "MISSION");
+    let (ex, ey) = MENU_EDGE;
+    c.fill(at, MENU_INK);
+    c.fill(
+        rect(at.x + ex, at.y + ey, at.w - 2.0 * ex, at.h - 2.0 * ey),
+        [0, 0, 0, 255],
+    );
+    // Six dots from letter to letter, the last gap left out of the width.
+    let (dx, dy) = MENU_DOT;
+    let width = (MISSION_LETTERS.len() * 6 - 1) as f32 * dx;
+    let (left, top) = (at.x + (at.w - width) * 0.5, at.y + (at.h - 7.0 * dy) * 0.5);
+    for (i, letter) in MISSION_LETTERS.iter().enumerate() {
+        for (y, row) in letter.iter().enumerate() {
+            for x in (0..5).filter(|x| row & (16 >> x) != 0) {
+                let dot = rect(left + (i * 6 + x) as f32 * dx, top + y as f32 * dy, dx, dy);
+                c.fill(dot, MENU_INK);
+            }
+        }
+    }
 }
 
 fn paint_status(menu: &Menu, c: &mut Canvas, s: &c2_core::game::MissionStatus) {
