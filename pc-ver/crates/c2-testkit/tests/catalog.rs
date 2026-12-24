@@ -54,7 +54,7 @@ fn test_code(path: &str) -> bool {
 
 /// Variables a test reads that decide nothing about whether it runs: extra
 /// output, report-only switches and options.
-const OPTIONS: [&str; 23] = [
+const OPTIONS: [&str; 24] = [
     "C2_3DS_SHOTS",
     "C2_COOK_BIN",
     "C2_COOK_BIN_BEFORE",
@@ -78,6 +78,7 @@ const OPTIONS: [&str; 23] = [
     "C2_PROBE_REPORT_ONLY",
     // Set by a test for its own child process.
     "C2_TEST_MENU_LISTING",
+    "C2_TEST_PHONE_UI",
     "C2_TEST_REGRESS_PROFILE",
     "C2_TEST_REGRESS_REPEAT",
     // Set by a test for its own child process.
