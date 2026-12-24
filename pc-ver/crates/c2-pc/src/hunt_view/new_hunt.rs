@@ -307,6 +307,8 @@ fn hunt_options(o: &c2_formats::sav::Options, setup: &HuntSetup) -> HuntOptions 
         afraid_every: 1,
         // The Wii U's staggered far AI is off on PC (every animal every tick).
         distant_every: 1,
+        // The consoles stop path checks early; the PC does them in full.
+        path_checks: c2_core::dino::PathChecks::Full,
         no_call_bonus: c2_formats::bits::Bits::NONE,
         notice_k: 1.0,
         stealth: false,

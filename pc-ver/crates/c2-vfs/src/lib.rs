@@ -112,11 +112,59 @@ pub fn key(path: &str) -> String {
         .to_ascii_lowercase()
 }
 
+/// One file, read in ranges ([`Vfs::open_entry`]).
+pub trait Entry {
+    /// The file's length in bytes.
+    fn len(&self) -> usize;
+    fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+    /// Fills `out` from `offset`; a range past the end is an error.
+    fn read_exact_at(&mut self, offset: usize, out: &mut [u8]) -> Result<(), VfsError>;
+    /// The whole file, if it is in memory already: reading it in ranges
+    /// would only copy it.
+    fn loaded(&self) -> Option<&[u8]> {
+        None
+    }
+}
+
+/// An entry of a backend that can only read whole files.
+struct Loaded(Vec<u8>);
+
+impl Entry for Loaded {
+    fn len(&self) -> usize {
+        self.0.len()
+    }
+    fn read_exact_at(&mut self, offset: usize, out: &mut [u8]) -> Result<(), VfsError> {
+        let from = offset
+            .checked_add(out.len())
+            .and_then(|end| self.0.get(offset..end))
+            .ok_or_else(past_end)?;
+        out.copy_from_slice(from);
+        Ok(())
+    }
+    fn loaded(&self) -> Option<&[u8]> {
+        Some(&self.0)
+    }
+}
+
+fn past_end() -> VfsError {
+    VfsError::InvalidPack {
+        path: String::new(),
+        reason: "read past the end of an entry".into(),
+    }
+}
+
 /// Where a layer's files come from.
 pub trait Backend: Send + Sync {
     /// Every file, as the backend spells it (`/`-separated, relative).
     fn files(&self) -> Vec<String>;
     fn read(&self, path: &str) -> Result<Vec<u8>, VfsError>;
+    /// The file for reading in ranges. By default it is read whole; packs
+    /// read only what is asked for.
+    fn open_entry(&self, path: &str) -> Result<Box<dyn Entry + '_>, VfsError> {
+        Ok(Box::new(Loaded(self.read(path)?)))
+    }
     /// The file on disk, if the backend has one (lets callers link instead of copy).
     #[cfg(feature = "std")]
     fn disk_path(&self, _path: &str) -> Option<PathBuf> {
@@ -337,6 +385,14 @@ impl Vfs {
         self.layers[r.layer].backend.read(&r.path)
     }
 
+    /// [`Vfs::read`] for a large file that is consumed in pieces.
+    pub fn open_entry(&self, path: &str) -> Result<Box<dyn Entry + '_>, VfsError> {
+        let r = self
+            .resolve(path)
+            .ok_or_else(|| VfsError::NotFound { path: path.into() })?;
+        self.layers[r.layer].backend.open_entry(&r.path)
+    }
+
     /// The winning file on disk, if its layer is a directory.
     #[cfg(feature = "std")]
     pub fn disk_path(&self, path: &str) -> Option<PathBuf> {
@@ -390,6 +446,11 @@ mod tests {
             })
         );
         assert_eq!(v.read("huntdat/a.car").ok(), Some(b"a".to_vec()));
+        let entry = v.open_entry("huntdat/a.car").ok();
+        assert_eq!(
+            entry.and_then(|e| e.loaded().map(<[u8]>::to_vec)),
+            Some(b"a".to_vec())
+        );
         assert_eq!(v.files().count(), 3);
         assert!(v.read("nope").is_err());
     }

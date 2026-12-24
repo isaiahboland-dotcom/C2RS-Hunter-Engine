@@ -65,4 +65,4 @@ pub mod weather_zone;
 pub mod world;
 pub mod zone;
 
-pub use error::{FormatError, FormatErrorKind};
+pub use error::{FormatError, FormatErrorKind, ReadError};

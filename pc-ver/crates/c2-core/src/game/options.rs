@@ -1,5 +1,6 @@
 //! Hunt options, input and call limits.
 
+use crate::dino::PathChecks;
 use crate::player::Controls;
 #[cfg(not(feature = "std"))]
 #[allow(unused_imports)] // Shadowed by std's inherent methods in test builds.
@@ -105,6 +106,10 @@ pub struct HuntOptions {
     /// every this many ticks, with the skipped time carried over (1: every
     /// tick; the Wii U: 4; the 3DS: 4 on a New 3DS, 8 on an Old one).
     pub distant_every: u32,
+    /// How the animals' path and depth checks are done: in full, as the
+    /// original (the PC, Android and VR), or stopping early (the 3DS and the
+    /// Wii U). The results are the same, so a session may keep either.
+    pub path_checks: PathChecks,
     /// Bit `10 + slot` per call slot whose kills score +10% (not in the
     /// original; the 3DS's roaming add-ons, hunted with no call).
     pub no_call_bonus: Bits,
@@ -171,6 +176,7 @@ impl Default for HuntOptions {
             death_anim: true,
             afraid_every: 1,
             distant_every: 1,
+            path_checks: PathChecks::Full,
             no_call_bonus: Bits::NONE,
             notice_k: 1.0,
             stealth: false,

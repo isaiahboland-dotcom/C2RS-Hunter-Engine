@@ -53,6 +53,8 @@ mod mee_titan;
 #[cfg(test)]
 mod mee_titan_tests;
 mod mee_trex;
+#[cfg(test)]
+mod path_tests;
 mod place;
 pub mod pose;
 pub mod predation;
@@ -63,6 +65,8 @@ pub mod registry;
 pub mod shadow;
 mod small;
 mod species;
+#[cfg(test)]
+mod stagger_tests;
 #[cfg(test)]
 mod tests;
 mod trex;
@@ -79,7 +83,7 @@ pub use angles::{
 pub use carnivore::CarnivoreParams;
 pub use collide::{
     check_place_collision, check_place_collision2, check_place_collision_aquatic,
-    check_place_collision_p,
+    check_place_collision_p, PathChecks,
 };
 pub(crate) use collide::{
     check_place_collision2_avoid, check_place_collision_avoid, check_place_collision_brahi,
@@ -421,6 +425,8 @@ pub struct Ctx<'a> {
     /// Multiplies every species' running speed (1 in the original; a 3DS
     /// setting lowers it).
     pub run_k: f32,
+    /// How path and depth checks are done (`HuntOptions::path_checks`).
+    pub path_checks: PathChecks,
     /// Bounded fleeing's limits for the character being stepped (`None`:
     /// the original's fleeing). [`Herd::step`] sets it per character.
     pub flee: Option<flee::FleeLimits>,

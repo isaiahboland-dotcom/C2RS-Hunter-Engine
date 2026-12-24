@@ -1,6 +1,7 @@
 //! Portable on-demand cooked-pack reader. Platform sources supply exact ranges.
-use crate::{Backend, VfsError};
+use crate::{past_end, Backend, Entry, VfsError};
 use alloc::{
+    boxed::Box,
     string::{String, ToString},
     vec,
     vec::Vec,
@@ -61,23 +62,56 @@ impl<S: PackSource> RangePackBackend<S> {
     pub fn entries(&self) -> &[PackEntry] {
         &self.entries
     }
+    fn entry(&self, path: &str) -> Result<&PackEntry, VfsError> {
+        self.by_name
+            .binary_search_by(|&i| self.entries[i].name.as_str().cmp(path))
+            .ok()
+            .map(|i| &self.entries[self.by_name[i]])
+            .ok_or_else(|| VfsError::NotFound { path: path.into() })
+    }
+}
+
+/// An entry of a pack source, read on demand.
+struct Ranged<'a, S> {
+    source: &'a S,
+    offset: u32,
+    size: u32,
+}
+
+impl<S: PackSource> Entry for Ranged<'_, S> {
+    fn len(&self) -> usize {
+        self.size as usize
+    }
+    fn read_exact_at(&mut self, offset: usize, out: &mut [u8]) -> Result<(), VfsError> {
+        if offset
+            .checked_add(out.len())
+            .is_none_or(|end| end > self.len())
+        {
+            return Err(past_end());
+        }
+        self.source
+            .read_exact_at(u64::from(self.offset) + offset as u64, out)
+    }
 }
 impl<S: PackSource> Backend for RangePackBackend<S> {
     fn files(&self) -> Vec<String> {
         self.entries.iter().map(|e| e.name.clone()).collect()
     }
     fn read(&self, path: &str) -> Result<Vec<u8>, VfsError> {
-        let e = self
-            .by_name
-            .binary_search_by(|&i| self.entries[i].name.as_str().cmp(path))
-            .ok()
-            .map(|i| &self.entries[self.by_name[i]])
-            .ok_or_else(|| VfsError::NotFound { path: path.into() })?;
+        let e = self.entry(path)?;
         let mut bytes = vec![0; e.size as usize];
         if !bytes.is_empty() {
             self.source.read_exact_at(u64::from(e.offset), &mut bytes)?;
         }
         Ok(bytes)
+    }
+    fn open_entry(&self, path: &str) -> Result<Box<dyn Entry + '_>, VfsError> {
+        let e = self.entry(path)?;
+        Ok(Box::new(Ranged {
+            source: &self.source,
+            offset: e.offset,
+            size: e.size,
+        }))
     }
 }
 
@@ -85,7 +119,7 @@ impl<S: PackSource> Backend for RangePackBackend<S> {
 mod tests {
     use super::*;
     use crate::Vfs;
-    use alloc::{boxed::Box, sync::Arc};
+    use alloc::sync::Arc;
     use std::sync::Mutex;
     struct Source {
         bytes: Vec<u8>,
@@ -130,6 +164,12 @@ mod tests {
         assert_eq!(vfs.read("a/one").unwrap(), b"hello");
         assert_eq!(reads.lock().unwrap().last().map(|r| r.1), Some(5));
         assert_eq!(vfs.read("a/two").unwrap(), vec![7; 4097]);
+        let mut entry = vfs.open_entry("a/two").unwrap();
+        let mut piece = [0; 100];
+        entry.read_exact_at(3997, &mut piece).unwrap();
+        assert_eq!(piece, [7; 100]);
+        assert_eq!(reads.lock().unwrap().last().map(|r| r.1), Some(100));
+        assert!(entry.read_exact_at(3998, &mut piece).is_err());
     }
     #[test]
     fn rejects_entry_outside_file_and_truncated_index() {

@@ -91,7 +91,15 @@ pub struct Herd {
     pub max_chars: usize,
     /// The last [`Character::uid`] issued ([`Herd::new_uid`]).
     pub next_uid: super::uid::Uid,
+    /// Ticks stepped so far: which far animals' turn it is
+    /// ([`Herd::step_scheduled`]).
+    pub stagger_tick: u32,
 }
+
+/// The longest tick, in ms, that [`Herd::step_scheduled`] staggers (the
+/// 3DS's 20 ms; the Wii U's is 16). A longer one steps every animal, so the
+/// time a far animal carries over stays bounded.
+const MAX_STAGGER_TICK_MS: i32 = 20;
 
 impl Herd {
     /// Species `ctype`'s senses under creature behavior (its own when that
@@ -221,6 +229,10 @@ impl Herd {
         let hunter = ctx.hunter;
         let base_dt = ctx.dt;
         let base_run_k = ctx.run_k;
+        // Ticks, not time: whatever the tick's length, each far animal gets
+        // one turn in every `every` ticks.
+        self.stagger_tick = self.stagger_tick.wrapping_add(1);
+        let turn = self.stagger_tick as usize;
         if self.flee.is_some() {
             self.pace.tick(hunter.x, hunter.z, base_dt);
         }
@@ -318,8 +330,7 @@ impl Herd {
                 .is_some_and(|p| p.alert_prev || p.attack_prev);
             let defer = every > 1
                 && !pack_awake
-                && base_dt > 0
-                && base_dt <= 16
+                && (1..=MAX_STAGGER_TICK_MS).contains(&base_dt)
                 && hunter.alive
                 && (sp.mee.is_some() || c.ai >= 10)
                 && c.health > 0
@@ -329,7 +340,7 @@ impl Herd {
                 && c.lure.is_none()
                 && dx * dx + dz * dz > range * range;
             c.pending_ai_ms += base_dt;
-            if defer && !((ctx.real_time / 16) as usize + i).is_multiple_of(every as usize) {
+            if defer && !turn.wrapping_add(i).is_multiple_of(every as usize) {
                 continue;
             }
             ctx.dt = core::mem::take(&mut c.pending_ai_ms);

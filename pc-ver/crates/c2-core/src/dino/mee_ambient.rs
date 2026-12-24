@@ -143,7 +143,7 @@ pub fn animate(
             wrap_angle(&mut c.tgalpha);
         }
     }
-    c.look_for_a_way_avoid(ctx.area, !m.can_swim, true, avoid);
+    c.look_for_a_way_avoid(ctx.area, !m.can_swim, true, avoid, ctx.path_checks);
     if c.no_way_cnt > 8 {
         c.no_way_cnt = 0;
         let range = if c.ai == ai::GALL { 40 } else { 80 };

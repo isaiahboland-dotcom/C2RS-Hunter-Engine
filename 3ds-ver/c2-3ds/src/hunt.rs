@@ -478,6 +478,7 @@ fn new_hunt(
         advanced_binoculars: false,
         scuba: false,
         distant_every: crate::settings::distant_every(),
+        path_checks: c2_core::dino::PathChecks::Quick,
         no_call_bonus: setup.roamers.iter().map(|r| r.slot + 10).collect(),
         session: false,
     };
@@ -512,9 +513,10 @@ impl Game {
         seed: u32,
         progress: &mut dyn FnMut(&str),
     ) -> Result<Self> {
-        // The area first, while the heap is empty: its map is the biggest
-        // file, and is briefly in memory twice (file and parsed).
+        // The area first, while the heap is empty: it needs the largest
+        // blocks. Its map and resources, the biggest files, are read in pieces.
         // `c2-cook`'s `load_peak` repeats these steps; keep them in step.
+        // It reads both files whole, so its figure errs high.
         let mut setup = setup;
         setup.silent_calls = (10..Bits::LEN as i32)
             .filter(|&ai| setup.targets.has(ai as usize))

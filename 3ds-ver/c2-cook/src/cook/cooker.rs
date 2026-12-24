@@ -224,12 +224,17 @@ impl Cooker {
     }
 
     /// A model texture (a square RGBA8 picture: the games' 256x256, or an HD
-    /// skin up to 1024x1024) at the profile's size.
+    /// skin up to 1024x1024) at the profile's `model_tex`.
     pub(crate) fn model_texture(&mut self, name: String, rgba: &[u8]) {
-        let (px, side) = model_texture_px(rgba, self.profile.model_tex);
+        self.model_texture_at(name, rgba, self.profile.model_tex);
+    }
+
+    /// [`Cooker::model_texture`] at most `max` pixels a side.
+    pub(crate) fn model_texture_at(&mut self, name: String, rgba: &[u8], max: usize) {
+        let (px, side) = model_texture_px(rgba, max);
         let src = model_texture_side(rgba);
         if src > 256 {
-            // The pack keeps the profile's size; the source only costs build time.
+            // The pack keeps the smaller size; the source only costs build time.
             eprintln!("  {name}: {src}x{src} skin cooked to {side}x{side}");
         }
         self.picture(&name, &px, side, side);

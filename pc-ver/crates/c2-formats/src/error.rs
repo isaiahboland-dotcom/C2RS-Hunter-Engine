@@ -24,6 +24,21 @@ pub enum FormatErrorKind {
     Syntax(String),
 }
 
+/// Why a file that is read in pieces could not be parsed.
+#[derive(Debug)]
+pub enum ReadError<E> {
+    /// The data is not in the expected format.
+    Format(FormatError),
+    /// The source could not be read.
+    Source(E),
+}
+
+impl<E> From<FormatError> for ReadError<E> {
+    fn from(e: FormatError) -> Self {
+        Self::Format(e)
+    }
+}
+
 impl fmt::Display for FormatErrorKind {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {

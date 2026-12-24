@@ -928,6 +928,7 @@ fn new_hunt(
             death_anim: choice.death_anim != 0,
             teleport: choice.teleport != 0,
             distant_every: 4,
+            path_checks: c2_core::dino::PathChecks::Quick,
             no_call_bonus: roamers.iter().map(|r| r.slot + 10).collect(),
             // No buttons left for the dialect's reload and rack.
             auto_chamber: true,

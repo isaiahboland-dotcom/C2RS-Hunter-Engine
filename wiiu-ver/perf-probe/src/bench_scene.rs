@@ -124,6 +124,7 @@ pub fn load(install: &Install, scene: &Scene) -> Result<Loaded, i32> {
         auto_chamber: true,
         afraid_every: AFRAID_EVERY,
         distant_every: DISTANT_EVERY,
+        path_checks: c2_core::dino::PathChecks::Quick,
         ..Default::default()
     };
     let mut hunt = Hunt::new(&area, player, herd, weapons, rng, opts, room);

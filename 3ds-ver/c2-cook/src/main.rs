@@ -90,6 +90,8 @@ mod skin_cost;
 #[path = "../../c2-3ds/src/skin_order.rs"]
 #[allow(dead_code)]
 mod skin_order;
+/// Which skins stay at the ordinary texture size (the hunter's).
+mod skin_size;
 /// The 3DS title page's layout, tested here on the host.
 #[cfg(test)]
 #[path = "../../c2-3ds/src/menu/title_layout.rs"]
@@ -154,6 +156,8 @@ struct Profile {
     terrain_tile: usize,
     /// Largest side for object / character / weapon textures (originals 256).
     model_tex: usize,
+    /// Largest side for the animals' skins (every character but the hunter).
+    dino_tex: usize,
     /// View distance in cells.
     view: u32,
     /// Ground at full detail up to this many cells; past it, a quad per
@@ -178,6 +182,7 @@ const N3DS: Profile = Profile {
     name: "n3ds",
     terrain_tile: 64,
     model_tex: 128,
+    dino_tex: 128,
     // The phone's 76 cells (`Game::Process`), drawn by the 3DS's frustum
     // culled chunks; full detail to the 42 drawn before.
     view: 76,
@@ -195,6 +200,8 @@ const O3DS: Profile = Profile {
     name: "o3ds",
     terrain_tile: 32,
     model_tex: 64,
+    // A 128 skin takes 32 KiB of linear memory, a 64 one 8.
+    dino_tex: 128,
     // The owner's Old 3DS ran 26 / 18 at 60 fps with time to spare.
     // Farther than the 34 drawn before (full detail to there): a guess
     // until measured on hardware.
@@ -739,6 +746,8 @@ struct Rules {
     /// Every model a character can use, by `model_key`: (file, loaded
     /// for every hunt). The others load only when picked.
     models: BTreeMap<String, (String, bool)>,
+    /// The hunters' models: their skins stay at `model_tex` (`skin_size`).
+    hunter_skins: std::collections::BTreeSet<String>,
     /// The dialect's `_RES.TXT` as written (each area's ambients).
     raw: Option<c2_formats::res_txt::ResTxt>,
     /// The menu: `_MENU.TXT` if there is one, else `_RES.TXT`.
@@ -862,8 +871,10 @@ fn rules(vfs: &Vfs) -> Result<Rules> {
         Err(_) => raw.clone(),
     };
     let menu = c2_formats::menu_txt::MenuData::from_res(&menu_src);
+    let hunter_skins = skin_size::hunter_models(&res, dialect.then_some(&raw));
     Ok(Rules {
         dialect,
+        hunter_skins,
         res,
         models,
         raw: dialect.then_some(raw),
@@ -1050,7 +1061,8 @@ fn main() -> Result<()> {
         }
         c.scope = format!("m:{key}");
         let rgba = c.car(&vfs, &path, &format!("M/{key}/"))?;
-        c.model_texture(format!("C2RS/M/{key}.TX"), &rgba);
+        let side = skin_size::skin_side(profile, &rules.hunter_skins, key);
+        c.model_texture_at(format!("C2RS/M/{key}.TX"), &rgba, side);
         cooked_models.push((key.clone(), *always));
         // A picture of every model, from its own skin: the menu's for
         // roaming add-ons, and the low-memory trophy room's stands.
@@ -1410,7 +1422,8 @@ fn main() -> Result<()> {
     // linear memory (`cost.`) and main memory (`heap.`), KiB.
     let mut info = format!(
         "pack = 5\ntarget = {}\ndialect = {}\nareas = {}\nview = {}\ndetail = {}\n\
-         object_view = {}\nsound_rate = {}\nsound = {}\nlinear_kb = {}\nheap_kb = {}\n",
+         object_view = {}\nsound_rate = {}\nsound = {}\nlinear_kb = {}\nheap_kb = {}\n\
+         model_tex = {}\n",
         profile.name,
         u8::from(rules.dialect),
         areas.join(","),
@@ -1421,7 +1434,12 @@ fn main() -> Result<()> {
         u8::from(c.sound_on),
         profile.linear_kb,
         profile.heap_kb,
+        profile.model_tex,
     );
+    // Only where the animals' skins differ, so other packs do not change.
+    if profile.dino_tex != profile.model_tex {
+        info += &format!("dino_tex = {}\n", profile.dino_tex);
+    }
     info += &pack_budget::lines(&pack_budget::Figures {
         linear: c
             .linear

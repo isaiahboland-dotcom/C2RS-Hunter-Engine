@@ -111,6 +111,7 @@ fn run(herd: &mut Herd, area: &Area, h: HunterView, ms: i32) -> Vec<DinoEvent> {
             view_r: 74,
             render_r: 74,
             run_k: 1.0,
+            path_checks: crate::dino::PathChecks::Full,
             flee: None,
             eco: None,
             events: &mut events,

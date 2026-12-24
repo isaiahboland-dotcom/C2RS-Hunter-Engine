@@ -3,7 +3,8 @@
 
 use crate::error::FormatError;
 use crate::model::StaticModel;
-use crate::reader::{Reader, WriteLe};
+use crate::reader::{Cursor, Reader, Stream, WriteLe};
+pub use crate::{error::ReadError, reader::PIECE};
 use alloc::vec::Vec;
 
 /// Terrain textures are 128x128, 16-bit (`LoadTexture`).
@@ -133,7 +134,7 @@ pub struct Rsc {
     pub waters: Vec<Water>,
 }
 
-fn rgb3x3(r: &mut Reader<'_>, ctx: &str) -> Result<[[i32; 3]; 3], FormatError> {
+fn rgb3x3<R: Cursor>(r: &mut R, ctx: &str) -> Result<[[i32; 3]; 3], R::Error> {
     let mut out = [[0; 3]; 3];
     for row in &mut out {
         for c in row {
@@ -143,7 +144,7 @@ fn rgb3x3(r: &mut Reader<'_>, ctx: &str) -> Result<[[i32; 3]; 3], FormatError> {
     Ok(out)
 }
 
-pub(crate) fn read_object(r: &mut Reader<'_>) -> Result<Object, FormatError> {
+pub(crate) fn read_object<R: Cursor>(r: &mut R) -> Result<Object, R::Error> {
     let info = ObjectInfo {
         radius: r.i32("rsc.obj.radius")?,
         y_lo: r.i32("rsc.obj.ylo")?,
@@ -186,7 +187,21 @@ pub(crate) fn read_object(r: &mut Reader<'_>) -> Result<Object, FormatError> {
 }
 
 pub fn parse(data: &[u8]) -> Result<Rsc, FormatError> {
-    let mut r = Reader::new(data);
+    parse_from(Reader::new(data))
+}
+
+/// [`parse`] for a `.RSC` of `len` bytes that is not in memory:
+/// `read(offset, out)` fills `out` from `offset`, at most [`PIECE`]
+/// bytes at a time. No buffer of the file's
+/// size is needed: apart from that piece, only the parsed parts are allocated.
+pub fn read<E>(
+    len: usize,
+    read: impl FnMut(usize, &mut [u8]) -> Result<(), E>,
+) -> Result<Rsc, ReadError<E>> {
+    parse_from(Stream::new(len, read))
+}
+
+fn parse_from<R: Cursor>(mut r: R) -> Result<Rsc, R::Error> {
     let tc = r.count_of(TERRAIN_TEX_SIZE * TERRAIN_TEX_SIZE * 2, "rsc.texture_count")?;
     let mc = r.count_of(64, "rsc.model_count")?;
     let fade_rgb = rgb3x3(&mut r, "rsc.fade_rgb")?;
@@ -202,9 +217,7 @@ pub fn parse(data: &[u8]) -> Result<Rsc, FormatError> {
         r.u16_vec(SKY_SIZE * SKY_SIZE, "rsc.sky.dusk")?,
         r.u16_vec(SKY_SIZE * SKY_SIZE, "rsc.sky.night")?,
     ];
-    let sky_map = r
-        .bytes(SKY_MAP_SIZE * SKY_MAP_SIZE, "rsc.sky_map")?
-        .to_vec();
+    let sky_map = r.byte_vec(SKY_MAP_SIZE * SKY_MAP_SIZE, "rsc.sky_map")?;
 
     let fc = r.count_of(20, "rsc.fog_count")?;
     let fogs = (0..fc)
@@ -217,21 +230,21 @@ pub fn parse(data: &[u8]) -> Result<Rsc, FormatError> {
                 f_limit: r.f32("rsc.fog.flimit")?,
             })
         })
-        .collect::<Result<_, FormatError>>()?;
+        .collect::<Result<_, R::Error>>()?;
 
     let rc = r.count_of(4, "rsc.random_sound_count")?;
     let random_sounds = (0..rc)
         .map(|_| {
             let n = r.count_of(1, "rsc.random_sound.length")?;
-            Ok(r.bytes(n, "rsc.random_sound.pcm")?.to_vec())
+            r.byte_vec(n, "rsc.random_sound.pcm")
         })
-        .collect::<Result<_, FormatError>>()?;
+        .collect::<Result<_, R::Error>>()?;
 
     let ac = r.count_of(4 + AMBIENT_RANDOM_SLOTS * 16 + 8, "rsc.ambient_count")?;
     let mut ambients = Vec::with_capacity(ac);
     for _ in 0..ac {
         let n = r.count_of(1, "rsc.ambient.length")?;
-        let pcm = r.bytes(n, "rsc.ambient.pcm")?.to_vec();
+        let pcm = r.byte_vec(n, "rsc.ambient.pcm")?;
         let mut random = [RandomSoundRef::default(); AMBIENT_RANDOM_SLOTS];
         for slot in &mut random {
             *slot = RandomSoundRef {
@@ -260,7 +273,7 @@ pub fn parse(data: &[u8]) -> Result<Rsc, FormatError> {
                 fog_rgb: r.i32("rsc.water.fogrgb")?,
             })
         })
-        .collect::<Result<_, FormatError>>()?;
+        .collect::<Result<_, R::Error>>()?;
 
     r.finish("rsc")?;
     Ok(Rsc {
@@ -363,3 +376,7 @@ pub fn write(rsc: &Rsc) -> Vec<u8> {
     }
     w
 }
+
+#[cfg(test)]
+#[path = "rsc_tests.rs"]
+mod tests;

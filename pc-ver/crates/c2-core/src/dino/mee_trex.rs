@@ -129,7 +129,7 @@ pub fn animate(
         }
     }
     let mc = c.state == 0 || m.trex_obj_collide;
-    c.look_for_a_way_avoid(ctx.area, !m.can_swim, mc, avoid);
+    c.look_for_a_way_avoid(ctx.area, !m.can_swim, mc, avoid, ctx.path_checks);
     if c.no_way_cnt > 12 {
         c.no_way_cnt = 0;
         c.no_find_cnt = 16 + ctx.rng.r_rand(20);

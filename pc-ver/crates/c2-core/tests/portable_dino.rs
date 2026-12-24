@@ -80,6 +80,7 @@ fn shared_herbivore_ai_flees_a_nearby_hunter() {
             view_r: 74,
             render_r: 74,
             run_k: 1.0,
+            path_checks: c2_core::dino::PathChecks::Full,
             flee: None,
             eco: None,
             events: &mut events,

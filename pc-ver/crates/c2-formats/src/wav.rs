@@ -7,7 +7,7 @@
 //! (or resampled by the cooker), and fall back to the original scan otherwise.
 
 use crate::error::{FormatError, FormatErrorKind};
-use crate::reader::Reader;
+use crate::reader::{Cursor, Reader};
 use alloc::vec::Vec;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

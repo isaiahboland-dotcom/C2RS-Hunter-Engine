@@ -9,6 +9,10 @@ license.workspace = true
 # Test builds only: read the app folder's `autotest.txt` and play it
 # (`src/script.rs`). Release builds ignore the file.
 autotest = []
+# Benchmark diagnosis builds only: each `# mem` line also searches for the
+# largest free heap block (`src/benchmark.rs`). The search allocates and
+# frees, which can change the heap's layout, so it is off by default.
+bench-largest-block = []
 
 [lints.rust]
 # The GPU is driven through citro3d's C API.

@@ -1,9 +1,11 @@
 //! `.MAP` area terrain: fixed 1024x1024 grids.
 //! Loaded by `Resources.cpp: LoadResources` ("Load MAPs file").
 
-use crate::error::FormatError;
-use crate::reader::{Reader, WriteLe};
-use alloc::vec::Vec;
+use crate::error::{FormatError, FormatErrorKind};
+use crate::reader::WriteLe;
+pub use crate::{error::ReadError, reader::PIECE};
+use alloc::{vec, vec::Vec};
+use core::convert::Infallible;
 
 pub const MAP_SIZE: usize = 1024;
 pub const CELLS: usize = MAP_SIZE * MAP_SIZE;
@@ -97,28 +99,55 @@ pub fn parse(data: &[u8]) -> Result<Map, FormatError> {
 /// `texture2` is skipped (left empty): what a renderer that draws one time
 /// of day needs, for about 30% less memory.
 pub fn parse_lean(data: &[u8], light: Option<usize>) -> Result<Map, FormatError> {
-    let mut r = Reader::new(data);
-    let b = |r: &mut Reader<'_>, n, c| r.bytes(n, c).map(<[u8]>::to_vec);
+    let from_slice = |at: usize, out: &mut [u8]| {
+        // `read_lean` only asks for ranges inside the length it was given.
+        out.copy_from_slice(&data[at..at + out.len()]);
+        Ok::<(), Infallible>(())
+    };
+    read_lean(data.len(), light, from_slice).map_err(|e| match e {
+        ReadError::Format(e) => e,
+        ReadError::Source(never) => match never {},
+    })
+}
+
+/// [`parse_lean`] for a `.MAP` of `len` bytes that is not in memory:
+/// `read(offset, out)` fills `out` from `offset`, at most [`PIECE`] bytes at
+/// a time. No buffer of the file's size is needed: the largest allocation is
+/// one grid of [`CELLS`] `u16`s. Skipped grids are not read.
+pub fn read_lean<E>(
+    len: usize,
+    light: Option<usize>,
+    read: impl FnMut(usize, &mut [u8]) -> Result<(), E>,
+) -> Result<Map, ReadError<E>> {
+    let mut p = Pieces {
+        len,
+        pos: 0,
+        read,
+        scratch: Vec::new(),
+    };
     let keep = |i: usize| light.is_none_or(|l| l == i);
-    let height = b(&mut r, CELLS, "map.hmap")?;
-    let texture1 = r.u16_vec(CELLS, "map.tmap1")?;
+    let height = p.bytes(CELLS, "map.hmap")?;
+    let texture1 = p.u16s("map.tmap1")?;
     let texture2 = if light.is_none() {
-        r.u16_vec(CELLS, "map.tmap2")?
+        p.u16s("map.tmap2")?
     } else {
-        r.bytes(CELLS * 2, "map.tmap2")?;
+        p.take(CELLS * 2, "map.tmap2")?;
         Vec::new()
     };
-    let objects = objects_from_bytes(r.bytes(CELLS, "map.omap")?);
-    let flags = r.u16_vec(CELLS, "map.fmap")?;
+    let objects = p.objects("map.omap")?;
+    let flags = p.u16s("map.fmap")?;
+    // The last grid that needs decoding; freed before the rest are read.
+    p.scratch = Vec::new();
     let mut lights: [Vec<u8>; 3] = Default::default();
     for (i, (l, c)) in lights
         .iter_mut()
         .zip(["map.lmap.day", "map.lmap.dusk", "map.lmap.night"])
         .enumerate()
     {
-        let raw = r.bytes(CELLS, c)?;
         if keep(i) {
-            *l = raw.to_vec();
+            *l = p.bytes(CELLS, c)?;
+        } else {
+            p.take(CELLS, c)?;
         }
     }
     let map = Map {
@@ -128,13 +157,105 @@ pub fn parse_lean(data: &[u8], light: Option<usize>) -> Result<Map, FormatError>
         objects,
         flags,
         light: lights,
-        water: b(&mut r, CELLS, "map.wmap")?,
-        object_height: b(&mut r, CELLS, "map.hmapo")?,
-        fogs: b(&mut r, HALF_CELLS, "map.fogsmap")?,
-        ambient: b(&mut r, HALF_CELLS, "map.ambmap")?,
+        water: p.bytes(CELLS, "map.wmap")?,
+        object_height: p.bytes(CELLS, "map.hmapo")?,
+        fogs: p.bytes(HALF_CELLS, "map.fogsmap")?,
+        ambient: p.bytes(HALF_CELLS, "map.ambmap")?,
     };
-    r.finish("map")?;
-    Ok(map)
+    match p.len - p.pos {
+        0 => Ok(map),
+        n => Err(p.error("map", FormatErrorKind::TrailingData(n))),
+    }
+}
+
+/// [`read_lean`]'s position in its source.
+struct Pieces<F> {
+    len: usize,
+    pos: usize,
+    read: F,
+    /// Raw bytes of a grid that is decoded as it is read.
+    scratch: Vec<u8>,
+}
+
+impl<F> Pieces<F> {
+    fn error<E>(&self, context: &str, kind: FormatErrorKind) -> ReadError<E> {
+        ReadError::Format(FormatError {
+            offset: self.pos,
+            context: context.into(),
+            kind,
+        })
+    }
+
+    /// Claims the next `n` bytes, returning where they start.
+    fn take<E>(&mut self, n: usize, context: &str) -> Result<usize, ReadError<E>> {
+        let remaining = self.len - self.pos;
+        if remaining < n {
+            let needed = n - remaining;
+            return Err(self.error(context, FormatErrorKind::UnexpectedEof { needed }));
+        }
+        let at = self.pos;
+        self.pos += n;
+        Ok(at)
+    }
+
+    /// A byte grid, read straight into place.
+    fn bytes<E>(&mut self, n: usize, context: &str) -> Result<Vec<u8>, ReadError<E>>
+    where
+        F: FnMut(usize, &mut [u8]) -> Result<(), E>,
+    {
+        let at = self.take(n, context)?;
+        let mut out = vec![0; n];
+        for (i, piece) in out.chunks_mut(PIECE).enumerate() {
+            (self.read)(at + i * PIECE, piece).map_err(ReadError::Source)?;
+        }
+        Ok(out)
+    }
+
+    /// Reads `n` bytes through the scratch buffer, a piece at a time.
+    fn each_piece<E>(
+        &mut self,
+        n: usize,
+        context: &str,
+        mut decode: impl FnMut(&[u8]),
+    ) -> Result<(), ReadError<E>>
+    where
+        F: FnMut(usize, &mut [u8]) -> Result<(), E>,
+    {
+        let at = self.take(n, context)?;
+        self.scratch.resize(PIECE, 0);
+        for from in (0..n).step_by(PIECE) {
+            let piece = &mut self.scratch[..PIECE.min(n - from)];
+            (self.read)(at + from, piece).map_err(ReadError::Source)?;
+            decode(piece);
+        }
+        Ok(())
+    }
+
+    /// A grid of [`CELLS`] little-endian `u16`s.
+    fn u16s<E>(&mut self, context: &str) -> Result<Vec<u16>, ReadError<E>>
+    where
+        F: FnMut(usize, &mut [u8]) -> Result<(), E>,
+    {
+        let mut out = Vec::with_capacity(CELLS);
+        // `PIECE` is even, so no value straddles two pieces.
+        self.each_piece(CELLS * 2, context, |piece| {
+            let pairs = piece.as_chunks::<2>().0;
+            out.extend(pairs.iter().map(|&c| u16::from_le_bytes(c)));
+        })?;
+        Ok(out)
+    }
+
+    /// The object grid ([`objects_from_bytes`]).
+    fn objects<E>(&mut self, context: &str) -> Result<Vec<u16>, ReadError<E>>
+    where
+        F: FnMut(usize, &mut [u8]) -> Result<(), E>,
+    {
+        let mut out = Vec::with_capacity(CELLS);
+        self.each_piece(CELLS, context, |piece| {
+            out.extend(piece.iter().copied().map(object_from_byte));
+        })?;
+        Ok(out)
+    }
 }
 
 pub fn write(m: &Map) -> Vec<u8> {
@@ -153,3 +274,7 @@ pub fn write(m: &Map) -> Vec<u8> {
     w.extend_from_slice(&m.ambient);
     w
 }
+
+#[cfg(test)]
+#[path = "map_tests.rs"]
+mod tests;

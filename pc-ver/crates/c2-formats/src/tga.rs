@@ -9,7 +9,7 @@
 
 use crate::error::{FormatError, FormatErrorKind};
 use crate::limits::{bounded, too_large, CONSOLE_MAX_IMAGE_PIXELS, MAX_IMAGE_PIXELS};
-use crate::reader::{Reader, WriteLe};
+use crate::reader::{Cursor, Reader, WriteLe};
 use alloc::{format, string::String, vec, vec::Vec};
 
 /// Decoded image: `width * height` pixels, top row first, `ARRRRRGGGGGBBBBB`.

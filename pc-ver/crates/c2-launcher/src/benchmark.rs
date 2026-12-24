@@ -66,6 +66,12 @@ fn game_marker(name: &str) -> String {
 pub fn steps(cook: PathBuf, app: PathBuf, source: Source, sd: &Path, target: Target) -> Vec<Step> {
     let dir = folder(sd);
     let pack = dir.join("c2rs.c2pk");
+    let app_copy = dir.join(format!("{NAME}.3dsx"));
+    // Checksummed for the results' header, as installed.
+    let installed = vec![
+        ("app_sha256", app_copy.clone()),
+        ("pack_sha256", pack.clone()),
+    ];
     let (make, marker) = match source {
         Source::Cook { mut args, name } => {
             args.extend([
@@ -95,22 +101,36 @@ pub fn steps(cook: PathBuf, app: PathBuf, source: Source, sd: &Path, target: Tar
         make,
         Step::Copy {
             from: app,
-            to: dir.join(format!("{NAME}.3dsx")),
+            to: app_copy,
         },
-        write_marker(dir.join(MARKER), marker),
+        write_marker(dir.join(MARKER), marker, installed),
     ]
 }
 
-fn write_marker(marker: PathBuf, source: String) -> Step {
+/// Writes the marker ([`marker_text`]) once the files it sums are in place.
+fn write_marker(marker: PathBuf, source: String, installed: Vec<(&'static str, PathBuf)>) -> Step {
     Step::Task(Box::new(move |_| {
-        std::fs::write(&marker, format!("c2rs benchmark install\n{source}"))
+        std::fs::write(&marker, marker_text(&source, &installed))
             .map_err(|e| format!("writing {}: {e}", marker.display()))
     }))
 }
 
+/// The marker's text: `source`, then a `key = <sha256>` line for each of
+/// `installed` that can be read (the app shows `-` for a missing one).
+fn marker_text(source: &str, installed: &[(&str, PathBuf)]) -> String {
+    let mut text = format!("c2rs benchmark install\n{source}");
+    for (key, file) in installed {
+        if let Ok(sum) = sha256_file(file) {
+            let hex = sum.strip_prefix("sha256:").unwrap_or(&sum);
+            text.push_str(&format!("{key} = {hex}\n"));
+        }
+    }
+    text
+}
+
 /// The step that makes the Wii U install in `dir` a benchmark.
 pub fn wiiu_marker(dir: &Path) -> Step {
-    write_marker(dir.join(MARKER), String::new())
+    write_marker(dir.join(MARKER), String::new(), Vec::new())
 }
 
 /// The Wii U benchmark cooks the original game with nothing added, so
@@ -175,6 +195,22 @@ mod tests {
         );
         assert_eq!(game_marker("jphl"), "source = game\nname = jphl\n");
         assert_eq!(game_marker("vanilla"), "source = vanilla\n");
+    }
+
+    #[test]
+    fn the_marker_carries_the_installed_files_checksums() {
+        let dir = std::env::temp_dir().join(format!("c2-bench-marker-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let app = dir.join("app");
+        std::fs::write(&app, b"abc").unwrap();
+        let installed = [("app_sha256", app), ("pack_sha256", dir.join("absent"))];
+        let text = marker_text("source = vanilla\n", &installed);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(
+            text,
+            "c2rs benchmark install\nsource = vanilla\n\
+             app_sha256 = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
+        );
     }
 
     #[test]

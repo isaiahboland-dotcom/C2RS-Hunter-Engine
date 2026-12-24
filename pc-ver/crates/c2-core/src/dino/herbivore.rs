@@ -249,7 +249,7 @@ pub fn animate(
         }
     }
 
-    c.look_for_a_way(ctx.area, true, true);
+    c.look_for_a_way(ctx.area, true, true, ctx.path_checks);
     if c.no_way_cnt > p.no_way_limit {
         c.no_way_cnt = 0;
         c.no_find_cnt = p.no_find_base + ctx.rng.r_rand(p.no_find_rand);
