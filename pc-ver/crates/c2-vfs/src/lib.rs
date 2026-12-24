@@ -121,6 +121,11 @@ pub trait Entry {
     }
     /// Fills `out` from `offset`; a range past the end is an error.
     fn read_exact_at(&mut self, offset: usize, out: &mut [u8]) -> Result<(), VfsError>;
+    /// The whole file, if it is in memory already: reading it in ranges
+    /// would only copy it.
+    fn loaded(&self) -> Option<&[u8]> {
+        None
+    }
 }
 
 /// An entry of a backend that can only read whole files.
@@ -137,6 +142,9 @@ impl Entry for Loaded {
             .ok_or_else(past_end)?;
         out.copy_from_slice(from);
         Ok(())
+    }
+    fn loaded(&self) -> Option<&[u8]> {
+        Some(&self.0)
     }
 }
 
@@ -438,6 +446,11 @@ mod tests {
             })
         );
         assert_eq!(v.read("huntdat/a.car").ok(), Some(b"a".to_vec()));
+        let entry = v.open_entry("huntdat/a.car").ok();
+        assert_eq!(
+            entry.and_then(|e| e.loaded().map(<[u8]>::to_vec)),
+            Some(b"a".to_vec())
+        );
         assert_eq!(v.files().count(), 3);
         assert!(v.read("nope").is_err());
     }

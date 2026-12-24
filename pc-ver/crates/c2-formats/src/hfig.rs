@@ -6,7 +6,7 @@
 //! without redistributing the base model.
 
 use crate::error::{FormatError, FormatErrorKind};
-use crate::reader::{c_str, Reader, WriteLe};
+use crate::reader::{c_str, Cursor, Reader, WriteLe};
 use alloc::{format, string::String, vec::Vec};
 
 /// File magic bytes (`"HFIG"`).

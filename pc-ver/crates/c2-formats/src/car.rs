@@ -3,7 +3,7 @@
 
 use crate::error::FormatError;
 use crate::model::{Face, Mesh, Vertex};
-use crate::reader::{c_str, Reader, WriteLe};
+use crate::reader::{c_str, Cursor, Reader, WriteLe};
 use alloc::{string::String, vec::Vec};
 
 /// Number of `Anifx` slots (`TCharacterInfo::Anifx[64]`).

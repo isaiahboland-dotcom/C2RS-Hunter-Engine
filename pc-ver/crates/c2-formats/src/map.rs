@@ -3,6 +3,7 @@
 
 use crate::error::{FormatError, FormatErrorKind};
 use crate::reader::WriteLe;
+pub use crate::{error::ReadError, reader::PIECE};
 use alloc::{vec, vec::Vec};
 use core::convert::Infallible;
 
@@ -107,18 +108,6 @@ pub fn parse_lean(data: &[u8], light: Option<usize>) -> Result<Map, FormatError>
         ReadError::Format(e) => e,
         ReadError::Source(never) => match never {},
     })
-}
-
-/// The most [`read_lean`] asks its source for at once.
-pub const PIECE: usize = 64 * 1024;
-
-/// Why [`read_lean`] failed.
-#[derive(Debug)]
-pub enum ReadError<E> {
-    /// The data is not a `.MAP`.
-    Format(FormatError),
-    /// The source could not be read.
-    Source(E),
 }
 
 /// [`parse_lean`] for a `.MAP` of `len` bytes that is not in memory:

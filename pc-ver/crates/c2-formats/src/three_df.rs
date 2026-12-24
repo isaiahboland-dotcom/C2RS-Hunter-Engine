@@ -3,7 +3,7 @@
 
 use crate::error::FormatError;
 use crate::model::StaticModel;
-use crate::reader::Reader;
+use crate::reader::{Cursor, Reader};
 use alloc::vec::Vec;
 
 pub fn parse(data: &[u8]) -> Result<StaticModel, FormatError> {

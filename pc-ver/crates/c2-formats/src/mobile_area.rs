@@ -22,7 +22,7 @@ use crate::limits::{bounded, texture_rows, too_large, MAX_AREA_ITEMS, MAX_AREA_T
 use crate::map::{Map, CELLS, HALF_CELLS};
 use crate::mobile::{decode_texture, decode_wav, read_mesh, Assets, Rgba};
 use crate::model::{Bone, StaticModel, TEXTURE_WIDTH};
-use crate::reader::Reader;
+use crate::reader::{Cursor, Reader};
 use crate::rsc::{
     object_flags, Ambient, Fog, Object, ObjectInfo, RandomSoundRef, Rsc, Water,
     AMBIENT_RANDOM_SLOTS, SKY_MAP_SIZE, SKY_SIZE, SPRITE_SIZE, TERRAIN_TEX_SIZE,

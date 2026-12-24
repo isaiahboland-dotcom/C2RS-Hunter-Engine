@@ -19,7 +19,7 @@ use crate::car::{Animation, Car, Sound, ANIFX_SLOTS};
 use crate::error::{FormatError, FormatErrorKind};
 use crate::limits::{bounded, texture_rows, too_large, MAX_IMAGE_PIXELS};
 use crate::model::{Face, Mesh, Vertex, TEXTURE_WIDTH};
-use crate::reader::Reader;
+use crate::reader::{Cursor, Reader};
 use alloc::{format, string::String, string::ToString, vec, vec::Vec};
 
 /// A character descriptor (`.cat`).

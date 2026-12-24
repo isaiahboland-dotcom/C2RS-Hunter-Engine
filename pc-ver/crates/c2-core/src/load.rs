@@ -9,7 +9,7 @@ use core::borrow::Borrow;
 
 use c2_formats::car::{self, Car};
 use c2_formats::res_txt::{ResData, ResTxt};
-use c2_formats::{map, obx, rsc, FormatError};
+use c2_formats::{map, obx, rsc, FormatError, ReadError};
 use c2_vfs::{Vfs, VfsError};
 
 use crate::area::{Area, TimeOfDay};
@@ -238,11 +238,11 @@ pub fn area(vfs: &Vfs, name: &str, time: TimeOfDay) -> Result<Area, LoadError> {
 
 /// [`area`]; `lean` keeps only `time`'s light map and drops `texture2`
 /// (see [`map::parse_lean`]), for a renderer that never changes time of day.
-/// The `.MAP` is read in pieces ([`map::read_lean`]).
+/// Both files are read in pieces ([`map::read_lean`], [`rsc::read`]).
 pub fn area_with(vfs: &Vfs, name: &str, time: TimeOfDay, lean: bool) -> Result<Area, LoadError> {
     let light = lean.then_some(time as usize);
     let mut m = area_map(vfs, &format!("HUNTDAT/AREAS/{name}.MAP"), light)?;
-    let mut r = parse(vfs, &format!("HUNTDAT/AREAS/{name}.RSC"), rsc::parse)?;
+    let mut r = area_rsc(vfs, &format!("HUNTDAT/AREAS/{name}.RSC"))?;
     apply_object_side_files(vfs, name, &mut m, &mut r)?;
     let mut a = Area::new(m, r, time);
     // Snow of its own (the phone's Ice Age areas).
@@ -267,13 +267,28 @@ pub fn area_with(vfs: &Vfs, name: &str, time: TimeOfDay, lean: bool) -> Result<A
 fn area_map(vfs: &Vfs, path: &str, light: Option<usize>) -> Result<map::Map, LoadError> {
     let mut entry = vfs.open_entry(path)?;
     let len = entry.len();
-    map::read_lean(len, light, |at, out| entry.read_exact_at(at, out)).map_err(|e| match e {
-        map::ReadError::Format(source) => LoadError::Format {
+    map::read_lean(len, light, |at, out| entry.read_exact_at(at, out))
+        .map_err(|e| read_error(path, e))
+}
+
+/// The `.RSC` at `path`; like [`area_map`], without a block of its size.
+fn area_rsc(vfs: &Vfs, path: &str) -> Result<rsc::Rsc, LoadError> {
+    let mut entry = vfs.open_entry(path)?;
+    if let Some(data) = entry.loaded() {
+        return rsc::parse(data).map_err(|e| read_error(path, e.into()));
+    }
+    let len = entry.len();
+    rsc::read(len, |at, out| entry.read_exact_at(at, out)).map_err(|e| read_error(path, e))
+}
+
+fn read_error(path: &str, e: ReadError<VfsError>) -> LoadError {
+    match e {
+        ReadError::Format(source) => LoadError::Format {
             path: path.into(),
             source,
         },
-        map::ReadError::Source(e) => e.into(),
-    })
+        ReadError::Source(e) => e.into(),
+    }
 }
 
 /// `AREAn.OBX` / `AREAn.RSX` (docs/EXPANSION.md): an object grid with

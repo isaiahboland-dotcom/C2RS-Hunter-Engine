@@ -2,8 +2,7 @@
 //!
 //! Layouts follow `TPoint3d`, `TFace` and `TObj` in `Hunt.h`.
 
-use crate::error::FormatError;
-use crate::reader::{c_str, Reader, WriteLe};
+use crate::reader::{c_str, Cursor, WriteLe};
 use alloc::{string::String, vec::Vec};
 
 /// Width in pixels of every model texture. Height is `bytes / 512`
@@ -24,7 +23,7 @@ pub struct Vertex {
 impl Vertex {
     pub const SIZE: usize = 16;
 
-    pub(crate) fn read(r: &mut Reader<'_>) -> Result<Self, FormatError> {
+    pub(crate) fn read<R: Cursor>(r: &mut R) -> Result<Self, R::Error> {
         Ok(Self {
             x: r.f32("vertex.x")?,
             y: r.f32("vertex.y")?,
@@ -75,9 +74,9 @@ pub struct Face {
 impl Face {
     pub const SIZE: usize = 64;
 
-    pub(crate) fn read(r: &mut Reader<'_>) -> Result<Self, FormatError> {
+    pub(crate) fn read<R: Cursor>(r: &mut R) -> Result<Self, R::Error> {
         let mut i3 =
-            |c: &str| -> Result<[i32; 3], FormatError> { Ok([r.i32(c)?, r.i32(c)?, r.i32(c)?]) };
+            |c: &str| -> Result<[i32; 3], R::Error> { Ok([r.i32(c)?, r.i32(c)?, r.i32(c)?]) };
         let v = i3("face.v")?;
         let tu = i3("face.tu")?;
         let tv = i3("face.tv")?;
@@ -125,7 +124,7 @@ impl Bone {
         c_str(&self.name_raw)
     }
 
-    pub(crate) fn read(r: &mut Reader<'_>) -> Result<Self, FormatError> {
+    pub(crate) fn read<R: Cursor>(r: &mut R) -> Result<Self, R::Error> {
         Ok(Self {
             name_raw: r.array("bone.name")?,
             x: r.f32("bone.x")?,
@@ -159,11 +158,11 @@ impl Mesh {
         self.texture.len() / TEXTURE_WIDTH
     }
 
-    pub(crate) fn read_faces_vertices(
-        r: &mut Reader<'_>,
+    pub(crate) fn read_faces_vertices<R: Cursor>(
+        r: &mut R,
         faces: usize,
         vertices: usize,
-    ) -> Result<(Vec<Face>, Vec<Vertex>), FormatError> {
+    ) -> Result<(Vec<Face>, Vec<Vertex>), R::Error> {
         let f = (0..faces)
             .map(|_| Face::read(r))
             .collect::<Result<_, _>>()?;
@@ -174,7 +173,7 @@ impl Mesh {
     }
 
     /// Texture size field is in bytes.
-    pub(crate) fn read_texture(r: &mut Reader<'_>, bytes: usize) -> Result<Vec<u16>, FormatError> {
+    pub(crate) fn read_texture<R: Cursor>(r: &mut R, bytes: usize) -> Result<Vec<u16>, R::Error> {
         r.u16_vec(bytes / 2, "texture")
     }
 
@@ -202,7 +201,7 @@ pub struct StaticModel {
 }
 
 impl StaticModel {
-    pub(crate) fn read(r: &mut Reader<'_>) -> Result<Self, FormatError> {
+    pub(crate) fn read<R: Cursor>(r: &mut R) -> Result<Self, R::Error> {
         let vc = r.count_of(Vertex::SIZE, "model.vcount")?;
         let fc = r.count_of(Face::SIZE, "model.fcount")?;
         let oc = r.count_of(Bone::SIZE, "model.ocount")?;

@@ -18,7 +18,7 @@
 
 use crate::error::{FormatError, FormatErrorKind};
 use crate::map::CELLS;
-use crate::reader::{Reader, WriteLe};
+use crate::reader::{Cursor, Reader, WriteLe};
 use crate::rsc::{read_object, write_object, Object};
 use alloc::vec::Vec;
 

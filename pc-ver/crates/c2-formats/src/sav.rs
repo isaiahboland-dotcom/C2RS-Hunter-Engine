@@ -2,7 +2,7 @@
 //! Written by `Game.cpp: SaveTrophy`, read by `LoadTrophy`. 1660 bytes.
 
 use crate::error::FormatError;
-use crate::reader::{c_str, Reader, WriteLe};
+use crate::reader::{c_str, Cursor, Reader, WriteLe};
 use alloc::{string::String, vec::Vec};
 
 /// `reserved[1]` bit: the trophy's token is a species registry variant's.

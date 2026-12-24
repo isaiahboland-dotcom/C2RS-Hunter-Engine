@@ -14,7 +14,7 @@
 //! See `docs/FORMATS.md` ("Cooked packs").
 
 use crate::error::{FormatError, FormatErrorKind};
-use crate::reader::Reader;
+use crate::reader::{Cursor, Reader};
 use alloc::{collections::BTreeMap, format, string::String, string::ToString, vec, vec::Vec};
 
 pub const PACK_MAGIC: &[u8; 4] = b"C2PK";
