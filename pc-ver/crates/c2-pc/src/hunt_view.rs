@@ -51,6 +51,7 @@ mod hide_key;
 mod hud_look;
 mod kill_cards;
 mod lights;
+mod mission_box;
 pub(crate) use lights::bought as lights_bought;
 #[cfg(test)]
 mod hide_hud_tests;

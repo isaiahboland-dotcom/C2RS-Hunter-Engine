@@ -117,6 +117,7 @@ impl HuntView {
         part.part("kill", &self.hud, sprites);
         self.draw_survival(sprites, ammo_end, screen, scale);
         part.part("survive", &self.hud, sprites);
+        self.draw_mission(sprites, ammo_end, scale);
         self.draw_teleport_countdown(screen, scale, sprites);
         part.part("evacuation", &self.hud, sprites);
         self.draw_hardcore(screen, scale, sprites);

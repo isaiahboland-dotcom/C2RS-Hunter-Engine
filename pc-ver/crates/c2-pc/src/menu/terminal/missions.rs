@@ -55,9 +55,29 @@ fn status(row: &MissionRow) -> String {
     match &row.lock {
         Some(Lock::EasyFirst) => "LOCKED: CLEAR EVERY EASY MISSION".into(),
         Some(Lock::Requires(id)) => format!("LOCKED: COMPLETE {} FIRST", id.to_uppercase()),
-        None if row.done && row.best > 0 => format!("BEST {}:{:02}", row.best / 60, row.best % 60),
+        None if row.done => records(row),
         None if row.cost > 0 => format!("UNLOCK {} PTS", row.cost),
         None => "FREE".into(),
+    }
+}
+
+/// A completed mission's three records: the best time, the highest score
+/// and the longest animal (each only once it has a value).
+fn records(row: &MissionRow) -> String {
+    let mut parts = Vec::new();
+    if row.best > 0 {
+        parts.push(format!("BEST {}:{:02}", row.best / 60, row.best % 60));
+    }
+    if row.score > 0 {
+        parts.push(format!("{} PTS", row.score));
+    }
+    if row.size > 0.0 {
+        parts.push(format!("{:.1} M", row.size));
+    }
+    if parts.is_empty() {
+        "DONE".into()
+    } else {
+        parts.join("  ")
     }
 }
 
@@ -188,7 +208,25 @@ mod tests {
             done,
             failed,
             best: 0,
+            score: 0,
+            size: 0.0,
         }
+    }
+
+    #[test]
+    fn a_completed_row_shows_its_three_records_once_they_exist() {
+        let mut r = row(true, false);
+        assert_eq!(status(&r), "DONE");
+        r.best = 75;
+        r.score = 3150;
+        r.size = 6.25;
+        assert_eq!(status(&r), "BEST 1:15  3150 PTS  6.2 M");
+        let old = MissionRow {
+            score: 0,
+            size: 0.0,
+            ..r
+        };
+        assert_eq!(status(&old), "BEST 1:15");
     }
 
     #[test]

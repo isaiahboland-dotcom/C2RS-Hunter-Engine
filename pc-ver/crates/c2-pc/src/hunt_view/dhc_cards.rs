@@ -10,7 +10,13 @@ use c2_formats::sav::TrophyItem;
 const PLAQUE_SIZE: (f32, f32) = (210.0, 124.0);
 
 /// A frame `t` pixels thick around `[x, y, w, h]`, over a fill.
-fn framed(hud: &Hud, [x, y, w, h]: [f32; 4], t: f32, fill: [f32; 4], out: &mut Vec<Sprite>) {
+pub(super) fn framed(
+    hud: &Hud,
+    [x, y, w, h]: [f32; 4],
+    t: f32,
+    fill: [f32; 4],
+    out: &mut Vec<Sprite>,
+) {
     out.extend(hud.rect(x, y, w, h, fill));
     for (sx, sy, sw, sh) in [
         (x, y, w, t),
