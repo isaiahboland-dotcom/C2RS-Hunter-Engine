@@ -85,7 +85,7 @@ So **if it runs on the Old 3DS, it runs on the New 3DS.** The reverse doesn't ho
 | Heap budget while loading | 34 MiB | 96 MiB |
 | Linear (GPU/DSP) budget | 22 MiB | 22 MiB |
 | View distance | 56 cells (full detail to 34) | 76 cells (full detail to 42) |
-| Textures | terrain 32 px, models 64 px | terrain 64 px, models 128 px |
+| Textures | terrain 32 px, models 64 px, animal skins 128 px | terrain 64 px, models 128 px |
 | Animations | thinned above 2 MiB | thinned above 6 MiB |
 
 `c2-cook` measures every area's loading peak and what each animal and weapon costs. The 3DS menu
