@@ -123,8 +123,11 @@ pub struct Build {
     /// The `.3dsx` and pack checksums, from the builder's `benchmark.txt`.
     pub app_sha256: String,
     pub pack_sha256: String,
-    /// The pack's model texture size, from its `INFO.TXT`.
+    /// The hunter's model texture size, from the pack's `INFO.TXT`.
     pub model_tex: String,
+    /// The dinosaurs' skin size. The cooker writes `dino_tex` only where it
+    /// differs from `model_tex`, so its absence means the same size.
+    pub dino_tex: String,
 }
 
 impl Build {
@@ -134,13 +137,17 @@ impl Build {
             let v = marker.get(key).map(String::as_str);
             known(v.filter(|v| v.len() == 64 && v.bytes().all(|b| b.is_ascii_hexdigit())))
         };
-        let model_tex = kv(info).remove("model_tex");
+        let mut info = kv(info);
+        let model_tex = info.remove("model_tex");
+        let dino_tex = info.remove("dino_tex").or_else(|| model_tex.clone());
+        let size = |v: Option<String>| known(v.as_deref().filter(|v| v.parse::<u32>().is_ok()));
         Self {
             commit: known(Some(commit)),
             tree: known(Some(tree)),
             app_sha256: sha256("app_sha256"),
             pack_sha256: sha256("pack_sha256"),
-            model_tex: known(model_tex.as_deref().filter(|v| v.parse::<u32>().is_ok())),
+            model_tex: size(model_tex),
+            dino_tex: size(dino_tex),
         }
     }
 
@@ -149,8 +156,14 @@ impl Build {
             "# build: commit {}, tree {}\n\
              # 3dsx sha256: {}\n\
              # pack sha256: {}\n\
-             # model_tex: {}\n",
-            self.commit, self.tree, self.app_sha256, self.pack_sha256, self.model_tex
+             # model_tex: {}\n\
+             # dino_tex: {}\n",
+            self.commit,
+            self.tree,
+            self.app_sha256,
+            self.pack_sha256,
+            self.model_tex,
+            self.dino_tex
         )
     }
 }
@@ -344,10 +357,23 @@ mod tests {
             build.lines(),
             format!(
                 "# build: commit 7085c3eb, tree dirty\n# 3dsx sha256: {app}\n\
-                 # pack sha256: {pack}\n# model_tex: 64\n"
+                 # pack sha256: {pack}\n# model_tex: 64\n# dino_tex: 64\n"
             )
         );
         assert_eq!(Source::read(&marker, "").label(), "jphl");
+    }
+
+    #[test]
+    fn a_header_records_the_dinosaur_skin_size_when_it_differs() {
+        let info = "model_tex = 64\ndino_tex = 128\n";
+        let build = Build::read("432de42a", "clean", "", info);
+        assert_eq!(
+            (build.model_tex.as_str(), build.dino_tex.as_str()),
+            ("64", "128")
+        );
+        assert!(build
+            .lines()
+            .ends_with("# model_tex: 64\n# dino_tex: 128\n"));
     }
 
     #[test]
@@ -355,7 +381,8 @@ mod tests {
         let build = Build::read("", "", "c2rs benchmark install\nsource = vanilla\n", "");
         assert_eq!(
             build.lines(),
-            "# build: commit -, tree -\n# 3dsx sha256: -\n# pack sha256: -\n# model_tex: -\n"
+            "# build: commit -, tree -\n# 3dsx sha256: -\n# pack sha256: -\n\
+             # model_tex: -\n# dino_tex: -\n"
         );
         let bad = Build::read(
             "a",
@@ -364,8 +391,8 @@ mod tests {
             "model_tex = x",
         );
         assert_eq!(
-            (bad.app_sha256, bad.pack_sha256, bad.model_tex),
-            ("-".into(), "-".into(), "-".into())
+            (bad.app_sha256, bad.pack_sha256, bad.model_tex, bad.dino_tex),
+            ("-".into(), "-".into(), "-".into(), "-".into())
         );
     }
 

@@ -361,8 +361,9 @@ source and mode with the same value did the same work. After it come:
 The `#` lines before the rows identify the build: `build` (the app's commit
 and whether its tree had changes), `3dsx sha256` and `pack sha256` (the files
 as the builder installed them; a file replaced by hand afterwards is not
-noticed) and `model_tex` (the pack's model texture size). `-` means the app,
-builder or cooker that made that part did not record it.
+noticed), `model_tex` (the hunter's model texture size) and `dino_tex` (the
+dinosaurs' skin size; equal to `model_tex` when the pack does not set it). `-`
+means the app, builder or cooker that made that part did not record it.
 
 Each scene also has two `# mem` lines, `start` (before it loads) and `loaded`
 (before its first frame), in KiB: `heap_used`, `heap_free`, `heap_largest`
