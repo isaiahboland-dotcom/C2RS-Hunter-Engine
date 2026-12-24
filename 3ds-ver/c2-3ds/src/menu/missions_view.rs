@@ -146,12 +146,57 @@ pub fn wrap(s: &str, n: usize) -> Vec<String> {
     out
 }
 
+/// `s` in at most `n` characters: whole, or cut and ended with `...`.
+pub fn fit(s: &str, n: usize) -> String {
+    if s.chars().count() <= n {
+        return s.into();
+    }
+    let head: String = s.chars().take(n.saturating_sub(3)).collect();
+    format!("{}...", head.trim_end())
+}
+
+/// A row's gear line: at most two lines of [`ROW_CHARS`], broken between
+/// words; what does not fit ends in `...` after a whole word (the top
+/// screen lists it all).
+pub fn gear_rows(gear: &str) -> Vec<String> {
+    let mut lines = wrap(gear, ROW_CHARS);
+    if lines.len() > 2 {
+        lines.truncate(2);
+        let last = &mut lines[1];
+        while last.len() + 3 > ROW_CHARS {
+            let Some(at) = last.rfind(' ') else { break };
+            last.truncate(at);
+        }
+        let kept = last.trim_end_matches([',', '+', ' ']).len();
+        last.truncate(kept);
+        *last = fit(&format!("{last}..."), ROW_CHARS);
+    }
+    lines
+}
+
+/// The characters of a row's name, left of a price or lock of `tag`
+/// characters (0: none).
+pub fn name_room(tag: usize) -> usize {
+    if tag == 0 {
+        ROW_CHARS
+    } else {
+        ROW_CHARS - tag - 1
+    }
+}
+
 // The bottom screen.
 pub const TAB_EASY: [f32; 4] = [8.0, 20.0, 150.0, 20.0];
 pub const TAB_HARD: [f32; 4] = [162.0, 20.0, 150.0, 20.0];
 pub const ROW_TOP: f32 = 44.0;
 pub const ROW_H: f32 = 38.0;
 pub const VISIBLE: usize = 4;
+/// Characters across a row at 8 px.
+pub const ROW_CHARS: usize = 36;
+/// Down a row: its name, its two gear lines and its bar (top and height).
+pub const NAME_Y: f32 = 3.0;
+pub const GEAR_Y: [f32; 2] = [12.0, 21.0];
+pub const BAR_Y: f32 = 30.0;
+pub const BAR_H: f32 = 4.0;
 pub const BACK: [f32; 4] = [4.0, 212.0, 76.0, 24.0];
 pub const UP: [f32; 4] = [100.0, 212.0, 56.0, 24.0];
 pub const DOWN: [f32; 4] = [164.0, 212.0, 56.0, 24.0];
@@ -401,6 +446,48 @@ mod tests {
         assert_eq!(scroll(5, 2, 10), 2);
         assert_eq!(scroll(9, 9, 10), 6);
         assert_eq!(scroll(3, 0, 2), 0);
+    }
+
+    #[test]
+    fn a_long_name_is_cut_with_dots_clear_of_the_tag() {
+        assert_eq!(fit("FIRST BLOOD", name_room(6)), "FIRST BLOOD");
+        let long = "THE LONG WALK TO THE FROZEN PEAKS";
+        assert_eq!(fit(long, name_room(0)), long);
+        assert_eq!(fit(long, name_room(6)), "THE LONG WALK TO THE FROZE...");
+        assert_eq!(fit(long, name_room(8)).chars().count(), name_room(8));
+    }
+
+    #[test]
+    fn gear_breaks_between_words_on_two_lines() {
+        assert_eq!(gear_rows("PISTOL"), ["PISTOL"]);
+        assert_eq!(
+            gear_rows("RIFLE, SNIPER RIFLE, DB SHOTGUN + RADAR"),
+            ["RIFLE, SNIPER RIFLE, DB SHOTGUN +", "RADAR"]
+        );
+        let all = "PISTOL, SHOTGUN, DB SHOTGUN, X-BOW, RIFLE, SNIPER RIFLE + CAMOUFLAGE, \
+                   RADAR, COVER SCENT, DOUBLE AMMO";
+        let lines = gear_rows(all);
+        assert_eq!(lines.len(), 2);
+        assert!(lines.iter().all(|l| l.len() <= ROW_CHARS), "{lines:?}");
+        assert!(lines[1].ends_with("..."), "{lines:?}");
+        // Every word shown is one of the gear's own, whole.
+        for w in lines.join(" ").trim_end_matches("...").split_whitespace() {
+            assert!(
+                all.split_whitespace()
+                    .any(|a| a.trim_end_matches(',') == w.trim_end_matches(',')),
+                "{w}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_rows_text_and_bar_stay_inside_it() {
+        const {
+            assert!(NAME_Y + 8.0 <= GEAR_Y[0]);
+            assert!(GEAR_Y[0] + 8.0 <= GEAR_Y[1]);
+            assert!(GEAR_Y[1] + 8.0 <= BAR_Y);
+        }
+        assert!(BAR_Y + BAR_H < row_rect(0)[3]);
     }
 
     #[test]

@@ -384,14 +384,13 @@ impl Menu {
         let m = &self.missions.list[row.index].mission;
         let x = 176.0;
         let line = |i: usize| 22.0 + i as f32 * 12.0;
-        let cut = |s: &str, n: usize| s.chars().take(n).collect::<String>();
         c.text(
             gpu,
             x,
             line(0),
             1.0,
             HI(),
-            &cut(&row.title.to_uppercase(), 27),
+            &mv::fit(&row.title.to_uppercase(), 27),
         );
         let status: (String, Rgba) = match (row.done, row.bar) {
             (true, _) if row.best > 0 => (
@@ -486,22 +485,6 @@ impl Menu {
         );
         c.flush(gpu);
         let dim = row.lock.is_some();
-        let (name, gear) = (
-            row.title
-                .to_uppercase()
-                .chars()
-                .take(24)
-                .collect::<String>(),
-            row.gear.to_uppercase().chars().take(37).collect::<String>(),
-        );
-        c.text(
-            gpu,
-            r[0] + 6.0,
-            r[1] + 4.0,
-            1.0,
-            if dim { FAINT() } else { HI() },
-            &name,
-        );
         // The price or lock, right aligned.
         let tag = match (&row.lock, row.cost) {
             (Some(Lock::EasyFirst), _) => Some(("LOCKED".to_string(), LO())),
@@ -509,24 +492,37 @@ impl Menu {
             (None, cost) if cost > 0 => Some((format!("{cost} PTS"), AMBER)),
             _ => None,
         };
+        let room = mv::name_room(tag.as_ref().map_or(0, |(t, _)| t.len()));
+        c.text(
+            gpu,
+            r[0] + 6.0,
+            r[1] + mv::NAME_Y,
+            1.0,
+            if dim { MD() } else { HI() },
+            &mv::fit(&row.title.to_uppercase(), room),
+        );
         if let Some((t, col)) = tag {
             c.text(
                 gpu,
                 r[0] + r[2] - 6.0 - t.len() as f32 * 8.0,
-                r[1] + 4.0,
+                r[1] + mv::NAME_Y,
                 1.0,
                 col,
                 &t,
             );
         }
-        c.text(gpu, r[0] + 6.0, r[1] + 15.0, 1.0, MD(), &gear);
-        // The bar: empty until completed, then green; red once failed.
-        let bar = [r[0] + 6.0, r[1] + r[3] - 8.0, r[2] - 12.0, 5.0];
-        c.rect(bar, FAINT());
+        for (line, y) in mv::gear_rows(&row.gear.to_uppercase())
+            .iter()
+            .zip(mv::GEAR_Y)
+        {
+            c.text(gpu, r[0] + 6.0, r[1] + y, 1.0, MD(), line);
+        }
+        // The bar: an empty well until completed, then green; red once failed.
+        let bar = [r[0] + 6.0, r[1] + mv::BAR_Y, r[2] - 12.0, mv::BAR_H];
         match row.bar {
             Bar::Green => c.rect(bar, GREEN),
             Bar::Red => c.rect(bar, RED),
-            Bar::Empty => {}
+            Bar::Empty => frame(c, bar, BG(), LO()),
         }
         c.flush(gpu);
     }
