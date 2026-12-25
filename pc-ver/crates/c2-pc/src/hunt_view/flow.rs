@@ -58,6 +58,8 @@ pub(super) struct Flow {
     pub screens: HuntScreens,
     /// What a failed save holds back.
     after: Option<After>,
+    /// The player knows that a hunt given up may still show up as saved.
+    warned: bool,
 }
 
 impl Flow {
@@ -69,6 +71,7 @@ impl Flow {
             queued: Vec::new(),
             screens: Self::field_screens(),
             after: None,
+            warned: false,
         }
     }
 
@@ -95,7 +98,7 @@ impl Flow {
             best_score: crate::save::best_score(&self.books.rec),
         })?;
         // A mission whose trophies are off keeps the room as it was.
-        let room = (completed && hunt.saves_room()).then(|| hunt.room.clone());
+        let room = hunt.take_trophies(completed);
         let files = (self.books.sav.as_path(), self.books.rec.as_path());
         let id = lock(&self.books.queue).push(files, room, done.record, held);
         self.queued.push(id);
@@ -163,6 +166,7 @@ impl Flow {
         self.banked = false;
         self.screens = Self::field_screens();
         self.after = None;
+        self.warned = false;
     }
 
     /// DHC OS: the screens follow the hunt, which is finished and saved
@@ -200,7 +204,20 @@ impl Flow {
             }
             Command::DropSave => {
                 let after = self.after.take()?;
-                lock(&self.books.queue).discard(&self.queued);
+                // The collection's file may hold the hunt already: if it
+                // can't be taken back out, the player is told once.
+                let given_up = lock(&self.books.queue).discard(&self.queued, self.warned);
+                if let Err(e) = given_up {
+                    self.warned = true;
+                    let restarts = matches!(after, After::Restart);
+                    self.after = Some(after);
+                    let line = c2_core::text::trf(
+                        c2_core::text::Key::TrophyArchiveHuntMayReturn,
+                        &[&e.shown],
+                    );
+                    self.screens.save_failed(line, restarts);
+                    return None;
+                }
                 Some(match after {
                     After::Restart => Step::Restart,
                     _ => self.over(),
@@ -225,7 +242,9 @@ impl Flow {
             return None;
         }
         match after {
-            After::Recap(summary) => {
+            After::Recap(mut summary) => {
+                let places = lock(&self.books.queue).take_places(&self.queued);
+                summary.place_overflow(&places);
                 self.screens.show_recap(*summary, !from_menu);
                 None
             }

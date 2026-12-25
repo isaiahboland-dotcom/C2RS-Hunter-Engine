@@ -1,8 +1,8 @@
 //! Recovery copies: where a hunt that could not be saved goes before it would
 //! be dropped (as the game closes, or the console gives up its card).
 //!
-//! A folder holds numbered copies: `0007-trophy00.sav`, `0007-trophy00.rec`
-//! and `0007.txt`, which names the hunter and where each file belongs, with
+//! A folder holds numbered copies: `0007-trophy00.sav`, `0007-trophy00.trm`
+//! (with a trophy collection), `0007-trophy00.rec` and `0007.txt`, which names the hunter and where each file belongs, with
 //! `index.txt` listing them oldest first. A copy only takes names nothing
 //! has, each file is written beside itself and renamed into place
 //! (`save_file::replace`), and the oldest go once there are more than
@@ -43,6 +43,8 @@ pub struct Unsaved<'a> {
     pub rec: &'a str,
     /// The save that waited (none: only the record's lines did).
     pub room: Option<&'a Save>,
+    /// The trophy collection's file (none: the hunter has none).
+    pub collection: Option<&'a [u8]>,
     pub record: Option<RecordCopy<'a>>,
     /// The hunter's save as far as known, to say whose the copy is.
     pub hunter: Option<&'a Save>,
@@ -74,6 +76,11 @@ pub fn keep(disk: &mut dyn Disk, dirs: &[String], unsaved: &Unsaved) -> Result<S
     if let Some(room) = unsaved.room {
         let name = file_name(unsaved.sav).to_string();
         add(name, sav::write(room), format!(" -> {}", unsaved.sav));
+    }
+    if let Some(collection) = unsaved.collection {
+        let trm = save_file::trophy_collection_path(unsaved.sav);
+        let name = file_name(&trm).to_string();
+        add(name, collection.to_vec(), format!(" -> {trm}"));
     }
     let name = file_name(unsaved.rec).to_string();
     match unsaved.record {

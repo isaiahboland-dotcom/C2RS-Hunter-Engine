@@ -6,6 +6,8 @@
 
 use c2_core::area::TimeOfDay;
 use c2_core::dino::DinoInfo;
+use c2_core::save_file::trophies::Commit;
+use c2_core::save_queue::console::Opened;
 use c2_core::text::{tr, trf, Key};
 use c2_core::trophy_collection::{
     Trophy, TrophyCollection, TrophyError, TrophySource, ARCHIVE_CAP_N3DS, ROOM_SLOTS,
@@ -307,7 +309,17 @@ impl Menu {
     }
 
     pub(super) fn open_trophy_choice(&mut self) {
-        let collection = crate::save::load_trophy_collection(&self.save);
+        let collection = match crate::save::open_collection(&self.save) {
+            Opened::Open(hunter) => hunter.collection,
+            Opened::ViewOnly(_) => {
+                self.message = Some(tr(Key::TrophyArchiveHuntNotSavedYet).into());
+                return;
+            }
+            Opened::Closed(why) => {
+                self.message = Some(trf(Key::TrophyArchiveArchiveClosed, &[&why]));
+                return;
+            }
+        };
         let species = self.build_archive_species();
         self.archive_screen = Some(Box::new(ArchiveScreen::new(collection, species)));
         self.step = Step::TrophyChoice;
@@ -342,11 +354,28 @@ impl Menu {
         }
     }
 
+    /// Writes the change the screen made; one that can't be is taken back.
     fn persist_archive(&mut self) {
-        let Some(scr) = self.archive_screen.as_ref() else {
+        let Some(scr) = self.archive_screen.as_mut() else {
             return;
         };
-        let _ = crate::save::store_trophy_collection(&scr.collection, &mut self.save);
+        let changed = scr.collection.clone();
+        match crate::save::change_collection(&self.save, |c| {
+            *c = changed;
+            Ok(())
+        }) {
+            Commit::Done((), hunter) | Commit::KeptWillRetry((), hunter, _) => {
+                self.save = hunter.save;
+            }
+            Commit::Refused(_) => {
+                if let Opened::Open(hunter) | Opened::ViewOnly(hunter) =
+                    crate::save::open_collection(&self.save)
+                {
+                    scr.collection = hunter.collection;
+                }
+                scr.notice = Some(tr(Key::TrophyArchiveNotSavedRevertedShort).into());
+            }
+        }
     }
 
     pub fn trophy_archive_input(&mut self, k: Keys, tap: Option<(f32, f32)>) -> Option<Setup> {

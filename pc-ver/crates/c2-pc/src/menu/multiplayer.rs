@@ -152,6 +152,10 @@ fn session_refusal() -> Option<String> {
 impl Menu {
     /// Opens `Screen::Multiplayer` and starts LAN discovery.
     pub(super) fn open_multiplayer(&mut self) {
+        // Its hunts keep trophies too.
+        if !self.trophies_ready() {
+            return;
+        }
         self.mp.field = None;
         self.mp.tab = if self.mp.session.is_some() {
             MpTab::Lobby

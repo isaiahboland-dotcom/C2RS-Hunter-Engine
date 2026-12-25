@@ -5,14 +5,17 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use c2_core::area::Area;
+use c2_core::dhc::hunt_end::Page;
 use c2_core::dino::Herd;
 use c2_core::game::{
-    DeathCam, Hunt, HuntInput, HuntOptions, Outcome, WeaponAnims, WeaponInfo, Weapons,
+    DeathCam, Hunt, HuntInput, HuntOptions, Outcome, TrophyFate, WeaponAnims, WeaponInfo, Weapons,
 };
 use c2_core::player::Player;
 use c2_core::record::Record;
 use c2_core::rng::MsRand;
+use c2_core::trophy_collection::{CollectionFile, TrophyCollection, TrophyPlatform};
 use c2_formats::bits::Bits;
+use c2_formats::sav::TrophyItem;
 use c2_pad::Action as Pad;
 use winit::keyboard::KeyCode;
 
@@ -620,4 +623,111 @@ fn a_session_hunt_already_saved_for_the_results_still_closes_in_both_looks() {
             assert!(flow.done);
         }
     }
+}
+
+/// A hunt whose room was full, with `overflow` trophies more, left alive.
+fn full_room_hunt(overflow: i32) -> Hunt {
+    let (area, mut hunt) = hunt();
+    hunt.multi_trophy_room = true;
+    for (i, stand) in hunt.room.bodies.iter_mut().enumerate() {
+        *stand = trophy(1000 + i as i32);
+    }
+    for i in 0..overflow {
+        hunt.overflow_trophies.push(trophy(i + 1));
+        hunt.kills.push(c2_core::game::HuntKill {
+            ctype: 0,
+            score: i + 1,
+            range: 1.0,
+            weapon: 0,
+            scale: 1.0,
+            tranq: false,
+            off_target: false,
+            trophy: TrophyFate::Overflow,
+        });
+    }
+    hunt.press_escape();
+    hunt.confirm_exit();
+    run(&area, &mut hunt, 4_100);
+    assert_eq!(hunt.outcome(), Some(Outcome::Exited));
+    hunt
+}
+
+fn trophy(score: i32) -> TrophyItem {
+    TrophyItem {
+        ctype: 1,
+        score,
+        ..Default::default()
+    }
+}
+
+/// What the recap shown says of each kill's trophy.
+fn recap_fates(flow: &Flow) -> Vec<TrophyFate> {
+    match flow.screens.dialog().map(|d| d.page()) {
+        Some(Page::Recap { summary, .. }) => summary.kills.iter().map(|k| k.trophy).collect(),
+        other => panic!("no recap: {other:?}"),
+    }
+}
+
+fn collection(dir: &Dir) -> Option<TrophyCollection> {
+    let bytes = std::fs::read(dir.0.join("trophy00.trm")).ok()?;
+    let file = CollectionFile::decode(&bytes, TrophyPlatform::current()).expect("readable");
+    Some(file.collection)
+}
+
+#[test]
+fn full_room_hunt_goes_to_the_archive() {
+    for dhc in [false, true] {
+        let dir = Dir::new("overflow");
+        let mut hunt = full_room_hunt(2);
+        let mut flow = Flow::new(dir.books());
+        flow.after_ticks(&mut hunt, dhc, true);
+        let kept = collection(&dir).expect("a collection");
+        let scores = |t: &[TrophyItem]| t.iter().map(|t| t.score).collect::<Vec<_>>();
+        assert_eq!(scores(&kept.archive.trophies), [1, 2]);
+        let bytes = std::fs::read(dir.0.join("trophy00.sav")).expect("saved");
+        let save = c2_formats::sav::parse(&bytes).expect("a save");
+        assert_eq!(save.bodies[23].score, 1023, "no stand is written over");
+        if dhc {
+            assert_eq!(recap_fates(&flow), [TrophyFate::Archived; 2]);
+        }
+    }
+}
+
+#[test]
+fn full_room_and_archive_leaves_it_waiting() {
+    let dir = Dir::new("waiting");
+    let cap = TrophyPlatform::current().archive_cap();
+    let save = c2_core::profile::new_player("t", 0, 0);
+    let mut held = TrophyCollection::migrate_from_legacy(&save, TrophyPlatform::current());
+    for i in 1..cap as i32 {
+        held.archive.push(trophy(i)).expect("space");
+    }
+    std::fs::write(dir.0.join("trophy00.sav"), c2_formats::sav::write(&save)).expect("written");
+    let bytes = CollectionFile::encode(&held, None);
+    std::fs::write(dir.0.join("trophy00.trm"), bytes).expect("written");
+    let mut flow = Flow::new(dir.books());
+    flow.after_ticks(&mut full_room_hunt(2), true, true);
+    assert_eq!(
+        recap_fates(&flow),
+        [TrophyFate::Archived, TrophyFate::Waiting]
+    );
+    let kept = collection(&dir).expect("a collection");
+    assert_eq!((kept.archive.len(), kept.pending_overflow.len()), (cap, 1));
+}
+
+#[test]
+fn a_dropped_hunt_keeps_no_overflow() {
+    // Died.
+    let dir = Dir::new("overflow-died");
+    let mut hunt = full_room_hunt(1);
+    die(&mut hunt, 12_001);
+    Flow::new(dir.books()).after_ticks(&mut hunt, false, true);
+    assert!(collection(&dir).is_none() && !dir.saved());
+    // Given up for a new one.
+    let dir = Dir::new("overflow-restart");
+    let (_, mut hunt) = self::hunt();
+    hunt.multi_trophy_room = true;
+    hunt.overflow_trophies.push(trophy(1));
+    Flow::new(dir.books()).restart(&mut hunt);
+    assert!(collection(&dir).is_none() && !dir.saved());
 }

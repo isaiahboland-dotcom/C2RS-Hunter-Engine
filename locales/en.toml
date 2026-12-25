@@ -2911,7 +2911,7 @@ renamed_room = "Renamed to {0}."
 deleted_room_moved = "Deleted room ({0} moved to Archive)."
 # Shown on: PC, Android
 deleted_room = "Deleted room."
-# Shown on: PC, Android
+# Shown on: PC, Android, 3DS, Wii U
 # Arguments: {0} = stored, {1} = limit
 moved_to_archive = "Moved to Archive ({0}/{1})."
 # Shown on: PC, Android
@@ -2923,6 +2923,68 @@ moved_to_room = "Moved to {0}."
 swapped = "Trophies swapped."
 # Shown on: PC, Android
 trophy_deleted = "Trophy deleted."
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = stored, {1} = limit
+archive_full = "Archive is full ({0}/{1}) - use Swap With"
+# Shown on: 3DS
+# Arguments: {0} = stored, {1} = limit
+# width limit: 38 characters
+archive_full_short = "Archive full ({0}/{1}): use Swap With"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit: 38 characters
+room_full_in_hunt = "Trophy Room full: goes to the Archive"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = reason
+archive_closed = "Archive can't be read: {0}"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit: 38 characters
+closed_rules = "Hunts use the original trophy rules"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = reason
+not_saved_reverted = "Not saved, nothing changed: {0}"
+# Shown on: 3DS
+# width limit: 38 characters
+not_saved_reverted_short = "Not saved, nothing changed"
+# Shown on: PC, Android, 3DS
+# width limit: 38 characters
+hunt_not_saved_yet = "A hunt is still not saved: view only"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = reason
+hunt_may_return = "This hunt may still show up as saved: {0}"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_title = "No space for this trophy"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = trophies
+waiting_count = "{0} waiting"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_replace = "Keep it, replace another"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = animal
+# width limit: 38 characters with a short name
+waiting_replace_ask = "{0} will be deleted. Replace it?"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = animal
+waiting_discard_ask = "{0} will be deleted. Discard it?"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_make_space = "Make space"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_put_on_stand = "Put on a stand"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_discard = "Discard"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_later = "Later"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit: 38 characters
+waiting_before_hunt = "Settle waiting trophies first"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = used, {1} = total
+tab_room_short = "Room {0}/{1}"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = stored, {1} = limit
+tab_archive_short = "Archive {0}/{1}"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = rooms
+other_rooms = "{0} more rooms are kept for the PC"
 # Shown on: PC, Android
 view = "View"
 # Shown on: PC, Android
@@ -2931,7 +2993,7 @@ edit = "Edit"
 rename = "Rename"
 # Shown on: PC, Android
 delete_room = "Delete Room"
-# Shown on: PC, Android
+# Shown on: PC, Android, 3DS, Wii U
 move_to_archive = "Move to Archive"
 # Shown on: PC, Android
 move_to_room = "Move to Room"
@@ -3071,9 +3133,6 @@ archive = "Archive"
 # Shown on: PC, Android
 no_swap_targets = "No occupied trophies available to swap here."
 # Shown on: PC, Android, 3DS, Wii U
-# Arguments: {0} = stored, {1} = limit
-overflow_notice = "Trophy Room full - sent to Archive ({0}/{1})"
-# Shown on: PC, Android, 3DS, Wii U
 error_empty_trophy = "trophy slot is empty (ctype 0)"
 # Shown on: PC, Android, 3DS, Wii U
 # Arguments: {0} = room
@@ -3192,6 +3251,9 @@ screenshot_failed = "Screenshot failed"
 # Shown on: PC, Android
 # Arguments: {0} = {name:}, {1} = {:}
 could_not_write_name = "Could not write {0}: {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}, {1} = {:}
+could_not_read_name = "Could not read {0}: {1}"
 # Arguments: {0} = {name:}, {1} = {why:}
 could_not_write = "Could not write {0}: {1}"
 it_is_there_but_is = "it is there but is not a readable save"
@@ -4150,8 +4212,8 @@ stand = "stand {0}"
 stand_replaced = "stand {0} (replaced)"
 no_free_stand = "no free stand"
 replaced_later = "replaced later"
-# Shown on: PC, Android
-overflow_archive = "overflow (archive)"
+overflow_archive = "to Archive"
+overflow_waiting = "waiting"
 you_died = "You Died!"
 hunt_forfeited = "Hunt Forfeited"
 survival_ended = "Survival Ended"

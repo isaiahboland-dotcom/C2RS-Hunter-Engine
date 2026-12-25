@@ -8,6 +8,8 @@
 mod format;
 mod ops;
 
+pub use format::{CollectionFile, Fingerprint, StagedSave};
+
 #[cfg(test)]
 mod tests;
 
@@ -217,20 +219,12 @@ pub struct PendingTrophy {
     pub trophy: Trophy,
 }
 
-/// Result of routing a trophy earned during a hunt.
-#[derive(Debug, Clone, PartialEq)]
-pub enum OverflowOutcome {
-    /// Placed directly onto an empty stand in the active room.
-    PlacedInRoom { room_id: RoomId, slot: usize },
-    /// Active room was full; trophy was routed to the archive.
-    SentToArchive {
-        archive_index: usize,
-        archive_count: usize,
-        archive_cap: usize,
-        notification: String,
-    },
-    /// Active room and archive were both full; user must swap or discard.
-    SwapOrDiscard(PendingTrophy),
+/// Where a hunt's trophy that found no stand went.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Place {
+    Archive,
+    /// The Archive is full: the player decides.
+    Waiting,
 }
 
 /// Where a trophy moved or swapped into a room slot comes from.

@@ -12,12 +12,24 @@ use alloc::vec::Vec;
 
 use super::{Buttons, Command, Due, HuntScreens, RecapText, Targets, Touch};
 use crate::game::{Ending, Hunt, HuntEnd, HuntRecord, HuntSummary, Outcome};
+use crate::save_file::trophies::{HuntSaved, HuntUnsaved, Kept};
+use crate::trophy_collection::Trophy;
 use c2_formats::sav::Save;
 
 /// A console's writes. Errors are the line the screen shows.
 pub trait Store {
-    /// Writes the save of a hunt left alive (`survival`: of a survival).
-    fn save_room(&mut self, room: &Save, survival: bool) -> Result<(), String>;
+    /// Writes the save of a hunt left alive (`survival`: of a survival) with
+    /// the trophies that found no stand in its room
+    /// (`save_file::trophies::store_hunt`).
+    fn save_room(
+        &mut self,
+        room: &Save,
+        overflow: &[Trophy],
+        survival: bool,
+    ) -> Result<HuntSaved, HuntUnsaved>;
+    /// The player gives up a hunt the collection's file already holds
+    /// (`save_file::trophies::withdraw`).
+    fn withdraw(&mut self, undo: &[u8]) -> Result<(), String>;
     /// Whether [`save_room`](Self::save_room) writes a survival's save, as
     /// its recap says.
     fn keeps_survival(&self) -> bool {
@@ -74,6 +86,9 @@ enum After {
 pub struct Unsaved {
     /// The save of a hunt left alive, and whether it was a survival.
     pub room: Option<(Box<Save>, bool)>,
+    /// The trophies that found no stand in the room, until the collection's
+    /// file holds them.
+    pub overflow: Vec<Trophy>,
     pub record: Option<HuntRecord>,
 }
 
@@ -84,6 +99,12 @@ pub struct Console {
     screens: HuntScreens,
     touch: Touch,
     unsaved: Unsaved,
+    /// Where the hunt's overflow went.
+    places: HuntSaved,
+    /// The collection's file before it held the hunt, while the save waits.
+    undo: Option<Vec<u8>>,
+    /// Taking the hunt back out of it failed, and the screen has said so.
+    warned: bool,
     /// What a failed save holds back.
     after: Option<After>,
     /// The recap shown, in words.
@@ -116,6 +137,9 @@ impl Console {
             screens,
             touch: Touch::default(),
             unsaved: Unsaved::default(),
+            places: HuntSaved::new(),
+            undo: None,
+            warned: false,
             after: None,
             recap: None,
             ending: None,
@@ -242,9 +266,9 @@ impl Console {
             best_score: 0,
         })?;
         // A mission whose trophies are off keeps the room as it was.
-        if completed && hunt.saves_room() {
-            self.unsaved.room = Some((Box::new(hunt.room.clone()), survival));
-        }
+        let (room, overflow) = hunt.take_trophies(completed);
+        self.unsaved.room = room.map(|room| (Box::new(room), survival));
+        self.unsaved.overflow = overflow;
         self.unsaved.record = done.record;
         self.ending = Some(done.summary.ending);
         Some(done.summary)
@@ -254,8 +278,23 @@ impl Console {
     /// stays queued, and nothing written is written again.
     fn save(&mut self, store: &mut dyn Store) -> Result<(), String> {
         if let Some((room, survival)) = &self.unsaved.room {
-            store.save_room(room, *survival)?;
+            match store.save_room(room, &self.unsaved.overflow, *survival) {
+                Ok(places) => {
+                    self.places.extend(places);
+                    self.undo = None;
+                }
+                Err(HuntUnsaved { why, kept }) => {
+                    if let Some(Kept { places, undo }) = kept {
+                        self.places.extend(places);
+                        self.unsaved.overflow.clear();
+                        // The first is the file without the hunt.
+                        self.undo.get_or_insert(undo);
+                    }
+                    return Err(why);
+                }
+            }
             self.unsaved.room = None;
+            self.unsaved.overflow.clear();
         }
         if let Some(lines) = &self.unsaved.record {
             store.add_record(lines)?;
@@ -284,6 +323,17 @@ impl Console {
             }
             Command::DropSave => {
                 let after = self.after.take()?;
+                if let Some(Err(why)) = self.undo.as_ref().map(|undo| store.withdraw(undo)) {
+                    if !core::mem::replace(&mut self.warned, true) {
+                        let restarts = matches!(after, After::Restart);
+                        self.after = Some(after);
+                        let line =
+                            crate::text::trf(crate::text::Key::TrophyArchiveHuntMayReturn, &[&why]);
+                        self.screens.save_failed(line, restarts);
+                        return None;
+                    }
+                }
+                self.undo = None;
                 self.unsaved = Unsaved::default();
                 self.dropped = true;
                 Some(self.end(match after {
@@ -305,7 +355,8 @@ impl Console {
             return None;
         }
         match after {
-            After::Recap(summary) => {
+            After::Recap(mut summary) => {
+                summary.place_overflow(&self.places);
                 let words = summary.recap_keeping(store.keeps_survival());
                 self.recap = Some(Box::new(words));
                 self.screens.show_recap(*summary, false);

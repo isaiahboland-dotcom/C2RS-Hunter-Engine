@@ -17,9 +17,13 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use c2_core::record::Record;
+use c2_core::save_file::trophies::would_store;
 use c2_core::save_file::Disk;
 use c2_core::save_queue::{recovery, Rescuer};
+use c2_core::trophy_collection::{Trophy, TrophyPlatform};
 use c2_formats::sav::{self, Save};
+
+use super::collection::SlotFiles;
 
 /// The places this run uses instead of the desktop's.
 static PLACES: OnceLock<Vec<PathBuf>> = OnceLock::new();
@@ -196,6 +200,16 @@ impl Rescuer<PathBuf> for Folders {
 
     fn record_now(&mut self, path: &PathBuf) -> Result<Record, String> {
         super::read_record(path).map_err(|e| format!("{e:#}"))
+    }
+
+    fn collection_as_written(
+        &mut self,
+        path: &PathBuf,
+        room: Option<&Save>,
+        overflow: &[Trophy],
+    ) -> (Option<Vec<u8>>, Option<String>) {
+        let mut files = SlotFiles::new(path);
+        would_store(&mut files, TrophyPlatform::current(), room, overflow)
     }
 
     fn disk(&mut self) -> &mut dyn Disk {

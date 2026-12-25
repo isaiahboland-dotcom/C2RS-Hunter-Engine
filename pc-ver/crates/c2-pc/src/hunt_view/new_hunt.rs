@@ -163,6 +163,7 @@ impl HuntView {
             opts.starting_budget = setup.survival_budget;
             hunt.start_survival(area, opts);
         }
+        hunt.multi_trophy_room = keeps_overflow(setup);
         hunt.clock = local_clock();
         hunt.area_no = setup
             .map
@@ -171,6 +172,17 @@ impl HuntView {
             .map_or(0, |n| n as i32);
         hunt
     }
+}
+
+/// Whether the trophies a full room has no stand for go to the Archive: the
+/// option is on, the hunt keeps trophies and the hunter's collection can be
+/// read. Else the original rules.
+pub(super) fn keeps_overflow(setup: &HuntSetup) -> bool {
+    setup.pc.multi_trophy_room != 0
+        && !setup.trophy()
+        && setup.survival.is_none()
+        && !setup.observer
+        && crate::save::collection::takes_overflow(setup.reg)
 }
 
 /// The herd: the trophies in the room; else the dialect's spawn tables or

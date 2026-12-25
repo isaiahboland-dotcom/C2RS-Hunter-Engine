@@ -32,6 +32,7 @@ fn copy(disk: &mut Card, dirs: &[String], score: i32) -> Result<String, String> 
         &Unsaved {
             sav: SAV,
             rec: REC,
+            collection: None,
             room: Some(&save),
             record: Some(RecordCopy::Whole(&record)),
             hunter: Some(&save),
@@ -160,6 +161,7 @@ fn nothing_to_keep_writes_nothing() {
     let none = Unsaved {
         sav: SAV,
         rec: REC,
+        collection: None,
         room: None,
         record: None,
         hunter: None,
@@ -204,8 +206,20 @@ fn closing_with_a_save_waiting_keeps_a_copy_of_the_files_as_they_would_be() {
     lines("AREA3").apply(&mut old);
     card.put(REC, old.write().as_bytes());
     card.bad.push("sd:/c2rs/".into());
-    s.hunt(&mut card, SAV, REC, Some(room(10)), Some(lines("AREA1")));
-    s.hunt(&mut card, SAV, REC, Some(room(30)), Some(lines("AREA2")));
+    s.hunt(
+        &mut card,
+        SAV,
+        REC,
+        (Some(room(10)), Vec::new()),
+        Some(lines("AREA1")),
+    );
+    s.hunt(
+        &mut card,
+        SAV,
+        REC,
+        (Some(room(30)), Vec::new()),
+        Some(lines("AREA2")),
+    );
     let said = s.close(&mut card, &dirs());
     assert!(said.iter().any(|l| l.contains("not saved")), "{said:?}");
     let at = "sd:/c2rs-recovery/c2rs/0001.txt";
@@ -233,7 +247,13 @@ fn closing_with_a_save_waiting_keeps_a_copy_of_the_files_as_they_would_be() {
 fn closing_writes_what_it_can_and_then_keeps_no_copy() {
     let (mut s, mut card) = (Saves::default(), Card::default());
     card.full = true;
-    s.hunt(&mut card, SAV, REC, Some(room(10)), Some(lines("AREA1")));
+    s.hunt(
+        &mut card,
+        SAV,
+        REC,
+        (Some(room(10)), Vec::new()),
+        Some(lines("AREA1")),
+    );
     card.full = false;
     assert!(s.close(&mut card, &dirs()).is_empty());
     assert!(!card.files.iter().any(|f| f.0.contains("recovery")));
@@ -244,7 +264,13 @@ fn a_death_keeps_the_record_and_an_unreadable_one_only_the_new_lines() {
     let (mut s, mut card) = (Saves::default(), Card::default());
     card.put(SAV, &sav::write(&room(5)));
     card.put(REC, &[0xff, 0xfe]);
-    s.hunt(&mut card, SAV, REC, None, Some(lines("AREA1")));
+    s.hunt(
+        &mut card,
+        SAV,
+        REC,
+        (None, Vec::new()),
+        Some(lines("AREA1")),
+    );
     s.close(&mut card, &dirs());
     let dir = "sd:/c2rs-recovery/c2rs/";
     assert!(card.get(&format!("{dir}0001-trophy00.sav")).is_none());
@@ -262,7 +288,7 @@ fn a_death_keeps_the_record_and_an_unreadable_one_only_the_new_lines() {
 fn a_copy_that_cannot_be_written_is_said_so() {
     let (mut s, mut card) = (Saves::default(), Card::default());
     card.full = true;
-    s.hunt(&mut card, SAV, REC, Some(room(10)), None);
+    s.hunt(&mut card, SAV, REC, (Some(room(10)), Vec::new()), None);
     let said = s.close(&mut card, &dirs());
     assert!(
         said.iter().any(|l| l.contains("no recovery copy")),
@@ -281,7 +307,7 @@ fn a_copy_that_cannot_be_written_is_said_so() {
 fn what_a_screen_held_goes_to_the_queue_and_from_there_to_a_copy() {
     let (mut s, mut card) = (Saves::default(), Card::default());
     card.full = true;
-    s.keep(SAV, REC, Some(room(12)), Some(lines("AREA1")));
+    s.keep(SAV, REC, (Some(room(12)), Vec::new()), Some(lines("AREA1")));
     card.full = false;
     card.bad.push("sd:/c2rs/t".into());
     let said = s.close(&mut card, &dirs());

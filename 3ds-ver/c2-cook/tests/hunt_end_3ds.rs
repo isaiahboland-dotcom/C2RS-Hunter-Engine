@@ -207,7 +207,7 @@ fn dhc_off_a_hunts_end_is_written_and_truthfully_said() {
         let (_, mut hunt) = hunt();
         hunt.room.score = 40;
         let mut written = None;
-        let note = classic_end::keep(&mut hunt, end, &books()).write(|room, lines| {
+        let note = classic_end::keep(&mut hunt, end, &books()).write(|(room, _), lines| {
             written = Some((room.map(|r| r.score), lines.is_some()));
             saved
         });
@@ -215,6 +215,25 @@ fn dhc_off_a_hunts_end_is_written_and_truthfully_said() {
         // Only a hunt left alive writes its save.
         let room = (end == End::Left).then_some(40);
         assert_eq!(written, Some((room, true)), "{end:?}");
+    }
+}
+
+#[test]
+fn overflow_goes_with_the_save_of_a_hunt_left_alive_only() {
+    for end in [End::Left, End::Died, End::Restart, End::Survival] {
+        let (_, mut hunt) = hunt();
+        let trophy = c2_core::trophy_collection::Trophy {
+            ctype: 1,
+            ..Default::default()
+        };
+        hunt.overflow_trophies.push(trophy);
+        let kept = classic_end::keep(&mut hunt, end, &books());
+        assert_eq!(
+            kept.overflow.len(),
+            usize::from(end == End::Left),
+            "{end:?}"
+        );
+        assert_eq!(kept.room.is_some(), end == End::Left);
     }
 }
 

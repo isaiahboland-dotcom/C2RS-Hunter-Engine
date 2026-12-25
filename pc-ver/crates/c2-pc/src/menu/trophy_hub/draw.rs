@@ -243,8 +243,16 @@ impl Menu {
             self.trophy_hub.tab == HubTab::Archive,
         );
 
+        let waiting = self.trophy_hub.waiting();
+        if waiting > 0 {
+            let label = trf(Key::TrophyArchiveWaitingCount, &[&waiting]);
+            self.hub_button(out, &theme, WAITING_BTN, &label, true, false);
+        }
+
         // Main content area.
-        if advanced && self.trophy_hub.room_edit.is_none() {
+        if let Some(why) = &self.trophy_hub.closed {
+            self.draw_closed(out, &theme, why);
+        } else if advanced && self.trophy_hub.room_edit.is_none() {
             match self.trophy_hub.tab {
                 HubTab::Rooms => self.draw_advanced_rooms_carousel(out, &theme),
                 HubTab::Archive => self.draw_advanced_archive_carousel(out, &theme),
@@ -287,7 +295,40 @@ impl Menu {
         // Active modal overlay (if any).
         if let Some(modal) = &self.trophy_hub.modal {
             self.draw_trophy_hub_modal(out, &theme, modal);
+            // An answer refused is said over the box's shade.
+            if let Some((why, true)) = &self.trophy_hub.notice {
+                self.hub_panel(out, &theme, STATUS_RECT, theme.panel_bg, true);
+                self.text(
+                    out,
+                    38.0,
+                    560.0,
+                    12.0,
+                    theme.err_txt,
+                    &truncate_label(why, 96),
+                );
+            }
         }
+    }
+
+    /// In place of the lists: the collection can't be read, and why.
+    fn draw_closed(&self, out: &mut Vec<Sprite>, theme: &HubTheme, why: &str) {
+        self.hub_panel(out, theme, WELL_RECT, theme.well_bg, true);
+        let (x, mut y) = (WELL_RECT.0 + 22.0, WELL_RECT.1 + 32.0);
+        let width = WELL_RECT.2 - 44.0;
+        let mut line = String::new();
+        for word in why.split_whitespace() {
+            let longer = format!("{line} {word}");
+            if !line.is_empty() && self.text_width(14.0, &longer) > width {
+                self.text(out, x, y, 14.0, theme.err_txt, &line);
+                y += 22.0;
+                line = word.to_owned();
+            } else {
+                line = longer.trim_start().to_owned();
+            }
+        }
+        self.text(out, x, y, 14.0, theme.err_txt, &line);
+        let rules = tr(Key::TrophyArchiveClosedRules);
+        self.text(out, x, y + 34.0, 14.0, theme.body, rules);
     }
 
     // -----------------------------------------------------------------------
@@ -392,6 +433,8 @@ impl Menu {
             theme.heading
         };
         let px = if r.3 <= 26.0 { 11.0 } else { 13.0 };
+        // A longer language's words are drawn smaller, not over the edge.
+        let px = px * ((r.2 - 12.0) / self.text_width(px, label).max(1.0)).min(1.0);
         let tw = self.text_width(px, label);
         let tx = r.0 + (r.2 - tw) / 2.0;
         let ty = r.1 + (r.3 - px) / 2.0 - 1.0;

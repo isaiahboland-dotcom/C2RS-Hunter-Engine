@@ -91,6 +91,8 @@ use menu::{button, Menu, PROFILE_RECORD, PROFILE_SAVE};
 
 #[path = "wiiu_debrief/saves.rs"]
 mod saves;
+#[path = "wiiu_debrief/trophies.rs"]
+mod trophies;
 
 fn font() -> ui::Font {
     let bytes = std::env::var("C2_MENU_FONT")
@@ -470,7 +472,7 @@ fn a_survival_keeps_no_save_and_adds_to_the_record() {
         menu: &mut menu,
         disk: &mut card,
     };
-    store.save_room(&room, true).expect("nothing to write");
+    store.save_room(&room, &[], true).expect("nothing to write");
     store.add_record(&lines()).expect("written");
     assert_eq!(menu.room.score, 0);
     assert!(card.get("trophy00.sav").is_none());

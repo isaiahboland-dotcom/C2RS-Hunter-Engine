@@ -389,6 +389,7 @@ impl Menu {
         } else if m.screen == Screen::Register {
             m.boot_before_login();
         }
+        m.offer_waiting_after_hunt();
         Ok(m)
     }
 

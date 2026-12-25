@@ -1,6 +1,7 @@
 //! Positions of everything in the hub on the 800x600 canvas, shared by the
 //! hit tests and the drawing.
 
+use super::label_text::HubButton;
 use super::*;
 
 pub(super) const HUB_BACK_BTN_CLASSIC: Rect = (696.0, 20.0, 80.0, 32.0);
@@ -139,19 +140,35 @@ pub(super) fn room_choice_rect() -> Rect {
     (220.0, 146.0, 360.0, 308.0)
 }
 
-pub(super) fn room_choice_buttons(can_delete: bool) -> Vec<(Rect, &'static str, bool)> {
+pub(super) fn room_choice_buttons(can_delete: bool) -> Vec<(Rect, HubButton, bool)> {
     let (bx, bw, bh, gap) = (256.0, 288.0, 34.0, 10.0);
     let y0 = 224.0;
     let mut btns = vec![
-        ((bx, y0, bw, bh), "View", false),
-        ((bx, y0 + (bh + gap), bw, bh), "Edit", false),
-        ((bx, y0 + 2.0 * (bh + gap), bw, bh), "Rename", false),
+        ((bx, y0, bw, bh), HubButton::View, false),
+        ((bx, y0 + (bh + gap), bw, bh), HubButton::Edit, false),
+        (
+            (bx, y0 + 2.0 * (bh + gap), bw, bh),
+            HubButton::Rename,
+            false,
+        ),
     ];
     if can_delete {
-        btns.push(((bx, y0 + 3.0 * (bh + gap), bw, bh), "Delete Room", true));
-        btns.push(((bx, y0 + 4.0 * (bh + gap), bw, bh), "Cancel", false));
+        btns.push((
+            (bx, y0 + 3.0 * (bh + gap), bw, bh),
+            HubButton::DeleteRoom,
+            true,
+        ));
+        btns.push((
+            (bx, y0 + 4.0 * (bh + gap), bw, bh),
+            HubButton::Cancel,
+            false,
+        ));
     } else {
-        btns.push(((bx, y0 + 3.0 * (bh + gap), bw, bh), "Cancel", false));
+        btns.push((
+            (bx, y0 + 3.0 * (bh + gap), bw, bh),
+            HubButton::Cancel,
+            false,
+        ));
     }
     btns
 }
@@ -180,22 +197,26 @@ pub(super) fn detail_modal_rect() -> Rect {
     (112.0, 126.0, 576.0, 348.0)
 }
 
-pub(super) fn archive_detail_buttons() -> [(Rect, &'static str, bool); 4] {
+pub(super) fn archive_detail_buttons() -> [(Rect, HubButton, bool); 4] {
     [
-        ((136.0, 416.0, 166.0, 34.0), "Move to Trophy Room", false),
-        ((312.0, 416.0, 126.0, 34.0), "Swap With", false),
-        ((448.0, 416.0, 108.0, 34.0), "Delete", true),
-        ((566.0, 416.0, 98.0, 34.0), "Close", false),
+        (
+            (136.0, 416.0, 166.0, 34.0),
+            HubButton::MoveToTrophyRoom,
+            false,
+        ),
+        ((312.0, 416.0, 126.0, 34.0), HubButton::SwapWith, false),
+        ((448.0, 416.0, 108.0, 34.0), HubButton::Delete, true),
+        ((566.0, 416.0, 98.0, 34.0), HubButton::Close, false),
     ]
 }
 
-pub(super) fn room_trophy_buttons() -> [(Rect, &'static str, bool); 5] {
+pub(super) fn room_trophy_buttons() -> [(Rect, HubButton, bool); 5] {
     [
-        ((132.0, 416.0, 134.0, 34.0), "Move to Archive", false),
-        ((274.0, 416.0, 162.0, 34.0), "Move to Room", false),
-        ((444.0, 416.0, 96.0, 34.0), "Swap With", false),
-        ((548.0, 416.0, 68.0, 34.0), "Delete", true),
-        ((624.0, 416.0, 46.0, 34.0), "Close", false),
+        ((132.0, 416.0, 134.0, 34.0), HubButton::MoveToArchive, false),
+        ((274.0, 416.0, 162.0, 34.0), HubButton::MoveToRoom, false),
+        ((444.0, 416.0, 96.0, 34.0), HubButton::SwapWith, false),
+        ((548.0, 416.0, 68.0, 34.0), HubButton::Delete, true),
+        ((624.0, 416.0, 46.0, 34.0), HubButton::Close, false),
     ]
 }
 
@@ -229,4 +250,37 @@ pub(super) fn picker_create_rect() -> Rect {
 
 pub(super) fn swap_tab_rect(idx: usize) -> Rect {
     (164.0 + idx as f32 * 96.0, 146.0, 90.0, 24.0)
+}
+
+/// The button that opens the choice for the waiting trophies again.
+pub(super) const WAITING_BTN: Rect = (440.0, 62.0, 200.0, 32.0);
+
+/// The box of the choice for a waiting trophy.
+pub(super) fn waiting_modal_rect() -> Rect {
+    (112.0, 40.0, 576.0, 506.0)
+}
+
+/// Its buttons, two a row, tall enough for a finger. `archive`: the Archive
+/// has space by now.
+pub(super) fn waiting_buttons(archive: bool) -> Vec<(Rect, HubButton, bool)> {
+    let mut buttons = vec![(HubButton::MoveToRoom, false)];
+    if archive {
+        buttons.push((HubButton::MoveToArchive, false));
+    }
+    buttons.extend([
+        (HubButton::ReplaceAnother, false),
+        (HubButton::MakeSpace, false),
+        (HubButton::Discard, true),
+        (HubButton::Later, false),
+    ]);
+    let (x, y, w, h, gap) = (136.0, 366.0, 258.0, 46.0, 12.0);
+    buttons
+        .into_iter()
+        .enumerate()
+        .map(|(i, (button, danger))| {
+            let at = ((i % 2) as f32, (i / 2) as f32);
+            let r = (x + at.0 * (w + gap), y + at.1 * (h + gap), w, h);
+            (r, button, danger)
+        })
+        .collect()
 }

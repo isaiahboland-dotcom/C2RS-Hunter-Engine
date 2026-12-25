@@ -442,6 +442,7 @@ impl Menu {
             free_observer: false,
             dhc_terminal: self.settings.dhc_terminal,
             mission: None,
+            keeps_overflow: false,
         }
     }
 
@@ -487,6 +488,9 @@ impl Menu {
             free_observer: self.settings.free_observer,
             dhc_terminal: self.settings.dhc_terminal,
             mission: None,
+            keeps_overflow: self.settings.multi_trophy_room
+                && !self.observer
+                && self.survival.is_none(),
         }
     }
 

@@ -6,6 +6,7 @@
 use alloc::{string::String, vec::Vec};
 
 use super::{HuntEnd, HuntRecord, Outcome, TrophyFate};
+use crate::trophy_collection::Place;
 
 use super::Hunt;
 
@@ -112,6 +113,21 @@ impl HuntSummary {
     pub fn account_after(&self) -> i32 {
         let points = if self.banked() { self.points() } else { 0 };
         self.account.saturating_add(points)
+    }
+
+    /// The hunt is saved: where its trophies that found no stand went, in the
+    /// order of their kills.
+    pub fn place_overflow(&mut self, places: &[Place]) {
+        let overflow = self
+            .kills
+            .iter_mut()
+            .filter(|k| k.trophy == TrophyFate::Overflow);
+        for (kill, place) in overflow.zip(places) {
+            kill.trophy = match place {
+                Place::Archive => TrophyFate::Archived,
+                Place::Waiting => TrophyFate::Waiting,
+            };
+        }
     }
 }
 

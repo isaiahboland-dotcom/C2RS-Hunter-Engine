@@ -10,7 +10,7 @@ use super::{GameEvent, Hunt, HuntKill, TrophyFate};
 use crate::area::Area;
 use crate::dino::mee::mee_ai;
 use crate::ship::ShipEvent;
-use c2_formats::sav::TrophyItem;
+use c2_formats::sav::{Save, TrophyItem};
 
 /// The most points one kill is worth, either way: however the factors or a
 /// frontend's hook made them, so that the hunt's sums stay in range.
@@ -274,6 +274,27 @@ impl Hunt {
                 self.trophy_body = None;
             }
         }
+    }
+
+    /// What a kill leaves to be saved as the hunt ends: the room, and the
+    /// trophies that found no stand in it. Neither unless it was left alive
+    /// and keeps them ([`saves_room`](Self::saves_room)).
+    pub fn take_trophies(&mut self, left: bool) -> (Option<Save>, Vec<TrophyItem>) {
+        let overflow = core::mem::take(&mut self.overflow_trophies);
+        if left && self.saves_room() {
+            (Some(self.room.clone()), overflow)
+        } else {
+            (None, Vec::new())
+        }
+    }
+
+    /// The last kill found the room full: the line shown where its stand's
+    /// plaque would be.
+    pub fn overflow_line(&self) -> Option<&'static str> {
+        (self.trophy_time > 0 && self.trophy_body.is_none() && !self.overflow_trophies.is_empty())
+            .then_some(crate::text::tr(
+                crate::text::Key::TrophyArchiveRoomFullInHunt,
+            ))
     }
 
     /// Debug helper (screenshots, tools): kill character `index` outright as

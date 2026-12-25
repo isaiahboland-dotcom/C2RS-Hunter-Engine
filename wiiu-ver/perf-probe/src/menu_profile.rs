@@ -106,39 +106,30 @@ impl Menu {
     /// hunter). One that is there but can't be read is not written over
     /// while the app runs: returns which, by `PROFILE_*`.
     pub fn read_profiles(&mut self, disk: &mut dyn Disk) -> [bool; 2] {
+        self.settle_collection(disk);
         for which in [PROFILE_SAVE, PROFILE_RECORD] {
             let i = which as usize;
+            // A finished change whose save could not be written yet.
+            if self.standing.waiting[i] {
+                continue;
+            }
             match save_file::read(disk, FILES[i]) {
                 Ok(Some(bytes)) => self.load_profile(which, &bytes),
                 Ok(None) => {}
                 Err(_) => self.standing.unreadable[i] = true,
             }
         }
-        if let Ok(Some(col)) = save_file::load_trophy_collection(
-            disk,
-            FILES[0],
-            &self.room,
-            c2_core::trophy_collection::TrophyPlatform::WiiU,
-            true,
-        ) {
-            self.collection = Some(col);
-            self.sync_active_room_from_save();
-        }
+        self.reload_collection(disk);
         self.standing.unreadable
     }
 
     /// Writes the save or the record as the menu holds it. The error is the
     /// line the screen shows.
     pub fn write_profile(&mut self, disk: &mut dyn Disk, which: u32) -> Result<(), String> {
+        self.readable(which)?;
         let i = usize::from(which != PROFILE_SAVE);
-        if self.standing.unreadable[i] {
-            return Err(format!(
-                "Could not write {}: it could not be read at start",
-                FILES[i]
-            ));
-        }
         let stored = if which == PROFILE_SAVE {
-            save_file::store_save(disk, FILES[i], &self.room)
+            self.write_room(disk)
         } else {
             save_file::store_record(disk, FILES[i], &self.record)
         };
@@ -151,7 +142,26 @@ impl Menu {
                 .map_or_else(|e| format!("ERR {e}"), |()| String::from("ok"))
         ));
         stored?;
-        self.standing.waiting[i] = false;
+        self.written(which);
+        Ok(())
+    }
+
+    /// An error for a file that could not be read at start: it is not written
+    /// over.
+    pub(super) fn readable(&self, which: u32) -> Result<(), String> {
+        let i = usize::from(which != PROFILE_SAVE);
+        if self.standing.unreadable[i] {
+            return Err(format!(
+                "Could not write {}: it could not be read at start",
+                FILES[i]
+            ));
+        }
+        Ok(())
+    }
+
+    /// The card holds this file as the menu does.
+    pub(super) fn written(&mut self, which: u32) {
+        self.standing.waiting[usize::from(which != PROFILE_SAVE)] = false;
         if self.standing.waiting == [false; 2] {
             self.standing.copy = None;
         }
@@ -166,14 +176,24 @@ impl Menu {
                     .push(String::from("the unsaved hunt has been saved"));
             }
         }
-        Ok(())
+    }
+
+    /// The save the menu holds waits from the start of the run.
+    pub(super) fn save_waits(&mut self) {
+        self.changed(PROFILE_SAVE);
+        self.standing.failing = true;
+    }
+
+    pub(super) fn log_save(&mut self, line: String) {
+        self.standing.log.push(format!("error: {line}"));
     }
 
     /// A hunt is over (`left`: the hunter left; otherwise died or
     /// restarted) with the original screens: it goes into the record as on
     /// the PC (`Hunt::take_record`: kills, the deploy, rounds and binocular
     /// scans), and on leaving its trophies and score into the save. A
-    /// survival keeps no trophies; the trophy room keeps its moves and
+    /// survival keeps no trophies, nor does a mission left early or with
+    /// trophies off; the trophy room keeps its moves and
     /// removals. `weapons`: `_RES.TXT` numbers of the carried ones.
     /// [`save_profiles`](Self::save_profiles) writes the files.
     pub fn keep_hunt(&mut self, hunt: &mut Hunt, weapons: &[usize], left: bool) {
@@ -203,8 +223,10 @@ impl Menu {
             self.changed(PROFILE_RECORD);
         }
         self.set_wave(wave);
-        if left && hunt.survival.is_none() {
-            self.room = hunt.room.clone();
+        let (room, overflow) = hunt.take_trophies(left && hunt.survival.is_none());
+        if let Some(room) = room {
+            self.room = room;
+            self.collected.overflow.extend(overflow);
             self.sync_active_room_from_save();
             self.changed(PROFILE_SAVE);
             let said = |saved: &str| {
@@ -230,7 +252,7 @@ impl Menu {
             );
             self.notice = Some(done.clone());
             self.standing.said = Some((done, not));
-        } else if left {
+        } else if left && hunt.survival.is_some() {
             self.notice = Some(c2_core::text::trf(
                 c2_core::text::Key::SurvivalEndedNotice,
                 &[&wave, &kills, &(if kills == 1 { "" } else { "s" })],
@@ -261,6 +283,7 @@ impl Menu {
         // A survival writes no save here.
         if let Some((room, false)) = unsaved.room {
             self.room = *room;
+            self.collected.overflow.extend(unsaved.overflow);
             self.sync_active_room_from_save();
             self.changed(PROFILE_SAVE);
         }
@@ -303,10 +326,12 @@ impl Menu {
         };
         let note = unreadable[PROFILE_SAVE as usize]
             .then_some(c2_core::text::tr(c2_core::text::Key::NoticesSaveUnreadable));
+        let collection = save.then(|| self.collection_to_rescue(disk)).flatten();
         let unsaved = recovery::Unsaved {
             sav: &sav,
             rec: &rec,
             room: save.then_some(&self.room),
+            collection: collection.as_deref(),
             record: record.then_some(held),
             hunter: Some(&self.room),
             note,
@@ -337,37 +362,23 @@ impl Menu {
         self.full = true;
     }
 
-    /// Keeps the active room of `self.collection` in sync with `self.room.bodies`
-    /// whenever the opt-in Trophy Archive collection is loaded.
-    pub(super) fn sync_active_room_from_save(&mut self) {
-        let Some(col) = self.collection.as_mut() else {
-            return;
-        };
-        let active_id = col.active_room_id;
-        if let Some(room) = col.rooms.iter_mut().find(|r| r.id == active_id) {
-            room.trophies = self
-                .room
-                .bodies
-                .iter()
-                .map(|b| (b.ctype != 0).then_some(*b))
-                .collect();
-        }
-    }
-
-    /// Writes the hunter's save and `.trm` Trophy Archive sidecar when an
-    /// archive action changed them; whether anything was written.
+    /// Writes the hunter's save and trophy collection when an Archive action
+    /// changed them; whether anything was tried. A change that can't be
+    /// written is taken back.
     pub fn write_archive(&mut self, disk: &mut dyn Disk) -> bool {
         if !core::mem::take(&mut self.archive_dirty) {
             return false;
         }
-        let Some(col) = self.collection.clone() else {
+        let Some(changed) = self.collection.clone() else {
             return false;
         };
-        col.sync_to_legacy_save(&mut self.room);
-        self.changed(PROFILE_SAVE);
-        self.save_profiles(disk);
-        if let Err(why) = save_file::store_trophy_collection(disk, FILES[0], &col) {
-            self.diag(format!("write_archive .trm failed: {why}"));
+        let done = self.change_collection(disk, |col| {
+            *col = changed;
+            Ok(())
+        });
+        if let (Err(why), Some(view)) = (done, self.archive.as_mut()) {
+            view.notice = Some(why);
+            self.full = true;
         }
         true
     }
@@ -396,7 +407,7 @@ impl Menu {
         failed
     }
 
-    fn save_failed(&mut self, which: u32, why: String) {
+    pub(super) fn save_failed(&mut self, which: u32, why: String) {
         self.diag(format!("save_failed {}: {why}", FILES[which as usize]));
         self.full |= !self.standing.failing;
         self.standing.failing = true;

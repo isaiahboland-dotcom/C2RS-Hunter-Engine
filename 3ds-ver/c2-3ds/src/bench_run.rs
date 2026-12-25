@@ -109,6 +109,7 @@ fn observer_setup(area: &str) -> Setup {
         free_observer: false,
         dhc_terminal: false,
         mission: None,
+        keeps_overflow: false,
     }
 }
 

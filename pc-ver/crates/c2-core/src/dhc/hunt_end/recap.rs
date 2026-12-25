@@ -60,7 +60,10 @@ fn trophy(fate: TrophyFate) -> String {
             crate::text::trf(crate::text::Key::DhcOsStandReplaced, &[&(t + 1)])
         }
         TrophyFate::NoStand => crate::text::tr(crate::text::Key::DhcOsNoFreeStand).to_string(),
-        TrophyFate::Overflow => crate::text::tr(crate::text::Key::DhcOsOverflowArchive).to_string(),
+        TrophyFate::Overflow | TrophyFate::Archived => {
+            crate::text::tr(crate::text::Key::DhcOsOverflowArchive).to_string()
+        }
+        TrophyFate::Waiting => crate::text::tr(crate::text::Key::DhcOsOverflowWaiting).to_string(),
         TrophyFate::Overwritten => {
             crate::text::tr(crate::text::Key::DhcOsReplacedLater).to_string()
         }

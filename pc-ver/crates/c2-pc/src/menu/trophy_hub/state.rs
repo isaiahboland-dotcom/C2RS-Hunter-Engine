@@ -17,14 +17,24 @@ pub(super) struct RoomEditState {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum MoveSource {
-    Archive { index: usize },
-    Room { room_id: RoomId, slot: usize },
+    Archive {
+        index: usize,
+    },
+    Room {
+        room_id: RoomId,
+        slot: usize,
+    },
+    /// The first waiting trophy.
+    Waiting,
 }
 
+/// What the swap picker looks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum DeleteTarget {
-    Archive { index: usize },
-    Room { room_id: RoomId, slot: usize },
+pub(super) enum SwapFor {
+    /// A trophy to change places with this one.
+    Trophy(TrophySource),
+    /// One to delete for the first waiting trophy.
+    Waiting,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,18 +53,31 @@ pub(super) enum HubModal {
     PickRoom { source: MoveSource, scroll: usize },
     /// Picker to swap a trophy with an occupied slot in a room (or Archive when from a room).
     PickSwapTarget {
-        source: TrophySource,
+        source: SwapFor,
         /// `Some(id)` shows that room's occupied slots; `None` shows the Archive.
         selected_room: Option<RoomId>,
         scroll: usize,
     },
     /// Confirm permanently deleting a single trophy.
-    ConfirmDeleteTrophy { target: DeleteTarget },
+    ConfirmDeleteTrophy { target: TrophySource },
+    /// The first waiting trophy: what becomes of it.
+    Waiting,
+    /// Confirm deleting `target` for the waiting trophy.
+    ConfirmReplace { target: TrophySource },
+    /// Confirm deleting the waiting trophy.
+    ConfirmDiscard,
 }
 
 #[derive(Debug, Default)]
 pub(in crate::menu) struct TrophyHubState {
     pub collection: Option<TrophyCollection>,
+    /// Why there is none: its file can't be read.
+    pub(super) closed: Option<String>,
+    /// A hunt is not written yet: nothing can be changed until it is.
+    pub(super) view_only: bool,
+    /// The player went to make space for a waiting trophy: the choice comes
+    /// back once there is some.
+    pub(super) making_space: bool,
     pub(super) tab: HubTab,
     pub rooms_scroll: usize,
     pub archive_scroll: usize,
@@ -83,6 +106,13 @@ impl TrophyHubState {
     /// Whether the hub currently wants text input (PC keyboard or Android IME).
     pub(in crate::menu) fn wants_text(&self) -> bool {
         matches!(self.modal, Some(HubModal::RenameRoom { .. }))
+    }
+
+    /// The trophies that wait for the player's choice.
+    pub(super) fn waiting(&self) -> usize {
+        self.collection
+            .as_ref()
+            .map_or(0, |c| c.pending_overflow.len())
     }
 
     pub(super) fn set_info(&mut self, msg: impl Into<String>) {

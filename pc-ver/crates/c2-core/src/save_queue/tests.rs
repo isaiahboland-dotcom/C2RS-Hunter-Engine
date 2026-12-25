@@ -11,12 +11,14 @@ use alloc::{
 
 use c2_formats::sav::{self, Save};
 
-use super::console::Saves;
+use super::console::{Opened, Saves};
 use super::{RetryClock, RETRY_MS};
 use crate::game::HuntRecord;
 use crate::profile::new_player;
 use crate::record::{HuntDone, Record};
+use crate::save_file::trophies::Commit;
 use crate::save_file::Disk;
+use crate::trophy_collection::{CollectionFile, Trophy, TrophyCollection, TrophyPlatform};
 
 /// An SD card in memory.
 #[derive(Default)]
@@ -106,6 +108,7 @@ impl Disk for Card {
 
 pub(super) const SAV: &str = "sd:/c2rs/trophy00.sav";
 pub(super) const REC: &str = "sd:/c2rs/trophy00.rec";
+const TRM: &str = "sd:/c2rs/trophy00.trm";
 
 pub(super) fn room(score: i32) -> Save {
     new_player("Hunter", 0, score)
@@ -123,7 +126,13 @@ pub(super) fn lines(map: &str) -> HuntRecord {
 }
 
 fn hunt(s: &mut Saves, card: &mut Card, score: i32, map: &str) -> bool {
-    s.hunt(card, SAV, REC, Some(room(score)), Some(lines(map)))
+    s.hunt(
+        card,
+        SAV,
+        REC,
+        (Some(room(score)), vec![]),
+        Some(lines(map)),
+    )
 }
 
 #[test]
@@ -186,7 +195,7 @@ fn a_hunt_that_cannot_save_is_kept_retried_and_written_once() {
 fn a_death_waits_with_its_record_lines_only() {
     let (mut s, mut card) = (Saves::default(), Card::default());
     card.full = true;
-    assert!(!s.hunt(&mut card, SAV, REC, None, Some(lines("AREA1"))));
+    assert!(!s.hunt(&mut card, SAV, REC, (None, vec![]), Some(lines("AREA1"))));
     assert!(s.failing() && s.room(SAV).is_none() && s.touches(REC));
     card.full = false;
     s.tick(&mut card, RETRY_MS);
@@ -248,4 +257,83 @@ fn a_waiting_hunter_takes_up_a_slot() {
     hunt(&mut s, &mut card, 10, "AREA1");
     assert!(s.touches(SAV));
     assert!(!s.touches("sd:/c2rs/trophy01.sav"));
+}
+
+fn trophy(score: i32) -> Trophy {
+    Trophy {
+        ctype: 1,
+        score,
+        ..Trophy::default()
+    }
+}
+
+fn collection(card: &Card) -> TrophyCollection {
+    let bytes = card.get(TRM).expect("a collection");
+    let file = CollectionFile::decode(bytes, TrophyPlatform::N3ds);
+    file.expect("readable").collection
+}
+
+#[test]
+fn hub_is_read_only_while_a_hunt_waits() {
+    let (mut s, mut card) = (Saves::new(), Card::default());
+    let save = new_player("One", 0, 5);
+    let done = s.change(&mut card, SAV, REC, &save, |c| c.archive.push(trophy(1)));
+    assert!(matches!(done, Commit::Done(..)));
+    card.full = true;
+    let overflow = vec![trophy(2)];
+    assert!(!s.hunt(&mut card, SAV, REC, (Some(save.clone()), overflow), None));
+    let Opened::ViewOnly(hunter) = s.open(&mut card, SAV, &save) else {
+        panic!("not view only");
+    };
+    assert_eq!(hunter.collection.archive.len(), 1, "as the card has it");
+    card.full = false;
+    let Opened::Open(hunter) = s.open(&mut card, SAV, &save) else {
+        panic!("not open");
+    };
+    assert_eq!(hunter.collection.archive.len(), 2, "written as it opened");
+    assert!(!s.failing());
+}
+
+#[test]
+fn a_consoles_change_whose_save_fails_waits_and_is_said() {
+    let (mut s, mut card) = (Saves::new(), Card::default());
+    let mut save = new_player("One", 0, 5);
+    save.bodies[3] = trophy(7);
+    card.put(SAV, &sav::write(&save));
+    card.bad = vec![SAV.into()];
+    let done = s.change(&mut card, SAV, REC, &save, |c| c.move_room_to_archive(1, 3));
+    let Commit::KeptWillRetry(_, hunter, _) = done else {
+        panic!("{done:?}");
+    };
+    assert!(s.failing() && s.room(SAV) == Some(&hunter.save));
+    // The next start finishes it.
+    let mut s = Saves::new();
+    card.bad.clear();
+    s.settle(&mut card, SAV, REC);
+    let on_card = sav::parse(card.get(SAV).expect("there")).expect("a save");
+    assert_eq!(on_card.bodies[3], Trophy::default());
+    assert_eq!(collection(&card).archive.trophies, [trophy(7)]);
+}
+
+#[test]
+fn an_unreadable_collection_is_closed_and_hunts_keep_the_original_rules() {
+    let (mut s, mut card) = (Saves::new(), Card::default());
+    let save = new_player("One", 0, 5);
+    card.put(SAV, &sav::write(&save));
+    assert!(s.takes_overflow(&mut card, SAV), "none yet");
+    card.put(TRM, b"damaged");
+    assert!(!s.takes_overflow(&mut card, SAV));
+    assert!(matches!(s.open(&mut card, SAV, &save), Opened::Closed(_)));
+    assert!(s.save(&mut card, SAV, REC, &save), "the save still goes");
+    assert_eq!(card.get(TRM), Some(&b"damaged"[..]));
+}
+
+#[test]
+fn a_slot_without_a_save_has_its_old_collection_set_aside() {
+    let (mut s, mut card) = (Saves::new(), Card::default());
+    let old = TrophyCollection::new(TrophyPlatform::N3ds);
+    card.put(TRM, &CollectionFile::encode(&old, None));
+    s.settle(&mut card, SAV, REC);
+    assert!(card.get(TRM).is_none());
+    assert_eq!(card.files.len(), 1, "kept under another name");
 }

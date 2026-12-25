@@ -155,6 +155,10 @@ mod lists;
 #[path = "menu_profile.rs"]
 pub mod profile;
 
+/// The trophy collection beside them.
+#[path = "menu_collection.rs"]
+mod collection;
+
 #[path = "menu_pc.rs"]
 mod pc;
 
@@ -324,6 +328,7 @@ pub struct Menu {
     multi_trophy_room: bool,
     /// Loaded Trophy Archive collection (`TrophyPlatform::WiiU`, cap 100).
     collection: Option<c2_core::trophy_collection::TrophyCollection>,
+    collected: collection::Collected,
     /// State for `Page::Archive` while open (`archive.rs`).
     archive: Option<alloc::boxed::Box<archive::ArchiveView>>,
     /// Collection changed and should be flushed to the SD card.
@@ -535,6 +540,7 @@ impl Menu {
             shadows_ask: false,
             multi_trophy_room: false,
             collection: None,
+            collected: collection::Collected::default(),
             archive: None,
             archive_dirty: false,
             scroll: [0; 3],

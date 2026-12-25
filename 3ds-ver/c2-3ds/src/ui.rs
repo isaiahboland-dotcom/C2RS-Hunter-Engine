@@ -733,6 +733,14 @@ impl Ui {
                 &format!("+{score} pts"),
             );
         }
+        // The kill found the trophy room full.
+        if let Some(line) = hunt.overflow_line().filter(|_| !open) {
+            let w = 8.0 * line.chars().count() as f32 + 16.0;
+            let y = 240.0 - 60.0;
+            c.rect([cx - w / 2.0, y, w, 16.0], [0, 0, 0, 200]);
+            c.flush(gpu);
+            c.text_c(gpu, cx, y + 4.0, 1.0, YELLOW, line);
+        }
         if hunt.paused {
             if !open {
                 c.text_c(
