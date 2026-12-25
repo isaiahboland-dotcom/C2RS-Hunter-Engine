@@ -72,6 +72,7 @@ mod overlay;
 #[path = "../../../../wiiu-ver/perf-probe/src/install.rs"]
 mod install;
 mod wiiu_common;
+mod wiiu_menu_archive;
 mod wiiu_menu_hidden;
 mod wiiu_menu_missions;
 use menu::{button::*, Action, Id, Menu, Page, Surface};

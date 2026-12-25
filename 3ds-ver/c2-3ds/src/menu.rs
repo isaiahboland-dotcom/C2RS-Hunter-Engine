@@ -27,6 +27,7 @@ use crate::hunt::PackInfo;
 use crate::rules::{Roam, Rules};
 
 mod archive;
+mod archive_draw;
 mod bench_picks;
 mod dhc_screens;
 mod draw;

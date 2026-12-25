@@ -7,6 +7,7 @@
 //! can't write stays there: it is tried again, the notice says so, and the
 //! title does not call it saved. Before the SD card is released with a write
 //! still waiting, it goes into a recovery copy.
+use super::archive::name_of;
 use super::{Menu, PROFILE_RECORD, PROFILE_SAVE};
 use crate::ui::{rect, Canvas, Rect, Rgba, WIDTH};
 use alloc::{format, string::String, vec::Vec};
@@ -362,23 +363,26 @@ impl Menu {
         self.full = true;
     }
 
-    /// Writes the hunter's save and trophy collection when an Archive action
-    /// changed them; whether anything was tried. A change that can't be
-    /// written is taken back.
+    /// Writes the change the Archive screen asked for, with the save; whether
+    /// there was one. One that can't be written is said, and nothing changed.
     pub fn write_archive(&mut self, disk: &mut dyn Disk) -> bool {
-        if !core::mem::take(&mut self.archive_dirty) {
-            return false;
-        }
-        let Some(changed) = self.collection.clone() else {
+        let Some(change) = self.archive.as_mut().and_then(|view| view.change.take()) else {
             return false;
         };
-        let done = self.change_collection(disk, |col| {
-            *col = changed;
-            Ok(())
-        });
-        if let (Err(why), Some(view)) = (done, self.archive.as_mut()) {
-            view.notice = Some(why);
-            self.full = true;
+        let done = self.change_collection(disk, |col| change.apply(col));
+        self.full = true;
+        let (Some(view), Some(now)) = (self.archive.as_deref_mut(), self.collection.as_ref()) else {
+            // It can't be read any more: the choice page says why.
+            self.open_trophy_choice();
+            return true;
+        };
+        match done {
+            Ok(done) => {
+                let species = &view.species;
+                let name = |t: &c2_core::trophy_collection::Trophy| name_of(species, t);
+                view.manager.wrote(now.clone(), done, name);
+            }
+            Err(why) => view.manager.refused(&why),
         }
         true
     }
