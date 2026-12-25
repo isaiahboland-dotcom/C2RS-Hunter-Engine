@@ -133,6 +133,7 @@ pub(super) fn mission_map_ui(
     animals: &[String],
 ) {
     map.state.area = m.area.clone();
+    map.sel.follow_pins(m.dinos.len());
     let puts = Put::offered(m);
     if !puts.contains(&map.sel.put) {
         map.sel.put = Put::Pick;

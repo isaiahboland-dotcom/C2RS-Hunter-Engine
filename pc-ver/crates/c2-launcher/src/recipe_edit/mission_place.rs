@@ -9,7 +9,9 @@ use c2_mods::mission::kind::{Boss, Defend, Dino, Extract, Horde, Kind, Shape};
 use c2_mods::mission::Mission;
 use c2_mods::world::{Marker, World};
 
-use super::mission_kind::{kind_of, new_boss, new_circle, new_zone, GUARD_DEFAULT, SPAWN_DEFAULT};
+use super::mission_kind::{
+    kind_of, new_boss, new_circle, new_zone, trophy_leaves, GUARD_DEFAULT, SPAWN_DEFAULT,
+};
 use super::pick;
 use super::world_edit::{self as edit, Grip, Target};
 
@@ -45,6 +47,28 @@ pub(super) struct Selection {
     pub pin: Option<usize>,
     /// The next click moves the selected dinosaur instead of pinning one.
     pub moving: bool,
+    /// How many pinned dinosaurs the mission had when `pin` was set.
+    pins: usize,
+}
+
+impl Selection {
+    /// Clears the selected pin, and a move, when the mission's pinned
+    /// dinosaurs were added or removed since: the index would then name
+    /// another dinosaur. Called each frame with the mission's count.
+    pub(super) fn follow_pins(&mut self, pins: usize) {
+        if self.pins != pins {
+            self.pins = pins;
+            self.pin = None;
+            self.moving = false;
+        }
+    }
+
+    /// Selects pinned dinosaur `j` of `m` (none for `None`), as the
+    /// placement made it: the count is then the one it sees.
+    fn select(&mut self, m: &Mission, j: Option<usize>) {
+        self.pin = j;
+        self.pins = m.dinos.len();
+    }
 }
 
 impl Put {
@@ -53,7 +77,11 @@ impl Put {
     pub(super) fn offered(m: &Mission) -> Vec<Put> {
         let mut out = vec![Put::Pick, Put::NewEntry, Put::NewExit, Put::Start, Put::Pin];
         match kind_of(m) {
-            Kind::Trophy => {}
+            Kind::Trophy => {
+                if trophy_leaves(m) {
+                    out.push(Put::Zone);
+                }
+            }
             Kind::Horde => {
                 if m.horde.as_ref().and_then(|h| h.finish.as_deref()) == Some("extract") {
                     out.push(Put::Zone);
@@ -215,13 +243,13 @@ fn pin(m: &mut Mission, sel: &mut Selection, cell: [i32; 2], reach: f64, animals
         .filter(|(_, d)| *d <= reach)
         .min_by(|a, b| a.1.total_cmp(&b.1));
     match near {
-        Some((j, _)) => sel.pin = Some(j),
+        Some((j, _)) => sel.select(m, Some(j)),
         None => {
             m.dinos.push(Dino {
                 at: Some(cell),
                 species: animals.first().cloned().unwrap_or_default(),
             });
-            sel.pin = Some(m.dinos.len() - 1);
+            sel.select(m, Some(m.dinos.len() - 1));
         }
     }
 }
@@ -231,7 +259,7 @@ pub(super) fn remove_pin(m: &mut Mission, sel: &mut Selection) {
     if let Some(j) = sel.pin.filter(|j| *j < m.dinos.len()) {
         m.dinos.remove(j);
     }
-    sel.pin = None;
+    sel.select(m, None);
     sel.moving = false;
 }
 
