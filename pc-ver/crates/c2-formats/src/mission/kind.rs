@@ -65,6 +65,9 @@ pub enum MissionKind {
         resupply_s: u32,
         /// The guarded area; none until drawn.
         area: Option<DefendArea>,
+        /// Where the waves come from (`spawn_zone`); none: the game's own
+        /// choice, outside the guarded area.
+        spawn: Option<DefendArea>,
     },
 }
 
@@ -237,6 +240,7 @@ fn parse_kind(rest: &str) -> Option<MissionKind> {
             pool: Vec::new(),
             resupply_s: 0,
             area: None,
+            spawn: None,
         }),
         _ => None,
     }
@@ -329,6 +333,11 @@ impl MissionKind {
                     *area = Some(a);
                 }
             }
+            "spawn_zone" => {
+                if let (Self::Defend { spawn, .. }, Some(a)) = (self, parse_area(rest)) {
+                    *spawn = Some(a);
+                }
+            }
             _ => return false,
         }
         true
@@ -362,11 +371,15 @@ impl MissionKind {
                 pool,
                 resupply_s,
                 area,
+                spawn,
             } => {
                 s.push_str("kind defend\n");
                 write_waves(*wave_s, pool, *resupply_s, s);
                 if let Some(a) = area {
-                    write_area(a, s);
+                    write_area("guard", a, s);
+                }
+                if let Some(a) = spawn {
+                    write_area("spawn_zone", a, s);
                 }
             }
         }
@@ -395,16 +408,17 @@ fn parse_area(rest: &str) -> Option<DefendArea> {
     }
 }
 
-fn write_area(a: &DefendArea, s: &mut String) {
+/// A shape line: `<key> circle <x> <z> <radius>` or `<key> polygon <x> <z> ...`.
+fn write_area(key: &str, a: &DefendArea, s: &mut String) {
     match a {
         DefendArea::Circle {
             cell: [x, z],
             radius,
         } => {
-            s.push_str(&format!("guard circle {x} {z} {radius}\n"));
+            s.push_str(&format!("{key} circle {x} {z} {radius}\n"));
         }
         DefendArea::Polygon(points) => {
-            let mut line = String::from("guard polygon");
+            let mut line = format!("{key} polygon");
             for [x, z] in points {
                 line.push_str(&format!(" {x} {z}"));
             }
