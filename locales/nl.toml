@@ -1383,7 +1383,7 @@ no_kills_to_make = "Geen trofeeën nodig"
 # Shown on: PC, Android
 no_time_limit = "Geen tijdslimiet"
 # Shown on: PC, Android
-no_exit_the_kills_end_it = "Geen uitgang: trofeeën beëindigen het"
+no_exit_the_trophies_end_it = "Geen uitgang: trofeeën beëindigen het"
 exit_open = "Uitgang: open"
 # Shown on: PC, Android
 exit_once_the_kills_are_met = "Uitgang: opent na trofeeën"

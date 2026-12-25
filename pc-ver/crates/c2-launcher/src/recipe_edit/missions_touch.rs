@@ -16,6 +16,7 @@ use c2_mods::validate::Names;
 use c2_mods::world::World;
 use eframe::egui::{self, RichText};
 
+use super::mission_kind::{self, Lists};
 use super::missions::{duplicate, faults, ids_on, new_mission, remove, Offer};
 use super::pick::{set, summary};
 use super::rules::with_missing;
@@ -48,6 +49,41 @@ pub(super) fn time_index(m: &Mission) -> usize {
         .iter()
         .position(|t| t.eq_ignore_ascii_case(m.time.trim()))
         .unwrap_or(usize::from(fmt::DEFAULT_TIME))
+}
+
+/// The tier, easy or hard, as two tap-sized choices (the PC form's radios).
+fn tier_row(ui: &mut egui::Ui, m: &mut Mission) {
+    ui.label(RichText::new("Tier").color(theme::text()));
+    ui.horizontal(|ui| {
+        for (hard, name) in [(false, "Easy"), (true, "Hard")] {
+            let b = ui.add(
+                egui::Button::selectable(m.hard == hard, name).min_size(egui::vec2(90.0, TOUCH)),
+            );
+            if b.clicked() {
+                m.hard = hard;
+            }
+        }
+    });
+}
+
+/// Leaving early: the recipe's default, a failed try, or a normal exit, as
+/// the PC form's menu offers them.
+fn escape_row(ui: &mut egui::Ui, m: &mut Mission) {
+    ui.label(RichText::new("Leaving early").color(theme::text()));
+    ui.horizontal_wrapped(|ui| {
+        let choices: [(Option<&str>, &str); 3] = [
+            (None, "Recipe default"),
+            (Some("fail"), "Failed try"),
+            (Some("normal"), "Normal exit"),
+        ];
+        for (value, name) in choices {
+            let on = m.escape.as_deref() == value;
+            let b = ui.add(egui::Button::selectable(on, name).min_size(egui::vec2(120.0, TOUCH)));
+            if b.clicked() {
+                m.escape = value.map(str::to_string);
+            }
+        }
+    });
 }
 
 /// Sets the time of day to `TIMES[i]`; the default is stored as empty.
@@ -146,7 +182,9 @@ fn picks(
     none: &str,
 ) -> bool {
     let mut changed = false;
-    ui.label(RichText::new(title).color(theme::text()));
+    if !title.is_empty() {
+        ui.label(RichText::new(title).color(theme::text()));
+    }
     egui::CollapsingHeader::new(summary(list, none))
         .id_salt(salt)
         .show(ui, |ui| {
@@ -173,7 +211,28 @@ fn picks(
     changed
 }
 
-fn editor(ui: &mut egui::Ui, k: usize, m: &mut Mission, o: &Offer) {
+/// The phone's tick-row picker, for the shared blocks.
+fn phone_pick(
+    ui: &mut egui::Ui,
+    salt: String,
+    list: &mut Vec<String>,
+    all: &[String],
+    none: &str,
+) -> bool {
+    picks(ui, salt, "", list, all, none)
+}
+
+/// One mission on the phone, in the PC form's creation order (see
+/// [`super::missions::mission_ui`]): the id and name, the type, the area and
+/// time, the start, dinosaurs, roster, ambients, weapons and equipment, the
+/// unlocking missions, and last the win and time limit.
+fn editor(
+    ui: &mut egui::Ui,
+    k: usize,
+    m: &mut Mission,
+    o: &Offer,
+    map: &mut dyn FnMut(&mut egui::Ui, &mut Mission, &[String]),
+) {
     let animals_here = o.animals_on(&m.area);
     let equipment: Vec<String> = EQUIPMENT.iter().map(|e| e.to_string()).collect();
     ui.label(RichText::new("Id").color(theme::text()));
@@ -191,6 +250,7 @@ fn editor(ui: &mut egui::Ui, k: usize, m: &mut Mission, o: &Offer) {
                 .hint_text("shown in the mission list"),
         )
     });
+    mission_kind::type_ui(ui, m);
     ui.label(RichText::new("Area").color(theme::text()));
     let kept = std::slice::from_ref(&m.area).to_vec();
     for (a, here) in with_missing(&o.names.areas, &kept) {
@@ -218,38 +278,20 @@ fn editor(ui: &mut egui::Ui, k: usize, m: &mut Mission, o: &Offer) {
             }
         }
     });
-    picks(
-        ui,
-        ("m-entries", k),
-        "Entry points",
-        &mut m.entries,
-        &ids_on(o.spawns, &m.area),
-        "none: draw a player start on this area (PC)",
-    );
-    picks(
-        ui,
-        ("m-exits", k),
-        "Exit points",
-        &mut m.exits,
-        &ids_on(o.extractions, &m.area),
-        "none: draw an extraction point on this area (PC)",
-    );
-    picks(
-        ui,
-        ("m-animals", k),
-        "Animals on the map",
-        &mut m.animals,
-        &animals_here,
-        "none",
-    );
-    picks(
-        ui,
-        ("m-weapons", k),
-        "Weapons",
-        &mut m.weapons,
-        &o.names.weapons,
-        "none",
-    );
+    map(ui, m, &animals_here);
+    let entries = ids_on(o.spawns, &m.area);
+    let exits = ids_on(o.extractions, &m.area);
+    let lists = Lists {
+        animals: &animals_here,
+        weapons: &o.names.weapons,
+        entries: &entries,
+        exits: &exits,
+    };
+    mission_kind::start_ui(ui, k, m, &lists, &mut phone_pick);
+    mission_kind::dinos_ui(ui, k, m, &lists, &mut phone_pick);
+    mission_kind::roster_ui(ui, k, m, &lists, &mut phone_pick);
+    mission_kind::ambients_ui(ui, m);
+    mission_kind::weapons_ui(ui, k, m, &lists, &mut phone_pick);
     picks(
         ui,
         ("m-equip", k),
@@ -257,6 +299,33 @@ fn editor(ui: &mut egui::Ui, k: usize, m: &mut Mission, o: &Offer) {
         &mut m.equipment,
         &equipment,
         "none",
+    );
+    tier_row(ui, m);
+    escape_row(ui, m);
+    let others: Vec<String> = o
+        .ids
+        .iter()
+        .filter(|id| !id.trim().eq_ignore_ascii_case(m.id.trim()))
+        .cloned()
+        .collect();
+    picks(
+        ui,
+        ("m-requires", k),
+        "Unlocked by (missions to complete first)",
+        &mut m.requires,
+        &others,
+        "nothing: offered from the start",
+    );
+    mission_kind::win_ui(
+        ui,
+        k,
+        m,
+        &lists,
+        &mut phone_pick,
+        &mut |ui: &mut egui::Ui, m: &mut Mission| {
+            let choices = kill_choices(m, &animals_here);
+            kills(ui, k, m, &choices);
+        },
     );
     ui.label(RichText::new("Time limit").color(theme::text()));
     ui.horizontal(|ui| {
@@ -272,21 +341,6 @@ fn editor(ui: &mut egui::Ui, k: usize, m: &mut Mission, o: &Offer) {
             ui.label(RichText::new(format!("{}:{:02}", *s / 60, *s % 60)).color(theme::dim()));
         }
     });
-    kills(ui, k, m, &kill_choices(m, &animals_here));
-    let others: Vec<String> = o
-        .ids
-        .iter()
-        .filter(|id| !id.trim().eq_ignore_ascii_case(m.id.trim()))
-        .cloned()
-        .collect();
-    picks(
-        ui,
-        ("m-requires", k),
-        "Unlocked by (missions to complete first)",
-        &mut m.requires,
-        &others,
-        "nothing: offered from the start",
-    );
 }
 
 /// The kill requirements: a count by drag or tap, the animal picked from the
@@ -348,14 +402,27 @@ fn kills(ui: &mut egui::Ui, k: usize, m: &mut Mission, offered: &[String]) {
 
 /// The panel's body on the phone, below its heading: the list or one
 /// mission. `area` is the area a new mission starts on.
-pub(super) fn phone_ui(ui: &mut egui::Ui, w: &mut World, names: &Names, o: &Offer, area: &str) {
+/// A mission's map section (see [`super::mission_map::Extras::mission_section`]):
+/// the mission's index, its map and the world it edits.
+pub(super) type MapSection<'a> =
+    dyn FnMut(&mut egui::Ui, &mut World, usize, &mut Mission, &[String]) + 'a;
+
+/// The phone's mission editor. `map` draws a mission's map section.
+pub(super) fn phone_ui(
+    ui: &mut egui::Ui,
+    w: &mut World,
+    names: &Names,
+    o: &Offer,
+    area: &str,
+    map: &mut MapSection<'_>,
+) {
     let id = ui.make_persistent_id("missions-touch");
     let mut view: View = ui.data(|d| d.get_temp(id)).unwrap_or_default();
     if view.open.is_some_and(|i| i >= w.missions.len()) {
         view.open = None;
     }
     match view.open {
-        Some(k) => open_mission(ui, &mut view, w, names, o, k),
+        Some(k) => open_mission(ui, &mut view, w, names, o, k, map),
         None => list(ui, &mut view, w, names, area),
     }
     ui.data_mut(|d| d.insert_temp(id, view));
@@ -368,6 +435,7 @@ fn open_mission(
     names: &Names,
     o: &Offer,
     k: usize,
+    map: &mut MapSection<'_>,
 ) {
     if button(ui, "◀ Missions") {
         view.open = None;
@@ -375,7 +443,9 @@ fn open_mission(
     }
     let mut m = w.missions[k].clone();
     ui.label(RichText::new(label(&m)).color(theme::sand()).strong());
-    editor(ui, k, &mut m, o);
+    editor(ui, k, &mut m, o, &mut |ui, m, animals| {
+        map(ui, &mut *w, k, m, animals)
+    });
     w.missions[k] = m;
     // Findings after the edit, so a fixed field clears at once.
     for f in faults(w, names, k) {
@@ -448,6 +518,50 @@ fn list(ui: &mut egui::Ui, view: &mut View, w: &mut World, names: &Names, area: 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use c2_mods::map_group::BuiltGame;
+    use c2_mods::mission::kind::{Kind, Roster};
+    use c2_mods::world::Marker;
+
+    /// The phone editor is laid out in a headless frame, for a defend with a
+    /// roster, and drawing changes nothing.
+    #[test]
+    fn the_phone_editor_is_laid_out_and_drawing_changes_nothing() {
+        let mut m = mission("night", "Night run");
+        m.area = "Ravan".into();
+        m.entries = vec!["beach".into()];
+        m.roster = Some(Roster {
+            whitelist: vec!["Rex".into()],
+            blacklist: Vec::new(),
+        });
+        mission_kind::set_kind(&mut m, Kind::Defend);
+        let names = Names {
+            areas: vec!["Ravan".into()],
+            animals: vec!["Rex".into(), "Moa".into()],
+            weapons: vec!["Pistol".into()],
+            ..Names::default()
+        };
+        let ids = vec!["night".to_string()];
+        let spawns = vec![Marker {
+            id: "beach".into(),
+            area: "Ravan".into(),
+            at: Some([10.0, 10.0]),
+        }];
+        let offer = Offer {
+            names: &names,
+            ids: &ids,
+            spawns: &spawns,
+            extractions: &[],
+            groups: &[],
+            game: &BuiltGame::default(),
+        };
+        let before = m.clone();
+        let ctx = egui::Context::default();
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            editor(ui, 0, &mut m, &offer, &mut |_, _, _| {});
+        });
+        out.textures_delta.clear();
+        assert_eq!(m, before, "drawing changes nothing");
+    }
 
     fn mission(id: &str, name: &str) -> Mission {
         Mission {
@@ -571,7 +685,15 @@ mod tests {
         let mut view = View::default();
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
             list(ui, &mut view, &mut w, &names, "Ravan");
-            open_mission(ui, &mut view, &mut w, &names, &offer, 0);
+            open_mission(
+                ui,
+                &mut view,
+                &mut w,
+                &names,
+                &offer,
+                0,
+                &mut |_, _, _, _, _| {},
+            );
         });
         out.textures_delta.clear();
         assert_eq!(w.missions, before);

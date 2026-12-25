@@ -35,7 +35,8 @@ fn find(cat: &Catalog, tab: Tab, name: &str) -> Option<usize> {
 
 impl Missions {
     /// The loadout mission `i` starts with, from the catalog: its map, its
-    /// animals (those listed, and any a kill names), only its weapons and
+    /// animals (every species the mission plays, from
+    /// `c2_formats::mission::Mission::species`), only its weapons and
     /// only its equipment (none listed: none). `None` when the catalog has
     /// no such map, no animal or no weapon for it, so the mission cannot
     /// be played here.
@@ -47,11 +48,7 @@ impl Missions {
                 || a.name.trim().eq_ignore_ascii_case(e.area.trim())
         })?;
         let mut animals: Vec<usize> = Vec::new();
-        for n in m
-            .animals
-            .iter()
-            .chain(m.kills.iter().map(|k| &k.name).filter(|n| !n.is_empty()))
-        {
+        for n in m.species() {
             if let Some(a) = find(cat, Tab::Targets, n) {
                 if !animals.contains(&a) {
                     animals.push(a);

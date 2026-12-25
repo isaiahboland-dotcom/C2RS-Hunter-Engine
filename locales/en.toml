@@ -1390,10 +1390,28 @@ no_kills_to_make = "No trophies needed"
 # Shown on: PC, Android
 no_time_limit = "No time limit"
 # Shown on: PC, Android
-no_exit_the_kills_end_it = "No exit: trophies end it"
+no_exit_the_trophies_end_it = "No exit: the trophies end it"
 exit_open = "Exit: open"
 # Shown on: PC, Android
 exit_once_the_kills_are_met = "Exit: opens after trophies"
+# Shown on: PC, Android, 3DS, Wii U
+kind_horde = "Horde"
+# Shown on: PC, Android, 3DS, Wii U
+kind_defend = "Defend"
+# Shown on: PC, Android, 3DS, Wii U
+kind_extract = "Extract"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = wave number, {1} = time (m:ss)
+wave_in = "Wave {0} in {1}"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = time (m:ss)
+resupply_in = "Resupply in {0}"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = kills made, {1} = kills asked
+wave_kills = "Wave kills {0}/{1}"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = time (m:ss)
+extract_in = "Extract in {0}"
 any_of_its_animals = "any of its animals"
 # Arguments: {0} = {who:}, {1} = {:}, {2} = {:}
 kill_who = "Hunt {0}: {1}/{2}"

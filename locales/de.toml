@@ -1383,7 +1383,7 @@ no_kills_to_make = "Keine Trophäen nötig"
 # Shown on: PC, Android
 no_time_limit = "Kein Zeitlimit"
 # Shown on: PC, Android
-no_exit_the_kills_end_it = "Kein Ausgang: Trophäen beenden es"
+no_exit_the_trophies_end_it = "Kein Ausgang: Trophäen beenden es"
 exit_open = "Ausgang: offen"
 # Shown on: PC, Android
 exit_once_the_kills_are_met = "Ausgang: offen nach Trophäen"

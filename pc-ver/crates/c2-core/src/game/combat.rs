@@ -377,12 +377,15 @@ impl Hunt {
         if let Some((rgb, ms)) = info.mee.as_ref().and_then(|m| m.radar) {
             c.tracked = Some((rgb, (ms > 0).then_some(ms)));
         }
-        if mortal {
-            c.health = 0;
-        } else {
-            c.health -= damage as i32;
+        // A mission boss set to be unkillable takes no damage.
+        if !c.invulnerable {
+            if mortal {
+                c.health = 0;
+            } else {
+                c.health -= damage as i32;
+            }
+            c.health = c.health.max(0);
         }
-        c.health = c.health.max(0);
         let mee = self
             .herd
             .species
@@ -390,6 +393,9 @@ impl Hunt {
             .is_some_and(|s| s.mee.is_some());
         if c.health == 0 {
             let ct = c.ctype;
+            if self.herd.chars[index].wave > 0 {
+                self.count_wave_kill();
+            }
             let trophy = self.counts_as_trophy(&self.herd.chars[index]);
             out.push(GameEvent::Killed { index, trophy });
             // A remote hunter's kill is scored by the session's authority for

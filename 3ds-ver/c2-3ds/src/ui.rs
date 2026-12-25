@@ -963,6 +963,20 @@ fn draw_map(
         let a = i as f32 / n as f32 * std::f32::consts::TAU;
         dot(hx + a.cos() * r, hy + a.sin() * r, 1.5, ring);
     }
+    // A mission's extraction zone, or its exits: a ring of dots.
+    for mark in h.mission_marks() {
+        let (cx, cy) = to_screen(px(mark.x), px(mark.z));
+        let rr = px(mark.radius) * k;
+        for i in 0..32 {
+            let a = i as f32 / 32.0 * std::f32::consts::TAU;
+            dot(
+                cx + a.cos() * rr,
+                cy + a.sin() * rr,
+                1.5,
+                [242, 140, 26, 255],
+            );
+        }
+    }
     // Animals within view range, and with the radar everything it marks
     // (`Hunt::radar_dot`, shared with the other front ends): the hunted
     // ones green, authored marks in their colour (a "?" when `Mystery`),

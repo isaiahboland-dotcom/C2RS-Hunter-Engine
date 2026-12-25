@@ -1383,7 +1383,7 @@ no_kills_to_make = "Walang kailangang tropeo"
 # Shown on: PC, Android
 no_time_limit = "Walang limitasyon sa oras"
 # Shown on: PC, Android
-no_exit_the_kills_end_it = "Walang labasan: tapos pagkatapos ng tropeo"
+no_exit_the_trophies_end_it = "Walang labasan: tapos pagkatapos ng tropeo"
 exit_open = "Labasan: bukas"
 # Shown on: PC, Android
 exit_once_the_kills_are_met = "Labasan: magbubukas pagkatapos ng tropeo"

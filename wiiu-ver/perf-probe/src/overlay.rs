@@ -933,6 +933,19 @@ fn map_dots(v: &View) -> Vec<(i32, i32, Rgba)> {
             out.push((x, y, col));
         }
     }
+    // A mission's extraction zone, or its exits: a ring of dots.
+    for mark in h.mission_marks() {
+        let (mx, mz) = (mark.x / 1024.0, mark.z / 1024.0);
+        let r = mark.radius / 1024.0;
+        for i in 0..48 {
+            let a = i as f32 / 48.0 * core::f32::consts::TAU;
+            let (x, y) = ((mx + libm::cosf(a) * r) as i32, (mz + libm::sinf(a) * r) as i32);
+            // The overview is 256 pixels square; a ring past its edge is cut.
+            if (0..256).contains(&x) && (0..256).contains(&y) {
+                out.push((x, y, [242, 140, 26, 255]));
+            }
+        }
+    }
     out.push((cx as i32 + 1, cy as i32 + 1, [64, 0, 0, 255]));
     out.push((
         cx as i32,

@@ -1383,7 +1383,7 @@ no_kills_to_make = "Nessun trofeo richiesto"
 # Shown on: PC, Android
 no_time_limit = "Nessun limite di tempo"
 # Shown on: PC, Android
-no_exit_the_kills_end_it = "Nessuna uscita: i trofei chiudono"
+no_exit_the_trophies_end_it = "Nessuna uscita: i trofei chiudono"
 exit_open = "Uscita: aperta"
 # Shown on: PC, Android
 exit_once_the_kills_are_met = "Uscita: aperta dopo i trofei"

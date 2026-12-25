@@ -19,6 +19,15 @@
 //!   point is no failed try and keeps and spends nothing. Retrying is free.
 //! * The trophy room is saved only when the mission's trophies are on
 //!   ([`Hunt::saves_room`]).
+//! * A horde or a defend sends waves on a timer ([`waves`]). Its finish
+//!   replaces the kill and exit rules above: a timer horde and a defend win
+//!   when the clock runs out, a kill-count horde on its kills, an extract
+//!   horde at its extraction. Refills come every `resupply` seconds.
+//! * Extraction ([`Hunt::extracted`]): a mission's zone, when it has one,
+//!   is held for its hold time; with no zone, an exit completes it. An
+//!   extract wins by extraction alone. A trophy's `on_kill` finish ignores
+//!   exits; its `kill_and_extract` (and the unset rule) also need the
+//!   extraction. A mission with no zone or exit has no extraction.
 
 #[cfg(not(feature = "std"))]
 #[allow(unused_imports)]
@@ -26,7 +35,13 @@ use crate::portable_math::FloatMath;
 #[cfg(not(feature = "std"))]
 use alloc::{boxed::Box, string::String, vec::Vec};
 
-use c2_formats::mission::Kill;
+use c2_formats::mission::{DinoPin, Kill, MissionKind, RosterFilter, TrophyFinish, WeaponLimit};
+
+mod loadout;
+mod place;
+mod waves;
+
+pub use waves::{WaveState, ALIVE_MAX};
 
 use super::{GameEvent, Hunt, MissionEnd};
 use crate::area::Area;
@@ -34,6 +49,17 @@ use crate::CELL;
 
 /// How near an exit's centre the hunter must be, world units.
 pub const EXIT_RADIUS: f32 = 6.0 * CELL;
+
+/// A mission's extraction zone as the hunt plays it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MissionZone {
+    /// The centre, cells (as the exits are).
+    pub cell: [f32; 2],
+    /// Cells.
+    pub radius: f32,
+    /// Seconds the hunter must stay inside without a break.
+    pub hold_s: u32,
+}
 
 /// A mission as the hunt plays it: names resolved, places in world units.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -50,14 +76,28 @@ pub struct MissionPlan {
     pub equipment: Vec<String>,
     /// Seconds; 0: no limit.
     pub limit_s: u32,
-    /// Where the hunter may start, cells.
+    /// Where the hunter may start, cells (a `spawn_pin` is the only entry).
     pub entries: Vec<[f32; 2]>,
     /// Where the hunter may leave, cells.
     pub exits: Vec<[f32; 2]>,
+    /// The extraction zone; none: the exits are the extraction.
+    pub zone: Option<MissionZone>,
     /// Whether the kills' trophies and points are kept.
     pub trophies: bool,
     /// Leaving early is the ordinary way out, not a failed try.
     pub escape_normal: bool,
+    /// What wins the mission and, for a horde or a defend, its waves.
+    pub kind: MissionKind,
+    /// Dinosaurs placed at exact cells when the mission starts.
+    pub pins: Vec<DinoPin>,
+    /// Which species the wildlife may be; none: all of them.
+    pub roster: Option<RosterFilter>,
+    /// Whether ambient animals are on, overriding the roster; none: as the
+    /// roster says.
+    pub ambients: Option<bool>,
+    /// The rounds and tranquilizer setting of each weapon; a weapon not
+    /// listed keeps the game's own.
+    pub weapon_limits: Vec<WeaponLimit>,
 }
 
 impl MissionPlan {
@@ -100,6 +140,12 @@ pub struct MissionPlay {
     /// Game time spent, ms (paused time is not counted).
     pub elapsed_ms: i32,
     pub result: Option<MissionResult>,
+    /// The waves and refills so far (a horde or a defend).
+    pub waves: WaveState,
+    /// Most wave animals alive at once (the platform's; see [`ALIVE_MAX`]).
+    pub wave_cap: usize,
+    /// Time the hunter has stood in the zone without a break, ms.
+    pub hold_ms: i32,
 }
 
 impl MissionPlay {
@@ -117,13 +163,17 @@ fn same(a: &str, b: &str) -> bool {
 }
 
 impl Hunt {
-    /// Starts the mission `plan` on this hunt: the weapons locked to the
-    /// mission's. Not in a survival, the trophy room or an observer's hunt.
+    /// Starts the mission `plan` on `area` (this hunt's map): the weapons
+    /// locked to the mission's, with the mission's rounds and tranquilizer
+    /// setting, its roster, and its pinned dinosaurs placed. Not in a
+    /// survival, the trophy room or an observer's hunt. `wave_cap` is the
+    /// most wave animals alive at once (a horde's or a defend's);
+    /// [`ALIVE_MAX`] on PC, Android and Wii U.
     ///
     /// Ammunition and supplies come back between missions, not during one:
     /// every mission starts with its full loadout (a new hunt does), and a
     /// mission gets no ammunition drops from the hardcore rules.
-    pub fn start_mission(&mut self, plan: MissionPlan) {
+    pub fn start_mission(&mut self, area: &Area, plan: MissionPlan, wave_cap: usize) {
         if self.survival.is_some() || self.opts.trophy || self.opts.observer {
             return;
         }
@@ -134,10 +184,14 @@ impl Hunt {
             hc.rules.ammo_drops = 0;
             hc.drops.clear();
         }
+        self.apply_loadout(area, &plan);
         self.mission = Some(Box::new(MissionPlay {
             plan,
             elapsed_ms: 0,
             result: None,
+            waves: WaveState::default(),
+            wave_cap,
+            hold_ms: 0,
         }));
     }
 
@@ -200,8 +254,42 @@ impl Hunt {
         })
     }
 
+    /// Whether the hunter stands inside `zone`.
+    pub(super) fn in_zone(&self, zone: &MissionZone) -> bool {
+        let (x, z) = (zone.cell[0] * CELL, zone.cell[1] * CELL);
+        let r = zone.radius * CELL;
+        (self.player.x - x).powi(2) + (self.player.z - z).powi(2) <= r * r
+    }
+
+    /// Whether the mission has an extraction: a zone, or else exits.
+    pub(super) fn has_extraction(&self) -> bool {
+        self.mission()
+            .is_some_and(|m| m.plan.zone.is_some() || !m.plan.exits.is_empty())
+    }
+
+    /// Whether the hunter has extracted: his zone held for its hold time,
+    /// or, with no zone, him at an exit. False with no extraction.
+    pub fn extracted(&self) -> bool {
+        let Some(m) = self.mission() else {
+            return false;
+        };
+        match m.plan.zone {
+            Some(zone) => self.in_zone(&zone) && m.hold_ms >= zone.hold_s as i32 * 1000,
+            None => !m.plan.exits.is_empty() && self.at_mission_exit(),
+        }
+    }
+
+    /// Counts the time spent in the zone without a break, once a tick.
+    fn track_zone(&mut self, dt: i32) {
+        let zone = self.mission().and_then(|m| m.plan.zone);
+        let inside = zone.is_some_and(|z| self.in_zone(&z));
+        if let Some(m) = self.mission.as_deref_mut() {
+            m.hold_ms = if inside { m.hold_ms + dt } else { 0 };
+        }
+    }
+
     /// Once a tick, with the game running.
-    pub(super) fn mission_step(&mut self, dt: i32, out: &mut Vec<GameEvent>) {
+    pub(super) fn mission_step(&mut self, area: &Area, dt: i32, out: &mut Vec<GameEvent>) {
         let Some(m) = self.mission.as_deref() else {
             return;
         };
@@ -209,25 +297,18 @@ impl Hunt {
             return;
         }
         let elapsed = m.elapsed_ms + dt;
-        let limit = m.plan.limit_s as i32 * 1000;
-        let (no_exit, no_kills) = (m.plan.exits.is_empty(), m.plan.kills.is_empty());
-        let fail = if self.death.is_some() {
-            Some(Fail::Died)
-        } else if limit > 0 && elapsed >= limit {
-            Some(Fail::TimeUp)
+        let waves = waves::has_waves(&m.plan.kind);
+        let extract = matches!(m.plan.kind, MissionKind::Extract { .. });
+        self.track_zone(dt);
+        let result = if waves {
+            self.mission_waves(area, elapsed, out);
+            self.remove_sunk_waves();
+            self.wave_result(elapsed)
+        } else if extract {
+            self.extract_boss(area);
+            self.extract_result(elapsed)
         } else {
-            None
-        };
-        let met = self.mission_kills_met();
-        let done = !no_kills || !no_exit;
-        let complete =
-            fail.is_none() && done && met && self.health > 0 && (no_exit || self.at_mission_exit());
-        let result = match fail {
-            Some(f) => Some(MissionResult::Failed(f)),
-            None if complete => Some(MissionResult::Complete(
-                ((elapsed + 999) / 1000).max(1) as u32
-            )),
-            None => None,
+            self.plain_result(elapsed)
         };
         if let Some(m) = self.mission.as_deref_mut() {
             m.elapsed_ms = elapsed;
@@ -248,6 +329,59 @@ impl Hunt {
             }
             _ => {}
         }
+    }
+
+    /// Why the mission has failed at mission time `elapsed` (ms), if it has:
+    /// death first, then the clock.
+    fn failure(&self, elapsed: i32) -> Option<Fail> {
+        let m = self.mission()?;
+        let limit = m.plan.limit_s as i32 * 1000;
+        if self.death.is_some() {
+            Some(Fail::Died)
+        } else if limit > 0 && elapsed >= limit {
+            Some(Fail::TimeUp)
+        } else {
+            None
+        }
+    }
+
+    /// Mission time `elapsed` (ms) as a completed run's whole seconds.
+    fn complete_at(elapsed: i32) -> MissionResult {
+        MissionResult::Complete(((elapsed + 999) / 1000).max(1) as u32)
+    }
+
+    /// How a trophy mission ends at mission time `elapsed` (ms): none yet,
+    /// failed, or complete. Its finish: `on_kill` ends it on the kills;
+    /// the unset rule and `kill_and_extract` also need the extraction, when
+    /// the mission has one, and need some kill or extraction to be asked.
+    fn plain_result(&self, elapsed: i32) -> Option<MissionResult> {
+        let m = self.mission()?;
+        if let Some(f) = self.failure(elapsed) {
+            return Some(MissionResult::Failed(f));
+        }
+        let met = self.mission_kills_met();
+        let alive = self.health > 0;
+        let no_kills = m.plan.kills.is_empty();
+        let complete = match m.plan.kind {
+            MissionKind::Trophy {
+                finish: Some(TrophyFinish::OnKill),
+            } => alive && !no_kills && met,
+            _ => {
+                let has_extraction = self.has_extraction();
+                let done = !no_kills || has_extraction;
+                alive && done && met && (!has_extraction || self.extracted())
+            }
+        };
+        complete.then(|| Self::complete_at(elapsed))
+    }
+
+    /// How an extract ends at mission time `elapsed` (ms): none yet, failed,
+    /// or complete at its extraction. The clock and death fail it.
+    fn extract_result(&self, elapsed: i32) -> Option<MissionResult> {
+        if let Some(f) = self.failure(elapsed) {
+            return Some(MissionResult::Failed(f));
+        }
+        (self.health > 0 && self.extracted()).then(|| Self::complete_at(elapsed))
     }
 
     /// Leaving by the exit prompt before the mission is done fails it,

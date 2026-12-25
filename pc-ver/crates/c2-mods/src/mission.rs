@@ -5,8 +5,9 @@
 //! one of its extraction points. Written into `HUNTDAT/_WORLD.TXT` with the
 //! rest of `[settings.world]` ([`c2_formats::mission`]).
 //!
-//! Missions are offered from the DHC OS terminal only: with the original
-//! menus they are hidden. The lists are the mission's whole loadout (an
+//! A mission's `type` (trophy, horde, extract or defend) and the settings of
+//! each kind are in [`kind`]. Missions are offered from the DHC OS terminal
+//! only: with the original menus they are hidden. The lists are the mission's whole loadout (an
 //! empty `equipment`: none carried).
 //!
 //! ```toml
@@ -33,6 +34,9 @@
 
 use serde::{Deserialize, Serialize};
 
+mod area;
+pub mod kind;
+
 use c2_formats::mission as fmt;
 use c2_formats::rules::TIMES;
 use c2_formats::world::{self as world_fmt, valid_id};
@@ -40,6 +44,7 @@ use c2_formats::world::{self as world_fmt, valid_id};
 use crate::mission_map::Bad;
 use crate::validate::Names;
 use crate::world::{Marker, World};
+use kind::Kind;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -88,6 +93,38 @@ pub struct Mission {
     /// recipe's `mission_rules.escape`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub escape: Option<String>,
+    /// `trophy` (default), `horde`, `extract` or `defend`.
+    #[serde(rename = "type", skip_serializing_if = "String::is_empty")]
+    pub kind: String,
+    /// The hunter's cell, instead of one of the entries.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start_at: Option<[i32; 2]>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub dinos: Vec<kind::Dino>,
+    /// Whether the ambient animals are on, overriding the roster.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ambients: Option<bool>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub weapon_limits: Vec<kind::WeaponLimit>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub zone: Option<kind::Zone>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub roster: Option<kind::Roster>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trophy: Option<kind::Trophy>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub horde: Option<kind::Horde>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub extract: Option<kind::Extract>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub defend: Option<kind::Defend>,
+}
+
+impl Mission {
+    /// Whether this mission uses a key that needs schema 4.
+    pub fn uses_kinds(&self) -> bool {
+        kind::uses_kinds(self)
+    }
 }
 
 /// `[settings.world.mission_rules]`: the rules on every mission. Unset
@@ -221,12 +258,32 @@ pub(crate) fn to_format(
         if !valid_id(id) || out.mission(id).is_some() {
             continue;
         }
+        let Some(conv) = kind::convert(m) else {
+            continue;
+        };
+        let kind = Kind::parse(&m.kind).unwrap_or(Kind::Trophy);
         let a = out.area_mut(&area);
         let (entries, exits) = (
             known(&m.entries, &a.spawns),
             known(&m.exits, &a.extractions),
         );
-        if entries.is_empty() || exits.is_empty() {
+        // A trophy needs an exit only when its finish is not its kills alone
+        // and it has no zone: an on-kill trophy and a zone trophy need none.
+        let on_kills = matches!(
+            conv.kind,
+            fmt::MissionKind::Trophy {
+                finish: Some(fmt::TrophyFinish::OnKill)
+            }
+        );
+        let usable = match kind {
+            Kind::Trophy => {
+                !entries.is_empty()
+                    && (!exits.is_empty() || on_kills || conv.extract_zone.is_some())
+            }
+            Kind::Extract => conv.extract_zone.is_some() || !exits.is_empty(),
+            Kind::Horde | Kind::Defend => true,
+        };
+        if !usable {
             continue;
         }
         a.missions.push(fmt::Mission {
@@ -238,23 +295,31 @@ pub(crate) fn to_format(
             animals: clean(&m.animals),
             weapons: clean(&m.weapons),
             equipment: clean(&m.equipment),
-            kills: m
-                .kills
-                .iter()
-                .filter(|k| k.count > 0)
-                .map(|k| fmt::Kill {
-                    name: k.name.trim().into(),
-                    count: k.count.clamp(fmt::KILL_RANGE.0, fmt::KILL_RANGE.1),
-                })
-                .collect(),
-            time_limit: m
-                .time_limit
-                .filter(|s| *s > 0)
-                .map_or(0, |s| s.clamp(fmt::LIMIT_RANGE.0, fmt::LIMIT_RANGE.1)),
+            // Kills belong to trophy missions; a horde's win is its finish.
+            kills: match kind {
+                Kind::Trophy => m
+                    .kills
+                    .iter()
+                    .filter(|k| k.count > 0)
+                    .map(|k| fmt::Kill {
+                        name: k.name.trim().into(),
+                        count: k.count.clamp(fmt::KILL_RANGE.0, fmt::KILL_RANGE.1),
+                    })
+                    .collect(),
+                _ => Vec::new(),
+            },
+            time_limit: kind::clock(m),
             requires: clean(&m.requires),
             hard: m.hard,
             trophies: m.trophies,
             escape: parse_escape(m.escape.as_deref()),
+            kind: conv.kind,
+            spawn_pin: conv.spawn_pin,
+            extract_zone: conv.extract_zone,
+            pins: conv.pins,
+            roster: conv.roster,
+            ambients: conv.ambients,
+            weapon_limits: conv.weapon_limits,
         });
     }
     // A requirement on a mission that was left out can never be met.
@@ -350,6 +415,8 @@ pub fn check(w: &World, names: Option<&Names>, warn: &mut dyn FnMut(String, Stri
                 format!("the game has no area named {:?}; skipped", m.area),
             );
         }
+        kind::check(m, &at, names, warn);
+        let trophy = Kind::parse(&m.kind) == Some(Kind::Trophy);
         bad_escape(format!("{at}.escape"), &m.escape, warn);
         if m.time().is_none() {
             warn(
@@ -369,7 +436,7 @@ pub fn check(w: &World, names: Option<&Names>, warn: &mut dyn FnMut(String, Stri
                     );
                 }
             }
-            if !ids.iter().any(|id| on(points, &m.area, id)) {
+            if trophy && !ids.iter().any(|id| on(points, &m.area, id)) {
                 warn(
                     format!("{at}.{key}"),
                     format!("no usable {what}; the mission is skipped"),
@@ -401,6 +468,33 @@ pub fn check(w: &World, names: Option<&Names>, warn: &mut dyn FnMut(String, Stri
                 }
             }
         }
+        if let Some(t) = facts.and_then(|f| f.terrain.as_ref()) {
+            let mut cells = vec![
+                ("start_at".to_string(), m.start_at),
+                ("zone.at".to_string(), m.zone.as_ref().and_then(|z| z.at)),
+            ];
+            cells.extend(
+                m.dinos
+                    .iter()
+                    .enumerate()
+                    .map(|(j, d)| (format!("dinos[{j}].at"), d.at)),
+            );
+            for (key, cell) in cells {
+                let Some(c) = cell else { continue };
+                let why = match t.problem([f64::from(c[0]), f64::from(c[1])]) {
+                    Some(Bad::Water) => "is on water",
+                    Some(Bad::Steep) => "is on ground too steep to stand on",
+                    None => continue,
+                };
+                warn(
+                    format!("{at}.{key}"),
+                    format!(
+                        "{c:?} {why} on {:?}; it cannot be used there",
+                        m.area.trim()
+                    ),
+                );
+            }
+        }
         for (key, list, game, what) in [
             ("animals", &m.animals, names.map(|n| &n.animals), "animal"),
             ("weapons", &m.weapons, names.map(|n| &n.weapons), "weapon"),
@@ -425,7 +519,7 @@ pub fn check(w: &World, names: Option<&Names>, warn: &mut dyn FnMut(String, Stri
                 );
             }
         }
-        if !m.kills.iter().any(|k| k.count > 0) {
+        if trophy && !m.kills.iter().any(|k| k.count > 0) {
             warn(
                 format!("{at}.kills"),
                 "no kill is required: reaching an exit completes the mission".into(),
@@ -489,7 +583,9 @@ pub fn check(w: &World, names: Option<&Names>, warn: &mut dyn FnMut(String, Stri
                 );
             }
         }
-        gap(w, m, &at, warn);
+        if trophy {
+            gap(w, m, &at, warn);
+        }
     }
     for i in in_cycle(&w.missions) {
         warn(

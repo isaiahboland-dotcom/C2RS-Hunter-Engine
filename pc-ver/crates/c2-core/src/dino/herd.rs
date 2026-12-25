@@ -278,8 +278,10 @@ impl Herd {
                 continue;
             }
             let hunter = ctx.nearest_hunter(self.chars[i].pos[0], self.chars[i].pos[2]);
+            // A mission boss runs at its own pace (`Character::pace`).
+            let run_k = base_run_k * self.chars[i].pace.unwrap_or(1.0);
             ctx.dt = base_dt;
-            ctx.run_k = base_run_k;
+            ctx.run_k = run_k;
             self.chars[i].predation.tick(base_dt);
             self.chars[i].flee_tick(base_dt);
             let steer = self
@@ -431,7 +433,7 @@ impl Herd {
                 if let (Some(t), true) = (s.target, free) {
                     ctx.target = t;
                 }
-                ctx.run_k = base_run_k * s.run_k;
+                ctx.run_k = run_k * s.run_k;
             }
             ctx.struck = None;
             // Pack alarms and attacks are about the player: a member after

@@ -21,14 +21,21 @@ struct Line {
     ink: [f32; 4],
 }
 
-/// The box's lines for `s`, in order: the title, the kill requirements, the
-/// time, the exit, and the guns and gear.
+/// The box's lines for `s`, in order: the title, the kind, the kill
+/// requirements, the wave figures, the zone's hold, the time, the exit, and
+/// the guns and gear.
 fn lines(s: &MissionStatus) -> Vec<Line> {
     let mut out = vec![Line {
         text: s.title.clone(),
         ink: HI(),
     }];
-    if s.kills.is_empty() {
+    if let Some(kind) = s.kind {
+        out.push(Line {
+            text: kind.into(),
+            ink: HI(),
+        });
+    }
+    if s.kills.is_empty() && s.waves.is_none() {
         out.push(Line {
             text: c2_core::text::tr(c2_core::text::Key::MissionsNoKillsToMake).into(),
             ink: LO(),
@@ -49,6 +56,29 @@ fn lines(s: &MissionStatus) -> Vec<Line> {
             ink: if met { MD() } else { AMBER() },
         });
     }
+    if let Some(w) = &s.waves {
+        if let Some((n, in_s)) = w.next_wave {
+            out.push(Line {
+                text: c2_core::text::trf(c2_core::text::Key::MissionsWaveIn, &[&n, &clock(in_s)]),
+                ink: MD(),
+            });
+        }
+        if let Some(in_s) = w.refill_in {
+            out.push(Line {
+                text: c2_core::text::trf(c2_core::text::Key::MissionsResupplyIn, &[&clock(in_s)]),
+                ink: MD(),
+            });
+        }
+        if let Some((done, need)) = w.wave_kills {
+            out.push(Line {
+                text: c2_core::text::trf(
+                    c2_core::text::Key::MissionsWaveKills,
+                    &[&done.min(need), &need],
+                ),
+                ink: if done >= need { MD() } else { AMBER() },
+            });
+        }
+    }
     out.push(match s.time_left {
         Some(t) => Line {
             text: c2_core::text::trf(
@@ -62,20 +92,29 @@ fn lines(s: &MissionStatus) -> Vec<Line> {
             ink: LO(),
         },
     });
-    out.push(match (s.exits, s.exit_open) {
-        (0, _) => Line {
-            text: c2_core::text::tr(c2_core::text::Key::MissionsNoExitTheKillsEndIt).into(),
-            ink: LO(),
-        },
-        (_, true) => Line {
-            text: c2_core::text::tr(c2_core::text::Key::MissionsExitOpen).into(),
-            ink: HI(),
-        },
-        _ => Line {
-            text: c2_core::text::tr(c2_core::text::Key::MissionsExitOnceTheKillsAreMet).into(),
-            ink: LO(),
-        },
-    });
+    // A defend has no exit, and a zone is the extraction; no exit line then.
+    if s.shows_exit() {
+        out.push(match (s.has_exits(), s.exit_open) {
+            (false, _) => Line {
+                text: c2_core::text::tr(c2_core::text::Key::MissionsNoExitTheTrophiesEndIt).into(),
+                ink: LO(),
+            },
+            (true, true) => Line {
+                text: c2_core::text::tr(c2_core::text::Key::MissionsExitOpen).into(),
+                ink: HI(),
+            },
+            (true, false) => Line {
+                text: c2_core::text::tr(c2_core::text::Key::MissionsExitOnceTheKillsAreMet).into(),
+                ink: LO(),
+            },
+        });
+    }
+    if let Some(sec) = s.zone_hold_s {
+        out.push(Line {
+            text: c2_core::text::trf(c2_core::text::Key::MissionsExtractIn, &[&clock(sec)]),
+            ink: AMBER(),
+        });
+    }
     let gear: Vec<&str> = s
         .weapons
         .iter()
@@ -154,6 +193,11 @@ mod tests {
             weapons: vec!["Rifle".into()],
             equipment: vec![],
             exit_open: false,
+            kind: None,
+            waves: None,
+            zone: false,
+            exit_wins: true,
+            zone_hold_s: None,
         }
     }
 
@@ -177,6 +221,16 @@ mod tests {
     }
 
     #[test]
+    fn an_on_kill_trophy_with_exits_says_the_kills_end_it() {
+        let mut s = status();
+        s.exit_wins = false;
+        s.exits = 2;
+        let l = lines(&s);
+        assert!(l.iter().any(|x| x.text == "No exit: the trophies end it"));
+        assert!(!l.iter().any(|x| x.text.starts_with("Exit")));
+    }
+
+    #[test]
     fn no_limit_no_exit_and_long_lines_are_cut() {
         let mut s = status();
         s.time_left = None;
@@ -185,11 +239,52 @@ mod tests {
         s.weapons = vec!["x".repeat(80)];
         let l = lines(&s);
         assert!(l.iter().any(|x| x.text == "No time limit"));
-        assert!(l.iter().any(|x| x.text == "No exit: trophies end it"));
+        assert!(l.iter().any(|x| x.text == "No exit: the trophies end it"));
         assert!(l.iter().any(|x| x.text == "No trophies needed"));
         let gear = l.last().unwrap();
         assert_eq!(gear.text.chars().count(), LINE_CHARS);
         assert!(gear.text.ends_with('…'));
+    }
+
+    #[test]
+    fn a_horde_shows_its_kind_waves_and_wave_kills() {
+        use c2_core::game::mission_hud::WaveStatus;
+        let mut s = status();
+        s.kind = Some("Horde");
+        s.kills.clear();
+        s.exits = 0;
+        s.waves = Some(WaveStatus {
+            next_wave: Some((3, 40)),
+            refill_in: None,
+            wave_kills: Some((4, 10)),
+        });
+        let text: Vec<String> = lines(&s).into_iter().map(|l| l.text).collect();
+        assert_eq!(text[1], "Horde");
+        assert_eq!(text[2], "Wave 3 in 0:40");
+        assert_eq!(text[3], "Wave kills 4/10");
+        assert!(!text
+            .iter()
+            .any(|t| t.starts_with("No exit") || t.starts_with("Exit")));
+        assert!(!text.iter().any(|t| t == "No kills to make"));
+    }
+
+    #[test]
+    fn an_extract_in_its_zone_shows_the_hold_and_no_exit() {
+        let mut s = status();
+        s.kind = Some("Extract");
+        s.kills.clear();
+        s.zone = true;
+        s.exits = 0;
+        s.zone_hold_s = Some(12);
+        let text: Vec<String> = lines(&s).into_iter().map(|l| l.text).collect();
+        assert_eq!(text[1], "Extract");
+        assert!(text.contains(&String::from("Extract in 0:12")));
+        assert!(!text
+            .iter()
+            .any(|t| t.starts_with("No exit") || t.starts_with("Exit")));
+        s.zone_hold_s = None;
+        let text: Vec<String> = lines(&s).into_iter().map(|l| l.text).collect();
+        assert!(!text.iter().any(|t| t.starts_with("Extract in")));
     }
 
     #[test]

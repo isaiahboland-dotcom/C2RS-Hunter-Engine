@@ -18,8 +18,15 @@
 //! keeps the author's colour and "?". A fourth mark, `radarColorOf`, makes a
 //! skin take its species' colour ([`in_species_colour`]).
 
+#[cfg(not(feature = "std"))]
+use alloc::{vec, vec::Vec};
+
+use c2_formats::mission::{HordeFinish, MissionKind};
+
+use super::mission::EXIT_RADIUS;
 use crate::dino::Character;
 use crate::game::Hunt;
+use crate::CELL;
 
 /// Why an animal is on the radar; front ends pick the default colour of a
 /// kind that has no colour of its own.
@@ -224,6 +231,53 @@ impl Hunt {
             .species
             .get(c.ctype)
             .is_some_and(|s| s.tuning.radar_always && !s.tuning.radar_hide)
+    }
+}
+
+/// A place a mission marks on the radar, in world units.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MissionMark {
+    pub x: f32,
+    pub z: f32,
+    /// The marked area's radius.
+    pub radius: f32,
+}
+
+impl Hunt {
+    /// The mission's marks on the radar: its extraction zone; with no zone,
+    /// each exit of an extract (or of a horde that ends at its extraction).
+    /// Nothing for other missions and free hunts.
+    pub fn mission_marks(&self) -> Vec<MissionMark> {
+        let Some(m) = self.mission() else {
+            return Vec::new();
+        };
+        if let Some(zone) = m.plan.zone {
+            return vec![MissionMark {
+                x: zone.cell[0] * CELL,
+                z: zone.cell[1] * CELL,
+                radius: zone.radius * CELL,
+            }];
+        }
+        let by_exit = matches!(
+            m.plan.kind,
+            MissionKind::Extract { .. }
+                | MissionKind::Horde {
+                    finish: HordeFinish::Extract,
+                    ..
+                }
+        );
+        if !by_exit {
+            return Vec::new();
+        }
+        m.plan
+            .exits
+            .iter()
+            .map(|e| MissionMark {
+                x: e[0] * CELL,
+                z: e[1] * CELL,
+                radius: EXIT_RADIUS,
+            })
+            .collect()
     }
 }
 

@@ -186,7 +186,12 @@ impl Menu {
                     self.fill(out, at, [0.12, 0.12, 0.12, 0.6]);
                 }
             }
-            let tx = r.0 + 10.0 + pics.len() as f32 * 54.0;
+            let mut tx = r.0 + 10.0 + pics.len() as f32 * 54.0;
+            // A horde or a defend: its kind before the name.
+            if let Some(kind) = row.kind {
+                self.text(out, tx, r.1 + 4.0, PX, LO(), kind);
+                tx += kind.len() as f32 * 9.0 + 12.0;
+            }
             self.text(out, tx, r.1 + 4.0, PX, name, e.mission.label());
             let st = status(row);
             self.text(
@@ -222,6 +227,7 @@ mod tests {
     fn row(done: bool, failed: bool) -> MissionRow {
         MissionRow {
             index: 0,
+            kind: None,
             lock: None,
             cost: 0,
             done,

@@ -99,9 +99,11 @@ pub use species::{anim, index_named, stock_ai, DinoInfo, KillCamera, Species, Tu
 pub use uid::{is_puppet_uid, Uid, PUPPET_UID};
 
 // The consoles' memory plan counts on it: a field added to `Character` must
-// fit its padding or be a decision (a build for them fails here otherwise).
+// fit its padding or be a decision, recorded in `docs/DECISIONS.md` (a build
+// for them fails here otherwise). 436 bytes: the mission boss fields
+// (`pace`, `invulnerable`) added the 12 bytes of 2026-12-24.
 #[cfg(all(target_arch = "arm", target_pointer_width = "32"))]
-const _: () = assert!(core::mem::size_of::<Character>() == 424);
+const _: () = assert!(core::mem::size_of::<Character>() == 436);
 
 /// `PMORPHTIME`: ms over which a previous animation blends out.
 pub const PMORPH_TIME: i32 = 256;
@@ -216,6 +218,11 @@ pub struct Character {
     /// nothing on the ground holds it up (its ways and moves are never
     /// blocked), it leaves no blood trail, and its body sinks once dead.
     pub direct_wave: bool,
+    /// A mission boss's speed: a multiplier of its species' running speed
+    /// (none: the species' own).
+    pub pace: Option<f32>,
+    /// A mission boss set to be unkillable: hits do no damage.
+    pub invulnerable: bool,
     /// Such a wave animal's time dead (ms): its body sinks from
     /// [`SINK_AFTER_MS`] and is gone at [`SUNK_MS`].
     pub dead_ms: i32,

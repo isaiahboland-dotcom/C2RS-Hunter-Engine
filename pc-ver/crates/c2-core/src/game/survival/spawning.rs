@@ -25,16 +25,23 @@ impl Hunt {
                 break;
             }
         }
-        self.add_wave_animal(area, ctype, n, p);
+        self.add_wave_animal(area, ctype, n, p, true);
     }
 
-    fn add_wave_animal(&mut self, area: &Area, ctype: usize, n: u32, (x, z): (f32, f32)) {
-        let Some(ctype) = self.herd.select_variant(ctype, &mut self.rng) else {
-            return;
-        };
-        let Some(sp) = self.herd.species.get(ctype) else {
-            return;
-        };
+    /// One wave animal of `ctype` (wave `n`) at `(x, z)`, facing the hunter.
+    /// A `direct` one comes straight for him ([`Character::direct_wave`]);
+    /// otherwise it paths round the ground. Its index; none if the animal is
+    /// not in this game.
+    pub(crate) fn add_wave_animal(
+        &mut self,
+        area: &Area,
+        ctype: usize,
+        n: u32,
+        (x, z): (f32, f32),
+        direct: bool,
+    ) -> Option<usize> {
+        let ctype = self.herd.select_variant(ctype, &mut self.rng)?;
+        let sp = self.herd.species.get(ctype)?;
         let (hx, hz) = (self.player.x, self.player.z);
         let mut c = Character {
             ctype,
@@ -58,9 +65,10 @@ impl Hunt {
         c.wave = n;
         c.state = 2;
         c.afraid_time = tuning::ALERT_MS;
-        c.direct_wave = true;
+        c.direct_wave = direct;
         c.aware_hunter = true;
         (c.tgx, c.tgz) = (hx, hz);
         self.herd.chars.push(c);
+        Some(self.herd.chars.len() - 1)
     }
 }
