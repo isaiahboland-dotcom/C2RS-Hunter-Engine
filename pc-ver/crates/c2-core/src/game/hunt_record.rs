@@ -150,6 +150,10 @@ impl Hunt {
             return None;
         }
         let score = self.survival_score();
+        let mission = self
+            .mission()
+            .map(|m| m.plan.id.clone())
+            .unwrap_or_default();
         let kills = core::mem::take(&mut self.kills);
         let tally = core::mem::take(&mut self.tally);
         let wave = self.wave();
@@ -248,6 +252,7 @@ impl Hunt {
                     tranq: k.tranq,
                     map: map.clone(),
                     skin,
+                    mission: mission.clone(),
                 }
             })
             .collect();

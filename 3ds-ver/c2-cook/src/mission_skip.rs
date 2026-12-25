@@ -14,7 +14,7 @@
 
 use c2_core::area::TimeOfDay;
 use c2_formats::bits::Bits;
-use c2_formats::mission::Mission;
+use c2_formats::mission::{Mission, MissionKind};
 use c2_formats::world::World;
 
 use crate::budget::{plan, Plan, Request, WAVE_ALIVE_MAX};
@@ -89,8 +89,9 @@ fn distinct<'a>(names: impl Iterator<Item = &'a str>) -> Vec<&'a str> {
     out
 }
 
-/// A horde's or a defend's waves: each pool and boss species placed, and
-/// room for the console's wave cap among them, since the cap of wave
+/// A horde's, a defend's or an extract's animals that come with the
+/// mission: each pool and boss species placed. A horde or a defend also
+/// needs room for the console's wave cap among them, since the cap of wave
 /// animals is alive at once.
 fn waves(m: &Mission, room: &impl Fn(&str) -> usize) -> Result<(), String> {
     let names = distinct(m.wave_species().into_iter());
@@ -99,8 +100,16 @@ fn waves(m: &Mission, room: &impl Fn(&str) -> usize) -> Result<(), String> {
     }
     for n in &names {
         if room(n) == 0 {
-            return Err(format!("its wave animal {n} is not in the area's plan"));
+            return Err(format!(
+                "its wave or boss animal {n} is not in the area's plan"
+            ));
         }
+    }
+    if !matches!(
+        m.kind,
+        MissionKind::Horde { .. } | MissionKind::Defend { .. }
+    ) {
+        return Ok(());
     }
     let total = names.iter().fold(0usize, |t, n| t.saturating_add(room(n)));
     if total < WAVE_ALIVE_MAX {
@@ -368,6 +377,17 @@ mod tests {
         let e = fit(&m, &short, &species());
         assert!(e.as_ref().is_err_and(|e| e.contains("carries 5")), "{e:?}");
         assert!(fit(&m, &plan_of(true, vec![(0, 3), (1, 3)]), &species()).is_ok());
+    }
+
+    #[test]
+    fn an_extract_boss_needs_room_for_itself_but_not_the_wave_cap() {
+        let mut m = Mission::new("extract");
+        m.kind = MissionKind::Extract {
+            boss: Some(BossDino::new("Moa")),
+        };
+        assert!(fit(&m, &plan_of(true, vec![(1, 1)]), &species()).is_ok());
+        let e = fit(&m, &plan_of(true, vec![(0, 9)]), &species());
+        assert!(e.as_ref().is_err_and(|e| e.contains("Moa")), "{e:?}");
     }
 
     #[test]

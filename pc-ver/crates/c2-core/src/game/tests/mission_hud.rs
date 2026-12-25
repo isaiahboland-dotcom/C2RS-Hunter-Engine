@@ -47,6 +47,8 @@ fn status() -> MissionStatus {
         exit_open: false,
         kind: None,
         waves: None,
+        zone: false,
+        zone_hold_s: None,
     }
 }
 

@@ -169,6 +169,26 @@ fn a_defend_with_no_clock_runs_the_horde_clock_and_is_warned_about() {
 }
 
 #[test]
+fn a_horde_extract_with_a_zone_wins_there_without_an_exit() {
+    let w = world(
+        "[[settings.world.missions]]\nid = \"h\"\ntype = \"horde\"\narea = \"Vengar\"\nanimals = [\"Moa\"]\nweapons = [\"Shotgun\"]\n\
+         [settings.world.missions.horde]\nfinish = \"extract\"\n\
+         [settings.world.missions.zone]\nat = [30, 40]\nradius = 8\nhold = 0\n",
+    );
+    assert!(!has(&w, "missions[0].horde.finish"), "{:?}", warnings(&w));
+    assert_eq!(
+        mission_fmt(&file(&w), "h").kind,
+        fmt::MissionKind::Horde {
+            wave_s: 30,
+            pool: Vec::new(),
+            resupply_s: 0,
+            finish: fmt::HordeFinish::Extract,
+            boss: None,
+        }
+    );
+}
+
+#[test]
 fn a_horde_extract_without_an_exit_lets_the_clock_win() {
     let w = world(
         "[[settings.world.missions]]\nid = \"h\"\ntype = \"horde\"\narea = \"Vengar\"\nanimals = [\"Moa\"]\nweapons = [\"Shotgun\"]\n\

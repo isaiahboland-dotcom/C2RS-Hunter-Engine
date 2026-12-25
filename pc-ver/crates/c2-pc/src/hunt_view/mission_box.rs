@@ -21,8 +21,8 @@ struct Line {
     ink: [f32; 4],
 }
 
-/// The box's lines for `s`, in order: the title, the kind of a horde or a
-/// defend, the kill requirements, the wave figures, the time, the exit, and
+/// The box's lines for `s`, in order: the title, the kind, the kill
+/// requirements, the wave figures, the zone's hold, the time, the exit, and
 /// the guns and gear.
 fn lines(s: &MissionStatus) -> Vec<Line> {
     let mut out = vec![Line {
@@ -83,8 +83,8 @@ fn lines(s: &MissionStatus) -> Vec<Line> {
             ink: LO(),
         },
     });
-    // A defend has no exit, so no exit line.
-    if s.waves.is_none() || s.exits > 0 {
+    // A defend has no exit, and a zone is the extraction; no exit line then.
+    if s.shows_exit() {
         out.push(match (s.exits, s.exit_open) {
             (0, _) => Line {
                 text: "No exit: the kills end it".into(),
@@ -98,6 +98,12 @@ fn lines(s: &MissionStatus) -> Vec<Line> {
                 text: "Exit: once the kills are met".into(),
                 ink: LO(),
             },
+        });
+    }
+    if let Some(sec) = s.zone_hold_s {
+        out.push(Line {
+            text: format!("Extract in {}", clock(sec)),
+            ink: AMBER(),
         });
     }
     let gear: Vec<&str> = s
@@ -180,6 +186,8 @@ mod tests {
             exit_open: false,
             kind: None,
             waves: None,
+            zone: false,
+            zone_hold_s: None,
         }
     }
 
@@ -238,6 +246,25 @@ mod tests {
             .iter()
             .any(|t| t.starts_with("No exit") || t.starts_with("Exit")));
         assert!(!text.iter().any(|t| t == "No kills to make"));
+    }
+
+    #[test]
+    fn an_extract_in_its_zone_shows_the_hold_and_no_exit() {
+        let mut s = status();
+        s.kind = Some("Extract");
+        s.kills.clear();
+        s.zone = true;
+        s.exits = 0;
+        s.zone_hold_s = Some(12);
+        let text: Vec<String> = lines(&s).into_iter().map(|l| l.text).collect();
+        assert_eq!(text[1], "Extract");
+        assert!(text.contains(&String::from("Extract in 0:12")));
+        assert!(!text
+            .iter()
+            .any(|t| t.starts_with("No exit") || t.starts_with("Exit")));
+        s.zone_hold_s = None;
+        let text: Vec<String> = lines(&s).into_iter().map(|l| l.text).collect();
+        assert!(!text.iter().any(|t| t.starts_with("Extract in")));
     }
 
     #[test]

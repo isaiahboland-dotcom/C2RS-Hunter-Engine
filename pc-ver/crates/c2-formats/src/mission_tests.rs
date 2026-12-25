@@ -528,6 +528,10 @@ fn a_mission_names_every_species_it_plays() {
     }];
     assert_eq!(m.species(), ["Rex", "Moa", "Allo", "Trex", "Pin"]);
     assert_eq!(m.wave_species(), ["Allo", "Trex"]);
+    m.kind = MissionKind::Extract {
+        boss: Some(BossDino::new("Trex")),
+    };
+    assert_eq!(m.species(), ["Rex", "Moa", "Trex", "Pin"]);
     m.kind = MissionKind::default();
     assert!(m.wave_species().is_empty());
 }

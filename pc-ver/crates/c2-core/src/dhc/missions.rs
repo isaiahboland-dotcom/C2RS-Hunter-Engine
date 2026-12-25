@@ -17,6 +17,7 @@ use c2_formats::mission::{Escape, Mission, MissionRules};
 use c2_formats::world::World;
 
 use super::{Catalog, Tab};
+use crate::game::mission::MissionZone;
 use crate::game::MissionPlan;
 
 pub use state::{Record, State};
@@ -198,6 +199,11 @@ impl Missions {
             limit_s: m.time_limit,
             entries: e.entries.clone(),
             exits: e.exits.clone(),
+            zone: m.extract_zone.map(|z| MissionZone {
+                cell: [z.cell[0] as f32, z.cell[1] as f32],
+                radius: f32::from(z.radius),
+                hold_s: z.hold_s,
+            }),
             trophies: self.trophies(i),
             escape_normal: self.escape(i) == Escape::Normal,
             kind: m.kind.clone(),
