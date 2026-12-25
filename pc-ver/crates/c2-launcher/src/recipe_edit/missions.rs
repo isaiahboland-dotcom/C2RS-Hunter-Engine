@@ -11,6 +11,7 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
+use c2_core::text::{tr, trf, Key};
 use c2_formats::mission as fmt;
 use c2_formats::rules::TIMES;
 use c2_formats::world::valid_id;
@@ -33,11 +34,7 @@ use crate::theme;
 
 /// What the terminal's state means for a recipe with missions.
 pub(super) fn terminal_warning(missions: usize, terminal_on: bool) -> Option<&'static str> {
-    (missions > 0 && !terminal_on).then_some(
-        "The DHC OS terminal is off. Missions are listed by the terminal only: starting this \
-         instance without it can hide its missions. Turn it on in the launcher's Menu panel \
-         or the game's Options > Game.",
-    )
+    (missions > 0 && !terminal_on).then_some(tr(Key::MissionEditorTerminalOffWarning))
 }
 
 /// The ids of `list`'s points on `area`.
@@ -129,7 +126,14 @@ fn time_ui(ui: &mut egui::Ui, m: &mut Mission) {
         .iter()
         .position(|t| t.eq_ignore_ascii_case(m.time.trim()))
         .unwrap_or(usize::from(fmt::DEFAULT_TIME));
-    for (i, label) in ["Dawn", "Day", "Night"].into_iter().enumerate() {
+    for (i, label) in [
+        tr(Key::MissionEditorTimeDawn),
+        tr(Key::MissionEditorTimeDay),
+        tr(Key::MissionEditorTimeNight),
+    ]
+    .into_iter()
+    .enumerate()
+    {
         if ui.radio(now == i, label).clicked() {
             m.time = if i == usize::from(fmt::DEFAULT_TIME) {
                 String::new()
@@ -141,8 +145,8 @@ fn time_ui(ui: &mut egui::Ui, m: &mut Mission) {
 }
 
 fn kills_ui(ui: &mut egui::Ui, k: usize, m: &mut Mission, animals: &[String]) {
-    const ANY: &str = "Any of its animals";
-    ui.label(RichText::new("Kills required before leaving").color(theme::text()));
+    let any = tr(Key::MissionEditorAnyOfItsAnimals);
+    ui.label(RichText::new(tr(Key::MissionEditorKillsBeforeLeaving)).color(theme::text()));
     // A requirement names one of the mission's own animals.
     let offered: Vec<String> = if m.animals.is_empty() {
         animals.to_vec()
@@ -159,24 +163,28 @@ fn kills_ui(ui: &mut egui::Ui, k: usize, m: &mut Mission, animals: &[String]) {
                     .suffix(" ×"),
             );
             let shown = if kill.name.is_empty() {
-                ANY
+                any
             } else {
                 kill.name.as_str()
             };
             egui::ComboBox::from_id_salt(("mission-kill", k, j))
                 .selected_text(shown.to_string())
                 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut kill.name, String::new(), ANY);
+                    ui.selectable_value(&mut kill.name, String::new(), any);
                     for (n, here) in with_missing(&offered, std::slice::from_ref(&kill.name)) {
                         let text = if here {
                             n.clone()
                         } else {
-                            format!("{n} (not in this mission)")
+                            trf(Key::MissionEditorNotInThisMission, &[&n])
                         };
                         ui.selectable_value(&mut kill.name, n, text);
                     }
                 });
-            if ui.small_button("✕").on_hover_text("Remove").clicked() {
+            if ui
+                .small_button("✕")
+                .on_hover_text(tr(Key::MissionEditorRemove))
+                .clicked()
+            {
                 gone = Some(j);
             }
         });
@@ -184,7 +192,10 @@ fn kills_ui(ui: &mut egui::Ui, k: usize, m: &mut Mission, animals: &[String]) {
     if let Some(j) = gone {
         m.kills.remove(j);
     }
-    if ui.small_button("Add a kill requirement").clicked() {
+    if ui
+        .small_button(tr(Key::MissionEditorAddKillRequirement))
+        .clicked()
+    {
         m.kills.push(Kill {
             name: String::new(),
             count: 1,
@@ -241,19 +252,19 @@ fn mission_ui(
         .num_columns(2)
         .spacing([16.0, 4.0])
         .show(ui, |ui| {
-            ui.label("Id");
+            ui.label(tr(Key::MissionEditorFieldId));
             ui.horizontal(|ui| {
                 ui.add(egui::TextEdit::singleline(&mut m.id).desired_width(160.0));
                 if !valid_id(m.id.trim()) {
-                    ui.label(RichText::new("letters, digits, - and _ only").color(theme::red()));
+                    ui.label(RichText::new(tr(Key::MissionEditorIdRule)).color(theme::red()));
                 }
             });
             ui.end_row();
-            ui.label("Name");
+            ui.label(tr(Key::MissionEditorFieldName));
             ui.add(
                 egui::TextEdit::singleline(&mut m.name)
                     .desired_width(260.0)
-                    .hint_text("shown in the mission list"),
+                    .hint_text(tr(Key::MissionEditorNameHint)),
             );
             ui.end_row();
         });
@@ -262,7 +273,7 @@ fn mission_ui(
         .num_columns(2)
         .spacing([16.0, 4.0])
         .show(ui, |ui| {
-            ui.label("Area");
+            ui.label(tr(Key::MissionEditorFieldArea));
             egui::ComboBox::from_id_salt(("mission-area", k))
                 .selected_text(m.area.clone())
                 .show_ui(ui, |ui| {
@@ -271,13 +282,13 @@ fn mission_ui(
                         let text = if here {
                             a.clone()
                         } else {
-                            format!("{a} (not in this game)")
+                            trf(Key::MissionEditorNotInThisGame, &[&a])
                         };
                         ui.selectable_value(&mut m.area, a, text);
                     }
                 });
             ui.end_row();
-            ui.label("Time of day");
+            ui.label(tr(Key::MissionEditorTimeOfDay));
             ui.horizontal(|ui| time_ui(ui, m));
             ui.end_row();
         });
@@ -299,27 +310,27 @@ fn mission_ui(
         .num_columns(2)
         .spacing([16.0, 4.0])
         .show(ui, |ui| {
-            ui.label("Equipment");
+            ui.label(tr(Key::MissionEditorEquipment));
             names_menu(
                 ui,
                 ("mission-equipment", k),
                 &mut m.equipment,
                 &equipment,
-                "none",
+                tr(Key::MissionEditorNone),
             );
             ui.end_row();
-            ui.label("Tier");
+            ui.label(tr(Key::MissionEditorTier));
             ui.horizontal(|ui| {
-                ui.radio_value(&mut m.hard, false, "Easy");
-                ui.radio_value(&mut m.hard, true, "Hard")
-                    .on_hover_text("A hard mission costs points and may wait for the easy ones.");
+                ui.radio_value(&mut m.hard, false, tr(Key::MissionEditorTierEasy));
+                ui.radio_value(&mut m.hard, true, tr(Key::MissionEditorTierHard))
+                    .on_hover_text(tr(Key::MissionEditorTierHardTip));
             });
             ui.end_row();
-            ui.label("Leaving early");
+            ui.label(tr(Key::MissionEditorLeavingEarly));
             super::mission_rules::escape_menu(ui, ("mission-escape", k), &mut m.escape, true);
             ui.end_row();
-            ui.label("Unlocked by")
-                .on_hover_text("Missions to complete before this one is offered.");
+            ui.label(tr(Key::MissionEditorUnlockedBy))
+                .on_hover_text(tr(Key::MissionEditorUnlockedByTip));
             let others: Vec<String> = o
                 .ids
                 .iter()
@@ -331,7 +342,7 @@ fn mission_ui(
                 ("mission-requires", k),
                 &mut m.requires,
                 &others,
-                "nothing: offered from the start",
+                tr(Key::MissionEditorUnlockedByNone),
             );
             ui.end_row();
         });
@@ -347,7 +358,7 @@ fn mission_ui(
         .num_columns(2)
         .spacing([16.0, 4.0])
         .show(ui, |ui| {
-            ui.label("Time limit");
+            ui.label(tr(Key::MissionEditorTimeLimit));
             ui.horizontal(|ui| {
                 let mut on = m.time_limit.is_some();
                 if ui.checkbox(&mut on, "").changed() {
@@ -363,7 +374,7 @@ fn mission_ui(
                         );
                     }
                     None => {
-                        ui.label(RichText::new("none").color(theme::dim()));
+                        ui.label(RichText::new(tr(Key::MissionEditorNone)).color(theme::dim()));
                     }
                 }
             });
@@ -387,38 +398,20 @@ impl Extras {
         self.mission_map.follow(w.missions.len());
         let before = w.clone();
         ui.label(
-            RichText::new("Missions (experimental)")
+            RichText::new(tr(Key::MissionEditorMissionsExperimental))
                 .color(theme::sand())
                 .strong(),
         );
-        ui.label(
-            RichText::new(
-                "Missions are saved in the recipe and built into the game. The DHC OS terminal \
-                 lists them in an easy and a hard tab; a 3DS build leaves out any mission its \
-                 memory plan cannot hold, and says which. Play Vanilla leaves them out.",
-            )
-            .color(theme::gold()),
-        );
-        help(
-            ui,
-            "A mission is a fixed challenge on one area: its animals, weapons and equipment are \
-             set here, the hunter enters by one of its entry points, makes its kills and leaves \
-             by one of its exit points. Entry and exit points are the player starts and \
-             extraction points drawn in the map editor above.",
-        );
+        ui.label(RichText::new(tr(Key::MissionEditorExperimentalNote)).color(theme::gold()));
+        help(ui, tr(Key::MissionEditorMissionHelp));
         super::mission_rules::mission_rules_ui(ui, &mut w.mission_rules);
         if let Some(text) = terminal_warning(w.missions.len(), terminal_on) {
             ui.label(RichText::new(text).color(theme::red()));
         }
         if !w.missions.is_empty() && !w.enabled {
             ui.horizontal_wrapped(|ui| {
-                ui.label(
-                    RichText::new(
-                        "World zones are not built into the game, so these are not either.",
-                    )
-                    .color(theme::red()),
-                );
-                if ui.small_button("Build them").clicked() {
+                ui.label(RichText::new(tr(Key::MissionEditorWorldZonesNote)).color(theme::red()));
+                if ui.small_button(tr(Key::MissionEditorBuildThem)).clicked() {
                     w.enabled = true;
                 }
             });
@@ -502,26 +495,32 @@ impl Extras {
                         &mut m,
                         &offer,
                         &mut |ui: &mut egui::Ui, m: &mut Mission, animals: &[String]| {
-                            egui::CollapsingHeader::new(RichText::new("Map").color(theme::text()))
-                                .id_salt(("mission-map", k))
-                                .show(ui, |ui| {
-                                    let who = Who {
-                                        k,
-                                        animals,
-                                        inst: inst.as_ref(),
-                                    };
-                                    self.mission_section(ui, &mut w, who, m, handle);
-                                });
+                            egui::CollapsingHeader::new(
+                                RichText::new(tr(Key::MissionEditorMapHeading))
+                                    .color(theme::text()),
+                            )
+                            .id_salt(("mission-map", k))
+                            .show(ui, |ui| {
+                                let who = Who {
+                                    k,
+                                    animals,
+                                    inst: inst.as_ref(),
+                                };
+                                self.mission_section(ui, &mut w, who, m, handle);
+                            });
                         },
                     );
                     for f in &found {
                         ui.label(RichText::new(f).color(theme::gold()));
                     }
                     ui.horizontal(|ui| {
-                        if ui.small_button("Duplicate").clicked() {
+                        if ui.small_button(tr(Key::MissionEditorDuplicate)).clicked() {
                             copy = Some(k);
                         }
-                        if ui.small_button("Remove this mission").clicked() {
+                        if ui
+                            .small_button(tr(Key::MissionEditorRemoveMission))
+                            .clicked()
+                        {
                             gone = Some(k);
                         }
                     });
@@ -536,8 +535,8 @@ impl Extras {
             remove(&mut w, k);
         }
         if names.areas.is_empty() {
-            help(ui, "This game has no areas.");
-        } else if ui.button("Add a mission").clicked() {
+            help(ui, tr(Key::MissionEditorNoAreas));
+        } else if ui.button(tr(Key::MissionEditorAddMission)).clicked() {
             // On the area the map editor shows, where its points were drawn.
             let area = if names.areas.contains(&self.world.area) {
                 self.world.area.clone()

@@ -7,6 +7,7 @@
 //! exit points are drawn in the map editor, which stays on the PC, so the
 //! phone picks among the points already in the recipe.
 
+use c2_core::text::{tr, trf, Key};
 use c2_formats::mission as fmt;
 use c2_formats::rules::TIMES;
 use c2_formats::world::valid_id;
@@ -35,8 +36,6 @@ struct View {
     confirm: Option<usize>,
 }
 
-const ANY: &str = "Any of its animals";
-
 /// A mission's name for lists: its name, or its id when unnamed.
 pub(super) fn label(m: &Mission) -> String {
     let name = m.name.trim();
@@ -53,9 +52,12 @@ pub(super) fn time_index(m: &Mission) -> usize {
 
 /// The tier, easy or hard, as two tap-sized choices (the PC form's radios).
 fn tier_row(ui: &mut egui::Ui, m: &mut Mission) {
-    ui.label(RichText::new("Tier").color(theme::text()));
+    ui.label(RichText::new(tr(Key::MissionEditorTier)).color(theme::text()));
     ui.horizontal(|ui| {
-        for (hard, name) in [(false, "Easy"), (true, "Hard")] {
+        for (hard, name) in [
+            (false, tr(Key::MissionEditorTierEasy)),
+            (true, tr(Key::MissionEditorTierHard)),
+        ] {
             let b = ui.add(
                 egui::Button::selectable(m.hard == hard, name).min_size(egui::vec2(90.0, TOUCH)),
             );
@@ -69,12 +71,12 @@ fn tier_row(ui: &mut egui::Ui, m: &mut Mission) {
 /// Leaving early: the recipe's default, a failed try, or a normal exit, as
 /// the PC form's menu offers them.
 fn escape_row(ui: &mut egui::Ui, m: &mut Mission) {
-    ui.label(RichText::new("Leaving early").color(theme::text()));
+    ui.label(RichText::new(tr(Key::MissionEditorLeavingEarly)).color(theme::text()));
     ui.horizontal_wrapped(|ui| {
         let choices: [(Option<&str>, &str); 3] = [
-            (None, "Recipe default"),
-            (Some("fail"), "Failed try"),
-            (Some("normal"), "Normal exit"),
+            (None, tr(Key::MissionEditorLeavingRecipeDefault)),
+            (Some("fail"), tr(Key::MissionEditorLeavingFail)),
+            (Some("normal"), tr(Key::MissionEditorLeavingNormal)),
         ];
         for (value, name) in choices {
             let on = m.escape.as_deref() == value;
@@ -97,19 +99,40 @@ pub(super) fn set_time(m: &mut Mission, i: usize) {
 
 /// The card's lines under the title: where and when, then each list.
 pub(super) fn card_lines(m: &Mission) -> Vec<String> {
-    let time = ["Dawn", "Day", "Night"][time_index(m)];
+    let time = [
+        tr(Key::MissionEditorTimeDawn),
+        tr(Key::MissionEditorTimeDay),
+        tr(Key::MissionEditorTimeNight),
+    ][time_index(m)];
     let limit = m
         .time_limit
-        .map(|s| format!(" · {}:{:02} limit", s / 60, s % 60))
+        .map(|s| {
+            format!(
+                " · {}",
+                trf(
+                    Key::MissionEditorLimitSuffix,
+                    &[&format!("{}:{:02}", s / 60, s % 60)]
+                )
+            )
+        })
         .unwrap_or_default();
     vec![
         format!("{} · {time}{limit}", m.area),
-        format!(
-            "Animals: {}",
-            summary(&m.animals, "every animal of the area")
+        trf(
+            Key::MissionEditorAnimalsSummary,
+            &[&summary(
+                &m.animals,
+                tr(Key::MissionEditorEveryAnimalOfArea),
+            )],
         ),
-        format!("Weapons: {}", summary(&m.weapons, "none")),
-        format!("Equipment: {}", summary(&m.equipment, "none")),
+        trf(
+            Key::MissionEditorWeaponsSummary,
+            &[&summary(&m.weapons, tr(Key::MissionEditorNone))],
+        ),
+        trf(
+            Key::MissionEditorEquipmentSummary,
+            &[&summary(&m.equipment, tr(Key::MissionEditorNone))],
+        ),
     ]
 }
 
@@ -144,7 +167,7 @@ pub(super) fn kill_choices(m: &Mission, area_animals: &[String]) -> Vec<String> 
 /// A kill requirement's text: "3 × Rex", or "3 × any of its animals".
 pub(super) fn kill_text(k: &Kill) -> String {
     let who = if k.name.is_empty() {
-        ANY
+        tr(Key::MissionEditorAnyOfItsAnimals)
     } else {
         k.name.as_str()
     };
@@ -189,14 +212,14 @@ fn picks(
         .id_salt(salt)
         .show(ui, |ui| {
             if all.is_empty() && list.is_empty() {
-                ui.label(RichText::new("Nothing to pick from.").color(theme::dim()));
+                ui.label(RichText::new(tr(Key::MissionEditorNothingToPick)).color(theme::dim()));
             }
             for (n, here) in with_missing(all, list) {
                 let on = list.iter().any(|x| x.eq_ignore_ascii_case(&n));
                 let text = if here {
                     n.clone()
                 } else {
-                    format!("{n} (not in this game)")
+                    trf(Key::MissionEditorNotInThisGame, &[&n])
                 };
                 let row = ui.add(
                     egui::Button::selectable(on, text)
@@ -235,29 +258,29 @@ fn editor(
 ) {
     let animals_here = o.animals_on(&m.area);
     let equipment: Vec<String> = EQUIPMENT.iter().map(|e| e.to_string()).collect();
-    ui.label(RichText::new("Id").color(theme::text()));
+    ui.label(RichText::new(tr(Key::MissionEditorFieldId)).color(theme::text()));
     phone_size(ui, |ui| {
         ui.add(egui::TextEdit::singleline(&mut m.id).desired_width(260.0))
     });
     if !valid_id(m.id.trim()) {
-        ui.label(RichText::new("letters, digits, - and _ only").color(theme::red()));
+        ui.label(RichText::new(tr(Key::MissionEditorIdRule)).color(theme::red()));
     }
-    ui.label(RichText::new("Name").color(theme::text()));
+    ui.label(RichText::new(tr(Key::MissionEditorFieldName)).color(theme::text()));
     phone_size(ui, |ui| {
         ui.add(
             egui::TextEdit::singleline(&mut m.name)
                 .desired_width(260.0)
-                .hint_text("shown in the mission list"),
+                .hint_text(tr(Key::MissionEditorNameHint)),
         )
     });
     mission_kind::type_ui(ui, m);
-    ui.label(RichText::new("Area").color(theme::text()));
+    ui.label(RichText::new(tr(Key::MissionEditorFieldArea)).color(theme::text()));
     let kept = std::slice::from_ref(&m.area).to_vec();
     for (a, here) in with_missing(&o.names.areas, &kept) {
         let text = if here {
             a.clone()
         } else {
-            format!("{a} (not in this game)")
+            trf(Key::MissionEditorNotInThisGame, &[&a])
         };
         let on = m.area.eq_ignore_ascii_case(&a);
         let row = ui.add(
@@ -267,10 +290,17 @@ fn editor(
             m.area = a;
         }
     }
-    ui.label(RichText::new("Time of day").color(theme::text()));
+    ui.label(RichText::new(tr(Key::MissionEditorTimeOfDay)).color(theme::text()));
     ui.horizontal(|ui| {
         let now = time_index(m);
-        for (i, name) in ["Dawn", "Day", "Night"].into_iter().enumerate() {
+        for (i, name) in [
+            tr(Key::MissionEditorTimeDawn),
+            tr(Key::MissionEditorTimeDay),
+            tr(Key::MissionEditorTimeNight),
+        ]
+        .into_iter()
+        .enumerate()
+        {
             let b =
                 ui.add(egui::Button::selectable(now == i, name).min_size(egui::vec2(90.0, TOUCH)));
             if b.clicked() {
@@ -295,10 +325,10 @@ fn editor(
     picks(
         ui,
         ("m-equip", k),
-        "Equipment",
+        tr(Key::MissionEditorEquipment),
         &mut m.equipment,
         &equipment,
-        "none",
+        tr(Key::MissionEditorNone),
     );
     tier_row(ui, m);
     escape_row(ui, m);
@@ -311,10 +341,10 @@ fn editor(
     picks(
         ui,
         ("m-requires", k),
-        "Unlocked by (missions to complete first)",
+        tr(Key::MissionEditorUnlockedByLong),
         &mut m.requires,
         &others,
-        "nothing: offered from the start",
+        tr(Key::MissionEditorUnlockedByNone),
     );
     mission_kind::win_ui(
         ui,
@@ -327,10 +357,10 @@ fn editor(
             kills(ui, k, m, &choices);
         },
     );
-    ui.label(RichText::new("Time limit").color(theme::text()));
+    ui.label(RichText::new(tr(Key::MissionEditorTimeLimit)).color(theme::text()));
     ui.horizontal(|ui| {
         let mut on = m.time_limit.is_some();
-        if phone_size(ui, |ui| ui.checkbox(&mut on, "Limit")).changed() {
+        if phone_size(ui, |ui| ui.checkbox(&mut on, tr(Key::MissionEditorLimit))).changed() {
             set_limit(m, on);
         }
         if let Some(s) = &mut m.time_limit {
@@ -346,7 +376,7 @@ fn editor(
 /// The kill requirements: a count by drag or tap, the animal picked from the
 /// mission's, and a Remove, a row each.
 fn kills(ui: &mut egui::Ui, k: usize, m: &mut Mission, offered: &[String]) {
-    ui.label(RichText::new("Kills required before leaving").color(theme::text()));
+    ui.label(RichText::new(tr(Key::MissionEditorKillsBeforeLeaving)).color(theme::text()));
     let mut gone = None;
     for (j, kill) in m.kills.iter_mut().enumerate() {
         ui.group(|ui| {
@@ -359,7 +389,7 @@ fn kills(ui: &mut egui::Ui, k: usize, m: &mut Mission, offered: &[String]) {
                             .suffix(" ×"),
                     )
                 });
-                if button(ui, "Remove") {
+                if button(ui, tr(Key::MissionEditorRemove)) {
                     gone = Some(j);
                 }
             });
@@ -377,12 +407,16 @@ fn kills(ui: &mut egui::Ui, k: usize, m: &mut Mission, offered: &[String]) {
                             kill.name = name;
                         }
                     };
-                    choose(ui, String::new(), ANY.into());
+                    choose(
+                        ui,
+                        String::new(),
+                        tr(Key::MissionEditorAnyOfItsAnimals).into(),
+                    );
                     for (n, here) in options {
                         let text = if here {
                             n.clone()
                         } else {
-                            format!("{n} (not in this mission)")
+                            trf(Key::MissionEditorNotInThisMission, &[&n])
                         };
                         choose(ui, n, text);
                     }
@@ -392,7 +426,7 @@ fn kills(ui: &mut egui::Ui, k: usize, m: &mut Mission, offered: &[String]) {
     if let Some(j) = gone {
         m.kills.remove(j);
     }
-    if button(ui, "Add a kill") {
+    if button(ui, tr(Key::MissionEditorAddKill)) {
         m.kills.push(Kill {
             name: String::new(),
             count: 1,
@@ -455,16 +489,16 @@ fn open_mission(
 
 fn list(ui: &mut egui::Ui, view: &mut View, w: &mut World, names: &Names, area: &str) {
     ui.horizontal_wrapped(|ui| {
-        ui.label("Find:");
+        ui.label(tr(Key::MissionEditorFind));
         phone_size(ui, |ui| {
             ui.add(egui::TextEdit::singleline(&mut view.find).desired_width(220.0))
         });
     });
     let rows = shown(&w.missions, &view.find);
     if w.missions.is_empty() {
-        ui.label(RichText::new("No missions yet.").color(theme::dim()));
+        ui.label(RichText::new(tr(Key::MissionEditorNoMissionsYet)).color(theme::dim()));
     } else if rows.is_empty() {
-        ui.label(RichText::new("No mission matches.").color(theme::dim()));
+        ui.label(RichText::new(tr(Key::MissionEditorNoMissionMatches)).color(theme::dim()));
     }
     let (mut copy, mut gone) = (None, None);
     for k in rows {
@@ -477,17 +511,26 @@ fn list(ui: &mut egui::Ui, view: &mut View, w: &mut World, names: &Names, area: 
                 ui.label(RichText::new(line).color(theme::dim()));
             }
             if found > 0 {
-                ui.label(RichText::new(format!("{found} to fix")).color(theme::warn()));
+                ui.label(
+                    RichText::new(trf(Key::MissionEditorToFix, &[&found])).color(theme::warn()),
+                );
             }
             ui.horizontal_wrapped(|ui| {
-                if button(ui, "Edit") {
+                if button(ui, tr(Key::MissionEditorEdit)) {
                     view.open = Some(k);
                 }
-                if button(ui, "Duplicate") {
+                if button(ui, tr(Key::MissionEditorDuplicate)) {
                     copy = Some(k);
                 }
                 let sure = view.confirm == Some(k);
-                if button(ui, if sure { "Really remove?" } else { "Remove" }) {
+                if button(
+                    ui,
+                    if sure {
+                        tr(Key::MissionEditorReallyRemove)
+                    } else {
+                        tr(Key::MissionEditorRemove)
+                    },
+                ) {
                     if sure {
                         gone = Some(k);
                     } else {
@@ -506,8 +549,8 @@ fn list(ui: &mut egui::Ui, view: &mut View, w: &mut World, names: &Names, area: 
         view.open = open_after_remove(view.open, k);
     }
     if names.areas.is_empty() {
-        ui.label(RichText::new("This game has no areas.").color(theme::dim()));
-    } else if button(ui, "Add a mission") {
+        ui.label(RichText::new(tr(Key::MissionEditorNoAreas)).color(theme::dim()));
+    } else if button(ui, tr(Key::MissionEditorAddMission)) {
         let m = new_mission(w, area);
         w.missions.push(m);
         w.enabled = true;

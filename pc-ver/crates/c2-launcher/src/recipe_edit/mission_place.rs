@@ -4,6 +4,7 @@
 //! extraction points ([`super::world_edit`]). Pure: the map draws and
 //! routes the pointer, and calls [`click`] with the cell under it.
 
+use c2_core::text::{tr, Key};
 use c2_formats::map::MAP_SIZE;
 use c2_mods::mission::kind::{Boss, Defend, Dino, Extract, Horde, Kind, Shape, Zone};
 use c2_mods::mission::Mission;
@@ -96,44 +97,42 @@ impl Put {
 
     /// The button's name and its tip.
     pub(super) fn describe(self) -> (&'static str, &'static str) {
-        match self {
+        let (name, tip) = match self {
             Put::Pick => (
-                "Pick points",
-                "Click a player start to make it an entry of this mission, or an extraction point \
-                 an exit; click again to take it out.",
+                Key::MissionEditorPickPoints,
+                Key::MissionEditorPickPointsTip,
             ),
             Put::NewEntry => (
-                "New entry point",
-                "Click where the hunter may begin this mission. Adds a player start to the map too.",
+                Key::MissionEditorPutEntryPoint,
+                Key::MissionEditorPutEntryPointTip,
             ),
             Put::NewExit => (
-                "New exit point",
-                "Click where the hunter may leave this mission. Adds an extraction point to the \
-                 map too.",
+                Key::MissionEditorPutExitPoint,
+                Key::MissionEditorPutExitPointTip,
             ),
             Put::Start => (
-                "Hunter's cell",
-                "Click where the hunter begins. The cell replaces the entry points for this mission.",
+                Key::MissionEditorPutHunterCell,
+                Key::MissionEditorPutHunterCellTip,
             ),
             Put::Pin => (
-                "Dinosaur",
-                "Click a pinned dinosaur to select it, or elsewhere to pin a new one. Move or remove \
-                 the selected one below the map.",
+                Key::MissionEditorPutDinosaur,
+                Key::MissionEditorPutDinosaurTip,
             ),
             Put::Zone => (
-                "Extraction zone",
-                "Click where the zone's centre is. Its radius and hold are set above.",
+                Key::MissionEditorPutExtractionZone,
+                Key::MissionEditorPutExtractionZoneTip,
             ),
-            Put::Boss => ("Boss", "Click where the boss starts."),
+            Put::Boss => (Key::MissionEditorPutBoss, Key::MissionEditorPutBossTip),
             Put::Guard => (
-                "Guarded area",
-                "Click the centre of the guarded circle. A polygon is kept as it is.",
+                Key::MissionEditorGuardedArea,
+                Key::MissionEditorPutGuardedAreaTip,
             ),
             Put::Spawn => (
-                "Spawn area",
-                "Click the centre of the circle the waves come from. A polygon is kept as it is.",
+                Key::MissionEditorPutSpawnArea,
+                Key::MissionEditorPutSpawnAreaTip,
             ),
-        }
+        };
+        (tr(name), tr(tip))
     }
 }
 
