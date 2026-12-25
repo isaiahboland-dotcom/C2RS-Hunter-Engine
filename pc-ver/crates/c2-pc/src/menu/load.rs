@@ -373,6 +373,9 @@ impl Menu {
             screen_size: (800, 600),
             cursor: None,
             script_audio: None,
+            trophy_species: lists.trophy_species,
+            trophy_skin_tokens: lists.trophy_skin_tokens,
+            trophy_hub: trophy_hub::TrophyHubState::default(),
         };
         if settings_only {
             m.screen = Screen::Options;

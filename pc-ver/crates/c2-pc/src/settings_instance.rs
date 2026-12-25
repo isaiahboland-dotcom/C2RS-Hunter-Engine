@@ -11,10 +11,11 @@ use crate::settings::{write_file, PcSettings};
 
 type Field = fn(&mut PcSettings) -> &mut i32;
 
-const KEYS: [(&str, Field); 3] = [
+const KEYS: [(&str, Field); 4] = [
     ("dhc_theme", |s| &mut s.dhc_theme),
     ("touch_colour", |s| &mut s.touch.colour),
     ("dhc_terminal", |s| &mut s.dhc_terminal),
+    ("multi_trophy_room", |s| &mut s.multi_trophy_room),
 ];
 
 /// This run's instance file; none in a launch with no instance.
@@ -230,5 +231,16 @@ mod tests {
         pending.flush(false).unwrap();
         assert!(!files[0].exists() && files[1].exists());
         assert!(!pending.failing());
+    }
+
+    #[test]
+    fn multi_trophy_room_overlays_per_instance() {
+        let g = PcSettings::parse(GLOBAL);
+        assert_eq!(g.multi_trophy_room, 0);
+        let on = overlay(g, "multi_trophy_room = 1\n");
+        assert_eq!(on.multi_trophy_room, 1);
+        let (rest, text) = split(on, g, "");
+        assert_eq!(rest.multi_trophy_room, 0);
+        assert_eq!(text, "multi_trophy_room = 1\n");
     }
 }

@@ -65,6 +65,7 @@ pub mod ship;
 pub mod sound;
 #[cfg(any(feature = "std", feature = "portable-hunt"))]
 pub mod trace;
+pub mod trophy_collection;
 #[cfg(feature = "std")]
 pub mod user_data;
 #[cfg(any(feature = "std", feature = "portable-load"))]

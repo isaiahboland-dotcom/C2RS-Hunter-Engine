@@ -43,6 +43,7 @@ mod home;
 mod job_log;
 mod lan;
 mod menu;
+mod multi_trophy;
 mod multiplayer;
 mod new_instance;
 mod other_games;

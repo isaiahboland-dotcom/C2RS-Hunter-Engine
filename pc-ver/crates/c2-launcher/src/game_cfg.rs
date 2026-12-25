@@ -14,6 +14,10 @@ use std::sync::Mutex;
 /// The DHC OS terminal as the main menu and hunt setup (`dhc_terminal`).
 pub const DHC_TERMINAL: &str = "dhc_terminal";
 
+/// Opt-in Multi-Trophy Room & Archive gate (`multi_trophy_room`), stored
+/// per-instance in `instance.cfg` (default: off).
+pub const MULTI_TROPHY_ROOM: &str = "multi_trophy_room";
+
 /// Characters placed in one hunt of a Modder's Edition game
 /// (`animals_per_hunt`); the game clamps it to `ANIMALS_MIN..=ANIMALS_MAX`.
 pub const ANIMALS_PER_HUNT: &str = "animals_per_hunt";
@@ -133,6 +137,33 @@ pub fn set_terminal(id: &str, on: bool) -> Result<(), String> {
     Ok(())
 }
 
+/// Per-instance cache of [`MULTI_TROPHY_ROOM`] (never inherited from `c2rs.cfg`).
+static MULTI_TROPHY: Mutex<BTreeMap<String, bool>> = Mutex::new(BTreeMap::new());
+
+/// Whether Multi-Trophy Room & Archive is enabled for instance `id` (default: off).
+pub fn multi_trophy_room(id: &str) -> bool {
+    *MULTI_TROPHY
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .entry(id.to_string())
+        .or_insert_with(|| {
+            std::fs::read_to_string(instance_path(id))
+                .ok()
+                .and_then(|t| value(&t, MULTI_TROPHY_ROOM))
+                .is_some_and(|v| v != 0)
+        })
+}
+
+/// Sets [`MULTI_TROPHY_ROOM`] for instance `id` alone in its `instance.cfg`.
+pub fn set_multi_trophy_room(id: &str, on: bool) -> Result<(), String> {
+    set_key_in(&instance_path(id), MULTI_TROPHY_ROOM, i32::from(on))?;
+    MULTI_TROPHY
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .insert(id.to_string(), on);
+    Ok(())
+}
+
 /// Sets the switch `key` in the game's settings file. A file that is there
 /// and can't be read is left as it is: writing the one key over it would
 /// lose every other setting.
@@ -201,6 +232,10 @@ pub fn set_rt_tier(tier: i32) -> Result<(), String> {
 /// Forgets the cached values (the game may have changed the files).
 pub fn refresh() {
     TERMINALS.lock().unwrap_or_else(|e| e.into_inner()).clear();
+    MULTI_TROPHY
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .clear();
     *CACHE.lock().unwrap_or_else(|e| e.into_inner()) = None;
 }
 
@@ -274,5 +309,16 @@ mod tests {
             "fog = 1\ndhc_terminal = 1\n"
         );
         assert_eq!(with_value("", DHC_TERMINAL, 1), "dhc_terminal = 1\n");
+    }
+
+    #[test]
+    fn multi_trophy_room_key_is_separate_from_other_flags() {
+        assert_eq!(value("dhc_terminal = 1\n", MULTI_TROPHY_ROOM), None);
+        let on = with_value("dhc_terminal = 1\n", MULTI_TROPHY_ROOM, 1);
+        assert_eq!(on, "dhc_terminal = 1\nmulti_trophy_room = 1\n");
+        assert_eq!(value(&on, MULTI_TROPHY_ROOM), Some(1));
+        assert_eq!(value(&on, DHC_TERMINAL), Some(1));
+        let off = with_value(&on, MULTI_TROPHY_ROOM, 0);
+        assert_eq!(value(&off, MULTI_TROPHY_ROOM), Some(0));
     }
 }

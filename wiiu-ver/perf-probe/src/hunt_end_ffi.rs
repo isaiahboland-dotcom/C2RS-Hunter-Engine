@@ -64,6 +64,13 @@ pub(super) fn write_missions(m: &mut Menu) {
     }
 }
 
+/// An Archive action is written at once (`Menu::write_archive`).
+pub(super) fn write_archive(m: &mut Menu) {
+    if m.write_archive(&mut SdDisk) {
+        log_saves(m);
+    }
+}
+
 /// A frame of `ms` for what couldn't be written; whether the notice changed.
 pub(super) fn retry_saves(m: &mut Menu, ms: u32) -> bool {
     let changed = m.retry_profiles(&mut SdDisk, ms);

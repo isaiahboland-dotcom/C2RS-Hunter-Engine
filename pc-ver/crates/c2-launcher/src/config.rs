@@ -26,6 +26,62 @@ pub fn instance_data_dir(id: &str) -> PathBuf {
     c2_core::user_data::instance_dir(&data_dir(), id)
 }
 
+/// Copies instance `from_id`'s save/data folder into `to_id`'s folder as
+/// independent regular files (no symlinks or hardlinks). Returns the number
+/// of files copied.
+pub fn copy_instance_data(from_id: &str, to_id: &str) -> Result<usize, String> {
+    copy_instance_data_in(&data_dir(), from_id, to_id)
+}
+
+/// Testable core of [`copy_instance_data`] rooted at `data_dir`.
+pub fn copy_instance_data_in(data_dir: &Path, from_id: &str, to_id: &str) -> Result<usize, String> {
+    if from_id.is_empty() || to_id.is_empty() {
+        return Ok(0);
+    }
+    let from_dir = c2_core::user_data::instance_dir(data_dir, from_id);
+    let to_dir = c2_core::user_data::instance_dir(data_dir, to_id);
+    if from_dir == to_dir || !from_dir.is_dir() {
+        return Ok(0);
+    }
+    let existed = to_dir.exists();
+    match copy_dir_recursive(&from_dir, &to_dir) {
+        Ok(n) => Ok(n),
+        Err(e) => {
+            if !existed {
+                let _ = std::fs::remove_dir_all(&to_dir);
+            }
+            Err(e)
+        }
+    }
+}
+
+fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<usize, String> {
+    let entries = std::fs::read_dir(src).map_err(|e| format!("reading {}: {e}", src.display()))?;
+    let mut copied = 0usize;
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("reading entry in {}: {e}", src.display()))?;
+        let file_type = entry
+            .file_type()
+            .map_err(|e| format!("reading type of {}: {e}", entry.path().display()))?;
+        let from_path = entry.path();
+        let to_path = dst.join(entry.file_name());
+        if file_type.is_dir() {
+            copied += copy_dir_recursive(&from_path, &to_path)?;
+        } else if file_type.is_file() {
+            std::fs::create_dir_all(dst).map_err(|e| format!("creating {}: {e}", dst.display()))?;
+            std::fs::copy(&from_path, &to_path).map_err(|e| {
+                format!(
+                    "copying {} to {}: {e}",
+                    from_path.display(),
+                    to_path.display()
+                )
+            })?;
+            copied += 1;
+        }
+    }
+    Ok(copied)
+}
+
 /// Instance `id`'s survival waves file (the launcher's "Edit waves").
 pub fn survival_waves_file(id: &str) -> PathBuf {
     instance_data_dir(id).join(c2_formats::survival_waves::FILE)
@@ -820,6 +876,47 @@ mod tests {
         std::fs::write(&file, "Allosaurus x2\n").unwrap();
         ensure_waves_file(&file).unwrap();
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "Allosaurus x2\n");
+    }
+
+    #[test]
+    fn copy_instance_data_copies_save_files_independently() {
+        let t = crate::publish::tests::Temp::new();
+        let src = c2_core::user_data::instance_dir(&t.0, "orig");
+        std::fs::create_dir_all(src.join("sub")).unwrap();
+        std::fs::write(src.join("trophy00.sav"), b"save-bytes").unwrap();
+        std::fs::write(src.join("trophy00.rec"), b"rec-bytes").unwrap();
+        std::fs::write(src.join("instance.cfg"), b"dhc_terminal = 1\n").unwrap();
+        std::fs::write(src.join("survival-waves.txt"), b"Allosaurus x1\n").unwrap();
+        std::fs::write(src.join("sub/extra.bin"), b"nested").unwrap();
+
+        let copied = copy_instance_data_in(&t.0, "orig", "copy").unwrap();
+        assert_eq!(copied, 5);
+
+        let dst = c2_core::user_data::instance_dir(&t.0, "copy");
+        assert_eq!(
+            std::fs::read(dst.join("trophy00.sav")).unwrap(),
+            b"save-bytes"
+        );
+        assert_eq!(
+            std::fs::read(dst.join("trophy00.rec")).unwrap(),
+            b"rec-bytes"
+        );
+        assert_eq!(
+            std::fs::read(dst.join("instance.cfg")).unwrap(),
+            b"dhc_terminal = 1\n"
+        );
+        assert_eq!(std::fs::read(dst.join("sub/extra.bin")).unwrap(), b"nested");
+
+        // Mutating the clone's save must not affect the source save.
+        std::fs::write(dst.join("trophy00.sav"), b"mutated").unwrap();
+        assert_eq!(
+            std::fs::read(src.join("trophy00.sav")).unwrap(),
+            b"save-bytes"
+        );
+
+        // Missing source directory succeeds with 0 files copied.
+        assert_eq!(copy_instance_data_in(&t.0, "missing", "other").unwrap(), 0);
+        assert!(!c2_core::user_data::instance_dir(&t.0, "other").exists());
     }
 
     /// The survival setup is the instance's own, like its survival switch:

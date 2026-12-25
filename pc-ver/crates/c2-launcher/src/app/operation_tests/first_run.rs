@@ -16,6 +16,7 @@ mod apk_remove;
 mod apk_repair;
 mod findings;
 mod menu_apk;
+mod multi_trophy;
 mod new_instance;
 mod settings_apk;
 mod sources;

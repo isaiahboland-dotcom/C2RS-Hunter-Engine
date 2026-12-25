@@ -17,8 +17,30 @@ pub(super) struct Lists {
     pub menu_animals: usize,
     pub areas: Vec<PathBuf>,
     pub specimens: specimens::Specimens,
+    /// Species metadata indexed by `ctype` for the Trophy Hub.
+    pub trophy_species: Vec<TrophySpeciesInfo>,
+    /// Token tables resolving saved trophy skins to exact character indices.
+    pub trophy_skin_tokens: TrophySkinTokens,
     /// The points a new hunter starts with.
     pub start_points: i32,
+}
+
+/// A picture by name in `MENU/PICS`, or by a path from the game folder
+/// (`huntdat\\menu\\pics\\x.tga`, as data may give).
+fn menu_picture(
+    hud: &mut Hud,
+    gpu: &Gpu,
+    game_dir: &Path,
+    pics_dir: Option<&Path>,
+    name: &str,
+) -> Option<usize> {
+    let t = if name.contains(['/', '\\']) {
+        c2_formats::tga::parse(&std::fs::read(find_file(game_dir, name)?).ok()?).ok()?
+    } else {
+        read_tga(pics_dir?, name)?
+    };
+    let rgba = c2_core::color::image_to_rgba8(&t.pixels, false);
+    Some(hud.add_image_filtered(gpu, t.width as u32, t.height as u32, &rgba, true))
 }
 
 impl Lists {
@@ -34,6 +56,8 @@ impl Lists {
             menu_animals: 0,
             areas: Vec::new(),
             specimens: Default::default(),
+            trophy_species: Vec::new(),
+            trophy_skin_tokens: TrophySkinTokens::default(),
             start_points: 0,
         }
     }
@@ -112,17 +136,8 @@ impl Lists {
             }
         }
 
-        // A picture by name in `MENU/PICS`, or by a path from the game
-        // folder (`huntdat\\menu\\pics\\x.tga`, as data may give).
-        let mut view = |name: String| {
-            let t = if name.contains(['/', '\\']) {
-                c2_formats::tga::parse(&std::fs::read(find_file(game_dir, &name)?).ok()?).ok()?
-            } else {
-                read_tga(pics_dir.as_deref()?, &name)?
-            };
-            let rgba = c2_core::color::image_to_rgba8(&t.pixels, false);
-            Some(hud.add_image_filtered(gpu, t.width as u32, t.height as u32, &rgba, true))
-        };
+        let mut view =
+            |name: String| menu_picture(&mut *hud, gpu, game_dir, pics_dir.as_deref(), &name);
         // Locations: the `prices` areas whose .MAP exists (slot 6 may be
         // `external.map`), then `.c2map` descriptors; without any `prices`
         // areas, AREA1.. as found.
@@ -446,6 +461,79 @@ impl Lists {
             ],
         );
         let observe_text = wrap(hud, 12.0, info_w, &read_text(txt.as_deref(), "OBSERVE.NFO"));
+        let trophy_species = data
+            .characters
+            .iter()
+            .enumerate()
+            .map(|(idx, def)| {
+                let name = def
+                    .name
+                    .clone()
+                    .filter(|n| !n.trim().is_empty())
+                    .unwrap_or_else(|| {
+                        c2_core::text::trf(c2_core::text::Key::TrophyArchiveSpeciesNumber, &[&idx])
+                    });
+                let dino_col = cols.get(1);
+                let pic = dino_col
+                    .and_then(|c| {
+                        c.names
+                            .iter()
+                            .position(|n| n.trim().eq_ignore_ascii_case(name.trim()))
+                            .and_then(|k| c.pics.get(k).copied().flatten())
+                    })
+                    .or_else(|| {
+                        let ai = def.ai?;
+                        if ai >= 10 {
+                            dino_col?.pics.get((ai - 10) as usize).copied().flatten()
+                        } else {
+                            None
+                        }
+                    })
+                    .or_else(|| {
+                        let p = def.pic.as_ref()?;
+                        menu_picture(&mut *hud, gpu, game_dir, pics_dir.as_deref(), p)
+                    });
+                TrophySpeciesInfo {
+                    name,
+                    mass: def.mass.unwrap_or(0.0),
+                    length: def.length.unwrap_or(0.0),
+                    pic,
+                    file: def.file.clone(),
+                }
+            })
+            .collect();
+        let mut trophy_skin_tokens = TrophySkinTokens::default();
+        if let Some(packed) = crate::species_play::active_registry(huntdat) {
+            let reg = crate::species_play::cooked_registry(huntdat, &packed);
+            for c in &reg.characters {
+                if c.token != 0 {
+                    trophy_skin_tokens.registry.push((c.token, c.index));
+                }
+                for &alias in &c.aliases {
+                    if alias != 0 {
+                        trophy_skin_tokens.registry.push((alias, c.index));
+                    }
+                }
+            }
+            for m in reg
+                .groups
+                .iter()
+                .flat_map(|g| &g.members)
+                .filter(|m| m.identity && m.token != 0)
+            {
+                trophy_skin_tokens.registry.push((m.token, m.index));
+            }
+        }
+        if let Some(packed) = find_file(huntdat, "VARIANTS.TOML")
+            .and_then(|p| std::fs::read_to_string(p).ok())
+            .and_then(|t| toml::from_str::<c2_mods::variants::Packed>(&t).ok())
+        {
+            for m in packed.groups.iter().flat_map(|g| &g.members) {
+                if m.token != 0 {
+                    trophy_skin_tokens.variants.push((m.token, m.index));
+                }
+            }
+        }
         Ok(Lists {
             classic_survival,
             columns: cols,
@@ -456,6 +544,8 @@ impl Lists {
             menu_animals,
             areas,
             specimens,
+            trophy_species,
+            trophy_skin_tokens,
             start_points: menu.start_points(),
         })
     }

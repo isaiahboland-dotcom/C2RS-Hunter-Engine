@@ -103,7 +103,7 @@ impl Menu {
 
     /// A borderless panel: the Advanced DHC OS UI's panels sit on the
     /// terminal's background with no outline, so the stages read as one.
-    pub(super) fn term_panel(&self, out: &mut Vec<Sprite>, r: Rect) {
+    pub(in crate::menu) fn term_panel(&self, out: &mut Vec<Sprite>, r: Rect) {
         self.fill(out, r, PANEL());
     }
 
@@ -319,7 +319,7 @@ impl Menu {
         }
     }
 
-    pub(super) fn term_status(&self, out: &mut Vec<Sprite>, hints: &str, right: &str) {
+    pub(in crate::menu) fn term_status(&self, out: &mut Vec<Sprite>, hints: &str, right: &str) {
         let hints = if self.ui.finger {
             touch_status(hints, self.back_shown())
         } else {

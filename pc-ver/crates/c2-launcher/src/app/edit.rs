@@ -145,6 +145,8 @@ impl Launcher {
                     self.save();
                 }
                 ui.add_space(6.0);
+                panel(ui, |ui| self.multi_trophy_ui(ui));
+                ui.add_space(6.0);
                 if super::settings::shows_multiplayer(self.ui.mode, self.cfg.phone_multiplayer)
                     && panel(ui, |ui| self.multiplayer_ui(ui))
                 {
@@ -353,8 +355,10 @@ impl Launcher {
             self.save();
             self.ui.instances.refresh(&self.cfg);
             self.go_home();
-            if let Some((path, written)) = closed.and_then(|e| Some((e.path, e.unsaved_file?))) {
-                self.remove_unsaved(&path, &written);
+            if let Some((path, written, data_dir)) =
+                closed.and_then(|e| Some((e.path, e.unsaved_file?, e.unsaved_data_dir)))
+            {
+                self.remove_unsaved(&path, &written, data_dir.as_deref());
             }
         }
     }

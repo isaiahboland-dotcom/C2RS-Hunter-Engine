@@ -60,6 +60,7 @@ mod specimens;
 mod stats_panel;
 mod terminal;
 mod tranq_ask;
+mod trophy_hub;
 mod wording;
 pub(crate) use options::{theme_names, CONTROLS_LIST, DHC_THEME, KILL_CARD};
 pub(crate) use parity::run as run_parity;
@@ -92,6 +93,8 @@ enum Screen {
     /// The DinoHunt Corp terminal (`terminal`), standing in for the main
     /// menu and hunt setup when its option is on.
     Terminal,
+    /// Opt-in classic-menu Multi-Trophy Room & Archive hub (DHC OS off).
+    TrophyHub,
     /// Multiplayer host, join, LAN discovery, and lobby (`multiplayer` feature).
     #[cfg(feature = "multiplayer")]
     Multiplayer,
@@ -178,6 +181,53 @@ fn gear_extras(dynamic_time: bool, scuba: bool) -> Vec<usize> {
 
 /// The `equip` bits a hunt without dynamic time keeps (no lights).
 const NO_LIGHTS: u32 = !(16 | 32);
+
+/// Species metadata (indexed by `ctype`) used by the Trophy Hub to render
+/// thumbnails, species names, weights, lengths, and exact 3D skin models.
+#[derive(Clone, Debug, Default)]
+pub(super) struct TrophySpeciesInfo {
+    pub name: String,
+    pub mass: f32,
+    pub length: f32,
+    pub pic: Option<usize>,
+    pub file: Option<String>,
+}
+
+/// Token lookup tables for resolving a saved trophy's exact skin/variant
+/// character index across `SPECIES.TOML` and `VARIANTS.TOML`.
+#[derive(Clone, Debug, Default)]
+pub(super) struct TrophySkinTokens {
+    /// `(token, character_index)` from `SPECIES.TOML` characters, aliases, and identity members.
+    pub registry: Vec<(u64, usize)>,
+    /// `(token, character_index)` from `VARIANTS.TOML` group members.
+    pub variants: Vec<(u64, usize)>,
+}
+
+impl TrophySkinTokens {
+    /// Resolves `trophy` to its exact character index in `trophy_species`,
+    /// preserving registry and legacy variant tokens.
+    pub(super) fn resolve_ctype(
+        &self,
+        trophy: &c2_core::trophy_collection::Trophy,
+    ) -> Option<usize> {
+        let token = trophy.variant_token();
+        if token != 0 {
+            if trophy.token_from_registry() {
+                if let Some(&(_, idx)) = self.registry.iter().find(|&&(t, _)| t == token) {
+                    return Some(idx);
+                }
+            } else if let Some(&(_, idx)) = self
+                .variants
+                .iter()
+                .find(|&&(t, _)| t == token)
+                .or_else(|| self.registry.iter().find(|&&(t, _)| t == token))
+            {
+                return Some(idx);
+            }
+        }
+        usize::try_from(trophy.ctype).ok().filter(|&c| c > 0)
+    }
+}
 
 /// One list in the hunt setup screen.
 struct Column {
@@ -346,6 +396,12 @@ pub struct Menu {
     /// Script mods' sounds in the menus: an output made when the first
     /// comes (the menus play nothing else).
     script_audio: Option<crate::audio::Audio>,
+    /// Species metadata indexed by `ctype` for the Trophy Hub.
+    trophy_species: Vec<TrophySpeciesInfo>,
+    /// Token tables resolving saved trophy skins to exact character indices.
+    trophy_skin_tokens: TrophySkinTokens,
+    /// State for `Screen::TrophyHub`.
+    trophy_hub: trophy_hub::TrophyHubState,
 }
 
 /// Menu style (`--menu-art`): a game folder whose menu frames, hit maps
@@ -424,6 +480,25 @@ impl Menu {
             "register" => Screen::Register,
             "loading" => Screen::Loading,
             "quit" => Screen::Quit,
+            "trophy-hub" => {
+                self.open_trophy_hub();
+                return Ok(());
+            }
+            "trophy-hub-dhc" => {
+                self.pc.multi_trophy_room = 1;
+                self.pc.dhc_terminal = 1;
+                self.pc.dhc_advanced = 0;
+                self.open_trophy_hub();
+                return Ok(());
+            }
+            "trophy-hub-advanced" => {
+                self.pc.multi_trophy_room = 1;
+                self.pc.dhc_terminal = 1;
+                self.pc.dhc_advanced = 1;
+                self.open_trophy_hub();
+                self.trophy_hub.previews.inline = true;
+                return Ok(());
+            }
             #[cfg(feature = "multiplayer")]
             "multiplayer" => {
                 self.open_multiplayer();
@@ -515,6 +590,7 @@ impl Menu {
         self.restore_choice();
         // A different hunter: the terminal is rebuilt for them.
         self.term = None;
+        self.trophy_hub = trophy_hub::TrophyHubState::default();
         self.go_home();
     }
 

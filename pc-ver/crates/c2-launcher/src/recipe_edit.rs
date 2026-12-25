@@ -127,6 +127,9 @@ pub struct Editor {
     /// The file + New or Clone made, until it is first saved: Cancel
     /// removes it while it still holds these bytes.
     pub unsaved_file: Option<Vec<u8>>,
+    /// A newly created data/save folder copied for a Clone, until it is
+    /// first saved: Cancel removes it so no orphaned copies remain.
+    pub unsaved_data_dir: Option<PathBuf>,
     pub draft: Draft,
     saved_draft: Draft,
     /// Base profile ids found beside the recipe (`bases/*.toml`).
@@ -262,6 +265,7 @@ impl Editor {
             path: path.to_path_buf(),
             saved: r.clone(),
             unsaved_file: None,
+            unsaved_data_dir: None,
             recipe: r,
             saved_draft: draft.clone(),
             draft,
@@ -537,6 +541,7 @@ impl Editor {
         self.draft.folders.retain(|id, _| ids.contains(id));
         self.recipe.save(&self.path).map_err(|e| e.to_string())?;
         self.unsaved_file = None;
+        self.unsaved_data_dir = None;
         self.saved = self.recipe.clone();
         self.saved_draft = self.draft.clone();
         self.note = Some(("Saved.".into(), theme::text()));

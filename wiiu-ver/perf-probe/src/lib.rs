@@ -2612,6 +2612,7 @@ pub extern "C" fn c2_menu_input(ptr: *mut core::ffi::c_void, buttons: u32) -> u3
     let m = menu_ref(ptr);
     let changed = m.input(buttons) as u32;
     hunt_end_ffi::write_missions(m);
+    hunt_end_ffi::write_archive(m);
     changed
 }
 /// A GamePad touch in its 854x480 pixels; 1 if it hit something.
@@ -2620,6 +2621,7 @@ pub extern "C" fn c2_menu_touch(ptr: *mut core::ffi::c_void, x: f32, y: f32) -> 
     let m = menu_ref(ptr);
     let hit = m.touch(x * ui::WIDTH / 854.0, y * ui::HEIGHT / 480.0) as u32;
     hunt_end_ffi::write_missions(m);
+    hunt_end_ffi::write_archive(m);
     hit
 }
 #[no_mangle]

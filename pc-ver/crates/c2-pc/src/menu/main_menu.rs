@@ -206,7 +206,9 @@ impl Menu {
             Some(MainAction::Hunt) => self.open_setup(),
             Some(MainAction::Options) => self.screen = Screen::Options,
             Some(MainAction::Trophy) => {
-                if let Some(trophy) =
+                if self.pc.multi_trophy_room != 0 {
+                    self.open_trophy_hub();
+                } else if let Some(trophy) =
                     find_file(&self.huntdat, "AREAS").and_then(|a| find_file(&a, "TROPHY.MAP"))
                 {
                     self.start(trophy, TimeOfDay::Day, Bits::NONE, Bits::NONE, false, false);

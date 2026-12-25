@@ -87,6 +87,7 @@ enum Tog {
     MultiAmmo,
     FreeObserver,
     Shadows,
+    TrophyArchive,
 }
 
 impl Tog {
@@ -119,6 +120,7 @@ impl Tog {
             Tog::MultiAmmo => c2_core::text::tr(c2_core::text::Key::SettingsMultiAmmo),
             Tog::FreeObserver => c2_core::text::tr(c2_core::text::Key::SettingsToggleAdvObserver),
             Tog::Shadows => c2_core::text::tr(c2_core::text::Key::SettingsShadows),
+            Tog::TrophyArchive => c2_core::text::tr(c2_core::text::Key::SettingsTrophyArchive),
         }
     }
 }
@@ -165,6 +167,7 @@ fn tab_items(tab: usize) -> Vec<Item> {
             Toggle(Dhc),
             Theme,
             Toggle(Shadows),
+            Toggle(TrophyArchive),
             Toggle(Test),
             Clear,
             Language,
@@ -393,6 +396,14 @@ impl Menu {
                     c2_core::text::tr(c2_core::text::Key::SettingsFocusAllDinosMaps),
                 );
             }
+            Tog::TrophyArchive => {
+                s.multi_trophy_room = !s.multi_trophy_room;
+                self.focus = note(
+                    s.multi_trophy_room,
+                    c2_core::text::tr(c2_core::text::Key::SettingsFocusTrophyArchiveOn),
+                    c2_core::text::tr(c2_core::text::Key::SettingsFocusTrophyArchiveOff),
+                );
+            }
         }
     }
 
@@ -411,6 +422,7 @@ impl Menu {
             Tog::MultiAmmo => s.multi_ammo,
             Tog::FreeObserver => s.free_observer,
             Tog::Shadows => s.shadows,
+            Tog::TrophyArchive => s.multi_trophy_room,
         }
     }
 
@@ -628,6 +640,14 @@ impl Menu {
                     true,
                 ),
                 ("  can slow big modded games.", false),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpTrophyArchive),
+                    true,
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpTrophyArchiveMore),
+                    false,
+                ),
                 (
                     c2_core::text::tr(c2_core::text::Key::SettingsHelpTestPoints),
                     true,

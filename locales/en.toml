@@ -2534,6 +2534,18 @@ logging_dialog_title = "Are you sure?"
 logging_dialog_body = "For developers only."
 # Shown on: Wii U
 logging_dialog_detail = "It writes files to the SD card while you play and can cause stutters."
+# Shown on: 3DS, Wii U
+trophy_archive = "Trophy archive"
+# Shown on: 3DS
+help_trophy_archive = "Trophy archive: single Trophy Room plus"
+# Shown on: 3DS
+help_trophy_archive_more = "  a 50-slot archive (Swap With supported)."
+# Shown on: 3DS
+focus_trophy_archive_on = "Single Trophy Room + Archive (up to 50)"
+# Shown on: 3DS
+focus_trophy_archive_off = "Original Trophy Room only"
+# Shown on: Wii U
+trophy_archive_desc = "Adds a 100-slot Trophy Archive alongside the single Trophy Room."
 
 [trophy_room]
 weight_tonnes_us = "{0}t"
@@ -2714,6 +2726,428 @@ hint_look = "Look   "
 hint_plus = "+ "
 # Shown on: Wii U
 hint_leave = "Leave"
+
+# The opt-in Trophy Archive and Multi-Trophy Room (PC, Android, 3DS, Wii U and the launcher).
+[trophy_archive]
+# Shown on: 3DS, Wii U
+# Arguments: {0} = stored, {1} = limit
+label = "Archive ({0} / {1})"
+# Shown on: 3DS, Wii U
+empty = "Archive is empty"
+# Shown on: 3DS, Wii U
+room_full = "Trophy Room is full - use Swap With"
+# Shown on: 3DS, Wii U
+locked = "Trophy is locked"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = number
+species_number = "Species #{0}"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = stand number
+moved_to_stand = "Moved to stand #{0}"
+# Shown on: 3DS, Wii U
+room_empty = "Trophy Room is empty"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = stand number
+swapped_with_stand = "Swapped with stand #{0}"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = animal
+deleted = "Deleted {0}"
+# Shown on: 3DS
+title_caps = "TROPHY ROOM & ARCHIVE"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = used, {1} = total
+stands_used = "Trophy Room: {0} / {1} stands used"
+# Shown on: 3DS
+# Arguments: {0} = stored, {1} = limit
+stored = "Archive: {0} / {1} stored"
+# Shown on: 3DS
+room_full_hint = "Trophy Room full: use Swap With in Archive"
+# Shown on: 3DS
+# Arguments: {0} = limit
+single_room_note = "3DS keeps a single Trophy Room + {0}-slot Archive"
+# Shown on: 3DS
+select_option = "SELECT OPTION"
+# Shown on: 3DS, Wii U
+enter_room = "Enter Trophy Room"
+# Shown on: 3DS
+swap_header_caps = "SWAP WITH TROPHY ROOM"
+# Shown on: 3DS
+details_header_caps = "TROPHY DETAILS"
+# Shown on: 3DS, Wii U
+unknown_weapon = "Unknown"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = animal
+name_locked_tag = "{0} [LOCKED]"
+# Shown on: 3DS
+# Arguments: {0} = points
+stat_score = "Score: {0} pts"
+# Shown on: 3DS
+# Arguments: {0} = weight with unit
+stat_weight = "Weight: {0}"
+# Shown on: 3DS
+# Arguments: {0} = length with unit
+stat_length = "Length: {0}"
+# Shown on: 3DS
+# Arguments: {0} = weapon
+stat_weapon = "Weapon: {0}"
+# Shown on: 3DS
+# Arguments: {0} = range with unit
+stat_range = "Range: {0}"
+# Shown on: 3DS
+# Arguments: {0} = area
+stat_area = "Area: {0}"
+# Shown on: 3DS
+# Arguments: {0} = date, {1} = time
+stat_date_time = "Date: {0}   Time: {1}"
+# Shown on: 3DS
+# Arguments: {0} = animal, {1} = points
+archived_trophy = "Archived: {0} ({1} pts)"
+# Shown on: 3DS
+# Arguments: {0} = used, {1} = total
+room_count = "ROOM {0}/{1}"
+# Shown on: 3DS
+none_archived = "No archived trophies"
+# Shown on: PC, Android, 3DS, Wii U
+move_to_trophy_room = "Move to Trophy Room"
+# Shown on: PC, Android, 3DS, Wii U
+swap_with = "Swap With"
+# Shown on: PC, Android, 3DS, Wii U
+delete = "Delete"
+# Shown on: 3DS
+pick_swap_caps = "PICK ROOM TROPHY TO SWAP"
+# Shown on: 3DS
+a_swap = "A: Swap"
+# Shown on: 3DS
+b_cancel = "B: Cancel"
+# Shown on: PC, Android, 3DS, Wii U
+delete_trophy_ask = "Delete Trophy?"
+# Shown on: 3DS
+# Arguments: {0} = animal, {1} = points
+name_points = "{0} ({1} pts)"
+# Shown on: Wii U
+title = "Trophy Room & Archive"
+# Shown on: Wii U
+room_full_hint_long = "Trophy Room is full - use Swap With inside the Archive"
+# Shown on: Wii U
+# Arguments: {0} = used, {1} = total
+room_used = "Trophy Room: {0} / {1}"
+# Shown on: Wii U
+no_trophies = "No trophies in Archive"
+# Shown on: Wii U
+# Arguments: {0} = points
+points = "{0} pts"
+# Shown on: Wii U
+pick_swap = "Select a Trophy Room stand to swap:"
+# Shown on: Wii U
+# Arguments: {0} = stand number, {1} = animal
+stand_row = "Stand #{0}  {1}"
+# Shown on: Wii U
+swap = "Swap"
+# Shown on: Wii U
+# Arguments: {0} = animal, {1} = points
+name_points_wide = "{0}  ({1} pts)"
+# Shown on: Wii U
+swap_header = "Swap With Trophy Room"
+# Shown on: Wii U
+header = "Trophy Archive"
+# Shown on: Wii U
+# Arguments: {0} = animal
+name_locked_wide = "{0}  (Locked)"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.2}
+unit_tons_us = "{0} t"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = number
+unit_feet = "{0} ft"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.2}
+unit_tonnes = "{0} T"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = number
+unit_metres = "{0} m"
+# Shown on: PC, Android, Wii U
+label_score = "Score"
+# Shown on: PC, Android, Wii U
+label_weight = "Weight"
+# Shown on: PC, Android, Wii U
+label_length = "Length"
+# Shown on: PC, Android, Wii U
+label_weapon = "Weapon"
+# Shown on: PC, Android, Wii U
+label_range = "Range"
+# Shown on: PC, Android, Wii U
+label_area = "Area"
+# Shown on: PC, Android, Wii U
+label_date = "Date"
+# Shown on: PC, Android, Wii U
+label_time = "Time"
+# Shown on: Wii U
+# Arguments: {0} = animal, {1} = points
+swapping_with = "Swapping with archived: {0} ({1} pts)"
+# Shown on: PC, Android
+# Arguments: {0} = stored, {1} = limit
+header_count = "Archive - {0} / {1}"
+# Shown on: PC, Android
+# Arguments: {0} = animal
+name_locked = "{0} (Locked)"
+# Shown on: PC, Android
+err_disabled = "Multi-Trophy Room is disabled for this instance."
+# Shown on: PC, Android
+# Arguments: {0} = reason
+err_load = "Failed to load trophy archive: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = reason
+err_save = "Failed to save changes: {0}"
+# Shown on: PC, Android
+err_no_map = "TROPHY.MAP not found in HUNTDAT/AREAS."
+# Shown on: PC, Android
+# Arguments: {0} = room name
+created_room = "Created {0}."
+# Shown on: PC, Android
+# Arguments: {0} = room name
+renamed_room = "Renamed to {0}."
+# Shown on: PC, Android
+# Arguments: {0} = trophies moved
+deleted_room_moved = "Deleted room ({0} moved to Archive)."
+# Shown on: PC, Android
+deleted_room = "Deleted room."
+# Shown on: PC, Android
+# Arguments: {0} = stored, {1} = limit
+moved_to_archive = "Moved to Archive ({0}/{1})."
+# Shown on: PC, Android
+that_room_full = "That trophy room is full."
+# Shown on: PC, Android
+# Arguments: {0} = room name
+moved_to_room = "Moved to {0}."
+# Shown on: PC, Android
+swapped = "Trophies swapped."
+# Shown on: PC, Android
+trophy_deleted = "Trophy deleted."
+# Shown on: PC, Android
+view = "View"
+# Shown on: PC, Android
+edit = "Edit"
+# Shown on: PC, Android
+rename = "Rename"
+# Shown on: PC, Android
+delete_room = "Delete Room"
+# Shown on: PC, Android
+move_to_archive = "Move to Archive"
+# Shown on: PC, Android
+move_to_room = "Move to Room"
+# Shown on: PC, Android
+close = "Close"
+# Shown on: PC, Android
+label_species = "Species"
+# Shown on: PC, Android
+no_data = "No trophy data loaded."
+# Shown on: PC, Android
+hub_carousel = "TROPHY HUB // 3D CAROUSEL"
+# Shown on: PC, Android
+hub_archive = "TROPHY HUB // ARCHIVE"
+# Shown on: PC, Android
+hub = "TROPHY HUB"
+# Shown on: PC, Android
+# Arguments: {0} = rooms
+tab_rooms = "Trophy Rooms ({0})"
+# Shown on: PC, Android
+# Arguments: {0} = stored, {1} = limit
+tab_archive = "Archive ({0}/{1})"
+# Shown on: PC, Android
+hint_carousel = "LEFT/RIGHT OR SWIPE: CYCLE   CLICK DINO TO PREVIEW   [ESC] BACK"
+# Shown on: PC, Android
+hint_rooms = "Select a room to view, edit, or rename. Switch to Archive to manage stored trophies."
+# Shown on: PC, Android
+# Arguments: {0} = stored, {1} = limit
+status_archive = "ARCHIVE {0}/{1}"
+# Shown on: PC, Android
+empty_caps = "ARCHIVE EMPTY"
+# Shown on: PC, Android
+empty_note_1 = "Overflow trophies from full"
+# Shown on: PC, Android
+empty_note_2 = "rooms are stored here."
+# Shown on: PC, Android
+# Arguments: {0} = position, {1} = total
+specimen = "SPECIMEN {0} / {1}"
+# Shown on: PC, Android
+# Arguments: {0} = points
+score_caps = "SCORE: {0}"
+# Shown on: PC, Android
+new_room = "+ New Room"
+# Shown on: PC, Android
+# Arguments: {0} = position, {1} = total
+room_position = "ROOM {0} / {1}"
+# Shown on: PC, Android
+empty_room_caps = "EMPTY TROPHY ROOM"
+# Shown on: PC, Android
+# Arguments: {0} = pedestal number, {1} = points
+pedestal_points = "PEDESTAL #{0}  ·  {1} PTS"
+# Shown on: PC, Android
+active_room = "ACTIVE ROOM"
+# Shown on: PC, Android
+saved_room = "SAVED ROOM"
+# Shown on: PC, Android
+column_species = "SPECIES"
+# Shown on: PC, Android
+column_score = "SCORE"
+# Shown on: PC, Android
+none_placed = "No dinosaurs placed yet."
+# Shown on: PC, Android
+loading_specimen = "LOADING 3D SPECIMEN..."
+# Shown on: PC, Android
+no_3d_preview = "NO 3D PREVIEW"
+# Shown on: PC, Android
+your_rooms = "Your Trophy Rooms"
+# Shown on: PC, Android
+# Arguments: {0} = 1, {1} = slots
+rooms_summary_one = "{0} room · {1} pedestal slots each"
+# Shown on: PC, Android
+# Arguments: {0} = rooms, {1} = slots
+rooms_summary = "{0} rooms · {1} pedestal slots each"
+# Shown on: PC, Android
+trophies_placed = "trophies placed"
+# Shown on: PC, Android
+click_to_open = "Click to open"
+# Shown on: PC, Android
+view_edit = "View / Edit"
+# Shown on: PC, Android
+create_room = "Create New Room"
+# Shown on: PC, Android
+room_not_found = "Room not found."
+# Shown on: PC, Android
+all_rooms = "< All Rooms"
+# Shown on: PC, Android
+view_3d = "View in 3D"
+# Shown on: PC, Android
+room_empty_note = "This trophy room is empty. Move trophies here from the Archive."
+# Shown on: PC, Android
+list_hint = "Click any archived trophy to inspect stats, move, swap, or delete."
+# Shown on: PC, Android
+archive_empty_note = "Archive is empty. Overflow trophies from full rooms appear here."
+# Shown on: PC, Android
+column_slot = "SLOT"
+# Shown on: PC, Android
+column_size = "WEIGHT / SIZE"
+# Shown on: PC, Android
+# Arguments: {0} = used / total
+count_placed = "{0} trophies placed"
+# Shown on: PC, Android
+rename_title = "Rename Trophy Room"
+# Shown on: PC, Android
+save = "Save"
+# Shown on: PC, Android
+delete_room_ask = "Delete Trophy Room?"
+# Shown on: PC, Android
+# Arguments: {0} = trophies
+delete_room_contents = "Contains {0} trophies. Move them to Archive?"
+# Shown on: PC, Android
+delete_room_empty = "This room is empty and will be removed."
+# Shown on: PC, Android
+move_and_delete = "Move to Archive & Delete"
+# Shown on: PC, Android
+archived_caps = "ARCHIVED TROPHY"
+# Shown on: PC, Android
+# Arguments: {0} = pedestal number
+pedestal = "PEDESTAL #{0}"
+# Shown on: PC, Android
+trophy = "Trophy"
+# Shown on: PC, Android
+no_preview = "No Preview"
+# Shown on: PC, Android
+select_room = "Select Trophy Room"
+# Shown on: PC, Android
+select_room_hint = "Choose a destination room or create a new one."
+# Shown on: PC, Android
+no_other_rooms = "No other trophy rooms yet. Create one below."
+# Shown on: PC, Android
+full_caps = "FULL"
+# Shown on: PC, Android
+create_room_plus = "+ Create New Room"
+# Shown on: PC, Android
+# Arguments: {0} = number
+room_number = "Room #{0}"
+# Shown on: PC, Android
+archive = "Archive"
+# Shown on: PC, Android
+no_swap_targets = "No occupied trophies available to swap here."
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = stored, {1} = limit
+overflow_notice = "Trophy Room full - sent to Archive ({0}/{1})"
+# Shown on: PC, Android, 3DS, Wii U
+error_empty_trophy = "trophy slot is empty (ctype 0)"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = room
+error_room_not_found = "trophy room {0} not found"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = slot, {1} = slots
+error_slot_range = "trophy slot {0} is out of bounds (0..{1})"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = room, {1} = slot
+error_slot_empty = "trophy room {0} slot {1} is empty"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = room, {1} = slot
+error_slot_occupied = "trophy room {0} slot {1} is already occupied"
+# Shown on: PC, Android, 3DS, Wii U
+error_locked = "trophy is locked"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = index
+error_archive_range = "archive index {0} is out of bounds"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = limit
+error_archive_full = "trophy archive is full ({0}/{0})"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = needed, {1} = available
+error_archive_space = "trophy archive needs {0} free slots, only {1} available"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = index
+error_pending_range = "pending overflow index {0} is out of bounds"
+# Shown on: PC, Android, 3DS, Wii U
+error_unsupported = "multiple trophy rooms are not supported on this platform"
+# Shown on: PC, Android, 3DS, Wii U
+error_empty_name = "trophy room name cannot be empty"
+# Shown on: PC, Android, 3DS, Wii U
+error_last_room = "cannot delete the last trophy room"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = room, {1} = trophies
+error_room_not_empty = "trophy room {0} still contains {1} trophies"
+# Shown on: Launcher
+# Arguments: {0} = reason
+launcher_saving_settings = "Saving the game's settings: {0}"
+# Shown on: Launcher
+launcher_save_location = "Save file location on disk:"
+# Shown on: Launcher
+launcher_no_saves = "No trophy0N.sav files exist in this folder yet. Save files (such as trophy00.sav) will be stored at the path above."
+# Shown on: Launcher
+launcher_section = "Trophy room"
+# Shown on: Launcher
+launcher_toggle = "Multi-Trophy Room & Archive"
+# Shown on: Launcher
+launcher_toggle_help = "Opt-in feature (off by default) for this instance only. Enabling it requires confirmation and recommends creating a backup clone first. Disabling it later also requires confirmation. Applies at once without Save."
+# Shown on: Launcher
+launcher_enable_title = "Enable Multi-Trophy Room & Archive?"
+# Shown on: Launcher
+launcher_enable_note = "Once enabled, disabling or removing Multi-Trophy Room & Archive will require additional confirmation."
+# Shown on: Launcher
+launcher_enable_backup = "If you ever plan to revert, please back up your save file first. We recommend creating a backup clone of this instance before proceeding."
+# Shown on: Launcher
+# Arguments: {0} = instance name, {1} = path, {2} = files
+launcher_backup_done = "Backup clone '{0}' created at {1} ({2} file(s) copied). You can now safely proceed or cancel."
+# Shown on: Launcher
+# Arguments: {0} = reason
+launcher_backup_failed = "Backup clone failed: {0}"
+# Shown on: Launcher
+launcher_backup_button = "Create a Backup Clone"
+# Shown on: Launcher
+launcher_proceed = "Proceed Anyway"
+# Shown on: Launcher
+launcher_disable_title = "Disable Multi-Trophy Room & Archive?"
+# Shown on: Launcher
+launcher_disable_note = "You are disabling Multi-Trophy Room & Archive after it has been enabled. Reverting may affect how saves created while it was enabled behave later. Make sure you have a backup of your save file if you plan to restore it."
+# Shown on: Launcher
+launcher_disable = "Disable"
+# Shown on: Launcher
+# Arguments: {0} = path, {1} = files
+launcher_backup_note = "Backup clone created: {0} ({1} file(s) copied)"
 
 [notices]
 # Shown on: PC, Android
@@ -3716,6 +4150,8 @@ stand = "stand {0}"
 stand_replaced = "stand {0} (replaced)"
 no_free_stand = "no free stand"
 replaced_later = "replaced later"
+# Shown on: PC, Android
+overflow_archive = "overflow (archive)"
 you_died = "You Died!"
 hunt_forfeited = "Hunt Forfeited"
 survival_ended = "Survival Ended"

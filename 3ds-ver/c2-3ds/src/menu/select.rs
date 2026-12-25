@@ -173,6 +173,10 @@ impl Menu {
             self.missions_sync(vfs);
             return;
         }
+        if self.trophy_archive_active() {
+            self.sync_archive_pic(vfs);
+            return;
+        }
         let shown = |m: &Self, step: Step| {
             if m.step == step {
                 m.grid_of(step).cells

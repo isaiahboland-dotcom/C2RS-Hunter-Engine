@@ -26,6 +26,7 @@ use crate::gpu::{Texture, BOTTOM_W};
 use crate::hunt::PackInfo;
 use crate::rules::{Roam, Rules};
 
+mod archive;
 mod bench_picks;
 mod dhc_screens;
 mod draw;
@@ -267,6 +268,10 @@ enum Step {
     Guide,
     /// The Missions tab.
     Missions,
+    /// Two-option entry when Trophy Archive is opted in.
+    TrophyChoice,
+    /// Single-room Trophy Archive (up to 50 trophies).
+    Archive,
 }
 
 struct Item {
@@ -489,6 +494,8 @@ pub struct Menu {
     missions: c2_core::dhc::missions::Missions,
     /// The Missions tab while it is open (`missions`).
     mission_screen: Option<Box<missions::Screen>>,
+    /// The Trophy Room choice / Archive screen while it is open (`archive`).
+    archive_screen: Option<Box<archive::ArchiveScreen>>,
 }
 
 pub(crate) fn title(vfs: &Vfs, file: &str, fallback: String) -> String {
