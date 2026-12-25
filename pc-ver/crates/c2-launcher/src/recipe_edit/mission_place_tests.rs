@@ -1,5 +1,5 @@
 use super::*;
-use c2_mods::mission::kind::{Horde, Shape};
+use c2_mods::mission::kind::{Horde, Shape, Trophy};
 use c2_mods::world::Marker;
 
 fn world() -> World {
@@ -122,6 +122,73 @@ fn a_moving_pin_goes_where_the_next_click_is() {
 }
 
 #[test]
+fn a_trophy_offers_a_zone_unless_its_finish_is_its_kills_alone() {
+    let mut m = mission("trophy");
+    assert!(
+        Put::offered(&m).contains(&Put::Zone),
+        "no finish: an exit may end it"
+    );
+    m.trophy = Some(Trophy {
+        finish: Some("kill_and_extract".into()),
+    });
+    assert!(Put::offered(&m).contains(&Put::Zone));
+    m.trophy = Some(Trophy {
+        finish: Some("on_kill".into()),
+    });
+    assert!(!Put::offered(&m).contains(&Put::Zone));
+}
+
+#[test]
+fn a_trophy_zone_is_made_and_moved_by_the_map() {
+    let (mut w, mut m, mut sel) = (world(), mission("trophy"), Selection::default());
+    m.trophy = Some(Trophy {
+        finish: Some("kill_and_extract".into()),
+    });
+    tap(&mut w, &mut m, &mut sel, Put::Zone, [200.0, 210.0]);
+    assert_eq!(m.zone.as_ref().and_then(|z| z.at), Some([200, 210]));
+    assert!(m.exits.is_empty(), "the zone needs no exit");
+}
+
+#[test]
+fn a_pin_removed_above_the_map_clears_the_selection_and_a_move() {
+    let (mut w, mut m, mut sel) = (world(), mission("trophy"), Selection::default());
+    for at in [[50.0, 50.0], [300.0, 300.0], [600.0, 600.0]] {
+        tap(&mut w, &mut m, &mut sel, Put::Pin, at);
+    }
+    tap(&mut w, &mut m, &mut sel, Put::Pin, [300.0, 300.0]);
+    assert_eq!(sel.pin, Some(1));
+    sel.moving = true;
+    // The form's remove button on the first pin: the middle pin is now index 0.
+    m.dinos.remove(0);
+    sel.follow_pins(m.dinos.len());
+    assert_eq!(sel.pin, None, "the index must not name the next pin");
+    assert!(!sel.moving);
+    m.dinos.push(m.dinos[0].clone());
+    tap(&mut w, &mut m, &mut sel, Put::Pin, [600.0, 600.0]);
+    sel.follow_pins(m.dinos.len());
+    assert_eq!(sel.pin, Some(1), "a pin the map selects stays selected");
+    m.dinos.push(m.dinos[0].clone());
+    sel.follow_pins(m.dinos.len());
+    assert_eq!(sel.pin, None, "a pin added in the form clears it too");
+}
+
+#[test]
+fn a_pin_the_map_adds_or_removes_keeps_the_selection_in_step() {
+    let (mut w, mut m, mut sel) = (world(), mission("trophy"), Selection::default());
+    tap(&mut w, &mut m, &mut sel, Put::Pin, [50.0, 50.0]);
+    tap(&mut w, &mut m, &mut sel, Put::Pin, [300.0, 300.0]);
+    assert_eq!(sel.pin, Some(1));
+    sel.follow_pins(m.dinos.len());
+    assert_eq!(sel.pin, Some(1), "the map's own add is not a change");
+    m.dinos[1].species = "Rex".into();
+    sel.follow_pins(m.dinos.len());
+    assert_eq!(sel.pin, Some(1), "an edit of a pin is not a change");
+    remove_pin(&mut m, &mut sel);
+    sel.follow_pins(m.dinos.len());
+    assert_eq!((m.dinos.len(), sel.pin), (1, None));
+}
+
+#[test]
 fn a_horde_or_extract_boss_is_placed_and_made_with_the_first_animal() {
     let (mut w, mut m, mut sel) = (world(), mission("horde"), Selection::default());
     tap(&mut w, &mut m, &mut sel, Put::Boss, [90.0, 91.0]);
@@ -184,8 +251,8 @@ fn a_spawn_circle_is_made_with_its_own_default_radius() {
 #[test]
 fn each_kind_offers_the_cells_it_uses() {
     let trophy = Put::offered(&mission("trophy"));
-    assert_eq!(trophy.len(), 5, "points, start and pins only");
-    assert!(!trophy.contains(&Put::Zone) && !trophy.contains(&Put::Boss));
+    assert_eq!(trophy.len(), 6, "points, start, pins and the zone");
+    assert!(!trophy.contains(&Put::Boss));
 
     let mut horde = mission("horde");
     assert!(

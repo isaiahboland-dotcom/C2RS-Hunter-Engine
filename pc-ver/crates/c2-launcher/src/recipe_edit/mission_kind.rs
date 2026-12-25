@@ -554,14 +554,19 @@ fn trophy_win(
     phone_size(ui, |ui| {
         ui.checkbox(&mut m.trophies, "Kills count as trophies");
     });
-    let kill_and_extract = m
-        .trophy
-        .as_ref()
-        .and_then(|t| t.finish.as_deref())
-        .is_none_or(|f| f != "on_kill");
-    if kill_and_extract {
+    if trophy_leaves(m) {
+        zone_ui(ui, &mut m.zone);
         exits_ui(ui, k, m, lists, pick);
     }
+}
+
+/// Whether a trophy can be ended by leaving: its finish is not its kills
+/// alone. Only then does its form show the zone and the exits.
+pub(super) fn trophy_leaves(m: &Mission) -> bool {
+    m.trophy
+        .as_ref()
+        .and_then(|t| t.finish.as_deref())
+        .is_none_or(|f| f != "on_kill")
 }
 
 fn horde_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists, pick: &mut Pick) {
