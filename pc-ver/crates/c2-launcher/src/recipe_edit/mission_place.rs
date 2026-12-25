@@ -5,7 +5,7 @@
 //! routes the pointer, and calls [`click`] with the cell under it.
 
 use c2_formats::map::MAP_SIZE;
-use c2_mods::mission::kind::{Boss, Defend, Dino, Extract, Horde, Kind, Shape};
+use c2_mods::mission::kind::{Boss, Defend, Dino, Extract, Horde, Kind, Shape, Zone};
 use c2_mods::mission::Mission;
 use c2_mods::world::{Marker, World};
 
@@ -135,6 +135,13 @@ impl Put {
             ),
         }
     }
+}
+
+/// The extraction zone the map draws: none for a trophy its kills alone
+/// end, whose form hides the zone ([`trophy_leaves`]).
+pub(super) fn shown_zone(m: &Mission) -> Option<&Zone> {
+    let hidden = kind_of(m) == Kind::Trophy && !trophy_leaves(m);
+    m.zone.as_ref().filter(|_| !hidden)
 }
 
 /// The map cell a click at `at` names (rounded), or `None` off the map.

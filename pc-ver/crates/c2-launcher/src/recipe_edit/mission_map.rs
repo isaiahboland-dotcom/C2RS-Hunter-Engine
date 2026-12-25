@@ -288,7 +288,7 @@ fn own_cells(
         painter.rect_filled(Rect::from_center_size(p, Vec2::splat(9.0)), 0.0, START);
         label(p, "start", START);
     }
-    if let Some(z) = m.zone.as_ref() {
+    if let Some(z) = place::shown_zone(m) {
         if let (Some(c), Some(r)) = (z.at, z.radius) {
             let stroke = Stroke::new(1.5, theme::sand());
             painter.circle_stroke(pos(c), view.points(f64::from(r)), stroke);
