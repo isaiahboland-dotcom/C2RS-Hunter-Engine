@@ -271,6 +271,7 @@ fn every_kind_round_trips() {
                     cell: [50, 60],
                     radius: 12,
                 }),
+                spawn: Some(DefendArea::Polygon(vec![[70, 60], [80, 60], [80, 70]])),
             },
             roster: Some(RosterFilter::Blacklist(vec!["Moa".into(), "Dodo".into()])),
             ..Mission::default()
@@ -285,6 +286,7 @@ fn every_kind_round_trips() {
                 }],
                 resupply_s: 60,
                 area: Some(DefendArea::Polygon(vec![[1, 2], [3, 4], [5, 6]])),
+                spawn: None,
             },
             ..Mission::default()
         },
@@ -300,6 +302,7 @@ fn every_kind_round_trips() {
     assert!(text.contains("boss_health 250\n"));
     assert!(text.contains("boss_health invincible\n"));
     assert!(text.contains("guard polygon 1 2 3 4 5 6\n"));
+    assert!(text.contains("spawn_zone polygon 70 60 80 60 80 70\n"));
     assert!(text.contains("roster whitelist\n"));
     assert_eq!(World::parse(text.as_bytes()), w);
 }
@@ -385,6 +388,7 @@ fn defend_circle_radius_is_clamped() {
                 cell: [4, 5],
                 radius: DEFEND_RADIUS_RANGE.0
             }),
+            spawn: None,
         }
     );
     let m = parsed("area area1\nmission a\nkind defend\nguard polygon 1 2 3 4\n");
@@ -455,4 +459,40 @@ fn ambients_and_pins_read_with_spaces_in_species() {
         }]
     );
     assert_eq!(m.ambients, Some(false));
+}
+
+#[test]
+fn a_spawn_zone_is_read_as_its_own_shape() {
+    let m = parsed(
+        "area area1\nmission a\nkind defend\nguard circle 4 5 9\nspawn_zone circle 30 30 4\n",
+    );
+    let MissionKind::Defend { area, spawn, .. } = m.kind else {
+        panic!("not a defend");
+    };
+    assert_eq!(
+        area,
+        Some(DefendArea::Circle {
+            cell: [4, 5],
+            radius: 9
+        })
+    );
+    assert_eq!(
+        spawn,
+        Some(DefendArea::Circle {
+            cell: [30, 30],
+            radius: 4
+        })
+    );
+    // A spawn zone on another kind is read and dropped.
+    let m = parsed("area area1\nmission a\nkind horde\nspawn_zone circle 1 1 1\n");
+    assert_eq!(
+        m.kind,
+        MissionKind::Horde {
+            wave_s: WAVE_DEFAULT,
+            pool: Vec::new(),
+            resupply_s: 0,
+            finish: HordeFinish::Timer,
+            boss: None
+        }
+    );
 }
