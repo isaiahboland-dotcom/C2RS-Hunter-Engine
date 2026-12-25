@@ -255,6 +255,7 @@ pub(crate) fn to_format(
             hard: m.hard,
             trophies: m.trophies,
             escape: parse_escape(m.escape.as_deref()),
+            ..fmt::Mission::default()
         });
     }
     // A requirement on a mission that was left out can never be met.

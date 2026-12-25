@@ -25,12 +25,31 @@
 //! limit 600                ; seconds; absent: no time limit
 //! requires first-steps     ; a mission to complete first
 //! ```
+//!
+//! A mission's kind (`kind trophy`, `kind horde`, `kind extract`, `kind
+//! defend`) and its kind settings are in [`kind`]; the settings every kind
+//! may have (a pinned start, a zone, scripted dinosaurs, the roster,
+//! ammunition per weapon) are in [`scripted`]. A mission with neither is a
+//! trophy mission, as before.
 
 #[cfg(not(feature = "std"))]
 use alloc::{format, string::String, vec::Vec};
 
 use crate::rules::TIMES;
 use crate::world::valid_id;
+
+mod kind;
+mod scripted;
+
+pub use kind::{
+    BossDino, BossHealth, DefendArea, HordeFinish, MissionKind, PoolEntry, TrophyFinish,
+    BOSS_HEALTH_RANGE, BOSS_SPEED_DEFAULT, BOSS_SPEED_RANGE, DEFEND_RADIUS_RANGE, POOL_WAVE_RANGE,
+    RESUPPLY_MAX, WAVE_DEFAULT, WAVE_RANGE,
+};
+pub use scripted::{
+    DinoPin, ExtractZone, RosterFilter, WeaponLimit, AMMO_RANGE, HOLD_MAX, ZONE_RADIUS_DEFAULT,
+    ZONE_RADIUS_RANGE,
+};
 
 /// Accepted kills per requirement.
 pub const KILL_RANGE: (u32, u32) = (1, 99);
@@ -103,6 +122,21 @@ pub struct Mission {
     /// What leaving early counts as (the `escape` line); none: the
     /// recipe's [`MissionRules::escape`].
     pub escape: Option<Escape>,
+    /// What wins the mission (the `kind` line); trophy by default.
+    pub kind: MissionKind,
+    /// Where the hunter starts, cells, instead of an entry (`spawn_pin`).
+    pub spawn_pin: Option<[i32; 2]>,
+    /// The mission's own extraction zone (`extract_zone`); none: the exits.
+    pub extract_zone: Option<ExtractZone>,
+    /// Dinosaurs placed at exact cells (`dino`).
+    pub pins: Vec<DinoPin>,
+    /// Which species the wildlife may be (`roster`); none: all of them.
+    pub roster: Option<RosterFilter>,
+    /// Whether ambient animals are on, overriding the roster (`ambients`);
+    /// none: as the roster says.
+    pub ambients: Option<bool>,
+    /// Rounds and tranquilizers per weapon (`ammo`, `tranq`).
+    pub weapon_limits: Vec<WeaponLimit>,
 }
 
 impl Default for Mission {
@@ -122,6 +156,13 @@ impl Default for Mission {
             hard: false,
             trophies: false,
             escape: None,
+            kind: MissionKind::default(),
+            spawn_pin: None,
+            extract_zone: None,
+            pins: Vec::new(),
+            roster: None,
+            ambients: None,
+            weapon_limits: Vec::new(),
         }
     }
 }
@@ -261,6 +302,22 @@ fn push_id(list: &mut Vec<String>, id: &str) {
     }
 }
 
+/// The first word of `s` and the rest of it, after the spaces between.
+pub(crate) fn take_word(s: &str) -> (&str, &str) {
+    let s = s.trim_start();
+    match s.find(char::is_whitespace) {
+        Some(i) => (&s[..i], s[i..].trim_start()),
+        None => (s, ""),
+    }
+}
+
+/// Two whole numbers, `x` and `z`, at the start of `s`, and the rest.
+pub(crate) fn cell_of(s: &str) -> Option<([i32; 2], &str)> {
+    let (x, s) = take_word(s);
+    let (z, s) = take_word(s);
+    Some(([x.parse().ok()?, z.parse().ok()?], s))
+}
+
 impl Mission {
     pub fn new(id: &str) -> Self {
         Self {
@@ -322,14 +379,15 @@ impl Mission {
                     self.time_limit = s.clamp(LIMIT_RANGE.0, LIMIT_RANGE.1);
                 }
             }
-            _ => return false,
+            _ => return self.kind.line(key, rest) || self.scripted_line(key, rest),
         }
         true
     }
 
-    /// The mission's lines.
+    /// The mission's lines: the kind first, then the rest.
     pub(crate) fn write(&self, s: &mut String) {
         s.push_str(&format!("mission {}\n", self.id));
+        self.kind.write(s);
         if !self.title.is_empty() {
             s.push_str(&format!("title {}\n", self.title));
         }
@@ -368,143 +426,10 @@ impl Mission {
         if let Some(e) = self.escape {
             s.push_str(&format!("escape {}\n", e.word()));
         }
+        self.write_scripted(s);
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::world::World;
-    use alloc::vec;
-
-    fn sample() -> Mission {
-        Mission {
-            id: "rex-run".into(),
-            title: "Rex run".into(),
-            time: 2,
-            entries: vec!["beach".into(), "cove".into()],
-            exits: vec!["pad".into()],
-            animals: vec!["Tyrannosaurus Rex".into(), "Velociraptor".into()],
-            weapons: vec!["Shotgun".into()],
-            equipment: vec!["Radar".into()],
-            kills: vec![
-                Kill {
-                    name: "Tyrannosaurus Rex".into(),
-                    count: 1,
-                },
-                Kill {
-                    name: String::new(),
-                    count: 3,
-                },
-            ],
-            time_limit: 600,
-            requires: vec!["first".into()],
-            hard: true,
-            trophies: true,
-            escape: Some(Escape::Normal),
-        }
-    }
-
-    #[test]
-    fn missions_round_trip_inside_their_area() {
-        let mut w = World::default();
-        w.area_mut("area1").missions.push(sample());
-        w.area_mut("area1").missions.push(Mission::new("first"));
-        w.area_mut("area2").missions.push(Mission::new("other"));
-        let text = w.to_text();
-        assert_eq!(World::parse(text.as_bytes()), w);
-        assert_eq!(w.mission("REX-RUN").map(|(m, _)| m), Some("area1"));
-        assert_eq!(sample().kills_of("tyrannosaurus rex"), 1);
-        assert_eq!(Mission::new("x").label(), "x");
-    }
-
-    #[test]
-    fn rules_round_trip_and_defaults_write_nothing() {
-        let mut w = World::default();
-        w.area_mut("area1").missions.push(sample());
-        assert!(!w.to_text().contains("mission_rule"));
-        w.mission_rules.hard_open = true;
-        w.mission_rules.hard_cost = 350;
-        w.mission_rules.trophies = false;
-        w.mission_rules.hard_after_easy = false;
-        let back = World::parse(w.to_text().as_bytes());
-        assert_eq!(back.mission_rules, w.mission_rules);
-        let m = back.mission("rex-run").unwrap().1;
-        assert!(m.hard && m.trophies);
-        let r = World::parse(b"mission_rule hard_cost lots\nmission_rule easy_cost 9999999\n");
-        assert_eq!(r.mission_rules.hard_cost, HARD_COST);
-        assert_eq!(r.mission_rules.easy_cost, COST_MAX);
-    }
-
-    #[test]
-    fn escape_key_round_trips_in_world_txt() {
-        let mut w = World::default();
-        w.area_mut("area1").missions.push(sample());
-        let mut other = Mission::new("other");
-        other.escape = Some(Escape::Fail);
-        w.area_mut("area1").missions.push(other);
-        w.area_mut("area1").missions.push(Mission::new("plain"));
-        assert!(!w.to_text().contains("mission_rule escape"));
-        w.mission_rules.escape = Escape::Normal;
-        let text = w.to_text();
-        assert!(text.contains("mission_rule escape normal\n"));
-        let back = World::parse(text.as_bytes());
-        assert_eq!(back, w);
-        assert_eq!(
-            back.mission("rex-run").unwrap().1.escape,
-            Some(Escape::Normal)
-        );
-        assert_eq!(back.mission("other").unwrap().1.escape, Some(Escape::Fail));
-        assert_eq!(back.mission("plain").unwrap().1.escape, None);
-    }
-
-    #[test]
-    fn an_unknown_escape_value_falls_back_to_fail() {
-        let w = World::parse(b"mission_rule escape sometimes\n");
-        assert_eq!(w.mission_rules.escape, Escape::Fail);
-        let w = World::parse(b"area area1\nmission a\nescape nope\n");
-        assert_eq!(w.areas[0].missions[0].escape, Some(Escape::Fail));
-    }
-
-    #[test]
-    fn bad_lines_are_skipped_and_values_clamped() {
-        let text = "mission early\n\
-                    area area1\n\
-                    mission a\n\
-                    time dusk\n\
-                    kill 0 Moa\n\
-                    kill 500 Moa\n\
-                    kill many Moa\n\
-                    limit 5\n\
-                    entry two words\n\
-                    entry beach\n\
-                    entry BEACH\n\
-                    future thing\n\
-                    exit pad\n\
-                    mission a\n\
-                    title Second of the name\n\
-                    mission not an id\n\
-                    title Lost\n\
-                    spawn beach 1 2\n\
-                    title After a point\n";
-        let w = World::parse(text.as_bytes());
-        let a = &w.areas[0];
-        assert_eq!(a.missions.len(), 1, "{:?}", a.missions);
-        let m = &a.missions[0];
-        // A repeated or unusable `mission` line takes its own lines with it.
-        assert_eq!(m.title, "");
-        assert_eq!(m.time, DEFAULT_TIME);
-        assert_eq!(
-            m.kills,
-            vec![Kill {
-                name: "Moa".into(),
-                count: KILL_RANGE.1
-            }]
-        );
-        assert_eq!(m.time_limit, LIMIT_RANGE.0);
-        assert_eq!(m.entries, vec![String::from("beach")]);
-        // An unknown line does not end the mission.
-        assert_eq!(m.exits, vec![String::from("pad")]);
-        assert_eq!(a.spawns.len(), 1);
-    }
-}
+#[path = "mission_tests.rs"]
+mod tests;
