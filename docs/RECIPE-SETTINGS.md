@@ -162,6 +162,8 @@ Limits. A lock is a setting, not tamper protection.
   from before the locks refuses it instead of dropping them when it saves.
   When editing a recipe by hand, set `schema = 3` as well: without it an older
   launcher opens the recipe and removes the locks on its next save.
+- A recipe with a mission kind (`type` of horde, extract or defend, or a kind's settings) is written as
+  `schema = 4`, which older launchers refuse for the same reason. A recipe with both is written as schema 4.
 - A game built before the locks, or run by an app from before them, ignores
   them. Update the apps; for the 3DS and Wii U, rebuild the game too.
 - Anyone who can edit the recipe or the built game, install another build, or
