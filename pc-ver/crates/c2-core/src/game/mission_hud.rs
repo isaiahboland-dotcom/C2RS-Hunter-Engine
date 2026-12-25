@@ -8,7 +8,7 @@
 #[cfg(not(feature = "std"))]
 use alloc::{format, string::String, vec::Vec};
 
-use c2_formats::mission::{HordeFinish, MissionKind};
+use c2_formats::mission::{HordeFinish, MissionKind, TrophyFinish};
 
 use super::{Hunt, MissionPlay};
 
@@ -64,6 +64,9 @@ pub struct MissionStatus {
     pub waves: Option<WaveStatus>,
     /// The mission has its own extraction zone.
     pub zone: bool,
+    /// The exits finish the mission: false under a zone, and for a trophy
+    /// that finishes on its kills.
+    pub exit_wins: bool,
     /// Whole seconds the hunter must still hold the zone, while he stands in
     /// it (none: not in the zone, or no hold to wait out).
     pub zone_hold_s: Option<u32>,
@@ -100,6 +103,13 @@ impl Hunt {
             kind: kind_label(&p.kind),
             waves: wave_status(m),
             zone: p.zone.is_some(),
+            exit_wins: p.zone.is_none()
+                && !matches!(
+                    p.kind,
+                    MissionKind::Trophy {
+                        finish: Some(TrophyFinish::OnKill)
+                    }
+                ),
             zone_hold_s: self.zone_hold_left(m),
         })
     }
@@ -222,10 +232,16 @@ fn line(text: String, met: Option<bool>) -> Line {
 }
 
 impl MissionStatus {
-    /// Whether the status has an exit line. A defend has no exit, and a
-    /// mission with its own zone is extracted there, not at its exits.
+    /// Whether the status has an exit line. A mission with its own zone is
+    /// extracted there, so it has none; a defend has no exits, so none
+    /// either. Otherwise the line names the exits, or says the kills end it.
     pub fn shows_exit(&self) -> bool {
-        (self.waves.is_none() && !self.zone) || self.exits > 0
+        !self.zone && (self.waves.is_none() || self.exits > 0)
+    }
+
+    /// Whether the mission's exits finish it (the exit line names them).
+    pub fn has_exits(&self) -> bool {
+        self.exit_wins && self.exits > 0
     }
 
     /// The status as text lines, top to bottom (the title first).
@@ -285,14 +301,18 @@ impl MissionStatus {
         // A wave mission's exit is its extraction point (a horde's finish);
         // a defend has none, and a zone is the extraction, so no line.
         if self.shows_exit() {
-            out.push(line(
-                if self.exit_open {
-                    "Exit: open".into()
-                } else {
-                    "Exit: shut until the kills are met".into()
-                },
-                Some(self.exit_open),
-            ));
+            if self.has_exits() {
+                out.push(line(
+                    if self.exit_open {
+                        "Exit: open".into()
+                    } else {
+                        "Exit: shut until the kills are met".into()
+                    },
+                    Some(self.exit_open),
+                ));
+            } else {
+                out.push(line("No exit: the kills end it".into(), None));
+            }
         }
         out
     }

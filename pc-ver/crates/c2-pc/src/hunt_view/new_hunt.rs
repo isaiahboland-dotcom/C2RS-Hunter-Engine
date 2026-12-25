@@ -140,7 +140,7 @@ impl HuntView {
         let own_snow = area.snow;
         let mut hunt = Hunt::new(area, player, herd, weapons, rng, opts, room);
         if let Some(plan) = &setup.mission {
-            hunt.start_mission(plan.clone(), c2_core::game::mission::ALIVE_MAX);
+            hunt.start_mission(area, plan.clone(), c2_core::game::mission::ALIVE_MAX);
         }
         if !trophy && setup.survival.is_none() {
             apply_instance(&mut hunt, area, setup);

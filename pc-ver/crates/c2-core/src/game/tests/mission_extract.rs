@@ -42,7 +42,7 @@ fn hunt_with(plan: MissionPlan) -> (Area, Hunt) {
     h.herd.species[0].info.name = "Rex".into();
     h.herd.species[1].info.name = "Stego".into();
     h.herd.chars[0].pos = [900.0 * CELL, 0.0, 900.0 * CELL];
-    h.start_mission(plan, ALIVE_MAX);
+    h.start_mission(&area, plan, ALIVE_MAX);
     (area, h)
 }
 
@@ -198,6 +198,14 @@ fn an_extract_boss_is_sent_once_with_the_start() {
     ticks(&mut h, &area, 1_000);
     assert_eq!(sent(&h), 1, "and only once");
     assert!(h.mission().unwrap().waves.boss_placed);
+    assert!(
+        h.herd
+            .chars
+            .iter()
+            .filter(|c| c.wave > 0)
+            .all(|c| !c.direct_wave),
+        "the boss paths round the ground, not straight at the hunter"
+    );
 }
 
 #[test]

@@ -299,6 +299,63 @@ fn a_trophy_still_needs_its_entry_and_exit() {
 }
 
 #[test]
+fn an_on_kill_trophy_needs_no_exit() {
+    let w = world(
+        "[[settings.world.missions]]\nid = \"t\"\narea = \"Vengar\"\nentries = [\"beach\"]\n\
+         animals = [\"Moa\"]\nweapons = [\"Shotgun\"]\nkills = [{ count = 1 }]\n\
+         [settings.world.missions.trophy]\nfinish = \"on_kill\"\n",
+    );
+    let m = mission_fmt(&file(&w), "t");
+    assert!(m.exits.is_empty());
+    assert!(matches!(
+        m.kind,
+        fmt::MissionKind::Trophy {
+            finish: Some(fmt::TrophyFinish::OnKill)
+        }
+    ));
+}
+
+#[test]
+fn a_zone_trophy_needs_no_exit() {
+    let w = world(
+        "[[settings.world.missions]]\nid = \"t\"\narea = \"Vengar\"\nentries = [\"beach\"]\n\
+         animals = [\"Moa\"]\nweapons = [\"Shotgun\"]\nkills = [{ count = 1 }]\n\
+         [settings.world.missions.zone]\nat = [30, 40]\nradius = 8\nhold = 15\n",
+    );
+    let m = mission_fmt(&file(&w), "t");
+    assert!(m.exits.is_empty() && m.extract_zone.is_some());
+}
+
+#[test]
+fn a_kill_and_extract_trophy_without_a_zone_needs_its_exit() {
+    let w = world(
+        "[[settings.world.missions]]\nid = \"t\"\narea = \"Vengar\"\nentries = [\"beach\"]\n\
+         animals = [\"Moa\"]\nweapons = [\"Shotgun\"]\nkills = [{ count = 1 }]\n\
+         [settings.world.missions.trophy]\nfinish = \"kill_and_extract\"\n",
+    );
+    assert!(file(&w).mission("t").is_none());
+}
+
+#[test]
+fn a_trophy_with_no_zone_and_no_exit_still_needs_an_exit() {
+    let w = world(
+        "[[settings.world.missions]]\nid = \"t\"\narea = \"Vengar\"\nentries = [\"beach\"]\n\
+         animals = [\"Moa\"]\nweapons = [\"Shotgun\"]\nkills = [{ count = 1 }]\n",
+    );
+    assert!(file(&w).mission("t").is_none());
+}
+
+#[test]
+fn an_on_kill_trophy_still_needs_an_entry() {
+    let w = world(
+        "[[settings.world.missions]]\nid = \"t\"\narea = \"Vengar\"\n\
+         animals = [\"Moa\"]\nweapons = [\"Shotgun\"]\nkills = [{ count = 1 }]\n\
+         [settings.world.missions.trophy]\nfinish = \"on_kill\"\n",
+    );
+    assert!(file(&w).mission("t").is_none());
+}
+
+#[test]
 fn a_pin_or_zone_off_the_map_is_warned_and_left_out() {
     let w = world(
         "[[settings.world.missions]]\nid = \"e\"\ntype = \"extract\"\narea = \"Vengar\"\nanimals = [\"Moa\"]\nweapons = [\"Shotgun\"]\n\

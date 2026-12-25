@@ -85,16 +85,16 @@ fn lines(s: &MissionStatus) -> Vec<Line> {
     });
     // A defend has no exit, and a zone is the extraction; no exit line then.
     if s.shows_exit() {
-        out.push(match (s.exits, s.exit_open) {
-            (0, _) => Line {
+        out.push(match (s.has_exits(), s.exit_open) {
+            (false, _) => Line {
                 text: "No exit: the kills end it".into(),
                 ink: LO(),
             },
-            (_, true) => Line {
+            (true, true) => Line {
                 text: "Exit: open".into(),
                 ink: HI(),
             },
-            _ => Line {
+            (true, false) => Line {
                 text: "Exit: once the kills are met".into(),
                 ink: LO(),
             },
@@ -187,6 +187,7 @@ mod tests {
             kind: None,
             waves: None,
             zone: false,
+            exit_wins: true,
             zone_hold_s: None,
         }
     }
@@ -208,6 +209,16 @@ mod tests {
         );
         assert_eq!(l[1].ink, AMBER());
         assert_eq!(l[2].ink, MD());
+    }
+
+    #[test]
+    fn an_on_kill_trophy_with_exits_says_the_kills_end_it() {
+        let mut s = status();
+        s.exit_wins = false;
+        s.exits = 2;
+        let l = lines(&s);
+        assert!(l.iter().any(|x| x.text == "No exit: the kills end it"));
+        assert!(!l.iter().any(|x| x.text.starts_with("Exit")));
     }
 
     #[test]

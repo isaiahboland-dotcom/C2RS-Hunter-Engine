@@ -124,7 +124,7 @@ impl Hunt {
             _ => return,
         };
         if let Some(b) = boss.filter(|_| !boss_sent) {
-            self.place_boss(area, n, &b);
+            self.place_boss(area, n, &b, true);
             if let Some(w) = self.waves_mut() {
                 w.boss_placed = true;
             }
@@ -156,7 +156,8 @@ impl Hunt {
         }
     }
 
-    /// An extract's boss, sent once, with the mission's start.
+    /// An extract's boss, sent once, with the mission's start. It paths
+    /// round terrain, as a defend's wave does.
     pub(super) fn extract_boss(&mut self, area: &Area) {
         let Some(m) = self.mission.as_deref() else {
             return;
@@ -168,15 +169,16 @@ impl Hunt {
             return;
         }
         let b = b.clone();
-        self.place_boss(area, 1, &b);
+        self.place_boss(area, 1, &b, false);
         if let Some(w) = self.waves_mut() {
             w.boss_placed = true;
         }
     }
 
     /// The boss, set to its speed and health. Placed at its cell when one is
-    /// given, else with the wave.
-    fn place_boss(&mut self, area: &Area, n: u32, b: &BossDino) {
+    /// given, else with the wave. `direct`: it walks straight at the hunter
+    /// (a horde's boss); else it paths round the ground (an extract's).
+    fn place_boss(&mut self, area: &Area, n: u32, b: &BossDino, direct: bool) {
         let Some(ct) = self.species_index(&b.species) else {
             return;
         };
@@ -187,7 +189,7 @@ impl Hunt {
         let Some(spot) = spot else {
             return;
         };
-        let Some(i) = self.add_wave_animal(area, ct, n, spot, true) else {
+        let Some(i) = self.add_wave_animal(area, ct, n, spot, direct) else {
             return;
         };
         let c = &mut self.herd.chars[i];
