@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 use c2_formats::sav::{self, Save};
 
+pub mod collection;
 pub mod pending;
 pub mod recovery;
 
@@ -100,11 +101,6 @@ pub fn slot_path(reg: i32) -> PathBuf {
     saves_dir().join(format!("trophy0{reg}.sav"))
 }
 
-/// Sidecar path for hunter `reg`'s multi-trophy collection (`trophy0N.trm`).
-pub fn trophy_collection_path(reg: i32) -> PathBuf {
-    slot_path(reg).with_extension("trm")
-}
-
 pub use c2_core::profile::new_player;
 
 fn read(p: &Path) -> Option<Save> {
@@ -161,6 +157,9 @@ fn import(game_dir: &Path) {
 /// written ([`pending`]) reads as written.
 pub fn players(game_dir: &Path) -> Vec<Save> {
     import(game_dir);
+    for reg in 0..MAX_PLAYERS {
+        collection::settle_slot(&slot_path(reg));
+    }
     let mut players: Vec<Save> = find_saves(&saves_dir())
         .into_iter()
         .filter_map(|(reg, p)| {
@@ -209,16 +208,23 @@ fn write_whole(path: &Path, bytes: &[u8]) -> Result<()> {
     written.with_context(|| format!("writing {}", path.display()))
 }
 
+/// Writes the menu's save. One that can't be written waits in the queue: the
+/// notice shows and it is tried again.
 pub fn store(s: &Save) -> Result<()> {
     let p = slot_path(s.reg_number);
     let written = store_at(&p, s);
-    pending::lock(pending::queue()).newer_save(&p, s, written.is_ok());
+    let mut queue = pending::lock(pending::queue());
+    queue.newer_save(&p, s, written.is_ok());
+    if written.is_err() {
+        // So that it counts as failing, and the notice shows.
+        let _ = queue.flush(false);
+    }
     written
 }
 
 /// [`store`] to the file `p`.
 pub fn store_at(p: &Path, s: &Save) -> Result<()> {
-    write_whole(p, &sav::write(s))?;
+    collection::store_with(p, Some(s), &[]).map_err(|e| e.why.error)?;
     tracing::info!("saved {}", p.display());
     Ok(())
 }
@@ -301,55 +307,19 @@ pub fn area_title(game_dir: &Path, n: i32) -> String {
         })
 }
 
-/// Loads hunter `reg`'s multi-trophy collection when `enabled` is true.
-/// When `enabled` is `false`, returns `Ok(None)` and leaves single-room saves
-/// completely untouched. When no `.trm` sidecar exists yet, migrates
-/// `legacy_save` into `"Trophy Room #1"` with an empty archive.
-pub fn load_trophy_collection(
-    reg: i32,
-    legacy_save: &Save,
-    enabled: bool,
-) -> Result<Option<c2_core::trophy_collection::TrophyCollection>> {
-    if !enabled {
-        return Ok(None);
-    }
-    let p = trophy_collection_path(reg);
-    let platform = c2_core::trophy_collection::TrophyPlatform::current();
-    match std::fs::read(&p) {
-        Ok(bytes) => c2_core::trophy_collection::TrophyCollection::from_bytes(&bytes, platform)
-            .map(Some)
-            .map_err(|e| anyhow::anyhow!("reading {}: {e}", p.display())),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Some(
-            c2_core::trophy_collection::TrophyCollection::migrate_from_legacy(
-                legacy_save,
-                platform,
-            ),
-        )),
-        Err(e) => Err(e).with_context(|| format!("reading {}", p.display())),
-    }
-}
-
-/// Writes hunter `reg`'s multi-trophy collection sidecar atomically.
-pub fn store_trophy_collection(
-    reg: i32,
-    collection: &c2_core::trophy_collection::TrophyCollection,
-) -> Result<()> {
-    let p = trophy_collection_path(reg);
-    write_whole(&p, &collection.to_bytes())?;
-    tracing::info!("saved {}", p.display());
-    Ok(())
-}
-
+/// Deletes hunter `reg`: the save first, so that a failure leaves the hunter
+/// with their Archive and not without it.
 pub fn delete(reg: i32) -> Result<()> {
     let p = slot_path(reg);
     pending::lock(pending::queue()).forget(&p);
-    let trm = trophy_collection_path(reg);
+    std::fs::remove_file(&p).with_context(|| format!("deleting {}", p.display()))?;
+    let trm = collection::path_of(&p);
     match std::fs::remove_file(&trm) {
-        Ok(()) => {}
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-        Err(e) => return Err(e).with_context(|| format!("deleting {}", trm.display())),
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+            Err(e).with_context(|| format!("deleting {}", trm.display()))
+        }
+        _ => Ok(()),
     }
-    std::fs::remove_file(&p).with_context(|| format!("deleting {}", p.display()))
 }
 
 #[cfg(test)]

@@ -77,7 +77,10 @@ impl Menu {
         }
         self.can_hunt()?;
         Ok(BenchHunt {
-            setup: self.setup(),
+            setup: Setup {
+                keeps_overflow: false,
+                ..self.setup()
+            },
             animals: self.picked_dinos.count(),
             weapons: self.picked_weapons.count(),
         })

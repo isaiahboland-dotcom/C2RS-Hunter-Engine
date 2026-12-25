@@ -1,19 +1,13 @@
 //! Unit tests for the Multi-Trophy Room & Archive backend data model.
 
-use alloc::collections::BTreeMap;
-use alloc::string::{String, ToString};
-use alloc::vec;
-use alloc::vec::Vec;
+use alloc::string::ToString;
 
 use c2_formats::sav::{Options, Save, Stats, TrophyItem};
 
 use super::{
-    DeleteRoomPolicy, OverflowOutcome, Trophy, TrophyCollection, TrophyError, TrophyPlatform,
+    CollectionFile, DeleteRoomPolicy, Place, Trophy, TrophyCollection, TrophyError, TrophyPlatform,
     TrophySource, ARCHIVE_CAP_N3DS, ARCHIVE_CAP_PC_ANDROID, ARCHIVE_CAP_WIIU, DEFAULT_ROOM_NAME,
     ROOM_SLOTS,
-};
-use crate::save_file::{
-    load_trophy_collection, store_trophy_collection, trophy_collection_path, Disk,
 };
 
 fn trophy(ctype: i32, score: i32) -> Trophy {
@@ -53,43 +47,6 @@ fn fill_archive_to(col: &mut TrophyCollection, count: usize, base_score: i32) {
         if let Err(e) = col.archive.push(trophy(2, base_score + i as i32)) {
             panic!("failed filling archive at {i}: {e}");
         }
-    }
-}
-
-#[derive(Default)]
-struct MemDisk {
-    files: BTreeMap<String, Vec<u8>>,
-}
-
-impl Disk for MemDisk {
-    fn read(&mut self, path: &str) -> Result<Option<Vec<u8>>, String> {
-        Ok(self.files.get(path).cloned())
-    }
-
-    fn exists(&mut self, path: &str) -> Result<bool, String> {
-        Ok(self.files.contains_key(path))
-    }
-
-    fn write(&mut self, path: &str, bytes: &[u8]) -> Result<(), String> {
-        self.files.insert(path.to_string(), bytes.to_vec());
-        Ok(())
-    }
-
-    fn rename(&mut self, from: &str, to: &str) -> Result<(), String> {
-        let Some(data) = self.files.remove(from) else {
-            return Err("not found".to_string());
-        };
-        self.files.insert(to.to_string(), data);
-        Ok(())
-    }
-
-    fn remove(&mut self, path: &str) -> Result<(), String> {
-        self.files.remove(path);
-        Ok(())
-    }
-
-    fn make_dir(&mut self, _dir: &str) -> Result<(), String> {
-        Ok(())
     }
 }
 
@@ -156,155 +113,52 @@ fn binary_round_trip_and_corrupt_rejection() {
     let Ok(room2) = col.create_room(Some("Apex Hall".to_string())) else {
         panic!("create room failed");
     };
-    assert_eq!(
-        col.place_hunt_trophy(trophy(1, 10), Some(4)),
-        Ok(OverflowOutcome::PlacedInRoom {
-            room_id: 1,
-            slot: 4
-        })
-    );
+    if let Some(room) = col.room_mut(1) {
+        room.trophies[4] = Some(trophy(1, 10));
+    }
     assert!(col.archive.push(trophy(4, 999)).is_ok());
     assert!(col.set_active_room(room2).is_ok());
-    assert_eq!(
-        col.place_hunt_trophy(trophy(2, 20), Some(19)),
-        Ok(OverflowOutcome::PlacedInRoom {
-            room_id: room2,
-            slot: 19
-        })
-    );
+    if let Some(room) = col.room_mut(room2) {
+        room.trophies[19] = Some(trophy(2, 20));
+    }
 
-    let bytes = col.to_bytes();
-    let Ok(parsed) = TrophyCollection::from_bytes(&bytes, TrophyPlatform::Pc) else {
+    let bytes = CollectionFile::encode(&col, None);
+    let Ok(parsed) = CollectionFile::decode(&bytes, TrophyPlatform::Pc) else {
         panic!("parse failed");
     };
-    assert_eq!(parsed, col);
+    assert_eq!(parsed.collection, col);
 
-    assert!(TrophyCollection::from_bytes(b"NOPE", TrophyPlatform::Pc).is_err());
-    assert!(TrophyCollection::from_bytes(&bytes[..bytes.len() - 1], TrophyPlatform::Pc).is_err());
+    assert!(CollectionFile::decode(b"NOPE", TrophyPlatform::Pc).is_err());
+    assert!(CollectionFile::decode(&bytes[..bytes.len() - 1], TrophyPlatform::Pc).is_err());
     let mut trailing = bytes;
     trailing.push(0xAB);
-    assert!(TrophyCollection::from_bytes(&trailing, TrophyPlatform::Pc).is_err());
+    assert!(CollectionFile::decode(&trailing, TrophyPlatform::Pc).is_err());
 }
 
 #[test]
-fn save_file_sidecar_opt_in_and_migration() {
-    let mut disk = MemDisk::default();
-    let mut save = empty_save();
-    save.bodies[11] = trophy(6, 777);
-    let sav_path = "saves/trophy00.sav";
-
-    assert_eq!(trophy_collection_path(sav_path), "saves/trophy00.trm");
-
-    // Flag OFF: returns Ok(None) and writes nothing.
-    assert_eq!(
-        load_trophy_collection(&mut disk, sav_path, &save, TrophyPlatform::Pc, false),
-        Ok(None)
-    );
-    assert!(disk.files.is_empty());
-
-    // Flag ON without sidecar: migrates legacy save into Trophy Room #1.
-    let Ok(Some(mut col)) =
-        load_trophy_collection(&mut disk, sav_path, &save, TrophyPlatform::WiiU, true)
-    else {
-        panic!("expected migrated collection");
-    };
-    assert_eq!(col.archive.cap(), 100);
-    assert_eq!(
-        col.active_room().and_then(|r| r.trophies[11]),
-        Some(trophy(6, 777))
-    );
-
-    // Persist and reload.
-    assert!(col.archive.push(trophy(2, 222)).is_ok());
-    assert!(store_trophy_collection(&mut disk, sav_path, &col).is_ok());
-    let Ok(Some(reloaded)) = load_trophy_collection(
-        &mut disk,
-        sav_path,
-        &empty_save(),
+fn overflow_goes_to_the_archive_until_its_cap() {
+    for platform in [
+        TrophyPlatform::Pc,
         TrophyPlatform::WiiU,
-        true,
-    ) else {
-        panic!("expected persisted collection");
-    };
-    assert_eq!(reloaded, col);
-
-    // Corrupt existing sidecar is never overwritten.
-    let mut bad_disk = MemDisk::default();
-    bad_disk
-        .files
-        .insert("saves/trophy00.trm".to_string(), vec![1, 2, 3, 4]);
-    assert!(store_trophy_collection(&mut bad_disk, sav_path, &col).is_err());
-    assert_eq!(
-        bad_disk.files.get("saves/trophy00.trm"),
-        Some(&vec![1, 2, 3, 4])
-    );
-}
-
-#[test]
-fn full_room_auto_overflow_routes_to_archive_with_notification() {
-    let mut pc = TrophyCollection::new(TrophyPlatform::Pc);
-    fill_active_room(&mut pc, 100);
-    fill_archive_to(&mut pc, 44, 500);
-
-    let incoming = trophy(9, 999);
-    let outcome = pc.place_hunt_trophy(incoming, None);
-    assert_eq!(
-        outcome,
-        Ok(OverflowOutcome::SentToArchive {
-            archive_index: 44,
-            archive_count: 45,
-            archive_cap: 200,
-            notification: "Trophy Room full - sent to Archive (45/200)".to_string(),
-        })
-    );
-    assert_eq!(pc.archive.len(), 45);
-    assert_eq!(pc.archive.trophies[44], incoming);
-
-    // Console caps: Wii U (100/100) and 3DS (50/50).
-    let mut wiiu = TrophyCollection::new(TrophyPlatform::WiiU);
-    fill_active_room(&mut wiiu, 100);
-    fill_archive_to(&mut wiiu, 99, 500);
-    assert_eq!(
-        wiiu.place_hunt_trophy(incoming, None),
-        Ok(OverflowOutcome::SentToArchive {
-            archive_index: 99,
-            archive_count: 100,
-            archive_cap: 100,
-            notification: "Trophy Room full - sent to Archive (100/100)".to_string(),
-        })
-    );
-
-    let mut n3ds = TrophyCollection::new(TrophyPlatform::N3ds);
-    fill_active_room(&mut n3ds, 100);
-    fill_archive_to(&mut n3ds, 49, 500);
-    assert_eq!(
-        n3ds.place_hunt_trophy(incoming, None),
-        Ok(OverflowOutcome::SentToArchive {
-            archive_index: 49,
-            archive_count: 50,
-            archive_cap: 50,
-            notification: "Trophy Room full - sent to Archive (50/50)".to_string(),
-        })
-    );
-}
-
-#[test]
-fn commit_hunt_room_updates_slots_and_overflows_extras() {
-    let mut col = TrophyCollection::new(TrophyPlatform::Pc);
-    let mut bodies = [TrophyItem::default(); ROOM_SLOTS];
-    for (i, b) in bodies.iter_mut().enumerate() {
-        *b = trophy(1, 1000 + i as i32);
+        TrophyPlatform::N3ds,
+    ] {
+        let cap = platform.archive_cap();
+        let mut col = TrophyCollection::new(platform);
+        fill_archive_to(&mut col, cap - 1, 500);
+        assert_eq!(col.keep_overflow(trophy(9, 999)), Ok(Place::Archive));
+        assert_eq!(col.archive.trophies[cap - 1], trophy(9, 999));
+        assert_eq!(col.keep_overflow(trophy(9, 1000)), Ok(Place::Waiting));
+        assert_eq!(col.archive.len(), cap);
+        // A stand that is free by now is the player's to use.
+        assert_eq!(col.room(1).map(|r| r.occupied_count()), Some(0));
+        assert_eq!(
+            col.resolve_overflow_to_archive(0),
+            Err(TrophyError::ArchiveFull { cap })
+        );
+        assert_eq!(col.resolve_overflow_to_room(0, 1), Ok(0));
+        assert!(col.pending_overflow.is_empty());
+        assert!(col.resolve_overflow_to_room(0, 1).is_err());
     }
-    let extra1 = trophy(5, 5001);
-    let extra2 = trophy(6, 6002);
-
-    let outcomes = col.commit_hunt_room(&bodies, [TrophyItem::default(), extra1, extra2]);
-    assert_eq!(outcomes.len(), 2);
-    assert_eq!(col.archive.trophies, vec![extra1, extra2]);
-    assert_eq!(
-        col.active_room().map(|r| r.occupied_count()),
-        Some(ROOM_SLOTS)
-    );
 }
 
 #[test]
@@ -321,8 +175,7 @@ fn full_archive_triggers_swap_or_discard_and_never_drops_trophy() {
         fill_archive_to(&mut col, cap, 500);
 
         let pending_t = trophy(8, 8888);
-        let outcome = col.place_hunt_trophy(pending_t, None);
-        assert!(matches!(outcome, Ok(OverflowOutcome::SwapOrDiscard(_))));
+        assert_eq!(col.keep_overflow(pending_t), Ok(Place::Waiting));
         assert_eq!(col.pending_overflow.len(), 1);
         assert_eq!(col.pending_overflow[0].trophy, pending_t);
         assert_eq!(col.archive.len(), cap);
@@ -347,10 +200,7 @@ fn full_archive_triggers_swap_or_discard_and_never_drops_trophy() {
 
         // Swap with archive entry succeeds.
         let pending_a = trophy(7, 7777);
-        assert!(matches!(
-            col.place_hunt_trophy(pending_a, None),
-            Ok(OverflowOutcome::SwapOrDiscard(_))
-        ));
+        assert_eq!(col.keep_overflow(pending_a), Ok(Place::Waiting));
         let displaced_arch = col.resolve_overflow_swap_archive(0, 0);
         assert_eq!(displaced_arch, Ok(trophy(2, 500)));
         assert_eq!(col.archive.trophies[0], pending_a);
@@ -358,10 +208,7 @@ fn full_archive_triggers_swap_or_discard_and_never_drops_trophy() {
 
         // Explicit discard removes the pending trophy.
         let pending_d = trophy(3, 3333);
-        assert!(matches!(
-            col.place_hunt_trophy(pending_d, None),
-            Ok(OverflowOutcome::SwapOrDiscard(_))
-        ));
+        assert_eq!(col.keep_overflow(pending_d), Ok(Place::Waiting));
         assert_eq!(col.resolve_overflow_discard(0), Ok(pending_d));
         assert!(col.pending_overflow.is_empty());
     }

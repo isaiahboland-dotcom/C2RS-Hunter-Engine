@@ -20,6 +20,7 @@ mod compact;
 mod hunt;
 mod pad;
 mod touch;
+mod trophies;
 
 /// Names the scratch folder in the child process of a test.
 const CHILD: &str = "C2_TEST_MENU_SETTINGS";

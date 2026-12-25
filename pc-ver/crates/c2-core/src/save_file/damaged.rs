@@ -10,7 +10,9 @@ use alloc::{format, string::String, vec, vec::Vec};
 
 use c2_formats::sav;
 
+use super::trophies::mark_adopted;
 use super::{read, Disk};
+use crate::trophy_collection::TrophyPlatform;
 
 /// Whether a file is under `path` that is not a readable save. A file that
 /// can't be read at all is an error, not a verdict.
@@ -19,11 +21,16 @@ pub fn is_damaged(disk: &mut dyn Disk, path: &str) -> Result<bool, String> {
 }
 
 /// Deletes the damaged save at `path`. A save that reads, or no file, is
-/// left as it is.
+/// left as it is. The hunter's trophy collection stays: it may be all that
+/// survived, and the slot's next hunter takes it over. Only the 3DS deletes a
+/// save here.
 pub fn discard(disk: &mut dyn Disk, path: &str) -> Result<(), String> {
     if !is_damaged(disk, path)? {
         return Err(crate::text::tr(crate::text::Key::NoticesTheSaveIsNotDamaged).into());
     }
+    // Failing this, the new hunter's slot sets the collection aside
+    // (`clear_slot`): it is not lost.
+    let _ = mark_adopted(disk, path, TrophyPlatform::N3ds);
     disk.remove(path)?;
     // A write of the last session cut short leaves its copies beside it.
     for beside in [format!("{path}.new"), format!("{path}.old")] {

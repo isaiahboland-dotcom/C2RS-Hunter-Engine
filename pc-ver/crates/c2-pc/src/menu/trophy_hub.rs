@@ -18,6 +18,7 @@ mod layout;
 mod modals;
 pub(in crate::menu) mod previews;
 mod state;
+mod waiting;
 
 use std::path::PathBuf;
 
@@ -30,6 +31,7 @@ use self::previews::{TrophyPreviewKey, TrophyPreviews};
 pub(super) use self::state::TrophyHubState;
 use self::state::*;
 use super::*;
+use crate::save::collection::{Opened, Readiness};
 use c2_core::text::{tr, trf, Key};
 
 /// One 3D preview to draw: its key and model path, its box in window pixels,
@@ -141,27 +143,41 @@ impl Menu {
             return;
         };
         let mut hub = TrophyHubState::default();
-        match save::load_trophy_collection(p.reg_number, &p, true) {
-            Ok(Some(col)) => {
-                hub.rooms_cursor = col
-                    .rooms
-                    .iter()
-                    .position(|r| r.id == col.active_room_id)
-                    .unwrap_or(0);
-                hub.collection = Some(col);
+        let opened = match save::collection::open(&p) {
+            Opened::Open(hunter) => Some(hunter),
+            Opened::ViewOnly(hunter) => {
+                hub.view_only = true;
+                hub.set_err(tr(Key::TrophyArchiveHuntNotSavedYet));
+                Some(hunter)
             }
-            Ok(None) => {
-                hub.set_err(tr(Key::TrophyArchiveErrDisabled));
+            Opened::Closed(why) => {
+                hub.closed = Some(trf(Key::TrophyArchiveArchiveClosed, &[&why]));
+                None
             }
-            Err(e) => {
-                tracing::error!("loading trophy collection: {e:#}");
-                hub.set_err(trf(Key::TrophyArchiveErrLoad, &[&e]));
-            }
+        };
+        if let Some(hunter) = opened {
+            let col = hunter.collection;
+            hub.rooms_cursor = col
+                .rooms
+                .iter()
+                .position(|r| r.id == col.active_room_id)
+                .unwrap_or(0);
+            hub.collection = Some(col);
         }
         self.trophy_hub = hub;
         self.more = false;
         self.stats = false;
         self.screen = Screen::TrophyHub;
+        self.offer_waiting();
+    }
+
+    /// A press on the waiting trophies' button: whether it was one.
+    fn click_waiting_badge(&mut self) -> bool {
+        let pressed = self.trophy_hub.waiting() > 0 && inside(self.cursor, WAITING_BTN);
+        if pressed {
+            self.offer_waiting();
+        }
+        pressed
     }
 
     /// Leaves the Trophy Hub, releasing any cached 3D preview resources.
@@ -347,6 +363,9 @@ impl Menu {
 
         if inside(self.cursor, hub_back_btn(is_dhc)) {
             self.leave_trophy_hub();
+            return;
+        }
+        if self.click_waiting_badge() {
             return;
         }
         if inside(self.cursor, TAB_ROOMS_RECT) {

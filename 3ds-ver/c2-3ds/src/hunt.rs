@@ -135,6 +135,9 @@ pub struct Setup {
     /// A mission hunt (`menu/missions.rs`): its kills, exits and limit
     /// (`c2_core::game::MissionPlan`).
     pub mission: Option<c2_core::game::MissionPlan>,
+    /// Trophies a full room has no stand for go to the Archive (setting
+    /// on, hunts that keep trophies).
+    pub keeps_overflow: bool,
 }
 
 /// The most snowflakes on the 3DS (an area asks for up to 2000).
@@ -486,6 +489,8 @@ fn new_hunt(
     opts.apply_content_locks(&crate::instance_rules::get());
     let mut hunt = Hunt::new(area, player, herd, weapons, rng, opts, room);
     hunt.ship_anim_ms = ship_ms;
+    // A collection that can't be read: the original rules.
+    hunt.multi_trophy_room = setup.keeps_overflow && crate::save::takes_overflow();
     if let Some(plan) = &setup.mission {
         hunt.start_mission(area, plan.clone(), crate::budget::WAVE_ALIVE_MAX);
     }

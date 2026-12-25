@@ -297,7 +297,7 @@ impl Menu {
             }),
             ..HuntRecord::default()
         };
-        let written = crate::save::hunt_end(Some(self.save.clone()), Some(lines));
+        let written = crate::save::hunt_end((Some(self.save.clone()), Vec::new()), Some(lines));
         self.record.missions.unlock(&id);
         if hide {
             self.record.missions.hide_warning = true;

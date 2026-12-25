@@ -209,6 +209,9 @@ impl Menu {
             self.leave_trophy_hub();
             return;
         }
+        if self.click_waiting_badge() {
+            return;
+        }
         if inside(self.cursor, TAB_ROOMS_RECT) {
             self.trophy_hub.tab = HubTab::Rooms;
             self.trophy_hub.room_edit = None;
@@ -266,13 +269,13 @@ impl Menu {
         } else if inside(self.cursor, ADV_ARCH_SWAP_BTN) {
             let first_room = col.rooms.first().map(|rm| rm.id);
             self.trophy_hub.modal = Some(HubModal::PickSwapTarget {
-                source: TrophySource::Archive { index: idx },
+                source: SwapFor::Trophy(TrophySource::Archive { index: idx }),
                 selected_room: first_room,
                 scroll: 0,
             });
         } else if inside(self.cursor, ADV_ARCH_DELETE_BTN) {
             self.trophy_hub.modal = Some(HubModal::ConfirmDeleteTrophy {
-                target: DeleteTarget::Archive { index: idx },
+                target: TrophySource::Archive { index: idx },
             });
         }
     }
@@ -291,7 +294,9 @@ impl Menu {
 
     pub(super) fn click_advanced_rooms(&mut self) {
         if inside(self.cursor, ADV_NEW_ROOM_BTN) {
-            self.action_create_room();
+            if !self.action_create_room() {
+                return;
+            }
             if let Some(col) = self.trophy_hub.collection.as_ref() {
                 if !col.rooms.is_empty() {
                     self.trophy_hub.rooms_cursor = col.rooms.len() - 1;

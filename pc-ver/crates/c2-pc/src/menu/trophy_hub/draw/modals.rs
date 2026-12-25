@@ -46,8 +46,8 @@ impl Menu {
                         &[&room_slot_text(occ, ROOM_SLOTS)],
                     ),
                 );
-                for (br, label, danger) in room_choice_buttons(can_delete) {
-                    self.hub_button(out, theme, br, hub_label(label), false, danger);
+                for (br, button, danger) in room_choice_buttons(can_delete) {
+                    self.hub_button(out, theme, br, button.text(), false, danger);
                 }
             }
             HubModal::RenameRoom { draft, .. } => {
@@ -136,8 +136,8 @@ impl Menu {
                         &t,
                         None,
                     );
-                    for (br, label, danger) in archive_detail_buttons() {
-                        self.hub_button(out, theme, br, hub_label(label), false, danger);
+                    for (br, button, danger) in archive_detail_buttons() {
+                        self.hub_button(out, theme, br, button.text(), false, danger);
                     }
                 }
             }
@@ -154,8 +154,8 @@ impl Menu {
                         &[&format_args!("{:02}", slot + 1)],
                     );
                     self.draw_trophy_detail_modal(out, theme, &heading, &t, Some(*room_id));
-                    for (br, label, danger) in room_trophy_buttons() {
-                        self.hub_button(out, theme, br, hub_label(label), false, danger);
+                    for (br, button, danger) in room_trophy_buttons() {
+                        self.hub_button(out, theme, br, button.text(), false, danger);
                     }
                 }
             }
@@ -169,56 +169,104 @@ impl Menu {
             } => {
                 self.draw_pick_swap_modal(out, theme, *source, *selected_room, *scroll);
             }
-            HubModal::ConfirmDeleteTrophy { target } => {
-                let r = confirm_modal_rect();
-                self.hub_panel(out, theme, r, theme.panel_bg, false);
-                self.text(
-                    out,
-                    r.0 + 26.0,
-                    r.1 + 22.0,
-                    16.0,
-                    theme.err_txt,
+            HubModal::ConfirmDeleteTrophy { target } => self.draw_confirm_trophy(
+                out,
+                theme,
+                (
                     tr(Key::TrophyArchiveDeleteTrophyAsk),
-                );
-                let name = self
-                    .trophy_hub
-                    .collection
-                    .as_ref()
-                    .and_then(|c| match target {
-                        DeleteTarget::Archive { index } => c.archive.trophies.get(*index).copied(),
-                        DeleteTarget::Room { room_id, slot } => c
-                            .room(*room_id)
-                            .and_then(|rm| rm.trophies.get(*slot).copied().flatten()),
-                    })
-                    .map(|t| self.trophy_meta(&t).0)
-                    .unwrap_or_else(|| tr(Key::TrophyArchiveTrophy).to_owned());
-                self.text(
-                    out,
-                    r.0 + 26.0,
-                    r.1 + 58.0,
-                    13.0,
-                    theme.heading,
-                    &truncate_label(&name, 34),
-                );
-                self.text(
-                    out,
-                    r.0 + 26.0,
-                    r.1 + 88.0,
-                    12.0,
-                    theme.dim,
-                    tr(Key::NoticesThisCannotBeUndone),
-                );
-                let (confirm_r, cancel_r) = confirm_buttons();
-                self.hub_button(
+                    tr(Key::TrophyArchiveDelete),
+                ),
+                self.trophy_at(*target),
+                tr(Key::NoticesThisCannotBeUndone).to_owned(),
+            ),
+            HubModal::Waiting => self.draw_waiting_modal(out, theme),
+            HubModal::ConfirmReplace { target } => {
+                let trophy = self.trophy_at(*target);
+                self.draw_confirm_trophy(
                     out,
                     theme,
-                    confirm_r,
-                    tr(Key::TrophyArchiveDelete),
-                    false,
-                    true,
+                    (
+                        tr(Key::TrophyArchiveWaitingReplace),
+                        tr(Key::TrophyArchiveDelete),
+                    ),
+                    trophy,
+                    trf(
+                        Key::TrophyArchiveWaitingReplaceAsk,
+                        &[&self.confirm_name(trophy)],
+                    ),
                 );
-                self.hub_button(out, theme, cancel_r, tr(Key::CommonCancel2), false, false);
             }
+            HubModal::ConfirmDiscard => {
+                let trophy = self.waiting_trophy();
+                self.draw_confirm_trophy(
+                    out,
+                    theme,
+                    (
+                        tr(Key::TrophyArchiveWaitingTitle),
+                        tr(Key::TrophyArchiveWaitingDiscard),
+                    ),
+                    trophy,
+                    trf(
+                        Key::TrophyArchiveWaitingDiscardAsk,
+                        &[&self.confirm_name(trophy)],
+                    ),
+                );
+            }
+        }
+    }
+
+    fn confirm_name(&self, trophy: Option<Trophy>) -> String {
+        let name = trophy.map_or_else(
+            || tr(Key::TrophyArchiveTrophy).to_owned(),
+            |t| self.trophy_meta(&t).0,
+        );
+        truncate_label(&name, 24)
+    }
+
+    /// The question before a trophy is deleted: its `(title, yes)`, the
+    /// trophy and what is said under it.
+    fn draw_confirm_trophy(
+        &self,
+        out: &mut Vec<Sprite>,
+        theme: &HubTheme,
+        (title, yes): (&str, &str),
+        trophy: Option<Trophy>,
+        line: String,
+    ) {
+        let r = confirm_modal_rect();
+        self.hub_panel(out, theme, r, theme.panel_bg, false);
+        self.text(out, r.0 + 26.0, r.1 + 22.0, 16.0, theme.err_txt, title);
+        let name = self.confirm_name(trophy);
+        self.text(out, r.0 + 26.0, r.1 + 58.0, 13.0, theme.heading, &name);
+        self.text(out, r.0 + 26.0, r.1 + 88.0, 12.0, theme.dim, &line);
+        let (confirm_r, cancel_r) = confirm_buttons();
+        self.hub_button(out, theme, confirm_r, yes, false, true);
+        self.hub_button(out, theme, cancel_r, tr(Key::CommonCancel2), false, false);
+    }
+
+    /// What becomes of the first waiting trophy.
+    fn draw_waiting_modal(&self, out: &mut Vec<Sprite>, theme: &HubTheme) {
+        let Some(trophy) = self.waiting_trophy() else {
+            return;
+        };
+        let r = waiting_modal_rect();
+        let title = tr(Key::TrophyArchiveWaitingTitle);
+        self.draw_trophy_detail(out, theme, r, title, &trophy, None);
+        let count = trf(
+            Key::TrophyArchiveWaitingCount,
+            &[&self.trophy_hub.waiting()],
+        );
+        let w = self.text_width(12.0, &count);
+        self.text(
+            out,
+            r.0 + r.2 - 24.0 - w,
+            r.1 + 20.0,
+            12.0,
+            theme.score_txt,
+            &count,
+        );
+        for (br, button, danger) in waiting_buttons(self.waiting_archive_has_space()) {
+            self.hub_button(out, theme, br, button.text(), false, danger);
         }
     }
 
@@ -230,7 +278,19 @@ impl Menu {
         t: &Trophy,
         room_id: Option<RoomId>,
     ) {
-        let r = detail_modal_rect();
+        self.draw_trophy_detail(out, theme, detail_modal_rect(), heading, t, room_id);
+    }
+
+    /// A trophy's picture and stats in the box `r`.
+    fn draw_trophy_detail(
+        &self,
+        out: &mut Vec<Sprite>,
+        theme: &HubTheme,
+        r: Rect,
+        heading: &str,
+        t: &Trophy,
+        room_id: Option<RoomId>,
+    ) {
         self.hub_panel(out, theme, r, theme.panel_bg, false);
         self.fill(out, (r.0 + 2.0, r.1 + 2.0, r.2 - 4.0, 3.0), theme.accent);
         self.text(out, r.0 + 24.0, r.1 + 18.0, 14.0, theme.body, heading);
@@ -316,7 +376,7 @@ impl Menu {
                 c.rooms
                     .iter()
                     .filter(|rm| match source {
-                        MoveSource::Archive { .. } => true,
+                        MoveSource::Archive { .. } | MoveSource::Waiting => true,
                         MoveSource::Room { room_id, .. } => rm.id != room_id,
                     })
                     .map(|rm| (rm.name.clone(), rm.occupied_count()))
@@ -404,7 +464,7 @@ impl Menu {
         &self,
         out: &mut Vec<Sprite>,
         theme: &HubTheme,
-        source: TrophySource,
+        source: SwapFor,
         selected_room: Option<RoomId>,
         scroll: usize,
     ) {
@@ -416,7 +476,10 @@ impl Menu {
             r.1 + 18.0,
             16.0,
             theme.heading,
-            tr(Key::TrophyArchiveSwapWith),
+            match source {
+                SwapFor::Trophy(_) => tr(Key::TrophyArchiveSwapWith),
+                SwapFor::Waiting => tr(Key::TrophyArchiveWaitingReplace),
+            },
         );
 
         let tabs = self.swap_tab_options(source);
@@ -473,16 +536,7 @@ impl Menu {
                     },
                     false,
                 );
-                let trophy = self
-                    .trophy_hub
-                    .collection
-                    .as_ref()
-                    .and_then(|c| match cand {
-                        TrophySource::Archive { index } => c.archive.trophies.get(index).copied(),
-                        TrophySource::Room { room_id, slot } => c
-                            .room(room_id)
-                            .and_then(|rm| rm.trophies.get(slot).copied().flatten()),
-                    });
+                let trophy = self.trophy_at(cand);
                 if let Some(t) = trophy {
                     let prefix = match cand {
                         TrophySource::Room { slot, .. } => format!("#{:02}  ", slot + 1),

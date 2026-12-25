@@ -66,7 +66,12 @@ fn lines(map: &str) -> HuntRecord {
 
 fn push(q: &mut Pending, dir: &Dir, score: i32, map: &str, held: bool) -> u64 {
     let (s, r) = dir.files();
-    q.push((&s, &r), Some(room(score)), Some(lines(map)), held)
+    q.push(
+        (&s, &r),
+        (Some(room(score)), Vec::new()),
+        Some(lines(map)),
+        held,
+    )
 }
 
 #[test]
@@ -126,7 +131,7 @@ fn only_the_hunt_given_up_is_discarded() {
     let mut q = Pending::default();
     push(&mut q, &dir, 10, "AREA1", false);
     let given_up = push(&mut q, &dir, 30, "AREA2", true);
-    q.discard(&[given_up]);
+    q.discard(&[given_up], false).expect("nothing to take back");
     assert_eq!(q.rooms_in(&dir.0)[0].score, 10);
     dir.unblock();
     q.last_try(&[dir.0.join("recovery")]);
@@ -250,7 +255,7 @@ fn a_hunt_given_up_is_not_copied() {
     let mut q = Pending::default();
     let id = push(&mut q, &dir, 10, "AREA1", true);
     assert!(q.flush(true).is_err());
-    q.discard(&[id]);
+    q.discard(&[id], false).expect("nothing to take back");
     assert!(q.last_try(&places).is_empty());
     assert!(!places[0].exists());
 }

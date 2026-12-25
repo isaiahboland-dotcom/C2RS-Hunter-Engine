@@ -12,10 +12,12 @@ use c2_core::dhc::hunt_end::{
     field, Button, Buttons, Choice, Page, RecapRow, RecapText, Targets, Text,
 };
 use c2_core::game::{Ending, Hunt, HuntRecord};
+use c2_core::save_file::trophies::{HuntSaved, HuntUnsaved};
 use c2_core::save_file::Disk;
+use c2_core::trophy_collection::Trophy;
 use c2_formats::sav::Save;
 
-use crate::menu::{button, Menu, PROFILE_RECORD, PROFILE_SAVE};
+use crate::menu::{button, Menu, PROFILE_RECORD};
 use crate::overlay::Overlay;
 use crate::ui::{measure, rect, wrap, Canvas, Font, Rect, Rgba, HEIGHT, WIDTH};
 
@@ -79,17 +81,21 @@ pub struct MenuStore<'a> {
 }
 
 impl Store for MenuStore<'_> {
-    fn save_room(&mut self, room: &Save, survival: bool) -> Result<(), String> {
+    fn save_room(
+        &mut self,
+        room: &Save,
+        overflow: &[Trophy],
+        survival: bool,
+    ) -> Result<HuntSaved, HuntUnsaved> {
         // A survival keeps no trophies here: the save stays as it is.
         if survival {
-            return Ok(());
+            return Ok(HuntSaved::new());
         }
-        let old = core::mem::replace(&mut self.menu.room, room.clone());
-        let done = self.menu.write_profile(self.disk, PROFILE_SAVE);
-        if done.is_err() {
-            self.menu.room = old;
-        }
-        done
+        self.menu.store_hunt(self.disk, room, overflow)
+    }
+
+    fn withdraw(&mut self, undo: &[u8]) -> Result<(), String> {
+        self.menu.withdraw_hunt(self.disk, undo)
     }
 
     fn keeps_survival(&self) -> bool {

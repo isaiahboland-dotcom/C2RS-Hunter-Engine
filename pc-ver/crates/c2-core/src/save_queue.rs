@@ -14,7 +14,9 @@ use c2_formats::sav::Save;
 
 use crate::game::HuntRecord;
 use crate::record::Record;
+use crate::save_file::trophies::{HuntSaved, HuntUnsaved, Kept};
 use crate::save_file::Disk;
+use crate::trophy_collection::Trophy;
 
 pub mod console;
 pub mod recovery;
@@ -45,8 +47,18 @@ impl RetryClock {
 /// A platform's writes of the files named by `P`.
 pub trait Writer<P> {
     type Error;
-    /// Writes the save to `path` whole or not at all.
-    fn save(&mut self, path: &P, save: &Save) -> Result<(), Self::Error>;
+    /// Writes a hunter's save `path` (`room`; none: the one there stays) with
+    /// a hunt's `overflow`, whole or not at all
+    /// (`save_file::trophies::store_hunt`).
+    fn save(
+        &mut self,
+        path: &P,
+        room: Option<&Save>,
+        overflow: &[Trophy],
+    ) -> Result<HuntSaved, HuntUnsaved<Self::Error>>;
+    /// Takes a hunt the collection's file holds back out of it
+    /// (`save_file::trophies::withdraw`).
+    fn withdraw(&mut self, path: &P, undo: &[u8]) -> Result<(), Self::Error>;
     /// Adds a finished hunt's lines to the record file `path`.
     fn add_record(&mut self, path: &P, lines: &HuntRecord) -> Result<(), Self::Error>;
 }
@@ -60,6 +72,14 @@ pub trait Rescuer<P> {
     fn save_now(&mut self, path: &P) -> Result<Option<Save>, String>;
     /// The record there now (none: an empty one). An error: it can't be read.
     fn record_now(&mut self, path: &P) -> Result<Record, String>;
+    /// The trophy collection's file as these writes would have left it
+    /// (`save_file::trophies::would_store`).
+    fn collection_as_written(
+        &mut self,
+        path: &P,
+        room: Option<&Save>,
+        overflow: &[Trophy],
+    ) -> (Option<Vec<u8>>, Option<String>);
     /// Where copies are written.
     fn disk(&mut self) -> &mut dyn Disk;
 }
@@ -95,14 +115,24 @@ struct Entry<P> {
     rec: P,
     /// The save of a hunt left alive; written before the record's lines.
     room: Option<Box<Save>>,
+    /// The trophies of the hunt that found no stand. They leave the entry as
+    /// soon as the collection's file holds them, so a retry adds none twice.
+    overflow: Vec<Trophy>,
+    /// The collection's file before it held this hunt, while the save waits.
+    undo: Option<Vec<u8>>,
     lines: Option<HuntRecord>,
     /// The recovery copy that holds what waits here.
     copied: Option<String>,
 }
 
 impl<P> Entry<P> {
+    /// Whether the save or the collection has still to be written.
+    fn saves(&self) -> bool {
+        self.room.is_some() || !self.overflow.is_empty()
+    }
+
     fn waits(&self) -> bool {
-        self.room.is_some() || self.lines.is_some()
+        self.saves() || self.lines.is_some()
     }
 }
 
@@ -113,6 +143,8 @@ pub struct Queue<P> {
     next: u64,
     /// A write no screen is showing failed at the last try.
     failing: bool,
+    /// Where the overflow of a hunt on a screen went, by its number.
+    placed: Vec<(u64, HuntSaved)>,
 }
 
 impl<P> Default for Queue<P> {
@@ -127,29 +159,32 @@ impl<P> Queue<P> {
             entries: Vec::new(),
             next: 0,
             failing: false,
+            placed: Vec::new(),
         }
     }
 }
 
 impl<P: Clone + PartialEq> Queue<P> {
-    /// Queues a finished hunt's writes to the save `sav` and the record
-    /// `rec`; `held`: a screen shows what becomes of them. Returns its
+    /// Queues a finished hunt's writes to the save `sav` (its room and the
+    /// trophies that found no stand in it) and the record `rec`; `held`: a screen shows what becomes of them. Returns its
     /// number.
     pub fn push(
         &mut self,
         (sav, rec): (P, P),
-        room: Option<Save>,
+        (room, overflow): (Option<Save>, Vec<Trophy>),
         lines: Option<HuntRecord>,
         held: bool,
     ) -> u64 {
         self.next += 1;
-        if room.is_some() || lines.is_some() {
+        if room.is_some() || !overflow.is_empty() || lines.is_some() {
             self.entries.push(Entry {
                 id: self.next,
                 held,
                 sav,
                 rec,
                 room: room.map(Box::new),
+                overflow,
+                undo: None,
                 lines,
                 copied: None,
             });
@@ -174,25 +209,38 @@ impl<P: Clone + PartialEq> Queue<P> {
                 continue;
             }
             let mut failure = None;
-            if let Some(room) = &e.room {
-                if !blocked.contains(&e.sav) {
-                    match writer.save(&e.sav, room) {
-                        Ok(()) => {
-                            e.room = None;
-                            // An older save of this hunter's is out of date.
-                            let sav = e.sav.clone();
-                            for older in &mut self.entries[..i] {
-                                if older.sav == sav {
-                                    older.room = None;
-                                }
+            if e.saves() && !blocked.contains(&e.sav) {
+                match writer.save(&e.sav, e.room.as_deref(), &e.overflow) {
+                    Ok(places) => {
+                        let wrote_room = e.room.take().is_some();
+                        e.undo = None;
+                        if e.held && !e.overflow.is_empty() {
+                            self.placed.push((e.id, places));
+                        }
+                        e.overflow.clear();
+                        // An older save of this hunter's is out of date.
+                        let sav = e.sav.clone();
+                        for older in &mut self.entries[..i] {
+                            if wrote_room && older.sav == sav {
+                                older.room = None;
                             }
                         }
-                        Err(error) => failure = Some((e.sav.clone(), error)),
+                    }
+                    Err(HuntUnsaved { why, kept }) => {
+                        if let Some(Kept { places, undo }) = kept {
+                            if e.held && !e.overflow.is_empty() {
+                                self.placed.push((e.id, places));
+                            }
+                            e.overflow.clear();
+                            // The first is the file without the hunt.
+                            e.undo.get_or_insert(undo);
+                        }
+                        failure = Some((e.sav.clone(), why));
                     }
                 }
             }
             let e = &mut self.entries[i];
-            if let (None, Some(lines)) = (&e.room, &e.lines) {
+            if let (false, Some(lines)) = (e.saves(), &e.lines) {
                 if !blocked.contains(&e.rec) {
                     match writer.add_record(&e.rec, lines) {
                         Ok(()) => e.lines = None,
@@ -229,7 +277,7 @@ impl<P: Clone + PartialEq> Queue<P> {
     pub fn touches(&self, path: &P) -> bool {
         self.entries
             .iter()
-            .any(|e| e.room.is_some() && e.sav == *path || e.lines.is_some() && e.rec == *path)
+            .any(|e| e.saves() && e.sav == *path || e.lines.is_some() && e.rec == *path)
     }
 
     /// No screen shows these hunts any more: they are tried again as any
@@ -238,11 +286,40 @@ impl<P: Clone + PartialEq> Queue<P> {
         for e in &mut self.entries {
             e.held &= !ids.contains(&e.id);
         }
+        self.placed.retain(|(id, _)| !ids.contains(id));
     }
 
-    /// The player gave these hunts up.
-    pub fn discard(&mut self, ids: &[u64]) {
+    /// The player gave these hunts up. One the collection's file holds
+    /// already is taken back out of it; while that can't be written, nothing
+    /// is given up. `force`: give them up all the same.
+    pub fn discard<W: Writer<P> + ?Sized>(
+        &mut self,
+        ids: &[u64],
+        force: bool,
+        writer: &mut W,
+    ) -> Result<(), W::Error> {
+        for e in self.entries.iter_mut().filter(|e| ids.contains(&e.id)) {
+            if let Some(undo) = &e.undo {
+                match writer.withdraw(&e.sav, undo) {
+                    Ok(()) => e.undo = None,
+                    Err(_) if force => {}
+                    Err(why) => return Err(why),
+                }
+            }
+        }
         self.entries.retain(|e| !ids.contains(&e.id));
+        self.placed.retain(|(id, _)| !ids.contains(id));
+        Ok(())
+    }
+
+    /// Where the overflow of these hunts went, in the order of their kills.
+    pub fn take_places(&mut self, ids: &[u64]) -> HuntSaved {
+        let (taken, left) = core::mem::take(&mut self.placed)
+            .into_iter()
+            .partition(|(id, _)| ids.contains(id));
+        self.placed = left;
+        let taken: Vec<(u64, HuntSaved)> = taken;
+        taken.into_iter().flat_map(|(_, places)| places).collect()
     }
 
     /// The saves still waiting, the newest of each file.
@@ -278,7 +355,8 @@ impl<P: Clone + PartialEq> Queue<P> {
 
     /// `save` was written to `sav` by other means (a menu's change, made to
     /// the save as it reads here): the waiting ones are out of date. With
-    /// `written` false it could not be, and replaces them.
+    /// `written` false it could not be, and replaces them. Their overflow
+    /// stays: a newer save takes the place of a room, not of trophies.
     pub fn newer_save(&mut self, sav: &P, save: &Save, written: bool) {
         let mut waiting = self
             .entries
@@ -335,6 +413,7 @@ impl<P: Clone + PartialEq> Queue<P> {
         };
         let room = self.room(sav).cloned();
         let lines: Vec<HuntRecord> = mine().filter_map(|e| e.lines.clone()).collect();
+        let overflow: Vec<Trophy> = mine().flat_map(|e| e.overflow.iter().copied()).collect();
         let mut notes = Vec::new();
         let now = from.save_now(sav).unwrap_or_else(|why| {
             notes.push(crate::text::trf(
@@ -343,6 +422,15 @@ impl<P: Clone + PartialEq> Queue<P> {
             ));
             None
         });
+        let (collection, unread) = if mine().any(Entry::saves) {
+            from.collection_as_written(sav, room.as_ref(), &overflow)
+        } else {
+            (None, None)
+        };
+        notes
+            .extend(unread.map(|why| {
+                crate::text::trf(crate::text::Key::TrophyArchiveArchiveClosed, &[&why])
+            }));
         let record = (!lines.is_empty()).then(|| {
             let (mut record, whole) = match from.record_now(&rec) {
                 Ok(record) => (record, true),
@@ -365,6 +453,7 @@ impl<P: Clone + PartialEq> Queue<P> {
             sav: &sav_name,
             rec: &rec_name,
             room: room.as_ref(),
+            collection: collection.as_deref(),
             record: record.as_ref().map(|(r, whole)| {
                 if *whole {
                     recovery::RecordCopy::Whole(r)

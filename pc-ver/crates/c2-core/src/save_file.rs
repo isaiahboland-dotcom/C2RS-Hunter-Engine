@@ -15,7 +15,6 @@ use c2_formats::sav::{self, Save};
 
 use crate::game::HuntRecord;
 use crate::record::Record;
-use crate::trophy_collection::{TrophyCollection, TrophyPlatform};
 
 /// A console's file operations. Errors are the system's reason, for the
 /// screen.
@@ -152,49 +151,6 @@ pub fn trophy_collection_path(sav_path: &str) -> String {
     }
 }
 
-/// Loads the hunter's multi-trophy collection when `enabled` is true.
-///
-/// - When `enabled` is `false`, returns `Ok(None)` without touching disk.
-/// - When `enabled` is `true` and a `.trm` sidecar exists, parses it for `platform`.
-/// - When `enabled` is `true` and no sidecar exists (legacy single-room save),
-///   migrates `legacy_save` into `"Trophy Room #1"` with an empty archive.
-pub fn load_trophy_collection(
-    disk: &mut dyn Disk,
-    sav_path: &str,
-    legacy_save: &Save,
-    platform: TrophyPlatform,
-    enabled: bool,
-) -> Result<Option<TrophyCollection>, String> {
-    if !enabled {
-        return Ok(None);
-    }
-    let path = trophy_collection_path(sav_path);
-    match read(disk, &path)? {
-        Some(bytes) => TrophyCollection::from_bytes(&bytes, platform).map(Some),
-        None => Ok(Some(TrophyCollection::migrate_from_legacy(
-            legacy_save,
-            platform,
-        ))),
-    }
-}
-
-/// Atomically writes the hunter's multi-trophy collection sidecar (`.trm`).
-/// A file that is already there but cannot be parsed is never overwritten.
-pub fn store_trophy_collection(
-    disk: &mut dyn Disk,
-    sav_path: &str,
-    collection: &TrophyCollection,
-) -> Result<(), String> {
-    let path = trophy_collection_path(sav_path);
-    let write = |disk: &mut dyn Disk| {
-        if let Some(old) = read(disk, &path)? {
-            TrophyCollection::from_bytes(&old, collection.platform)?;
-        }
-        replace(disk, &path, &collection.to_bytes())
-    };
-    write(disk).map_err(|e| failed(&path, &e))
-}
-
 /// The [`Disk`] of a platform with the standard library's files (the 3DS).
 #[cfg(feature = "std")]
 pub struct StdDisk;
@@ -246,6 +202,7 @@ impl Disk for StdDisk {
 }
 
 pub mod damaged;
+pub mod trophies;
 
 #[cfg(test)]
 mod tests;

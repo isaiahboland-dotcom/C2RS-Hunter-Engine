@@ -13,10 +13,12 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
 use c2_core::game::HuntRecord;
 use c2_core::record::Record;
+use c2_core::save_file::trophies::{HuntSaved, HuntUnsaved};
 use c2_core::save_queue::{self, Rescued, Writer};
+use c2_core::trophy_collection::Trophy;
 use c2_formats::sav::Save;
 
-use super::recovery;
+use super::{collection, recovery};
 
 /// A write that failed: the error in full, and the line a screen shows (the
 /// file's name and the system's reason, not its folder).
@@ -27,12 +29,17 @@ pub struct Failed {
 }
 
 impl Failed {
-    fn new(path: &Path, error: anyhow::Error) -> Self {
+    pub(super) fn new(path: &Path, error: anyhow::Error) -> Self {
+        Self::with(c2_core::text::Key::NoticesCouldNotWriteName, path, error)
+    }
+
+    pub(super) fn reading(path: &Path, error: anyhow::Error) -> Self {
+        Self::with(c2_core::text::Key::NoticesCouldNotReadName, path, error)
+    }
+
+    fn with(line: c2_core::text::Key, path: &Path, error: anyhow::Error) -> Self {
         let name = path.file_name().unwrap_or_default().to_string_lossy();
-        let shown = c2_core::text::trf(
-            c2_core::text::Key::NoticesCouldNotWriteName,
-            &[&name, &error.root_cause()],
-        );
+        let shown = c2_core::text::trf(line, &[&name, &error.root_cause()]);
         Failed { error, shown }
     }
 }
@@ -43,8 +50,19 @@ struct Files;
 impl Writer<PathBuf> for Files {
     type Error = Failed;
 
-    fn save(&mut self, path: &PathBuf, save: &Save) -> Result<(), Failed> {
-        super::store_at(path, save).map_err(|e| Failed::new(path, e))
+    fn save(
+        &mut self,
+        path: &PathBuf,
+        room: Option<&Save>,
+        overflow: &[Trophy],
+    ) -> Result<HuntSaved, HuntUnsaved<Failed>> {
+        let places = collection::store_with(path, room, overflow)?;
+        tracing::info!("saved {}", path.display());
+        Ok(places)
+    }
+
+    fn withdraw(&mut self, path: &PathBuf, undo: &[u8]) -> Result<(), Failed> {
+        collection::withdraw(path, undo)
     }
 
     fn add_record(&mut self, path: &PathBuf, lines: &HuntRecord) -> Result<(), Failed> {
@@ -82,12 +100,13 @@ fn report(message: &str) {
 }
 
 impl Pending {
-    /// Queues a finished hunt's writes; `held`: a screen shows what becomes
+    /// Queues a finished hunt's writes (its room, and the trophies that found
+    /// no stand in it); `held`: a screen shows what becomes
     /// of them. Returns its number.
     pub fn push(
         &mut self,
         (sav, rec): (&Path, &Path),
-        room: Option<Save>,
+        room: (Option<Save>, Vec<Trophy>),
         lines: Option<HuntRecord>,
         held: bool,
     ) -> u64 {
@@ -188,12 +207,25 @@ impl Pending {
         self.queue.release(ids);
     }
 
-    /// The player gave these hunts up.
-    pub fn discard(&mut self, ids: &[u64]) {
-        self.queue.discard(ids);
+    /// Where the trophies of these hunts that found no stand went.
+    pub fn take_places(&mut self, ids: &[u64]) -> HuntSaved {
+        self.queue.take_places(ids)
+    }
+
+    /// The player gave these hunts up. While one that the collection's file
+    /// already holds can't be taken back out of it, they stay, unless with
+    /// `force`.
+    pub fn discard(&mut self, ids: &[u64], force: bool) -> Result<(), Failed> {
+        self.queue.discard(ids, force, &mut Files)?;
         if self.queue.is_empty() {
             self.reported = None;
         }
+        Ok(())
+    }
+
+    /// Whether anything still waits for the hunter `sav`.
+    pub fn touches(&self, sav: &Path) -> bool {
+        self.queue.touches(&sav.to_path_buf())
     }
 
     /// The saves still waiting for files in `dir`, the newest of each.
@@ -213,9 +245,16 @@ impl Pending {
 
     /// `save` was written to `sav` by other means (a menu's change, made to
     /// the save as it reads here): the waiting ones are out of date. With
-    /// `written` false it could not be, and replaces them.
+    /// `written` false it could not be, and waits in their place.
     pub fn newer_save(&mut self, sav: &Path, save: &Save, written: bool) {
-        self.queue.newer_save(&sav.to_path_buf(), save, written);
+        let path = sav.to_path_buf();
+        if written || self.queue.room(&path).is_some() {
+            self.queue.newer_save(&path, save, written);
+        } else {
+            let files = (path, sav.with_extension("rec"));
+            let room = (Some(save.clone()), Vec::new());
+            self.queue.push(files, room, None, false);
+        }
     }
 
     /// The hunter of these files is deleted.

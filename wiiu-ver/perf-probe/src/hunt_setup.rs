@@ -847,6 +847,7 @@ pub fn restart_mission(
     )?;
     hunt.area_no = previous.area_no;
     hunt.target_call = previous.target_call;
+    hunt.multi_trophy_room = previous.multi_trophy_room;
     Ok(hunt)
 }
 

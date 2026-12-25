@@ -350,6 +350,10 @@ impl Menu {
 
     /// Starts the hunt the choices describe.
     pub(super) fn launch_hunt(&mut self) {
+        let keeps_trophies = self.choice.survival.is_none() && !self.choice.observer;
+        if keeps_trophies && !self.trophies_ready() {
+            return;
+        }
         debug_assert!(self.within_picks(), "hunt started over --max-picks");
         if self.choice.survival.is_none() {
             self.save_equipment();

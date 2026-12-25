@@ -1,8 +1,8 @@
 //! The locks on blood and the death animation, from the `_RULES.TXT` of the
 //! game played to the hunt's options. Synthetic data only.
 
-use super::instance_options;
 use super::radar_lock_tests::{huntdat, setup};
+use super::{instance_options, keeps_overflow};
 use crate::hunt_view::HuntSetup;
 use crate::settings::PcSettings;
 use c2_formats::rules::Rules;
@@ -41,6 +41,31 @@ fn locks_hold_for_a_hunt_that_never_loaded_the_menu() {
     s.hardcore = false;
     s.map = s.map.with_file_name("TROPHY.MAP");
     assert_eq!(shows(&s), (false, false), "the trophy room");
+}
+
+/// The PC and Android set the hunt's Archive flag for a hunt that keeps
+/// trophies, with the option on.
+#[test]
+fn only_a_hunt_that_keeps_trophies_uses_the_archive() {
+    let data = std::env::temp_dir().join(format!("c2-overflow-flag-{}", std::process::id()));
+    std::fs::create_dir_all(&data).expect("scratch folder");
+    crate::save::isolate_thread(data.clone());
+    let on = PcSettings::parse("multi_trophy_room = 1\n");
+    let mut s = hunt_in("overflow-flag", "", on);
+    assert!(keeps_overflow(&s));
+    s.pc.multi_trophy_room = 0;
+    assert!(!keeps_overflow(&s), "the option is off");
+    s.pc.multi_trophy_room = 1;
+    s.survival = Some(c2_core::game::SurvivalKind::Modded);
+    assert!(!keeps_overflow(&s), "survival");
+    s.survival = None;
+    s.map = s.map.with_file_name("TROPHY.MAP");
+    assert!(!keeps_overflow(&s), "the trophy room");
+    s.map = s.map.with_file_name("AREA1.MAP");
+    let trm = crate::save::collection::path_of(&crate::save::slot_path(s.reg));
+    std::fs::write(&trm, b"damaged").expect("written");
+    assert!(!keeps_overflow(&s), "the Archive can't be read");
+    std::fs::remove_dir_all(data).expect("cleanup");
 }
 
 /// Locked on beats the player's off; unlocked leaves the player's own.

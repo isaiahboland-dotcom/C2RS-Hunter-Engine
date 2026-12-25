@@ -5,6 +5,8 @@ use super::support::setup;
 use crate::dhc::hunt_end::console::{frozen, Books, Console, Input, Step, Store};
 use crate::dhc::hunt_end::{Buttons, Choice, Page, Targets, Touch, ARM_MS};
 use crate::game::{Ending, Hunt, HuntInput, HuntRecord, SurvivalOptions};
+use crate::save_file::trophies::{HuntSaved, HuntUnsaved, Kept};
+use crate::trophy_collection::{Place, Trophy};
 #[cfg(not(feature = "std"))]
 use alloc::{string::String, string::ToString, vec, vec::Vec};
 use c2_formats::car::Car;
@@ -16,17 +18,44 @@ struct Files {
     log: Vec<&'static str>,
     rooms: Vec<(Save, bool)>,
     records: Vec<HuntRecord>,
+    /// The overflow it was given, over all tries.
+    overflow: usize,
     room_fails: bool,
+    /// The collection's file takes the hunt when the save's write fails.
+    collection_holds: bool,
+    withdraw_fails: bool,
     record_fails: bool,
 }
 
 impl Store for Files {
-    fn save_room(&mut self, room: &Save, survival: bool) -> Result<(), String> {
+    fn save_room(
+        &mut self,
+        room: &Save,
+        overflow: &[Trophy],
+        survival: bool,
+    ) -> Result<HuntSaved, HuntUnsaved> {
+        let places = vec![Place::Archive; overflow.len()];
+        self.overflow += overflow.len();
         if self.room_fails {
-            return Err("card full".to_string());
+            return Err(HuntUnsaved {
+                why: "card full".to_string(),
+                kept: self.collection_holds.then(|| Kept {
+                    places,
+                    undo: b"before".to_vec(),
+                }),
+            });
         }
         self.log.push("room");
         self.rooms.push((room.clone(), survival));
+        Ok(places)
+    }
+
+    fn withdraw(&mut self, undo: &[u8]) -> Result<(), String> {
+        assert_eq!(undo, b"before");
+        if self.withdraw_fails {
+            return Err("card full".to_string());
+        }
+        self.log.push("withdraw");
         Ok(())
     }
 
@@ -501,4 +530,95 @@ fn touch_answers_a_screen() {
     // Leave: the countdown runs and the menu closes.
     assert_eq!(s.page(), None);
     assert!(s.hunt.evacuation_seconds().is_some());
+}
+
+/// A hunt left alive whose one trophy found the room full.
+fn full_room() -> Sim {
+    let mut s = Sim::new();
+    s.hunt.multi_trophy_room = true;
+    for body in &mut s.hunt.room.bodies {
+        body.ctype = 1;
+    }
+    s.bag();
+    assert_eq!(s.hunt.overflow_trophies.len(), 1);
+    assert!(s.hunt.overflow_line().is_some());
+    s.hunt.leave_now();
+    s
+}
+
+fn trophy_cell(s: &Sim) -> String {
+    let recap = s.console.recap().expect("a recap");
+    recap.rows[0].trophy.to_string()
+}
+
+#[test]
+fn retry_adds_overflow_once() {
+    let mut s = full_room();
+    s.files.room_fails = true;
+    s.files.collection_holds = true;
+    s.run(4_200);
+    assert!(matches!(s.page(), Some(Page::SaveFailed { .. })));
+    for _ in 0..3 {
+        s.arm();
+        s.press(A);
+    }
+    s.files.room_fails = false;
+    s.arm();
+    s.press(A);
+    assert!(matches!(s.page(), Some(Page::Recap { .. })));
+    assert_eq!(s.files.overflow, 1, "handed over once");
+    assert_eq!(trophy_cell(&s), "to Archive");
+}
+
+#[test]
+fn a_refused_collection_is_given_the_overflow_again() {
+    let mut s = full_room();
+    s.files.room_fails = true;
+    s.run(4_200);
+    s.files.room_fails = false;
+    s.arm();
+    s.press(A);
+    assert_eq!(s.files.overflow, 2);
+    assert_eq!(trophy_cell(&s), "to Archive");
+}
+
+/// Leaves the failed save's screen without saving, confirmed.
+fn give_up(s: &mut Sim) -> Option<Step> {
+    s.arm();
+    s.press(B);
+    s.arm();
+    s.press(DOWN);
+    s.press(A)
+}
+
+#[test]
+fn leave_without_saving_takes_the_overflow_back() {
+    let mut s = full_room();
+    s.files.room_fails = true;
+    s.files.collection_holds = true;
+    s.run(4_200);
+    s.files.withdraw_fails = true;
+    assert_eq!(give_up(&mut s), None, "it may come back: said once");
+    let Some(Page::SaveFailed { .. }) = s.page() else {
+        panic!("{:?}", s.page());
+    };
+    s.files.withdraw_fails = false;
+    assert_eq!(give_up(&mut s), Some(Step::Menu));
+    assert!(s.console.dropped());
+    assert_eq!(s.files.log, ["withdraw"]);
+    assert!(s.console.take_unsaved().is_none());
+}
+
+#[test]
+fn a_dead_hunters_overflow_is_dropped() {
+    let mut s = Sim::new();
+    s.hunt.multi_trophy_room = true;
+    for body in &mut s.hunt.room.bodies {
+        body.ctype = 1;
+    }
+    s.bag();
+    s.die();
+    s.run(20_000);
+    assert_eq!(s.files.overflow, 0);
+    assert_eq!(s.files.log, ["record"]);
 }

@@ -281,7 +281,11 @@ impl Overlay {
     fn content(&self, v: &View, region: usize) -> Option<(String, Vec<String>)> {
         let h = v.hunt;
         let lines: Vec<String> = match region {
-            PLAQUE => plaque_lines(v, h.trophy_body?)?,
+            PLAQUE => match h.overflow_line() {
+                // A value (yellow) with no label.
+                Some(line) => alloc::vec![format!("\u{1}{line}")],
+                None => plaque_lines(v, h.trophy_body?)?,
+            },
             // The plaque says it already: one notice a kill.
             KILL if h.trophy_body.is_some() && !h.opts.trophy => return None,
             KILL => {

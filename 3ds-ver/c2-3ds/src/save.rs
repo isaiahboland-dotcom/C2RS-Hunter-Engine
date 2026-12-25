@@ -19,9 +19,11 @@ use std::sync::{Mutex, PoisonError};
 
 use c2_core::dhc::hunt_end::console::{Store, Unsaved};
 use c2_core::game::HuntRecord;
+use c2_core::save_file::trophies::{self, CardFiles, Commit, HuntSaved, HuntUnsaved};
 use c2_core::save_file::{self, StdDisk};
-use c2_core::save_queue::console::Saves;
+use c2_core::save_queue::console::{Opened, Saves};
 use c2_core::save_queue::recovery;
+use c2_core::trophy_collection::{Trophy, TrophyCollection, TrophyError, TrophyPlatform};
 use c2_formats::sav::{self, Save};
 
 use crate::dir;
@@ -97,8 +99,9 @@ pub fn use_pack(pack: &std::path::Path) {
     for n in 0..HUNTERS {
         let p = path_of(n);
         recover(&p);
-        recover(&p.replace(".sav", ".rec"));
-        recover(&save_file::trophy_collection_path(&p));
+        let rec = p.replace(".sav", ".rec");
+        recover(&rec);
+        waiting(|w| w.settle(&mut StdDisk, &p, &rec));
     }
 }
 
@@ -163,6 +166,7 @@ pub fn create(n: i32, name: &str, start_score: i32) -> std::io::Result<Save> {
     if taken(n) {
         return Err(std::io::Error::other("the slot has a save"));
     }
+    trophies::clear_slot(&mut StdDisk, &path_of(n)).map_err(std::io::Error::other)?;
     save_file::replace(&mut StdDisk, &path_of(n), &sav::write(&s))
         .map_err(std::io::Error::other)?;
     Ok(s)
@@ -185,45 +189,25 @@ pub fn load(start_score: i32) -> Save {
     read(&path()).unwrap_or_else(|| c2_core::profile::new_player("Hunter", hunter(), start_score))
 }
 
-/// Loads the opt-in Trophy Archive collection (`TrophyPlatform::N3ds`, cap 50,
-/// single room) beside the current hunter's `.sav`, migrating from `save` if
-/// no `.trm` sidecar exists yet. Active room slots are synced from `save.bodies`
-/// so in-room changes and newly earned hunt trophies are always reflected.
-pub fn load_trophy_collection(save: &Save) -> c2_core::trophy_collection::TrophyCollection {
-    use c2_core::trophy_collection::{TrophyCollection, TrophyPlatform};
-    let sav_path = path();
-    recover(&save_file::trophy_collection_path(&sav_path));
-    let mut collection = save_file::load_trophy_collection(
-        &mut StdDisk,
-        &sav_path,
-        save,
-        TrophyPlatform::N3ds,
-        true,
-    )
-    .ok()
-    .flatten()
-    .unwrap_or_else(|| TrophyCollection::migrate_from_legacy(save, TrophyPlatform::N3ds));
-    let active_id = collection.active_room_id;
-    if let Some(room) = collection.rooms.iter_mut().find(|r| r.id == active_id) {
-        room.trophies = save
-            .bodies
-            .iter()
-            .map(|b| (b.ctype != 0).then_some(*b))
-            .collect();
-    }
-    collection
+/// The Trophy Archive of the hunter playing (cap 50, single room), after
+/// writing what waits. A hunter without one gets it from `save`; it is first
+/// written when something is moved.
+pub fn open_collection(save: &Save) -> Opened {
+    waiting(|w| w.open(&mut StdDisk, &path(), save))
 }
 
-/// Syncs `collection`'s active room back to `save` and writes both the `.sav`
-/// and `.trm` sidecar.
-pub fn store_trophy_collection(
-    collection: &c2_core::trophy_collection::TrophyCollection,
-    save: &mut Save,
-) -> bool {
-    collection.sync_to_legacy_save(save);
-    let sav_ok = store(save);
-    let trm_ok = save_file::store_trophy_collection(&mut StdDisk, &path(), collection).is_ok();
-    sav_ok && trm_ok
+/// Makes `change` to the collection of the hunter playing and writes it with
+/// the save.
+pub fn change_collection<T>(
+    save: &Save,
+    change: impl FnOnce(&mut TrophyCollection) -> Result<T, TrophyError>,
+) -> Commit<T> {
+    waiting(|w| w.change(&mut StdDisk, &path(), &record_path(), save, change))
+}
+
+/// Whether hunts of the hunter playing can keep trophies in the Archive.
+pub fn takes_overflow() -> bool {
+    waiting(|w| w.takes_overflow(&mut StdDisk, &path()))
 }
 
 /// A menu's change to the save: written, or kept until it can be. Whether it
@@ -233,14 +217,15 @@ pub fn store(s: &Save) -> bool {
 }
 
 /// A hunt's end with the original screens: the save of a hunter left alive
-/// and the record's lines, written or kept. Whether they are written.
-pub fn hunt_end(room: Option<Save>, lines: Option<HuntRecord>) -> bool {
+/// with the trophies that found no stand, and the record's lines, written or
+/// kept. Whether they are written.
+pub fn hunt_end(room: (Option<Save>, Vec<Trophy>), lines: Option<HuntRecord>) -> bool {
     waiting(|w| w.hunt(&mut StdDisk, &path(), &record_path(), room, lines))
 }
 
 /// Takes over what a DHC OS screen could not write, as it closes.
 pub fn keep(unsaved: Unsaved) {
-    let room = unsaved.room.map(|(room, _)| *room);
+    let room = (unsaved.room.map(|(room, _)| *room), unsaved.overflow);
     waiting(|w| w.keep(&path(), &record_path(), room, unsaved.record));
 }
 
@@ -258,9 +243,24 @@ pub fn close() -> Vec<String> {
 pub struct Card;
 
 impl Store for Card {
-    fn save_room(&mut self, room: &Save, _survival: bool) -> Result<(), String> {
-        waiting(|w| w.before(&mut StdDisk, &path()))?;
-        save_file::store_save(&mut StdDisk, &path(), room)
+    fn save_room(
+        &mut self,
+        room: &Save,
+        overflow: &[Trophy],
+        _survival: bool,
+    ) -> Result<HuntSaved, HuntUnsaved> {
+        waiting(|w| w.before(&mut StdDisk, &path()))
+            .map_err(|why| HuntUnsaved { why, kept: None })?;
+        trophies::store_hunt(
+            &mut CardFiles::new(&mut StdDisk, &path()),
+            TrophyPlatform::N3ds,
+            Some(room),
+            overflow,
+        )
+    }
+
+    fn withdraw(&mut self, undo: &[u8]) -> Result<(), String> {
+        trophies::withdraw(&mut CardFiles::new(&mut StdDisk, &path()), undo)
     }
 
     fn add_record(&mut self, lines: &HuntRecord) -> Result<(), String> {

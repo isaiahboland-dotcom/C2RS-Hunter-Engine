@@ -1,14 +1,13 @@
-//! Core operations on [`TrophyCollection`]: auto-overflow, move, atomic swap,
+//! Core operations on [`TrophyCollection`]: hunt overflow, move, atomic swap,
 //! and PC/Android room CRUD.
 
 use alloc::format;
 use alloc::string::String;
-use alloc::vec::Vec;
 use core::mem;
 
 use super::{
-    DeleteRoomPolicy, OverflowOutcome, PendingTrophy, RoomId, Trophy, TrophyCollection,
-    TrophyError, TrophyRoom, TrophySource, ROOM_SLOTS,
+    DeleteRoomPolicy, PendingTrophy, Place, RoomId, Trophy, TrophyCollection, TrophyError,
+    TrophyRoom, TrophySource, ROOM_SLOTS,
 };
 
 fn validate_slot(slot: usize) -> Result<(), TrophyError> {
@@ -19,82 +18,53 @@ fn validate_slot(slot: usize) -> Result<(), TrophyError> {
 }
 
 impl TrophyCollection {
-    /// Routes a trophy earned during a hunt.
-    ///
-    /// - If the active room has an empty pedestal (`preferred_slot` if valid
-    ///   and empty, otherwise the first empty slot), places it there.
-    /// - If the active room is full and the archive is under cap, appends it to
-    ///   the archive and emits the UI notification string.
-    /// - If both the active room and archive are full, queues it in
-    ///   `self.pending_overflow` and returns [`OverflowOutcome::SwapOrDiscard`]
-    ///   so a trophy is never silently dropped.
-    pub fn place_hunt_trophy(
-        &mut self,
-        trophy: Trophy,
-        preferred_slot: Option<usize>,
-    ) -> Result<OverflowOutcome, TrophyError> {
-        if trophy.ctype == 0 {
-            return Err(TrophyError::EmptyTrophy);
+    /// Keeps a hunt's trophy that found no stand: in the Archive, or on the
+    /// waiting list while the Archive is full. Never on a stand, even if one
+    /// is free by now: whoever holds the save would not know of it, and would
+    /// write over it.
+    pub fn keep_overflow(&mut self, trophy: Trophy) -> Result<Place, TrophyError> {
+        match self.archive.push(trophy) {
+            Ok(_) => Ok(Place::Archive),
+            Err(TrophyError::ArchiveFull { .. }) => {
+                self.pending_overflow.push(PendingTrophy { trophy });
+                Ok(Place::Waiting)
+            }
+            Err(e) => Err(e),
         }
-        let active_id = self.active_room_id;
-        let room_idx = self.room_pos(active_id)?;
-        let room = &mut self.rooms[room_idx];
-        let target_slot = preferred_slot
-            .filter(|&s| s < ROOM_SLOTS && room.trophies[s].is_none())
-            .or_else(|| room.first_empty_slot());
-
-        if let Some(slot) = target_slot {
-            room.trophies[slot] = Some(trophy);
-            return Ok(OverflowOutcome::PlacedInRoom {
-                room_id: active_id,
-                slot,
-            });
-        }
-
-        if !self.archive.is_full() {
-            let archive_index = self.archive.push(trophy)?;
-            let archive_count = self.archive.len();
-            let archive_cap = self.archive.cap();
-            let notification = crate::text::trf(
-                crate::text::Key::TrophyArchiveOverflowNotice,
-                &[&archive_count, &archive_cap],
-            );
-            return Ok(OverflowOutcome::SentToArchive {
-                archive_index,
-                archive_count,
-                archive_cap,
-                notification,
-            });
-        }
-
-        let pending = PendingTrophy { trophy };
-        self.pending_overflow.push(pending.clone());
-        Ok(OverflowOutcome::SwapOrDiscard(pending))
     }
 
-    /// Commits the active room's post-hunt pedestal state and routes any
-    /// overflow trophies earned while the active room was full.
-    pub fn commit_hunt_room(
+    /// The waiting trophy `index`.
+    fn waiting(&self, index: usize) -> Result<Trophy, TrophyError> {
+        self.pending_overflow
+            .get(index)
+            .map(|p| p.trophy)
+            .ok_or(TrophyError::PendingIndexOutOfBounds { index })
+    }
+
+    /// Puts a waiting trophy on the first empty stand of a room: its number.
+    pub fn resolve_overflow_to_room(
         &mut self,
-        updated_bodies: &[Trophy; ROOM_SLOTS],
-        overflow: impl IntoIterator<Item = Trophy>,
-    ) -> Vec<OverflowOutcome> {
-        if let Some(room) = self.room_mut(self.active_room_id) {
-            room.trophies = updated_bodies
-                .iter()
-                .map(|b| (b.ctype != 0).then_some(*b))
-                .collect();
-        }
-        let mut outcomes = Vec::new();
-        for trophy in overflow {
-            if trophy.ctype == 0 {
-                continue;
-            }
-            if let Ok(outcome) = self.place_hunt_trophy(trophy, None) {
-                outcomes.push(outcome);
-            }
-        }
-        outcomes
+        pending_index: usize,
+        room_id: RoomId,
+    ) -> Result<usize, TrophyError> {
+        let trophy = self.waiting(pending_index)?;
+        let room_idx = self.room_pos(room_id)?;
+        let room = &mut self.rooms[room_idx];
+        let slot = room.first_empty_slot().ok_or(TrophyError::SlotOccupied {
+            room_id,
+            slot: ROOM_SLOTS - 1,
+        })?;
+        room.trophies[slot] = Some(trophy);
+        self.pending_overflow.remove(pending_index);
+        Ok(slot)
+    }
+
+    /// Moves a waiting trophy into the Archive, if it has space by now.
+    pub fn resolve_overflow_to_archive(&mut self, pending_index: usize) -> Result<(), TrophyError> {
+        let trophy = self.waiting(pending_index)?;
+        self.archive.push(trophy)?;
+        self.pending_overflow.remove(pending_index);
+        Ok(())
     }
 
     /// Resolves a pending overflow trophy by swapping it into an occupied
@@ -347,12 +317,15 @@ impl TrophyCollection {
         if !self.platform.supports_multi_room() {
             return Err(TrophyError::UnsupportedOnPlatform);
         }
-        let id = self.next_room_id;
+        let mut id = self.next_room_id;
+        while self.room(id).is_some() {
+            id = id.wrapping_add(1);
+        }
         let room_name = match name {
             Some(n) if !n.trim().is_empty() => n.trim().into(),
             _ => format!("Trophy Room #{id}"),
         };
-        self.next_room_id = self.next_room_id.saturating_add(1);
+        self.next_room_id = id.saturating_add(1);
         self.rooms.push(TrophyRoom::new(id, room_name));
         Ok(id)
     }
@@ -405,7 +378,7 @@ impl TrophyCollection {
                     }
                     let room = self.rooms.remove(idx);
                     for trophy in room.trophies.into_iter().flatten() {
-                        self.archive.trophies.push(trophy);
+                        self.archive.push(trophy)?;
                     }
                     if self.active_room_id == room_id {
                         self.active_room_id = self.rooms[0].id;

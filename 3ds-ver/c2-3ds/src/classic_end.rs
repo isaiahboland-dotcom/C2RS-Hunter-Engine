@@ -4,6 +4,7 @@
 
 use c2_core::dhc::hunt_end::console::Books;
 use c2_core::game::{Hunt, HuntEnd, HuntRecord, Outcome};
+use c2_core::trophy_collection::Trophy;
 use c2_formats::sav::Save;
 
 /// Over a dead hunter's prompt, the bottom screen's button to the main menu
@@ -97,6 +98,8 @@ pub struct Kept {
     /// The save, of a hunt left alive: dying and restarting drop this hunt's
     /// trophies and score.
     pub room: Option<Save>,
+    /// The trophies that found no stand in it, kept with it.
+    pub overflow: Vec<Trophy>,
     /// The record's lines, as on the PC: the kills, the hunt for one left
     /// alive, the deploy, rounds and scans. A hunt gives them once.
     pub lines: Option<HuntRecord>,
@@ -115,9 +118,11 @@ pub fn keep(hunt: &mut Hunt, end: End, books: &Books) -> Kept {
         weapon: &weapon,
         best_score: 0,
     });
+    let (room, overflow) = hunt.take_trophies(end == End::Left);
     Kept {
         end,
-        room: (end == End::Left && hunt.saves_room()).then(|| hunt.room.clone()),
+        room,
+        overflow,
         lines,
         wave,
         kills,
@@ -125,15 +130,15 @@ pub fn keep(hunt: &mut Hunt, end: End, books: &Books) -> Kept {
 }
 
 impl Kept {
-    /// Hands the save and the lines to `write`, which answers whether they
+    /// Hands the save (with its overflow) and the lines to `write`, which answers whether they
     /// are written, and returns the title's line (`None`: a new hunt
     /// follows).
     pub fn write(
         self,
-        write: impl FnOnce(Option<Save>, Option<HuntRecord>) -> bool,
+        write: impl FnOnce((Option<Save>, Vec<Trophy>), Option<HuntRecord>) -> bool,
     ) -> Option<String> {
         let score = self.room.as_ref().map_or(0, |r| r.score);
-        let saved = write(self.room, self.lines);
+        let saved = write((self.room, self.overflow), self.lines);
         match self.end {
             End::Restart => None,
             End::Left if saved => Some(c2_core::text::trf(

@@ -429,9 +429,27 @@ impl HuntView {
         }
     }
 
+    /// The kill found the room full: a line where its plaque would be, over
+    /// the kill's own plaque if that is on.
+    fn draw_overflow_line(&self, screen: (u32, u32), scale: f32, out: &mut Vec<Sprite>) {
+        let Some(line) = self.hunt.overflow_line() else {
+            return;
+        };
+        let px = 8.0 * scale;
+        let (w, h) = (self.hud.label_width(px, line) + 16.0 * scale, 20.0 * scale);
+        let bottom = self
+            .hunt_plaque_rect()
+            .map_or(screen.1 as f32 - 8.0 * scale, |r| r[1]);
+        let (x, y) = ((screen.0 as f32 - w) / 2.0, bottom - h - 4.0 * scale);
+        out.extend(self.hud.rect(x, y, w, h, [0.0, 0.0, 0.0, 0.7]));
+        let at = (x + 8.0 * scale, y + 6.0 * scale);
+        out.extend(self.hud.label(at.0, at.1, px, [0.95, 0.85, 0.2, 1.0], line));
+    }
+
     /// The plaque of the trophy shown: the game's picture with its record,
     /// or the kit's.
     pub(super) fn draw_plaque(&self, screen: (u32, u32), scale: f32, out: &mut Vec<Sprite>) {
+        self.draw_overflow_line(screen, scale, out);
         let Some(item) = self.shown_plaque() else {
             return;
         };

@@ -471,7 +471,7 @@ fn another_hunts_failed_save_does_not_hold_this_recap_back() {
     let books = other.books();
     lock(&dir.1).push(
         (&books.sav, &books.rec),
-        Some(c2_core::profile::new_player("o", 0, 1)),
+        (Some(c2_core::profile::new_player("o", 0, 1)), Vec::new()),
         None,
         false,
     );

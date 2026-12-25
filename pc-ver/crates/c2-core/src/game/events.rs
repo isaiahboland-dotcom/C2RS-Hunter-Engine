@@ -131,8 +131,14 @@ pub enum TrophyFate {
     Replaced(u8),
     /// The room had no stand for it.
     NoStand,
-    /// Multi-trophy room mode: active room was full, routed to overflow/archive.
+    /// The room is full and the hunter has an Archive
+    /// (`Hunt::overflow_trophies`): where it goes is known once the hunt is
+    /// saved.
     Overflow,
+    /// Went to the Archive (summaries only).
+    Archived,
+    /// The Archive was full too: the player decides (summaries only).
+    Waiting,
     /// A later kill of the same hunt took its stand (summaries only).
     Overwritten,
 }

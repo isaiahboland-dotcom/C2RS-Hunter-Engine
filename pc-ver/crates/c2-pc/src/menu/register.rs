@@ -60,6 +60,7 @@ impl Menu {
             return;
         };
         let p = save::new_player(self.name.trim(), reg, self.start_score);
+        save::collection::clear_slot(reg);
         if let Err(e) = save::store(&p) {
             tracing::error!("{e:#}");
         }

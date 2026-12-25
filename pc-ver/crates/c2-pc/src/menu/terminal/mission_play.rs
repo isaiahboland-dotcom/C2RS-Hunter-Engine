@@ -110,7 +110,7 @@ impl Menu {
         {
             use crate::save::pending::{lock, queue};
             let mut q = lock(queue());
-            q.push((&sav, &rec), Some(room), Some(lines), false);
+            q.push((&sav, &rec), (Some(room), Vec::new()), Some(lines), false);
             let _ = q.flush(false);
         }
         if let Some(v) = &mut self.term {

@@ -432,8 +432,8 @@ pub extern "C" fn c2_hunt_finish(
     let sim = unsafe { &mut *ptr.cast::<Simulation>() };
     let m = menu_ref(ui);
     m.keep_hunt(&mut sim.hunt, &sim.weapon_ids, left != 0);
-    if left != 0 && sim.hunt.survival.is_none() {
-        sim.saved_room = sim.hunt.room.clone();
+    if left != 0 {
+        sim.saved_room = m.room.clone();
     }
 }
 
@@ -458,7 +458,7 @@ pub extern "C" fn c2_hunt_load(
     // A mission's plan goes with this hunt, loaded or not; the player's own
     // choice comes back.
     let mission = m.take_mission_plan();
-    let l = match hunt_setup::load_mission(
+    let mut l = match hunt_setup::load_mission(
         m.install.as_ref(),
         &choice,
         &room,
@@ -471,6 +471,7 @@ pub extern "C" fn c2_hunt_load(
             return e;
         }
     };
+    l.hunt.multi_trophy_room = m.keeps_overflow(&l.hunt);
     let debrief = debrief::Debrief::for_hunt(m, &l.hunt, &l.weapon_ids);
     let mut sim = simulation(m, l, choice, room, debrief);
     sim.mission = mission;

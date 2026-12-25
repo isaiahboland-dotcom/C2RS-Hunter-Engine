@@ -254,6 +254,8 @@ fn the_standard_disk_replaces_and_recovers() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+mod trophies;
+
 mod damaged_save {
     use super::*;
     use crate::save_file::damaged::{discard, is_damaged, Input, Outcome, Prompt};
