@@ -7,6 +7,7 @@
 //! picture is read for that mission's area and no other, so two open maps
 //! cannot take each other's read.
 
+use c2_core::text::{tr, trf, Key};
 use c2_mods::mission::kind::{Boss, Kind, Shape};
 use c2_mods::mission::Mission;
 use c2_mods::world::World;
@@ -165,22 +166,19 @@ pub(super) fn mission_map_ui(
     }
     draw(&painter, &map.state.area, w, m, view, map.sel);
     ui.horizontal(|ui| {
-        if ui.small_button("Zoom in").clicked() {
+        if ui.small_button(tr(Key::MissionEditorZoomIn)).clicked() {
             map.zoom_about(2.0, rect.center(), rect.min, side);
         }
-        if ui.small_button("Zoom out").clicked() {
+        if ui.small_button(tr(Key::MissionEditorZoomOut)).clicked() {
             map.zoom_about(0.5, rect.center(), rect.min, side);
         }
-        if ui.small_button("Fit").clicked() {
+        if ui.small_button(tr(Key::MissionEditorZoomFit)).clicked() {
             map.fit();
         }
-        ui.label(RichText::new("Drag to pan; Ctrl+scroll or pinch to zoom.").color(theme::dim()));
+        ui.label(RichText::new(tr(Key::MissionEditorMapDragHint)).color(theme::dim()));
     });
     inspector(ui, map, m, animals);
-    ui.label(
-        RichText::new("Bright points are this mission's; dim ones are on the map only.")
-            .color(theme::dim()),
-    );
+    ui.label(RichText::new(tr(Key::MissionEditorMapOwnerHint)).color(theme::dim()));
 }
 
 /// The selected pinned dinosaur: its animal, and whether it moves or goes.
@@ -189,29 +187,35 @@ fn inspector(ui: &mut egui::Ui, map: &mut Map, m: &mut Mission, animals: &[Strin
         return;
     };
     ui.horizontal_wrapped(|ui| {
-        ui.label(RichText::new(format!("Pinned dinosaur {}", j + 1)).color(theme::sand()));
+        ui.label(
+            RichText::new(trf(Key::MissionEditorPinnedDinosaur, &[&(j + 1)])).color(theme::sand()),
+        );
         species_combo(
             ui,
             ("mission-map-pin", j),
             &mut m.dinos[j].species,
             animals,
-            "choose an animal",
+            tr(Key::MissionEditorChooseAnimal),
         );
         let moving = map.sel.moving;
-        let label = if moving { "Cancel the move" } else { "Move" };
+        let label = if moving {
+            tr(Key::MissionEditorCancelMove)
+        } else {
+            tr(Key::MissionEditorMove)
+        };
         if ui
             .button(label)
-            .on_hover_text("Then click the map where it goes.")
+            .on_hover_text(tr(Key::MissionEditorThenClickMove))
             .clicked()
         {
             map.sel.moving = !moving;
         }
-        if ui.button("Remove").clicked() {
+        if ui.button(tr(Key::MissionEditorRemove)).clicked() {
             place::remove_pin(m, &mut map.sel);
         }
     });
     if map.sel.moving {
-        ui.label(RichText::new("Click the map where the dinosaur goes.").color(theme::gold()));
+        ui.label(RichText::new(tr(Key::MissionEditorClickDinosaurPlace)).color(theme::gold()));
     }
 }
 
@@ -286,7 +290,7 @@ fn own_cells(
     if let Some(c) = m.start_at {
         let p = pos(c);
         painter.rect_filled(Rect::from_center_size(p, Vec2::splat(9.0)), 0.0, START);
-        label(p, "start", START);
+        label(p, tr(Key::MissionEditorMapMarkerStart), START);
     }
     if let Some(z) = place::shown_zone(m) {
         if let (Some(c), Some(r)) = (z.at, z.radius) {
@@ -369,8 +373,8 @@ impl Extras {
         let Who { k, animals, inst } = who;
         if self.mission_map.owner() != Some(k) {
             if ui
-                .button("Show this mission's map")
-                .on_hover_text("One map is shown at a time; this one replaces it.")
+                .button(tr(Key::MissionEditorShowMissionMap))
+                .on_hover_text(tr(Key::MissionEditorOneMapAtATime))
                 .clicked()
             {
                 self.mission_map.own(k);

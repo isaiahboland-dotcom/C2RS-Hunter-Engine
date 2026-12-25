@@ -10,6 +10,7 @@
 //! controls and writes the mission only when a control changes. Lists are
 //! picked through the form's own control ([`Pick`]).
 
+use c2_core::text::{tr, trf, Key};
 use c2_formats::map::MAP_SIZE;
 use c2_formats::mission as fmt;
 use c2_mods::mission::kind::{
@@ -259,7 +260,7 @@ pub(super) fn species_combo(
                 let text = if here {
                     n.clone()
                 } else {
-                    format!("{n} (not in this game)")
+                    trf(Key::MissionEditorNotInThisGame, &[&n])
                 };
                 ui.selectable_value(value, n, text);
             }
@@ -277,15 +278,15 @@ fn number(ui: &mut egui::Ui, value: &mut u32, (lo, hi): (u32, u32), unit: &str) 
 
 /// The mission's kind: the four radio buttons.
 pub(super) fn type_ui(ui: &mut egui::Ui, m: &mut Mission) {
-    title(ui, "Type");
+    title(ui, tr(Key::MissionEditorHeadingType));
     phone_size(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
             let now = kind_of(m);
             for (kind, text) in [
-                (Kind::Trophy, "Trophy: kill the named animals"),
-                (Kind::Horde, "Horde: timed waves"),
-                (Kind::Extract, "Extract: reach the exit"),
-                (Kind::Defend, "Defend: hold an area"),
+                (Kind::Trophy, tr(Key::MissionEditorKindTrophy)),
+                (Kind::Horde, tr(Key::MissionEditorKindHorde)),
+                (Kind::Extract, tr(Key::MissionEditorKindExtract)),
+                (Kind::Defend, tr(Key::MissionEditorKindDefend)),
             ] {
                 if ui.radio(now == kind, text).clicked() && now != kind {
                     set_kind(m, kind);
@@ -303,14 +304,17 @@ pub(super) fn start_ui(
     lists: &Lists,
     pick: &mut Pick,
 ) {
-    title(ui, "Start");
+    title(ui, tr(Key::MissionEditorHeadingStart));
     phone_size(ui, |ui| {
         ui.horizontal(|ui| {
             let by_cell = m.start_at.is_some();
-            if ui.radio(!by_cell, "An entry point").clicked() {
+            if ui
+                .radio(!by_cell, tr(Key::MissionEditorStartEntryPoint))
+                .clicked()
+            {
                 m.start_at = None;
             }
-            if ui.radio(by_cell, "A cell").clicked() && !by_cell {
+            if ui.radio(by_cell, tr(Key::MissionEditorStartCell)).clicked() && !by_cell {
                 m.start_at = Some(CENTRE);
             }
         });
@@ -322,7 +326,7 @@ pub(super) fn start_ui(
                 format!("mission-entries-{k}"),
                 &mut m.entries,
                 lists.entries,
-                "none: draw a player start on this area",
+                tr(Key::MissionEditorHintNoneStart),
             );
         }
     });
@@ -336,14 +340,14 @@ pub(super) fn dinos_ui(
     lists: &Lists,
     pick: &mut Pick,
 ) {
-    title(ui, "Dinosaurs");
+    title(ui, tr(Key::MissionEditorHeadingDinosaurs));
     phone_size(ui, |ui| {
         pick(
             ui,
             format!("mission-animals-{k}"),
             &mut m.animals,
             lists.animals,
-            "none",
+            tr(Key::MissionEditorNone),
         );
         let mut gone = None;
         for (j, d) in m.dinos.iter_mut().enumerate() {
@@ -353,10 +357,14 @@ pub(super) fn dinos_ui(
                     ("mission-dino", k, j),
                     &mut d.species,
                     lists.animals,
-                    "choose an animal",
+                    tr(Key::MissionEditorChooseAnimal),
                 );
                 cell_edit(ui, &mut d.at);
-                if ui.small_button("✕").on_hover_text("Remove").clicked() {
+                if ui
+                    .small_button("✕")
+                    .on_hover_text(tr(Key::MissionEditorRemove))
+                    .clicked()
+                {
                     gone = Some(j);
                 }
             });
@@ -364,7 +372,7 @@ pub(super) fn dinos_ui(
         if let Some(j) = gone {
             m.dinos.remove(j);
         }
-        if ui.button("Add a pinned dinosaur").clicked() {
+        if ui.button(tr(Key::MissionEditorAddPinnedDinosaur)).clicked() {
             m.dinos.push(Dino {
                 at: Some(CENTRE),
                 species: lists.animals.first().cloned().unwrap_or_default(),
@@ -382,14 +390,14 @@ pub(super) fn roster_ui(
     lists: &Lists,
     pick: &mut Pick,
 ) {
-    title(ui, "Wildlife roster");
+    title(ui, tr(Key::MissionEditorHeadingRoster));
     phone_size(ui, |ui| {
         let now = roster_mode(m);
         ui.horizontal_wrapped(|ui| {
             for (mode, text) in [
-                (RosterMode::Full, "Every animal listed"),
-                (RosterMode::Only, "Only these"),
-                (RosterMode::Except, "All but these"),
+                (RosterMode::Full, tr(Key::MissionEditorRosterEvery)),
+                (RosterMode::Only, tr(Key::MissionEditorRosterOnly)),
+                (RosterMode::Except, tr(Key::MissionEditorRosterAllBut)),
             ] {
                 if ui.radio(now == mode, text).clicked() && now != mode {
                     set_roster_mode(m, mode, lists.animals);
@@ -412,7 +420,7 @@ pub(super) fn roster_ui(
                 format!("mission-roster-{k}"),
                 &mut names,
                 lists.animals,
-                "none",
+                tr(Key::MissionEditorNone),
             );
             if names != before {
                 if let Some(list) = roster_names(m, mode) {
@@ -425,12 +433,16 @@ pub(super) fn roster_ui(
 
 /// Ambient animals: on, off, or left to the roster.
 pub(super) fn ambients_ui(ui: &mut egui::Ui, m: &mut Mission) {
-    title(ui, "Ambient animals");
+    title(ui, tr(Key::MissionEditorHeadingAmbients));
     phone_size(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
-            ui.radio_value(&mut m.ambients, None, "By the roster");
-            ui.radio_value(&mut m.ambients, Some(true), "On");
-            ui.radio_value(&mut m.ambients, Some(false), "Off");
+            ui.radio_value(
+                &mut m.ambients,
+                None,
+                tr(Key::MissionEditorAmbientsByRoster),
+            );
+            ui.radio_value(&mut m.ambients, Some(true), tr(Key::MissionEditorOn));
+            ui.radio_value(&mut m.ambients, Some(false), tr(Key::MissionEditorOff));
         });
     });
 }
@@ -444,7 +456,7 @@ pub(super) fn weapons_ui(
     lists: &Lists,
     pick: &mut Pick,
 ) {
-    title(ui, "Weapons");
+    title(ui, tr(Key::MissionEditorHeadingWeapons));
     phone_size(ui, |ui| {
         let mut names = m.weapons.clone();
         if pick(
@@ -452,7 +464,7 @@ pub(super) fn weapons_ui(
             format!("mission-weapons-{k}"),
             &mut names,
             lists.weapons,
-            "none",
+            tr(Key::MissionEditorNone),
         ) {
             m.weapons = names;
             prune_limits(m);
@@ -461,9 +473,7 @@ pub(super) fn weapons_ui(
             limit_row(ui, m, &name);
         }
         if m.weapons.is_empty() {
-            ui.label(
-                RichText::new("Pick weapons above to limit their rounds.").color(theme::dim()),
-            );
+            ui.label(RichText::new(tr(Key::MissionEditorWeaponsHint)).color(theme::dim()));
         }
     });
 }
@@ -482,16 +492,23 @@ fn limit_row(ui: &mut egui::Ui, m: &mut Mission, name: &str) {
     ui.horizontal_wrapped(|ui| {
         ui.label(RichText::new(name).color(theme::text()));
         let mut limited = lim.ammo.is_some();
-        if ui.checkbox(&mut limited, "rounds").changed() {
+        if ui
+            .checkbox(&mut limited, tr(Key::MissionEditorRounds))
+            .changed()
+        {
             lim.ammo = limited.then_some(AMMO_DEFAULT);
         }
         if let Some(a) = lim.ammo.as_mut() {
             number(ui, a, fmt::AMMO_RANGE, "");
         }
-        ui.label("Tranquilizers");
-        ui.radio_value(&mut lim.tranq, None, "default");
-        ui.radio_value(&mut lim.tranq, Some(true), "allowed");
-        ui.radio_value(&mut lim.tranq, Some(false), "none");
+        ui.label(tr(Key::MissionEditorHeadingTranquilizers));
+        ui.radio_value(&mut lim.tranq, None, tr(Key::MissionEditorTranqDefault));
+        ui.radio_value(
+            &mut lim.tranq,
+            Some(true),
+            tr(Key::MissionEditorTranqAllowed),
+        );
+        ui.radio_value(&mut lim.tranq, Some(false), tr(Key::MissionEditorNone));
     });
     if lim == before {
         return;
@@ -533,17 +550,21 @@ fn trophy_win(
     pick: &mut Pick,
     kills: &mut dyn FnMut(&mut egui::Ui, &mut Mission),
 ) {
-    title(ui, "Won by");
+    title(ui, tr(Key::MissionEditorHeadingWonBy));
     phone_size(ui, |ui| {
         let mut finish = m.trophy.as_ref().and_then(|t| t.finish.clone());
         let before = finish.clone();
         ui.horizontal_wrapped(|ui| {
-            ui.radio_value(&mut finish, None, "Its kills, and the exit when it has one");
-            ui.radio_value(&mut finish, Some("on_kill".into()), "Its kills only");
+            ui.radio_value(&mut finish, None, tr(Key::MissionEditorTrophyFinishDefault));
+            ui.radio_value(
+                &mut finish,
+                Some("on_kill".into()),
+                tr(Key::MissionEditorTrophyFinishOnKill),
+            );
             ui.radio_value(
                 &mut finish,
                 Some("kill_and_extract".into()),
-                "Its kills and leaving by an exit or zone",
+                tr(Key::MissionEditorTrophyFinishExit),
             );
         });
         if finish != before {
@@ -552,7 +573,7 @@ fn trophy_win(
     });
     kills(ui, m);
     phone_size(ui, |ui| {
-        ui.checkbox(&mut m.trophies, "Kills count as trophies");
+        ui.checkbox(&mut m.trophies, tr(Key::MissionEditorTrophiesCount));
     });
     if trophy_leaves(m) {
         zone_ui(ui, &mut m.zone);
@@ -571,12 +592,20 @@ pub(super) fn trophy_leaves(m: &Mission) -> bool {
 
 fn horde_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists, pick: &mut Pick) {
     let h = m.horde.get_or_insert_with(Horde::default);
-    title(ui, "Won by");
+    title(ui, tr(Key::MissionEditorHeadingWonBy));
     phone_size(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
-            ui.radio_value(&mut h.finish, None, "The clock");
-            ui.radio_value(&mut h.finish, Some("kills".into()), "A count of kills");
-            ui.radio_value(&mut h.finish, Some("extract".into()), "Reaching an exit");
+            ui.radio_value(&mut h.finish, None, tr(Key::MissionEditorHordeFinishClock));
+            ui.radio_value(
+                &mut h.finish,
+                Some("kills".into()),
+                tr(Key::MissionEditorHordeFinishKills),
+            );
+            ui.radio_value(
+                &mut h.finish,
+                Some("extract".into()),
+                tr(Key::MissionEditorHordeFinishExtract),
+            );
         });
         if horde_finish_is(h, "kills") {
             let mut n = h.kill_count.unwrap_or(KILLS_DEFAULT);
@@ -595,7 +624,7 @@ fn horde_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists, pick: 
 }
 
 fn extract_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists, pick: &mut Pick) {
-    title(ui, "Won by reaching the exit or the zone");
+    title(ui, tr(Key::MissionEditorHeadingWonByExit));
     let mut boss = m.extract.as_ref().and_then(|e| e.boss.clone());
     let before = boss.clone();
     boss_ui(ui, ("extract", k), &mut boss, lists.animals);
@@ -608,13 +637,13 @@ fn extract_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists, pick
 
 fn defend_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists) {
     let d = m.defend.get_or_insert_with(Defend::default);
-    title(ui, "Defend");
+    title(ui, tr(Key::MissionEditorHeadingDefend));
     waves_ui(ui, &mut d.wave_every, &mut d.resupply);
     pool_ui(ui, ("defend", k), &mut d.pool, lists.animals);
     phone_size(ui, |ui| {
         shape_ui(
             ui,
-            "Guarded area",
+            tr(Key::MissionEditorGuardedArea),
             &mut d.guard,
             GUARD_DEFAULT,
             fmt::DEFEND_RADIUS_RANGE,
@@ -622,7 +651,7 @@ fn defend_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists) {
         ui.label(RichText::new(DEFEND_WARNING).color(theme::gold()));
         shape_ui(
             ui,
-            "Waves come from a spot",
+            tr(Key::MissionEditorWavesFromSpot),
             &mut d.spawn,
             SPAWN_DEFAULT,
             fmt::DEFEND_RADIUS_RANGE,
@@ -639,7 +668,7 @@ fn exits_ui(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists, pick: &
             format!("mission-exits-{k}"),
             &mut m.exits,
             lists.exits,
-            "none: draw an extraction point on this area",
+            tr(Key::MissionEditorHintNoneExtract),
         );
     });
 }
@@ -669,11 +698,11 @@ fn waves_ui(ui: &mut egui::Ui, wave_every: &mut Option<u32>, resupply: &mut Opti
 /// The pool: the species each wave from a number on brings in.
 fn pool_ui(ui: &mut egui::Ui, salt: (&str, usize), pool: &mut Vec<Pool>, animals: &[String]) {
     phone_size(ui, |ui| {
-        title(ui, "Animals each wave brings");
+        title(ui, tr(Key::MissionEditorHeadingWaveAnimals));
         let mut gone = None;
         for (j, p) in pool.iter_mut().enumerate() {
             ui.horizontal(|ui| {
-                ui.label("from wave");
+                ui.label(tr(Key::MissionEditorFromWave));
                 ui.add(
                     egui::DragValue::new(&mut p.from_wave)
                         .range(fmt::POOL_WAVE_RANGE.0..=fmt::POOL_WAVE_RANGE.1),
@@ -683,9 +712,13 @@ fn pool_ui(ui: &mut egui::Ui, salt: (&str, usize), pool: &mut Vec<Pool>, animals
                     (salt.0, salt.1, "pool", j),
                     &mut p.species,
                     animals,
-                    "choose an animal",
+                    tr(Key::MissionEditorChooseAnimal),
                 );
-                if ui.small_button("✕").on_hover_text("Remove").clicked() {
+                if ui
+                    .small_button("✕")
+                    .on_hover_text(tr(Key::MissionEditorRemove))
+                    .clicked()
+                {
                     gone = Some(j);
                 }
             });
@@ -693,7 +726,7 @@ fn pool_ui(ui: &mut egui::Ui, salt: (&str, usize), pool: &mut Vec<Pool>, animals
         if let Some(j) = gone {
             pool.remove(j);
         }
-        if ui.button("Add a wave group").clicked() {
+        if ui.button(tr(Key::MissionEditorAddWaveGroup)).clicked() {
             pool.push(Pool {
                 from_wave: fmt::POOL_WAVE_RANGE.0,
                 species: animals.first().cloned().unwrap_or_default(),
@@ -706,7 +739,10 @@ fn pool_ui(ui: &mut egui::Ui, salt: (&str, usize), pool: &mut Vec<Pool>, animals
 fn boss_ui(ui: &mut egui::Ui, salt: (&str, usize), boss: &mut Option<Boss>, animals: &[String]) {
     phone_size(ui, |ui| {
         let mut on = boss.is_some();
-        if ui.checkbox(&mut on, "A boss").changed() {
+        if ui
+            .checkbox(&mut on, tr(Key::MissionEditorBossCheckbox))
+            .changed()
+        {
             *boss = on.then(|| new_boss(animals));
         }
         let Some(b) = boss.as_mut() else { return };
@@ -716,10 +752,13 @@ fn boss_ui(ui: &mut egui::Ui, salt: (&str, usize), boss: &mut Option<Boss>, anim
                 (salt.0, salt.1, "boss"),
                 &mut b.species,
                 animals,
-                "choose an animal",
+                tr(Key::MissionEditorChooseAnimal),
             );
             let mut placed = b.at.is_some();
-            if ui.checkbox(&mut placed, "at a cell").changed() {
+            if ui
+                .checkbox(&mut placed, tr(Key::MissionEditorAtACell))
+                .changed()
+            {
                 b.at = placed.then_some(CENTRE);
             }
             if b.at.is_some() {
@@ -737,10 +776,10 @@ fn boss_ui(ui: &mut egui::Ui, salt: (&str, usize), boss: &mut Option<Boss>, anim
             }
             let now = health_of(b);
             for (h, text) in [
-                (Health::Normal, "normal health"),
-                (Health::OneShot, "one shot kills it"),
-                (Health::Invincible, "invincible"),
-                (Health::Percent, "health %"),
+                (Health::Normal, tr(Key::MissionEditorHealthNormal)),
+                (Health::OneShot, tr(Key::MissionEditorHealthOneShot)),
+                (Health::Invincible, tr(Key::MissionEditorHealthInvincible)),
+                (Health::Percent, tr(Key::MissionEditorHealthPercent)),
             ] {
                 if ui.radio(now == h, text).clicked() && now != h {
                     set_health(b, h);
@@ -764,7 +803,10 @@ fn boss_ui(ui: &mut egui::Ui, salt: (&str, usize), boss: &mut Option<Boss>, anim
 fn zone_ui(ui: &mut egui::Ui, zone: &mut Option<Zone>) {
     phone_size(ui, |ui| {
         let mut on = zone.is_some();
-        if ui.checkbox(&mut on, "An extraction zone").changed() {
+        if ui
+            .checkbox(&mut on, tr(Key::MissionEditorExtractionZoneCheckbox))
+            .changed()
+        {
             *zone = on.then(|| new_zone(CENTRE));
         }
         let Some(z) = zone.as_mut() else { return };
@@ -796,7 +838,7 @@ fn shape_ui(
     }
     let Some(s) = shape.as_mut() else { return };
     if !s.shape.trim().eq_ignore_ascii_case("circle") {
-        ui.label(RichText::new("A polygon: its corners are kept as they are.").color(theme::dim()));
+        ui.label(RichText::new(tr(Key::MissionEditorPolygonNote)).color(theme::dim()));
         return;
     }
     ui.horizontal_wrapped(|ui| {
