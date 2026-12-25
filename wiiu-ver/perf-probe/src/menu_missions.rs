@@ -423,6 +423,9 @@ impl Menu {
             }
             return;
         }
+        if !self.trophies_ready() {
+            return;
+        }
         self.mission_start.prev = Some(base);
         self.choice = choice;
         self.mission_start.plan = Some(plan);

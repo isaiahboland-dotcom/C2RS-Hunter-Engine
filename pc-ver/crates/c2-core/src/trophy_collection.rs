@@ -6,6 +6,8 @@
 //! preserving exact slot positions) plus a platform-capped [`TrophyArchive`].
 
 mod format;
+#[cfg(any(feature = "std", feature = "portable-hunt"))]
+pub mod manage;
 mod ops;
 
 pub use format::{CollectionFile, Fingerprint, StagedSave};

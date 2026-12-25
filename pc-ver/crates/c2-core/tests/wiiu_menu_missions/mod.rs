@@ -10,7 +10,7 @@ use menu::{button::*, Action, Id, Menu, Page, Surface};
 
 /// A game over two areas: Dodo (10 points), Raptor (50), Rex (90), and the
 /// weapons Pistol, Shotgun, Rifle, with the map rules `world`.
-fn game(world: &str) -> install::Install {
+pub(super) fn game(world: &str) -> install::Install {
     let animals = [("Rex", 90), ("Dodo", 10), ("Raptor", 50)];
     let characters: String = animals
         .iter()
@@ -39,7 +39,7 @@ fn game(world: &str) -> install::Install {
     info.expect("rules")
 }
 
-const WORLD: &str = "area area1\n\
+pub(super) const WORLD: &str = "area area1\n\
     mission e1\ntitle First steps\nanimal Dodo\nweapon Pistol\nkill 1 Dodo\n\
     mission e2\ntitle Second\nanimal Raptor\nweapon Shotgun\nequipment Radar\nkill 1\n\
     mission h1\ntitle Rex run\ntier hard\nanimal Rex\nweapon Rifle\nkill 1 Rex\nlimit 600\n";
@@ -66,7 +66,7 @@ fn term(m: &Menu) -> &c2_core::dhc::terminal::Terminal {
 }
 
 #[derive(Default)]
-struct Card(Vec<(String, Vec<u8>)>);
+pub(super) struct Card(pub Vec<(String, Vec<u8>)>);
 impl Disk for Card {
     fn read(&mut self, p: &str) -> Result<Option<Vec<u8>>, String> {
         Ok(self.0.iter().find(|f| f.0 == p).map(|f| f.1.clone()))

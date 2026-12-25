@@ -2800,12 +2800,6 @@ stat_area = "Area: {0}"
 # Arguments: {0} = date, {1} = time
 stat_date_time = "Date: {0}   Time: {1}"
 # Shown on: 3DS
-# Arguments: {0} = animal, {1} = points
-archived_trophy = "Archived: {0} ({1} pts)"
-# Shown on: 3DS
-# Arguments: {0} = used, {1} = total
-room_count = "ROOM {0}/{1}"
-# Shown on: 3DS
 none_archived = "No archived trophies"
 # Shown on: PC, Android, 3DS, Wii U
 move_to_trophy_room = "Move to Trophy Room"
@@ -2828,9 +2822,6 @@ name_points = "{0} ({1} pts)"
 title = "Trophy Room & Archive"
 # Shown on: Wii U
 room_full_hint_long = "Trophy Room is full - use Swap With inside the Archive"
-# Shown on: Wii U
-# Arguments: {0} = used, {1} = total
-room_used = "Trophy Room: {0} / {1}"
 # Shown on: Wii U
 no_trophies = "No trophies in Archive"
 # Shown on: Wii U
@@ -2881,23 +2872,12 @@ label_area = "Area"
 label_date = "Date"
 # Shown on: PC, Android, Wii U
 label_time = "Time"
-# Shown on: Wii U
-# Arguments: {0} = animal, {1} = points
-swapping_with = "Swapping with archived: {0} ({1} pts)"
 # Shown on: PC, Android
 # Arguments: {0} = stored, {1} = limit
 header_count = "Archive - {0} / {1}"
 # Shown on: PC, Android
 # Arguments: {0} = animal
 name_locked = "{0} (Locked)"
-# Shown on: PC, Android
-err_disabled = "Multi-Trophy Room is disabled for this instance."
-# Shown on: PC, Android
-# Arguments: {0} = reason
-err_load = "Failed to load trophy archive: {0}"
-# Shown on: PC, Android
-# Arguments: {0} = reason
-err_save = "Failed to save changes: {0}"
 # Shown on: PC, Android
 err_no_map = "TROPHY.MAP not found in HUNTDAT/AREAS."
 # Shown on: PC, Android
@@ -2984,7 +2964,22 @@ tab_room_short = "Room {0}/{1}"
 tab_archive_short = "Archive {0}/{1}"
 # Shown on: 3DS, Wii U
 # Arguments: {0} = rooms
-other_rooms = "{0} more rooms are kept for the PC"
+other_rooms = "Rooms kept for the PC: {0}"
+# Shown on: 3DS
+pick_swap_archive_caps = "PICK ARCHIVE TROPHY TO SWAP"
+# Shown on: Wii U
+pick_swap_archive = "Select an archived trophy to swap:"
+# Shown on: 3DS
+swap_header_archive_caps = "SWAP WITH ARCHIVE"
+# Shown on: Wii U
+swap_header_archive = "Swap With Archive"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = animal, {1} = points
+compared_with = "For: {0} ({1} pts)"
+# Shown on: 3DS
+a_pick = "A: Pick"
+# Shown on: Wii U
+pick = "Pick"
 # Shown on: 3DS, Wii U
 # width limit: 34 characters
 console_ask_title = "Turn on the Trophy Archive?"

@@ -124,6 +124,12 @@ pub fn trf(key: Key, args: &[&dyn Display]) -> String {
     render(tr(key), args)
 }
 
+/// [`trf`] in `lang` whatever the active one is, for tests that measure texts.
+#[cfg(test)]
+pub(crate) fn trf_in(lang: Lang, key: Key, args: &[&dyn Display]) -> String {
+    render(generated::TABLE[lang as usize][key as usize], args)
+}
+
 /// Replaces each `{n}` in `template` with `args[n]`.
 fn render(template: &str, args: &[&dyn Display]) -> String {
     let mut out = String::with_capacity(template.len() + 16);

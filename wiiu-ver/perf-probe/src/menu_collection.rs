@@ -12,7 +12,7 @@ use alloc::{
 use c2_core::game::Hunt;
 use c2_core::save_file::trophies::{
     self, keep_all, store_hunt, would_store, CardFiles, Commit, HuntSaved, HuntUnsaved, HunterFile,
-    HunterFiles,
+    HunterFiles, Refusal,
 };
 use c2_core::save_file::Disk;
 use c2_core::trophy_collection::{
@@ -28,6 +28,8 @@ pub(super) struct Collected {
     /// There but can't be read (the reason): the Archive is closed, and
     /// hunts use the original rules.
     pub closed: Option<String>,
+    /// The player was told so before a hunt.
+    pub told: bool,
     /// Trophies that found no stand, of hunts whose save still waits.
     pub overflow: Vec<Trophy>,
 }
@@ -154,14 +156,14 @@ impl Menu {
         Ok(())
     }
 
-    /// Makes `change` to the collection and writes it with the save. The
-    /// error is the reason nothing changed.
+    /// Makes `change` to the collection and writes it with the save. Refused:
+    /// nothing changed.
     pub(super) fn change_collection<T>(
         &mut self,
         disk: &mut dyn Disk,
         change: impl FnOnce(&mut TrophyCollection) -> Result<T, TrophyError>,
-    ) -> Result<T, String> {
-        self.readable(PROFILE_SAVE)?;
+    ) -> Result<T, Refusal> {
+        self.readable(PROFILE_SAVE).map_err(Refusal::Closed)?;
         let overflow = self.collected.overflow.clone();
         let files = &mut CardFiles::new(disk, SAV);
         let done = trophies::commit(files, PLATFORM, Some(&self.room), |col| {
@@ -173,10 +175,9 @@ impl Menu {
             Commit::Done(value, hunter) => (value, hunter, None),
             Commit::KeptWillRetry(value, hunter, left) => (value, hunter, Some(left)),
             Commit::Refused(refusal) => {
-                let why = refusal.to_string();
-                self.log_save(why.clone());
+                self.log_save(refusal.to_string());
                 self.reload_collection(disk);
-                return Err(why);
+                return Err(refusal);
             }
         };
         self.collected.overflow.clear();

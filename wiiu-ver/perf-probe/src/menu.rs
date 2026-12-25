@@ -171,6 +171,8 @@ pub mod missions;
 /// TV picture/stats viewer.
 #[path = "archive.rs"]
 mod archive;
+#[path = "archive_draw.rs"]
+mod archive_draw;
 
 /// What the menu asks C to do.
 #[repr(u32)]
@@ -350,8 +352,6 @@ pub struct Menu {
     collected: collection::Collected,
     /// State for `Page::Archive` while open (`archive.rs`).
     archive: Option<alloc::boxed::Box<archive::ArchiveView>>,
-    /// Collection changed and should be flushed to the SD card.
-    archive_dirty: bool,
     /// The first visible row of the area, animal and weapon lists (DHC OS look).
     pub scroll: [usize; 3],
     /// The DHC OS boot log and the frames it has run (`None`: not booting).
@@ -561,7 +561,6 @@ impl Menu {
             collection: None,
             collected: collection::Collected::default(),
             archive: None,
-            archive_dirty: false,
             scroll: [0; 3],
             boot: None,
             guide: None,
@@ -751,6 +750,7 @@ impl Menu {
         self.loading = false;
         self.message = None;
         self.reset_missions();
+        self.offer_waiting();
         // The terminal boots once a run, before the first title.
         if self.dhc_terminal && self.install.is_some() && !BOOTED.swap(true, Ordering::Relaxed) {
             self.boot = Some((self.boot_lines(), 0));
@@ -1619,7 +1619,8 @@ impl Menu {
                 self.go(Page::Title);
                 self.focus = Id::Trophies;
             }
-            Page::Archive => self.close_archive(),
+            // Its own Back (`archive_input`).
+            Page::Archive => {}
             // As on the other consoles, B leaves a dead hunt for the main menu.
             Page::Death => self.action = Action::MainMenu,
             Page::Title => {}
@@ -1670,6 +1671,7 @@ impl Menu {
             Id::Weapon(_) | Id::Tranq => !observer && !(survival && id == Id::Tranq) && island,
             Id::Equip(i) => (!observer || i == 1) && island,
             Id::Observer => !survival,
+            Id::OpenArchive => self.collected.closed.is_none(),
             _ => true,
         }
     }
@@ -1792,10 +1794,11 @@ impl Menu {
                     c2_core::text::tr(c2_core::text::Key::InHuntErrTooMany)
                 });
             }
-            None => {
+            None if self.trophies_ready() => {
                 self.action = Action::Hunt;
                 self.loading = true;
             }
+            None => {}
         }
     }
 

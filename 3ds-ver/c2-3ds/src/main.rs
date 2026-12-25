@@ -515,6 +515,7 @@ fn menu(
     if let Some(n) = note {
         m.set_message(n);
     }
+    m.offer_waiting();
     // L was used for L+SELECT (a screenshot) while held: its release is
     // not the terminal's Back.
     let mut l_combo = false;
@@ -584,6 +585,7 @@ fn menu(
             }
             pick
         };
+        let pick = pick.filter(|setup| m.trophies_ready(setup));
         // Not on the terminal's pages, where X has its own use.
         if down.contains(KeyPad::X) && !m.terminal_active() && m.pc_button() {
             io.to_pc = true;
