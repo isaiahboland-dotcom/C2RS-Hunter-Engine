@@ -458,10 +458,16 @@ pub fn check(w: &World, names: Option<&Names>, warn: &mut dyn FnMut(String, Stri
             }
         }
         if let Some(t) = facts.and_then(|f| f.terrain.as_ref()) {
-            let cells = [
-                ("start_at", m.start_at),
-                ("zone.at", m.zone.as_ref().and_then(|z| z.at)),
+            let mut cells = vec![
+                ("start_at".to_string(), m.start_at),
+                ("zone.at".to_string(), m.zone.as_ref().and_then(|z| z.at)),
             ];
+            cells.extend(
+                m.dinos
+                    .iter()
+                    .enumerate()
+                    .map(|(j, d)| (format!("dinos[{j}].at"), d.at)),
+            );
             for (key, cell) in cells {
                 let Some(c) = cell else { continue };
                 let why = match t.problem([f64::from(c[0]), f64::from(c[1])]) {
@@ -472,7 +478,7 @@ pub fn check(w: &World, names: Option<&Names>, warn: &mut dyn FnMut(String, Stri
                 warn(
                     format!("{at}.{key}"),
                     format!(
-                        "{c:?} {why} on {:?}; the hunter could not use it",
+                        "{c:?} {why} on {:?}; it cannot be used there",
                         m.area.trim()
                     ),
                 );
