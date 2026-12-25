@@ -509,7 +509,7 @@ pub(super) fn check(
     match kind {
         Kind::Trophy => {
             check_trophy(m, at, warn);
-            check_roster_kills(m, at, warn);
+            check_kill_species(m, at, names, warn);
         }
         Kind::Horde => check_horde(m, at, warn),
         Kind::Extract => check_extract(m, at, warn),
@@ -538,35 +538,63 @@ fn check_trophy(m: &Mission, at: &str, warn: &mut dyn FnMut(String, String)) {
     }
 }
 
-/// A kill that the roster removes cannot be made, unless a dinosaur pin of
-/// that species stays on the map (pins are placed after the roster filter).
-/// A trophy has no waves, so its pins are the only other source.
-fn check_roster_kills(m: &Mission, at: &str, warn: &mut dyn FnMut(String, String)) {
-    let Some(r) = m.roster.as_ref() else { return };
+/// A kill whose species the game removes cannot be made, unless a dinosaur
+/// pin of that species stays on the map (pins are placed after the filter).
+/// The game's wildlife filter decides an ambient animal by `ambients` when it
+/// is set, and any other by the roster; so a set `ambients` covers the
+/// ambients and the roster the rest. Ambients are known only with the built
+/// game's facts: an unknown species is not flagged while `ambients` is set.
+fn check_kill_species(
+    m: &Mission,
+    at: &str,
+    names: Option<&Names>,
+    warn: &mut dyn FnMut(String, String),
+) {
+    if m.roster.is_none() && m.ambients.is_none() {
+        return;
+    }
     // The same reading as the game's: a whitelist, when one is set, wins.
     let allowed = |name: &str| {
-        if r.whitelist.is_empty() {
-            !r.blacklist.iter().any(|n| same(n, name))
-        } else {
-            r.whitelist.iter().any(|n| same(n, name))
-        }
+        m.roster.as_ref().is_none_or(|r| {
+            if r.whitelist.is_empty() {
+                !r.blacklist.iter().any(|n| same(n, name))
+            } else {
+                r.whitelist.iter().any(|n| same(n, name))
+            }
+        })
     };
     for (j, k) in m.kills.iter().enumerate() {
         let name = k.name.trim();
-        if k.count == 0 || name.is_empty() || allowed(name) {
+        if k.count == 0 || name.is_empty() || m.dinos.iter().any(|d| same(&d.species, name)) {
             continue;
         }
-        if m.dinos.iter().any(|d| same(&d.species, name)) {
-            continue;
+        let ambient = names.and_then(|n| ambient_of(n, name));
+        let (why, removed) = match (ambient, m.ambients) {
+            (Some(true), Some(on)) => ("ambients = false", !on),
+            (None, Some(_)) => continue,
+            _ => ("the roster", !allowed(name)),
+        };
+        if removed {
+            warn(
+                format!("{at}.kills[{j}].name"),
+                format!(
+                    "{why} removes {name:?}, so this kill cannot be made; \
+                     allow it or pin a dinosaur of it"
+                ),
+            );
         }
-        warn(
-            format!("{at}.kills[{j}].name"),
-            format!(
-                "the roster removes {name:?}, so this kill cannot be made; \
-                 allow it or pin a dinosaur of it"
-            ),
-        );
     }
+}
+
+/// Whether the built game's animal `name` is ambient (its AI is below the
+/// ambient line); `None` when the game's facts do not list it.
+fn ambient_of(names: &Names, name: &str) -> Option<bool> {
+    if names.animal_facts.len() != names.animals.len() {
+        return None;
+    }
+    let i = names.animals.iter().position(|a| same(a, name))?;
+    let ai = names.animal_facts.get(i)?.0?;
+    Some(ai < fmt::AMBIENT_AI)
 }
 
 fn check_horde(m: &Mission, at: &str, warn: &mut dyn FnMut(String, String)) {

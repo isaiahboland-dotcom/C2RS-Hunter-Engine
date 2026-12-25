@@ -53,6 +53,9 @@ pub use scripted::{
 
 /// Accepted kills per requirement.
 pub const KILL_RANGE: (u32, u32) = (1, 99);
+/// The land ambient animals are the ones whose AI number is below this (the
+/// original's `AI < 10`, as the herd placement and the wildlife filter count them).
+pub const AMBIENT_AI: i32 = 10;
 /// Accepted time limit, seconds.
 pub const LIMIT_RANGE: (u32, u32) = (30, 86_400);
 /// The time of day when a mission names none: day.

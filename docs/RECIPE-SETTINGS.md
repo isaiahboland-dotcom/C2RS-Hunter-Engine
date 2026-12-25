@@ -76,9 +76,11 @@ Each `[[settings.world.missions]]` entry has a `type` that says what wins it:
 has its own table, and the keys shared by every kind are listed after it. The
 behaviour of each kind is described in [MODDING.md](MODDING.md#mission-kinds).
 
-**Schema 4.** A mission that uses a `type` other than `trophy`, a kind table
-or any shared key below needs `[recipe] schema = 4`. The writer sets it when
-it writes such a recipe. A recipe that uses none of them does not need it.
+**Schema 4.** A mission that sets `type` (even `trophy`), a kind table or any
+shared key below needs `[recipe] schema = 4`. The writer sets it when it writes
+such a recipe. A recipe with none of them keeps its earlier schema (1, 2 or 3),
+so older builds still open it. An older build refuses a schema 4 recipe as a
+whole, naming both numbers; it does not open the recipe without its missions.
 
 Keys in a kind's table (`[settings.world.missions.<kind>]`); a table that
 belongs to another kind is ignored with a warning:

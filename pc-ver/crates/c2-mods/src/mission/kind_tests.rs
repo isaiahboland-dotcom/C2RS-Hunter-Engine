@@ -571,3 +571,76 @@ fn a_pinned_dinosaur_on_water_is_warned_about() {
         "{out:?}"
     );
 }
+
+/// The built game's facts for `animals`, each `(name, ai)`, for the kill check.
+fn names_of(animals: &[(&str, Option<i32>)]) -> crate::validate::Names {
+    crate::validate::Names {
+        animals: animals.iter().map(|a| a.0.into()).collect(),
+        animal_facts: animals.iter().map(|a| (a.1, 0)).collect(),
+        ..crate::validate::Names::default()
+    }
+}
+
+/// The kill-species warnings of a trophy on `Vengar` with `extra` settings.
+fn kill_warnings(extra: &str, names: Option<&crate::validate::Names>) -> Vec<(String, String)> {
+    let w = world(&format!(
+        "[[settings.world.missions]]\nid = \"t\"\narea = \"Vengar\"\nentries = [\"beach\"]\n\
+         animals = [\"Moa\", \"Rex\"]\nweapons = [\"Shotgun\"]\nkills = [{{ name = \"Moa\", count = 1 }}]\n\
+         exits = [\"pad\"]\n{extra}"
+    ));
+    let mut out = Vec::new();
+    check(&w, names, &mut |k, m| out.push((k, m)));
+    out.into_iter()
+        .filter(|(k, _)| k.ends_with("kills[0].name"))
+        .collect()
+}
+
+#[test]
+fn ambients_off_removes_an_ambient_kill_species_and_a_pin_clears_it() {
+    let names = names_of(&[("Moa", Some(5)), ("Rex", Some(20))]);
+    let flagged = kill_warnings("ambients = false\n", Some(&names));
+    assert!(
+        flagged
+            .iter()
+            .any(|(_, m)| m.starts_with("ambients = false removes")),
+        "{flagged:?}"
+    );
+    let pinned = kill_warnings(
+        "ambients = false\n[[settings.world.missions.dinos]]\nat = [50, 60]\nspecies = \"Moa\"\n",
+        Some(&names),
+    );
+    assert!(pinned.is_empty(), "{pinned:?}");
+}
+
+#[test]
+fn ambients_on_keeps_an_ambient_kill_species_whatever_the_roster() {
+    let names = names_of(&[("Moa", Some(5)), ("Rex", Some(20))]);
+    let w = kill_warnings(
+        "ambients = true\n[settings.world.missions.roster]\nblacklist = [\"Moa\"]\n",
+        Some(&names),
+    );
+    assert!(w.is_empty(), "the ambients setting decides it: {w:?}");
+}
+
+#[test]
+fn ambients_off_leaves_a_hunted_animal_to_the_roster() {
+    let names = names_of(&[("Moa", Some(20)), ("Rex", Some(20))]);
+    let w = kill_warnings("ambients = false\n", Some(&names));
+    assert!(w.is_empty(), "a non-ambient kill is not ambients': {w:?}");
+    let roster = kill_warnings(
+        "ambients = false\n[settings.world.missions.roster]\nblacklist = [\"Moa\"]\n",
+        Some(&names),
+    );
+    assert!(
+        roster
+            .iter()
+            .any(|(_, m)| m.starts_with("the roster removes")),
+        "{roster:?}"
+    );
+}
+
+#[test]
+fn an_unknown_ambient_is_not_flagged_while_ambients_is_set() {
+    let w = kill_warnings("ambients = false\n", None);
+    assert!(w.is_empty(), "no facts, no claim: {w:?}");
+}

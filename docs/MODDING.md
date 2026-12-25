@@ -1394,8 +1394,10 @@ kills = [
 - Also warned about and kept: an unknown time, animal, weapon or equipment
   name; no animals or weapons; no kill required (reaching an exit then
   completes it); a kill of an animal the mission does not list; a kill of an
-  animal the roster removes, unless a pinned dinosaur of that species is set (the
-  kill cannot be made otherwise); a count or
+  animal the roster removes, or an ambient animal that `ambients = false` removes,
+  unless a pinned dinosaur of that species is set (the kill cannot be made
+  otherwise; `ambients = true` keeps an ambient animal whatever the roster says);
+  a count or
   time limit out of range (clamped); a requirement that names no mission,
   itself, or a mission that requires it back; every mission requiring another
   (none offered at the start); with `min_extraction_gap`, no exit far enough
@@ -1450,9 +1452,12 @@ kills = [
 
 #### Mission kinds
 
-`type` names what wins a mission. Unset, it is `trophy`. A kind other than
-`trophy` needs recipe schema 4, which the writer sets; the key list is in
-[Mission kinds](RECIPE-SETTINGS.md#mission-kinds) of the recipe settings.
+`type` names what wins a mission. Unset, it is `trophy`. A mission that sets
+`type` (even `trophy`), a kind table or a shared kind key needs recipe schema 4,
+which the writer sets; the key list is in
+[Mission kinds](RECIPE-SETTINGS.md#mission-kinds) of the recipe settings. A
+recipe without them keeps its earlier schema, so older builds still open it. An
+older build refuses a schema 4 recipe as a whole, naming both numbers.
 
 | `type` | Won by | Its table | Clock |
 |---|---|---|---|
