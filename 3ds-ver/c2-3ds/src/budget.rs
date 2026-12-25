@@ -43,6 +43,12 @@ use crate::skin_order;
 /// several times the structure's size, to err on the high side.
 pub const INST_HEAP_KB: usize = 4;
 
+/// Wave animals alive at once in a horde or a defend on the 3DS. Not
+/// measured on hardware, like [`INST_HEAP_KB`]: the same as survival's cap
+/// (`SURVIVAL_MAX`). The planner (`mission_skip`) checks the mission's pool
+/// and boss species against it.
+pub const WAVE_ALIVE_MAX: usize = 6;
+
 /// Linear memory one placed animal takes when the pack has no figure for
 /// its model, KiB: the vertex buffer of a 1,365-face model.
 pub const INST_LINEAR_KB: usize = 96;

@@ -390,7 +390,7 @@ impl Menu {
             line(0),
             1.0,
             HI(),
-            &mv::fit(&row.title.to_uppercase(), 27),
+            &mv::fit(&mv::titled(row).to_uppercase(), 27),
         );
         let status: (String, Rgba) = match (row.done, row.bar) {
             (true, _) if row.best > 0 => (
@@ -499,7 +499,7 @@ impl Menu {
             r[1] + mv::NAME_Y,
             1.0,
             if dim { MD() } else { HI() },
-            &mv::fit(&row.title.to_uppercase(), room),
+            &mv::fit(&mv::titled(row).to_uppercase(), room),
         );
         if let Some((t, col)) = tag {
             c.text(

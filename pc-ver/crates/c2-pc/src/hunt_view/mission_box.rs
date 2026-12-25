@@ -21,14 +21,21 @@ struct Line {
     ink: [f32; 4],
 }
 
-/// The box's lines for `s`, in order: the title, the kill requirements, the
-/// time, the exit, and the guns and gear.
+/// The box's lines for `s`, in order: the title, the kind of a horde or a
+/// defend, the kill requirements, the wave figures, the time, the exit, and
+/// the guns and gear.
 fn lines(s: &MissionStatus) -> Vec<Line> {
     let mut out = vec![Line {
         text: s.title.clone(),
         ink: HI(),
     }];
-    if s.kills.is_empty() {
+    if let Some(kind) = s.kind {
+        out.push(Line {
+            text: kind.into(),
+            ink: HI(),
+        });
+    }
+    if s.kills.is_empty() && s.waves.is_none() {
         out.push(Line {
             text: "No kills to make".into(),
             ink: LO(),
@@ -46,6 +53,26 @@ fn lines(s: &MissionStatus) -> Vec<Line> {
             ink: if met { MD() } else { AMBER() },
         });
     }
+    if let Some(w) = &s.waves {
+        if let Some((n, in_s)) = w.next_wave {
+            out.push(Line {
+                text: format!("Wave {n} in {}", clock(in_s)),
+                ink: MD(),
+            });
+        }
+        if let Some(in_s) = w.refill_in {
+            out.push(Line {
+                text: format!("Resupply in {}", clock(in_s)),
+                ink: MD(),
+            });
+        }
+        if let Some((done, need)) = w.wave_kills {
+            out.push(Line {
+                text: format!("Wave kills {}/{need}", done.min(need)),
+                ink: if done >= need { MD() } else { AMBER() },
+            });
+        }
+    }
     out.push(match s.time_left {
         Some(t) => Line {
             text: format!("Time {} of {}", clock(t), clock(s.limit_s)),
@@ -56,20 +83,23 @@ fn lines(s: &MissionStatus) -> Vec<Line> {
             ink: LO(),
         },
     });
-    out.push(match (s.exits, s.exit_open) {
-        (0, _) => Line {
-            text: "No exit: the kills end it".into(),
-            ink: LO(),
-        },
-        (_, true) => Line {
-            text: "Exit: open".into(),
-            ink: HI(),
-        },
-        _ => Line {
-            text: "Exit: once the kills are met".into(),
-            ink: LO(),
-        },
-    });
+    // A defend has no exit, so no exit line.
+    if s.waves.is_none() || s.exits > 0 {
+        out.push(match (s.exits, s.exit_open) {
+            (0, _) => Line {
+                text: "No exit: the kills end it".into(),
+                ink: LO(),
+            },
+            (_, true) => Line {
+                text: "Exit: open".into(),
+                ink: HI(),
+            },
+            _ => Line {
+                text: "Exit: once the kills are met".into(),
+                ink: LO(),
+            },
+        });
+    }
     let gear: Vec<&str> = s
         .weapons
         .iter()
@@ -148,6 +178,8 @@ mod tests {
             weapons: vec!["Rifle".into()],
             equipment: vec![],
             exit_open: false,
+            kind: None,
+            waves: None,
         }
     }
 
@@ -184,6 +216,28 @@ mod tests {
         let gear = l.last().unwrap();
         assert_eq!(gear.text.chars().count(), LINE_CHARS);
         assert!(gear.text.ends_with('…'));
+    }
+
+    #[test]
+    fn a_horde_shows_its_kind_waves_and_wave_kills() {
+        use c2_core::game::mission_hud::WaveStatus;
+        let mut s = status();
+        s.kind = Some("Horde");
+        s.kills.clear();
+        s.exits = 0;
+        s.waves = Some(WaveStatus {
+            next_wave: Some((3, 40)),
+            refill_in: None,
+            wave_kills: Some((4, 10)),
+        });
+        let text: Vec<String> = lines(&s).into_iter().map(|l| l.text).collect();
+        assert_eq!(text[1], "Horde");
+        assert_eq!(text[2], "Wave 3 in 0:40");
+        assert_eq!(text[3], "Wave kills 4/10");
+        assert!(!text
+            .iter()
+            .any(|t| t.starts_with("No exit") || t.starts_with("Exit")));
+        assert!(!text.iter().any(|t| t == "No kills to make"));
     }
 
     #[test]

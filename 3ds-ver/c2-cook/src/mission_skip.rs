@@ -6,13 +6,18 @@
 //! pack's `_WORLD.TXT` and named in a warning; the build goes on without
 //! it. PC and Android never skip. Equipment has no memory figure in the
 //! pack, so it never causes a skip.
+//!
+//! A horde or a defend also needs its wave animals: every pool and boss
+//! species placed, and room for the console's wave cap among them. A
+//! mission's pinned dinosaurs need room for each pin. The species a mission
+//! plays are those the console loads for it (`Mission::species`).
 
 use c2_core::area::TimeOfDay;
 use c2_formats::bits::Bits;
 use c2_formats::mission::Mission;
 use c2_formats::world::World;
 
-use crate::budget::{plan, Plan, Request};
+use crate::budget::{plan, Plan, Request, WAVE_ALIVE_MAX};
 use crate::pack_info::PackInfo;
 use crate::plan_report::{AMBIENT_MAX, DENSITY, SECRET_MAX};
 use crate::rules::Rules;
@@ -27,8 +32,8 @@ pub struct Skip {
     pub reason: String,
 }
 
-/// Whether `plan` holds `m`: it fits, and every kill asked can be placed.
-/// `species`: per character of the plan, its name.
+/// Whether `plan` holds `m`: it fits, every kill asked can be placed, and
+/// its waves and pins can be. `species`: per character of the plan, its name.
 pub fn fit(m: &Mission, plan: &Plan, species: &[String]) -> Result<(), String> {
     if !plan.fits {
         return Err("its animals and weapons do not fit the 3DS's memory on that area".into());
@@ -36,7 +41,7 @@ pub fn fit(m: &Mission, plan: &Plan, species: &[String]) -> Result<(), String> {
     if !plan.planned {
         return Ok(());
     }
-    let limit_of = |name: &str| -> usize {
+    let room = |name: &str| -> usize {
         plan.huntables
             .iter()
             .filter(|(c, _)| {
@@ -48,10 +53,10 @@ pub fn fit(m: &Mission, plan: &Plan, species: &[String]) -> Result<(), String> {
             .fold(0usize, usize::saturating_add)
     };
     for k in m.kills.iter().filter(|k| !k.name.trim().is_empty()) {
-        let room = limit_of(&k.name);
-        if room < k.count as usize {
+        let have = room(&k.name);
+        if have < k.count as usize {
             return Err(format!(
-                "it asks for {} {} and the area's plan carries {room}",
+                "it asks for {} {} and the area's plan carries {have}",
                 k.count, k.name
             ));
         }
@@ -67,6 +72,60 @@ pub fn fit(m: &Mission, plan: &Plan, species: &[String]) -> Result<(), String> {
             "it asks for {any} kills and the area's plan carries {}",
             plan.huntables_max()
         ));
+    }
+    waves(m, &room)?;
+    pins(m, &room)
+}
+
+/// The distinct names in `names`, in order (compared without case or
+/// padding).
+fn distinct<'a>(names: impl Iterator<Item = &'a str>) -> Vec<&'a str> {
+    let mut out: Vec<&str> = Vec::new();
+    for n in names.filter(|n| !n.trim().is_empty()) {
+        if !out.iter().any(|o| o.trim().eq_ignore_ascii_case(n.trim())) {
+            out.push(n);
+        }
+    }
+    out
+}
+
+/// A horde's or a defend's waves: each pool and boss species placed, and
+/// room for the console's wave cap among them, since the cap of wave
+/// animals is alive at once.
+fn waves(m: &Mission, room: &impl Fn(&str) -> usize) -> Result<(), String> {
+    let names = distinct(m.wave_species().into_iter());
+    if names.is_empty() {
+        return Ok(());
+    }
+    for n in &names {
+        if room(n) == 0 {
+            return Err(format!("its wave animal {n} is not in the area's plan"));
+        }
+    }
+    let total = names.iter().fold(0usize, |t, n| t.saturating_add(room(n)));
+    if total < WAVE_ALIVE_MAX {
+        return Err(format!(
+            "its waves bring {WAVE_ALIVE_MAX} at once and the area's plan carries {total} of its pool and boss"
+        ));
+    }
+    Ok(())
+}
+
+/// A pinned dinosaur is placed exactly, so its species needs room for each
+/// pin.
+fn pins(m: &Mission, room: &impl Fn(&str) -> usize) -> Result<(), String> {
+    for name in distinct(m.pins.iter().map(|p| p.species.as_str())) {
+        let asked = m
+            .pins
+            .iter()
+            .filter(|p| p.species.trim().eq_ignore_ascii_case(name.trim()))
+            .count();
+        let have = room(name);
+        if have < asked {
+            return Err(format!(
+                "it pins {asked} {name} and the area's plan carries {have}"
+            ));
+        }
     }
     Ok(())
 }
@@ -109,9 +168,9 @@ fn check_one(info: &PackInfo, rules: &Rules, area: &str, m: &Mission) -> Result<
             .position(|h| h.name.trim().eq_ignore_ascii_case(name.trim()))
     };
     let targets = m
-        .animals
-        .iter()
-        .filter_map(|n| slot_of(n))
+        .species()
+        .into_iter()
+        .filter_map(slot_of)
         .fold(Bits::NONE, |b, k| b | Bits::bit(k + 10));
     let weapons: Vec<usize> = m
         .weapons
@@ -166,7 +225,8 @@ pub fn filtered(world: &World, skips: &[Skip]) -> World {
         .collect();
     for a in &mut w.areas {
         for m in &mut a.missions {
-            m.requires.retain(|r| ids.iter().any(|i| i.eq_ignore_ascii_case(r)));
+            m.requires
+                .retain(|r| ids.iter().any(|i| i.eq_ignore_ascii_case(r)));
         }
     }
     w
@@ -206,7 +266,7 @@ pub fn warning(skips: &[Skip]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use c2_formats::mission::Kill;
+    use c2_formats::mission::{BossDino, DinoPin, HordeFinish, Kill, MissionKind, PoolEntry};
 
     fn plan_of(fits: bool, huntables: Vec<(usize, usize)>) -> Plan {
         Plan {
@@ -280,6 +340,66 @@ mod tests {
         );
         let text = warning(&[skip]);
         assert!(text.contains("Big (BIG): x") && text.contains("The build continues"));
+    }
+
+    fn horde(pool: &[&str], boss: Option<&str>) -> Mission {
+        let mut m = Mission::new("horde");
+        m.kind = MissionKind::Horde {
+            wave_s: 30,
+            pool: pool
+                .iter()
+                .map(|s| PoolEntry {
+                    from_wave: 1,
+                    species: (*s).into(),
+                })
+                .collect(),
+            resupply_s: 0,
+            finish: HordeFinish::Timer,
+            boss: boss.map(BossDino::new),
+        };
+        m
+    }
+
+    #[test]
+    fn a_horde_needs_room_for_the_wave_cap_among_its_pool_and_boss() {
+        let m = horde(&["Allosaurus"], Some("Moa"));
+        // The boss's species and the pool's share the cap of six.
+        let short = plan_of(true, vec![(0, 2), (1, 3)]);
+        let e = fit(&m, &short, &species());
+        assert!(e.as_ref().is_err_and(|e| e.contains("carries 5")), "{e:?}");
+        assert!(fit(&m, &plan_of(true, vec![(0, 3), (1, 3)]), &species()).is_ok());
+    }
+
+    #[test]
+    fn a_pool_species_outside_the_plan_skips() {
+        let m = horde(&["Allosaurus", "Moa"], None);
+        let e = fit(&m, &plan_of(true, vec![(1, 9)]), &species());
+        assert!(e.as_ref().is_err_and(|e| e.contains("Allosaurus")), "{e:?}");
+    }
+
+    #[test]
+    fn a_pinned_dinosaur_needs_room_for_each_pin() {
+        let mut m = mission(vec![]);
+        m.pins = vec![
+            DinoPin {
+                cell: [1, 1],
+                species: "Moa".into(),
+            },
+            DinoPin {
+                cell: [2, 2],
+                species: "moa".into(),
+            },
+        ];
+        let e = fit(&m, &plan_of(true, vec![(1, 1)]), &species());
+        assert!(e.as_ref().is_err_and(|e| e.contains("pins 2")), "{e:?}");
+        assert!(fit(&m, &plan_of(true, vec![(1, 2)]), &species()).is_ok());
+    }
+
+    #[test]
+    fn a_trophy_has_no_wave_or_pin_demand() {
+        let m = mission(vec![kill("Moa", 1)]);
+        assert!(m.wave_species().is_empty());
+        assert!(fit(&m, &plan_of(true, vec![(1, 1)]), &species()).is_ok());
     }
 
     #[test]

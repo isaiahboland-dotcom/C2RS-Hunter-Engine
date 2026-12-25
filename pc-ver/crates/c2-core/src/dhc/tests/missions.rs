@@ -423,3 +423,23 @@ fn a_plan_carries_the_areas_entries_exits_and_trophy_rule() {
     m.rules.trophies = false;
     assert!(!m.plan(0).unwrap().trophies);
 }
+
+#[test]
+fn a_horde_loads_its_pool_and_boss_species() {
+    use c2_formats::mission::{BossDino, HordeFinish, MissionKind, PoolEntry};
+    let mut w = world();
+    // h1 lists Rex; its pool brings Stego and its boss is a Rex.
+    w.area_mut("area1").missions[2].kind = MissionKind::Horde {
+        wave_s: 30,
+        pool: vec![PoolEntry {
+            from_wave: 1,
+            species: "Stego".into(),
+        }],
+        resupply_s: 0,
+        finish: HordeFinish::Timer,
+        boss: Some(BossDino::new("Rex")),
+    };
+    let m = Missions::from_world(&w);
+    let l = m.loadout(2, &cat()).expect("playable");
+    assert_eq!(l.animals, vec![0, 1], "Rex, then the pool's Stego");
+}

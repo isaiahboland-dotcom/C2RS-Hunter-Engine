@@ -99,9 +99,11 @@ pub use species::{anim, index_named, stock_ai, DinoInfo, KillCamera, Species, Tu
 pub use uid::{is_puppet_uid, Uid, PUPPET_UID};
 
 // The consoles' memory plan counts on it: a field added to `Character` must
-// fit its padding or be a decision (a build for them fails here otherwise).
+// fit its padding or be a decision, recorded in `docs/DECISIONS.md` (a build
+// for them fails here otherwise). 436 bytes: the mission boss fields
+// (`pace`, `invulnerable`) added the 12 bytes of 2026-12-24.
 #[cfg(all(target_arch = "arm", target_pointer_width = "32"))]
-const _: () = assert!(core::mem::size_of::<Character>() == 424);
+const _: () = assert!(core::mem::size_of::<Character>() == 436);
 
 /// `PMORPHTIME`: ms over which a previous animation blends out.
 pub const PMORPH_TIME: i32 = 256;
