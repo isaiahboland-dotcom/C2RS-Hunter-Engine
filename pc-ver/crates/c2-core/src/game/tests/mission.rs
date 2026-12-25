@@ -47,7 +47,7 @@ fn hunt_with(plan: MissionPlan) -> (Area, Hunt) {
     h.herd.species[0].info.name = "Rex".into();
     h.herd.species[1].info.name = "Stego".into();
     h.herd.chars[0].pos = [900.0 * CELL, 0.0, 900.0 * CELL];
-    h.start_mission(plan, ALIVE_MAX);
+    h.start_mission(&area, plan, ALIVE_MAX);
     (area, h)
 }
 
@@ -195,7 +195,7 @@ fn completion_saves_trophy_only_when_enabled() {
 
 #[test]
 fn locked_loadout_restricts_picks() {
-    let (_, mut h, _) = setup(false);
+    let (area, mut h, _) = setup(false);
     let mut other = rifle();
     other.name = "Shotgun".into();
     h.weapons = Weapons::new(
@@ -206,7 +206,7 @@ fn locked_loadout_restricts_picks() {
     );
     let mut p = plan(vec![]);
     p.weapons = vec!["shotgun".into()];
-    h.start_mission(p, ALIVE_MAX);
+    h.start_mission(&area, p, ALIVE_MAX);
     assert!(!h.weapons.present.has(0));
     assert!(h.weapons.present.has(1));
     assert_eq!(h.weapons.current, 1);
@@ -214,10 +214,10 @@ fn locked_loadout_restricts_picks() {
 
 #[test]
 fn a_lock_naming_no_carried_weapon_leaves_the_hunter_armed() {
-    let (_, mut h, _) = setup(false);
+    let (area, mut h, _) = setup(false);
     let mut p = plan(vec![]);
     p.weapons = vec!["Cannon".into()];
-    h.start_mission(p, ALIVE_MAX);
+    h.start_mission(&area, p, ALIVE_MAX);
     assert!(h.weapons.present.has(0));
 }
 
@@ -446,11 +446,11 @@ fn a_failed_or_unbanked_run_records_no_points() {
 #[test]
 fn a_mission_gets_no_ammunition_drops() {
     // A hardcore ruleset with drops: a mission restocks between missions only.
-    let (_area, mut h, _) = setup(false);
+    let (area, mut h, _) = setup(false);
     let mut hc = crate::game::hardcore::Hardcore::default();
     hc.rules.ammo_drops = 3;
     h.hardcore = Some(Box::new(hc));
-    h.start_mission(plan(vec![req("Rex", 1)]), ALIVE_MAX);
+    h.start_mission(&area, plan(vec![req("Rex", 1)]), ALIVE_MAX);
     assert_eq!(h.hardcore.as_ref().unwrap().rules.ammo_drops, 0);
     assert_eq!(h.ammo_drops().count(), 0);
 }

@@ -443,3 +443,35 @@ fn a_horde_loads_its_pool_and_boss_species() {
     let l = m.loadout(2, &cat()).expect("playable");
     assert_eq!(l.animals, vec![0, 1], "Rex, then the pool's Stego");
 }
+
+#[test]
+fn a_spawn_pin_is_the_only_entry_and_the_loadout_passes_through() {
+    use c2_formats::mission::{DinoPin, RosterFilter, WeaponLimit};
+    use c2_formats::world::Marker;
+    let mut w = world();
+    let a = w.area_mut("area1");
+    a.spawns.push(Marker {
+        id: "s".into(),
+        at: [10.0, 20.0],
+    });
+    let m0 = &mut a.missions[0];
+    m0.spawn_pin = Some([55, 66]);
+    m0.pins = vec![DinoPin {
+        cell: [70, 80],
+        species: "Rex".into(),
+    }];
+    m0.roster = Some(RosterFilter::Whitelist(vec!["Rex".into()]));
+    m0.ambients = Some(false);
+    m0.weapon_limits = vec![WeaponLimit {
+        name: "Rifle".into(),
+        ammo: Some(9),
+        tranq: Some(false),
+    }];
+    let m = Missions::from_world(&w);
+    let p = m.plan(0).unwrap();
+    assert_eq!(p.entries, vec![[55.0, 66.0]]);
+    assert_eq!(p.pins.len(), 1);
+    assert_eq!(p.roster, Some(RosterFilter::Whitelist(vec!["Rex".into()])));
+    assert_eq!(p.ambients, Some(false));
+    assert_eq!(p.weapon_limits.len(), 1);
+}

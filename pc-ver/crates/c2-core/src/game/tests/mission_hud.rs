@@ -48,6 +48,7 @@ fn status() -> MissionStatus {
         kind: None,
         waves: None,
         zone: false,
+        exit_wins: true,
         zone_hold_s: None,
     }
 }
@@ -63,6 +64,27 @@ fn lines_show_kills_time_gear_and_exit() {
     assert_eq!(l[5], "Guns: Rifle");
     assert_eq!(l[6], "Gear: Camo");
     assert_eq!(l[7], "Exit: shut until the kills are met");
+}
+
+#[test]
+fn an_on_kill_trophy_says_the_kills_end_it_whatever_its_exits() {
+    let mut s = status();
+    s.exit_wins = false;
+    assert!(s.shows_exit() && !s.has_exits());
+    let text: Vec<String> = s.lines().into_iter().map(|l| l.text).collect();
+    assert!(text.contains(&String::from("No exit: the kills end it")));
+    assert!(!text.iter().any(|t| t.starts_with("Exit:")));
+}
+
+#[test]
+fn a_zone_has_no_exit_line_even_with_exits() {
+    let mut s = status();
+    s.zone = true;
+    assert!(!s.shows_exit());
+    assert!(!s
+        .lines()
+        .iter()
+        .any(|l| l.text.starts_with("Exit") || l.text.starts_with("No exit")));
 }
 
 #[test]

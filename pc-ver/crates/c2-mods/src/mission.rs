@@ -267,8 +267,19 @@ pub(crate) fn to_format(
             known(&m.entries, &a.spawns),
             known(&m.exits, &a.extractions),
         );
+        // A trophy needs an exit only when its finish is not its kills alone
+        // and it has no zone: an on-kill trophy and a zone trophy need none.
+        let on_kills = matches!(
+            conv.kind,
+            fmt::MissionKind::Trophy {
+                finish: Some(fmt::TrophyFinish::OnKill)
+            }
+        );
         let usable = match kind {
-            Kind::Trophy => !entries.is_empty() && !exits.is_empty(),
+            Kind::Trophy => {
+                !entries.is_empty()
+                    && (!exits.is_empty() || on_kills || conv.extract_zone.is_some())
+            }
             Kind::Extract => conv.extract_zone.is_some() || !exits.is_empty(),
             Kind::Horde | Kind::Defend => true,
         };

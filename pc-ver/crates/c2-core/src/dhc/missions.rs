@@ -11,6 +11,7 @@
 pub mod state;
 
 use alloc::string::String;
+use alloc::vec;
 use alloc::vec::Vec;
 
 use c2_formats::mission::{Escape, Mission, MissionRules};
@@ -197,7 +198,12 @@ impl Missions {
             weapons: m.weapons.clone(),
             equipment: m.equipment.clone(),
             limit_s: m.time_limit,
-            entries: e.entries.clone(),
+            // A spawn pin is the mission's one start, snapped to dry ground
+            // when the hunt starts.
+            entries: match m.spawn_pin {
+                Some(c) => vec![[c[0] as f32, c[1] as f32]],
+                None => e.entries.clone(),
+            },
             exits: e.exits.clone(),
             zone: m.extract_zone.map(|z| MissionZone {
                 cell: [z.cell[0] as f32, z.cell[1] as f32],
@@ -207,6 +213,10 @@ impl Missions {
             trophies: self.trophies(i),
             escape_normal: self.escape(i) == Escape::Normal,
             kind: m.kind.clone(),
+            pins: m.pins.clone(),
+            roster: m.roster.clone(),
+            ambients: m.ambients,
+            weapon_limits: m.weapon_limits.clone(),
         })
     }
 

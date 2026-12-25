@@ -75,7 +75,7 @@ fn start_capped(kind: MissionKind, limit_s: u32, cap: usize) -> (Area, Hunt) {
         kind,
         ..MissionPlan::default()
     };
-    h.start_mission(plan, cap);
+    h.start_mission(&area, plan, cap);
     (area, h)
 }
 

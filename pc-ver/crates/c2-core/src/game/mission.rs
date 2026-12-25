@@ -35,8 +35,9 @@ use crate::portable_math::FloatMath;
 #[cfg(not(feature = "std"))]
 use alloc::{boxed::Box, string::String, vec::Vec};
 
-use c2_formats::mission::{Kill, MissionKind, TrophyFinish};
+use c2_formats::mission::{DinoPin, Kill, MissionKind, RosterFilter, TrophyFinish, WeaponLimit};
 
+mod loadout;
 mod place;
 mod waves;
 
@@ -75,7 +76,7 @@ pub struct MissionPlan {
     pub equipment: Vec<String>,
     /// Seconds; 0: no limit.
     pub limit_s: u32,
-    /// Where the hunter may start, cells.
+    /// Where the hunter may start, cells (a `spawn_pin` is the only entry).
     pub entries: Vec<[f32; 2]>,
     /// Where the hunter may leave, cells.
     pub exits: Vec<[f32; 2]>,
@@ -87,6 +88,16 @@ pub struct MissionPlan {
     pub escape_normal: bool,
     /// What wins the mission and, for a horde or a defend, its waves.
     pub kind: MissionKind,
+    /// Dinosaurs placed at exact cells when the mission starts.
+    pub pins: Vec<DinoPin>,
+    /// Which species the wildlife may be; none: all of them.
+    pub roster: Option<RosterFilter>,
+    /// Whether ambient animals are on, overriding the roster; none: as the
+    /// roster says.
+    pub ambients: Option<bool>,
+    /// The rounds and tranquilizer setting of each weapon; a weapon not
+    /// listed keeps the game's own.
+    pub weapon_limits: Vec<WeaponLimit>,
 }
 
 impl MissionPlan {
@@ -152,15 +163,17 @@ fn same(a: &str, b: &str) -> bool {
 }
 
 impl Hunt {
-    /// Starts the mission `plan` on this hunt: the weapons locked to the
-    /// mission's. Not in a survival, the trophy room or an observer's hunt.
-    /// `wave_cap` is the most wave animals alive at once (a horde's or a
-    /// defend's); [`ALIVE_MAX`] on PC, Android and Wii U.
+    /// Starts the mission `plan` on `area` (this hunt's map): the weapons
+    /// locked to the mission's, with the mission's rounds and tranquilizer
+    /// setting, its roster, and its pinned dinosaurs placed. Not in a
+    /// survival, the trophy room or an observer's hunt. `wave_cap` is the
+    /// most wave animals alive at once (a horde's or a defend's);
+    /// [`ALIVE_MAX`] on PC, Android and Wii U.
     ///
     /// Ammunition and supplies come back between missions, not during one:
     /// every mission starts with its full loadout (a new hunt does), and a
     /// mission gets no ammunition drops from the hardcore rules.
-    pub fn start_mission(&mut self, plan: MissionPlan, wave_cap: usize) {
+    pub fn start_mission(&mut self, area: &Area, plan: MissionPlan, wave_cap: usize) {
         if self.survival.is_some() || self.opts.trophy || self.opts.observer {
             return;
         }
@@ -171,6 +184,7 @@ impl Hunt {
             hc.rules.ammo_drops = 0;
             hc.drops.clear();
         }
+        self.apply_loadout(area, &plan);
         self.mission = Some(Box::new(MissionPlay {
             plan,
             elapsed_ms: 0,
