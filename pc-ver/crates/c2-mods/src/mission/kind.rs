@@ -507,7 +507,10 @@ pub(super) fn check(
         );
     }
     match kind {
-        Kind::Trophy => check_trophy(m, at, warn),
+        Kind::Trophy => {
+            check_trophy(m, at, warn);
+            check_roster_kills(m, at, warn);
+        }
         Kind::Horde => check_horde(m, at, warn),
         Kind::Extract => check_extract(m, at, warn),
         Kind::Defend => check_defend(m, at, warn),
@@ -532,6 +535,37 @@ fn check_trophy(m: &Mission, at: &str, warn: &mut dyn FnMut(String, String)) {
             format!("{at}.trophy.finish"),
             format!("{other:?} is not on_kill or kill_and_extract; the kills alone win"),
         ),
+    }
+}
+
+/// A kill that the roster removes cannot be made, unless a dinosaur pin of
+/// that species stays on the map (pins are placed after the roster filter).
+/// A trophy has no waves, so its pins are the only other source.
+fn check_roster_kills(m: &Mission, at: &str, warn: &mut dyn FnMut(String, String)) {
+    let Some(r) = m.roster.as_ref() else { return };
+    // The same reading as the game's: a whitelist, when one is set, wins.
+    let allowed = |name: &str| {
+        if r.whitelist.is_empty() {
+            !r.blacklist.iter().any(|n| same(n, name))
+        } else {
+            r.whitelist.iter().any(|n| same(n, name))
+        }
+    };
+    for (j, k) in m.kills.iter().enumerate() {
+        let name = k.name.trim();
+        if k.count == 0 || name.is_empty() || allowed(name) {
+            continue;
+        }
+        if m.dinos.iter().any(|d| same(&d.species, name)) {
+            continue;
+        }
+        warn(
+            format!("{at}.kills[{j}].name"),
+            format!(
+                "the roster removes {name:?}, so this kill cannot be made; \
+                 allow it or pin a dinosaur of it"
+            ),
+        );
     }
 }
 

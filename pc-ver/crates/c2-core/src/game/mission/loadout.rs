@@ -115,22 +115,6 @@ impl Weapons {
             .find(|&i| self.present.has(i) && same(&self.info[i].name, name))
     }
 
-    /// Sets carried weapon `i`'s rounds to `total`, keeping those already
-    /// chambered. The spare magazine is emptied, as the dart split does.
-    fn set_rounds(&mut self, i: usize, total: u32) {
-        let total = total.min(i32::MAX as u32) as i32;
-        if self.info[i].chambers() {
-            let chambered = self.chambered[i].min(total);
-            self.chambered[i] = chambered;
-            self.shots_left[i] = total - chambered;
-            self.ammo_mag[i] = 0;
-            self.mag_shots[i] = 0;
-        } else {
-            self.shots_left[i] = total;
-            self.ammo_mag[i] = 0;
-        }
-    }
-
     /// Whether carried weapon `i` may fire tranquilizers.
     fn set_tranq(&mut self, i: usize, on: bool) {
         self.info[i].allow_tranq = on;

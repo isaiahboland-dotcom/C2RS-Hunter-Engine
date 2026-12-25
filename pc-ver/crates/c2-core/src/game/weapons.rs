@@ -156,6 +156,9 @@ pub struct Weapons {
     pub darts: Vec<bool>,
     pub(super) stash: Vec<super::ammo_kinds::Stash>,
     pub(super) multi: bool,
+    /// A mission's ammo limit per weapon (its total rounds). A refill tops
+    /// the weapon up to this, not to its full load. None: the full load.
+    pub(super) round_cap: Vec<Option<u32>>,
 }
 
 impl Weapons {
@@ -190,6 +193,7 @@ impl Weapons {
             darts: vec![false; n],
             stash: vec![Default::default(); n],
             multi: false,
+            round_cap: vec![None; n],
         };
         let mut first = None;
         for i in 0..n.min(Bits::LEN) {
@@ -238,6 +242,23 @@ impl Weapons {
         }
     }
 
+    /// Sets carried weapon `i`'s rounds to `total`, keeping those already
+    /// chambered. The spare magazine is emptied, as the dart split does.
+    pub(super) fn set_rounds(&mut self, i: usize, total: u32) {
+        self.round_cap[i] = Some(total);
+        let total = total.min(i32::MAX as u32) as i32;
+        if self.info[i].chambers() {
+            let chambered = self.chambered[i].min(total);
+            self.chambered[i] = chambered;
+            self.shots_left[i] = total - chambered;
+            self.ammo_mag[i] = 0;
+            self.mag_shots[i] = 0;
+        } else {
+            self.shots_left[i] = total;
+            self.ammo_mag[i] = 0;
+        }
+    }
+
     /// Every carried weapon back to the ammo it started with (not in the
     /// original: the 3DS "extra ammo" gear, unlimited survival ammo).
     pub fn resupply(&mut self) {
@@ -248,7 +269,9 @@ impl Weapons {
         }
         for i in 0..self.info.len().min(Bits::LEN) {
             if self.present.has(i) {
-                if self.info[i].chambers() {
+                if let Some(total) = self.round_cap[i] {
+                    self.set_rounds(i, total);
+                } else if self.info[i].chambers() {
                     // Topped up, keeping what is chambered.
                     let c = self.chambered[i];
                     self.refill(i, false);

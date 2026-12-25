@@ -327,6 +327,49 @@ fn a_zone_trophy_needs_no_exit() {
 }
 
 #[test]
+fn a_roster_that_removes_a_kill_species_is_flagged() {
+    let w = world(
+        "[[settings.world.missions]]\nid = \"t\"\narea = \"Vengar\"\nentries = [\"beach\"]\n\
+         animals = [\"Moa\", \"Rex\"]\nweapons = [\"Shotgun\"]\nkills = [{ name = \"Moa\", count = 1 }]\n\
+         exits = [\"pad\"]\n[settings.world.missions.roster]\nblacklist = [\"moa\"]\n",
+    );
+    let w = warnings(&w);
+    assert!(
+        w.iter()
+            .any(|(k, m)| k.ends_with("kills[0].name") && m.contains("cannot be made")),
+        "{w:?}"
+    );
+}
+
+#[test]
+fn a_whitelist_without_the_kill_species_is_flagged_and_a_pin_clears_it() {
+    let base = "[[settings.world.missions]]\nid = \"t\"\narea = \"Vengar\"\nentries = [\"beach\"]\n\
+         animals = [\"Moa\", \"Rex\"]\nweapons = [\"Shotgun\"]\nkills = [{ name = \"Moa\", count = 1 }]\n\
+         exits = [\"pad\"]\n[settings.world.missions.roster]\nwhitelist = [\"Rex\"]\n";
+    let flagged = warnings(&world(base));
+    assert!(flagged.iter().any(|(k, _)| k.ends_with("kills[0].name")));
+    let pinned =
+        format!("{base}[[settings.world.missions.dinos]]\nat = [50, 60]\nspecies = \"Moa\"\n");
+    let clear = warnings(&world(&pinned));
+    assert!(
+        !clear.iter().any(|(k, _)| k.ends_with("kills[0].name")),
+        "{clear:?}"
+    );
+}
+
+#[test]
+fn a_roster_that_keeps_the_kill_species_is_not_flagged() {
+    let w = world(
+        "[[settings.world.missions]]\nid = \"t\"\narea = \"Vengar\"\nentries = [\"beach\"]\n\
+         animals = [\"Moa\", \"Rex\"]\nweapons = [\"Shotgun\"]\nkills = [{ name = \"Moa\", count = 1 }]\n\
+         exits = [\"pad\"]\n[settings.world.missions.roster]\nwhitelist = [\"MOA\"]\n",
+    );
+    assert!(!warnings(&w)
+        .iter()
+        .any(|(k, _)| k.ends_with("kills[0].name")));
+}
+
+#[test]
 fn a_kill_and_extract_trophy_without_a_zone_needs_its_exit() {
     let w = world(
         "[[settings.world.missions]]\nid = \"t\"\narea = \"Vengar\"\nentries = [\"beach\"]\n\

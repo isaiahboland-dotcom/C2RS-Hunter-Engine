@@ -50,7 +50,7 @@ Treatments:
 | `[settings.dhc]` | DHC OS terminal rules: discovery, licence costs, island allow-lists, map groups (Worlds) and their exclusive animals and weapons ([MODDING.md](MODDING.md#dhc-os-terminal-rules)) | **Off** (no `_DHC.TXT`; the terminal never shows) |
 | `[settings.world]` | zones, player starts and extraction points on the maps ([MODDING.md](MODDING.md#map-rules-zones-player-starts-and-extraction-points)) | **Off** (no `_WORLD.TXT`) |
 | `[settings.world.ecosystem]` | which animals appear in which zone, caps and containment ([MODDING.md](MODDING.md#spawn-ecosystem)) | **Off** (no `eco` lines in `_WORLD.TXT`) |
-| `[[settings.world.missions]]` | fixed challenges, easy or hard, on those points ([MODDING.md](MODDING.md#missions)) | **Off** (with `[settings.world]`) |
+| `[[settings.world.missions]]` | fixed challenges, easy or hard, on those points; `type` picks trophy, horde, extract or defend ([Mission kinds](#mission-kinds), [MODDING.md](MODDING.md#missions)) | **Off** (with `[settings.world]`) |
 | `[settings.world.mission_rules]` | unlock, price, trophy, escape and colour rules on every mission | Hard after easy, hard price 200, easy free, trophies per mission, leaving early fails |
 | `[[settings.rules.areas]]` | per-area huntable caps | **Off** |
 | `[[settings.rules.secrets]]` | secret animals spawned per area | **Off** |
@@ -68,6 +68,48 @@ on. The others (`mobile_radar`, `secret_dinos`, `secret_radar`, or a feature for
 game enhanced; in a classic session the player's
 own value applies to the settings they name, or the default where the table
 below says **Off**.
+
+## Mission kinds
+
+Each `[[settings.world.missions]]` entry has a `type` that says what wins it:
+`trophy` (the default when unset), `horde`, `extract` or `defend`. Each kind
+has its own table, and the keys shared by every kind are listed after it. The
+behaviour of each kind is described in [MODDING.md](MODDING.md#mission-kinds).
+
+**Schema 4.** A mission that uses a `type` other than `trophy`, a kind table
+or any shared key below needs `[recipe] schema = 4`. The writer sets it when
+it writes such a recipe. A recipe that uses none of them does not need it.
+
+Keys in a kind's table (`[settings.world.missions.<kind>]`); a table that
+belongs to another kind is ignored with a warning:
+
+| Kind | Key | Values | Unset |
+|---|---|---|---|
+| `trophy` | `finish` | `on_kill` (the kills alone; exits ignored) or `kill_and_extract` (the kills and the extraction) | the kills, and an exit when the mission has one |
+| `horde` | `wave_every` | seconds, 5 to 600 | 30 |
+| `horde` | `resupply` | seconds, 0 to 3600; refills top each gun up to its weapon limit | none |
+| `horde` | `finish` | `timer`, `kills` or `extract` | `timer` |
+| `horde` | `kill_count` | 1 to 99; with `finish = "kills"` | the clock wins |
+| `horde`, `defend` | `pool` | `[{ from_wave = 1 to 99, species = "..." }]`; a species joins the waves from its `from_wave` on | none |
+| `horde`, `extract` | `boss` | `species`; `at = [x, z]`; `speed` 10 to 300 (percent); `health` `"one-shot"` or `"invincible"`, or `health_pct` 1 to 1000 (percent) | no boss; speed 100, health 100 percent |
+| `defend` | `wave_every`, `resupply` | as for `horde` | as for `horde` |
+| `defend` | `guard` | `{ shape = "circle", at = [x, z], radius = 1 to 1024 }` or `{ shape = "polygon", points = [[x, z], ...] }` (three or more cells) | required: without it the mission is skipped |
+| `defend` | `spawn` | the same shapes as `guard` | the game's choice, outside the guard |
+
+Keys shared by every kind, in the mission's own table:
+
+| Key | Values | Unset |
+|---|---|---|
+| `type` | `trophy`, `horde`, `extract` or `defend` (any case) | `trophy`; any other word skips the mission |
+| `time_limit` | seconds | trophy and extract: no limit; horde and defend: 300 (0 is also 300, with a warning) |
+| `start_at` | `[x, z]`, the hunter's cell | the first entry |
+| `dinos` | `[{ at = [x, z], species = "..." }]`, pinned at the centre of the cell | none |
+| `ambients` | `true` or `false` (`false` removes the ambient animals) | the roster decides |
+| `weapon_limits` | `[{ name = "...", ammo = 1 to 9999, tranq = true or false }]` | the game's own rounds and dart setting |
+| `roster` | `{ whitelist = [...] }` or `{ blacklist = [...] }`; the whitelist wins when both are set | no filter: the map's own wildlife |
+| `zone` | `{ at = [x, z], radius = 1 to 64, hold = 0 to 600 }` (radius in cells, default 6; hold in seconds, default 0) | no zone; exits serve as the extraction |
+
+Play Vanilla leaves missions out with the rest of `[settings.world]`.
 
 ## Player settings (`c2rs.cfg`)
 

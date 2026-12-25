@@ -87,7 +87,7 @@ fn lines(s: &MissionStatus) -> Vec<Line> {
     if s.shows_exit() {
         out.push(match (s.has_exits(), s.exit_open) {
             (false, _) => Line {
-                text: "No exit: the kills end it".into(),
+                text: "No exit: the trophies end it".into(),
                 ink: LO(),
             },
             (true, true) => Line {
@@ -217,7 +217,7 @@ mod tests {
         s.exit_wins = false;
         s.exits = 2;
         let l = lines(&s);
-        assert!(l.iter().any(|x| x.text == "No exit: the kills end it"));
+        assert!(l.iter().any(|x| x.text == "No exit: the trophies end it"));
         assert!(!l.iter().any(|x| x.text.starts_with("Exit")));
     }
 
@@ -230,7 +230,7 @@ mod tests {
         s.weapons = vec!["x".repeat(80)];
         let l = lines(&s);
         assert!(l.iter().any(|x| x.text == "No time limit"));
-        assert!(l.iter().any(|x| x.text == "No exit: the kills end it"));
+        assert!(l.iter().any(|x| x.text == "No exit: the trophies end it"));
         assert!(l.iter().any(|x| x.text == "No kills to make"));
         let gear = l.last().unwrap();
         assert_eq!(gear.text.chars().count(), LINE_CHARS);
