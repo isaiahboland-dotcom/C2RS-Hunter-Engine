@@ -563,7 +563,13 @@ impl Menu {
             } else {
                 &e.mission.title
             };
-            c.text(&self.font, tx, at.y + 4.0, 26.0, ink, name);
+            // A horde or a defend: its kind before the name.
+            let mut name_x = tx;
+            if let Some(kind) = row.kind {
+                c.text(&self.font, name_x, at.y + 4.0, 26.0, ink, kind);
+                name_x += measure(&self.font, 26.0, kind) + 14.0;
+            }
+            c.text(&self.font, name_x, at.y + 4.0, 26.0, ink, name);
             let join = |v: &[String], none: &str| {
                 if v.is_empty() {
                     String::from(none)

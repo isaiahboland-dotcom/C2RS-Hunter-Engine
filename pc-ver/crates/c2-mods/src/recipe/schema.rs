@@ -14,7 +14,7 @@
 use super::Recipe;
 
 /// The newest recipe format this build reads.
-pub const SCHEMA: u32 = 3;
+pub const SCHEMA: u32 = 4;
 
 /// The format a recipe is written as unless it needs a newer one.
 pub const FIRST: u32 = 1;
@@ -28,13 +28,22 @@ fn invalid(msg: String) -> toml::de::Error {
 }
 
 impl Recipe {
-    /// The oldest schema that holds what this recipe uses: 3 for a lock on
+    /// The oldest schema that holds what this recipe uses: 4 for a mission
+    /// kind or a mission setting that only kinds bring, 3 for a lock on
     /// blood or the death animation, 2 for the species registry's score
     /// scaling (P6), custom rarity (P7), cross-mod links (P9) and skin
     /// placements and merges (D53), else 1. An older build refuses such a
     /// recipe instead of ignoring them: those change gameplay, and an older
     /// launcher saving a locked recipe would drop the lock.
     pub fn needed_schema(&self) -> u32 {
+        if self
+            .settings
+            .world
+            .as_ref()
+            .is_some_and(|w| w.missions.iter().any(|m| m.uses_kinds()))
+        {
+            return 4;
+        }
         if !self.settings.rules.locks.content().list().is_empty() {
             return 3;
         }
@@ -116,15 +125,16 @@ mod tests {
 
     #[test]
     fn a_newer_schema_is_refused_naming_both() {
-        let e = Recipe::parse(&format!("{MIN}schema = 4\n"))
+        let e = Recipe::parse(&format!("{MIN}schema = 5\n"))
             .err()
             .map(|e| e.to_string());
         let e = e.unwrap_or_default();
-        assert!(e.contains("schema = 4") && e.contains("schema 3"), "{e}");
+        assert!(e.contains("schema = 5") && e.contains("schema 4"), "{e}");
         assert!(Recipe::parse(&format!("{MIN}schema = 0\n")).is_err());
         assert!(Recipe::parse(&format!("{MIN}schema = 1\n")).is_ok());
         assert!(Recipe::parse(&format!("{MIN}schema = 2\n")).is_ok());
         assert!(Recipe::parse(&format!("{MIN}schema = 3\n")).is_ok());
+        assert!(Recipe::parse(&format!("{MIN}schema = 4\n")).is_ok());
     }
 
     #[test]

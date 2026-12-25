@@ -1,6 +1,6 @@
 //! The mission HUD's figures, lines and views.
 
-use crate::game::mission_hud::{clock, HudView, MissionStatus};
+use crate::game::mission_hud::{clock, HudView, MissionStatus, WaveStatus};
 use crate::game::MissionPlan;
 use alloc::{string::String, vec, vec::Vec};
 use c2_formats::mission::Kill;
@@ -45,6 +45,11 @@ fn status() -> MissionStatus {
         weapons: plan.weapons.clone(),
         equipment: plan.equipment.clone(),
         exit_open: false,
+        kind: None,
+        waves: None,
+        zone: false,
+        exit_wins: true,
+        zone_hold_s: None,
     }
 }
 
@@ -59,6 +64,27 @@ fn lines_show_kills_time_gear_and_exit() {
     assert_eq!(l[5], "Guns: Rifle");
     assert_eq!(l[6], "Gear: Camo");
     assert_eq!(l[7], "Exit: locked until trophies met");
+}
+
+#[test]
+fn an_on_kill_trophy_says_the_kills_end_it_whatever_its_exits() {
+    let mut s = status();
+    s.exit_wins = false;
+    assert!(s.shows_exit() && !s.has_exits());
+    let text: Vec<String> = s.lines().into_iter().map(|l| l.text).collect();
+    assert!(text.contains(&String::from("No exit: the trophies end it")));
+    assert!(!text.iter().any(|t| t.starts_with("Exit:")));
+}
+
+#[test]
+fn a_zone_has_no_exit_line_even_with_exits() {
+    let mut s = status();
+    s.zone = true;
+    assert!(!s.shows_exit());
+    assert!(!s
+        .lines()
+        .iter()
+        .any(|l| l.text.starts_with("Exit") || l.text.starts_with("No exit")));
 }
 
 #[test]
@@ -98,4 +124,39 @@ fn views_switch_and_never_stay_without_a_mission() {
     assert_eq!(HudView::Status.back(), HudView::Normal);
     assert_eq!(HudView::Status.now(true), HudView::Status);
     assert_eq!(HudView::Status.now(false), HudView::Normal);
+}
+
+#[test]
+fn wave_lines_show_the_next_wave_resupply_and_wave_kills() {
+    let mut s = status();
+    s.kind = Some("Horde");
+    s.kills.clear();
+    s.exits = 0;
+    s.waves = Some(WaveStatus {
+        next_wave: Some((3, 40)),
+        refill_in: Some(70),
+        wave_kills: Some((4, 10)),
+    });
+    let l: Vec<String> = s.lines().into_iter().map(|l| l.text).collect();
+    assert_eq!(l[1], "Horde");
+    assert_eq!(l[2], "Wave 3 in 0:40");
+    assert_eq!(l[3], "Resupply in 1:10");
+    assert_eq!(l[4], "Wave kills 4/10");
+    assert_eq!(l[5], "Time: 2:05 of 5:00");
+    assert!(!l
+        .iter()
+        .any(|t| t.starts_with("Exit") || t.starts_with("Kills")));
+}
+
+#[test]
+fn a_wave_kill_goal_is_met_when_its_count_is() {
+    let mut s = status();
+    s.waves = Some(WaveStatus {
+        next_wave: None,
+        refill_in: None,
+        wave_kills: Some((10, 10)),
+    });
+    let l = s.lines();
+    let at = l.iter().position(|x| x.text == "Wave kills 10/10");
+    assert_eq!(at.map(|i| l[i].met), Some(Some(true)));
 }

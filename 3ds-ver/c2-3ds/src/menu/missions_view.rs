@@ -23,6 +23,8 @@ pub enum Bar {
 pub struct RowView {
     /// Index into [`Missions::list`].
     pub index: usize,
+    /// The kind's label before the title (`Horde`, `Defend`).
+    pub kind: Option<&'static str>,
     pub title: String,
     /// The allowed guns and equipment, one line.
     pub gear: String,
@@ -63,6 +65,14 @@ pub fn gear_line(m: &Mission) -> String {
     }
 }
 
+/// A row's name: its kind, then its title (`Horde  Last Stand`).
+pub fn titled(row: &RowView) -> String {
+    match row.kind {
+        Some(kind) => format!("{kind}  {}", row.title),
+        None => row.title.clone(),
+    }
+}
+
 /// The rows of the easy (`hard` false) or hard tab, in order.
 pub fn rows(missions: &Missions, state: &State, cat: &Catalog, hard: bool) -> Vec<RowView> {
     missions
@@ -75,6 +85,7 @@ pub fn rows(missions: &Missions, state: &State, cat: &Catalog, hard: bool) -> Ve
             let failed = rec.is_some_and(|r| r.failed);
             RowView {
                 index,
+                kind: c2_core::game::mission_hud::kind_label(&m.kind),
                 title: m.label().into(),
                 gear: gear_line(m),
                 bar: match (done, failed) {

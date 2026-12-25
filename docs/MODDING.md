@@ -1323,16 +1323,18 @@ left out).
 ### Missions
 
 A mission is a fixed challenge on one area: the recipe sets the time of day,
-the animals on the map, the weapons and the equipment; the hunter enters by
-one of the mission's entry points, makes the kills it asks for and leaves by
-one of its exit points. Missions are part of `[settings.world]` and use its
-player starts and extraction points.
+the animals on the map, the weapons and the equipment, and the mission's `type`
+says what wins it (`trophy`, `horde`, `extract` or `defend`; see
+[Mission kinds](#mission-kinds)). The default, a trophy mission, has the hunter
+enter by one of the mission's entry points, make the kills it asks for and
+leave by one of its exit points. Missions are part of `[settings.world]` and
+use its player starts and extraction points.
 
 **Where they play.** PC and Android list missions in the DHC OS terminal (Missions entry, an Easy and a Hard
 tab of rows) and in the original PC menu under `MORE` (a button below the others, then a page with `MISSIONS` and `BACK`); the 3DS and the Wii U have a `MISSIONS` entry on their title pages, in both looks, with the same tabs and rows (touch on the 3DS; D-pad or GamePad touch on the Wii U); each is offered only when the pack has a mission this build can play. A row shows the mission's dinosaur pictures (the game's menu pictures; none: the name
 alone), its locked guns and equipment, and a bar: empty until completed, then the recipe's green; a mission tried and failed glows red. Completed missions grey their pictures and stay replayable. The 3DS leaves out the missions its memory plan cannot hold (the build names them and goes on), so its list shows only what the pack holds; its rows are text (name, guns and gear, bar) and the focused mission's picture is on the top screen. The Wii U keeps every mission its game lists and has no such skip. VR missions are not built yet.
 
-Missions come in two types. **Easy** missions cost no points and are open. A **hard** mission is unlocked once, for a
+Each mission is easy or hard, whatever its kind. **Easy** missions cost no points and are open. A **hard** mission is unlocked once, for a
 flat price (200 points) plus the balance price of the weapons and equipment locked to it, and stays locked until every
 easy mission is completed. The unlock is a permanent spend of the hunter's points: after it, playing, replaying and
 failing the mission cost nothing, and completing one awards no points. An unlock may not take the account below the
@@ -1342,8 +1344,8 @@ time" box kept per hunter. DHC OS hunts are unaffected: their points are a per-h
 are the same on every platform. Per hunter and mission, the record keeps unlocked, completed, tried-and-failed and the
 best time (in the hunter's record file beside the save).
 
-**How a mission plays.** The hunter starts at one of the mission's entry points, with only the mission's weapons and
-equipment (none listed: none). Kills count against the `kills` list: a named requirement counts that animal, an unnamed
+**How a trophy mission plays.** The hunter starts at one of the mission's entry points, with only the mission's weapons
+and equipment (none listed: none). Kills count against the `kills` list: a named requirement counts that animal, an unnamed
 one counts any of the mission's animals; an animal the mission does not list never counts, and tranquilized animals do
 not. Once the kills are met, walking to one of the mission's exit points completes it (a mission without kills
 completes at the exit; one on an area without extraction points completes when the kills are met). The time limit
@@ -1351,7 +1353,9 @@ runs with the game and stops while it is paused. Dying, running out of time or l
 (`escape = "fail"`, the default); trying again is free. A mission with `escape = "normal"` lets the hunter leave at any
 point by the ordinary exit instead: that is no failed try, no points are spent or refunded, nothing reaches the trophy
 room and the best time is unchanged. Dying and running out of time still fail it. The trophy room is saved only when
-the mission's `trophies` and the recipe-wide trophies switch are both on.
+the mission's `trophies` and the recipe-wide trophies switch are both on. The
+kill and exit rules above are the trophy mission's own; the failure, escape and
+time-limit rules apply to every kind.
 
 **The mission HUD.** The 3DS and the Wii U show a **Mission** touch button during a mission hunt only (on the 3DS at
 the top right of the bottom screen's map; on the Wii U at the top of the GamePad's map). It swaps the bottom screen
@@ -1389,7 +1393,11 @@ kills = [
   word or is used before, it is left out of the build and warned about.
 - Also warned about and kept: an unknown time, animal, weapon or equipment
   name; no animals or weapons; no kill required (reaching an exit then
-  completes it); a kill of an animal the mission does not list; a count or
+  completes it); a kill of an animal the mission does not list; a kill of an
+  animal the roster removes, or an ambient animal that `ambients = false` removes,
+  unless a pinned dinosaur of that species is set (the kill cannot be made
+  otherwise; `ambients = true` keeps an ambient animal whatever the roster says);
+  a count or
   time limit out of range (clamped); a requirement that names no mission,
   itself, or a mission that requires it back; every mission requiring another
   (none offered at the start); with `min_extraction_gap`, no exit far enough
@@ -1442,12 +1450,178 @@ kills = [
   their own entry and exit points. Regular and hardcore single-player hunts do
   not read it yet.
 
+#### Mission kinds
+
+`type` names what wins a mission. Unset, it is `trophy`. A mission that sets
+`type` (even `trophy`), a kind table or a shared kind key needs recipe schema 4,
+which the writer sets; the key list is in
+[Mission kinds](RECIPE-SETTINGS.md#mission-kinds) of the recipe settings. A
+recipe without them keeps its earlier schema, so older builds still open it. An
+older build refuses a schema 4 recipe as a whole, naming both numbers.
+
+| `type` | Won by | Its table | Clock |
+|---|---|---|---|
+| `trophy` (default) | Its `kills`. With `finish` unset: the kills, and an exit when the mission has one. `finish = "on_kill"`: the kills alone, exits ignored. `finish = "kill_and_extract"`: the kills and the extraction (the zone, or an exit). | `[...missions.trophy]` | `time_limit`, if set; 0 is no limit |
+| `horde` | Its `finish`: the clock (`timer`, the default), a count of kills (`kills`), or its extraction (`extract`). | `[...missions.horde]`, with an optional `[...missions.horde.boss]` | `time_limit`; unset or 0: 300 seconds |
+| `extract` | Reaching its extraction: the zone, held for its `hold` seconds, or an exit when there is no zone. The zone wins when both exist. | `[...missions.extract]`, with an optional `[...missions.extract.boss]` | `time_limit`, if set; 0 is no limit |
+| `defend` | Its clock: the hunter holds the guarded area until it runs out. | `[...missions.defend]` with `guard` and an optional `spawn` | `time_limit`; unset or 0: 300 seconds |
+
+A kind's table is ignored, with a warning, when `type` names another kind. A
+trophy needs an entry. A trophy with no zone and a `kill_and_extract` or unset
+finish needs an exit; an `on_kill` trophy and a trophy with a zone do not. An
+extract needs a zone or an exit, and a defend needs a `guard`; without them the
+mission is skipped. A horde's `finish = "extract"` needs an exit or a zone, and
+otherwise the clock wins.
+
+- **Horde.** Wave `n` comes at `n × wave_every` seconds (5 to 600, default 30),
+  whether or not the last wave is dead. A wave is one animal of each `pool`
+  species that has joined by then (`from_wave`, 1 to 99). At most 12 wave
+  animals are alive at once on PC, Android and Wii U, and 6 on the 3DS (code
+  constants, not settings). Waves come straight at the hunter. A `kills` horde
+  is won on its wave kills, and ambient animals of the same species do not count.
+- **Horde and defend refills.** `resupply` seconds between refills (0 to 3600;
+  0 or unset: none). A refill tops each of the mission's guns up to its
+  `weapon_limits` ammo, or to the game's full load when that gun has no limit.
+- **Boss.** `species` is required. `at` places it at that cell; unset, it comes
+  with wave 1 (horde) or with the start (extract). `speed` is a percent of the
+  species' speed (10 to 300, default 100). `health` is `"one-shot"` (it is left
+  with 1 health) or `"invincible"` (it takes no damage); otherwise `health_pct`
+  scales its health (1 to 1000 percent, default 100).
+- **Defend.** Waves path round the ground and buildings, not straight at the
+  hunter. A drawn `spawn` area is where they start; unset, they start outside
+  the guard, at least one cell of clear ground from it. The guarded area is
+  drawn on the map view, and the launcher shows this warning beside the picker:
+  "Mode specifically designed for maps with actual buildings, otherwise you'll
+  be defending trees—make sure to draw the area on the map view of the area you
+  are guarding!"
+- **Extract boss.** It paths round the ground, as defend waves do, and it is not
+  a wave, so the wave cap does not count it.
+
+```toml
+[[settings.world.missions]]
+id = "rex-trophy"
+area = "Vengar Peninsula"
+entries = ["beach"]
+exits = ["pad"]
+animals = ["Tyrannosaurus Rex"]
+weapons = ["Shotgun"]
+kills = [{ name = "Tyrannosaurus Rex", count = 1 }]
+
+[settings.world.missions.trophy]
+finish = "kill_and_extract"      # "on_kill" or "kill_and_extract"; unset: the kills, and an exit when there is one
+```
+
+```toml
+[[settings.world.missions]]
+id = "night-horde"
+area = "Vengar Peninsula"
+type = "horde"
+time = "night"
+entries = ["beach"]
+animals = ["Velociraptor", "Tyrannosaurus Rex"]
+weapons = ["Shotgun", "Rifle"]
+weapon_limits = [{ name = "Shotgun", ammo = 10 }]
+time_limit = 300                 # unset or 0: 300 seconds
+
+[settings.world.missions.horde]
+wave_every = 30                  # seconds between waves (5-600, default 30)
+resupply = 120                   # seconds between refills (0-3600); 0 or unset: none
+finish = "kills"                 # "timer" (default), "kills" or "extract"
+kill_count = 10                  # 1-99, with finish = "kills"
+pool = [
+    { from_wave = 1, species = "Velociraptor" },
+    { from_wave = 4, species = "Tyrannosaurus Rex" },
+]
+
+[settings.world.missions.horde.boss]
+species = "Tyrannosaurus Rex"
+speed = 150                      # percent of the species' speed (10-300, default 100)
+health = "one-shot"              # "one-shot", "invincible", or health_pct (1-1000, default 100)
+```
+
+```toml
+[[settings.world.missions]]
+id = "reach-the-pad"
+area = "Vengar Peninsula"
+type = "extract"
+entries = ["beach"]
+animals = ["Velociraptor"]
+weapons = ["Rifle"]
+zone = { at = [300, 400], radius = 6, hold = 10 }   # cells (1-64, default 6); hold in seconds (0-600)
+
+[settings.world.missions.extract.boss]
+species = "Tyrannosaurus Rex"
+at = [320, 380]                  # optional
+```
+
+```toml
+[[settings.world.missions]]
+id = "hold-the-camp"
+area = "Vengar Peninsula"
+type = "defend"
+time = "day"
+entries = ["beach"]
+animals = ["Velociraptor"]
+weapons = ["Shotgun"]
+time_limit = 300                 # unset or 0: 300 seconds
+
+[settings.world.missions.defend]
+wave_every = 45
+resupply = 90
+pool = [{ from_wave = 1, species = "Velociraptor" }]
+guard = { shape = "circle", at = [200, 210], radius = 12 }   # radius 1-1024 cells
+spawn = { shape = "polygon", points = [[40, 40], [60, 40], [60, 60]] }   # optional; three or more cells
+```
+
+#### Pinned cells, roster and weapon limits
+
+These keys apply to every kind, in the mission's own table (`[[settings.world.missions]]`).
+
+- `start_at = [x, z]`: the hunter starts on this cell, snapped to dry ground as an
+  entry is, instead of at an entry. Unset, the first entry is used. A cell off the
+  map is ignored.
+- `dinos = [{ at = [x, z], species = "..." }]`: each animal is placed at the centre
+  of its cell when the mission starts, after the roster, and the roster does not
+  remove it. A pin counts toward kills. A pin on a cell that cannot stand (water,
+  steep ground, or off the walkable map) is left out and logged, and the build
+  check reports it.
+- `ambients = true | false`: whether the ambient animals (AI below 10) are on.
+  `false` removes them. Unset, the roster decides.
+- `roster = { whitelist = [...] }` or `roster = { blacklist = [...] }`: limits the
+  wildlife to the listed species, or removes them. A whitelist wins when both are
+  set. The roster does not filter wave animals or pins.
+- `weapon_limits = [{ name = "...", ammo = 1..9999, tranq = true | false }]`: sets
+  the weapon's total rounds at the start, keeping any chambered round; the spare
+  magazine is emptied. `tranq` sets whether it may fire darts. A `name` that is not one of
+  the mission's `weapons` is ignored with a warning, and a limit on a weapon the
+  hunter does not carry is skipped.
+- `zone = { at = [x, z], radius = 1..64, hold = 0..600 }`: the extraction zone.
+  `radius` is in cells (default 6) and `hold` in seconds. The hunter must stay in
+  the zone for `hold` seconds, and leaving it restarts the hold. A zone wins over
+  exits when a mission has both.
+
+```toml
+[[settings.world.missions]]
+id = "close-quarters"
+area = "Vengar Peninsula"
+entries = ["beach"]
+animals = ["Velociraptor", "Tyrannosaurus Rex"]
+weapons = ["Shotgun"]
+kills = [{ name = "Tyrannosaurus Rex", count = 1 }]
+start_at = [120, 80]
+ambients = false
+weapon_limits = [{ name = "Shotgun", ammo = 10, tranq = false }]
+dinos = [{ at = [140, 90], species = "Tyrannosaurus Rex" }]
+roster = { whitelist = ["Velociraptor", "Tyrannosaurus Rex"] }
+zone = { at = [150, 95], radius = 6, hold = 5 }
+```
+
 **The mission editor.** Recipe editor, Advanced page, **Missions**: add a
 mission (it starts on the area the map editor shows, with every start and
-extraction point drawn there), then set its name, area, time, entry and exit
-points, animals, weapons, equipment, time limit, the missions that unlock it
-and its kill requirements, its tier (easy or hard) and whether its kills count
-as trophies. A collapsible **Rules on every mission** section above the list
+extraction point drawn there), then set its kind, name, area, time, entry and exit
+points, animals, weapons, equipment, time limit, the missions that unlock it,
+its kill requirements (trophy missions), its tier (easy or hard) and whether
+its kills count as trophies. A collapsible **Rules on every mission** section above the list
 holds the `mission_rules` switches, prices and colours. Each mission lists what
 the validator finds wrong with it. The panel warns when the DHC OS terminal is
 off, because the instance's missions would then be hidden.

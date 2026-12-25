@@ -12,12 +12,15 @@ use alloc::vec::Vec;
 
 use super::{Action, Notice, Outcome, Screen, Terminal};
 use crate::dhc::missions::{Lock, Missions, State};
+use crate::game::mission_hud::kind_label;
 
 /// What the platform draws for one row.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Row {
     /// Index into [`Missions::list`].
     pub index: usize,
+    /// The mission's kind label (`Horde`, `Defend`; none for the others).
+    pub kind: Option<&'static str>,
     pub lock: Option<Lock>,
     /// Points still to pay to unlock it (0: free, or unlocked already).
     pub cost: i32,
@@ -67,6 +70,7 @@ impl Terminal {
                     .and_then(|e| self.mission_state.record(&e.mission.id));
                 Row {
                     index,
+                    kind: m.list.get(index).and_then(|e| kind_label(&e.mission.kind)),
                     lock: m.lock(index, &self.mission_state),
                     cost: m.to_pay(index, &self.cat, &self.mission_state),
                     done: rec.is_some_and(|r| r.done),

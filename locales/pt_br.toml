@@ -1383,7 +1383,7 @@ no_kills_to_make = "Sem troféus exigidos"
 # Shown on: PC, Android
 no_time_limit = "Sem limite de tempo"
 # Shown on: PC, Android
-no_exit_the_kills_end_it = "Sem saída: troféus encerram"
+no_exit_the_trophies_end_it = "Sem saída: troféus encerram"
 exit_open = "Saída: aberta"
 # Shown on: PC, Android
 exit_once_the_kills_are_met = "Saída: abre após os troféus"
