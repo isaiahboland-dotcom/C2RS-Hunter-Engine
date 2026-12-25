@@ -51,6 +51,41 @@ pub(super) fn time_index(m: &Mission) -> usize {
         .unwrap_or(usize::from(fmt::DEFAULT_TIME))
 }
 
+/// The tier, easy or hard, as two tap-sized choices (the PC form's radios).
+fn tier_row(ui: &mut egui::Ui, m: &mut Mission) {
+    ui.label(RichText::new("Tier").color(theme::text()));
+    ui.horizontal(|ui| {
+        for (hard, name) in [(false, "Easy"), (true, "Hard")] {
+            let b = ui.add(
+                egui::Button::selectable(m.hard == hard, name).min_size(egui::vec2(90.0, TOUCH)),
+            );
+            if b.clicked() {
+                m.hard = hard;
+            }
+        }
+    });
+}
+
+/// Leaving early: the recipe's default, a failed try, or a normal exit, as
+/// the PC form's menu offers them.
+fn escape_row(ui: &mut egui::Ui, m: &mut Mission) {
+    ui.label(RichText::new("Leaving early").color(theme::text()));
+    ui.horizontal_wrapped(|ui| {
+        let choices: [(Option<&str>, &str); 3] = [
+            (None, "Recipe default"),
+            (Some("fail"), "Failed try"),
+            (Some("normal"), "Normal exit"),
+        ];
+        for (value, name) in choices {
+            let on = m.escape.as_deref() == value;
+            let b = ui.add(egui::Button::selectable(on, name).min_size(egui::vec2(120.0, TOUCH)));
+            if b.clicked() {
+                m.escape = value.map(str::to_string);
+            }
+        }
+    });
+}
+
 /// Sets the time of day to `TIMES[i]`; the default is stored as empty.
 pub(super) fn set_time(m: &mut Mission, i: usize) {
     m.time = if i == usize::from(fmt::DEFAULT_TIME) || i >= TIMES.len() {
@@ -191,7 +226,13 @@ fn phone_pick(
 /// [`super::missions::mission_ui`]): the id and name, the type, the area and
 /// time, the start, dinosaurs, roster, ambients, weapons and equipment, the
 /// unlocking missions, and last the win and time limit.
-fn editor(ui: &mut egui::Ui, k: usize, m: &mut Mission, o: &Offer) {
+fn editor(
+    ui: &mut egui::Ui,
+    k: usize,
+    m: &mut Mission,
+    o: &Offer,
+    map: &mut dyn FnMut(&mut egui::Ui, &mut Mission, &[String]),
+) {
     let animals_here = o.animals_on(&m.area);
     let equipment: Vec<String> = EQUIPMENT.iter().map(|e| e.to_string()).collect();
     ui.label(RichText::new("Id").color(theme::text()));
@@ -237,6 +278,7 @@ fn editor(ui: &mut egui::Ui, k: usize, m: &mut Mission, o: &Offer) {
             }
         }
     });
+    map(ui, m, &animals_here);
     let entries = ids_on(o.spawns, &m.area);
     let exits = ids_on(o.extractions, &m.area);
     let lists = Lists {
@@ -258,6 +300,8 @@ fn editor(ui: &mut egui::Ui, k: usize, m: &mut Mission, o: &Offer) {
         &equipment,
         "none",
     );
+    tier_row(ui, m);
+    escape_row(ui, m);
     let others: Vec<String> = o
         .ids
         .iter()
@@ -358,14 +402,27 @@ fn kills(ui: &mut egui::Ui, k: usize, m: &mut Mission, offered: &[String]) {
 
 /// The panel's body on the phone, below its heading: the list or one
 /// mission. `area` is the area a new mission starts on.
-pub(super) fn phone_ui(ui: &mut egui::Ui, w: &mut World, names: &Names, o: &Offer, area: &str) {
+/// A mission's map section (see [`super::mission_map::Extras::mission_section`]):
+/// the mission's index, its map and the world it edits.
+pub(super) type MapSection<'a> =
+    dyn FnMut(&mut egui::Ui, &mut World, usize, &mut Mission, &[String]) + 'a;
+
+/// The phone's mission editor. `map` draws a mission's map section.
+pub(super) fn phone_ui(
+    ui: &mut egui::Ui,
+    w: &mut World,
+    names: &Names,
+    o: &Offer,
+    area: &str,
+    map: &mut MapSection<'_>,
+) {
     let id = ui.make_persistent_id("missions-touch");
     let mut view: View = ui.data(|d| d.get_temp(id)).unwrap_or_default();
     if view.open.is_some_and(|i| i >= w.missions.len()) {
         view.open = None;
     }
     match view.open {
-        Some(k) => open_mission(ui, &mut view, w, names, o, k),
+        Some(k) => open_mission(ui, &mut view, w, names, o, k, map),
         None => list(ui, &mut view, w, names, area),
     }
     ui.data_mut(|d| d.insert_temp(id, view));
@@ -378,6 +435,7 @@ fn open_mission(
     names: &Names,
     o: &Offer,
     k: usize,
+    map: &mut MapSection<'_>,
 ) {
     if button(ui, "◀ Missions") {
         view.open = None;
@@ -385,7 +443,9 @@ fn open_mission(
     }
     let mut m = w.missions[k].clone();
     ui.label(RichText::new(label(&m)).color(theme::sand()).strong());
-    editor(ui, k, &mut m, o);
+    editor(ui, k, &mut m, o, &mut |ui, m, animals| {
+        map(ui, &mut *w, k, m, animals)
+    });
     w.missions[k] = m;
     // Findings after the edit, so a fixed field clears at once.
     for f in faults(w, names, k) {
@@ -497,7 +557,7 @@ mod tests {
         let before = m.clone();
         let ctx = egui::Context::default();
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
-            editor(ui, 0, &mut m, &offer);
+            editor(ui, 0, &mut m, &offer, &mut |_, _, _| {});
         });
         out.textures_delta.clear();
         assert_eq!(m, before, "drawing changes nothing");
@@ -625,7 +685,15 @@ mod tests {
         let mut view = View::default();
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
             list(ui, &mut view, &mut w, &names, "Ravan");
-            open_mission(ui, &mut view, &mut w, &names, &offer, 0);
+            open_mission(
+                ui,
+                &mut view,
+                &mut w,
+                &names,
+                &offer,
+                0,
+                &mut |_, _, _, _, _| {},
+            );
         });
         out.textures_delta.clear();
         assert_eq!(w.missions, before);
