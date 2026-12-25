@@ -150,6 +150,21 @@ fn a_trophy_zone_is_made_and_moved_by_the_map() {
 }
 
 #[test]
+fn an_on_kill_trophy_with_a_zone_set_neither_draws_nor_offers_it() {
+    let (mut w, mut m, mut sel) = (world(), mission("trophy"), Selection::default());
+    tap(&mut w, &mut m, &mut sel, Put::Zone, [200.0, 210.0]);
+    assert!(shown_zone(&m).is_some(), "no finish: the zone is drawn");
+    for (finish, shown) in [("kill_and_extract", true), ("on_kill", false)] {
+        m.trophy = Some(Trophy {
+            finish: Some(finish.into()),
+        });
+        assert_eq!(shown_zone(&m).is_some(), shown, "{finish}");
+        assert_eq!(Put::offered(&m).contains(&Put::Zone), shown, "{finish}");
+    }
+    assert!(m.zone.is_some(), "hiding the zone keeps it");
+}
+
+#[test]
 fn a_pin_removed_above_the_map_clears_the_selection_and_a_move() {
     let (mut w, mut m, mut sel) = (world(), mission("trophy"), Selection::default());
     for at in [[50.0, 50.0], [300.0, 300.0], [600.0, 600.0]] {
