@@ -72,7 +72,7 @@ fn an_on_kill_trophy_says_the_kills_end_it_whatever_its_exits() {
     s.exit_wins = false;
     assert!(s.shows_exit() && !s.has_exits());
     let text: Vec<String> = s.lines().into_iter().map(|l| l.text).collect();
-    assert!(text.contains(&String::from("No exit: the kills end it")));
+    assert!(text.contains(&String::from("No exit: the trophies end it")));
     assert!(!text.iter().any(|t| t.starts_with("Exit:")));
 }
 

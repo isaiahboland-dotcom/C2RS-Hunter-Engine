@@ -234,7 +234,7 @@ fn line(text: String, met: Option<bool>) -> Line {
 impl MissionStatus {
     /// Whether the status has an exit line. A mission with its own zone is
     /// extracted there, so it has none; a defend has no exits, so none
-    /// either. Otherwise the line names the exits, or says the kills end it.
+    /// either. Otherwise the line names the exits, or says the trophies end it.
     pub fn shows_exit(&self) -> bool {
         !self.zone && (self.waves.is_none() || self.exits > 0)
     }
@@ -311,7 +311,7 @@ impl MissionStatus {
                     Some(self.exit_open),
                 ));
             } else {
-                out.push(line("No exit: the kills end it".into(), None));
+                out.push(line("No exit: the trophies end it".into(), None));
             }
         }
         out

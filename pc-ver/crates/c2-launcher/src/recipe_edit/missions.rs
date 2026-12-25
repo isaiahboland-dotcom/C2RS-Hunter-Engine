@@ -23,6 +23,7 @@ use c2_mods::world::{Marker, World};
 use eframe::egui::{self, RichText};
 
 use super::instance::{instance, Extras};
+use super::mission_kind::{self, Lists};
 use super::mission_map::mission_map_ui;
 use super::pick::names_menu;
 use super::rules::with_missing;
@@ -211,7 +212,27 @@ impl Offer<'_> {
     }
 }
 
-fn mission_ui(ui: &mut egui::Ui, k: usize, m: &mut Mission, o: &Offer) {
+/// The PC form's pop-up list picker, for the shared blocks.
+fn names_pick(
+    ui: &mut egui::Ui,
+    salt: String,
+    list: &mut Vec<String>,
+    all: &[String],
+    none: &str,
+) -> bool {
+    names_menu(ui, salt, list, all, none)
+}
+
+/// One mission, in creation order: its id and name, its type, its area and
+/// time, its start, dinosaurs, roster and ambients, its weapons and
+/// equipment, its tier and rules, and last its win and time limit.
+fn mission_ui(
+    ui: &mut egui::Ui,
+    k: usize,
+    m: &mut Mission,
+    o: &Offer,
+    map: &mut dyn FnMut(&mut egui::Ui, &mut Mission),
+) {
     // Only what the mission's area allows: an exclusive animal of another
     // World never appears here, so the mission must not ask for it.
     let animals_here = o.animals_on(&m.area);
@@ -235,6 +256,12 @@ fn mission_ui(ui: &mut egui::Ui, k: usize, m: &mut Mission, o: &Offer) {
                     .hint_text("shown in the mission list"),
             );
             ui.end_row();
+        });
+    mission_kind::type_ui(ui, m);
+    egui::Grid::new(("mission-area-grid", k))
+        .num_columns(2)
+        .spacing([16.0, 4.0])
+        .show(ui, |ui| {
             ui.label("Area");
             egui::ComboBox::from_id_salt(("mission-area", k))
                 .selected_text(m.area.clone())
@@ -253,44 +280,25 @@ fn mission_ui(ui: &mut egui::Ui, k: usize, m: &mut Mission, o: &Offer) {
             ui.label("Time of day");
             ui.horizontal(|ui| time_ui(ui, m));
             ui.end_row();
-            ui.label("Entry points")
-                .on_hover_text("Player starts drawn on this area in the map editor.");
-            names_menu(
-                ui,
-                ("mission-entries", k),
-                &mut m.entries,
-                &ids_on(o.spawns, &m.area),
-                "none: draw a player start on this area",
-            );
-            ui.end_row();
-            ui.label("Exit points")
-                .on_hover_text("Extraction points drawn on this area in the map editor.");
-            names_menu(
-                ui,
-                ("mission-exits", k),
-                &mut m.exits,
-                &ids_on(o.extractions, &m.area),
-                "none: draw an extraction point on this area",
-            );
-            ui.end_row();
-            ui.label("Animals on the map");
-            names_menu(
-                ui,
-                ("mission-animals", k),
-                &mut m.animals,
-                &animals_here,
-                "none",
-            );
-            ui.end_row();
-            ui.label("Weapons");
-            names_menu(
-                ui,
-                ("mission-weapons", k),
-                &mut m.weapons,
-                &o.names.weapons,
-                "none",
-            );
-            ui.end_row();
+        });
+    map(ui, m);
+    let entries = ids_on(o.spawns, &m.area);
+    let exits = ids_on(o.extractions, &m.area);
+    let lists = Lists {
+        animals: &animals_here,
+        weapons: &o.names.weapons,
+        entries: &entries,
+        exits: &exits,
+    };
+    mission_kind::start_ui(ui, k, m, &lists, &mut names_pick);
+    mission_kind::dinos_ui(ui, k, m, &lists, &mut names_pick);
+    mission_kind::roster_ui(ui, k, m, &lists, &mut names_pick);
+    mission_kind::ambients_ui(ui, m);
+    mission_kind::weapons_ui(ui, k, m, &lists, &mut names_pick);
+    egui::Grid::new(("mission-rules-grid", k))
+        .num_columns(2)
+        .spacing([16.0, 4.0])
+        .show(ui, |ui| {
             ui.label("Equipment");
             names_menu(
                 ui,
@@ -305,12 +313,40 @@ fn mission_ui(ui: &mut egui::Ui, k: usize, m: &mut Mission, o: &Offer) {
                 ui.radio_value(&mut m.hard, false, "Easy");
                 ui.radio_value(&mut m.hard, true, "Hard")
                     .on_hover_text("A hard mission costs points and may wait for the easy ones.");
-                ui.checkbox(&mut m.trophies, "Kills count as trophies");
             });
             ui.end_row();
             ui.label("Leaving early");
             super::mission_rules::escape_menu(ui, ("mission-escape", k), &mut m.escape, true);
             ui.end_row();
+            ui.label("Unlocked by")
+                .on_hover_text("Missions to complete before this one is offered.");
+            let others: Vec<String> = o
+                .ids
+                .iter()
+                .filter(|id| !id.trim().eq_ignore_ascii_case(m.id.trim()))
+                .cloned()
+                .collect();
+            names_menu(
+                ui,
+                ("mission-requires", k),
+                &mut m.requires,
+                &others,
+                "nothing: offered from the start",
+            );
+            ui.end_row();
+        });
+    mission_kind::win_ui(
+        ui,
+        k,
+        m,
+        &lists,
+        &mut names_pick,
+        &mut |ui: &mut egui::Ui, m: &mut Mission| kills_ui(ui, k, m, &animals_here),
+    );
+    egui::Grid::new(("mission-clock-grid", k))
+        .num_columns(2)
+        .spacing([16.0, 4.0])
+        .show(ui, |ui| {
             ui.label("Time limit");
             ui.horizontal(|ui| {
                 let mut on = m.time_limit.is_some();
@@ -332,24 +368,7 @@ fn mission_ui(ui: &mut egui::Ui, k: usize, m: &mut Mission, o: &Offer) {
                 }
             });
             ui.end_row();
-            ui.label("Unlocked by")
-                .on_hover_text("Missions to complete before this one is offered.");
-            let others: Vec<String> = o
-                .ids
-                .iter()
-                .filter(|id| !id.trim().eq_ignore_ascii_case(m.id.trim()))
-                .cloned()
-                .collect();
-            names_menu(
-                ui,
-                ("mission-requires", k),
-                &mut m.requires,
-                &others,
-                "nothing: offered from the start",
-            );
-            ui.end_row();
         });
-    kills_ui(ui, k, m, &animals_here);
 }
 
 impl Extras {
@@ -464,16 +483,23 @@ impl Extras {
             egui::CollapsingHeader::new(title)
                 .id_salt(("mission", k))
                 .show(ui, |ui| {
-                    mission_ui(ui, k, &mut m, &offer);
-                    egui::CollapsingHeader::new(RichText::new("Map").color(theme::text()))
-                        .id_salt(("mission-map", k))
-                        .show(ui, |ui| {
-                            if let Some(i) = &inst {
-                                let of = (i.clone(), m.area.clone());
-                                self.want_picture(true, &of, handle);
-                            }
-                            mission_map_ui(ui, &mut self.mission_map, &mut w, &mut m);
-                        });
+                    mission_ui(
+                        ui,
+                        k,
+                        &mut m,
+                        &offer,
+                        &mut |ui: &mut egui::Ui, m: &mut Mission| {
+                            egui::CollapsingHeader::new(RichText::new("Map").color(theme::text()))
+                                .id_salt(("mission-map", k))
+                                .show(ui, |ui| {
+                                    if let Some(i) = &inst {
+                                        let of = (i.clone(), m.area.clone());
+                                        self.want_picture(true, &of, handle);
+                                    }
+                                    mission_map_ui(ui, &mut self.mission_map, &mut w, m);
+                                });
+                        },
+                    );
                     for f in &found {
                         ui.label(RichText::new(f).color(theme::gold()));
                     }
@@ -599,7 +625,7 @@ mod tests {
         let before = w.missions.clone();
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
             for (k, m) in w.missions.iter_mut().enumerate() {
-                mission_ui(ui, k, m, &offer);
+                mission_ui(ui, k, m, &offer, &mut |_, _| {});
             }
         });
         out.textures_delta.clear();

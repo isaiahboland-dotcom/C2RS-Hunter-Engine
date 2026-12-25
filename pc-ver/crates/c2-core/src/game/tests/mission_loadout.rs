@@ -242,3 +242,36 @@ fn an_ammo_limit_of_one_round_leaves_one_round() {
     });
     assert_eq!(h.weapons.rounds(0), 1);
 }
+
+/// Empties the magazine, the chamber and the spare rounds of weapon 0.
+fn drain(h: &mut Hunt) {
+    h.weapons.shots_left[0] = 0;
+    h.weapons.ammo_mag[0] = 0;
+    h.weapons.mag_shots[0] = 0;
+    h.weapons.chambered[0] = 0;
+}
+
+#[test]
+fn a_refill_tops_a_limited_weapon_up_to_its_limit() {
+    let (_, mut h) = start(MissionPlan {
+        weapon_limits: vec![WeaponLimit {
+            name: "Rifle".into(),
+            ammo: Some(7),
+            tranq: None,
+        }],
+        ..MissionPlan::default()
+    });
+    drain(&mut h);
+    h.weapons.resupply();
+    assert_eq!(h.weapons.rounds(0), 7);
+}
+
+#[test]
+fn a_refill_of_an_unlimited_weapon_is_its_full_load() {
+    let (_, mut h, _) = setup(false);
+    let full = h.weapons.rounds(0);
+    drain(&mut h);
+    h.weapons.resupply();
+    assert_eq!(h.weapons.rounds(0), full);
+    assert!(full > 7, "the limit test needs a full load above 7");
+}
