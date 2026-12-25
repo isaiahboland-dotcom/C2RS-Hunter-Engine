@@ -158,6 +158,36 @@ fn a_horde_clock_of_zero_becomes_three_hundred_and_is_warned_about() {
 }
 
 #[test]
+fn a_defend_with_no_clock_runs_the_horde_clock_and_is_warned_about() {
+    // A defend is won by its clock, so it runs the same default as a horde.
+    let w = world(
+        "[[settings.world.missions]]\nid = \"d\"\ntype = \"defend\"\narea = \"Vengar\"\nanimals = [\"Moa\"]\nweapons = [\"Shotgun\"]\ntime_limit = 0\n\
+         [settings.world.missions.defend.guard]\nshape = \"circle\"\nat = [50, 60]\nradius = 4\n",
+    );
+    assert!(has(&w, "missions[0].time_limit"), "{:?}", warnings(&w));
+    assert_eq!(mission_fmt(&file(&w), "d").time_limit, 300);
+}
+
+#[test]
+fn a_horde_extract_without_an_exit_lets_the_clock_win() {
+    let w = world(
+        "[[settings.world.missions]]\nid = \"h\"\ntype = \"horde\"\narea = \"Vengar\"\nanimals = [\"Moa\"]\nweapons = [\"Shotgun\"]\n\
+         [settings.world.missions.horde]\nfinish = \"extract\"\n",
+    );
+    assert!(has(&w, "missions[0].horde.finish"), "{:?}", warnings(&w));
+    assert_eq!(
+        mission_fmt(&file(&w), "h").kind,
+        fmt::MissionKind::Horde {
+            wave_s: 30,
+            pool: Vec::new(),
+            resupply_s: 0,
+            finish: fmt::HordeFinish::Timer,
+            boss: None,
+        }
+    );
+}
+
+#[test]
 fn a_trophy_keeps_zero_as_no_clock() {
     let w = world(
         "[[settings.world.missions]]\nid = \"t\"\narea = \"Vengar\"\nentries = [\"beach\"]\nexits = [\"pad\"]\n\

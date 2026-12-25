@@ -15,6 +15,7 @@ mod hunt_record;
 mod hunt_screens;
 mod mission;
 mod mission_hud;
+mod mission_waves;
 mod scripted;
 mod scuba;
 mod session;

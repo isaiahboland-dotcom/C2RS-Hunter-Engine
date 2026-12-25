@@ -38,7 +38,8 @@ use c2_formats::mission as fmt;
 use super::{area, same, Mission};
 use crate::validate::Names;
 
-/// The clock of a horde that names none, seconds.
+/// The clock of a horde or a defend that names none, seconds: the clock is
+/// the win of a timer horde and of a defend.
 pub const HORDE_CLOCK: u32 = 300;
 
 /// The kinds a recipe may name in `type`.
@@ -258,7 +259,7 @@ pub fn convert(m: &Mission) -> Option<Converted> {
                 wave_s: wave_s(h.wave_every),
                 pool: pool(&h.pool),
                 resupply_s: resupply(h.resupply),
-                finish: horde_finish(&h),
+                finish: horde_finish(&h, !m.exits.is_empty()),
                 boss: h.boss.as_ref().and_then(boss),
             }
         }
@@ -315,11 +316,11 @@ pub fn convert(m: &Mission) -> Option<Converted> {
     })
 }
 
-/// The clock of `m`'s mission in seconds (0: none). A horde runs
+/// The clock of `m`'s mission in seconds (0: none). A horde or a defend runs
 /// [`HORDE_CLOCK`] unless its `time_limit` is a positive number.
 pub fn clock(m: &Mission) -> u32 {
     let limit = m.time_limit;
-    if Kind::parse(&m.kind) == Some(Kind::Horde) {
+    if matches!(Kind::parse(&m.kind), Some(Kind::Horde | Kind::Defend)) {
         return match limit {
             Some(s) if s > 0 => s.clamp(fmt::LIMIT_RANGE.0, fmt::LIMIT_RANGE.1),
             _ => HORDE_CLOCK,
@@ -343,9 +344,9 @@ fn trophy_finish(v: Option<&str>) -> Option<fmt::TrophyFinish> {
     }
 }
 
-fn horde_finish(h: &Horde) -> fmt::HordeFinish {
+fn horde_finish(h: &Horde, has_exit: bool) -> fmt::HordeFinish {
     match h.finish.as_deref().map(|f| f.trim().to_ascii_lowercase()) {
-        Some(f) if f == "extract" => fmt::HordeFinish::Extract,
+        Some(f) if f == "extract" && has_exit => fmt::HordeFinish::Extract,
         Some(f) if f == "kills" => match h.kill_count {
             Some(n) => fmt::HordeFinish::KillCount(n.clamp(fmt::KILL_RANGE.0, fmt::KILL_RANGE.1)),
             None => fmt::HordeFinish::Timer,
@@ -560,10 +561,10 @@ fn check_horde(m: &Mission, at: &str, warn: &mut dyn FnMut(String, String)) {
             format!("{other:?} is not timer, extract or kills; the clock wins instead"),
         ),
     }
-    if finish.as_deref() == Some("extract") && m.zone.is_none() && m.exits.is_empty() {
+    if finish.as_deref() == Some("extract") && m.exits.is_empty() {
         warn(
             format!("{at}.horde.finish"),
-            "finish = \"extract\" needs an exit or a zone; the clock wins instead".into(),
+            "finish = \"extract\" needs an exit; the clock wins instead".into(),
         );
     }
     if let Some(0) = m.time_limit {
@@ -592,6 +593,12 @@ fn check_extract(m: &Mission, at: &str, warn: &mut dyn FnMut(String, String)) {
 fn check_defend(m: &Mission, at: &str, warn: &mut dyn FnMut(String, String)) {
     let d = m.defend.clone().unwrap_or_default();
     check_waves(&d.wave_every, d.resupply, &d.pool, at, "defend", warn);
+    if let Some(0) = m.time_limit {
+        warn(
+            format!("{at}.time_limit"),
+            format!("0 would mean no clock; a defend runs {HORDE_CLOCK} seconds"),
+        );
+    }
     let guard = match d.guard.as_ref() {
         None => {
             warn(
