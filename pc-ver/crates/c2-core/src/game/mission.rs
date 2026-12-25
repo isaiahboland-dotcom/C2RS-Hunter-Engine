@@ -19,6 +19,10 @@
 //!   point is no failed try and keeps and spends nothing. Retrying is free.
 //! * The trophy room is saved only when the mission's trophies are on
 //!   ([`Hunt::saves_room`]).
+//! * A horde or a defend sends waves on a timer ([`waves`]). Its finish
+//!   replaces the kill and exit rules above: a timer horde and a defend win
+//!   when the clock runs out, a kill-count horde on its kills, an extract
+//!   horde at its exit. Refills come every `resupply` seconds.
 
 #[cfg(not(feature = "std"))]
 #[allow(unused_imports)]
@@ -26,7 +30,12 @@ use crate::portable_math::FloatMath;
 #[cfg(not(feature = "std"))]
 use alloc::{boxed::Box, string::String, vec::Vec};
 
-use c2_formats::mission::Kill;
+use c2_formats::mission::{Kill, MissionKind};
+
+mod place;
+mod waves;
+
+pub use waves::{WaveState, ALIVE_MAX};
 
 use super::{GameEvent, Hunt, MissionEnd};
 use crate::area::Area;
@@ -58,6 +67,8 @@ pub struct MissionPlan {
     pub trophies: bool,
     /// Leaving early is the ordinary way out, not a failed try.
     pub escape_normal: bool,
+    /// What wins the mission and, for a horde or a defend, its waves.
+    pub kind: MissionKind,
 }
 
 impl MissionPlan {
@@ -100,6 +111,8 @@ pub struct MissionPlay {
     /// Game time spent, ms (paused time is not counted).
     pub elapsed_ms: i32,
     pub result: Option<MissionResult>,
+    /// The waves and refills so far (a horde or a defend).
+    pub waves: WaveState,
 }
 
 impl MissionPlay {
@@ -138,6 +151,7 @@ impl Hunt {
             plan,
             elapsed_ms: 0,
             result: None,
+            waves: WaveState::default(),
         }));
     }
 
@@ -201,7 +215,7 @@ impl Hunt {
     }
 
     /// Once a tick, with the game running.
-    pub(super) fn mission_step(&mut self, dt: i32, out: &mut Vec<GameEvent>) {
+    pub(super) fn mission_step(&mut self, area: &Area, dt: i32, out: &mut Vec<GameEvent>) {
         let Some(m) = self.mission.as_deref() else {
             return;
         };
@@ -209,25 +223,11 @@ impl Hunt {
             return;
         }
         let elapsed = m.elapsed_ms + dt;
-        let limit = m.plan.limit_s as i32 * 1000;
-        let (no_exit, no_kills) = (m.plan.exits.is_empty(), m.plan.kills.is_empty());
-        let fail = if self.death.is_some() {
-            Some(Fail::Died)
-        } else if limit > 0 && elapsed >= limit {
-            Some(Fail::TimeUp)
+        let result = if waves::has_waves(&m.plan.kind) {
+            self.mission_waves(area, elapsed, out);
+            self.wave_result(elapsed)
         } else {
-            None
-        };
-        let met = self.mission_kills_met();
-        let done = !no_kills || !no_exit;
-        let complete =
-            fail.is_none() && done && met && self.health > 0 && (no_exit || self.at_mission_exit());
-        let result = match fail {
-            Some(f) => Some(MissionResult::Failed(f)),
-            None if complete => Some(MissionResult::Complete(
-                ((elapsed + 999) / 1000).max(1) as u32
-            )),
-            None => None,
+            self.plain_result(elapsed)
         };
         if let Some(m) = self.mission.as_deref_mut() {
             m.elapsed_ms = elapsed;
@@ -243,6 +243,32 @@ impl Hunt {
                 self.outcome = Some(super::Outcome::Died);
             }
             _ => {}
+        }
+    }
+
+    /// How a trophy or extract mission ends at mission time `elapsed` (ms):
+    /// none yet, failed, or complete.
+    fn plain_result(&self, elapsed: i32) -> Option<MissionResult> {
+        let m = self.mission()?;
+        let limit = m.plan.limit_s as i32 * 1000;
+        let (no_exit, no_kills) = (m.plan.exits.is_empty(), m.plan.kills.is_empty());
+        let fail = if self.death.is_some() {
+            Some(Fail::Died)
+        } else if limit > 0 && elapsed >= limit {
+            Some(Fail::TimeUp)
+        } else {
+            None
+        };
+        let met = self.mission_kills_met();
+        let done = !no_kills || !no_exit;
+        let complete =
+            fail.is_none() && done && met && self.health > 0 && (no_exit || self.at_mission_exit());
+        match fail {
+            Some(f) => Some(MissionResult::Failed(f)),
+            None if complete => Some(MissionResult::Complete(
+                ((elapsed + 999) / 1000).max(1) as u32
+            )),
+            None => None,
         }
     }
 

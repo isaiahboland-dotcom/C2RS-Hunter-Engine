@@ -213,6 +213,66 @@ pub enum DefendArea {
     Polygon(Vec<[i32; 2]>),
 }
 
+impl DefendArea {
+    /// Whether cell `(x, z)` is in the shape. A circle takes its cells'
+    /// centres; a polygon is tested by even-odd ray casting from the cell's
+    /// centre.
+    pub fn covers(&self, x: i64, z: i64) -> bool {
+        match self {
+            Self::Circle {
+                cell: [cx, cz],
+                radius,
+            } => {
+                let (dx, dz) = (x - i64::from(*cx), z - i64::from(*cz));
+                let r = i64::from(*radius);
+                dx * dx + dz * dz <= r * r
+            }
+            Self::Polygon(points) => inside(points, x, z),
+        }
+    }
+
+    /// Whether cell `(x, z)` is in the shape or next to one, diagonals
+    /// included.
+    pub fn reaches(&self, x: i64, z: i64) -> bool {
+        (-1..=1).any(|dz| (-1..=1).any(|dx| self.covers(x + dx, z + dz)))
+    }
+
+    /// The cells `(min_x, min_z, max_x, max_z)` that hold the shape, inclusive.
+    pub fn bounds(&self) -> (i64, i64, i64, i64) {
+        match self {
+            Self::Circle {
+                cell: [cx, cz],
+                radius,
+            } => {
+                let (cx, cz, r) = (i64::from(*cx), i64::from(*cz), i64::from(*radius));
+                (cx - r, cz - r, cx + r, cz + r)
+            }
+            Self::Polygon(points) => points.iter().fold(
+                (i64::MAX, i64::MAX, i64::MIN, i64::MIN),
+                |(a, b, c, d), [x, z]| {
+                    let (x, z) = (i64::from(*x), i64::from(*z));
+                    (a.min(x), b.min(z), c.max(x), d.max(z))
+                },
+            ),
+        }
+    }
+}
+
+/// Even-odd ray casting from the centre of cell `(x, z)`.
+fn inside(points: &[[i32; 2]], x: i64, z: i64) -> bool {
+    let (px, pz) = (x as f64 + 0.5, z as f64 + 0.5);
+    let mut inside = false;
+    let n = points.len();
+    for i in 0..n {
+        let [x1, z1] = points[i].map(f64::from);
+        let [x2, z2] = points[(i + 1) % n].map(f64::from);
+        if (z1 > pz) != (z2 > pz) && px < (x2 - x1) * (pz - z1) / (z2 - z1) + x1 {
+            inside = !inside;
+        }
+    }
+    inside
+}
+
 /// Reads a `kind` line: `trophy [on_kill | kill_and_extract]`, `horde
 /// [timer | extract | kills <n>]`, `extract`, or `defend`. None: not a kind
 /// (the line is ignored and the mission keeps its kind).

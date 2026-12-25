@@ -200,6 +200,7 @@ impl Missions {
             exits: e.exits.clone(),
             trophies: self.trophies(i),
             escape_normal: self.escape(i) == Escape::Normal,
+            kind: m.kind.clone(),
         })
     }
 

@@ -216,6 +216,11 @@ pub struct Character {
     /// nothing on the ground holds it up (its ways and moves are never
     /// blocked), it leaves no blood trail, and its body sinks once dead.
     pub direct_wave: bool,
+    /// A mission boss's speed: a multiplier of its species' running speed
+    /// (none: the species' own).
+    pub pace: Option<f32>,
+    /// A mission boss set to be unkillable: hits do no damage.
+    pub invulnerable: bool,
     /// Such a wave animal's time dead (ms): its body sinks from
     /// [`SINK_AFTER_MS`] and is gone at [`SUNK_MS`].
     pub dead_ms: i32,
