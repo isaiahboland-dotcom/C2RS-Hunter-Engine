@@ -2985,6 +2985,11 @@ tab_archive_short = "Archive {0}/{1}"
 # Shown on: 3DS, Wii U
 # Arguments: {0} = rooms
 other_rooms = "{0} more rooms are kept for the PC"
+# Shown on: 3DS, Wii U
+# width limit: 34 characters
+console_ask_title = "Turn on the Trophy Archive?"
+# Shown on: 3DS, Wii U
+console_ask_body = "Copy your save files off the SD card first. There's no guarantee your trophies will work with this on."
 # Shown on: PC, Android
 view = "View"
 # Shown on: PC, Android

@@ -663,6 +663,52 @@ fn language_and_trophy_archive_are_saved_together() {
     assert!(m.settings_text().ends_with(saved), "{}", m.settings_text());
 }
 
+/// main.c hands `c2_menu_settings` a fixed buffer, and saves nothing when
+/// the text is longer.
+#[test]
+fn the_longest_settings_fit_main_cs_buffer() {
+    let code = include_str!("../../../../wiiu-ver/perf-probe/main.c");
+    let size = code
+        .split_once("uint32_t len = c2_menu_settings(")
+        .and_then(|(before, _)| before.rsplit_once("char text["))
+        .and_then(|(_, size)| size.split_once(']'))
+        .and_then(|(size, _)| size.parse::<usize>().ok())
+        .expect("the buffer");
+    let mut m = Menu::new(font());
+    m.choice.animals = pick_mask::PickMask::ALL;
+    m.choice.weapons = pick_mask::PickMask::ALL;
+    let long = m.settings_text().len();
+    assert!(long + 32 <= size, "{long} of {size}");
+}
+
+/// The Trophy Archive's reminder to copy the saves comes once.
+#[test]
+fn turning_the_trophy_archive_on_asks_once() {
+    let on = |m: &Menu| m.settings_text().ends_with("multi_trophy_room=1\n");
+    let mut m = Menu::new(font());
+    m.page = Page::Settings;
+    m.focus = Id::TrophyArchive;
+    m.input(A);
+    assert_eq!((m.focus, m.items().len()), (Id::AskNo, 2));
+    shot(&m, "archive-ask");
+    m.input(A);
+    assert_eq!((m.focus, on(&m)), (Id::TrophyArchive, false));
+    // "No" is not an answer for good: it asks again.
+    m.input(A);
+    m.input(RIGHT);
+    m.input(A);
+    assert_eq!((m.focus, on(&m)), (Id::TrophyArchive, true));
+    // Told: off and on again at once, the next start too.
+    m.input(A);
+    assert!(!on(&m));
+    let mut again = Menu::new(font());
+    again.load_settings(&m.settings_text());
+    again.page = Page::Settings;
+    again.focus = Id::TrophyArchive;
+    again.input(A);
+    assert!(on(&again));
+}
+
 /// An install locking blood and the death animation: both are fixed whatever
 /// the settings file says, their rows are hidden, and the file keeps the
 /// player's own.
@@ -1357,7 +1403,7 @@ fn logging_is_off_until_confirmed_and_is_saved() {
     // Turning it on asks first, with Cancel picked and nothing else to pick.
     m.input(A);
     assert!(!m.logging());
-    assert_eq!(m.focus, Id::LoggingNo);
+    assert_eq!(m.focus, Id::AskNo);
     assert_eq!(m.items().len(), 2);
     m.input(A);
     assert!(!m.logging());
@@ -1370,7 +1416,7 @@ fn logging_is_off_until_confirmed_and_is_saved() {
 
     m.input(A);
     m.input(RIGHT);
-    assert_eq!(m.focus, Id::LoggingYes);
+    assert_eq!(m.focus, Id::AskYes);
     m.input(A);
     assert!(m.logging());
     let mut restored = Menu::new(font());

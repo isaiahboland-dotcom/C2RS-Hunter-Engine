@@ -17,7 +17,7 @@ impl Menu {
     /// A tap at bottom-screen (x, y); `Some` = start this hunt.
     pub fn tap(&mut self, x: f32, y: f32) -> Option<Setup> {
         self.message = None;
-        if self.shadow_ask {
+        if self.setting_ask.is_some() {
             self.settings_tap(x, y);
             return None;
         }
@@ -235,9 +235,9 @@ impl Menu {
 
     /// B / the Back button.
     pub fn back(&mut self) {
-        // B answers "Show shadows" with No.
-        if self.shadow_ask {
-            self.answer_shadows(false);
+        // B answers a setting's question with No.
+        if self.setting_ask.is_some() {
+            self.answer_setting(false);
             return;
         }
         if matches!(self.step, Step::Settings | Step::Options) {
@@ -273,8 +273,8 @@ impl Menu {
 
     /// START: back to the title, or quit from it.
     pub fn start_button(&mut self) {
-        if self.shadow_ask {
-            self.answer_shadows(false);
+        if self.setting_ask.is_some() {
+            self.answer_setting(false);
             return;
         }
         if self.step == Step::Title {
@@ -287,9 +287,9 @@ impl Menu {
 
     /// A / the Next (or Hunt) button.
     pub fn next(&mut self) -> Option<Setup> {
-        // A answers "Show shadows" with Yes.
-        if self.shadow_ask {
-            self.answer_shadows(true);
+        // A answers a setting's question with Yes.
+        if self.setting_ask.is_some() {
+            self.answer_setting(true);
             return None;
         }
         match self.step {

@@ -85,6 +85,8 @@ pub struct Settings {
     pub lang: Lang,
     /// Opt-in single Trophy Room + Archive (up to 50 archived trophies).
     pub multi_trophy_room: bool,
+    /// The player was told once to copy the saves before turning it on.
+    pub trophy_archive_told: bool,
 }
 
 /// How the hunter crouches.
@@ -192,6 +194,7 @@ impl Default for Settings {
             split_animals: false,
             lang: Lang::En,
             multi_trophy_room: false,
+            trophy_archive_told: false,
         }
     }
 }
@@ -254,6 +257,7 @@ impl Settings {
                 ("fast_frame_flush", v) => s.frame_flush = v != "0",
                 ("split_animal_buffers", v) => s.split_animals = v != "0",
                 ("multi_trophy_room", v) => s.multi_trophy_room = v != "0",
+                ("trophy_archive_told", v) => s.trophy_archive_told = v != "0",
                 ("secret_dinos", v) => {
                     if let Ok(n) = v.parse::<i32>() {
                         s.secret_dinos = n.clamp(0, 255);
@@ -293,7 +297,7 @@ impl Settings {
                  friendly = {}\nstealth_crouch = {}\nrandom_ambients = {}\ncrouch_button = {}\ngyro_aim = {}\n\
                  hunter = {}\nmap_mobile = {}\nteleport = {}\nbutton_hints = {}\nall_huntable = {}\n\
                  test_points = {}\ntree_sprites = {}\nmulti_ammo = {}\nhalf_tranq = {}\nadvanced_observer = {}\nbounded_flee = {}\ndhc_terminal = {}\ndhc_theme = {}\nsecret_dinos = {}\nsecret_radar = {}\nshadows = {}\n\
-                 fast_frame_flush = {}\nsplit_animal_buffers = {}\nlanguage = {}\nmulti_trophy_room = {}\n",
+                 fast_frame_flush = {}\nsplit_animal_buffers = {}\nlanguage = {}\nmulti_trophy_room = {}\ntrophy_archive_told = {}\n",
                 s.run_pct,
                 i32::from(s.ambient),
                 i32::from(s.blood),
@@ -322,7 +326,8 @@ impl Settings {
                 i32::from(s.frame_flush),
                 i32::from(s.split_animals),
                 s.lang.code(),
-                i32::from(s.multi_trophy_room)
+                i32::from(s.multi_trophy_room),
+                i32::from(s.trophy_archive_told)
             ),
         )
     }

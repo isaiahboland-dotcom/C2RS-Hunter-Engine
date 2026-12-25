@@ -3,7 +3,7 @@
 //! tapped, or turned with the D-Pad. A locked setting (the pack's instance
 //! rules) is left out and the rest close up.
 
-use c2_core::text::Lang;
+use c2_core::text::{tr, Key, Lang};
 use c2_formats::rules::Lock;
 
 use super::{Look, Menu, BACK, BAR_Y};
@@ -38,7 +38,15 @@ const CELL_W: f32 = 140.0;
 const CELL_H: f32 = 26.0;
 const COL_X: [f32; 2] = [16.0, 164.0];
 
-/// "Show shadows" asks before turning on: the panel and its buttons.
+/// A setting that asks before turning on.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum SettingAsk {
+    Shadows,
+    /// Once: it reminds the player to copy the saves first.
+    TrophyArchive,
+}
+
+/// The question's panel and its buttons.
 const ASK_PANEL: [f32; 4] = [20.0, 56.0, 280.0, 140.0];
 const ASK_YES: [f32; 4] = [40.0, 154.0, 108.0, 30.0];
 const ASK_NO: [f32; 4] = [172.0, 154.0, 108.0, 30.0];
@@ -56,10 +64,12 @@ fn next_lang(lang: Lang) -> Lang {
 
 /// The most 8x8 characters in a line of a note.
 const NOTE_CHARS: usize = 38;
+/// And in a line of a question's panel.
+const ASK_CHARS: usize = 34;
 
 /// `text` broken between words into lines of at most `max` characters (a
 /// longer word has a line of its own).
-fn wrap(text: &str, max: usize) -> Vec<String> {
+pub(super) fn wrap(text: &str, max: usize) -> Vec<String> {
     let mut lines: Vec<String> = Vec::new();
     for word in text.split_whitespace() {
         match lines.last_mut() {
@@ -210,11 +220,11 @@ fn layout(tab: usize) -> Vec<(Item, [f32; 4])> {
 impl Menu {
     /// A tap at (x, y) on the settings screen.
     pub(super) fn settings_tap(&mut self, x: f32, y: f32) {
-        if self.shadow_ask {
+        if self.setting_ask.is_some() {
             if inside(ASK_YES, x, y) {
-                self.answer_shadows(true);
+                self.answer_setting(true);
             } else if inside(ASK_NO, x, y) {
-                self.answer_shadows(false);
+                self.answer_setting(false);
             }
             return;
         }
@@ -270,66 +280,65 @@ impl Menu {
         }
     }
 
-    /// "Show shadows" asked: Yes turns them on, No leaves them off.
-    pub(super) fn answer_shadows(&mut self, yes: bool) {
-        self.shadow_ask = false;
-        self.settings.shadows = yes;
-        self.focus = Some(
-            if yes {
-                c2_core::text::tr(c2_core::text::Key::SettingsFocusShadowsOn)
-            } else {
-                c2_core::text::tr(c2_core::text::Key::SettingsFocusShadowsOff)
+    /// The question's answer: Yes turns the setting on, No leaves it off.
+    pub(super) fn answer_setting(&mut self, yes: bool) {
+        let s = &mut self.settings;
+        let (on, off) = match self.setting_ask.take() {
+            Some(SettingAsk::Shadows) => {
+                s.shadows = yes;
+                (Key::SettingsFocusShadowsOn, Key::SettingsFocusShadowsOff)
             }
-            .into(),
-        );
+            Some(SettingAsk::TrophyArchive) => {
+                s.multi_trophy_room = yes;
+                s.trophy_archive_told |= yes;
+                (
+                    Key::SettingsFocusTrophyArchiveOn,
+                    Key::SettingsFocusTrophyArchiveOff,
+                )
+            }
+            None => return,
+        };
+        self.focus = Some(tr(if yes { on } else { off }).into());
     }
 
     /// The question over the settings (bottom screen).
-    fn draw_shadow_ask(&self, c: &mut Canvas, gpu: &mut Gpu, look: &Look) {
+    fn draw_setting_ask(&self, ask: SettingAsk, c: &mut Canvas, gpu: &mut Gpu, look: &Look) {
         c.rect([0.0, 0.0, 320.0, 240.0], look.bg);
         c.rect(ASK_PANEL, look.panel);
         c.rect(ASK_YES, look.on);
         c.rect(ASK_NO, look.panel);
         c.flush(gpu);
         let mid = ASK_PANEL[0] + ASK_PANEL[2] / 2.0;
+        let (title, body) = match ask {
+            SettingAsk::Shadows => (
+                Key::SettingsShadowsAskTitle,
+                vec![
+                    tr(Key::SettingsShadowsAskWarn1).to_string(),
+                    tr(Key::SettingsShadowsAskWarn2).to_string(),
+                ],
+            ),
+            SettingAsk::TrophyArchive => (
+                Key::TrophyArchiveConsoleAskTitle,
+                wrap(tr(Key::TrophyArchiveConsoleAskBody), ASK_CHARS),
+            ),
+        };
+        c.text_c(gpu, mid, 66.0, 1.0, look.title, tr(title));
+        let top = 84.0;
+        for (i, line) in body.iter().take(4).enumerate() {
+            let y = top + 13.0 * i as f32;
+            c.text_c(gpu, mid, y, 1.0, look.value, line);
+        }
         c.text_c(
             gpu,
             mid,
-            72.0,
-            1.0,
-            look.title,
-            c2_core::text::tr(c2_core::text::Key::SettingsShadowsAskTitle),
-        );
-        c.text_c(
-            gpu,
-            mid,
-            98.0,
-            1.0,
-            look.value,
-            c2_core::text::tr(c2_core::text::Key::SettingsShadowsAskWarn1),
-        );
-        c.text_c(
-            gpu,
-            mid,
-            112.0,
-            1.0,
-            look.value,
-            c2_core::text::tr(c2_core::text::Key::SettingsShadowsAskWarn2),
-        );
-        c.text_c(
-            gpu,
-            mid,
-            132.0,
+            140.0,
             1.0,
             look.label,
-            c2_core::text::tr(c2_core::text::Key::SettingsShadowsAskContinue),
+            tr(Key::SettingsShadowsAskContinue),
         );
         for (r, t) in [
-            (
-                ASK_YES,
-                c2_core::text::tr(c2_core::text::Key::SettingsAskYes),
-            ),
-            (ASK_NO, c2_core::text::tr(c2_core::text::Key::SettingsAskNo)),
+            (ASK_YES, tr(Key::SettingsAskYes)),
+            (ASK_NO, tr(Key::SettingsAskNo)),
         ] {
             c.text_c(gpu, r[0] + r[2] / 2.0, r[1] + 9.0, 1.0, look.value, t);
         }
@@ -365,8 +374,8 @@ impl Menu {
                 self.focus =
                     Some(c2_core::text::tr(c2_core::text::Key::SettingsFocusObserve).into());
             }
-            // Turning shadows on asks first (`shadow_tap`).
-            Tog::Shadows if !s.shadows => self.shadow_ask = true,
+            // Turning shadows on asks first (`answer_setting`).
+            Tog::Shadows if !s.shadows => self.setting_ask = Some(SettingAsk::Shadows),
             Tog::Shadows => {
                 s.shadows = false;
                 self.focus =
@@ -395,6 +404,9 @@ impl Menu {
                     c2_core::text::tr(c2_core::text::Key::SettingsFocusAllDinos),
                     c2_core::text::tr(c2_core::text::Key::SettingsFocusAllDinosMaps),
                 );
+            }
+            Tog::TrophyArchive if !s.multi_trophy_room && !s.trophy_archive_told => {
+                self.setting_ask = Some(SettingAsk::TrophyArchive);
             }
             Tog::TrophyArchive => {
                 s.multi_trophy_room = !s.multi_trophy_room;
@@ -428,8 +440,8 @@ impl Menu {
 
     /// The settings screen (bottom).
     pub(super) fn draw_settings(&self, c: &mut Canvas, gpu: &mut Gpu, look: &Look) {
-        if self.shadow_ask {
-            self.draw_shadow_ask(c, gpu, look);
+        if let Some(ask) = self.setting_ask {
+            self.draw_setting_ask(ask, c, gpu, look);
             return;
         }
         let tab = self.settings_tab;
