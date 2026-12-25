@@ -63,6 +63,9 @@ pub struct Kill {
     /// skin variants, or it was not recorded. A variant's kill is kept
     /// under its menu owner's name (`animal`) with its own skin.
     pub skin: String,
+    /// The id of the mission the kill was made on; empty: a free hunt, or
+    /// not recorded (records from before missions).
+    pub mission: String,
 }
 
 impl Kill {
@@ -120,7 +123,7 @@ impl Record {
             let f: Vec<&str> = line.split('\t').collect();
             match f.as_slice() {
                 ["kill", mode, animal, score, range, weapon, area, date, rest @ ..]
-                    if rest.len() <= 4 =>
+                    if rest.len() <= 5 =>
                 {
                     r.kills.push(Kill {
                         mode: if *mode == "survival" {
@@ -143,6 +146,9 @@ impl Record {
                         map: rest.get(2).map_or_else(String::new, |m| m.to_string()),
                         skin: rest
                             .get(3)
+                            .map_or_else(String::new, |m| m.trim().to_string()),
+                        mission: rest
+                            .get(4)
                             .map_or_else(String::new, |m| m.trim().to_string()),
                     })
                 }
@@ -172,7 +178,7 @@ impl Record {
         }
         for k in &self.kills {
             s.push_str(&format!(
-                "kill\t{}\t{}\t{}\t{:.1}\t{}\t{}\t{}\t{:.3}\t{}\t{}\t{}\n",
+                "kill\t{}\t{}\t{}\t{:.1}\t{}\t{}\t{}\t{:.3}\t{}\t{}\t{}\t{}\n",
                 k.mode.key(),
                 clean(&k.animal),
                 k.score,
@@ -183,7 +189,8 @@ impl Record {
                 k.scale,
                 u8::from(k.tranq),
                 clean(&k.map),
-                clean(&k.skin)
+                clean(&k.skin),
+                clean(&k.mission)
             ));
         }
         s.push_str(&self.missions.to_text());
@@ -339,7 +346,7 @@ mod tests {
         assert!(odd.biggest("A").is_none());
         // Too many fields: not a kill line this version knows.
         assert!(
-            Record::parse("kill\thunt\tA\t5\t1\tW\tX\t1\t1\t1\tM\ts\tz\n")
+            Record::parse("kill\thunt\tA\t5\t1\tW\tX\t1\t1\t1\tM\ts\tz\tq\n")
                 .kills
                 .is_empty()
         );
@@ -360,5 +367,22 @@ mod tests {
         assert_eq!(back, r);
         // A record from before hunts were kept reads as none.
         assert!(Record::parse("best_wave\t3\n").hunts.is_empty());
+    }
+
+    #[test]
+    fn a_kill_keeps_its_mission_and_old_kill_lines_read_without_one() {
+        let r = Record {
+            kills: vec![Kill {
+                animal: "Rex".into(),
+                mission: "rex-run".into(),
+                ..Kill::default()
+            }],
+            ..Record::default()
+        };
+        let back = Record::parse(&r.write());
+        assert_eq!(back.kills[0].mission, "rex-run");
+        let old = Record::parse("kill\thunt\tRex\t10\t20.0\tRifle\tFort\t1\t0.000\t0\tAREA1\t\n");
+        assert_eq!(old.kills.len(), 1);
+        assert_eq!(old.kills[0].mission, "");
     }
 }

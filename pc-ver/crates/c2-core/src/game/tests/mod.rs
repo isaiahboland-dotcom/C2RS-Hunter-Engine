@@ -14,6 +14,7 @@ mod hooks;
 mod hunt_record;
 mod hunt_screens;
 mod mission;
+mod mission_extract;
 mod mission_hud;
 mod mission_waves;
 mod scripted;

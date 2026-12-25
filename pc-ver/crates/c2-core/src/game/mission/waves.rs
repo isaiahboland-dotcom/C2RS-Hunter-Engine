@@ -156,6 +156,24 @@ impl Hunt {
         }
     }
 
+    /// An extract's boss, sent once, with the mission's start.
+    pub(super) fn extract_boss(&mut self, area: &Area) {
+        let Some(m) = self.mission.as_deref() else {
+            return;
+        };
+        let MissionKind::Extract { boss: Some(b) } = &m.plan.kind else {
+            return;
+        };
+        if m.waves.boss_placed {
+            return;
+        }
+        let b = b.clone();
+        self.place_boss(area, 1, &b);
+        if let Some(w) = self.waves_mut() {
+            w.boss_placed = true;
+        }
+    }
+
     /// The boss, set to its speed and health. Placed at its cell when one is
     /// given, else with the wave.
     fn place_boss(&mut self, area: &Area, n: u32, b: &BossDino) {
@@ -214,7 +232,7 @@ impl Hunt {
             MissionKind::Horde {
                 finish: HordeFinish::Extract,
                 ..
-            } => !m.plan.exits.is_empty() && self.at_mission_exit(),
+            } => self.extracted(),
             _ => false,
         };
         if won && alive {

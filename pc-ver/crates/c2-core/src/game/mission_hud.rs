@@ -18,7 +18,8 @@ pub fn kind_label(kind: &MissionKind) -> Option<&'static str> {
     match kind {
         MissionKind::Horde { .. } => Some("Horde"),
         MissionKind::Defend { .. } => Some("Defend"),
-        MissionKind::Trophy { .. } | MissionKind::Extract { .. } => None,
+        MissionKind::Extract { .. } => Some("Extract"),
+        MissionKind::Trophy { .. } => None,
     }
 }
 
@@ -61,6 +62,11 @@ pub struct MissionStatus {
     pub kind: Option<&'static str>,
     /// The wave figures of a horde or a defend.
     pub waves: Option<WaveStatus>,
+    /// The mission has its own extraction zone.
+    pub zone: bool,
+    /// Whole seconds the hunter must still hold the zone, while he stands in
+    /// it (none: not in the zone, or no hold to wait out).
+    pub zone_hold_s: Option<u32>,
 }
 
 impl Hunt {
@@ -93,7 +99,20 @@ impl Hunt {
             exit_open: self.mission_kills_met(),
             kind: kind_label(&p.kind),
             waves: wave_status(m),
+            zone: p.zone.is_some(),
+            zone_hold_s: self.zone_hold_left(m),
         })
+    }
+
+    /// Whole seconds of the zone's hold still to wait out, while the hunter
+    /// stands in the zone (none otherwise).
+    fn zone_hold_left(&self, m: &MissionPlay) -> Option<u32> {
+        let zone = m.plan.zone?;
+        if !self.in_zone(&zone) {
+            return None;
+        }
+        let left_ms = zone.hold_s as i32 * 1000 - m.hold_ms;
+        (left_ms > 0).then(|| ((left_ms + 999) / 1000) as u32)
     }
 
     /// Whether the HUD button shows: in a mission hunt that is still going
@@ -203,6 +222,12 @@ fn line(text: String, met: Option<bool>) -> Line {
 }
 
 impl MissionStatus {
+    /// Whether the status has an exit line. A defend has no exit, and a
+    /// mission with its own zone is extracted there, not at its exits.
+    pub fn shows_exit(&self) -> bool {
+        (self.waves.is_none() && !self.zone) || self.exits > 0
+    }
+
     /// The status as text lines, top to bottom (the title first).
     pub fn lines(&self) -> Vec<Line> {
         let mut out = Vec::new();
@@ -238,6 +263,9 @@ impl MissionStatus {
                 ));
             }
         }
+        if let Some(s) = self.zone_hold_s {
+            out.push(line(format!("Extract in {}", clock(s)), None));
+        }
         out.push(line(
             match self.time_left {
                 Some(left) => format!("Time: {} of {}", clock(left), clock(self.limit_s)),
@@ -255,8 +283,8 @@ impl MissionStatus {
             None,
         ));
         // A wave mission's exit is its extraction point (a horde's finish);
-        // a defend has none, so no line.
-        if self.waves.is_none() || self.exits > 0 {
+        // a defend has none, and a zone is the extraction, so no line.
+        if self.shows_exit() {
             out.push(line(
                 if self.exit_open {
                     "Exit: open".into()

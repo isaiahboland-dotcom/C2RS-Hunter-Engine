@@ -259,7 +259,7 @@ pub fn convert(m: &Mission) -> Option<Converted> {
                 wave_s: wave_s(h.wave_every),
                 pool: pool(&h.pool),
                 resupply_s: resupply(h.resupply),
-                finish: horde_finish(&h, !m.exits.is_empty()),
+                finish: horde_finish(&h, !m.exits.is_empty() || m.zone.is_some()),
                 boss: h.boss.as_ref().and_then(boss),
             }
         }
@@ -344,9 +344,9 @@ fn trophy_finish(v: Option<&str>) -> Option<fmt::TrophyFinish> {
     }
 }
 
-fn horde_finish(h: &Horde, has_exit: bool) -> fmt::HordeFinish {
+fn horde_finish(h: &Horde, has_extraction: bool) -> fmt::HordeFinish {
     match h.finish.as_deref().map(|f| f.trim().to_ascii_lowercase()) {
-        Some(f) if f == "extract" && has_exit => fmt::HordeFinish::Extract,
+        Some(f) if f == "extract" && has_extraction => fmt::HordeFinish::Extract,
         Some(f) if f == "kills" => match h.kill_count {
             Some(n) => fmt::HordeFinish::KillCount(n.clamp(fmt::KILL_RANGE.0, fmt::KILL_RANGE.1)),
             None => fmt::HordeFinish::Timer,
@@ -561,10 +561,10 @@ fn check_horde(m: &Mission, at: &str, warn: &mut dyn FnMut(String, String)) {
             format!("{other:?} is not timer, extract or kills; the clock wins instead"),
         ),
     }
-    if finish.as_deref() == Some("extract") && m.exits.is_empty() {
+    if finish.as_deref() == Some("extract") && m.exits.is_empty() && m.zone.is_none() {
         warn(
             format!("{at}.horde.finish"),
-            "finish = \"extract\" needs an exit; the clock wins instead".into(),
+            "finish = \"extract\" needs an exit or a zone; the clock wins instead".into(),
         );
     }
     if let Some(0) = m.time_limit {

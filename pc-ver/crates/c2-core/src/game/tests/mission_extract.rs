@@ -1,0 +1,320 @@
+//! Extraction and trophy finishes: an extract held in its zone or at its
+//! exit, the clock and death, the trophy finishes (`on_kill`,
+//! `kill_and_extract` and the unset rule), the boss an extract sends, and
+//! the zone's radar marks and status.
+
+use super::support::setup;
+use crate::area::Area;
+use crate::game::mission::{MissionZone, ALIVE_MAX, EXIT_RADIUS};
+use crate::game::radar::MissionMark;
+use crate::game::{
+    DeathCam, Fail, GameEvent, Hunt, HuntInput, HuntKill, MissionPlan, MissionResult, Outcome,
+    TrophyFate,
+};
+use crate::CELL;
+#[cfg(not(feature = "std"))]
+use alloc::{string::String, vec, vec::Vec};
+use c2_formats::mission::{BossDino, Kill, MissionKind, TrophyFinish};
+
+fn ticks(h: &mut Hunt, area: &Area, ms: i32) {
+    let mut ev: Vec<GameEvent> = Vec::new();
+    for _ in 0..ms / 10 {
+        h.tick(area, &[], &HuntInput::default(), 10, &mut ev);
+    }
+}
+
+fn kill(ctype: usize) -> HuntKill {
+    HuntKill {
+        ctype,
+        score: 10,
+        range: 20.0,
+        weapon: 0,
+        scale: 1.0,
+        tranq: false,
+        off_target: false,
+        trophy: TrophyFate::Unkept,
+    }
+}
+
+/// A hunt with animal 0 "Rex" far from the hunter, the mission started.
+fn hunt_with(plan: MissionPlan) -> (Area, Hunt) {
+    let (area, mut h, _) = setup(false);
+    h.herd.species[0].info.name = "Rex".into();
+    h.herd.species[1].info.name = "Stego".into();
+    h.herd.chars[0].pos = [900.0 * CELL, 0.0, 900.0 * CELL];
+    h.start_mission(plan, ALIVE_MAX);
+    (area, h)
+}
+
+/// Puts the hunter on cell (x, z).
+fn stand_at(h: &mut Hunt, x: f32, z: f32) {
+    h.player.x = x * CELL;
+    h.player.z = z * CELL;
+}
+
+fn zone(x: f32, z: f32, radius: f32, hold_s: u32) -> MissionZone {
+    MissionZone {
+        cell: [x, z],
+        radius,
+        hold_s,
+    }
+}
+
+fn extract(zone: Option<MissionZone>, exits: Vec<[f32; 2]>, limit_s: u32) -> MissionPlan {
+    MissionPlan {
+        id: "x".into(),
+        kind: MissionKind::Extract { boss: None },
+        zone,
+        exits,
+        limit_s,
+        ..MissionPlan::default()
+    }
+}
+
+fn trophy(
+    finish: Option<TrophyFinish>,
+    exits: Vec<[f32; 2]>,
+    zone: Option<MissionZone>,
+) -> MissionPlan {
+    MissionPlan {
+        id: "t".into(),
+        kills: vec![Kill {
+            name: "Rex".into(),
+            count: 1,
+        }],
+        kind: MissionKind::Trophy { finish },
+        exits,
+        zone,
+        ..MissionPlan::default()
+    }
+}
+
+fn result(h: &Hunt) -> Option<MissionResult> {
+    h.mission().and_then(|m| m.result)
+}
+
+#[test]
+fn an_extract_completes_once_its_zone_is_held() {
+    let (area, mut h) = hunt_with(extract(Some(zone(100.0, 100.0, 3.0, 2)), vec![], 0));
+    stand_at(&mut h, 100.0, 100.0);
+    ticks(&mut h, &area, 1_990);
+    assert_eq!(result(&h), None, "not held long enough yet");
+    ticks(&mut h, &area, 10);
+    assert_eq!(result(&h), Some(MissionResult::Complete(2)));
+    assert_eq!(h.outcome(), Some(Outcome::Exited));
+}
+
+#[test]
+fn leaving_the_zone_starts_the_hold_again() {
+    let (area, mut h) = hunt_with(extract(Some(zone(100.0, 100.0, 3.0, 2)), vec![], 0));
+    stand_at(&mut h, 100.0, 100.0);
+    ticks(&mut h, &area, 1_500);
+    stand_at(&mut h, 200.0, 200.0);
+    ticks(&mut h, &area, 100);
+    stand_at(&mut h, 100.0, 100.0);
+    ticks(&mut h, &area, 1_500);
+    assert_eq!(result(&h), None, "the hold began again on re-entry");
+    ticks(&mut h, &area, 500);
+    assert!(matches!(result(&h), Some(MissionResult::Complete(_))));
+}
+
+#[test]
+fn a_zone_with_no_hold_completes_on_entry() {
+    let (area, mut h) = hunt_with(extract(Some(zone(100.0, 100.0, 2.0, 0)), vec![], 0));
+    stand_at(&mut h, 100.0, 100.0);
+    ticks(&mut h, &area, 10);
+    assert_eq!(result(&h), Some(MissionResult::Complete(1)));
+}
+
+#[test]
+fn a_zone_ignores_the_exits() {
+    let (area, mut h) = hunt_with(extract(
+        Some(zone(100.0, 100.0, 2.0, 0)),
+        vec![[300.0, 300.0]],
+        0,
+    ));
+    stand_at(&mut h, 300.0, 300.0);
+    ticks(&mut h, &area, 100);
+    assert_eq!(
+        result(&h),
+        None,
+        "an exit is not the extraction with a zone"
+    );
+}
+
+#[test]
+fn an_extract_without_a_zone_completes_at_its_exit() {
+    let (area, mut h) = hunt_with(extract(None, vec![[100.0, 100.0]], 0));
+    stand_at(&mut h, 100.0, 100.0);
+    ticks(&mut h, &area, 10);
+    assert_eq!(result(&h), Some(MissionResult::Complete(1)));
+}
+
+#[test]
+fn an_extract_with_no_zone_or_exit_never_completes() {
+    let (area, mut h) = hunt_with(extract(None, vec![], 0));
+    ticks(&mut h, &area, 5_000);
+    assert_eq!(result(&h), None);
+}
+
+#[test]
+fn the_clock_fails_an_extract() {
+    let (area, mut h) = hunt_with(extract(Some(zone(100.0, 100.0, 2.0, 60)), vec![], 1));
+    ticks(&mut h, &area, 1_000);
+    assert_eq!(result(&h), Some(MissionResult::Failed(Fail::TimeUp)));
+    assert_eq!(h.outcome(), Some(Outcome::Died));
+}
+
+#[test]
+fn death_fails_an_extract_even_inside_its_zone() {
+    let (area, mut h) = hunt_with(extract(Some(zone(100.0, 100.0, 2.0, 0)), vec![], 0));
+    stand_at(&mut h, 100.0, 100.0);
+    h.death = Some(DeathCam {
+        body: 0,
+        killer: None,
+        time: 1,
+        pos: [0.0; 3],
+        alpha: 0.0,
+        beta: 0.0,
+        base: 824.0,
+        lift: 256.0,
+        kind: 0,
+    });
+    h.health = 0;
+    ticks(&mut h, &area, 20);
+    assert_eq!(result(&h), Some(MissionResult::Failed(Fail::Died)));
+}
+
+#[test]
+fn an_extract_boss_is_sent_once_with_the_start() {
+    let mut p = extract(Some(zone(100.0, 100.0, 2.0, 60)), vec![], 0);
+    p.kind = MissionKind::Extract {
+        boss: Some(BossDino::new("Rex")),
+    };
+    let (area, mut h) = hunt_with(p);
+    let sent = |h: &Hunt| h.herd.chars.iter().filter(|c| c.wave > 0).count();
+    ticks(&mut h, &area, 10);
+    assert_eq!(sent(&h), 1, "the boss comes at the start");
+    ticks(&mut h, &area, 1_000);
+    assert_eq!(sent(&h), 1, "and only once");
+    assert!(h.mission().unwrap().waves.boss_placed);
+}
+
+#[test]
+fn on_kill_ignores_the_exit() {
+    let (area, mut h) = hunt_with(trophy(
+        Some(TrophyFinish::OnKill),
+        vec![[300.0, 300.0]],
+        None,
+    ));
+    stand_at(&mut h, 100.0, 100.0);
+    h.kills.push(kill(0));
+    ticks(&mut h, &area, 10);
+    assert!(matches!(result(&h), Some(MissionResult::Complete(_))));
+}
+
+#[test]
+fn kill_and_extract_waits_for_the_exit() {
+    let (area, mut h) = hunt_with(trophy(
+        Some(TrophyFinish::KillAndExtract),
+        vec![[100.0, 100.0]],
+        None,
+    ));
+    stand_at(&mut h, 300.0, 300.0);
+    h.kills.push(kill(0));
+    ticks(&mut h, &area, 100);
+    assert_eq!(result(&h), None, "the kills alone do not end it");
+    stand_at(&mut h, 100.0, 100.0);
+    ticks(&mut h, &area, 10);
+    assert!(matches!(result(&h), Some(MissionResult::Complete(_))));
+}
+
+#[test]
+fn kill_and_extract_with_no_extraction_is_won_by_the_kills() {
+    let (area, mut h) = hunt_with(trophy(Some(TrophyFinish::KillAndExtract), vec![], None));
+    h.kills.push(kill(0));
+    ticks(&mut h, &area, 10);
+    assert!(matches!(result(&h), Some(MissionResult::Complete(_))));
+}
+
+#[test]
+fn kill_and_extract_holds_its_zone() {
+    let (area, mut h) = hunt_with(trophy(
+        Some(TrophyFinish::KillAndExtract),
+        vec![],
+        Some(zone(100.0, 100.0, 2.0, 1)),
+    ));
+    stand_at(&mut h, 100.0, 100.0);
+    h.kills.push(kill(0));
+    ticks(&mut h, &area, 900);
+    assert_eq!(result(&h), None, "the hold is not yet done");
+    ticks(&mut h, &area, 100);
+    assert!(matches!(result(&h), Some(MissionResult::Complete(_))));
+}
+
+#[test]
+fn the_unset_trophy_rule_still_needs_the_exit() {
+    let (area, mut h) = hunt_with(trophy(None, vec![[100.0, 100.0]], None));
+    stand_at(&mut h, 300.0, 300.0);
+    h.kills.push(kill(0));
+    ticks(&mut h, &area, 100);
+    assert_eq!(result(&h), None);
+    stand_at(&mut h, 100.0, 100.0);
+    ticks(&mut h, &area, 10);
+    assert!(matches!(result(&h), Some(MissionResult::Complete(_))));
+}
+
+#[test]
+fn an_extract_marks_its_zone_or_else_its_exits() {
+    let (_, h) = hunt_with(extract(
+        Some(zone(100.0, 100.0, 3.0, 0)),
+        vec![[5.0, 6.0]],
+        0,
+    ));
+    assert_eq!(
+        h.mission_marks(),
+        vec![MissionMark {
+            x: 100.0 * CELL,
+            z: 100.0 * CELL,
+            radius: 3.0 * CELL,
+        }]
+    );
+    let (_, h) = hunt_with(extract(None, vec![[5.0, 6.0]], 0));
+    assert_eq!(
+        h.mission_marks(),
+        vec![MissionMark {
+            x: 5.0 * CELL,
+            z: 6.0 * CELL,
+            radius: EXIT_RADIUS,
+        }]
+    );
+    let (_, h) = hunt_with(trophy(None, vec![[5.0, 6.0]], None));
+    assert!(
+        h.mission_marks().is_empty(),
+        "a trophy's exits are not marked"
+    );
+}
+
+#[test]
+fn the_status_shows_the_zone_hold_only_inside_the_zone() {
+    let (area, mut h) = hunt_with(extract(Some(zone(100.0, 100.0, 3.0, 2)), vec![], 0));
+    let lines = |h: &Hunt| -> Vec<String> {
+        h.mission_status()
+            .unwrap()
+            .lines()
+            .into_iter()
+            .map(|l| l.text)
+            .collect()
+    };
+    let status = h.mission_status().unwrap();
+    assert_eq!(status.kind, Some("Extract"));
+    assert!(status.zone);
+    stand_at(&mut h, 100.0, 100.0);
+    ticks(&mut h, &area, 500);
+    assert_eq!(h.mission_status().unwrap().zone_hold_s, Some(2));
+    assert!(lines(&h).contains(&String::from("Extract in 0:02")));
+    stand_at(&mut h, 300.0, 300.0);
+    ticks(&mut h, &area, 10);
+    assert_eq!(h.mission_status().unwrap().zone_hold_s, None);
+    assert!(!lines(&h).iter().any(|l| l.starts_with("Extract in")));
+}

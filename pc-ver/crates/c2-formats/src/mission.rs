@@ -352,7 +352,8 @@ impl Mission {
         out
     }
 
-    /// The pool's and the boss's species of a horde or a defend.
+    /// The species of a horde's or a defend's pool and boss, and an
+    /// extract's boss (placed the same way, though it is no wave).
     pub fn wave_species(&self) -> Vec<&str> {
         match &self.kind {
             MissionKind::Horde { pool, boss, .. } => pool
@@ -361,7 +362,8 @@ impl Mission {
                 .chain(boss.iter().map(|b| b.species.as_str()))
                 .collect(),
             MissionKind::Defend { pool, .. } => pool.iter().map(|e| e.species.as_str()).collect(),
-            _ => Vec::new(),
+            MissionKind::Extract { boss } => boss.iter().map(|b| b.species.as_str()).collect(),
+            MissionKind::Trophy { .. } => Vec::new(),
         }
     }
 

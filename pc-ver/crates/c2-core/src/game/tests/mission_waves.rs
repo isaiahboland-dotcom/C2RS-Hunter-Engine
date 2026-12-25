@@ -213,6 +213,22 @@ fn an_extract_horde_wins_at_its_exit_and_fails_at_the_clock() {
 }
 
 #[test]
+fn an_extract_horde_wins_by_holding_its_zone() {
+    let (area, mut h) = start(horde(HordeFinish::Extract), 30);
+    h.mission.as_deref_mut().unwrap().plan.zone = Some(crate::game::mission::MissionZone {
+        cell: [900.0, 900.0],
+        radius: 2.0,
+        hold_s: 1,
+    });
+    h.player.x = 900.0 * CELL;
+    h.player.z = 900.0 * CELL;
+    ticks(&mut h, &area, 900);
+    assert_eq!(result(&h), None, "the hold is not yet done");
+    ticks(&mut h, &area, 100);
+    assert!(matches!(result(&h), Some(MissionResult::Complete(_))));
+}
+
+#[test]
 fn a_refill_comes_every_resupply_interval() {
     let kind = MissionKind::Horde {
         wave_s: WAVE_S,
