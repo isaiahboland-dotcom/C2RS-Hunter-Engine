@@ -496,3 +496,38 @@ fn a_spawn_zone_is_read_as_its_own_shape() {
         }
     );
 }
+
+#[test]
+fn a_mission_names_every_species_it_plays() {
+    use crate::mission::{BossDino, DinoPin, HordeFinish, Kill, MissionKind, PoolEntry};
+    let mut m = Mission::new("plays");
+    m.animals = vec!["Rex".into()];
+    m.kills = vec![
+        Kill {
+            name: "Moa".into(),
+            count: 1,
+        },
+        Kill {
+            name: "  ".into(),
+            count: 2,
+        },
+    ];
+    m.kind = MissionKind::Horde {
+        wave_s: 30,
+        pool: vec![PoolEntry {
+            from_wave: 1,
+            species: "Allo".into(),
+        }],
+        resupply_s: 0,
+        finish: HordeFinish::Timer,
+        boss: Some(BossDino::new("Trex")),
+    };
+    m.pins = vec![DinoPin {
+        cell: [3, 4],
+        species: "Pin".into(),
+    }];
+    assert_eq!(m.species(), ["Rex", "Moa", "Allo", "Trex", "Pin"]);
+    assert_eq!(m.wave_species(), ["Allo", "Trex"]);
+    m.kind = MissionKind::default();
+    assert!(m.wave_species().is_empty());
+}

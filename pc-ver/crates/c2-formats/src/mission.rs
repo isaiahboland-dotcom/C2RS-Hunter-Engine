@@ -335,6 +335,36 @@ impl Mission {
         }
     }
 
+    /// Every species the mission plays, in order: its listed animals, the
+    /// kills' names, then a horde's or defend's pool and boss, then the
+    /// pinned dinosaurs. A name can come up more than once. The hunt loads
+    /// these, and the 3DS cooker plans them.
+    pub fn species(&self) -> Vec<&str> {
+        let mut out: Vec<&str> = self.animals.iter().map(String::as_str).collect();
+        out.extend(
+            self.kills
+                .iter()
+                .map(|k| k.name.as_str())
+                .filter(|n| !n.trim().is_empty()),
+        );
+        out.extend(self.wave_species());
+        out.extend(self.pins.iter().map(|p| p.species.as_str()));
+        out
+    }
+
+    /// The pool's and the boss's species of a horde or a defend.
+    pub fn wave_species(&self) -> Vec<&str> {
+        match &self.kind {
+            MissionKind::Horde { pool, boss, .. } => pool
+                .iter()
+                .map(|e| e.species.as_str())
+                .chain(boss.iter().map(|b| b.species.as_str()))
+                .collect(),
+            MissionKind::Defend { pool, .. } => pool.iter().map(|e| e.species.as_str()).collect(),
+            _ => Vec::new(),
+        }
+    }
+
     /// The kills asked of animal `name` alone (requirements for any animal
     /// not counted).
     pub fn kills_of(&self, name: &str) -> u32 {

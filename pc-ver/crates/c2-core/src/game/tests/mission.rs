@@ -3,6 +3,7 @@
 
 use super::support::{rifle, setup};
 use crate::area::Area;
+use crate::game::mission::ALIVE_MAX;
 use crate::game::{
     Fail, GameEvent, Hunt, HuntInput, HuntKill, MissionPlan, MissionResult, Outcome, TrophyFate,
     WeaponAnims, Weapons,
@@ -46,7 +47,7 @@ fn hunt_with(plan: MissionPlan) -> (Area, Hunt) {
     h.herd.species[0].info.name = "Rex".into();
     h.herd.species[1].info.name = "Stego".into();
     h.herd.chars[0].pos = [900.0 * CELL, 0.0, 900.0 * CELL];
-    h.start_mission(plan);
+    h.start_mission(plan, ALIVE_MAX);
     (area, h)
 }
 
@@ -205,7 +206,7 @@ fn locked_loadout_restricts_picks() {
     );
     let mut p = plan(vec![]);
     p.weapons = vec!["shotgun".into()];
-    h.start_mission(p);
+    h.start_mission(p, ALIVE_MAX);
     assert!(!h.weapons.present.has(0));
     assert!(h.weapons.present.has(1));
     assert_eq!(h.weapons.current, 1);
@@ -216,7 +217,7 @@ fn a_lock_naming_no_carried_weapon_leaves_the_hunter_armed() {
     let (_, mut h, _) = setup(false);
     let mut p = plan(vec![]);
     p.weapons = vec!["Cannon".into()];
-    h.start_mission(p);
+    h.start_mission(p, ALIVE_MAX);
     assert!(h.weapons.present.has(0));
 }
 
@@ -449,7 +450,7 @@ fn a_mission_gets_no_ammunition_drops() {
     let mut hc = crate::game::hardcore::Hardcore::default();
     hc.rules.ammo_drops = 3;
     h.hardcore = Some(Box::new(hc));
-    h.start_mission(plan(vec![req("Rex", 1)]));
+    h.start_mission(plan(vec![req("Rex", 1)]), ALIVE_MAX);
     assert_eq!(h.hardcore.as_ref().unwrap().rules.ammo_drops, 0);
     assert_eq!(h.ammo_drops().count(), 0);
 }

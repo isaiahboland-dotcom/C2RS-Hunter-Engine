@@ -4,8 +4,10 @@
 //! A wave comes every `wave_s` seconds of mission time, the first at
 //! `wave_s`, so the schedule does not wait on the kills. Wave `n` brings one
 //! animal of each pool species that joins by wave `n`, while fewer than
-//! [`ALIVE_MAX`] wave animals are alive. A horde's waves come straight for the
-//! hunter; a defend's path round the ground ([`Character::direct_wave`]).
+//! the mission's wave cap ([`MissionPlay::wave_cap`]) of wave animals are
+//! alive. A horde's waves come straight for the hunter; a defend's path
+//! round the ground ([`Character::direct_wave`]). A wave animal whose body
+//! has sunk away is removed, so the herd does not grow over a long mission.
 
 #[cfg(not(feature = "std"))]
 use alloc::{format, vec::Vec};
@@ -18,8 +20,9 @@ use crate::dino::index_named;
 use crate::game::{GameEvent, Hunt};
 use crate::CELL;
 
-/// Wave animals alive at once, most. A cap keeps the hunt playable; it is
-/// not a recipe setting.
+/// Most wave animals alive at once on PC, Android and Wii U. A cap keeps the
+/// hunt playable; it is not a recipe setting. A platform with less memory
+/// passes its own cap to [`Hunt::start_mission`].
 pub const ALIVE_MAX: usize = 12;
 
 /// What a mission's waves have done so far.
@@ -103,6 +106,7 @@ impl Hunt {
         };
         let n = m.waves.sent;
         let boss_sent = m.waves.boss_placed;
+        let cap = m.wave_cap;
         let (pool, boss, guard, zone, direct) = match &m.plan.kind {
             MissionKind::Horde { pool, boss, .. } => (pool.clone(), boss.clone(), None, None, true),
             MissionKind::Defend {
@@ -126,7 +130,7 @@ impl Hunt {
             }
         }
         for entry in pool.iter().filter(|e| u32::from(e.from_wave) <= n) {
-            if self.wave_animals() >= ALIVE_MAX {
+            if self.wave_animals() >= cap {
                 break;
             }
             let Some(ct) = self.species_index(&entry.species) else {
@@ -137,6 +141,19 @@ impl Hunt {
             }
         }
         out.push(GameEvent::Message(format!("Wave {n}")));
+    }
+
+    /// Removes the wave animals whose bodies have sunk away (the herd keeps
+    /// no more than the living and the recently fallen).
+    pub(super) fn remove_sunk_waves(&mut self) {
+        while let Some(i) = self
+            .herd
+            .chars
+            .iter()
+            .position(|c| c.wave > 0 && c.health == 0 && c.dead_ms >= crate::dino::SUNK_MS)
+        {
+            self.remove_character(i);
+        }
     }
 
     /// The boss, set to its speed and health. Placed at its cell when one is

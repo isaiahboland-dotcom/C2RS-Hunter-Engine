@@ -487,7 +487,7 @@ fn new_hunt(
     let mut hunt = Hunt::new(area, player, herd, weapons, rng, opts, room);
     hunt.ship_anim_ms = ship_ms;
     if let Some(plan) = &setup.mission {
-        hunt.start_mission(plan.clone());
+        hunt.start_mission(plan.clone(), crate::budget::WAVE_ALIVE_MAX);
     }
     // The area's snow (Ice Age), thinner than on PC.
     hunt.effects.snow = tables

@@ -949,7 +949,7 @@ fn new_hunt(
         hunt.start_survival(area, opts);
     }
     if let Some(plan) = mission.filter(|_| !trophy) {
-        hunt.start_mission(plan.clone());
+        hunt.start_mission(plan.clone(), c2_core::game::mission::ALIVE_MAX);
     }
     Ok(hunt)
 }

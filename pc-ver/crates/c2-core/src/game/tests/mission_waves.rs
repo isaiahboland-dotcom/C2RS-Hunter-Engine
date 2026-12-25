@@ -59,6 +59,11 @@ fn circle(x: i32, z: i32, radius: u32) -> DefendArea {
 /// `kind` of `limit_s` seconds started. The hunter cannot die; the one
 /// ambient animal is far off.
 fn start(kind: MissionKind, limit_s: u32) -> (Area, Hunt) {
+    start_capped(kind, limit_s, ALIVE_MAX)
+}
+
+/// [`start`] with `cap` wave animals alive at once.
+fn start_capped(kind: MissionKind, limit_s: u32, cap: usize) -> (Area, Hunt) {
     let (area, mut h, _) = setup(true);
     h.herd.species[0].info.name = "Rex".into();
     h.herd.species[1].info.name = "Stego".into();
@@ -70,7 +75,7 @@ fn start(kind: MissionKind, limit_s: u32) -> (Area, Hunt) {
         kind,
         ..MissionPlan::default()
     };
-    h.start_mission(plan);
+    h.start_mission(plan, cap);
     (area, h)
 }
 
@@ -416,4 +421,52 @@ fn trophy_missions_keep_their_rules() {
     let m = h.mission().unwrap();
     assert_eq!((m.waves.sent, m.waves.refills), (0, 0));
     assert!(wave_animals(&h).is_empty());
+}
+
+#[test]
+fn the_status_counts_down_to_the_next_wave_and_resupply() {
+    let kind = MissionKind::Horde {
+        wave_s: WAVE_S,
+        pool: pool(),
+        resupply_s: 70,
+        finish: HordeFinish::Timer,
+        boss: None,
+    };
+    let (area, mut h) = start(kind, 0);
+    ticks(&mut h, &area, 10_000);
+    let w = h.mission_status().and_then(|s| s.waves).unwrap();
+    assert_eq!(w.next_wave, Some((1, 20)), "wave 1 in 20 s");
+    assert_eq!(w.refill_in, Some(60), "the first resupply at 70 s");
+    assert_eq!(w.wave_kills, None, "a timer horde has no wave kill goal");
+}
+
+#[test]
+fn a_kill_count_horde_shows_its_wave_kills() {
+    let (_area, h) = start(horde(HordeFinish::KillCount(10)), 0);
+    let w = h.mission_status().and_then(|s| s.waves).unwrap();
+    assert_eq!(w.wave_kills, Some((0, 10)));
+    assert_eq!(w.refill_in, None, "no resupply, no refill line");
+}
+
+#[test]
+fn a_platform_cap_below_twelve_holds_the_waves_to_it() {
+    let (area, mut h) = start_capped(horde(HordeFinish::Timer), 0, 6);
+    ticks(&mut h, &area, 20 * 30_000 + 1_000);
+    assert_eq!(wave_animals(&h).len(), 6, "the 3DS cap of six");
+}
+
+#[test]
+fn a_fallen_wave_animal_is_removed_once_its_body_sinks() {
+    let (area, mut h) = start(horde(HordeFinish::Timer), 0);
+    ticks(&mut h, &area, 3 * 30_000 + 1_000);
+    let before = h.herd.chars.len();
+    let i = wave_animals(&h)[0];
+    h.herd.chars[i].health = 0;
+    h.herd.chars[i].dead_ms = crate::dino::SUNK_MS;
+    ticks(&mut h, &area, 10);
+    assert_eq!(h.herd.chars.len(), before - 1, "the sunk body is gone");
+    assert!(
+        h.herd.chars.iter().all(|c| c.wave == 0 || c.health > 0),
+        "no fallen wave animal is kept"
+    );
 }

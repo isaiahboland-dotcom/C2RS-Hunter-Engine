@@ -8,7 +8,31 @@
 #[cfg(not(feature = "std"))]
 use alloc::{format, string::String, vec::Vec};
 
-use super::Hunt;
+use c2_formats::mission::{HordeFinish, MissionKind};
+
+use super::{Hunt, MissionPlay};
+
+/// The label of a mission's kind on its row and its status screen. None for
+/// a trophy (its rows carry no label, as before the kinds).
+pub fn kind_label(kind: &MissionKind) -> Option<&'static str> {
+    match kind {
+        MissionKind::Horde { .. } => Some("Horde"),
+        MissionKind::Defend { .. } => Some("Defend"),
+        MissionKind::Trophy { .. } | MissionKind::Extract { .. } => None,
+    }
+}
+
+/// The wave figures of a horde or a defend, as the status screen shows them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WaveStatus {
+    /// The next wave's number and whole seconds until it comes (none: the
+    /// mission sends no waves).
+    pub next_wave: Option<(u32, u32)>,
+    /// Whole seconds until the next resupply (none: no resupply).
+    pub refill_in: Option<u32>,
+    /// A kill-count horde: its wave kills so far and asked.
+    pub wave_kills: Option<(u32, u32)>,
+}
 
 /// One kill requirement's progress.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -33,6 +57,10 @@ pub struct MissionStatus {
     pub equipment: Vec<String>,
     /// The kill requirements are met, so an exit completes the mission.
     pub exit_open: bool,
+    /// The kind's label (see [`kind_label`]).
+    pub kind: Option<&'static str>,
+    /// The wave figures of a horde or a defend.
+    pub waves: Option<WaveStatus>,
 }
 
 impl Hunt {
@@ -63,6 +91,8 @@ impl Hunt {
             weapons: p.weapons.clone(),
             equipment: p.equipment.clone(),
             exit_open: self.mission_kills_met(),
+            kind: kind_label(&p.kind),
+            waves: wave_status(m),
         })
     }
 
@@ -71,6 +101,42 @@ impl Hunt {
     pub fn mission_hud_shown(&self) -> bool {
         self.mission().is_some_and(|m| m.result.is_none()) && self.death.is_none()
     }
+}
+
+/// The wave figures of `m` (none for a kind without waves).
+fn wave_status(m: &MissionPlay) -> Option<WaveStatus> {
+    let (wave_s, resupply_s, goal) = match &m.plan.kind {
+        MissionKind::Horde {
+            wave_s,
+            resupply_s,
+            finish,
+            ..
+        } => (
+            *wave_s,
+            *resupply_s,
+            match finish {
+                HordeFinish::KillCount(n) => Some(*n),
+                HordeFinish::Timer | HordeFinish::Extract => None,
+            },
+        ),
+        MissionKind::Defend {
+            wave_s, resupply_s, ..
+        } => (*wave_s, *resupply_s, None),
+        MissionKind::Trophy { .. } | MissionKind::Extract { .. } => return None,
+    };
+    // Whole seconds (rounded up) from now until mission time `due_ms`, at least 0.
+    let until = |due_ms: i32| ((due_ms - m.elapsed_ms + 999) / 1000).max(0) as u32;
+    let next_wave = (wave_s > 0).then(|| {
+        let n = m.waves.sent + 1;
+        (n, until(n as i32 * wave_s as i32 * 1000))
+    });
+    let refill_in =
+        (resupply_s > 0).then(|| until((m.waves.refills as i32 + 1) * resupply_s as i32 * 1000));
+    Some(WaveStatus {
+        next_wave,
+        refill_in,
+        wave_kills: goal.map(|n| (m.waves.kills.min(n), n)),
+    })
 }
 
 /// Which screen the bottom screen / GamePad shows.
@@ -141,7 +207,10 @@ impl MissionStatus {
     pub fn lines(&self) -> Vec<Line> {
         let mut out = Vec::new();
         out.push(line(self.title.clone(), None));
-        if self.kills.is_empty() {
+        if let Some(kind) = self.kind {
+            out.push(line(kind.into(), None));
+        }
+        if self.kills.is_empty() && self.waves.is_none() {
             out.push(line("Kills: none needed".into(), None));
         }
         for k in &self.kills {
@@ -154,6 +223,20 @@ impl MissionStatus {
                 format!("Kill {who}: {}/{}", k.done, k.need),
                 Some(k.done >= k.need),
             ));
+        }
+        if let Some(w) = &self.waves {
+            if let Some((n, in_s)) = w.next_wave {
+                out.push(line(format!("Wave {n} in {}", clock(in_s)), None));
+            }
+            if let Some(in_s) = w.refill_in {
+                out.push(line(format!("Resupply in {}", clock(in_s)), None));
+            }
+            if let Some((done, need)) = w.wave_kills {
+                out.push(line(
+                    format!("Wave kills {done}/{need}"),
+                    Some(done >= need),
+                ));
+            }
         }
         out.push(line(
             match self.time_left {
@@ -171,14 +254,18 @@ impl MissionStatus {
             format!("Gear: {}", list(&self.equipment, "any")),
             None,
         ));
-        out.push(line(
-            if self.exit_open {
-                "Exit: open".into()
-            } else {
-                "Exit: shut until the kills are met".into()
-            },
-            Some(self.exit_open),
-        ));
+        // A wave mission's exit is its extraction point (a horde's finish);
+        // a defend has none, so no line.
+        if self.waves.is_none() || self.exits > 0 {
+            out.push(line(
+                if self.exit_open {
+                    "Exit: open".into()
+                } else {
+                    "Exit: shut until the kills are met".into()
+                },
+                Some(self.exit_open),
+            ));
+        }
         out
     }
 }

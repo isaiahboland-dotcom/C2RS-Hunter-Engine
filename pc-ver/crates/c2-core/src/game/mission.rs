@@ -113,6 +113,8 @@ pub struct MissionPlay {
     pub result: Option<MissionResult>,
     /// The waves and refills so far (a horde or a defend).
     pub waves: WaveState,
+    /// Most wave animals alive at once (the platform's; see [`ALIVE_MAX`]).
+    pub wave_cap: usize,
 }
 
 impl MissionPlay {
@@ -132,11 +134,13 @@ fn same(a: &str, b: &str) -> bool {
 impl Hunt {
     /// Starts the mission `plan` on this hunt: the weapons locked to the
     /// mission's. Not in a survival, the trophy room or an observer's hunt.
+    /// `wave_cap` is the most wave animals alive at once (a horde's or a
+    /// defend's); [`ALIVE_MAX`] on PC, Android and Wii U.
     ///
     /// Ammunition and supplies come back between missions, not during one:
     /// every mission starts with its full loadout (a new hunt does), and a
     /// mission gets no ammunition drops from the hardcore rules.
-    pub fn start_mission(&mut self, plan: MissionPlan) {
+    pub fn start_mission(&mut self, plan: MissionPlan, wave_cap: usize) {
         if self.survival.is_some() || self.opts.trophy || self.opts.observer {
             return;
         }
@@ -152,6 +156,7 @@ impl Hunt {
             elapsed_ms: 0,
             result: None,
             waves: WaveState::default(),
+            wave_cap,
         }));
     }
 
@@ -225,6 +230,7 @@ impl Hunt {
         let elapsed = m.elapsed_ms + dt;
         let result = if waves::has_waves(&m.plan.kind) {
             self.mission_waves(area, elapsed, out);
+            self.remove_sunk_waves();
             self.wave_result(elapsed)
         } else {
             self.plain_result(elapsed)
