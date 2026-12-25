@@ -232,7 +232,7 @@ fn an_armoury_file_names_its_restrictions_and_areas() {
         "WATER FIRES BELOW THE SURFACE",
         "PRICE 10 PTS",
         "TRANQ DARTS NOT PERMITTED",
-        "TROPHIES NO TROPHIES KEPT",
+        "TROPHIES NONE KEPT",
         "AUTHORISED AREAS",
         "0> FERN VALLEY",
         "KILLS 1",
