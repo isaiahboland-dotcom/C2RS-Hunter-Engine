@@ -4,7 +4,7 @@
 //! input and holds nothing up. The file and the reason are logged. DHC OS
 //! hunts show their own screen instead.
 
-use c2_core::save_queue::NOTICE;
+use c2_core::save_queue::notice;
 
 use crate::draw2d::{Canvas, Rgba};
 use crate::gpu::Gpu;
@@ -17,8 +17,9 @@ pub fn draw(c: &mut Canvas, gpu: &mut Gpu, bottom: f32) {
         return;
     }
     gpu.top_again();
-    let w = 8.0 * NOTICE.len() as f32;
+    let text = notice();
+    let w = 8.0 * text.chars().count() as f32;
     c.rect([2.0, bottom - 14.0, w + 6.0, 12.0], [0, 0, 0, 190]);
-    c.text(gpu, 5.0, bottom - 12.0, 1.0, AMBER, NOTICE);
+    c.text(gpu, 5.0, bottom - 12.0, 1.0, AMBER, text);
     c.flush(gpu);
 }

@@ -354,17 +354,17 @@ pub const TOO_MANY_MODELS: i32 = -25;
 /// What the title says when `load` fails with `status`.
 pub fn load_error_text(status: i32) -> String {
     let why = match status {
-        -1 => "no game is installed",
-        -2 => "the map could not be loaded",
-        -10 => "no animal to hunt could be loaded",
-        -11 => "the map has no landing place",
-        -12 => "there is no room to place the animals",
-        -13 => "no weapon could be loaded",
-        -24 => "survival has no animal that can attack",
-        TOO_MANY_MODELS => "too many animals for one hunt, pick fewer",
-        _ => "the game data could not be loaded",
+        -1 => c2_core::text::tr(c2_core::text::Key::NoticesLoadNoGame),
+        -2 => c2_core::text::tr(c2_core::text::Key::NoticesLoadNoMap),
+        -10 => c2_core::text::tr(c2_core::text::Key::NoticesLoadNoAnimal),
+        -11 => c2_core::text::tr(c2_core::text::Key::NoticesLoadNoLanding),
+        -12 => c2_core::text::tr(c2_core::text::Key::NoticesLoadNoRoom),
+        -13 => c2_core::text::tr(c2_core::text::Key::NoticesLoadNoWeapon),
+        -24 => c2_core::text::tr(c2_core::text::Key::NoticesLoadNoAttacker),
+        TOO_MANY_MODELS => c2_core::text::tr(c2_core::text::Key::NoticesLoadTooMany),
+        _ => c2_core::text::tr(c2_core::text::Key::NoticesLoadData),
     };
-    format!("The hunt could not start: {why} ({status})")
+    c2_core::text::trf(c2_core::text::Key::NoticesLoadFailed, &[&why, &status])
 }
 
 /// The choice as a hunt plays it: the instance's locks applied, or a

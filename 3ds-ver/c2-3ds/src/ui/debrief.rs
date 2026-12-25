@@ -51,7 +51,7 @@ impl Ui {
             y + 10.0,
             1.0,
             dhc_look::HI(),
-            "LEAVE (START)",
+            c2_core::text::tr(c2_core::text::Key::InHuntLeaveStart),
         );
     }
 }

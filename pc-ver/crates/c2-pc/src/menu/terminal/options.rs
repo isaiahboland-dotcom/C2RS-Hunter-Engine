@@ -12,6 +12,7 @@ use super::option_rows::{self, Item, Placed};
 use super::options_input::{slider_track, Target};
 use super::palette::*;
 use super::*;
+use crate::menu::option_text::row_text;
 
 /// The tab keys, from `1`.
 const TAB_KEYS: [KeyCode; 5] = [
@@ -90,7 +91,7 @@ impl Menu {
         let g = self.geom();
         // Compact, the tabs take the title's row.
         if !g.compact {
-            let title = "SYSTEM OPTIONS";
+            let title = c2_core::text::tr(c2_core::text::Key::SettingsSystemOptions);
             let w = self.text_width(PX, title);
             self.text(out, g.right() - w, 50.0, PX, HI(), title);
         }
@@ -123,8 +124,12 @@ impl Menu {
         // Compact, the bottom bar holds the help line instead of the keys.
         let hints = match (self.ui.compact, self.pad_used) {
             (true, _) => "",
-            (false, true) => "[B] BACK  [L]/[R] TABS  D-PAD MOVE, LEFT/RIGHT CHANGE  [A] SELECT",
-            (false, false) => "[ESC] BACK  1-4 / TAB: TABS  ARROWS MOVE AND CHANGE  ENTER SELECT",
+            (false, true) => {
+                c2_core::text::tr(c2_core::text::Key::SettingsBBackLRTabsDPadMoveLeftRigh)
+            }
+            (false, false) => {
+                c2_core::text::tr(c2_core::text::Key::SettingsEscBack14TabTabsArrowsMoveAn)
+            }
         };
         let Some(save) = self.me() else {
             self.term_status(out, hints, "");
@@ -162,13 +167,21 @@ impl Menu {
             self.fill(out, self.geom().prompt_panel(), INV());
             let n = self.unlocked_trophies();
             let lines = [
-                "REMOVE UNLOCKED TROPHIES".to_string(),
+                c2_core::text::tr(c2_core::text::Key::SettingsRemoveUnlockedTrophies2).to_string(),
                 String::new(),
-                format!("TROPHIES TO REMOVE: {n}"),
+                c2_core::text::trf(c2_core::text::Key::SettingsTrophiesToRemove, &[&n]),
                 String::new(),
-                "Locked trophies stay. This cannot be undone.".into(),
+                c2_core::text::tr(c2_core::text::Key::SettingsLockedTrophiesStayThisCannotBe)
+                    .into(),
             ];
-            self.draw_term_prompt(out, &lines, "[Y] REMOVE", "[N] KEEP", true, remove);
+            self.draw_term_prompt(
+                out,
+                &lines,
+                c2_core::text::tr(c2_core::text::Key::SettingsYRemove),
+                c2_core::text::tr(c2_core::text::Key::SettingsNKeep),
+                true,
+                remove,
+            );
         }
     }
 
@@ -217,9 +230,9 @@ impl Menu {
         };
         let value = |out: &mut Vec<Sprite>, v: &str| self.text(out, x0, y, SMALL, HI(), v);
         match o {
-            Opt::Header(name) => self.text(out, r.0, y, SMALL, HI(), name),
+            Opt::Header(name) => self.text(out, r.0, y, SMALL, HI(), row_text(name)),
             Opt::Slider(name, f) => {
-                label(out, name);
+                label(out, row_text(name));
                 self.term_slider(out, r, bar, *f(copy));
             }
             Opt::PcSlider(name, f) => {
@@ -227,39 +240,45 @@ impl Menu {
                 let v = *f(&mut self.pc.clone());
                 if two {
                     let text = if v == 0 {
-                        "Off (selected dinos only)".into()
+                        c2_core::text::tr(c2_core::text::Key::SettingsOffSelectedDinosOnly).into()
                     } else {
                         v.to_string()
                     };
                     // The label has the line to itself, over the slider.
                     let (up, down) = (self.sized(4.0, 7.0), self.sized(20.0, 31.0));
-                    self.text(out, r.0, r.1 + up, 10.0, MD(), name);
+                    self.text(out, r.0, r.1 + up, 10.0, MD(), row_text(name));
                     self.text(out, r.0, r.1 + down, 10.0, HI(), &text);
                 } else {
-                    label(out, name);
+                    label(out, row_text(name));
                 }
                 let bar = if two { self.sized(20.0, 29.0) } else { bar };
                 self.term_slider(out, r, bar, v);
             }
             Opt::Toggle(name, labels, f) => {
-                label(out, name);
-                value(out, labels[usize::from(*f(copy) != 0)]);
+                label(out, row_text(name));
+                value(out, row_text(labels[usize::from(*f(copy) != 0)]));
             }
             Opt::PcToggle(name, f) => {
-                label(out, name);
+                label(out, row_text(name));
                 value(out, toggle_word(name, *f(&mut self.pc.clone())));
             }
-            Opt::ClearTrophies => label(out, "Remove unlocked trophies"),
-            Opt::GetFromPc => label(out, "Get game from PC"),
+            Opt::ClearTrophies => label(
+                out,
+                c2_core::text::tr(c2_core::text::Key::SettingsRemoveUnlockedTrophies),
+            ),
+            Opt::GetFromPc => label(
+                out,
+                c2_core::text::tr(c2_core::text::Key::SettingsGetGameFromPc),
+            ),
             Opt::Benchmark(pass) => {
                 label(out, pass.label());
                 if self.bench_armed == Some(pass) {
                     value(
                         out,
                         if self.ui.finger {
-                            "Tap again"
+                            c2_core::text::tr(c2_core::text::Key::SettingsTapAgain)
                         } else {
-                            "Press again"
+                            c2_core::text::tr(c2_core::text::Key::SettingsPressAgain)
                         },
                     );
                 }
@@ -274,7 +293,7 @@ impl Menu {
             Target::Key(i) => help::key_help(control_label(&self.pc, i), self.pc.pad_controls != 0),
             Target::Row(Opt::ClearTrophies) => help::clear_help(self.unlocked_trophies()),
             Target::Row(Opt::GetFromPc) => {
-                "Download a game from the PC launcher on your network.".into()
+                c2_core::text::tr(c2_core::text::Key::SettingsDownloadAGameFromThePcLauncher).into()
             }
             Target::Row(Opt::Benchmark(pass)) => help::benchmark_help(pass).into(),
             Target::Row(o) => option_rows::label_of(&o)
@@ -305,16 +324,25 @@ impl Menu {
         let pad = self.pc.pad_controls != 0;
         for (line, dy, c) in [
             (
-                if pad { "PRESS A BUTTON" } else { "PRESS A KEY" }.to_string(),
+                if pad {
+                    c2_core::text::tr(c2_core::text::Key::SettingsPressAButton3)
+                } else {
+                    c2_core::text::tr(c2_core::text::Key::SettingsPressAKey3)
+                }
+                .to_string(),
                 24.0,
                 HI(),
             ),
-            (format!("FOR: {}", action.to_uppercase()), 56.0, MD()),
+            (
+                c2_core::text::trf(c2_core::text::Key::SettingsFor, &[&action.to_uppercase()]),
+                56.0,
+                MD(),
+            ),
             (
                 if pad {
-                    "On the controller."
+                    c2_core::text::tr(c2_core::text::Key::SettingsOnTheController)
                 } else {
-                    "A mouse button works too."
+                    c2_core::text::tr(c2_core::text::Key::SettingsAMouseButtonWorksToo)
                 }
                 .into(),
                 90.0,
@@ -324,13 +352,19 @@ impl Menu {
             let w = self.text_width(PX, &line);
             self.text(out, p.0 + (p.2 - w) / 2.0, p.1 + dy, PX, c, &line);
         }
-        self.term_choice(out, BIND_CANCEL, "CANCEL", true, false);
+        self.term_choice(
+            out,
+            BIND_CANCEL,
+            c2_core::text::tr(c2_core::text::Key::SettingsCancel),
+            true,
+            false,
+        );
         let keys = if self.ui.finger {
-            "TAP CANCEL"
+            c2_core::text::tr(c2_core::text::Key::SettingsTapCancel)
         } else if self.pad_used && !pad {
-            "[B] CANCELS"
+            c2_core::text::tr(c2_core::text::Key::SettingsBCancels)
         } else {
-            "ESC CANCELS"
+            c2_core::text::tr(c2_core::text::Key::SettingsEscCancels)
         };
         let w = self.text_width(SMALL, keys);
         let (x, y) = (p.0 + (p.2 - w) / 2.0, p.1 + p.3 - 26.0);

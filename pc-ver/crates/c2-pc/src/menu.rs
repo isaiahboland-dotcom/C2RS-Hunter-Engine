@@ -44,6 +44,7 @@ mod mobile;
 #[cfg(feature = "multiplayer")]
 mod multiplayer;
 mod option_scroll;
+mod option_text;
 mod options;
 mod parity;
 mod patch;
@@ -60,7 +61,7 @@ mod stats_panel;
 mod terminal;
 mod tranq_ask;
 mod wording;
-pub(crate) use options::{CONTROLS_LIST, DHC_THEME, KILL_CARD, THEME_NAMES};
+pub(crate) use options::{theme_names, CONTROLS_LIST, DHC_THEME, KILL_CARD};
 pub(crate) use parity::run as run_parity;
 #[cfg(feature = "multiplayer")]
 pub(crate) use specimens::{arm_car, read_hands};

@@ -168,7 +168,10 @@ impl Scene for ResultsScene {
             let y = y + gap;
             let share = (x, y, w, h);
             let done = (x + w + px * 2.0, y, w, h);
-            for (r, name) in [(share, "Share"), (done, "Done")] {
+            for (r, name) in [
+                (share, c2_core::text::tr(c2_core::text::Key::OtherShare)),
+                (done, c2_core::text::tr(c2_core::text::Key::OtherDone)),
+            ] {
                 sprites.extend(self.hud.rect(r.0, r.1, r.2, r.3, [0.25, 0.3, 0.22, 1.0]));
                 let tw = self.hud.label_width(px, name);
                 sprites.extend(self.hud.label(
@@ -184,11 +187,11 @@ impl Scene for ResultsScene {
             return;
         }
         let foot = if cfg!(target_os = "android") {
-            "Tap to go back. The results are saved in the app's folder."
+            c2_core::text::tr(c2_core::text::Key::OtherTapToGoBackTheResultsAreS)
         } else if self.folder.is_some() {
-            "Any key goes back.  O opens the folder."
+            c2_core::text::tr(c2_core::text::Key::OtherAnyKeyGoesBackOOpensTheFo)
         } else {
-            "Any key goes back."
+            c2_core::text::tr(c2_core::text::Key::OtherAnyKeyGoesBack)
         };
         sprites.extend(self.hud.label(x, y, px, [0.7, 0.8, 0.7, 1.0], foot));
         self.hud.draw(gpu, pass, screen, &sprites);

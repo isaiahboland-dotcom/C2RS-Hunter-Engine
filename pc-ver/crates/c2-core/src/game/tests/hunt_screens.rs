@@ -2,8 +2,8 @@
 
 use super::support::setup;
 use crate::dhc::hunt_end::{
-    countdown, Choice, Command, Due, HuntScreens, Nav, Page, Question, ARM_MS, BLINK_MS,
-    VITALS_OFFLINE,
+    countdown, vitals_offline, Choice, Command, Due, HuntScreens, Nav, Page, Question, ARM_MS,
+    BLINK_MS,
 };
 use crate::game::{Hunt, HuntEnd, HuntInput, HuntSummary, SurvivalOptions};
 #[cfg(not(feature = "std"))]
@@ -337,10 +337,10 @@ fn the_death_recap_says_vitals_offline_and_blinks_once_a_second() {
     let summary = s.finish(false);
     let text = summary.recap();
     assert_eq!(text.vitals, Some("connection failed, vitals offline"));
-    assert_eq!(VITALS_OFFLINE, "connection failed, vitals offline");
+    assert_eq!(vitals_offline(), "connection failed, vitals offline");
     assert_eq!(text.death.as_deref(), Some("You were eaten by t."));
-    assert_eq!(text.empty, Some("No kills recorded this hunt."));
-    assert!(text.totals.contains(&"NOTHING BANKED.".to_string()));
+    assert_eq!(text.empty, Some("No trophies this hunt."));
+    assert!(text.totals.contains(&"NOTHING SAVED.".to_string()));
     s.screens.show_recap(summary, false);
     let bright = |s: &Sim| s.screens.dialog().expect("open").blink_bright();
     assert!(bright(&s));
@@ -381,7 +381,7 @@ fn the_success_recap_lists_the_kills_and_the_account() {
     s.run(4_100);
     let text = s.finish(true).recap();
     assert_eq!(text.title, "Hunt Successful!");
-    assert_eq!(text.empty, Some("No kills recorded this hunt."));
+    assert_eq!(text.empty, Some("No trophies this hunt."));
 }
 
 #[test]

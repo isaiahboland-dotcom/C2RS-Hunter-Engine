@@ -1,7 +1,6 @@
 //! The words and buttons of the field menu, its questions and a failed
 //! save, and the evacuation countdown.
 
-use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
@@ -51,15 +50,15 @@ pub fn countdown(hunt: &Hunt) -> Option<Countdown> {
     let seconds = hunt.evacuation_seconds()?;
     Some(if hunt.exit_forfeits() {
         Countdown {
-            title: "FORFEITING THE HUNT",
+            title: crate::text::tr(crate::text::Key::DhcOsForfeitingTheHunt),
             seconds,
-            note: "Stay alive. This cannot be cancelled.",
+            note: crate::text::tr(crate::text::Key::DhcOsStayAliveThisCannotBe),
         }
     } else {
         Countdown {
-            title: "PREPARING FOR EVACUATION",
+            title: crate::text::tr(crate::text::Key::DhcOsPreparingForEvacuation),
             seconds,
-            note: "Stay alive. Evacuation cannot be cancelled.",
+            note: crate::text::tr(crate::text::Key::DhcOsStayAliveEvacuationCannotBe),
         }
     })
 }
@@ -75,14 +74,25 @@ fn tally(hunt: &Hunt) -> (usize, i32) {
 }
 
 fn kills(n: usize) -> String {
-    format!("{n} kill{}", if n == 1 { "" } else { "s" })
+    crate::text::trf(
+        crate::text::Key::DhcOsKill,
+        &[&n, &(if n == 1 { "" } else { "s" })],
+    )
 }
 
 /// The field menu's rows.
 fn menu_buttons(hunt: &Hunt, touch: bool, settings: bool) -> Vec<Button> {
-    let mut v = vec![button(Choice::Resume, "RESUME HUNT", "")];
+    let mut v = vec![button(
+        Choice::Resume,
+        crate::text::tr(crate::text::Key::DhcOsResumeHunt),
+        "",
+    )];
     if touch && !hunt.paused {
-        v.push(button(Choice::Pause, "PAUSE", "freezes the hunt"));
+        v.push(button(
+            Choice::Pause,
+            crate::text::tr(crate::text::Key::DhcOsPause),
+            crate::text::tr(crate::text::Key::DhcOsFreezesTheHunt),
+        ));
     }
     // Already on the way out: nothing else to ask for.
     if hunt.evacuation_seconds().is_some() {
@@ -91,35 +101,53 @@ fn menu_buttons(hunt: &Hunt, touch: bool, settings: bool) -> Vec<Button> {
     let o = &hunt.opts;
     // The platform's settings screen, at the bottom (the platform says
     // whether it has one).
-    let settings_button = || button(Choice::Settings, "SETTINGS", "");
+    let settings_button = || {
+        button(
+            Choice::Settings,
+            crate::text::tr(crate::text::Key::DhcOsSettings),
+            "",
+        )
+    };
     if o.trophy {
-        v.push(button(Choice::Leave, "LEAVE TROPHY ROOM", "saves the room"));
+        v.push(button(
+            Choice::Leave,
+            crate::text::tr(crate::text::Key::DhcOsLeaveTrophyRoom),
+            crate::text::tr(crate::text::Key::DhcOsSavesTheRoom),
+        ));
         v.extend(settings.then(settings_button));
         return v;
     }
     v.push(if hunt.exit_forfeits() {
         button(
             Choice::Forfeit,
-            "FORFEIT HUNT",
-            "trophies and points are lost",
+            crate::text::tr(crate::text::Key::DhcOsForfeitHunt),
+            crate::text::tr(crate::text::Key::DhcOsTrophiesAndPointsAreLost),
         )
     } else if hunt.survival.is_some() {
-        button(Choice::Leave, "END SURVIVAL", "ends it at once")
+        button(
+            Choice::Leave,
+            crate::text::tr(crate::text::Key::DhcOsEndSurvival),
+            crate::text::tr(crate::text::Key::DhcOsEndsItAtOnce),
+        )
     } else if o.observer {
-        button(Choice::Leave, "LEAVE", "evacuation takes 4 s")
+        button(
+            Choice::Leave,
+            crate::text::tr(crate::text::Key::DhcOsLeave),
+            crate::text::tr(crate::text::Key::DhcOsEvacuationTakes4S),
+        )
     } else {
         button(
             Choice::Leave,
-            "LEAVE HUNT",
-            "evacuation takes 4 s, then saves",
+            crate::text::tr(crate::text::Key::DhcOsLeaveHunt),
+            crate::text::tr(crate::text::Key::DhcOsEvacuationTakes4SThen),
         )
     });
     // Nothing to restart while the hardcore zones are picked.
     if hunt.deploying().is_none() {
         v.push(button(
             Choice::Restart,
-            "RESTART HUNT",
-            "discards this hunt",
+            crate::text::tr(crate::text::Key::DhcOsRestartHunt),
+            crate::text::tr(crate::text::Key::DhcOsDiscardsThisHunt),
         ));
     }
     v.extend(settings.then(settings_button));
@@ -135,40 +163,72 @@ impl HuntScreens {
         match d.page() {
             Page::Menu => menu_buttons(hunt, self.touch, self.settings),
             Page::Confirm(q) => vec![
-                button(Choice::KeepHunting, "KEEP HUNTING", ""),
+                button(
+                    Choice::KeepHunting,
+                    crate::text::tr(crate::text::Key::DhcOsKeepHunting),
+                    "",
+                ),
                 match q {
-                    Question::Restart => button(Choice::ConfirmRestart, "RESTART", ""),
-                    Question::Forfeit => button(Choice::ConfirmForfeit, "FORFEIT", ""),
+                    Question::Restart => button(
+                        Choice::ConfirmRestart,
+                        crate::text::tr(crate::text::Key::DhcOsRestart),
+                        "",
+                    ),
+                    Question::Forfeit => button(
+                        Choice::ConfirmForfeit,
+                        crate::text::tr(crate::text::Key::DhcOsForfeit),
+                        "",
+                    ),
                 },
             ],
             Page::Recap { summary, exit_game } => {
                 let again = if summary.ending == crate::game::Ending::Died {
-                    button(Choice::Retry, "RETRY", "")
+                    button(
+                        Choice::Retry,
+                        crate::text::tr(crate::text::Key::DhcOsRetry),
+                        "",
+                    )
                 } else {
-                    button(Choice::TryAgain, "TRY AGAIN", "")
+                    button(
+                        Choice::TryAgain,
+                        crate::text::tr(crate::text::Key::DhcOsTryAgain),
+                        "",
+                    )
                 };
                 let exit = if *exit_game {
-                    "EXIT GAME"
+                    crate::text::tr(crate::text::Key::DhcOsExitGame)
                 } else {
-                    "EXIT TO MENU"
+                    crate::text::tr(crate::text::Key::DhcOsExitToMenu)
                 };
                 vec![again, button(Choice::Exit, exit, "")]
             }
             Page::SaveFailed { restarts, .. } => vec![
-                button(Choice::SaveAgain, "SAVE AGAIN", ""),
+                button(
+                    Choice::SaveAgain,
+                    crate::text::tr(crate::text::Key::DhcOsSaveAgain),
+                    "",
+                ),
                 button(
                     Choice::DropSave,
                     if *restarts {
-                        "RESTART WITHOUT SAVING"
+                        crate::text::tr(crate::text::Key::DhcOsRestartWithoutSaving)
                     } else {
-                        "LEAVE WITHOUT SAVING"
+                        crate::text::tr(crate::text::Key::DhcOsLeaveWithoutSaving)
                     },
                     "",
                 ),
             ],
             Page::ConfirmDrop { .. } => vec![
-                button(Choice::KeepTrying, "KEEP TRYING", ""),
-                button(Choice::ConfirmDrop, "DISCARD HUNT", ""),
+                button(
+                    Choice::KeepTrying,
+                    crate::text::tr(crate::text::Key::DhcOsKeepTrying),
+                    "",
+                ),
+                button(
+                    Choice::ConfirmDrop,
+                    crate::text::tr(crate::text::Key::DhcOsDiscardHunt),
+                    "",
+                ),
             ],
         }
     }
@@ -180,32 +240,41 @@ impl HuntScreens {
         let Some(d) = self.dialog() else {
             return Text::default();
         };
-        let link = "DHC-OS // FIELD LINK";
+        let link = crate::text::tr(crate::text::Key::DhcOsDhcOsFieldLink);
         let (n, points) = tally(hunt);
         match d.page() {
             Page::Menu => {
                 let status = if hunt.paused {
-                    "PAUSED"
+                    crate::text::tr(crate::text::Key::DhcOsPaused)
                 } else {
-                    "LINK LIVE: ANIMALS ARE STILL ACTIVE"
+                    crate::text::tr(crate::text::Key::DhcOsLinkLiveAnimalsAreStill)
                 };
                 let o = &hunt.opts;
                 let mut lines = vec![if o.trophy {
-                    "TROPHY ROOM".to_string()
+                    crate::text::tr(crate::text::Key::DhcOsTrophyRoom).to_string()
                 } else if o.observer {
-                    "OBSERVER".to_string()
+                    crate::text::tr(crate::text::Key::DhcOsObserver).to_string()
                 } else if hunt.survival.is_some() {
-                    format!("SURVIVAL  wave {}  {}", hunt.wave(), kills(n))
+                    crate::text::trf(
+                        crate::text::Key::DhcOsSurvivalWave,
+                        &[&hunt.wave(), &kills(n)],
+                    )
                 } else {
                     let saved = if hunt.exit_forfeits() {
-                        "saved only by the ship"
+                        crate::text::tr(crate::text::Key::DhcOsSavedOnlyByTheShip)
                     } else {
-                        "saved on leaving"
+                        crate::text::tr(crate::text::Key::DhcOsSavedOnLeaving)
                     };
-                    format!("THIS HUNT  {}  {points} pts  ({saved})", kills(n))
+                    crate::text::trf(
+                        crate::text::Key::DhcOsThisHuntPts,
+                        &[&kills(n), &points, &saved],
+                    )
                 }];
                 if let Some(c) = countdown(hunt) {
-                    lines.push(format!("{}: {} seconds left", c.title, c.seconds));
+                    lines.push(crate::text::trf(
+                        crate::text::Key::DhcOsSecondsLeft,
+                        &[&c.title, &c.seconds],
+                    ));
                 }
                 Text {
                     header: link,
@@ -218,47 +287,57 @@ impl HuntScreens {
                 let counts = !hunt.opts.observer && hunt.survival.is_none();
                 let (title, first) = match q {
                     Question::Restart => (
-                        "DISCARD THIS HUNT?",
+                        crate::text::tr(crate::text::Key::DhcOsDiscardThisHunt),
                         if counts {
-                            format!("{points} points and their trophies are not saved.")
+                            crate::text::trf(
+                                crate::text::Key::DhcOsPointsAndTheirTrophiesAre,
+                                &[&points],
+                            )
                         } else {
-                            "A new one starts.".to_string()
+                            crate::text::tr(crate::text::Key::DhcOsANewOneStarts).to_string()
                         },
                     ),
                     Question::Forfeit => (
-                        "FORFEIT THIS HUNT?",
-                        format!(
-                            "Leaving without the ship loses {points} points and their trophies."
+                        crate::text::tr(crate::text::Key::DhcOsForfeitThisHunt),
+                        crate::text::trf(
+                            crate::text::Key::DhcOsLeavingWithoutTheShipLoses,
+                            &[&points],
                         ),
                     ),
                 };
                 let mut lines = vec![first];
                 if n > 0 {
-                    lines.push("Kills stay in the Field Guide.".to_string());
+                    lines.push(
+                        crate::text::tr(crate::text::Key::DhcOsKillsStayInTheField).to_string(),
+                    );
                 }
                 Text {
                     header: link,
-                    status: if hunt.paused { "PAUSED" } else { "LINK LIVE" },
+                    status: if hunt.paused {
+                        crate::text::tr(crate::text::Key::DhcOsPaused)
+                    } else {
+                        crate::text::tr(crate::text::Key::DhcOsLinkLive)
+                    },
                     title,
                     lines,
                 }
             }
             Page::Recap { .. } => Text {
-                header: "DHC-OS // DEBRIEF",
+                header: crate::text::tr(crate::text::Key::DhcOsDhcOsDebrief),
                 ..Text::default()
             },
             Page::SaveFailed { reason, .. } => Text {
-                header: "DHC-OS // DEBRIEF",
+                header: crate::text::tr(crate::text::Key::DhcOsDhcOsDebrief),
                 status: "",
-                title: "HUNT NOT SAVED",
+                title: crate::text::tr(crate::text::Key::DhcOsHuntNotSaved),
                 lines: vec![reason.clone()],
             },
             Page::ConfirmDrop { reason, .. } => Text {
-                header: "DHC-OS // DEBRIEF",
+                header: crate::text::tr(crate::text::Key::DhcOsDhcOsDebrief),
                 status: "",
-                title: "DISCARD THE UNSAVED HUNT?",
+                title: crate::text::tr(crate::text::Key::DhcOsDiscardTheUnsavedHunt),
                 lines: vec![
-                    "What could not be saved is lost.".to_string(),
+                    crate::text::tr(crate::text::Key::DhcOsWhatCouldNotBeSaved).to_string(),
                     reason.clone(),
                 ],
             },

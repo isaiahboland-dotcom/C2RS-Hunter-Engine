@@ -128,15 +128,15 @@ impl Hunt {
         let cur = self.weapons.current;
         if self.weapons.swap_kind(cur) {
             Some(if self.weapons.fires_darts(cur) {
-                "Tranquilizer darts loaded"
+                crate::text::tr(crate::text::Key::InHuntTranquilizerDartsLoaded)
             } else {
-                "Lethal rounds loaded"
+                crate::text::tr(crate::text::Key::InHuntLethalRoundsLoaded)
             })
         } else {
             Some(if self.weapons.fires_darts(cur) {
-                "No lethal rounds left"
+                crate::text::tr(crate::text::Key::InHuntNoLethalRoundsLeft)
             } else {
-                "No darts left"
+                crate::text::tr(crate::text::Key::InHuntNoDartsLeft)
             })
         }
     }

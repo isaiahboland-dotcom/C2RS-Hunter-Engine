@@ -225,7 +225,7 @@ impl HuntView {
         );
         anyhow::ensure!(
             hunt.survival.as_ref().is_none_or(|s| s.opts.budget_ready()),
-            "Survival needs a loaded animal that can attack"
+            c2_core::text::tr(c2_core::text::Key::SurvivalSurvivalNeedsALoadedAnimalT)
         );
         hunt.ship_anim_ms = dinos.ship_anim_ms();
         hunt.opts.rifle_sway = crate::instance_rules::sways(kit.is_some(), &setup.pc);
@@ -447,7 +447,11 @@ fn shotgun(res: &c2_formats::res_txt::ResData, menu: &MenuData) -> Result<usize>
             (name.unwrap_or(""), w.file.as_deref().unwrap_or(""))
         })
         .collect();
-    c2_core::game::survival_weapon(&list).ok_or_else(|| anyhow::anyhow!("Survival needs a weapon"))
+    c2_core::game::survival_weapon(&list).ok_or_else(|| {
+        anyhow::anyhow!(c2_core::text::tr(
+            c2_core::text::Key::SurvivalSurvivalNeedsAWeapon
+        ))
+    })
 }
 
 /// A game built from an APK: the hunt screen as the phone game's, with

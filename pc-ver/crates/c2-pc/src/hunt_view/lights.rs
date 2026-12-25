@@ -190,13 +190,30 @@ impl HuntView {
         let owned = self.owned();
         match (pad, owned) {
             (_, (false, false)) => Vec::new(),
-            (true, _) if self.sway_on() => vec![("R stick tap".into(), "Lights")],
-            (true, _) => vec![("R stick click".into(), "Lights")],
-            (false, _) => [(owned.0, "N", "Night vision"), (owned.1, "L", "Flashlight")]
-                .into_iter()
-                .filter(|o| o.0)
-                .map(|(_, k, a)| (k.to_string(), a))
-                .collect(),
+            (true, _) if self.sway_on() => vec![(
+                c2_core::text::tr(c2_core::text::Key::InHuntRStickTap).into(),
+                c2_core::text::tr(c2_core::text::Key::InHuntLights),
+            )],
+            (true, _) => vec![(
+                c2_core::text::tr(c2_core::text::Key::InHuntRStickClick).into(),
+                c2_core::text::tr(c2_core::text::Key::InHuntLights),
+            )],
+            (false, _) => [
+                (
+                    owned.0,
+                    "N",
+                    c2_core::text::tr(c2_core::text::Key::InHuntNightVision),
+                ),
+                (
+                    owned.1,
+                    "L",
+                    c2_core::text::tr(c2_core::text::Key::InHuntFlashlight),
+                ),
+            ]
+            .into_iter()
+            .filter(|o| o.0)
+            .map(|(_, k, a)| (k.to_string(), a))
+            .collect(),
         }
     }
 
@@ -214,15 +231,22 @@ impl HuntView {
                     Light::Torch => (torch, nv),
                 };
                 let word = match l {
-                    Light::Vision => "nv",
-                    Light::Torch => "light",
+                    Light::Vision => c2_core::text::tr(c2_core::text::Key::InHuntNv),
+                    Light::Torch => c2_core::text::tr(c2_core::text::Key::InHuntLight),
                 };
                 k.light_button(&self.hud, place, word, on, other, sprites);
             }
             return;
         }
         if self.owned().0 {
-            let label = format!("N: Night vision {}", if nv { "On" } else { "Off" });
+            let label = c2_core::text::trf(
+                c2_core::text::Key::InHuntNNightVision,
+                &[&(if nv {
+                    c2_core::text::tr(c2_core::text::Key::InHuntOn)
+                } else {
+                    c2_core::text::tr(c2_core::text::Key::InHuntOff)
+                })],
+            );
             sprites.extend(self.hud.label(
                 12.0 * scale,
                 12.0 * scale,

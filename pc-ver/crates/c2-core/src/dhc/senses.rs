@@ -28,9 +28,9 @@ impl Sense {
 
     pub fn label(self) -> &'static str {
         match self {
-            Sense::Sight => "SIGHT",
-            Sense::Scent => "SCENT",
-            Sense::Hearing => "HEARING",
+            Sense::Sight => crate::text::tr(crate::text::Key::DhcOsSight),
+            Sense::Scent => crate::text::tr(crate::text::Key::DhcOsScent),
+            Sense::Hearing => crate::text::tr(crate::text::Key::DhcOsHearing),
         }
     }
 

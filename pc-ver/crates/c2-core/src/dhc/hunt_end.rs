@@ -29,7 +29,9 @@ pub const ARM_MS: u32 = 600;
 /// The blinking line's bright and dim phases (one blink a second).
 pub const BLINK_MS: u32 = 500;
 /// The line at the bottom of a death's recap.
-pub const VITALS_OFFLINE: &str = "connection failed, vitals offline";
+pub fn vitals_offline() -> &'static str {
+    crate::text::tr(crate::text::Key::DhcOsConnectionFailedVitalsOffline)
+}
 
 /// A question asked before something is thrown away.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

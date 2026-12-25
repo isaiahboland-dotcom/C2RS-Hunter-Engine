@@ -3,8 +3,12 @@
 
 use super::{Menu, Step};
 
-const ASK: &str = "X again: leave the game for your PC";
-const HINT: &str = "X: update from your PC";
+fn ask() -> &'static str {
+    c2_core::text::tr(c2_core::text::Key::OtherPcEntryAsk)
+}
+fn hint() -> &'static str {
+    c2_core::text::tr(c2_core::text::Key::OtherPcEntryUpdate)
+}
 
 impl Menu {
     /// X was pressed; `true` to leave for the PC screens.
@@ -12,10 +16,10 @@ impl Menu {
         if self.step != Step::Title || self.survival_pick {
             return false;
         }
-        if self.message.as_deref() == Some(ASK) {
+        if self.message.as_deref() == Some(ask()) {
             return true;
         }
-        self.message = Some(ASK.into());
+        self.message = Some(ask().into());
         false
     }
 
@@ -23,7 +27,7 @@ impl Menu {
     pub(super) fn title_line(&self) -> (String, bool) {
         match &self.message {
             Some(m) => (m.chars().take(38).collect(), false),
-            None => (HINT.into(), true),
+            None => (hint().into(), true),
         }
     }
 }

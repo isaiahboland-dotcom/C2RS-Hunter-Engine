@@ -358,7 +358,7 @@ impl HuntKit {
                 g.compass_label(),
                 (sh * 0.028).round(),
                 YELLOW,
-                "AREA MAP",
+                c2_core::text::tr(c2_core::text::Key::InHuntAreaMap),
                 out,
             );
         }
@@ -613,7 +613,14 @@ impl HuntKit {
         if let Some(f) = &self.kit.heading {
             let px = (sh * 0.03).round();
             let y = py0 + sh * 0.01;
-            Self::outlined(f, out, (mx + sh * 0.01, y), px, YELLOW, "AREA MAP");
+            Self::outlined(
+                f,
+                out,
+                (mx + sh * 0.01, y),
+                px,
+                YELLOW,
+                c2_core::text::tr(c2_core::text::Key::InHuntAreaMap),
+            );
             let name = area.to_uppercase();
             let x = mx + side - sh * 0.01 - f.width(px, &name);
             Self::outlined(f, out, (x, y), px, YELLOW, &name);

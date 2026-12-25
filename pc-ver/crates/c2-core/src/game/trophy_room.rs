@@ -148,10 +148,23 @@ pub fn plan(
 pub fn plate_lines(name: &str, mass: f32, length: f32, b: &TrophyItem, us: bool) -> [String; 3] {
     let sc = b.scale;
     let figures = if us {
-        format!("{:.1}t {:.0}ft", mass * sc * sc / 0.907, length * sc / 0.3)
+        crate::text::trf(
+            crate::text::Key::TrophyRoomTFt,
+            &[
+                &format_args!("{:.1}", mass * sc * sc / 0.907),
+                &format_args!("{:.0}", length * sc / 0.3),
+            ],
+        )
     } else {
         format!("{:.1}T {:.1}m", mass * sc * sc, length * sc)
     };
     let cut = |s: &str| s.chars().take(PLATE_COLS).collect::<String>();
-    [cut(name), cut(&format!("Score {}", b.score)), cut(&figures)]
+    [
+        cut(name),
+        cut(&crate::text::trf(
+            crate::text::Key::TrophyRoomScore2,
+            &[&b.score],
+        )),
+        cut(&figures),
+    ]
 }

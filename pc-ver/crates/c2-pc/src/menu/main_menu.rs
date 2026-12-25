@@ -292,9 +292,9 @@ impl Menu {
             self.fill(out, (0.0, 0.0, 1024.0, 768.0), [0.0, 0.0, 0.0, 0.5]);
             for (i, k) in modes.iter().enumerate() {
                 let label = match k {
-                    SurvivalKind::Classic => w::CLASSIC,
-                    SurvivalKind::Modded => w::MODDED,
-                    SurvivalKind::Hardcore => w::HARDCORE,
+                    SurvivalKind::Classic => w::classic(),
+                    SurvivalKind::Modded => w::modded(),
+                    SurvivalKind::Hardcore => w::hardcore(),
                 };
                 buttons.push((Self::pick_rect(i, modes.len()), label));
             }
@@ -341,27 +341,51 @@ impl Menu {
         let r = &self.record;
         let dist = |m: f32| {
             if us {
-                format!("{:.0} ft", m / 0.3)
+                c2_core::text::trf(
+                    c2_core::text::Key::MainMenuFt,
+                    &[&format_args!("{:.0}", m / 0.3)],
+                )
             } else {
-                format!("{m:.0} m")
+                c2_core::text::trf(c2_core::text::Key::MainMenuM, &[&format_args!("{m:.0}")])
             }
         };
         let short = |s: &str| s.chars().take(12).collect::<String>();
         let mut lines = Vec::new();
         if let Some(k) = r.longest() {
-            lines.push((format!("Longest: {}", dist(k.range)), SAND));
+            lines.push((
+                c2_core::text::trf(c2_core::text::Key::MainMenuLongest, &[&dist(k.range)]),
+                SAND,
+            ));
             lines.push((
                 format!("  {} ({})", short(&k.animal), short(&k.weapon)),
                 TEXT,
             ));
         }
         if let Some(k) = r.best() {
-            lines.push((format!("Best kill: {}", k.score), SAND));
+            lines.push((
+                c2_core::text::trf(c2_core::text::Key::MainMenuBestKill, &[&k.score]),
+                SAND,
+            ));
             lines.push((format!("  {}", short(&k.animal)), TEXT));
         }
-        lines.push((format!("Kills: {} hunt", r.count(Mode::Hunt)), SAND));
-        lines.push((format!("  {} survival", r.count(Mode::Survival)), SAND));
-        lines.push((format!("Best wave: {}", r.best_wave), SAND));
+        lines.push((
+            c2_core::text::trf(
+                c2_core::text::Key::MainMenuKillsHunt,
+                &[&r.count(Mode::Hunt)],
+            ),
+            SAND,
+        ));
+        lines.push((
+            c2_core::text::trf(
+                c2_core::text::Key::MainMenuSurvival2,
+                &[&r.count(Mode::Survival)],
+            ),
+            SAND,
+        ));
+        lines.push((
+            c2_core::text::trf(c2_core::text::Key::SurvivalBestWave, &[&r.best_wave]),
+            SAND,
+        ));
         lines
     }
 
@@ -400,7 +424,10 @@ impl Menu {
                 self.text(out, sx, y0 + i as f32 * 18.0, 12.0, SAND, l);
             }
         }
-        let mut lines = vec![("Records".to_string(), PICKED)];
+        let mut lines = vec![(
+            c2_core::text::tr(c2_core::text::Key::MainMenuRecords2).to_string(),
+            PICKED,
+        )];
         lines.extend(records.iter().map(|(l, c)| (l.clone(), *c)));
         let h = lines.len() as f32 * 18.0 + 10.0;
         self.fill(out, (sx - 8.0, 322.0, sw, h), [0.0, 0.0, 0.0, 0.65]);

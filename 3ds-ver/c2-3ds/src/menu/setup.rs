@@ -3,8 +3,8 @@
 //! (the trophy room and the survival rolls included).
 
 use super::{
-    missions_view, terminal, title, unstick, Item, Menu, Pick, Step, EQUIPMENT, EXTRA_AMMO,
-    TEST_POINTS, TIMES,
+    equipment_label, missions_view, terminal, times, title, unstick, Item, Menu, Pick, Step,
+    EQUIPMENT, EXTRA_AMMO, TEST_POINTS,
 };
 use crate::draw2d::Canvas;
 use crate::hunt::{PackInfo, Setup};
@@ -52,7 +52,11 @@ impl Menu {
             }
             let n = i + 1;
             let item = Item::new(
-                title(vfs, &format!("AREA{n}.TXT"), format!("Area {n}")),
+                title(
+                    vfs,
+                    &format!("AREA{n}.TXT"),
+                    c2_core::text::trf(c2_core::text::Key::MainMenuAreaDefault, &[&n]),
+                ),
                 menu.areas.get(i).map_or(0, |a| a.price),
                 format!("C2RS/MENU/AREA{n}.TX"),
             );
@@ -213,11 +217,13 @@ impl Menu {
             .iter()
             .enumerate()
             .map(|(i, n)| {
-                Item::new(
+                let mut item = Item::new(
                     n.to_string(),
                     price(&prices, i),
                     format!("C2RS/MENU/EQUIP{}.TX", i + 1),
-                )
+                );
+                item.label = equipment_label(i);
+                item
             })
             .collect();
         // Accessories are kept in the save (`CamoMode`, `RadarMode`,
@@ -366,22 +372,28 @@ impl Menu {
             return Ok(());
         }
         if !self.observer && self.picked_weapons.is_empty() {
-            return Err("Pick a weapon");
+            return Err(c2_core::text::tr(c2_core::text::Key::MainMenuErrPickWeapon));
         }
         if !self.observer && self.picked_dinos.is_empty() && self.survival.is_none() {
-            return Err("Pick an animal and a weapon");
+            return Err(c2_core::text::tr(
+                c2_core::text::Key::MainMenuErrPickAnimalWeapon,
+            ));
         }
         if self.survival.is_some() && self.extra_dinos.is_empty() {
-            return Err("No dangerous animal fits");
+            return Err(c2_core::text::tr(
+                c2_core::text::Key::SurvivalErrNoDangerous,
+            ));
         }
         if self.remaining() < 0 {
-            return Err("Not enough points");
+            return Err(c2_core::text::tr(
+                c2_core::text::Key::MainMenuErrNotEnoughPoints,
+            ));
         }
         if self.island_forbids() {
-            return Err("Not allowed on this island");
+            return Err(c2_core::text::tr(c2_core::text::Key::MainMenuErrIsland));
         }
         if !self.memory().fits {
-            return Err("Too much for this console");
+            return Err(c2_core::text::tr(c2_core::text::Key::MainMenuErrMemory));
         }
         Ok(())
     }
@@ -439,7 +451,7 @@ impl Menu {
                 .areas
                 .get(self.area)
                 .map_or("AREA1".into(), |a| a.0.clone()),
-            time: TIMES[crate::instance_rules::get().allowed_time(self.time)].0,
+            time: times()[crate::instance_rules::get().allowed_time(self.time)].0,
             targets,
             roamers,
             silent_calls: Vec::new(),

@@ -52,18 +52,19 @@ impl Hunt {
     /// hunter can stand on); why not, if it can't start.
     pub fn request_teleport(&mut self, area: &Area, x: f32, z: f32) -> Result<(), String> {
         if !self.can_teleport() || self.death.is_some() {
-            return Err("No teleporting here".into());
+            return Err(crate::text::tr(crate::text::Key::InHuntNoTeleportingHere).into());
         }
         if self.teleport.pending.is_some() {
-            return Err("Already teleporting".into());
+            return Err(crate::text::tr(crate::text::Key::InHuntAlreadyTeleporting).into());
         }
         if self.teleport.cooldown > 0 {
-            return Err(format!(
-                "Teleport ready in {}s",
-                (self.teleport.cooldown + 999) / 1000
+            return Err(crate::text::trf(
+                crate::text::Key::InHuntTeleportReadyInS,
+                &[&((self.teleport.cooldown + 999) / 1000)],
             ));
         }
-        let at = landing(area, x, z).ok_or("No ground to stand on there")?;
+        let at = landing(area, x, z)
+            .ok_or(crate::text::tr(crate::text::Key::InHuntNoGroundToStandOn))?;
         // Advanced observer: at once, and as often as he likes.
         let delay = if self.free_observer() { 0 } else { DELAY_MS };
         self.teleport.pending = Some((at, delay));
@@ -97,7 +98,9 @@ impl Hunt {
         let cell = |v: f32| (v / CELL) as u16;
         self.player = crate::player::Player::new(area, (cell(at.0), cell(at.1)));
         (self.player.alpha, self.player.beta) = (alpha, beta);
-        out.push(GameEvent::Message("Teleported".into()));
+        out.push(GameEvent::Message(
+            crate::text::tr(crate::text::Key::InHuntTeleported).into(),
+        ));
     }
 }
 

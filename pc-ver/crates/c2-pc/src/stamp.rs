@@ -3,10 +3,10 @@
 //! on paper (some specks missing). Drawn once into an RGBA picture (the
 //! HUD's sprites are axis-aligned quads, so the tilt is baked in).
 
-use font8x8::{UnicodeFonts, BASIC_FONTS};
-
 /// The stamp's words.
-pub const WORD: &str = "TRANQUILIZED";
+pub fn word() -> &'static str {
+    c2_core::text::tr(c2_core::text::Key::InHuntTranquilized)
+}
 
 /// How the picture reads: the tilt and the size of a font pixel.
 const TILT_DEGREES: f32 = 12.0;
@@ -28,15 +28,16 @@ fn grain(x: i32, y: i32, salt: u32) -> f32 {
 /// The upright stamp's coverage, `w * h` bytes (255 = ink).
 fn upright() -> (usize, Vec<u8>, usize) {
     let pad = 5 * SCALE;
-    let text_w = WORD.len() * 8 * SCALE;
+    let word = word();
+    let text_w = word.chars().count() * 8 * SCALE;
     let (w, h) = (
         text_w + pad * 2 + 4 * SCALE,
         8 * SCALE + pad * 2 + 4 * SCALE,
     );
     let mut m = vec![0u8; w * h];
     let mut set = |x: usize, y: usize| m[y * w + x] = 255;
-    for (i, ch) in WORD.chars().enumerate() {
-        let Some(g) = BASIC_FONTS.get(ch) else {
+    for (i, ch) in word.chars().enumerate() {
+        let Some(g) = crate::hud::glyph(ch as u32) else {
             continue;
         };
         for (row, bits) in g.iter().enumerate() {

@@ -52,13 +52,13 @@ fn status() -> MissionStatus {
 fn lines_show_kills_time_gear_and_exit() {
     let l: Vec<String> = status().lines().into_iter().map(|l| l.text).collect();
     assert_eq!(l[0], "First Blood");
-    assert_eq!(l[1], "Kill Rex: 2/2");
-    assert_eq!(l[2], "Kill any of its animals: 1/3");
+    assert_eq!(l[1], "Hunt Rex: 2/2");
+    assert_eq!(l[2], "Hunt any of its animals: 1/3");
     assert_eq!(l[3], "Time: 2:05 of 5:00");
     assert_eq!(l[4], "Entries 2  Exits 1");
     assert_eq!(l[5], "Guns: Rifle");
     assert_eq!(l[6], "Gear: Camo");
-    assert_eq!(l[7], "Exit: shut until the kills are met");
+    assert_eq!(l[7], "Exit: locked until trophies met");
 }
 
 #[test]
@@ -78,7 +78,7 @@ fn no_limit_no_kills_and_open_exit() {
     s.weapons.clear();
     s.exit_open = true;
     let l: Vec<String> = s.lines().into_iter().map(|l| l.text).collect();
-    assert_eq!(l[1], "Kills: none needed");
+    assert_eq!(l[1], "Trophies: none");
     assert_eq!(l[2], "Time: no limit");
     assert_eq!(l[4], "Guns: any");
     assert_eq!(l[6], "Exit: open");

@@ -45,7 +45,7 @@ fn gear_line(e: &Entry) -> String {
     let mut parts = m.weapons.clone();
     parts.extend(m.equipment.iter().cloned());
     if parts.is_empty() {
-        "NO GEAR".into()
+        c2_core::text::tr(c2_core::text::Key::MissionsNoGear).into()
     } else {
         parts.join(", ")
     }
@@ -53,11 +53,18 @@ fn gear_line(e: &Entry) -> String {
 
 fn status(row: &MissionRow) -> String {
     match &row.lock {
-        Some(Lock::EasyFirst) => "LOCKED: CLEAR EVERY EASY MISSION".into(),
-        Some(Lock::Requires(id)) => format!("LOCKED: COMPLETE {} FIRST", id.to_uppercase()),
+        Some(Lock::EasyFirst) => {
+            c2_core::text::tr(c2_core::text::Key::MissionsLockedClearEveryEasyMission).into()
+        }
+        Some(Lock::Requires(id)) => c2_core::text::trf(
+            c2_core::text::Key::MissionsLockedCompleteFirst,
+            &[&id.to_uppercase()],
+        ),
         None if row.done => records(row),
-        None if row.cost > 0 => format!("UNLOCK {} PTS", row.cost),
-        None => "FREE".into(),
+        None if row.cost > 0 => {
+            c2_core::text::trf(c2_core::text::Key::MissionsUnlockPts, &[&row.cost])
+        }
+        None => c2_core::text::tr(c2_core::text::Key::MissionsFree).into(),
     }
 }
 
@@ -66,16 +73,25 @@ fn status(row: &MissionRow) -> String {
 fn records(row: &MissionRow) -> String {
     let mut parts = Vec::new();
     if row.best > 0 {
-        parts.push(format!("BEST {}:{:02}", row.best / 60, row.best % 60));
+        parts.push(c2_core::text::trf(
+            c2_core::text::Key::MissionsBest,
+            &[&(row.best / 60), &format_args!("{:02}", row.best % 60)],
+        ));
     }
     if row.score > 0 {
-        parts.push(format!("{} PTS", row.score));
+        parts.push(c2_core::text::trf(
+            c2_core::text::Key::MissionsPts,
+            &[&row.score],
+        ));
     }
     if row.size > 0.0 {
-        parts.push(format!("{:.1} M", row.size));
+        parts.push(c2_core::text::trf(
+            c2_core::text::Key::MissionsM,
+            &[&format_args!("{:.1}", row.size)],
+        ));
     }
     if parts.is_empty() {
-        "DONE".into()
+        c2_core::text::tr(c2_core::text::Key::MissionsDone).into()
     } else {
         parts.join("  ")
     }
@@ -129,7 +145,10 @@ impl Menu {
     pub(in crate::menu) fn draw_term_missions(&self, out: &mut Vec<Sprite>, v: &TermView) {
         let t = &v.term;
         let Some(m) = t.missions() else { return };
-        for (hard, label) in [(false, "EASY"), (true, "HARD")] {
+        for (hard, label) in [
+            (false, c2_core::text::tr(c2_core::text::Key::MissionsEasy)),
+            (true, c2_core::text::tr(c2_core::text::Key::MissionsHard)),
+        ] {
             let r = self.mission_tab(hard);
             let on = t.mission_hard() == hard;
             self.term_box(out, r, if on { MD() } else { PANEL() }, LINE());

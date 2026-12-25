@@ -8,8 +8,8 @@ fn page_relabels_every_button_not_only_region_2() {
     let (art, hit) = board_of(&specs);
     let page = build_page(&art.idle, &art.hover, &hit).expect("page");
     assert!(page.badges.is_empty());
-    assert_eq!(page.labels.len(), PAGE_TEXT.len());
-    for (l, (region, text)) in page.labels.iter().zip(PAGE_TEXT) {
+    assert_eq!(page.labels.len(), page_text().len());
+    for (l, (region, text)) in page.labels.iter().zip(page_text()) {
         assert_eq!((l.region, l.text), (region, text));
         assert_eq!(l.idle.len(), l.rect.2 as usize * l.rect.3 as usize * 4);
         // The sprite has lettering in the idle colour, a brighter hover one.
@@ -40,7 +40,7 @@ fn unreadable_button_gets_a_badge_and_keeps_its_art() {
     let page = build_page(&art.idle, &art.hover, &hit).expect("page");
     assert_eq!(page.badges.len(), 1);
     assert_eq!(page.badges[0].0, 4);
-    assert_eq!(page.labels.len(), PAGE_TEXT.len() - 1);
+    assert_eq!(page.labels.len(), page_text().len() - 1);
     let y = Y0 + 3 * 80 - 200 + 30;
     assert_eq!(px(&page.idle, X0 + 100, y), px(&art.idle, X0 + 100, y));
 }

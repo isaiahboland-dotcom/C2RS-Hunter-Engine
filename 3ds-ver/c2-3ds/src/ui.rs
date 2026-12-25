@@ -159,7 +159,13 @@ impl Ui {
             .collect();
         let trophy_names = game.setup.trophy().then(|| {
             let areas = (1..=16)
-                .map(|n| crate::menu::title(vfs, &format!("AREA{n}.TXT"), format!("Area {n}")))
+                .map(|n| {
+                    crate::menu::title(
+                        vfs,
+                        &format!("AREA{n}.TXT"),
+                        c2_core::text::trf(c2_core::text::Key::MainMenuAreaDefault, &[&n]),
+                    )
+                })
                 .collect();
             let weapons = crate::rules::Rules::load(vfs)
                 .map(|r| {
@@ -393,15 +399,23 @@ impl Ui {
                     CONFIRM[1] + 6.0,
                     1.0,
                     WHITE,
-                    "Confirm",
+                    c2_core::text::tr(c2_core::text::Key::InHuntConfirm),
                 );
             }
             let t = &game.hunt.teleport;
             let status = match (t.pending, t.cooldown, self.teleport_pick) {
-                (Some((_, ms)), _, _) => format!("Teleport in {}s", (ms + 999) / 1000),
-                (None, ms, _) if ms > 0 => format!("Teleport: {}s", (ms + 999) / 1000),
-                (None, _, Some(_)) => "Confirm, or tap elsewhere".into(),
-                _ => "Tap the map: teleport".into(),
+                (Some((_, ms)), _, _) => c2_core::text::trf(
+                    c2_core::text::Key::InHuntTeleportIn,
+                    &[&((ms + 999) / 1000)],
+                ),
+                (None, ms, _) if ms > 0 => c2_core::text::trf(
+                    c2_core::text::Key::InHuntTeleportCooldown,
+                    &[&((ms + 999) / 1000)],
+                ),
+                (None, _, Some(_)) => {
+                    c2_core::text::tr(c2_core::text::Key::InHuntConfirmOrTap).into()
+                }
+                _ => c2_core::text::tr(c2_core::text::Key::InHuntTapMapTeleport).into(),
             };
             c.text(
                 gpu,
@@ -419,18 +433,18 @@ impl Ui {
         let state = if let Some(prompt) = prompt {
             prompt.to_string()
         } else if h.death.is_some() {
-            "You are dead...".to_string()
+            c2_core::text::tr(c2_core::text::Key::InHuntDead).to_string()
         } else if h.player.underwater {
-            "Underwater".to_string()
+            c2_core::text::tr(c2_core::text::Key::InHuntUnderwater).to_string()
         } else if game.run {
-            "Running".to_string()
+            c2_core::text::tr(c2_core::text::Key::InHuntRunning).to_string()
         } else if let Some(s) = &h.survival {
             match s.wave {
-                0 => format!("Get ready  Kills: {}", h.kills.len()),
-                n => format!("Wave {n}  Kills: {}", h.kills.len()),
+                0 => c2_core::text::trf(c2_core::text::Key::InHuntGetReadyKills, &[&h.kills.len()]),
+                n => c2_core::text::trf(c2_core::text::Key::InHuntWaveKills, &[&n, &h.kills.len()]),
             }
         } else {
-            format!("Bagged: {}", h.successes)
+            c2_core::text::trf(c2_core::text::Key::InHuntBagged, &[&h.successes])
         };
         c.text_c(gpu, cx, 180.0, 1.0, WHITE, &state);
         let slim = extras::slim(h);
@@ -449,7 +463,7 @@ impl Ui {
             ammo[1] + 8.0,
             1.0,
             col,
-            "Ammo",
+            c2_core::text::tr(c2_core::text::Key::InHuntAmmo),
         );
         if left > 0 {
             // The refills left, as a red badge.
@@ -465,9 +479,15 @@ impl Ui {
             );
         }
         let (bt, pt) = if slim {
-            ("Bino", "Wait")
+            (
+                c2_core::text::tr(c2_core::text::Key::InHuntBinoShort),
+                c2_core::text::tr(c2_core::text::Key::InHuntWait),
+            )
         } else {
-            ("Binocs", "Pause")
+            (
+                c2_core::text::tr(c2_core::text::Key::InHuntBinocs),
+                c2_core::text::tr(c2_core::text::Key::InHuntPause),
+            )
         };
         c.text_c(
             gpu,
@@ -500,7 +520,14 @@ impl Ui {
         let c = &mut self.c;
         c.rect([0.0, 0.0, 320.0, BOTTOM_H as f32], PANEL);
         c.flush(gpu);
-        c.text_c(gpu, 160.0, 8.0, 1.0, GOLD, "Trophy room");
+        c.text_c(
+            gpu,
+            160.0,
+            8.0,
+            1.0,
+            GOLD,
+            c2_core::text::tr(c2_core::text::Key::TrophyRoomTitle),
+        );
         let body = h
             .trophy_body
             .and_then(|s| h.room.bodies.get(s))
@@ -520,14 +547,26 @@ impl Ui {
                 let (weight, length, range) = if us {
                     (
                         format!("{:.2} t", mass * sc * sc / 0.907),
-                        format!("{:.2} ft", len * sc / 0.3),
-                        format!("{:.0} ft", b.range / 0.3),
+                        c2_core::text::trf(
+                            c2_core::text::Key::MainMenuFt,
+                            &[&format_args!("{:.2}", len * sc / 0.3)],
+                        ),
+                        c2_core::text::trf(
+                            c2_core::text::Key::MainMenuFt,
+                            &[&format_args!("{:.0}", b.range / 0.3)],
+                        ),
                     )
                 } else {
                     (
                         format!("{:.2} T", mass * sc * sc),
-                        format!("{:.2} m", len * sc),
-                        format!("{:.0} m", b.range),
+                        c2_core::text::trf(
+                            c2_core::text::Key::MainMenuM,
+                            &[&format_args!("{:.2}", len * sc)],
+                        ),
+                        c2_core::text::trf(
+                            c2_core::text::Key::MainMenuM,
+                            &[&format_args!("{:.0}", b.range)],
+                        ),
                     )
                 };
                 let (areas, weapons) = self.trophy_names.clone().unwrap_or_default();
@@ -542,25 +581,69 @@ impl Ui {
                 let (d, m, yr) = (b.date & 255, (b.date >> 10) & 255, b.date >> 20);
                 line(c, &name, WHITE);
                 if b.locked() {
-                    line(c, "Locked", GOLD);
+                    line(
+                        c,
+                        c2_core::text::tr(c2_core::text::Key::TrophyRoomLocked2),
+                        GOLD,
+                    );
                 }
-                line(c, &format!("Weight {weight}   Length {length}"), GREY);
-                line(c, &format!("Weapon {weapon}"), GREY);
-                line(c, &format!("Range {range}   Score {}", b.score), GREY);
-                line(c, &format!("Area {area}"), GREY);
+                line(
+                    c,
+                    &c2_core::text::trf(
+                        c2_core::text::Key::TrophyRoomWeightLength,
+                        &[&weight, &length],
+                    ),
+                    GREY,
+                );
+                line(
+                    c,
+                    &c2_core::text::trf(c2_core::text::Key::TrophyRoomWeapon2, &[&weapon]),
+                    GREY,
+                );
+                line(
+                    c,
+                    &c2_core::text::trf(
+                        c2_core::text::Key::TrophyRoomRangeScore,
+                        &[&range, &b.score],
+                    ),
+                    GREY,
+                );
+                line(
+                    c,
+                    &c2_core::text::trf(c2_core::text::Key::TrophyRoomArea2, &[&area]),
+                    GREY,
+                );
                 if b.date != 0 {
-                    line(c, &format!("Date {d}.{m}.{yr}"), GREY);
+                    line(
+                        c,
+                        &c2_core::text::trf(c2_core::text::Key::TrophyRoomDate2, &[&d, &m, &yr]),
+                        GREY,
+                    );
                 }
             }
-            None => line(c, "Walk up to a trophy to read it.", GREY),
+            None => line(
+                c,
+                c2_core::text::tr(c2_core::text::Key::TrophyRoomWalkUp),
+                GREY,
+            ),
         }
         let (prompt, col) = match game.ask {
-            Some(crate::hunt::TrophyAsk::Remove) => ("Remove this trophy?  A yes, B no", GOLD),
-            Some(crate::hunt::TrophyAsk::Lock) if body.is_some_and(|b| b.locked()) => {
-                ("Unlock this trophy?  A yes, B no", GOLD)
-            }
-            Some(crate::hunt::TrophyAsk::Lock) => ("Lock it (no removing)?  A / B", GOLD),
-            None if body.is_some() => ("L/R move  Down remove  Right lock", WHITE),
+            Some(crate::hunt::TrophyAsk::Remove) => (
+                c2_core::text::tr(c2_core::text::Key::TrophyRoomAskRemove),
+                GOLD,
+            ),
+            Some(crate::hunt::TrophyAsk::Lock) if body.is_some_and(|b| b.locked()) => (
+                c2_core::text::tr(c2_core::text::Key::TrophyRoomAskUnlock),
+                GOLD,
+            ),
+            Some(crate::hunt::TrophyAsk::Lock) => (
+                c2_core::text::tr(c2_core::text::Key::TrophyRoomAskLock),
+                GOLD,
+            ),
+            None if body.is_some() => (
+                c2_core::text::tr(c2_core::text::Key::TrophyRoomControls),
+                WHITE,
+            ),
             None => ("", WHITE),
         };
         c.text_c(gpu, 160.0, 176.0, 1.0, col, prompt);
@@ -573,9 +656,9 @@ impl Ui {
             return;
         }
         let leave = if h.exit_prompt {
-            "Leave? A yes, B no"
+            c2_core::text::tr(c2_core::text::Key::InHuntLeavePrompt)
         } else {
-            "START: leave"
+            c2_core::text::tr(c2_core::text::Key::InHuntStartLeave)
         };
         c.text_c(gpu, 160.0, 220.0, 1.0, GREY, leave);
     }
@@ -598,7 +681,10 @@ impl Ui {
         let cx = TOP_W as f32 / 2.0;
         // A teleport under way: its countdown.
         if let Some((_, ms)) = hunt.teleport.pending.filter(|_| !open) {
-            let t = format!("Teleporting in {}", (ms + 999) / 1000);
+            let t = c2_core::text::trf(
+                c2_core::text::Key::InHuntTeleportingIn,
+                &[&((ms + 999) / 1000)],
+            );
             c.text_c(gpu, cx, 40.0, 2.0, YELLOW, &t);
         }
         // The phone's scope: the mask as tall as the screen, black beyond,
@@ -633,7 +719,7 @@ impl Ui {
         }
         if let Some((name, score)) = kill {
             let name: String = name.chars().take(18).collect();
-            let w = 8.0 * name.len().max(10) as f32 + 16.0;
+            let w = 8.0 * name.chars().count().max(10) as f32 + 16.0;
             let (x, y) = (TOP_W as f32 - w - 6.0, 240.0 - 42.0);
             c.rect([x, y, w, 36.0], [0, 0, 0, 200]);
             c.flush(gpu);
@@ -649,8 +735,22 @@ impl Ui {
         }
         if hunt.paused {
             if !open {
-                c.text_c(gpu, cx, 104.0, 2.0, WHITE, "PAUSED");
-                c.text_c(gpu, cx, 128.0, 1.0, WHITE, "SELECT to resume");
+                c.text_c(
+                    gpu,
+                    cx,
+                    104.0,
+                    2.0,
+                    WHITE,
+                    c2_core::text::tr(c2_core::text::Key::InHuntPaused2),
+                );
+                c.text_c(
+                    gpu,
+                    cx,
+                    128.0,
+                    1.0,
+                    WHITE,
+                    c2_core::text::tr(c2_core::text::Key::InHuntSelectResume),
+                );
             }
             for (i, l) in debug.lines().enumerate() {
                 c.text(gpu, 4.0, 4.0 + 10.0 * i as f32, 1.0, WHITE, l);
@@ -691,9 +791,9 @@ impl Ui {
                 for (b, a) in parts {
                     // The button gold, what it does white.
                     c.text(gpu, x, top + 12.0 * i as f32, 1.0, GOLD, b);
-                    x += (b.len() + 1) as f32 * 8.0;
+                    x += (b.chars().count() + 1) as f32 * 8.0;
                     c.text(gpu, x, top + 12.0 * i as f32, 1.0, WHITE, a);
-                    x += (a.len() + 2) as f32 * 8.0;
+                    x += (a.chars().count() + 2) as f32 * 8.0;
                 }
             }
         }
@@ -702,8 +802,14 @@ impl Ui {
             let x = cx + 8.0;
             let lines = [
                 li.name.clone(),
-                format!("Weight: {:.2}T", li.weight),
-                format!("Distance: {}m", (li.distance * 3.0 / 64.0) as i32 / 3),
+                c2_core::text::trf(
+                    c2_core::text::Key::InHuntWeight2T2,
+                    &[&format_args!("{:.2}", li.weight)],
+                ),
+                c2_core::text::trf(
+                    c2_core::text::Key::InHuntDistanceM,
+                    &[&((li.distance * 3.0 / 64.0) as i32 / 3)],
+                ),
             ];
             for (i, l) in lines.iter().enumerate() {
                 c.text(gpu, x, 160.0 + 10.0 * i as f32, 1.0, GREEN, l);
@@ -738,21 +844,55 @@ fn draw_health_bar(c: &mut Canvas, bar: HealthBar) {
 fn hints(game: &Game, hunt: &Hunt) -> Vec<Vec<(&'static str, &'static str)>> {
     use crate::settings::CrouchKey;
     if hunt.opts.trophy {
-        return vec![vec![("START", "Leave")]];
+        return vec![vec![(
+            "START",
+            c2_core::text::tr(c2_core::text::Key::InHuntLeave),
+        )]];
     }
     let mut first = Vec::new();
     if !hunt.weapons.info.is_empty() {
-        first.extend([("R", "Fire"), ("Right", "Holster"), ("Down", "Next gun")]);
+        first.extend([
+            ("R", c2_core::text::tr(c2_core::text::Key::InHuntHintFire)),
+            (
+                "Right",
+                c2_core::text::tr(c2_core::text::Key::InHuntHintHolster),
+            ),
+            (
+                "Down",
+                c2_core::text::tr(c2_core::text::Key::InHuntHintNextGun),
+            ),
+        ]);
     }
     if hunt.survival.is_none() {
-        first.push(("ZR", "Call"));
+        first.push(("ZR", c2_core::text::tr(c2_core::text::Key::InHuntHintCall)));
     }
     let mut second = match game.setup.crouch_key {
-        CrouchKey::Zl => vec![("L", "Jump"), ("ZL", "Crouch")],
-        CrouchKey::L => vec![("L", "Jump, hold: Crouch")],
-        CrouchKey::DpadUp => vec![("L", "Jump"), ("Up", "Run/Crouch")],
+        CrouchKey::Zl => vec![
+            ("L", c2_core::text::tr(c2_core::text::Key::InHuntJump)),
+            ("ZL", c2_core::text::tr(c2_core::text::Key::InHuntCrouch)),
+        ],
+        CrouchKey::L => vec![(
+            "L",
+            c2_core::text::tr(c2_core::text::Key::InHuntHintJumpHoldCrouch),
+        )],
+        CrouchKey::DpadUp => vec![
+            ("L", "Jump"),
+            (
+                "Up",
+                c2_core::text::tr(c2_core::text::Key::InHuntHintRunCrouch),
+            ),
+        ],
     };
-    second.extend([("Left", "Binoculars"), ("START", "Menu")]);
+    second.extend([
+        (
+            "Left",
+            c2_core::text::tr(c2_core::text::Key::InHuntBinoculars),
+        ),
+        (
+            "START",
+            c2_core::text::tr(c2_core::text::Key::InHuntHintMenu),
+        ),
+    ]);
     vec![first, second]
         .into_iter()
         .filter(|l| !l.is_empty())

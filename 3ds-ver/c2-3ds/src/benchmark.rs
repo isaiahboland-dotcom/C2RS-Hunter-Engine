@@ -52,7 +52,14 @@ fn page(vfs: &Vfs, gpu: &mut Gpu, io: &mut Io, lines: &[String], keys: KeyPad) -
         c.new_frame();
         gpu.begin([0, 0, 0]);
         gpu.begin_2d(None);
-        c.text_c(gpu, 200.0, 16.0, 2.0, GOLD, "Benchmark");
+        c.text_c(
+            gpu,
+            200.0,
+            16.0,
+            2.0,
+            GOLD,
+            c2_core::text::tr(c2_core::text::Key::OtherBenchmark),
+        );
         // A long summary's lines sit closer.
         let step = (190.0 / lines.len().max(1) as f32).min(14.0);
         for (k, line) in lines.iter().enumerate() {
@@ -68,15 +75,15 @@ fn page(vfs: &Vfs, gpu: &mut Gpu, io: &mut Io, lines: &[String], keys: KeyPad) -
 
 pub fn offer(vfs: &Vfs, gpu: &mut Gpu, io: &mut Io) -> Choice {
     let lines = [
-        "Observer scenes, survivals and hunts,".into(),
-        "each twice, without and with two speed-ups.".into(),
-        "Survival and hunt: the player cannot die.".into(),
-        "Leave the console alone while it runs,".into(),
-        "plugged in and with the lid open.".into(),
+        c2_core::text::tr(c2_core::text::Key::OtherBenchIntro1).into(),
+        c2_core::text::tr(c2_core::text::Key::OtherBenchIntro2).into(),
+        c2_core::text::tr(c2_core::text::Key::OtherBenchIntro3).into(),
+        c2_core::text::tr(c2_core::text::Key::OtherBenchIntro4).into(),
+        c2_core::text::tr(c2_core::text::Key::OtherBenchIntro5).into(),
         String::new(),
-        "A: run all (about 17 minutes)".into(),
-        "X: observer only    Y: survival and hunt only".into(),
-        "B: play normally    START: quit".into(),
+        c2_core::text::tr(c2_core::text::Key::OtherBenchRunAll).into(),
+        c2_core::text::tr(c2_core::text::Key::OtherBenchKeys1).into(),
+        c2_core::text::tr(c2_core::text::Key::OtherBenchKeys2).into(),
     ];
     let keys = KeyPad::A | KeyPad::B | KeyPad::X | KeyPad::Y | KeyPad::START;
     let run = |observer, play| Choice::Run(Modes { observer, play });
@@ -92,9 +99,9 @@ pub fn offer(vfs: &Vfs, gpu: &mut Gpu, io: &mut Io) -> Choice {
 fn console_name() -> &'static str {
     let mut new = false;
     if unsafe { ctru_sys::APT_CheckNew3DS(&mut new) } >= 0 && new {
-        "New 3DS"
+        c2_core::text::tr(c2_core::text::Key::OtherModelNew3ds)
     } else {
-        "Old 3DS"
+        c2_core::text::tr(c2_core::text::Key::OtherModelOld3ds)
     }
 }
 
@@ -267,7 +274,7 @@ pub fn run(vfs: &Vfs, info: &PackInfo, modes: Modes, gpu: &mut Gpu, io: &mut Io)
                 Ok(None) => {
                     append(&path, "# stopped before the end\n")?;
                     summary.push(line);
-                    summary.push("Stopped".into());
+                    summary.push(c2_core::text::tr(c2_core::text::Key::OtherStopped).into());
                     break 'scenes;
                 }
                 // A pack without the area, say: the others still count.
@@ -280,8 +287,11 @@ pub fn run(vfs: &Vfs, info: &PackInfo, modes: Modes, gpu: &mut Gpu, io: &mut Io)
         summary.push(line);
     }
     crate::perf_ab::set(false, false);
-    summary.push(format!("Saved {}", path.display()));
-    summary.push("START: quit".into());
+    summary.push(c2_core::text::trf(
+        c2_core::text::Key::OtherBenchSaved,
+        &[&path.display()],
+    ));
+    summary.push(c2_core::text::tr(c2_core::text::Key::OtherBenchStartQuit).into());
     page(vfs, gpu, io, &summary, KeyPad::START);
     Ok(())
 }

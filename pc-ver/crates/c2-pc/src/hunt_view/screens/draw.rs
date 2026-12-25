@@ -136,7 +136,7 @@ impl HuntView {
                 LINE(),
                 out,
             );
-            let seconds = format!("{} seconds left", c.seconds);
+            let seconds = c2_core::text::trf(c2_core::text::Key::InHuntSecondsLeft, &[&c.seconds]);
             for (t, size, dy, colour) in [
                 (c.title, 14.0, 8.0, MD()),
                 (seconds.as_str(), 24.0, 28.0, HI()),
@@ -151,11 +151,19 @@ impl HuntView {
             let r = menu_tab(screen);
             self.boxed(r, k.max(1.0), [BG()[0], BG()[1], BG()[2], 0.7], MD(), out);
             let size = 16.0 * k;
-            let tx = r.0 + (r.2 - self.hud.label_width(size, "MENU")) / 2.0;
-            out.extend(
-                self.hud
-                    .label(tx, r.1 + (r.3 - size) / 2.0, size, HI(), "MENU"),
-            );
+            let tx = r.0
+                + (r.2
+                    - self
+                        .hud
+                        .label_width(size, c2_core::text::tr(c2_core::text::Key::InHuntMenu)))
+                    / 2.0;
+            out.extend(self.hud.label(
+                tx,
+                r.1 + (r.3 - size) / 2.0,
+                size,
+                HI(),
+                c2_core::text::tr(c2_core::text::Key::InHuntMenu),
+            ));
         }
     }
 
@@ -290,9 +298,9 @@ impl HuntView {
             self.centred(lay, 64.0, 13.0, MD(), death, out);
         }
         let time = match self.setup.time {
-            TimeOfDay::Dusk => "DAWN",
-            TimeOfDay::Day => "DAY",
-            TimeOfDay::Night => "NIGHT",
+            TimeOfDay::Dusk => c2_core::text::tr(c2_core::text::Key::InHuntDawn),
+            TimeOfDay::Day => c2_core::text::tr(c2_core::text::Key::InHuntDay),
+            TimeOfDay::Night => c2_core::text::tr(c2_core::text::Key::InHuntNight),
         };
         let stats = format!("{}  {time}   {}", recap.area, recap.stats);
         self.centred(lay, 82.0, 11.0, LO(), &stats, out);
@@ -302,19 +310,33 @@ impl HuntView {
         if let Some(heading) = recap.heading {
             self.panel_text(lay, (ANIMAL.0, 104.0), 11.0, 300.0, AMBER(), heading, out);
         } else if n > 0 {
-            let mut columns = vec![(ANIMAL, "ANIMAL"), (WEAPON, "WEAPON"), (RANGE, "RANGE")];
+            let mut columns = vec![
+                (ANIMAL, c2_core::text::tr(c2_core::text::Key::InHuntAnimal)),
+                (WEAPON, c2_core::text::tr(c2_core::text::Key::InHuntWeapon)),
+                (RANGE, c2_core::text::tr(c2_core::text::Key::InHuntRange)),
+            ];
             if recap.trophies {
-                columns.push((TROPHY, "TROPHY"));
+                columns.push((TROPHY, c2_core::text::tr(c2_core::text::Key::InHuntTrophy2)));
             }
             for ((x, w), name) in columns {
                 self.panel_text(lay, (x, 104.0), 11.0, w, FAINT(), name, out);
             }
             if recap.points && n <= ROWS {
-                self.right(lay, 104.0, 11.0, FAINT(), "POINTS", out);
+                self.right(
+                    lay,
+                    104.0,
+                    11.0,
+                    FAINT(),
+                    c2_core::text::tr(c2_core::text::Key::InHuntPoints),
+                    out,
+                );
             }
         }
         if n > ROWS {
-            let shown = format!("{}-{} OF {n}", first + 1, first + ROWS);
+            let shown = c2_core::text::trf(
+                c2_core::text::Key::InHuntOfN,
+                &[&(first + 1), &(first + ROWS), &n],
+            );
             self.right(lay, 104.0, 11.0, MD(), &shown, out);
         }
         if let Some(empty) = recap.empty {
@@ -377,31 +399,46 @@ impl HuntView {
     fn dialog_hint(&self, page: &Page) -> String {
         if self.touch_last {
             return match page {
-                Page::Recap { .. } => "TAP A BUTTON   DRAG THE LIST TO SCROLL",
-                _ => "TAP A BUTTON",
+                Page::Recap { .. } => {
+                    c2_core::text::tr(c2_core::text::Key::InHuntTapAButtonDragTheListToSc)
+                }
+                _ => c2_core::text::tr(c2_core::text::Key::InHuntTapAButton),
             }
             .into();
         }
-        let pause = if self.key_bound(80) { "PAUSE" } else { "P" };
+        let pause = if self.key_bound(80) {
+            c2_core::text::tr(c2_core::text::Key::InHuntPause2)
+        } else {
+            "P"
+        };
         match (page, self.pad_last) {
-            (Page::Menu, true) => "[A] SELECT   [B] RESUME   [START] PAUSE".into(),
-            (Page::Menu, false) => {
-                format!("ENTER SELECT   ESC RESUME   {pause} PAUSE   Y LEAVE   R RESTART")
+            (Page::Menu, true) => {
+                c2_core::text::tr(c2_core::text::Key::InHuntASelectBResumeStartPause).into()
             }
+            (Page::Menu, false) => c2_core::text::trf(
+                c2_core::text::Key::InHuntEnterSelectEscResumePausePa,
+                &[&pause],
+            ),
             (Page::Recap { summary, .. }, pad) => {
                 let again = if summary.ending == Ending::Died {
-                    "RETRY"
+                    c2_core::text::tr(c2_core::text::Key::InHuntRetry)
                 } else {
-                    "TRY AGAIN"
+                    c2_core::text::tr(c2_core::text::Key::InHuntTryAgain)
                 };
                 if pad {
-                    format!("[A] SELECT   [Y] {again}   [B] EXIT   D-PAD UP/DOWN SCROLL")
+                    c2_core::text::trf(
+                        c2_core::text::Key::InHuntASelectYAgainBExitDPadUp,
+                        &[&again],
+                    )
                 } else {
-                    format!("ENTER SELECT   R {again}   ESC EXIT   UP/DOWN SCROLL")
+                    c2_core::text::trf(
+                        c2_core::text::Key::InHuntEnterSelectRAgainEscExitUp,
+                        &[&again],
+                    )
                 }
             }
-            (_, true) => "[A] SELECT   [B] BACK".into(),
-            (_, false) => "ENTER SELECT   ESC BACK".into(),
+            (_, true) => c2_core::text::tr(c2_core::text::Key::InHuntASelectBBack).into(),
+            (_, false) => c2_core::text::tr(c2_core::text::Key::InHuntEnterSelectEscBack).into(),
         }
     }
 }

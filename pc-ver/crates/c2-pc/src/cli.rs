@@ -525,6 +525,8 @@ pub fn run(arguments: Vec<String>) -> Result<()> {
             o.value("out").map(std::path::Path::new),
         );
     }
+    // Before any text is built: menu lists and HUD labels are made once.
+    settings::apply_language();
     if cmd == "balance" {
         let mods: Vec<PathBuf> = o
             .values("mod")

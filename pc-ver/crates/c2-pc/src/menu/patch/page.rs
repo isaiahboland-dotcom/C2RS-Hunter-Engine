@@ -7,7 +7,7 @@ use super::regions::button_box;
 use super::*;
 
 /// The MORE page from the main board's idle and hover art: every button
-/// (regions 1 to 5) erased and its [`PAGE_TEXT`] made as sprites. `None`
+/// (regions 1 to 5) erased and its [`page_text()`] made as sprites. `None`
 /// only for art of the wrong size.
 pub(super) fn build_page(idle: &[u8], hover: &[u8], hit: &[u8]) -> Option<Page> {
     if idle.len() != W * H * 4 || hover.len() != W * H * 4 {
@@ -20,7 +20,7 @@ pub(super) fn build_page(idle: &[u8], hover: &[u8], hit: &[u8]) -> Option<Page> 
         labels: Vec::new(),
         badges: Vec::new(),
     };
-    for (region, text) in PAGE_TEXT {
+    for (region, text) in page_text() {
         // Measured on the original art; the buttons do not overlap.
         let read =
             plan(idle, hover, hit, region).and_then(|p| Some((lettering(&font, &p, text)?, p)));

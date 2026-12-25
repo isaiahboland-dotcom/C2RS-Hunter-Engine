@@ -47,7 +47,7 @@ fn kept(path: &str) -> String {
 /// "Could not write trophy00.sav: ...": the file's name, not its folder.
 fn failed(path: &str, why: &str) -> String {
     let name = path.rsplit('/').next().unwrap_or(path);
-    format!("Could not write {name}: {why}")
+    crate::text::trf(crate::text::Key::NoticesCouldNotWrite, &[&name, &why])
 }
 
 /// Finishes a replacement that was cut short between its two renames: the
@@ -100,7 +100,7 @@ pub fn store_save(disk: &mut dyn Disk, path: &str, save: &Save) -> Result<(), St
     let write = |disk: &mut dyn Disk| {
         if let Some(old) = read(disk, path)? {
             if sav::parse(&old).is_err() {
-                return Err("it is there but is not a readable save".to_string());
+                return Err(crate::text::tr(crate::text::Key::NoticesItIsThereButIs).to_string());
             }
         }
         replace(disk, path, &sav::write(save))
@@ -114,7 +114,8 @@ pub fn current(disk: &mut dyn Disk, path: &str) -> Result<Record, String> {
     let Some(bytes) = read(disk, path)? else {
         return Ok(Record::default());
     };
-    let text = core::str::from_utf8(&bytes).map_err(|_| "it is there but is not text")?;
+    let text = core::str::from_utf8(&bytes)
+        .map_err(|_| crate::text::tr(crate::text::Key::NoticesItIsThereButIs2))?;
     Ok(Record::parse(text))
 }
 

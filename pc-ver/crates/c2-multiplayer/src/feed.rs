@@ -84,7 +84,7 @@ pub struct Names<'a> {
 impl Names<'_> {
     fn who(&self, player: u8) -> String {
         if Some(player) == self.local {
-            "You".to_owned()
+            c2_core::text::tr(c2_core::text::Key::MultiplayerYou).to_owned()
         } else {
             (self.player)(player)
         }
@@ -141,58 +141,79 @@ pub fn describe(event: &SessionEvent, names: &Names<'_>) -> Option<(FeedKind, St
     Some(match event {
         SessionEvent::Kill(k) if k.killer != NO_KILLER => {
             let verb = if k.flags.has(hnet_proto::msg::KillFlags::ASLEEP) {
-                "darted"
+                c2_core::text::tr(c2_core::text::Key::MultiplayerVerbDarted)
             } else {
-                "killed"
+                c2_core::text::tr(c2_core::text::Key::MultiplayerVerbKilled)
             };
             (
                 FeedKind::Kill,
-                format!(
-                    "{} {verb} {} (+{})",
-                    names.who(k.killer),
-                    (names.species)(k.species),
-                    k.score
+                c2_core::text::trf(
+                    c2_core::text::Key::MultiplayerKillLine,
+                    &[
+                        &names.who(k.killer),
+                        &verb,
+                        &(names.species)(k.species),
+                        &k.score,
+                    ],
                 ),
             )
         }
         SessionEvent::Kill(_) => return None,
         SessionEvent::HunterKilled(h) => (
             FeedKind::Death,
-            format!("{} was killed by a creature", names.who(h.victim)),
+            c2_core::text::trf(
+                c2_core::text::Key::MultiplayerKilledByCreature,
+                &[&names.who(h.victim)],
+            ),
         ),
         SessionEvent::HunterLife(l) => match l.state {
             Life::Evacuating => (
                 FeedKind::Extract,
-                format!("{} is evacuating", names.who(l.player)),
+                c2_core::text::trf(
+                    c2_core::text::Key::MultiplayerEvacuating,
+                    &[&names.who(l.player)],
+                ),
             ),
             Life::Evacuated => (
                 FeedKind::Extract,
-                format!("{} was evacuated", names.who(l.player)),
+                c2_core::text::trf(
+                    c2_core::text::Key::MultiplayerEvacuated,
+                    &[&names.who(l.player)],
+                ),
             ),
             // A death is told by `HunterKilled` when a creature did it.
-            Life::Dead if l.cause != hnet_proto::msg::LifeCause::Creature => {
-                (FeedKind::Death, format!("{} died", names.who(l.player)))
-            }
+            Life::Dead if l.cause != hnet_proto::msg::LifeCause::Creature => (
+                FeedKind::Death,
+                c2_core::text::trf(c2_core::text::Key::MultiplayerDied, &[&names.who(l.player)]),
+            ),
             _ => return None,
         },
         SessionEvent::Call(c) => (
             FeedKind::Call,
-            format!(
-                "{} called a {}",
-                names.who(c.player),
-                (names.species)(c.call)
+            c2_core::text::trf(
+                c2_core::text::Key::MultiplayerCalledCall,
+                &[&names.who(c.player), &(names.species)(c.call)],
             ),
         ),
         SessionEvent::SupplyDrop(s) => (
             FeedKind::Call,
-            format!("{} called a supply drop", names.who(s.player)),
+            c2_core::text::trf(
+                c2_core::text::Key::MultiplayerCalledSupplyDrop,
+                &[&names.who(s.player)],
+            ),
         ),
         SessionEvent::Action(a) if a.action == Action::SupplyPickedUp => (
             FeedKind::Call,
-            format!("{} picked up the supply bag", names.who(a.player)),
+            c2_core::text::trf(
+                c2_core::text::Key::MultiplayerSupplyPickedUp,
+                &[&names.who(a.player)],
+            ),
         ),
         SessionEvent::Action(_) => return None,
-        SessionEvent::Collect(_) => (FeedKind::Call, "A body is being collected".to_owned()),
+        SessionEvent::Collect(_) => (
+            FeedKind::Call,
+            c2_core::text::tr(c2_core::text::Key::MultiplayerBodyCollected).to_owned(),
+        ),
         SessionEvent::Roster { player, joined } => (
             FeedKind::Roster,
             format!(
@@ -296,9 +317,15 @@ impl HuntResults {
     /// Why the hunt ended, in words.
     pub fn reason_text(&self) -> &'static str {
         match self.reason {
-            HuntEndReason::HostEnded => "The host ended the hunt",
-            HuntEndReason::TimeLimit => "Time is up",
-            HuntEndReason::NoHunterLeft => "No hunter is left",
+            HuntEndReason::HostEnded => {
+                c2_core::text::tr(c2_core::text::Key::MultiplayerReasonHostEnded)
+            }
+            HuntEndReason::TimeLimit => {
+                c2_core::text::tr(c2_core::text::Key::MultiplayerReasonTimeUp)
+            }
+            HuntEndReason::NoHunterLeft => {
+                c2_core::text::tr(c2_core::text::Key::MultiplayerReasonNoHunter)
+            }
         }
     }
 

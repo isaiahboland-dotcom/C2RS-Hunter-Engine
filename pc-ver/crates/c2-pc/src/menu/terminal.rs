@@ -399,13 +399,17 @@ impl Menu {
                     self.start_survival(kind);
                     if self.screen == Screen::Loading {
                         self.term_loading = Some(vec![
-                            "> FLIGHT PLAN FILED: SURVIVAL ZONE".into(),
-                            format!(
-                                "> PROTOCOL: {}",
-                                self.survival_labels().get(i).cloned().unwrap_or_default()
+                            c2_core::text::tr(
+                                c2_core::text::Key::SurvivalFlightPlanFiledSurvivalZone,
+                            )
+                            .into(),
+                            c2_core::text::trf(
+                                c2_core::text::Key::SurvivalProtocol,
+                                &[&self.survival_labels().get(i).cloned().unwrap_or_default()],
                             ),
-                            "> NO EXTRACTION SCHEDULED".into(),
-                            "> DROPSHIP DEPARTING...".into(),
+                            c2_core::text::tr(c2_core::text::Key::SurvivalNoExtractionScheduled)
+                                .into(),
+                            c2_core::text::tr(c2_core::text::Key::SurvivalDropshipDeparting).into(),
                         ]);
                     }
                 }
@@ -438,9 +442,15 @@ impl Menu {
             .iter()
             .map(|k| {
                 match k {
-                    SurvivalKind::Classic => "CLASSIC SURVIVAL",
-                    SurvivalKind::Modded => "MODDED SURVIVAL",
-                    SurvivalKind::Hardcore => "HARDCORE SURVIVAL",
+                    SurvivalKind::Classic => {
+                        c2_core::text::tr(c2_core::text::Key::SurvivalClassicSurvival)
+                    }
+                    SurvivalKind::Modded => {
+                        c2_core::text::tr(c2_core::text::Key::SurvivalModdedSurvival)
+                    }
+                    SurvivalKind::Hardcore => {
+                        c2_core::text::tr(c2_core::text::Key::SurvivalHardcoreSurvival)
+                    }
                 }
                 .to_string()
             })

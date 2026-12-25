@@ -14,7 +14,7 @@ use c2_core::dhc::hunt_end::console::Unsaved;
 use c2_core::game::{Hunt, HuntEnd};
 use c2_core::save_file::{self, Disk};
 use c2_core::save_queue::recovery::{self, RecordCopy};
-use c2_core::save_queue::{RetryClock, NOTICE};
+use c2_core::save_queue::{notice, RetryClock};
 use core::cell::{Cell, RefCell};
 
 /// The files in the app's folder, by `PROFILE_*`.
@@ -198,29 +198,41 @@ impl Menu {
             self.changed(PROFILE_SAVE);
             let said = |saved: &str| {
                 if hunt.opts.trophy {
-                    format!("Trophy room {saved}")
+                    c2_core::text::trf(c2_core::text::Key::NoticesTrophyRoomSavedFmt, &[&saved])
                 } else {
-                    format!(
-                        "Hunt {saved}: {kills} kill{}, score {}",
-                        if kills == 1 { "" } else { "s" },
-                        hunt.room.score
+                    c2_core::text::trf(
+                        c2_core::text::Key::NoticesHuntSavedFmt,
+                        &[
+                            &saved,
+                            &kills,
+                            &(if kills == 1 { "" } else { "s" }),
+                            &hunt.room.score,
+                        ],
                     )
                 }
             };
-            let (done, not) = (said("saved"), said("not saved yet"));
+            let (done, not) = (
+                said(c2_core::text::tr(c2_core::text::Key::NoticesWordSaved)),
+                said(c2_core::text::tr(
+                    c2_core::text::Key::NoticesWordNotSavedYet,
+                )),
+            );
             self.notice = Some(done.clone());
             self.standing.said = Some((done, not));
         } else if left {
-            self.notice = Some(format!(
-                "Survival ended at wave {wave}, {kills} kill{}",
-                if kills == 1 { "" } else { "s" }
+            self.notice = Some(c2_core::text::trf(
+                c2_core::text::Key::SurvivalEndedNotice,
+                &[&wave, &kills, &(if kills == 1 { "" } else { "s" })],
             ));
         }
         // A mission says how it went, not how many points it made.
         if let Some(end) = mission {
             self.notice = Some(match end.seconds {
-                Some(s) => format!("Mission complete in {}", super::missions::clock(s)),
-                None => String::from("Mission failed: try again from the Missions page"),
+                Some(s) => c2_core::text::trf(
+                    c2_core::text::Key::MissionsComplete,
+                    &[&super::missions::clock(s)],
+                ),
+                None => String::from(c2_core::text::tr(c2_core::text::Key::MissionsFailedNotice)),
             });
         }
     }
@@ -278,7 +290,7 @@ impl Menu {
             RecordCopy::Whole(&self.record)
         };
         let note = unreadable[PROFILE_SAVE as usize]
-            .then_some("The save could not be read when the game started: check this copy's score before using it.");
+            .then_some(c2_core::text::tr(c2_core::text::Key::NoticesSaveUnreadable));
         let unsaved = recovery::Unsaved {
             sav: &sav,
             rec: &rec,
@@ -291,19 +303,21 @@ impl Menu {
         let (written, line, title) = match recovery::keep(disk, &places, &unsaved) {
             Ok(at) => {
                 let at = match at.strip_prefix("card:") {
-                    Some(path) => format!("SD card {path}"),
+                    Some(path) => {
+                        c2_core::text::trf(c2_core::text::Key::NoticesSdCardPlace, &[&path])
+                    }
                     None => format!("wiiu/apps/{app}/{at}"),
                 };
                 (
                     true,
                     format!("error: the hunt is not saved; a recovery copy is at {at}"),
-                    format!("Not saved yet. Recovery copy: {at}"),
+                    c2_core::text::trf(c2_core::text::Key::NoticesRecoveryCopy, &[&at]),
                 )
             }
             Err(why) => (
                 false,
                 format!("error: no recovery copy of the unsaved hunt could be written: {why}"),
-                String::from("Not saved, and no recovery copy could be written"),
+                String::from(c2_core::text::tr(c2_core::text::Key::NoticesRecoveryFailed)),
             ),
         };
         self.standing.log.push(line);
@@ -398,6 +412,6 @@ impl Menu {
         }
         self.notice_drawn(place);
         c.fill(NOTICE_BOX, [0, 0, 0, 190]);
-        c.text_centered(self.font(), NOTICE_BOX, 18.0, NOTICE_INK, NOTICE);
+        c.text_centered(self.font(), NOTICE_BOX, 18.0, NOTICE_INK, notice());
     }
 }

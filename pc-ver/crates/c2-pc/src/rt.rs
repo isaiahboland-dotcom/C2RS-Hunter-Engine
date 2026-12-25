@@ -43,9 +43,9 @@ impl Tier {
 
     pub fn name(self) -> &'static str {
         match self {
-            Self::Low => "Low",
-            Self::Standard => "Standard",
-            Self::High => "High",
+            Self::Low => c2_core::text::tr(c2_core::text::Key::SettingsLow),
+            Self::Standard => c2_core::text::tr(c2_core::text::Key::SettingsStandard),
+            Self::High => c2_core::text::tr(c2_core::text::Key::SettingsHigh),
         }
     }
 

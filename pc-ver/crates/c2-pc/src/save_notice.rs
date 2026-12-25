@@ -4,7 +4,7 @@
 //! and holds nothing up. The technical detail is printed and logged. DHC OS
 //! hunts show their own screen instead.
 
-use c2_core::save_queue::{NOTICE as TEXT, RETRY_MS};
+use c2_core::save_queue::{notice, RETRY_MS};
 
 use crate::gpu::Gpu;
 use crate::hud::{Hud, Sprite};
@@ -57,7 +57,7 @@ impl SaveNotice {
         let scale = (screen.1 as f32 / 480.0).floor().max(1.0);
         let px = 8.0 * scale;
         let (x, y) = (6.0 * scale, screen.1 as f32 - px - 6.0 * scale);
-        let width = self.hud.label_width(px, TEXT);
+        let width = self.hud.label_width(px, notice());
         let mut sprites: Vec<Sprite> = self
             .hud
             .rect(
@@ -69,7 +69,7 @@ impl SaveNotice {
             )
             .into_iter()
             .collect();
-        sprites.extend(self.hud.label(x, y, px, [1.0, 0.72, 0.4, 0.95], TEXT));
+        sprites.extend(self.hud.label(x, y, px, [1.0, 0.72, 0.4, 0.95], notice()));
         self.hud.draw(gpu, pass, screen, &sprites);
     }
 }

@@ -636,10 +636,12 @@ impl<'a> Canvas<'a> {
                 let mut pen = x;
                 for ch in s.chars() {
                     let code = ch as usize;
-                    let glyph = if code < 128 {
-                        font8x8::legacy::BASIC_LEGACY[code]
-                    } else {
-                        [0; 8]
+                    // ASCII, then Latin-1's printable block (its table
+                    // starts at U+00A0).
+                    let glyph = match code {
+                        0..=127 => font8x8::legacy::BASIC_LEGACY[code],
+                        160..=255 => font8x8::legacy::LATIN_LEGACY[code - 160],
+                        _ => [0; 8],
                     };
                     self.bitmap_glyph(&glyph, pen, y + cell * 0.5, cell, c);
                     pen += cell * 8.0;

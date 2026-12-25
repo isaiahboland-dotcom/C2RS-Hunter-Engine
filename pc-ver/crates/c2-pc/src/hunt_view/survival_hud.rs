@@ -43,11 +43,14 @@ impl HuntView {
         };
         let px = 8.0 * scale;
         let wave = if s.wave == 0 {
-            "Get ready".to_string()
+            c2_core::text::tr(c2_core::text::Key::SurvivalGetReady).to_string()
         } else {
-            format!("Wave {}", s.wave)
+            c2_core::text::trf(c2_core::text::Key::SurvivalWave, &[&s.wave])
         };
-        let lines = [wave, format!("Kills: {}", self.hunt.kills.len())];
+        let lines = [
+            wave,
+            c2_core::text::trf(c2_core::text::Key::SurvivalKills, &[&self.hunt.kills.len()]),
+        ];
         let (x, y) = (12.0 * scale, box_top(ammo_bottom, scale));
         let w = lines
             .iter()

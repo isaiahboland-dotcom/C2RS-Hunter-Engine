@@ -26,7 +26,7 @@ impl Menu {
         let b = pg.bottom;
         self.term_panel(out, b);
         let left = t.remaining();
-        let pts = format!("POINTS REMAINING: {left}");
+        let pts = c2_core::text::trf(c2_core::text::Key::DhcOsPointsRemaining, &[&left]);
         self.text(
             out,
             b.0 + 12.0,
@@ -36,7 +36,10 @@ impl Menu {
             &pts,
         );
         let k = t.earnings();
-        let line = format!("PERMITS -{}   EARNINGS x{k:.2}", t.spent());
+        let line = c2_core::text::trf(
+            c2_core::text::Key::DhcOsPermitsEarningsX,
+            &[&t.spent(), &format_args!("{k:.2}")],
+        );
         self.text(out, b.0 + 12.0, b.1 + 32.0, SMALL, WHITE(), &line);
         if let Some(n) = t.notice {
             let room = pg.buttons_left(stage) - b.0 - 24.0;
@@ -72,37 +75,65 @@ impl Menu {
         match stage {
             Stage::World => {
                 let hint = key("(ENTER)", "(A)");
-                self.prep_button(out, pg.button(stage), true, "USE THIS WORLD", hint);
+                self.prep_button(
+                    out,
+                    pg.button(stage),
+                    true,
+                    c2_core::text::tr(c2_core::text::Key::DhcOsUseThisWorld),
+                    hint,
+                );
             }
             Stage::Map => {
                 let hint = key("(ENTER)", "(A)");
                 let b = pg.button(stage);
-                self.prep_button(out, b, allowed && afford, "USE THIS MAP", hint);
+                self.prep_button(
+                    out,
+                    b,
+                    allowed && afford,
+                    c2_core::text::tr(c2_core::text::Key::DhcOsUseThisMap),
+                    hint,
+                );
             }
             Stage::Dinos | Stage::Guns => {
                 let add = if stage == Stage::Dinos {
-                    "ADD TO HUNT"
+                    c2_core::text::tr(c2_core::text::Key::DhcOsAddToHunt)
                 } else {
-                    "ADD TO LOADOUT"
+                    c2_core::text::tr(c2_core::text::Key::DhcOsAddToLoadout)
                 };
-                let label = if picked { "REMOVE" } else { add };
+                let label = if picked {
+                    c2_core::text::tr(c2_core::text::Key::DhcOsRemove)
+                } else {
+                    add
+                };
                 let ok = allowed && (afford || picked);
                 self.prep_button(out, pg.button(stage), ok, label, key("(SPACE)", "(A)"));
                 if let Some(n) = pg.side_button(stage) {
                     let hot = inside(self.cursor, n);
                     self.term_box(out, n, if hot { PANEL() } else { BG() }, MD());
                     let c = if hot { HI() } else { WHITE() };
-                    self.button_label(out, n, "NEXT", key("(ENTER)", "(R)"), c);
+                    self.button_label(
+                        out,
+                        n,
+                        c2_core::text::tr(c2_core::text::Key::DhcOsNext),
+                        key("(ENTER)", "(R)"),
+                        c,
+                    );
                 }
             }
             Stage::Gear => {
                 let hunt = pg.button(stage);
-                self.prep_button(out, hunt, true, "BEGIN HUNT", key("(F)", "(START)"));
+                self.prep_button(
+                    out,
+                    hunt,
+                    true,
+                    c2_core::text::tr(c2_core::text::Key::DhcOsBeginHunt),
+                    key("(F)", "(START)"),
+                );
                 if let Some(p) = pg.side_button(stage) {
                     let label = if self.pc.advanced_observer != 0 {
-                        "DEPLOY OBSERVATION PROBE"
+                        c2_core::text::tr(c2_core::text::Key::DhcOsDeployObservationProbe)
                     } else {
-                        "BEGIN OBSERVER MODE"
+                        c2_core::text::tr(c2_core::text::Key::DhcOsBeginObserverMode)
                     };
                     let fill = if inside(self.cursor, p) {
                         PROBE_HI()

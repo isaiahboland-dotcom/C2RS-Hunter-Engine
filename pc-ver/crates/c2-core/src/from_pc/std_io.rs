@@ -42,7 +42,7 @@ impl StdCard {
 }
 
 fn say(path: &str, e: io::Error) -> String {
-    alloc::format!("{path}: {e}")
+    crate::text::trf(crate::text::Key::OtherText4, &[&path, &e])
 }
 
 impl Card for StdCard {
@@ -94,14 +94,19 @@ impl Card for StdCard {
     }
 
     fn write(&mut self, data: &[u8]) -> Result<(), String> {
-        let file = self.writing.as_mut().ok_or("no file is open")?;
+        let file = self
+            .writing
+            .as_mut()
+            .ok_or(crate::text::tr(crate::text::Key::OtherNoFileIsOpen))?;
         file.write_all(data)
-            .map_err(|e| alloc::format!("writing: {e}"))
+            .map_err(|e| crate::text::trf(crate::text::Key::OtherWriting, &[&e]))
     }
 
     fn close(&mut self) -> Result<(), String> {
         match self.writing.take() {
-            Some(file) => file.sync_all().map_err(|e| alloc::format!("saving: {e}")),
+            Some(file) => file
+                .sync_all()
+                .map_err(|e| crate::text::trf(crate::text::Key::OtherSaving, &[&e])),
             None => Ok(()),
         }
     }

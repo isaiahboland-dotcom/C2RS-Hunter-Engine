@@ -104,32 +104,73 @@ pub(super) fn panels(c: &mut Canvas, h: &Hunt) {
 pub(super) fn labels(c: &mut Canvas, gpu: &mut Gpu, h: &Hunt) {
     if h.weapons.multi_ammo() {
         let cx = SWITCH[0] + SWITCH[2] / 2.0;
-        c.text_c(gpu, cx, SWITCH[1] + 8.0, 1.0, WHITE, "Switch");
+        c.text_c(
+            gpu,
+            cx,
+            SWITCH[1] + 8.0,
+            1.0,
+            WHITE,
+            c2_core::text::tr(c2_core::text::Key::InHuntSwitch),
+        );
         let darts = h.weapons.fires_darts(h.weapons.current);
         let (t, col) = if darts {
-            ("tranq", BLUE)
+            (
+                c2_core::text::tr(c2_core::text::Key::InHuntAmmoKindTranq),
+                BLUE,
+            )
         } else {
-            ("lethal", GOLD)
+            (
+                c2_core::text::tr(c2_core::text::Key::InHuntAmmoKindLethal),
+                GOLD,
+            )
         };
         c.text_c(gpu, cx, SWITCH[1] + 26.0, 1.0, col, t);
     }
     if mode_button(h) {
         let cx = SWITCH[0] + SWITCH[2] / 2.0;
-        c.text_c(gpu, cx, SWITCH[1] + 8.0, 1.0, WHITE, "Mode");
+        c.text_c(
+            gpu,
+            cx,
+            SWITCH[1] + 8.0,
+            1.0,
+            WHITE,
+            c2_core::text::tr(c2_core::text::Key::InHuntMode),
+        );
         let (t, col) = if h.weapons.fire_mode[h.weapons.current] == 1 {
-            ("full", GOLD)
+            (c2_core::text::tr(c2_core::text::Key::InHuntModeFull), GOLD)
         } else {
-            ("semi", BLUE)
+            (c2_core::text::tr(c2_core::text::Key::InHuntModeSemi), BLUE)
         };
         c.text_c(gpu, cx, SWITCH[1] + 26.0, 1.0, col, t);
     }
     if h.free_observer() {
         for (r, t) in [
-            (FLY, if h.flying { "Walk" } else { "Fly" }),
-            (TIME, if h.time_stopped { "Go" } else { "Stop" }),
+            (
+                FLY,
+                if h.flying {
+                    c2_core::text::tr(c2_core::text::Key::InHuntWalk)
+                } else {
+                    c2_core::text::tr(c2_core::text::Key::InHuntFly)
+                },
+            ),
+            (
+                TIME,
+                if h.time_stopped {
+                    c2_core::text::tr(c2_core::text::Key::InHuntGo)
+                } else {
+                    c2_core::text::tr(c2_core::text::Key::InHuntTimeStop)
+                },
+            ),
         ] {
             c.text_c(gpu, r[0] + r[2] / 2.0, r[1] + 11.0, 1.0, WHITE, t);
         }
-        c.text_c(gpu, LEFT_W / 2.0, TIME[1] + 38.0, 1.0, GREY, "time");
+        c.text_c(
+            gpu,
+            LEFT_W / 2.0,
+            TIME[1] + 38.0,
+            1.0,
+            GREY,
+            c2_core::text::tr(c2_core::text::Key::InHuntTimeLabel),
+        );
     }
 }

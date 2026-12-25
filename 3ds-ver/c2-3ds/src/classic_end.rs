@@ -42,23 +42,25 @@ pub fn menu_tap(hunt: &Hunt, x: f32, y: f32) -> bool {
 /// The top screen's prompt, line by line.
 pub fn prompt_lines(hunt: &Hunt) -> [&'static str; 3] {
     let answers = if dead_prompt(hunt) {
-        "A = yes   B = main menu"
+        c2_core::text::tr(c2_core::text::Key::InHuntExitHintMenu)
     } else {
-        "A = yes   B = no"
+        c2_core::text::tr(c2_core::text::Key::InHuntExitHintNo)
     };
     [
-        "Leave the hunt?",
+        c2_core::text::tr(c2_core::text::Key::InHuntLeaveTitle),
         answers,
-        "Y = restart (this hunt isn't saved)",
+        c2_core::text::tr(c2_core::text::Key::InHuntRestartHint),
     ]
 }
 
 /// The prompt's line under the map; `None`: it has none to say.
 pub fn status(hunt: &Hunt) -> Option<&'static str> {
     if dead_prompt(hunt) {
-        Some("A/B: menu  Y: restart")
+        Some(c2_core::text::tr(
+            c2_core::text::Key::InHuntStatusMenuRestart,
+        ))
     } else if hunt.exit_prompt {
-        Some("Leave? A yes, B no, Y restart")
+        Some(c2_core::text::tr(c2_core::text::Key::InHuntStatusLeave))
     } else {
         None
     }
@@ -134,14 +136,20 @@ impl Kept {
         let saved = write(self.room, self.lines);
         match self.end {
             End::Restart => None,
-            End::Left if saved => Some(format!("Saved. Score {score}")),
-            End::Left => Some(format!("Not saved yet. Score {score}")),
-            // A survival ends this way: its kills and wave are recorded.
-            End::Survival => Some(format!(
-                "Survived to wave {}, {} kills",
-                self.wave, self.kills
+            End::Left if saved => Some(c2_core::text::trf(
+                c2_core::text::Key::InHuntSavedScore,
+                &[&score],
             )),
-            End::Died => Some("You died. Nothing was saved.".into()),
+            End::Left => Some(c2_core::text::trf(
+                c2_core::text::Key::InHuntNotSavedScore,
+                &[&score],
+            )),
+            // A survival ends this way: its kills and wave are recorded.
+            End::Survival => Some(c2_core::text::trf(
+                c2_core::text::Key::InHuntSurvivedKills,
+                &[&self.wave, &self.kills],
+            )),
+            End::Died => Some(c2_core::text::tr(c2_core::text::Key::InHuntDebriefDied).into()),
         }
     }
 }

@@ -13,6 +13,7 @@ use crate::ui::{
 };
 use alloc::{format, string::String, vec::Vec};
 use c2_core::record::{Mode, Record};
+use c2_core::text::Lang;
 use c2_formats::sav::{self, Save};
 use core::cell::RefCell;
 use core::sync::atomic::{AtomicBool, Ordering};
@@ -70,14 +71,17 @@ struct Bases {
     txt_weapon: usize,
 }
 
-const EQUIPMENT: [&str; 6] = [
-    "Camouflage",
-    "Radar",
-    "Cover scent",
-    "Double ammo",
-    "Night vision (150)",
-    "Flashlight (15)",
-];
+/// The gear's labels, in [`EQUIPMENT_NAMES`] order (display only).
+fn equipment() -> [&'static str; 6] {
+    [
+        c2_core::text::tr(c2_core::text::Key::InHuntGearCamouflage),
+        c2_core::text::tr(c2_core::text::Key::InHuntGearRadar),
+        c2_core::text::tr(c2_core::text::Key::InHuntGearCoverScent),
+        c2_core::text::tr(c2_core::text::Key::InHuntGearDoubleAmmo),
+        c2_core::text::tr(c2_core::text::Key::InHuntGearNightVision),
+        c2_core::text::tr(c2_core::text::Key::InHuntGearFlashlight),
+    ]
+}
 /// The gear as the island rules (`_DHC.TXT`) name it: the PC menu's names.
 const EQUIPMENT_NAMES: [&str; 6] = [
     "Camouflage",
@@ -87,12 +91,25 @@ const EQUIPMENT_NAMES: [&str; 6] = [
     "Night vision",
     "Flashlight",
 ];
-const TIMES: [&str; 3] = ["Dawn", "Day", "Night"];
-const SURVIVALS: [&str; 2] = ["Classic", "Modded"];
-const SURVIVAL_HELP: [&str; 2] = [
-    "Stock animals. Budget starts at twice the cheapest attacker; +10% per round.",
-    "All eligible animals. Budget starts at twice the cheapest attacker; +10% per round.",
-];
+fn times() -> [&'static str; 3] {
+    [
+        c2_core::text::tr(c2_core::text::Key::InHuntTimeDawn),
+        c2_core::text::tr(c2_core::text::Key::InHuntTimeDay),
+        c2_core::text::tr(c2_core::text::Key::InHuntTimeNight),
+    ]
+}
+fn survivals() -> [&'static str; 2] {
+    [
+        c2_core::text::tr(c2_core::text::Key::SurvivalKindClassic),
+        c2_core::text::tr(c2_core::text::Key::SurvivalKindModded),
+    ]
+}
+fn survival_help() -> [&'static str; 2] {
+    [
+        c2_core::text::tr(c2_core::text::Key::SurvivalHelpClassic),
+        c2_core::text::tr(c2_core::text::Key::SurvivalHelpModded),
+    ]
+}
 
 /// Behind a picture drawn from a model (a roamer's): baked in when the
 /// install opens, so it keeps the original look.
@@ -211,6 +228,8 @@ pub enum Id {
     Blood,
     DeathCam,
     Units,
+    /// The language (settings row), from the next start.
+    Language,
     MapMobile,
     Teleport,
     Hints,
@@ -275,6 +294,9 @@ pub struct Menu {
     dhc_terminal: bool,
     /// The DHC OS colour theme (`settings.txt` `dhc_theme`; 0 green).
     dhc_theme: i32,
+    /// The language picked (`settings.txt` `language`, default English);
+    /// the game's text changes at the next start.
+    lang: Lang,
     /// Log files go to the SD card (`settings.txt` `logging`, default off).
     logging: bool,
     /// "Enable logging?" is open over the settings.
@@ -339,7 +361,7 @@ fn lock_of(id: Id) -> Option<c2_formats::rules::Lock> {
     })
 }
 
-const SETTINGS_ROWS: [Id; 18] = [
+const SETTINGS_ROWS: [Id; 19] = [
     Id::RunSpeed,
     Id::Ambient,
     Id::AllHuntable,
@@ -347,6 +369,7 @@ const SETTINGS_ROWS: [Id; 18] = [
     Id::Blood,
     Id::DeathCam,
     Id::Units,
+    Id::Language,
     Id::MapMobile,
     Id::Teleport,
     Id::Hints,
@@ -406,11 +429,19 @@ fn fit_honeycomb(n: usize, area: Rect, max: f32) -> Vec<Rect> {
     )
 }
 
+/// The language a settings file's text names; `None` without a known one.
+pub fn saved_language(text: &str) -> Option<Lang> {
+    text.lines()
+        .filter_map(|line| line.split_once('='))
+        .find(|(k, _)| k.trim() == "language")
+        .and_then(|(_, v)| Lang::from_code(v))
+}
+
 fn flag(v: u32) -> &'static str {
     if v != 0 {
-        "On"
+        c2_core::text::tr(c2_core::text::Key::CommonOn)
     } else {
-        "Off"
+        c2_core::text::tr(c2_core::text::Key::CommonOff)
     }
 }
 
@@ -473,6 +504,7 @@ impl Menu {
             tranq_ask: false,
             dhc_terminal: true,
             dhc_theme: 0,
+            lang: Lang::En,
             logging: false,
             logging_ask: false,
             shadows: false,
@@ -566,9 +598,10 @@ impl Menu {
 
     /// The game's name for the title (`INFO.TXT`'s `name`).
     fn game_name(&self) -> &str {
-        self.install
-            .as_ref()
-            .map_or("Carnivores 2", |i| i.info.name.as_str())
+        self.install.as_ref().map_or(
+            c2_core::text::tr(c2_core::text::Key::MainMenuGameNameDefault),
+            |i| i.info.name.as_str(),
+        )
     }
     fn area_count(&self) -> usize {
         self.install.as_ref().map_or(0, |i| i.areas.len())
@@ -805,15 +838,16 @@ impl Menu {
             None => shown,
         };
         format!(
-            "area={}\ntime={}\nanimals={}\nweapons={}\nradar={}\ncamo={}\nscent={}\ndouble_ammo={}\ntranq={}\nobserver={}\nrun_pct={}\nblood={}\ndeath_anim={}\nambient={}\nunits_us={}\nsurvival={}\nmap_mobile={}\nteleport={}\nhints={}\nall_huntable={}\nsecret_radar={}\ndynamic_time={}\nnight_vision={}\nflashlight={}\nmulti_ammo={}\nhalf_tranq={}\nadvanced_observer={}\nbounded_flee={}\ndhc_terminal={}\ndhc_theme={}\nlogging={}\nshadows={}\n",
+            "area={}\ntime={}\nanimals={}\nweapons={}\nradar={}\ncamo={}\nscent={}\ndouble_ammo={}\ntranq={}\nobserver={}\nrun_pct={}\nblood={}\ndeath_anim={}\nambient={}\nunits_us={}\nsurvival={}\nmap_mobile={}\nteleport={}\nhints={}\nall_huntable={}\nsecret_radar={}\ndynamic_time={}\nnight_vision={}\nflashlight={}\nmulti_ammo={}\nhalf_tranq={}\nadvanced_observer={}\nbounded_flee={}\ndhc_terminal={}\ndhc_theme={}\nlogging={}\nshadows={}\nlanguage={}\n",
             c.area, c.time, c.animals.to_text(), c.weapons.to_text(), c.radar, c.camo, c.scent, c.double_ammo, c.tranq,
-            c.observer, c.run_pct, c.blood, c.death_anim, c.ambient, c.units_us, c.survival, c.map_mobile, c.teleport, c.hints, c.all_huntable, c.secret_radar, c.dynamic_time, c.night_vision, c.flashlight, c.multi_ammo, c.half_tranq, c.free_observer, c.bounded_flee, self.dhc_terminal as u32, self.dhc_theme as u32, self.logging as u32, self.shadows as u32
+            c.observer, c.run_pct, c.blood, c.death_anim, c.ambient, c.units_us, c.survival, c.map_mobile, c.teleport, c.hints, c.all_huntable, c.secret_radar, c.dynamic_time, c.night_vision, c.flashlight, c.multi_ammo, c.half_tranq, c.free_observer, c.bounded_flee, self.dhc_terminal as u32, self.dhc_theme as u32, self.logging as u32, self.shadows as u32, self.lang.code()
         )
     }
 
     /// Unknown keys and bad values are ignored; values are clamped.
     pub fn load_settings(&mut self, text: &str) {
         self.full = true;
+        self.lang = saved_language(text).unwrap_or(Lang::En);
         let c = &mut self.choice;
         for line in text.lines() {
             let Some((k, v)) = line.split_once('=') else {
@@ -1012,7 +1046,7 @@ impl Menu {
                     }
                 }
                 if self.survival() {
-                    for i in 0..SURVIVALS.len() {
+                    for i in 0..survivals().len() {
                         if i == 0 && !self.install.as_ref().is_some_and(|n| n.classic_survival) {
                             continue;
                         }
@@ -1075,8 +1109,8 @@ impl Menu {
                     !lock_of(id).is_some_and(|l| self.inst().is_some_and(|r| r.is_locked(l)))
                 });
                 for (i, id) in rows.enumerate() {
-                    // Eighteen rows above the help line at 586.
-                    v.push((id, rect(200.0, 90.0 + i as f32 * 27.6, 880.0, 26.0)));
+                    // Nineteen rows above the help line at 586.
+                    v.push((id, rect(200.0, 90.0 + i as f32 * 26.1, 880.0, 24.6)));
                 }
             }
             Page::Death => {
@@ -1525,26 +1559,30 @@ impl Menu {
     fn problem(&self) -> Option<&'static str> {
         let c = &self.choice;
         if self.install.is_none() {
-            Some("No game found on the SD card")
+            Some(c2_core::text::tr(c2_core::text::Key::NoticesNoGame))
         } else if c.dynamic_time != 0
             && c.observer == 0
             && (c.night_vision * 150 + c.flashlight * 15) as i32 > self.room.score
         {
-            Some("Not enough points for night equipment")
+            Some(c2_core::text::tr(c2_core::text::Key::InHuntErrNightPoints))
         } else if self.survival() {
             if self.dangerous().is_empty() {
-                Some("No dangerous animals available for survival")
+                Some(c2_core::text::tr(
+                    c2_core::text::Key::SurvivalErrNoDangerous2,
+                ))
             } else if c.weapons.is_empty() {
-                Some("Pick a weapon")
+                Some(c2_core::text::tr(c2_core::text::Key::InHuntErrPickWeapon))
             } else {
                 None
             }
         } else if c.animals.is_empty() {
-            Some("Pick at least one animal to hunt")
+            Some(c2_core::text::tr(c2_core::text::Key::InHuntErrPickAnimal))
         } else if self.island_forbids() {
-            Some("Not allowed on this island")
+            Some(c2_core::text::tr(c2_core::text::Key::InHuntErrIsland))
         } else if c.weapons.is_empty() && c.observer == 0 {
-            Some("Pick a weapon, or Observer mode")
+            Some(c2_core::text::tr(
+                c2_core::text::Key::InHuntErrPickWeaponObserver,
+            ))
         } else {
             None
         }
@@ -1679,9 +1717,9 @@ impl Menu {
             None if self.too_many_models() => {
                 self.go(Page::Animals);
                 self.message = Some(if self.survival() {
-                    "Too many animals in this game for survival"
+                    c2_core::text::tr(c2_core::text::Key::SurvivalErrTooMany)
                 } else {
-                    "Too many animals for one hunt: pick fewer"
+                    c2_core::text::tr(c2_core::text::Key::InHuntErrTooMany)
                 });
             }
             None => {
@@ -1717,7 +1755,7 @@ impl Menu {
                 self.go(Page::Animals);
             }
             Id::Trophies if !self.install.as_ref().is_some_and(|i| i.trophy_room) => {
-                self.message = Some("This game has no trophy room")
+                self.message = Some(c2_core::text::tr(c2_core::text::Key::TrophyRoomErrNoRoom))
             }
             Id::Trophies => {
                 c.mode = MODE_TROPHY;
@@ -1747,7 +1785,10 @@ impl Menu {
                         c.teleport = 0;
                         self.try_hunt();
                     }
-                    _ => self.message = Some("Survival needs an area and a weapon"),
+                    _ => {
+                        self.message =
+                            Some(c2_core::text::tr(c2_core::text::Key::SurvivalErrNeedsArea))
+                    }
                 }
             }
             Id::Settings => self.go(Page::Settings),
@@ -1783,10 +1824,12 @@ impl Menu {
             Id::Next => match self.page {
                 Page::Area => self.go(Page::Animals),
                 Page::Animals if c.mode == MODE_SURVIVAL && dangerous.is_empty() => {
-                    self.message = Some("No dangerous animals available for survival")
+                    self.message = Some(c2_core::text::tr(
+                        c2_core::text::Key::SurvivalErrNoDangerous2,
+                    ))
                 }
                 Page::Animals if c.mode != MODE_SURVIVAL && c.animals.is_empty() => {
-                    self.message = Some("Pick at least one animal to hunt")
+                    self.message = Some(c2_core::text::tr(c2_core::text::Key::InHuntErrPickAnimal))
                 }
                 Page::Animals => self.go(Page::Gear),
                 _ => self.try_hunt(),
@@ -1797,6 +1840,11 @@ impl Menu {
             Id::DynamicTime => c.dynamic_time ^= 1,
             Id::DeathCam => c.death_anim ^= 1,
             Id::Units => c.units_us ^= 1,
+            Id::Language => {
+                let at = Lang::ALL.iter().position(|&l| l == self.lang).unwrap_or(0);
+                self.lang = Lang::ALL[(at + 1) % Lang::ALL.len()];
+                self.full = true;
+            }
             Id::MapMobile => c.map_mobile ^= 1,
             Id::Teleport => c.teleport ^= 1,
             Id::MultiAmmo => c.multi_ammo ^= 1,
@@ -1874,7 +1922,7 @@ impl Menu {
                 660.0,
                 20.0,
                 t.dim,
-                "Any button or touch: skip",
+                c2_core::text::tr(c2_core::text::Key::CommonSkipHint),
             );
             return;
         }
@@ -1891,9 +1939,9 @@ impl Menu {
             c.fill(rect(0.0, 0.0, WIDTH, HEIGHT), [0, 0, 0, 150]);
             let r = rect(340.0, 300.0, 600.0, 120.0);
             let what = match self.choice.mode {
-                MODE_TROPHY => "Opening the trophy room...",
-                MODE_SURVIVAL => "Loading survival...",
-                _ => "Loading hunt...",
+                MODE_TROPHY => c2_core::text::tr(c2_core::text::Key::TrophyRoomLoading),
+                MODE_SURVIVAL => c2_core::text::tr(c2_core::text::Key::SurvivalLoading),
+                _ => c2_core::text::tr(c2_core::text::Key::InHuntLoading),
             };
             c.fill(r, t.panel);
             c.frame(r, 3.0, t.gold);
@@ -2004,33 +2052,40 @@ impl Menu {
         let name = self.game_name().to_ascii_uppercase();
         let size = (76.0f32).min(76.0 * 440.0 / measure(&self.font, 76.0, &name).max(1.0));
         self.shadowed(c, 72.0, 110.0 + (76.0 - size) * 0.5, size, t.gold, &name);
-        self.shadowed(c, 76.0, 200.0, 28.0, t.text, "Classic, rebuilt for Wii U");
+        self.shadowed(
+            c,
+            76.0,
+            200.0,
+            28.0,
+            t.text,
+            c2_core::text::tr(c2_core::text::Key::MainMenuSubtitle),
+        );
         if self.dhc_terminal {
             self.terminal_header(c);
         }
         for (id, r) in self.items() {
             if self.dhc_terminal {
                 let label = match id {
-                    Id::Play => "> PLAY",
-                    Id::Survival => "> SURVIVAL",
-                    Id::Trophies => "> TROPHY ROOM",
-                    Id::Settings => "> SETTINGS",
-                    Id::Record => "> PROFILE",
-                    Id::FieldGuide => "> FIELD GUIDE",
-                    Id::Missions => "> MISSIONS",
-                    _ => "> QUIT",
+                    Id::Play => c2_core::text::tr(c2_core::text::Key::MainMenuItemPlay),
+                    Id::Survival => c2_core::text::tr(c2_core::text::Key::MainMenuItemSurvival),
+                    Id::Trophies => c2_core::text::tr(c2_core::text::Key::MainMenuItemTrophyRoom),
+                    Id::Settings => c2_core::text::tr(c2_core::text::Key::MainMenuItemSettings),
+                    Id::Record => c2_core::text::tr(c2_core::text::Key::MainMenuItemProfile),
+                    Id::FieldGuide => c2_core::text::tr(c2_core::text::Key::MainMenuItemFieldGuide),
+                    Id::Missions => c2_core::text::tr(c2_core::text::Key::MainMenuItemMissions),
+                    _ => c2_core::text::tr(c2_core::text::Key::MainMenuItemQuit),
                 };
                 self.terminal_button(c, r, label, self.focus == id);
                 continue;
             }
             let label = match id {
-                Id::Play => "Hunt",
-                Id::Survival => "Survival",
-                Id::Trophies => "Trophy room",
-                Id::Record => "Hunter record",
-                Id::Missions => "Missions",
-                Id::Settings => "Settings",
-                _ => "Exit",
+                Id::Play => c2_core::text::tr(c2_core::text::Key::MainMenuButtonHunt),
+                Id::Survival => c2_core::text::tr(c2_core::text::Key::MainMenuButtonSurvival),
+                Id::Trophies => c2_core::text::tr(c2_core::text::Key::MainMenuButtonTrophyRoom),
+                Id::Record => c2_core::text::tr(c2_core::text::Key::MainMenuButtonHunterRecord),
+                Id::Missions => c2_core::text::tr(c2_core::text::Key::MainMenuButtonMissions),
+                Id::Settings => c2_core::text::tr(c2_core::text::Key::MainMenuButtonSettings),
+                _ => c2_core::text::tr(c2_core::text::Key::MainMenuButtonExit),
             };
             self.button(c, r, label, self.focus == id, true);
         }
@@ -2042,7 +2097,7 @@ impl Menu {
                 660.0,
                 20.0,
                 t.dim,
-                "A: select   D-pad: move   or tap the GamePad",
+                c2_core::text::tr(c2_core::text::Key::MainMenuHint),
             ),
         };
         self.draw_pc_line(c);
@@ -2077,28 +2132,53 @@ impl Menu {
             36.0,
             24.0,
             t.white,
-            "DINOHUNT CORP // DHC-OS",
+            c2_core::text::tr(c2_core::text::Key::DhcOsDinohuntCorpDhcOs),
         );
         c.fill(rect(72.0, 70.0, 420.0, 2.0), t.edge);
         let r = &self.record;
-        let rank = ["BEGINNER", "ADVANCED", "EXPERT"][self.room.rank.clamp(0, 2) as usize];
+        let rank = [
+            c2_core::text::tr(c2_core::text::Key::DhcOsBeginner),
+            c2_core::text::tr(c2_core::text::Key::DhcOsAdvanced),
+            c2_core::text::tr(c2_core::text::Key::DhcOsExpert),
+        ][self.room.rank.clamp(0, 2) as usize];
         let mut rows: Vec<(&str, String)> = alloc::vec![
-            ("RANK", String::from(rank)),
-            ("SCORE", format!("{}", self.room.score)),
-            ("TROPHIES", format!("{}", self.trophies())),
-            ("KILLS", format!("{}", self.room.total.success)),
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsRecordRank),
+                String::from(rank)
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsRecordScore),
+                format!("{}", self.room.score)
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsTrophies),
+                format!("{}", self.trophies())
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsKills),
+                format!("{}", self.room.total.success)
+            ),
         ];
         if let Some(k) = r.longest() {
-            rows.push(("LONGEST", format!("{:.0} m", k.range)));
+            rows.push((
+                c2_core::text::tr(c2_core::text::Key::DhcOsRecordLongest),
+                c2_core::text::trf(
+                    c2_core::text::Key::DhcOsRecordLongestValue,
+                    &[&format_args!("{:.0}", k.range)],
+                ),
+            ));
         }
         if let Some(k) = r.best() {
             rows.push((
-                "BEST",
+                c2_core::text::tr(c2_core::text::Key::DhcOsRecordBest),
                 format!("{} {}", k.score, k.animal.to_ascii_uppercase()),
             ));
         }
         if r.best_wave > 0 {
-            rows.push(("WAVE", format!("{}", r.best_wave)));
+            rows.push((
+                c2_core::text::tr(c2_core::text::Key::DhcOsRecordWave),
+                format!("{}", r.best_wave),
+            ));
         }
         let panel = rect(820.0, 40.0, 420.0, 76.0 + rows.len() as f32 * 34.0);
         c.fill(panel, [t.panel[0], t.panel[1], t.panel[2], 225]);
@@ -2110,7 +2190,7 @@ impl Menu {
             panel.y + 14.0,
             22.0,
             t.text,
-            "HUNTER RECORD",
+            c2_core::text::tr(c2_core::text::Key::DhcOsHunterRecord),
         );
         if !name.is_empty() {
             let w = measure(&self.font, 22.0, &name);
@@ -2161,20 +2241,34 @@ impl Menu {
         let t = self.theme();
         let term = self.dhc_terminal;
         let title = match (self.survival(), term, self.page) {
-            (true, false, _) => "Choose survival mode",
-            (true, true, _) => "SURVIVAL // SELECT",
-            (false, false, _) => "Hunt setup",
-            (false, true, Page::Area) => "HUNT SETUP // AREA",
-            (false, true, Page::Animals) => "HUNT SETUP // TARGETS",
-            (false, true, _) => "HUNT SETUP // ARMS & GEAR",
+            (true, false, _) => c2_core::text::tr(c2_core::text::Key::SurvivalSetupTitle),
+            (true, true, _) => c2_core::text::tr(c2_core::text::Key::SurvivalSetupSelect),
+            (false, false, _) => c2_core::text::tr(c2_core::text::Key::InHuntSetupTitle),
+            (false, true, Page::Area) => c2_core::text::tr(c2_core::text::Key::InHuntSetupArea),
+            (false, true, Page::Animals) => {
+                c2_core::text::tr(c2_core::text::Key::InHuntSetupTargets)
+            }
+            (false, true, _) => c2_core::text::tr(c2_core::text::Key::InHuntSetupGear),
         };
         self.header(c, title);
         let mut x = if term { 560.0 } else { 460.0 };
-        let animals = if self.survival() { "Waves" } else { "Animals" };
-        let names = if term {
-            ["AREA", "TARGETS", "ARMS & GEAR"]
+        let animals = if self.survival() {
+            c2_core::text::tr(c2_core::text::Key::SurvivalTabWaves)
         } else {
-            ["Area", animals, "Weapons & gear"]
+            c2_core::text::tr(c2_core::text::Key::InHuntTabAnimals)
+        };
+        let names = if term {
+            [
+                c2_core::text::tr(c2_core::text::Key::InHuntTabAreaCaps),
+                c2_core::text::tr(c2_core::text::Key::InHuntTabTargetsCaps),
+                c2_core::text::tr(c2_core::text::Key::InHuntTabGearCaps),
+            ]
+        } else {
+            [
+                c2_core::text::tr(c2_core::text::Key::InHuntTabArea),
+                animals,
+                c2_core::text::tr(c2_core::text::Key::InHuntTabGear),
+            ]
         };
         for (i, (page, name)) in SETUP
             .iter()
@@ -2278,24 +2372,41 @@ impl Menu {
                         ch.night_vision,
                         ch.flashlight,
                     ][i] != 0;
-                    self.toggle(c, r, EQUIPMENT[i], on, focused, enabled)
+                    self.toggle(c, r, equipment()[i], on, focused, enabled)
                 }
                 Id::Time(i) => self.time_item(c, r, i, ch.time == i as u32, focused),
-                Id::Tranq if self.tranq_ask => {
-                    self.toggle(c, r, "Half tranq", ch.half_tranq != 0, focused, true)
-                }
-                Id::Observer if self.tranq_ask => {
-                    self.toggle(c, r, "Full tranq", ch.half_tranq == 0, focused, true)
-                }
+                Id::Tranq if self.tranq_ask => self.toggle(
+                    c,
+                    r,
+                    c2_core::text::tr(c2_core::text::Key::InHuntHalfTranq),
+                    ch.half_tranq != 0,
+                    focused,
+                    true,
+                ),
+                Id::Observer if self.tranq_ask => self.toggle(
+                    c,
+                    r,
+                    c2_core::text::tr(c2_core::text::Key::InHuntFullTranq),
+                    ch.half_tranq == 0,
+                    focused,
+                    true,
+                ),
                 Id::Tranq => {
                     let label = if ch.half_tranq() {
-                        "Tranquilizer (half)"
+                        c2_core::text::tr(c2_core::text::Key::InHuntTranqHalf)
                     } else {
-                        "Tranquilizer"
+                        c2_core::text::tr(c2_core::text::Key::InHuntTranq)
                     };
                     self.toggle(c, r, label, ch.tranq != 0 && enabled, focused, enabled)
                 }
-                Id::Observer => self.toggle(c, r, "Observer mode", observer, focused, enabled),
+                Id::Observer => self.toggle(
+                    c,
+                    r,
+                    c2_core::text::tr(c2_core::text::Key::InHuntObserver),
+                    observer,
+                    focused,
+                    enabled,
+                ),
                 Id::SurvivalKind(i) => {
                     let on = ch.survival == i as u32;
                     c.fill(r, if focused { t.focus } else { t.panel });
@@ -2315,15 +2426,21 @@ impl Menu {
                         r,
                         26.0,
                         if on { t.gold } else { t.white },
-                        SURVIVALS[i],
+                        survivals()[i],
                     );
                 }
-                Id::Back => self.button(c, r, "Back", focused, true),
+                Id::Back => self.button(
+                    c,
+                    r,
+                    c2_core::text::tr(c2_core::text::Key::CommonBack2),
+                    focused,
+                    true,
+                ),
                 Id::Next => {
                     let label = if self.page == Page::Gear {
-                        "Hunt!"
+                        c2_core::text::tr(c2_core::text::Key::InHuntButtonHunt)
                     } else {
-                        "Next"
+                        c2_core::text::tr(c2_core::text::Key::CommonNext)
                     };
                     self.button(
                         c,
@@ -2364,24 +2481,28 @@ impl Menu {
                     ch.animals.count()
                 };
                 let weapons = if observer {
-                    String::from("observer")
+                    String::from(c2_core::text::tr(c2_core::text::Key::InHuntSummaryObserver))
                 } else {
-                    format!(
-                        "{} weapon{}",
-                        ch.weapons.count(),
-                        if ch.weapons.count() == 1 { "" } else { "s" }
+                    c2_core::text::trf(
+                        c2_core::text::Key::InHuntSummaryWeapons,
+                        &[
+                            &ch.weapons.count(),
+                            &(if ch.weapons.count() == 1 { "" } else { "s" }),
+                        ],
                     )
                 };
                 let s = if survival {
-                    String::from("Mount Ravan ravine - daylight - shotgun only")
+                    String::from(c2_core::text::tr(c2_core::text::Key::SurvivalSummaryFixed))
                 } else {
-                    format!(
-                        "{} - {} - {} animal{} - {}",
-                        self.area_name(ch.area as usize),
-                        TIMES[ch.time as usize],
-                        animals,
-                        if animals == 1 { "" } else { "s" },
-                        weapons
+                    c2_core::text::trf(
+                        c2_core::text::Key::InHuntSummaryLine,
+                        &[
+                            &self.area_name(ch.area as usize),
+                            &times()[ch.time as usize],
+                            &animals,
+                            &(if animals == 1 { "" } else { "s" }),
+                            &weapons,
+                        ],
                     )
                 };
                 if self.dhc_terminal {
@@ -2403,7 +2524,10 @@ impl Menu {
                     let s = if survival {
                         s.to_ascii_uppercase()
                     } else {
-                        format!("{}  //  EARNINGS x{k:.2}", s.to_ascii_uppercase())
+                        c2_core::text::trf(
+                            c2_core::text::Key::InHuntEarnings,
+                            &[&s.to_ascii_uppercase(), &format_args!("{k:.2}")],
+                        )
                     };
                     c.text_centered(&self.font, mid, size, t.text, &s);
                 } else {
@@ -2412,10 +2536,10 @@ impl Menu {
             }
         }
         let hint = match (survival, self.dhc_terminal) {
-            (true, false) => "A: start selected mode   B: back",
-            (true, true) => "A: START SELECTED MODE   B: BACK",
-            (false, false) => "A: pick   B: back   L/R: page   +: start the hunt",
-            (false, true) => "A: PICK   B: BACK   L/R: PAGE   +: DEPLOY",
+            (true, false) => c2_core::text::tr(c2_core::text::Key::SurvivalHintSelect),
+            (true, true) => c2_core::text::tr(c2_core::text::Key::SurvivalHintSelectCaps),
+            (false, false) => c2_core::text::tr(c2_core::text::Key::InHuntHintSetup),
+            (false, true) => c2_core::text::tr(c2_core::text::Key::InHuntHintSetupCaps),
         };
         let hint_at = if tv {
             rect(40.0, 684.0, WIDTH - 80.0, 28.0)
@@ -2627,7 +2751,7 @@ impl Menu {
             r.y + (r.h - 30.0) * 0.5,
             30.0,
             if on { t.gold } else { t.white },
-            TIMES[which],
+            times()[which],
         );
     }
 
@@ -2638,7 +2762,11 @@ impl Menu {
         let b = self.bases;
         let (pic, title, text): (Option<usize>, &str, usize) = match self.focus {
             Id::Area(i) => (Some(b.pic_area + i), self.area_name(i), b.txt_area + i),
-            Id::Time(i) => (Some(b.pic_area + ch.area as usize), TIMES[i], TXT_TIME + i),
+            Id::Time(i) => (
+                Some(b.pic_area + ch.area as usize),
+                times()[i],
+                TXT_TIME + i,
+            ),
             Id::Animal(i) => (
                 Some(b.pic_dino + i),
                 self.animal_name(i),
@@ -2662,12 +2790,12 @@ impl Menu {
                     panel.y + 20.0,
                     30.0,
                     t.gold,
-                    EQUIPMENT[i],
+                    equipment()[i],
                 );
                 let help = if i == 4 {
-                    "Dynamic time equipment. Press the right stick to toggle night vision. Uses 150 points of the loadout budget."
+                    c2_core::text::tr(c2_core::text::Key::InHuntHelpNightVision)
                 } else {
-                    "Dynamic time equipment. Press the left stick to toggle the flashlight. Uses 15 points of the loadout budget."
+                    c2_core::text::tr(c2_core::text::Key::InHuntHelpFlashlight)
                 };
                 c.paragraph(
                     &self.font,
@@ -2681,9 +2809,17 @@ impl Menu {
                 );
                 return;
             }
-            Id::Equip(i) => (Some(PIC_EQUIP + i), EQUIPMENT[i], TXT_GEAR + i),
-            Id::Tranq => (None, "Tranquilizer", TXT_GEAR + 4),
-            Id::Observer => (None, "Observer mode", TXT_GEAR + 5),
+            Id::Equip(i) => (Some(PIC_EQUIP + i), equipment()[i], TXT_GEAR + i),
+            Id::Tranq => (
+                None,
+                c2_core::text::tr(c2_core::text::Key::InHuntTranq),
+                TXT_GEAR + 4,
+            ),
+            Id::Observer => (
+                None,
+                c2_core::text::tr(c2_core::text::Key::InHuntObserver),
+                TXT_GEAR + 5,
+            ),
             Id::SurvivalKind(i) => {
                 c.fill(panel, t.well);
                 c.frame(panel, 2.0, t.edge);
@@ -2693,7 +2829,7 @@ impl Menu {
                     panel.y + 20.0,
                     30.0,
                     t.gold,
-                    &format!("{} survival", SURVIVALS[i]),
+                    &c2_core::text::trf(c2_core::text::Key::SurvivalKindTitle, &[&survivals()[i]]),
                 );
                 c.paragraph(
                     &self.font,
@@ -2703,7 +2839,7 @@ impl Menu {
                     panel.y + panel.h - 12.0,
                     text_size,
                     t.text,
-                    SURVIVAL_HELP[i],
+                    survival_help()[i],
                 );
                 return;
             }
@@ -2763,7 +2899,7 @@ impl Menu {
 
     fn draw_settings(&self, c: &mut Canvas) {
         let t = self.theme();
-        self.header(c, "Settings");
+        self.header(c, c2_core::text::tr(c2_core::text::Key::SettingsHeader));
         if self.shadows_ask {
             self.draw_shadows_ask(c);
             return;
@@ -2776,26 +2912,119 @@ impl Menu {
         for (id, r) in self.items() {
             let focused = self.focus == id;
             let (label, value, help) = match id {
-                Id::RunSpeed => ("Dinosaur run speed", format!("<  {}%  >", ch.run_pct), "Slows every species by the same amount. 100% is the original."),
-                Id::Ambient => ("Ambient animals", String::from(flag(ch.ambient)), "The small animals that score nothing."),
-                Id::DynamicTime => ("Dynamic time (experimental)", String::from(flag(ch.dynamic_time)), "Day to night: 30 minutes; night to day: 30 minutes. Approximate lighting."),
-                Id::Blood => ("Blood", String::from(flag(ch.blood)), "Blood sprays and the trails of wounded animals."),
-                Id::DeathCam => ("Death camera", String::from(flag(ch.death_anim)), "Off: straight to the restart screen when you die."),
-                Id::Units => ("Animal descriptions", String::from(if ch.units_us != 0 { "US units" } else { "Metric" }), "Sizes and weights in the animal descriptions."),
-                Id::MapMobile => ("Map look", String::from(if ch.map_mobile != 0 { "Mobile" } else { "Original" }), "Mobile: a yellow frame, ring and view cone. Original: the PC game's dotted ring."),
-                Id::Teleport => ("Teleport", String::from(flag(ch.teleport)), "Tap a spot on the GamePad map, then Teleport: there in 5 s, then wait a minute. Not in survival."),
-                Id::Hints => ("Button hints", String::from(flag(ch.hints)), "The hunt's controls along the bottom of the TV."),
-                Id::MultiAmmo => ("Multi ammo", String::from(flag(ch.multi_ammo)), "With the tranquilizer: half lethal rounds and half darts (D-pad Left swaps them), or darts only."),
-                Id::FreeObserver => ("Advanced observer mode", String::from(flag(ch.free_observer)), "Observer mode with unlimited instant teleports, flying (D-pad Left) and stopping time (Y)."),
-                Id::BoundedFlee => ("Bounded fleeing (experimental)", String::from(flag(ch.bounded_flee)), "Scared animals stay on the map and stop after about 24 cells or 20 seconds. Off: the original."),
-                Id::DhcTerminal => ("DHC OS look", String::from(flag(self.dhc_terminal as u32)), "The DinoHunt Corp terminal's green phosphor colours. Off: the original menu colours."),
-                Id::DhcTheme => ("DHC OS colour", String::from(c2_core::dhc::theme::NAMES[c2_core::dhc::theme::clamp(self.dhc_theme)]), "The DHC OS look's colour: green, orange, red, purple or blue."),
-                Id::Logging => ("Enable logging", String::from(flag(self.logging as u32)), "For developers: writes log and timing files to the SD card, which can cause stutters."),
-                Id::Shadows => ("Show shadows", String::from(flag(self.shadows as u32)), "A shadow under each animal, as on the PC. Can cause performance issues in larger modded games."),
-                Id::SecretRadar => ("Show secret dinosaurs on radar", String::from(flag(ch.secret_radar)), "On: huntable animals nothing marks, and picked ones the mod hides, show blue. Off: the original's radar."),
-                Id::AllHuntable => ("All dinos huntable", String::from(flag(ch.all_huntable)), "Add-ons that only roam their own maps are in the animal list too."),
+                Id::RunSpeed => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsRunSpeed),
+                    c2_core::text::trf(c2_core::text::Key::SettingsRunSpeedValue, &[&ch.run_pct]),
+                    c2_core::text::tr(c2_core::text::Key::SettingsRunSpeedDesc),
+                ),
+                Id::Ambient => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsAmbient),
+                    String::from(flag(ch.ambient)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsAmbientDesc),
+                ),
+                Id::DynamicTime => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsDynamicTime2),
+                    String::from(flag(ch.dynamic_time)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsDynamicTimeDesc),
+                ),
+                Id::Blood => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsBlood),
+                    String::from(flag(ch.blood)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsBloodDesc),
+                ),
+                Id::DeathCam => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsDeathCamera),
+                    String::from(flag(ch.death_anim)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsDeathCameraDesc),
+                ),
+                Id::Units => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsUnits),
+                    String::from(if ch.units_us != 0 {
+                        c2_core::text::tr(c2_core::text::Key::SettingsUnitsUs)
+                    } else {
+                        c2_core::text::tr(c2_core::text::Key::SettingsMetric)
+                    }),
+                    c2_core::text::tr(c2_core::text::Key::SettingsUnitsDesc),
+                ),
+                Id::Language => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsLanguage),
+                    String::from(self.lang.name()),
+                    c2_core::text::tr(c2_core::text::Key::SettingsLanguageRestart),
+                ),
+                Id::MapMobile => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsMapLook),
+                    String::from(if ch.map_mobile != 0 {
+                        c2_core::text::tr(c2_core::text::Key::SettingsMapMobile)
+                    } else {
+                        c2_core::text::tr(c2_core::text::Key::SettingsMapOriginal)
+                    }),
+                    c2_core::text::tr(c2_core::text::Key::SettingsMapLookDesc),
+                ),
+                Id::Teleport => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsToggleTeleport),
+                    String::from(flag(ch.teleport)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsTeleportDesc),
+                ),
+                Id::Hints => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsButtonHints),
+                    String::from(flag(ch.hints)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsHintsDesc),
+                ),
+                Id::MultiAmmo => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsMultiAmmo),
+                    String::from(flag(ch.multi_ammo)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsMultiAmmoDesc),
+                ),
+                Id::FreeObserver => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsAdvancedObserverMode),
+                    String::from(flag(ch.free_observer)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsAdvancedObserverDesc),
+                ),
+                Id::BoundedFlee => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsBoundedFlee),
+                    String::from(flag(ch.bounded_flee)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsBoundedFleeDesc),
+                ),
+                Id::DhcTerminal => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsDhcLook),
+                    String::from(flag(self.dhc_terminal as u32)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsDhcLookDesc),
+                ),
+                Id::DhcTheme => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsDhcOsColour),
+                    String::from(
+                        c2_core::dhc::theme::names()[c2_core::dhc::theme::clamp(self.dhc_theme)],
+                    ),
+                    c2_core::text::tr(c2_core::text::Key::SettingsDhcColourDesc),
+                ),
+                Id::Logging => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsLogging),
+                    String::from(flag(self.logging as u32)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsLoggingDesc),
+                ),
+                Id::Shadows => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsShadowsAskTitle),
+                    String::from(flag(self.shadows as u32)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsShadowsDesc),
+                ),
+                Id::SecretRadar => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsShowSecretDinosaursOnRadar),
+                    String::from(flag(ch.secret_radar)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsSecretRadarDesc),
+                ),
+                Id::AllHuntable => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsAllDinosHuntable),
+                    String::from(flag(ch.all_huntable)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsAllHuntableDesc),
+                ),
                 Id::Back => {
-                    self.button(c, r, "Back", focused, true);
+                    self.button(
+                        c,
+                        r,
+                        c2_core::text::tr(c2_core::text::Key::CommonBack2),
+                        focused,
+                        true,
+                    );
                     continue;
                 }
                 _ => continue,
@@ -2809,17 +3038,17 @@ impl Menu {
             c.text(
                 &self.font,
                 r.x + 24.0,
-                r.y + (r.h - 26.0) * 0.5,
-                26.0,
+                r.y + (r.h - 24.0) * 0.5,
+                24.0,
                 t.white,
                 label,
             );
-            let w = measure(&self.font, 26.0, &value);
+            let w = measure(&self.font, 24.0, &value);
             c.text(
                 &self.font,
                 r.x + r.w - 24.0 - w,
-                r.y + (r.h - 26.0) * 0.5,
-                26.0,
+                r.y + (r.h - 24.0) * 0.5,
+                24.0,
                 t.gold,
                 &value,
             );
@@ -2833,7 +3062,7 @@ impl Menu {
             rect(250.0, 660.0, 780.0, 26.0),
             18.0,
             t.dim,
-            "A: change   Left/Right: run speed   B: back (settings are saved)",
+            c2_core::text::tr(c2_core::text::Key::SettingsHint),
         );
     }
 
@@ -2861,24 +3090,28 @@ impl Menu {
             rect(panel.x, 210.0, panel.w, 50.0),
             40.0,
             t.gold,
-            "Show shadows",
+            c2_core::text::tr(c2_core::text::Key::SettingsShadowsAskTitle),
         );
         c.text_centered(
             &self.font,
             rect(panel.x, 290.0, panel.w, 36.0),
             28.0,
             t.white,
-            "Can cause performance issues in larger modded games.",
+            c2_core::text::tr(c2_core::text::Key::SettingsShadowsDialogBody),
         );
         c.text_centered(
             &self.font,
             rect(panel.x, 336.0, panel.w, 30.0),
             22.0,
             t.text,
-            "Continue?",
+            c2_core::text::tr(c2_core::text::Key::CommonContinue),
         );
         for (id, r) in self.items() {
-            let label = if id == Id::ShadowsYes { "Yes" } else { "No" };
+            let label = if id == Id::ShadowsYes {
+                c2_core::text::tr(c2_core::text::Key::CommonYes2)
+            } else {
+                c2_core::text::tr(c2_core::text::Key::CommonNo2)
+            };
             self.button(c, r, label, self.focus == id, true);
         }
     }
@@ -2893,27 +3126,27 @@ impl Menu {
             rect(panel.x, 210.0, panel.w, 50.0),
             40.0,
             t.gold,
-            "Are you sure?",
+            c2_core::text::tr(c2_core::text::Key::SettingsLoggingDialogTitle),
         );
         c.text_centered(
             &self.font,
             rect(panel.x, 290.0, panel.w, 36.0),
             28.0,
             t.white,
-            "Logging is recommended for developers only.",
+            c2_core::text::tr(c2_core::text::Key::SettingsLoggingDialogBody),
         );
         c.text_centered(
             &self.font,
             rect(panel.x, 336.0, panel.w, 30.0),
             22.0,
             t.text,
-            "It writes files to the SD card while you play and can cause stutters.",
+            c2_core::text::tr(c2_core::text::Key::SettingsLoggingDialogDetail),
         );
         for (id, r) in self.items() {
             let label = if id == Id::LoggingYes {
-                "Enable"
+                c2_core::text::tr(c2_core::text::Key::CommonEnable)
             } else {
-                "Cancel"
+                c2_core::text::tr(c2_core::text::Key::CommonCancel2)
             };
             self.button(c, r, label, self.focus == id, true);
         }
@@ -2921,36 +3154,69 @@ impl Menu {
 
     fn draw_record(&self, c: &mut Canvas) {
         let t = self.theme();
-        self.header(c, "Hunter record");
+        self.header(
+            c,
+            c2_core::text::tr(c2_core::text::Key::MainMenuButtonHunterRecord),
+        );
         let r = &self.record;
         let units = |m: f32| {
             if self.choice.units_us != 0 {
-                format!("{:.0} ft", m / 0.3)
+                c2_core::text::trf(
+                    c2_core::text::Key::MainMenuFt,
+                    &[&format_args!("{:.0}", m / 0.3)],
+                )
             } else {
-                format!("{m:.0} m")
+                c2_core::text::trf(c2_core::text::Key::MainMenuM, &[&format_args!("{m:.0}")])
             }
         };
         let longest = r.longest().map_or(String::from("-"), |k| {
-            format!("{} ({}, {})", units(k.range), k.animal, k.weapon)
+            c2_core::text::trf(
+                c2_core::text::Key::MainMenuLongestValue,
+                &[&units(k.range), &k.animal, &k.weapon],
+            )
         });
         let best = r.best().map_or(String::from("-"), |k| {
-            format!("{} points ({})", k.score, k.animal)
+            c2_core::text::trf(
+                c2_core::text::Key::MainMenuBestValue,
+                &[&k.score, &k.animal],
+            )
         });
         let rows = [
-            ("Score", format!("{}", self.room.score)),
-            ("Trophies", format!("{} of 24", self.trophies())),
-            ("Kills while hunting", format!("{}", r.count(Mode::Hunt))),
-            ("Kills in survival", format!("{}", r.count(Mode::Survival))),
             (
-                "Best survival wave",
+                c2_core::text::tr(c2_core::text::Key::MainMenuRecordScore2),
+                format!("{}", self.room.score),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::MainMenuRecordTrophies2),
+                c2_core::text::trf(
+                    c2_core::text::Key::MainMenuRecordTrophiesValue,
+                    &[&self.trophies()],
+                ),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::MainMenuRecordKillsHunt),
+                format!("{}", r.count(Mode::Hunt)),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::MainMenuRecordKillsSurvival),
+                format!("{}", r.count(Mode::Survival)),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::MainMenuRecordBestWave),
                 if r.best_wave > 0 {
                     format!("{}", r.best_wave)
                 } else {
                     String::from("-")
                 },
             ),
-            ("Longest shot", longest),
-            ("Best kill", best),
+            (
+                c2_core::text::tr(c2_core::text::Key::MainMenuRecordLongest2),
+                longest,
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::MainMenuRecordBestKill),
+                best,
+            ),
         ];
         let panel = rect(40.0, 100.0, 560.0, 520.0);
         c.fill(panel, t.panel);
@@ -2963,7 +3229,14 @@ impl Menu {
         let list = rect(630.0, 100.0, 610.0, 520.0);
         c.fill(list, t.well);
         c.frame(list, 2.0, t.edge);
-        self.shadowed(c, list.x + 20.0, list.y + 16.0, 28.0, t.gold, "Last kills");
+        self.shadowed(
+            c,
+            list.x + 20.0,
+            list.y + 16.0,
+            28.0,
+            t.gold,
+            c2_core::text::tr(c2_core::text::Key::MainMenuLastKills),
+        );
         if r.kills.is_empty() {
             c.text(
                 &self.font,
@@ -2971,14 +3244,18 @@ impl Menu {
                 list.y + 70.0,
                 22.0,
                 t.dim,
-                "None yet. Leave a hunt with + to keep its trophies.",
+                c2_core::text::tr(c2_core::text::Key::MainMenuNoneYet),
             );
         }
         for (i, k) in r.kills.iter().rev().take(11).enumerate() {
             let y = list.y + 62.0 + i as f32 * 40.0;
             let what = match k.mode {
-                Mode::Survival => String::from("survival"),
-                Mode::Hunt => format!("{} pts", k.score),
+                Mode::Survival => {
+                    String::from(c2_core::text::tr(c2_core::text::Key::MainMenuModeSurvival))
+                }
+                Mode::Hunt => {
+                    c2_core::text::trf(c2_core::text::Key::MainMenuKillPoints, &[&k.score])
+                }
             };
             c.text(&self.font, list.x + 20.0, y, 22.0, t.white, &k.animal);
             c.text(
@@ -3010,7 +3287,7 @@ impl Menu {
             rect(250.0, 660.0, 780.0, 26.0),
             18.0,
             t.dim,
-            "Trophies and score are saved when you leave a hunt (+, then A)",
+            c2_core::text::tr(c2_core::text::Key::NoticesSaveHint),
         );
     }
 
@@ -3024,22 +3301,25 @@ impl Menu {
             rect(panel.x, 160.0, panel.w, 70.0),
             64.0,
             t.red,
-            "You were killed",
+            c2_core::text::tr(c2_core::text::Key::InHuntDeathTitle),
         );
         c.text_centered(
             &self.font,
             rect(panel.x, 250.0, panel.w, 40.0),
             32.0,
             t.gold,
-            "Your hunt has ended",
+            c2_core::text::tr(c2_core::text::Key::InHuntDeathSubtitle),
         );
         let stats = if self.death.2 > 0 {
-            format!(
-                "Survived to wave {}   Shots {}   Kills {}",
-                self.death.2, self.death.0, self.death.1
+            c2_core::text::trf(
+                c2_core::text::Key::SurvivalDeathStats,
+                &[&self.death.2, &self.death.0, &self.death.1],
             )
         } else {
-            format!("Shots {}   Kills {}", self.death.0, self.death.1)
+            c2_core::text::trf(
+                c2_core::text::Key::InHuntDeathStats,
+                &[&self.death.0, &self.death.1],
+            )
         };
         c.text_centered(
             &self.font,
@@ -3053,9 +3333,9 @@ impl Menu {
                 c,
                 r,
                 if id == Id::Restart {
-                    "Restart hunt"
+                    c2_core::text::tr(c2_core::text::Key::InHuntButtonRestart)
                 } else {
-                    "Main menu"
+                    c2_core::text::tr(c2_core::text::Key::CommonMainMenu)
                 },
                 self.focus == id,
                 true,

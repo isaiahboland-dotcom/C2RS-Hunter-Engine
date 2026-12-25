@@ -12,17 +12,17 @@ impl MainItem {
     /// as the platform offers it.
     pub fn label(self) -> &'static str {
         match self {
-            MainItem::Hunt => "HUNT SETUP",
-            MainItem::HardcoreHunt => "HARDCORE HUNT",
-            MainItem::Survival => "SURVIVAL",
-            MainItem::Multiplayer => "MULTIPLAYER",
-            MainItem::Missions => "MISSIONS",
-            MainItem::Manual => "FIELD MANUAL",
-            MainItem::Trophy => "TROPHY ROOM",
-            MainItem::Options => "SYSTEM OPTIONS",
-            MainItem::Hunters => "CHANGE HUNTER",
-            MainItem::Classic => "CLASSIC MENU",
-            MainItem::Quit => "LOG OFF",
+            MainItem::Hunt => crate::text::tr(crate::text::Key::DhcOsHuntSetup),
+            MainItem::HardcoreHunt => crate::text::tr(crate::text::Key::DhcOsHardcoreHunt),
+            MainItem::Survival => crate::text::tr(crate::text::Key::DhcOsSurvival),
+            MainItem::Multiplayer => crate::text::tr(crate::text::Key::DhcOsMultiplayer),
+            MainItem::Missions => crate::text::tr(crate::text::Key::DhcOsMissions),
+            MainItem::Manual => crate::text::tr(crate::text::Key::DhcOsFieldManual),
+            MainItem::Trophy => crate::text::tr(crate::text::Key::DhcOsTrophyRoom),
+            MainItem::Options => crate::text::tr(crate::text::Key::DhcOsSystemOptions),
+            MainItem::Hunters => crate::text::tr(crate::text::Key::DhcOsChangeHunter),
+            MainItem::Classic => crate::text::tr(crate::text::Key::DhcOsClassicMenu),
+            MainItem::Quit => crate::text::tr(crate::text::Key::DhcOsLogOff2),
         }
     }
 }
@@ -59,7 +59,9 @@ impl Terminal {
     /// the hunter's records; elsewhere it stays the text manual.
     pub fn main_label(&self, item: MainItem) -> &'static str {
         match item {
-            MainItem::Manual if self.specimen_db => "FIELD GUIDE",
+            MainItem::Manual if self.specimen_db => {
+                crate::text::tr(crate::text::Key::DhcOsFieldGuide)
+            }
             _ => item.label(),
         }
     }

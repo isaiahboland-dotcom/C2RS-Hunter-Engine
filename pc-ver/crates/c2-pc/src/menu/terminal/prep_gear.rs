@@ -21,7 +21,13 @@ const ROW_H: f32 = 32.0;
 pub(super) const VISIBLE: usize = 8;
 const CHIP_H: f32 = 42.0;
 
-const TIMES: [&str; 3] = ["DAWN", "DAY", "NIGHT"];
+fn times() -> [&'static str; 3] {
+    [
+        c2_core::text::tr(c2_core::text::Key::DhcOsDawn),
+        c2_core::text::tr(c2_core::text::Key::DhcOsDay),
+        c2_core::text::tr(c2_core::text::Key::DhcOsNight),
+    ]
+}
 
 /// The first row shown with row `h` highlighted.
 pub(super) fn first_row(h: usize) -> usize {
@@ -73,7 +79,10 @@ impl Menu {
         let c = pg.carousel;
         let list = &t.cat.equipment;
         let h = v.prep.highlight(t, Stage::Gear);
-        let head = format!("EQUIPMENT  {}/{}", (h + 1).min(list.len()), list.len());
+        let head = c2_core::text::trf(
+            c2_core::text::Key::DhcOsEquipment2,
+            &[&(h + 1).min(list.len()), &list.len()],
+        );
         self.text(out, c.0 + 12.0, c.1 + 10.0, SMALL, LO(), &head);
         if list.is_empty() {
             self.text(
@@ -82,7 +91,7 @@ impl Menu {
                 c.1 + HEAD + 8.0,
                 SMALL,
                 LO(),
-                "NOTHING ON FILE",
+                c2_core::text::tr(c2_core::text::Key::DhcOsNothingOnFile),
             );
         }
         let first = first_row(h);
@@ -107,7 +116,7 @@ impl Menu {
             let right = if allowed {
                 it.price.to_string()
             } else {
-                "RESTRICTED".to_string()
+                c2_core::text::tr(c2_core::text::Key::DhcOsRestricted).to_string()
             };
             let rw = self.text_width(SMALL, &right);
             let mark = if picked { "[x]" } else { "[ ]" };
@@ -130,8 +139,15 @@ impl Menu {
     /// The time of day and the tranquilizer, each a touch-sized button.
     fn prep_chips(&self, out: &mut Vec<Sprite>, t: &Terminal, pg: PrepGeom) {
         let pad = self.pad_used;
-        let time = format!("TIME: {}", TIMES[t.time.min(2)]);
-        let tranq = format!("TRANQUILIZER: {}", if t.tranq { "ON" } else { "OFF" });
+        let time = c2_core::text::trf(c2_core::text::Key::DhcOsTime, &[&times()[t.time.min(2)]]);
+        let tranq = c2_core::text::trf(
+            c2_core::text::Key::DhcOsTranquilizer,
+            &[&(if t.tranq {
+                c2_core::text::tr(c2_core::text::Key::DhcOsOn)
+            } else {
+                c2_core::text::tr(c2_core::text::Key::DhcOsOff)
+            })],
+        );
         let chips = [
             (time, if pad { "(X)" } else { "(T)" }),
             (tranq, if pad { "(SELECT)" } else { "(Q)" }),
@@ -161,14 +177,20 @@ impl Menu {
             r.1 + 8.0,
             SMALL,
             WHITE(),
-            "TOTAL SCORE MULTIPLIER",
+            c2_core::text::tr(c2_core::text::Key::DhcOsTotalScoreMultiplier),
         );
         let (colour, note) = if k > 1.0001 {
-            (HI(), "BONUS SCORE")
+            (HI(), c2_core::text::tr(c2_core::text::Key::DhcOsBonusScore))
         } else if k < 0.9999 {
-            (AMBER(), "REDUCED SCORE")
+            (
+                AMBER(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsReducedScore),
+            )
         } else {
-            (WHITE(), "NORMAL SCORE")
+            (
+                WHITE(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsNormalScore),
+            )
         };
         self.text(out, r.0 + 10.0, r.1 + 28.0, PX, colour, &format!("x{k:.2}"));
         let w = self.text_width(SMALL, note);

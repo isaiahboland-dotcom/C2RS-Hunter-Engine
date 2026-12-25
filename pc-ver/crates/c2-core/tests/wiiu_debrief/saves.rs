@@ -3,7 +3,7 @@
 
 use super::*;
 use c2_core::game::SurvivalOptions;
-use c2_core::save_queue::{NOTICE, RETRY_MS};
+use c2_core::save_queue::{notice, RETRY_MS};
 
 /// A hunt left alive with `score`, as `c2_hunt_finish` keeps it.
 fn left(menu: &mut Menu, score: i32) -> Hunt {
@@ -169,7 +169,7 @@ fn the_notice_shows_over_the_hunt_and_the_menus_while_it_waits() {
             .flat_map(|y| px[(y * 1280 + 980) * 4..(y + 1) * 1280 * 4].to_vec())
             .collect()
     };
-    assert_ne!(corner(&clean), corner(&shown), "{NOTICE}");
+    assert_ne!(corner(&clean), corner(&shown), "{}", notice());
     for page in ["death", "title"] {
         if page == "death" {
             menu.open_death(0, 0);

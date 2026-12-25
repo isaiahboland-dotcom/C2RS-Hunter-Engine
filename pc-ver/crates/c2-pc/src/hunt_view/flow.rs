@@ -311,8 +311,16 @@ pub(super) fn bar_entries(
         ["Y", "R", "N"]
     };
     vec![
-        (keys[0], "Leave", Answer::Leave),
-        (keys[1], "Restart", Answer::Restart),
+        (
+            keys[0],
+            c2_core::text::tr(c2_core::text::Key::InHuntLeave),
+            Answer::Leave,
+        ),
+        (
+            keys[1],
+            c2_core::text::tr(c2_core::text::Key::InHuntRestart),
+            Answer::Restart,
+        ),
         (keys[2], no, Answer::Resume),
     ]
 }
@@ -333,9 +341,17 @@ pub(super) fn hex_entries(
         ["R", "N", "Y"]
     };
     vec![
-        ("RESTART", keys[0], Answer::Restart),
+        (
+            c2_core::text::tr(c2_core::text::Key::InHuntRestart2),
+            keys[0],
+            Answer::Restart,
+        ),
         (no, keys[1], Answer::Resume),
-        ("ESCAPE!", keys[2], Answer::Leave),
+        (
+            c2_core::text::tr(c2_core::text::Key::InHuntEscape),
+            keys[2],
+            Answer::Leave,
+        ),
     ]
 }
 
@@ -344,9 +360,18 @@ pub(super) fn hex_entries(
 /// (`from_menu` false) starts a new hunt, as a death there does.
 pub(super) fn no_labels(dead: bool, from_menu: bool) -> (&'static str, &'static str) {
     match (dead, from_menu) {
-        (false, _) => ("Resume", "RESUME"),
-        (true, true) => ("Main menu", "MENU"),
-        (true, false) => ("New hunt", "AGAIN"),
+        (false, _) => (
+            c2_core::text::tr(c2_core::text::Key::InHuntResume),
+            c2_core::text::tr(c2_core::text::Key::InHuntResume2),
+        ),
+        (true, true) => (
+            c2_core::text::tr(c2_core::text::Key::InHuntMainMenu),
+            c2_core::text::tr(c2_core::text::Key::InHuntMenu),
+        ),
+        (true, false) => (
+            c2_core::text::tr(c2_core::text::Key::InHuntNewHunt),
+            c2_core::text::tr(c2_core::text::Key::InHuntAgain),
+        ),
     }
 }
 

@@ -251,7 +251,9 @@ pub struct Info {
 impl Default for Info {
     fn default() -> Self {
         Info {
-            name: String::from("Carnivores 2"),
+            name: String::from(c2_core::text::tr(
+                c2_core::text::Key::MainMenuGameNameDefault,
+            )),
             areas: Vec::new(),
             snow: Vec::new(),
             roam: BTreeMap::new(),
@@ -380,8 +382,9 @@ impl Install {
             .filter(|a| !a.eq_ignore_ascii_case("TROPHY"))
             .filter_map(|a| {
                 let number: usize = a.get(4..)?.parse().ok()?;
-                let name = title(&vfs, &format!("AREA{number}.TXT"))
-                    .unwrap_or_else(|| format!("Area {number}"));
+                let name = title(&vfs, &format!("AREA{number}.TXT")).unwrap_or_else(|| {
+                    c2_core::text::trf(c2_core::text::Key::InHuntAreaFallback, &[&number])
+                });
                 Some(AreaItem {
                     file: a.clone(),
                     number,
@@ -525,7 +528,9 @@ impl Install {
                 Some(m.name.clone())
                     .filter(|n| !n.is_empty())
                     .or_else(|| w.name.clone())
-                    .unwrap_or_else(|| format!("Weapon {}", i + 1))
+                    .unwrap_or_else(|| {
+                        c2_core::text::trf(c2_core::text::Key::InHuntWeaponFallback, &[&(i + 1)])
+                    })
             })
             .take(MAX_WEAPONS)
             .collect();

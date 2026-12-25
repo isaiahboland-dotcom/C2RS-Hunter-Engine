@@ -1,7 +1,6 @@
 //! The deploy: the loadout the picks make, why a hunt cannot start yet, the
 //! deploy sequence's log and the restore of a loadout kept from an earlier hunt.
 
-use alloc::format;
 use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -94,16 +93,23 @@ impl Terminal {
     pub fn deploy_log(&self) -> Vec<String> {
         let l = self.loadout();
         let area = self.cat.areas.get(l.area).map_or("?", |a| a.name.as_str());
-        let time = ["DAWN", "DAY", "NIGHT"][l.time.min(2)];
+        let time = [
+            crate::text::tr(crate::text::Key::DhcOsDawn),
+            crate::text::tr(crate::text::Key::DhcOsDay),
+            crate::text::tr(crate::text::Key::DhcOsNight),
+        ][l.time.min(2)];
         let mut log = vec![
-            format!("> FLIGHT PLAN FILED: {area} / {time}"),
-            format!("> PERMITS ISSUED: {}", l.animals.len()),
-            format!("> ARMS CRATED: {}", l.weapons.len()),
-            format!("> PERMITS FILED: {} PTS", self.spent()),
-            "> DROPSHIP DEPARTING...".into(),
+            crate::text::trf(crate::text::Key::DhcOsFlightPlanFiled, &[&area, &time]),
+            crate::text::trf(crate::text::Key::DhcOsPermitsIssued, &[&l.animals.len()]),
+            crate::text::trf(crate::text::Key::DhcOsArmsCrated, &[&l.weapons.len()]),
+            crate::text::trf(crate::text::Key::DhcOsPermitsFiledPts, &[&self.spent()]),
+            crate::text::tr(crate::text::Key::DhcOsDropshipDeparting).into(),
         ];
         if self.hardcore {
-            log.insert(1, "> RULESET: HARDCORE".into());
+            log.insert(
+                1,
+                crate::text::tr(crate::text::Key::DhcOsRulesetHardcore).into(),
+            );
         }
         log
     }

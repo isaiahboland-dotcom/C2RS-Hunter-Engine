@@ -281,7 +281,8 @@ impl Menu {
     fn term_pick(&mut self, row: usize) {
         self.term.notice = None;
         self.message = None;
-        let restricted = "NOT AUTHORISED ON THIS ISLAND".to_string();
+        let restricted =
+            c2_core::text::tr(c2_core::text::Key::DhcOsNotAuthorisedOnThisIsland).to_string();
         match self.term_list() {
             0 => {
                 if let Some(a) = self.areas.get(row) {
@@ -289,7 +290,9 @@ impl Menu {
                     // The picks the new area hides are dropped there.
                     let back = price_now + self.hidden_cost(row);
                     if a.1.price > price_now && self.remaining() + back - a.1.price < 0 {
-                        self.term.notice = Some("INSUFFICIENT FUNDS".into());
+                        self.term.notice = Some(
+                            c2_core::text::tr(c2_core::text::Key::DhcOsInsufficientFunds).into(),
+                        );
                         return;
                     }
                     self.area = row;
@@ -489,7 +492,7 @@ impl Menu {
                             .menu
                             .huntables
                             .get(*k)
-                            .map(|h| h.fallback_text(us))
+                            .map(|h| c2_core::fallback_text::lines(h, us))
                             .unwrap_or_default()
                     } else {
                         t
@@ -512,10 +515,13 @@ impl Menu {
                 }
                 Some(GearRow::Ammo) => {
                     let mut v =
-                        vec!["Extra ammunition (3DS): more reloads for every weapon.".to_string()];
+                        vec![c2_core::text::tr(c2_core::text::Key::DhcOsExtraAmmoInfo).to_string()];
                     for (k, (p, n, f)) in EXTRA_AMMO.iter().enumerate() {
                         let pen = if *f < 1.0 { ", kills -5%" } else { "" };
-                        v.push(format!("x{}: {n} refill(s), {p} pts{pen}", k + 1));
+                        v.push(c2_core::text::trf(
+                            c2_core::text::Key::DhcOsExtraAmmoRow,
+                            &[&(k + 1), &n, &p, &pen],
+                        ));
                     }
                     v
                 }

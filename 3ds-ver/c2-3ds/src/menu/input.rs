@@ -76,7 +76,11 @@ impl Menu {
                     match list.get(i) {
                         Some(&(n, _)) => self.switch_hunter(n),
                         None if crate::save::free_slot().is_some() => self.want_name = true,
-                        None => self.message = Some("Six profiles already".into()),
+                        None => {
+                            self.message = Some(
+                                c2_core::text::tr(c2_core::text::Key::MainMenuProfilesFull).into(),
+                            )
+                        }
                     }
                 }
             }
@@ -114,42 +118,42 @@ impl Menu {
                 } else if inside(O_AMBIENT, x, y) {
                     s.ambient = !s.ambient;
                     self.focus = Some(if s.ambient {
-                        format!(
-                            "As many as memory leaves, up to {}",
-                            crate::settings::AMBIENT_CAP
+                        c2_core::text::trf(
+                            c2_core::text::Key::SettingsFocusAmbientMax,
+                            &[&crate::settings::AMBIENT_CAP],
                         )
                     } else {
-                        "No ambient animals".into()
+                        c2_core::text::tr(c2_core::text::Key::SettingsFocusAmbientOff).into()
                     });
                 } else if inside(O_RANDOM, x, y) && offered {
                     s.random_ambients = !s.random_ambients;
                 } else if inside(O_FRIENDLY, x, y) {
                     s.friendly = !s.friendly;
                     self.focus = Some(if s.friendly {
-                        "Animals notice you from closer".into()
+                        c2_core::text::tr(c2_core::text::Key::SettingsFocusNoticeNear).into()
                     } else {
-                        "Animals see you from the full 76 cells".into()
+                        c2_core::text::tr(c2_core::text::Key::SettingsFocusSeeFull).into()
                     });
                 } else if inside(O_SPRITES, x, y) {
                     s.tree_sprites = !s.tree_sprites;
                     self.focus = Some(if s.tree_sprites {
-                        "Trees as flat sprites: faster forests".into()
+                        c2_core::text::tr(c2_core::text::Key::SettingsFocusSpritesOn).into()
                     } else {
-                        "Trees as models near you".into()
+                        c2_core::text::tr(c2_core::text::Key::SettingsFocusSpritesOff).into()
                     });
                 } else if inside(O_FLEE, x, y) {
                     s.bounded_flee = !s.bounded_flee;
                     self.focus = Some(if s.bounded_flee {
-                        "Scared animals stay on the map (experimental)".into()
+                        c2_core::text::tr(c2_core::text::Key::SettingsFocusFleeMap).into()
                     } else {
-                        "Scared animals flee as in the original".into()
+                        c2_core::text::tr(c2_core::text::Key::SettingsFocusFleeOriginal).into()
                     });
                 } else if inside(O_STEALTH, x, y) {
                     s.stealth = !s.stealth;
                     self.focus = Some(if s.stealth {
-                        "Crouch toggles; turn the 3DS to aim".into()
+                        c2_core::text::tr(c2_core::text::Key::SettingsFocusCrouchToggle).into()
                     } else {
-                        "Crouch while held".into()
+                        c2_core::text::tr(c2_core::text::Key::SettingsFocusCrouchHeld).into()
                     });
                 }
                 if secret {
@@ -178,10 +182,12 @@ impl Menu {
                     self.survival = Some(k);
                     self.focus = Some(
                         match k {
-                            SurvivalKind::Classic => "Stock animals; menu prices, +10% per wave",
+                            SurvivalKind::Classic => {
+                                c2_core::text::tr(c2_core::text::Key::SurvivalFocusClassic)
+                            }
                             // Not offered on the 3DS (PC only for now).
                             SurvivalKind::Modded | SurvivalKind::Hardcore => {
-                                "All eligible animals; menu prices, +10% per wave"
+                                c2_core::text::tr(c2_core::text::Key::SurvivalFocusModded)
                             }
                         }
                         .into(),
@@ -211,14 +217,15 @@ impl Menu {
             }
         }
         if old == 0 && self.extra_ammo == 0 {
-            self.message = Some("Not enough points".into());
+            self.message =
+                Some(c2_core::text::tr(c2_core::text::Key::MainMenuErrNotEnoughPoints).into());
         }
         match self.extra() {
             Some((price, n, f)) if f < 1.0 => {
                 format!("{n} refill(s), {price} pts, -5% score")
             }
             Some((price, n, _)) => format!("{n} refills, {price} pts"),
-            None => "Extra ammo: off".into(),
+            None => c2_core::text::tr(c2_core::text::Key::MainMenuExtraAmmoOff).into(),
         }
     }
 
@@ -313,7 +320,12 @@ impl Menu {
         }
         match self.settings.store() {
             Ok(()) => self.on_disk.0 = self.settings,
-            Err(e) => self.message = Some(format!("settings not saved: {e}")),
+            Err(e) => {
+                self.message = Some(c2_core::text::trf(
+                    c2_core::text::Key::SettingsNotSaved,
+                    &[&e],
+                ))
+            }
         }
     }
 
@@ -346,7 +358,12 @@ impl Menu {
         let name = if name.is_empty() { "Hunter" } else { name };
         match crate::save::create(n, name, self.rules.menu.start_points()) {
             Ok(_) => self.switch_hunter(n),
-            Err(e) => self.message = Some(format!("save failed: {e}")),
+            Err(e) => {
+                self.message = Some(c2_core::text::trf(
+                    c2_core::text::Key::NoticesSaveFailed,
+                    &[&e],
+                ))
+            }
         }
     }
 

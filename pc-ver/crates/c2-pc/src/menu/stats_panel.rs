@@ -6,7 +6,11 @@ use c2_formats::sav::Stats;
 
 /// Rank names as the original shows them (`Save::rank` 0 to 2).
 fn rank_name(rank: i32) -> &'static str {
-    ["Beginner", "Advanced", "Expert"][rank.clamp(0, 2) as usize]
+    [
+        c2_core::text::tr(c2_core::text::Key::MainMenuBeginner),
+        c2_core::text::tr(c2_core::text::Key::MainMenuAdvanced),
+        c2_core::text::tr(c2_core::text::Key::MainMenuExpert),
+    ][rank.clamp(0, 2) as usize]
 }
 
 /// The lines of one block: path, time, shots, success. `path` is stored in
@@ -14,16 +18,29 @@ fn rank_name(rank: i32) -> &'static str {
 pub(super) fn stat_lines(st: &Stats, us: bool) -> [String; 4] {
     let metres = st.path * 2.0;
     let path = if us {
-        format!("{:.2} mi", metres / 1609.3)
+        c2_core::text::trf(
+            c2_core::text::Key::MainMenuMi,
+            &[&format_args!("{:.2}", metres / 1609.3)],
+        )
     } else {
-        format!("{:.2} km", metres / 1000.0)
+        c2_core::text::trf(
+            c2_core::text::Key::MainMenuKm,
+            &[&format_args!("{:.2}", metres / 1000.0)],
+        )
     };
     let t = st.time.max(0.0) as i32;
     [
-        format!("Path: {path}"),
-        format!("Time: {}:{:02}:{:02}", t / 3600, t / 60 % 60, t % 60),
-        format!("Shots: {}", st.shots_made),
-        format!("Success: {}", st.success),
+        c2_core::text::trf(c2_core::text::Key::MainMenuPath, &[&path]),
+        c2_core::text::trf(
+            c2_core::text::Key::MainMenuTime,
+            &[
+                &(t / 3600),
+                &format_args!("{:02}", t / 60 % 60),
+                &format_args!("{:02}", t % 60),
+            ],
+        ),
+        c2_core::text::trf(c2_core::text::Key::MainMenuShots, &[&st.shots_made]),
+        c2_core::text::trf(c2_core::text::Key::MainMenuSuccess, &[&st.success]),
     ]
 }
 
@@ -36,7 +53,10 @@ pub(super) fn panel_blocks(
     us: bool,
 ) -> [(f32, Vec<String>); 2] {
     let mut overall = stat_lines(total, us).to_vec();
-    overall.push(format!("Rank: {}", rank_name(rank)));
+    overall.push(c2_core::text::trf(
+        c2_core::text::Key::MainMenuRank,
+        &[&rank_name(rank)],
+    ));
     [(74.0, stat_lines(last, us).to_vec()), (204.0, overall)]
 }
 

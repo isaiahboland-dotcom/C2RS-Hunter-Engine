@@ -34,9 +34,9 @@ impl Menu {
         self.tranq_ask = false;
         self.focus = Some(
             if half {
-                "Half tranq: ammo switch in the hunt"
+                c2_core::text::tr(c2_core::text::Key::MainMenuTranqHalfHint)
             } else {
-                "Full tranq: darts only"
+                c2_core::text::tr(c2_core::text::Key::MainMenuTranqFullHint)
             }
             .into(),
         );

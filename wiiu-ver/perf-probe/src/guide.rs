@@ -499,10 +499,10 @@ impl FieldGuide {
 
 fn kind_label(k: Kind) -> &'static str {
     match k {
-        Kind::All => "ALL",
-        Kind::Dinosaurs => "DINOSAURS",
-        Kind::Aquatic => "AQUATIC",
-        Kind::Ambient => "AMBIENT",
+        Kind::All => c2_core::text::tr(c2_core::text::Key::DhcOsAll),
+        Kind::Dinosaurs => c2_core::text::tr(c2_core::text::Key::DhcOsDinosaurs),
+        Kind::Aquatic => c2_core::text::tr(c2_core::text::Key::DhcOsAquatic),
+        Kind::Ambient => c2_core::text::tr(c2_core::text::Key::DhcOsAmbient),
     }
 }
 
@@ -589,8 +589,22 @@ impl Menu {
     fn guide_lists(&self, c: &mut Canvas, g: &FieldGuide) {
         let t = self.theme();
         let f = &self.font;
-        c.text(f, 40.0, 26.0, 30.0, t.white, "FIELD GUIDE");
-        for (i, (r, label)) in TABS.iter().zip(["ANIMALS", "AREAS"]).enumerate() {
+        c.text(
+            f,
+            40.0,
+            26.0,
+            30.0,
+            t.white,
+            c2_core::text::tr(c2_core::text::Key::DhcOsFieldGuide),
+        );
+        for (i, (r, label)) in TABS
+            .iter()
+            .zip([
+                c2_core::text::tr(c2_core::text::Key::DhcOsTabAnimals),
+                c2_core::text::tr(c2_core::text::Key::DhcOsTabAreas),
+            ])
+            .enumerate()
+        {
             let on = g.shelf as usize == i;
             c.fill(*r, if on { t.focus } else { t.panel });
             c.frame(
@@ -601,21 +615,29 @@ impl Menu {
             c.text_centered(f, *r, 24.0, if on { t.white } else { t.text }, label);
         }
         if g.shelf == Shelf::Animals {
-            let map = g
-                .filter
-                .map
-                .and_then(|m| g.cat.areas.get(m))
-                .map_or(String::from("ALL"), |a| a.name.to_uppercase());
+            let map = g.filter.map.and_then(|m| g.cat.areas.get(m)).map_or(
+                String::from(c2_core::text::tr(c2_core::text::Key::DhcOsAll)),
+                |a| a.name.to_uppercase(),
+            );
             let chips = [
                 (
-                    format!("X KIND: {}", kind_label(g.filter.kind)),
+                    c2_core::text::trf(
+                        c2_core::text::Key::DhcOsFilterKind,
+                        &[&kind_label(g.filter.kind)],
+                    ),
                     g.filter.kind != Kind::All,
                 ),
                 (
-                    format!("Y STATUS: {}", g.filter.status.label()),
+                    c2_core::text::trf(
+                        c2_core::text::Key::DhcOsFilterStatus,
+                        &[&g.filter.status.label()],
+                    ),
                     g.filter.status != Default::default(),
                 ),
-                (format!("L MAP: {map}"), g.filter.map.is_some()),
+                (
+                    c2_core::text::trf(c2_core::text::Key::DhcOsFilterMap, &[&map]),
+                    g.filter.map.is_some(),
+                ),
             ];
             for (r, (label, lit)) in CHIPS.iter().zip(&chips) {
                 c.fill(*r, if *lit { t.focus } else { t.panel });
@@ -656,24 +678,34 @@ impl Menu {
                 Shelf::Animals => {
                     let row = &g.rows[k];
                     match (row.entry, row.label) {
-                        (None, _) => (row.name.clone(), "UNIDENTIFIED", t.dim, t.red),
+                        (None, _) => (
+                            row.name.clone(),
+                            c2_core::text::tr(c2_core::text::Key::DhcOsUnidentified),
+                            t.dim,
+                            t.red,
+                        ),
                         (_, Some(l)) => (
                             row.name.clone(),
                             if l.starts_with("AMBIENT") {
-                                "AMBIENT"
+                                c2_core::text::tr(c2_core::text::Key::DhcOsAmbient)
                             } else {
                                 l
                             },
                             t.text,
                             t.dim,
                         ),
-                        _ if row.found => (row.name.clone(), "FOUND", t.white, t.gold),
+                        _ if row.found => (
+                            row.name.clone(),
+                            c2_core::text::tr(c2_core::text::Key::DhcOsFound),
+                            t.white,
+                            t.gold,
+                        ),
                         _ => (row.name.clone(), "", t.text, t.dim),
                     }
                 }
                 Shelf::Areas => (
                     g.cat.areas.get(k).map_or(String::new(), |a| a.name.clone()),
-                    "SURVEY",
+                    c2_core::text::tr(c2_core::text::Key::DhcOsSurvey),
                     t.text,
                     t.dim,
                 ),
@@ -692,9 +724,9 @@ impl Menu {
         }
         if n == 0 {
             let why = if g.filter.narrows() && g.shelf == Shelf::Animals {
-                "NO FILES MATCH THE FILTERS"
+                c2_core::text::tr(c2_core::text::Key::DhcOsNoFilesMatch)
             } else {
-                "NOTHING ON FILE"
+                c2_core::text::tr(c2_core::text::Key::DhcOsNothingOnFile)
             };
             c.text(f, LIST.x + 16.0, LIST.y + 12.0, 26.0, t.dim, why);
         }
@@ -708,19 +740,27 @@ impl Menu {
         }
         let skins = !g.skins().is_empty();
         let mid = match (g.reading, skins) {
-            (false, _) => "A READ FILE",
-            (true, true) => "X NEXT SKIN",
-            (true, false) => "NEXT FILE",
+            (false, _) => c2_core::text::tr(c2_core::text::Key::DhcOsAReadFile),
+            (true, true) => c2_core::text::tr(c2_core::text::Key::DhcOsXNextSkin),
+            (true, false) => c2_core::text::tr(c2_core::text::Key::DhcOsNextFile),
         };
         for (r, label, lit) in [
-            (BACK, if g.reading { "B LIST" } else { "B BACK" }, false),
+            (
+                BACK,
+                if g.reading {
+                    c2_core::text::tr(c2_core::text::Key::DhcOsBList)
+                } else {
+                    c2_core::text::tr(c2_core::text::Key::DhcOsButtonBack)
+                },
+                false,
+            ),
             (MID, mid, false),
             (
                 SWITCH,
                 if g.shelf == Shelf::Animals {
-                    "R AREAS"
+                    c2_core::text::tr(c2_core::text::Key::DhcOsRAreas)
                 } else {
-                    "R ANIMALS"
+                    c2_core::text::tr(c2_core::text::Key::DhcOsRAnimals)
                 },
                 true,
             ),
@@ -740,7 +780,7 @@ impl Menu {
             28.0,
             26.0,
             t.white,
-            "DINOHUNT CORP // DHC-OS // FIELD GUIDE",
+            c2_core::text::tr(c2_core::text::Key::DhcOsGuideHeader2),
         );
         c.fill(rect(48.0, 68.0, WIDTH - 96.0, 2.0), t.edge);
         let n = g.len();
@@ -778,21 +818,43 @@ impl Menu {
                     1.0,
                 );
             }
-            None if unknown || g.skin.is_some() => c.text_centered(f, PIC, 96.0, t.dim, "???"),
-            None if n > 0 => c.text_centered(f, PIC, 24.0, t.dim, "NO IMAGE ON FILE"),
+            None if unknown || g.skin.is_some() => c.text_centered(
+                f,
+                PIC,
+                96.0,
+                t.dim,
+                c2_core::text::tr(c2_core::text::Key::DhcOsUnknown),
+            ),
+            None if n > 0 => c.text_centered(
+                f,
+                PIC,
+                24.0,
+                t.dim,
+                c2_core::text::tr(c2_core::text::Key::DhcOsNoImageOnFile),
+            ),
             None => {}
         }
         // Under the picture: name, kind, status, skin, keys.
         let (name, kind, status, scol) = match (g.shelf, row) {
             (Shelf::Animals, Some(r)) => {
                 let (s, col) = match (r.entry, r.found) {
-                    (None, _) => ("UNIDENTIFIED", t.red),
-                    (_, true) => ("FOUND", t.white),
-                    _ => ("NOT FOUND YET", t.dim),
+                    (None, _) => (
+                        c2_core::text::tr(c2_core::text::Key::DhcOsUnidentified),
+                        t.red,
+                    ),
+                    (_, true) => (c2_core::text::tr(c2_core::text::Key::DhcOsFound), t.white),
+                    _ => (
+                        c2_core::text::tr(c2_core::text::Key::DhcOsNotFoundYet),
+                        t.dim,
+                    ),
                 };
                 (
                     r.name.clone(),
-                    r.label.unwrap_or(if unknown { "" } else { "DINOSAUR" }),
+                    r.label.unwrap_or(if unknown {
+                        ""
+                    } else {
+                        c2_core::text::tr(c2_core::text::Key::DhcOsDefaultLabelDinosaur)
+                    }),
                     s,
                     col,
                 )
@@ -802,7 +864,7 @@ impl Menu {
                     .areas
                     .get(g.focus())
                     .map_or(String::new(), |a| a.name.clone()),
-                "AREA SURVEY",
+                c2_core::text::tr(c2_core::text::Key::DhcOsAreaSurvey),
                 "",
                 t.text,
             ),
@@ -814,11 +876,11 @@ impl Menu {
         c.text(f, x, 474.0, 24.0, scol, status);
         if !skins.is_empty() {
             let which = match g.skin {
-                None => String::from("OWN"),
-                Some(k) => skins
-                    .get(k)
-                    .and_then(Option::as_ref)
-                    .map_or(String::from("???"), |s| s.name.to_uppercase()),
+                None => String::from(c2_core::text::tr(c2_core::text::Key::DhcOsOwn)),
+                Some(k) => skins.get(k).and_then(Option::as_ref).map_or(
+                    String::from(c2_core::text::tr(c2_core::text::Key::DhcOsUnknown)),
+                    |s| s.name.to_uppercase(),
+                ),
             };
             let at = g.skin.map_or(0, |k| k + 1);
             c.text(
@@ -827,21 +889,28 @@ impl Menu {
                 506.0,
                 24.0,
                 t.gold,
-                &format!("SKIN {at}/{}: {which}", skins.len()),
+                &c2_core::text::trf(
+                    c2_core::text::Key::DhcOsSkinProgress,
+                    &[&at, &skins.len(), &which],
+                ),
             );
         }
         let keys: &[&str] = match (g.reading, skins.is_empty()) {
             (false, _) => &[
-                "A  READ THE FILE",
-                "X / Y / L  FILTERS",
-                "R  ANIMALS / AREAS",
+                c2_core::text::tr(c2_core::text::Key::DhcOsKeysRead),
+                c2_core::text::tr(c2_core::text::Key::DhcOsHintFilters),
+                c2_core::text::tr(c2_core::text::Key::DhcOsHintTabs),
             ],
             (true, true) => &[
-                "UP / DOWN  SCROLL",
-                "LEFT / RIGHT  BROWSE",
-                "B  BACK TO THE LIST",
+                c2_core::text::tr(c2_core::text::Key::DhcOsHintScroll),
+                c2_core::text::tr(c2_core::text::Key::DhcOsHintBrowse),
+                c2_core::text::tr(c2_core::text::Key::DhcOsHintBackList),
             ],
-            (true, false) => &["UP / DOWN  SCROLL", "LEFT / RIGHT  BROWSE", "X / Y  SKINS"],
+            (true, false) => &[
+                c2_core::text::tr(c2_core::text::Key::DhcOsHintScroll),
+                c2_core::text::tr(c2_core::text::Key::DhcOsHintBrowse),
+                c2_core::text::tr(c2_core::text::Key::DhcOsHintSkins),
+            ],
         };
         for (i, k) in keys.iter().enumerate() {
             c.text(f, x, 576.0 + i as f32 * 32.0, 22.0, t.dim, k);

@@ -70,47 +70,83 @@ impl Arm {
         let Some(it) = cat.weapons.get(weapon) else {
             return Vec::new();
         };
-        let mut v = vec![Line::Head("SPECIFICATIONS")];
+        let mut v = vec![Line::Head(crate::text::tr(
+            crate::text::Key::DhcOsSpecifications,
+        ))];
         if self.rounds > 0 {
-            v.push(Line::Fact("ROUNDS", self.rounds.to_string()));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsRounds),
+                self.rounds.to_string(),
+            ));
         }
         if self.magazine > 0 {
-            v.push(Line::Fact("MAGAZINE", self.magazine.to_string()));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsMagazine),
+                self.magazine.to_string(),
+            ));
         }
         if self.pellets > 1 {
-            v.push(Line::Fact("PELLETS", format!("{} PER SHOT", self.pellets)));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsPellets),
+                crate::text::trf(crate::text::Key::DhcOsPerShot, &[&self.pellets]),
+            ));
         }
         if self.scope {
-            v.push(Line::Fact("OPTICS", "TELESCOPIC SIGHT".into()));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsOptics),
+                crate::text::tr(crate::text::Key::DhcOsTelescopicSight).into(),
+            ));
         }
         if self.harpoon {
-            v.push(Line::Fact("WATER", "FIRES BELOW THE SURFACE".into()));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsWater),
+                crate::text::tr(crate::text::Key::DhcOsFiresBelowTheSurface).into(),
+            ));
         }
         v.push(Line::Blank);
-        v.push(Line::Head("LICENSING"));
-        v.push(Line::Fact("PRICE", format!("{} PTS", it.price)));
+        v.push(Line::Head(crate::text::tr(
+            crate::text::Key::DhcOsLicensing,
+        )));
+        v.push(Line::Fact(
+            crate::text::tr(crate::text::Key::DhcOsPrice),
+            crate::text::trf(crate::text::Key::DhcOsPts, &[&it.price]),
+        ));
         // Restrictions and authorised areas show only when the recipe's
         // settings set them (weapon restrictions, the island rules).
         if !self.tranq || !self.trophy {
             v.push(Line::Blank);
-            v.push(Line::Head("RESTRICTIONS"));
+            v.push(Line::Head(crate::text::tr(
+                crate::text::Key::DhcOsRestrictions,
+            )));
             if !self.tranq {
-                v.push(Line::Fact("TRANQ", "DARTS NOT PERMITTED".into()));
+                v.push(Line::Fact(
+                    crate::text::tr(crate::text::Key::DhcOsTranq),
+                    crate::text::tr(crate::text::Key::DhcOsDartsNotPermitted).into(),
+                ));
             }
             if !self.trophy {
-                v.push(Line::Fact("TROPHIES", "KILLS ARE NOT KEPT".into()));
+                v.push(Line::Fact(
+                    crate::text::tr(crate::text::Key::DhcOsTrophies),
+                    crate::text::tr(crate::text::Key::DhcOsKillsAreNotKept).into(),
+                ));
             }
         }
         match areas_allowing(cat, rules, Tab::Arms, weapon, None) {
             None => {}
             Some(a) if a.is_empty() => {
                 v.push(Line::Blank);
-                v.push(Line::Head("AUTHORISED AREAS"));
-                v.push(Line::Item("NO AUTHORISED AREA".into()));
+                v.push(Line::Head(crate::text::tr(
+                    crate::text::Key::DhcOsAuthorisedAreas,
+                )));
+                v.push(Line::Item(
+                    crate::text::tr(crate::text::Key::DhcOsNoAuthorisedArea).into(),
+                ));
             }
             Some(_) => {
                 v.push(Line::Blank);
-                v.push(Line::Head("AUTHORISED AREAS"));
+                v.push(Line::Head(crate::text::tr(
+                    crate::text::Key::DhcOsAuthorisedAreas,
+                )));
                 v.extend(
                     links(cat, rules, weapon)
                         .iter()
@@ -123,35 +159,59 @@ impl Arm {
             }
         }
         v.push(Line::Blank);
-        v.push(Line::Head("HUNTER RECORDS"));
+        v.push(Line::Head(crate::text::tr(
+            crate::text::Key::DhcOsHunterRecords,
+        )));
         let Some(rec) = rec else {
-            v.push(Line::Item("NO HUNTER SIGNED IN".into()));
+            v.push(Line::Item(
+                crate::text::tr(crate::text::Key::DhcOsNoHunterSignedIn).into(),
+            ));
             return v;
         };
         let brought = rec.brought(&it.name);
         if brought > 0 {
-            v.push(Line::Fact("BROUGHT", format!("{brought} HUNTS")));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsBrought),
+                crate::text::trf(crate::text::Key::DhcOsHunts2, &[&brought]),
+            ));
         }
         let (fired, hits) = rec.shots_with(&it.name);
         if fired > 0 {
-            v.push(Line::Fact("FIRED", format!("{fired} ROUNDS")));
-            v.push(Line::Fact("MISSED", fired.saturating_sub(hits).to_string()));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsFired),
+                crate::text::trf(crate::text::Key::DhcOsRounds2, &[&fired]),
+            ));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsMissed),
+                fired.saturating_sub(hits).to_string(),
+            ));
             let pct = hits as f32 * 100.0 / fired as f32;
-            v.push(Line::Fact("ACCURACY", format!("{pct:.0}%")));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsAccuracy),
+                format!("{pct:.0}%"),
+            ));
         }
         let kills: Vec<_> = rec.kills_with(&it.name).collect();
         if kills.is_empty() {
-            v.push(Line::Item("NO KILLS ON FILE".into()));
+            v.push(Line::Item(
+                crate::text::tr(crate::text::Key::DhcOsNoKillsOnFile).into(),
+            ));
             return v;
         }
-        v.push(Line::Fact("KILLS", kills.len().to_string()));
+        v.push(Line::Fact(
+            crate::text::tr(crate::text::Key::DhcOsKills),
+            kills.len().to_string(),
+        ));
         if let Some(k) = kills.iter().max_by(|a, b| a.range.total_cmp(&b.range)) {
             let s: String = format!(
                 "{} ({})",
                 length(k.range, us),
                 k.animal.trim().to_uppercase()
             );
-            v.push(Line::Fact("LONG SHOT", s));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsLongShot),
+                s,
+            ));
         }
         v
     }

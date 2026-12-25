@@ -522,9 +522,12 @@ impl Game {
             .filter(|&ai| setup.targets.has(ai as usize))
             .filter(|ai| vfs.resolve(&format!("C2RS/SND/K{ai}_0.PCM")).is_none())
             .collect();
-        progress(&format!("area {}", setup.area));
+        progress(&c2_core::text::trf(
+            c2_core::text::Key::CommonLoadingArea,
+            &[&setup.area],
+        ));
         let area = load::area_with(vfs, &setup.area, setup.time, true)?;
-        progress("rules (_RES.TXT)");
+        progress(c2_core::text::tr(c2_core::text::Key::CommonLoadingRules));
         let menu_rules = Rules::load(vfs)?;
         // The species registry (docs/SPECIES-VARIANTS.md P11): trophies
         // taken with a registry token follow their animal; an unreadable
@@ -535,7 +538,7 @@ impl Game {
             c2_core::dino::registry::remap_room(reg, &mut room);
         }
         let rules = menu_rules.hunt_with(&setup.area, setup.time, setup.targets, &setup.roamers);
-        progress("animals");
+        progress(c2_core::text::tr(c2_core::text::Key::CommonLoadingAnimals));
         // The trophy room needs only the species on display (every one a
         // pack with add-ons has won't fit in an Old 3DS). When their models
         // don't all fit in memory (by the cooker's figures, whatever the
@@ -629,7 +632,7 @@ impl Game {
         }
         c2_core::game::price_species(&mut species, &menu_rules.menu);
         let res = &rules.res;
-        progress("weapons");
+        progress(c2_core::text::tr(c2_core::text::Key::CommonLoadingWeapons));
         let carried = setup.carried();
         // `res` is resolved for this hunt: a weapon's model can depend on
         // the area, the time of day and the picks (Modder's Edition rules).
@@ -727,7 +730,7 @@ impl Game {
         }
         anyhow::ensure!(
             hunt.survival.as_ref().is_none_or(|s| s.opts.budget_ready()),
-            "Survival needs an attacking animal"
+            c2_core::text::tr(c2_core::text::Key::SurvivalErrAttacker)
         );
         let keys = rules.keys;
         let resupplies = setup.resupplies;
@@ -767,7 +770,11 @@ impl Game {
         let n = self.hunt.area_no;
         Books {
             map: self.setup.area.clone(),
-            area: crate::menu::title(vfs, &format!("AREA{n}.TXT"), format!("Area {n}")),
+            area: crate::menu::title(
+                vfs,
+                &format!("AREA{n}.TXT"),
+                c2_core::text::trf(c2_core::text::Key::MainMenuAreaDefault, &[&n]),
+            ),
             weapons: self
                 .hunt
                 .weapons
@@ -818,12 +825,12 @@ impl Game {
             let locked = self.hunt.room.bodies.get(slot).is_some_and(|b| b.locked());
             for (on, dir) in [(pad.l_down, -1), (pad.r_down, 1)] {
                 if on && !self.hunt.move_current_trophy(&self.area, dir) {
-                    msg = Some("No free stand that way".into());
+                    msg = Some(c2_core::text::tr(c2_core::text::Key::InHuntNoFreeStand).into());
                 }
             }
             if pad.next_weapon {
                 if locked {
-                    msg = Some("Locked: D-Pad Right to unlock".into());
+                    msg = Some(c2_core::text::tr(c2_core::text::Key::InHuntTrophyLocked).into());
                 } else {
                     self.ask = Some(TrophyAsk::Remove);
                 }
@@ -934,7 +941,9 @@ impl Game {
         if pad.resupply && self.resupplies > 0 && self.hunt.death.is_none() {
             self.hunt.weapons.resupply();
             self.resupplies -= 1;
-            self.events.push(GameEvent::Message("Ammo refilled".into()));
+            self.events.push(GameEvent::Message(
+                c2_core::text::tr(c2_core::text::Key::InHuntAmmoRefilled).into(),
+            ));
         }
         let select = if let Some(w) = pad.select_weapon {
             Some(w)

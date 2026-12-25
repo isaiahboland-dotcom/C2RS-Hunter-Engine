@@ -273,15 +273,12 @@ fn mission_recap(trophies: bool) -> Vec<String> {
 #[test]
 fn mission_with_trophies_off_does_not_say_banked() {
     let lines = mission_recap(false).join("\n").to_lowercase();
-    assert!(lines.contains("no points banked (trophies off for this mission)"));
+    assert!(lines.contains("no points saved (trophies off for this mission)"));
     assert!(
-        !lines.contains("saved") && !lines.contains("account"),
+        !lines.replace("no points saved", "").contains("saved") && !lines.contains("account"),
         "{lines}"
     );
-    assert!(
-        !lines.replace("no points banked", "").contains("banked"),
-        "{lines}"
-    );
+    assert!(!lines.contains("banked"), "{lines}");
 }
 
 #[test]

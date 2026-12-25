@@ -13,7 +13,7 @@ pub(super) fn for_touch(entries: &mut [(&'static str, &'static str, Answer)]) {
     for (label, key, answer) in entries {
         *key = "";
         if *answer == Answer::Settings {
-            *label = "SETTINGS";
+            *label = c2_core::text::tr(c2_core::text::Key::InHuntSettings);
         }
     }
 }

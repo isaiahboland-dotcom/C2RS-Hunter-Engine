@@ -289,7 +289,7 @@ pub fn area_title(game_dir: &Path, n: i32) -> String {
         })
         .unwrap_or_else(|| {
             if n > 0 {
-                format!("Area {n}")
+                c2_core::text::trf(c2_core::text::Key::OtherAreaN, &[&n])
             } else {
                 "-".into()
             }

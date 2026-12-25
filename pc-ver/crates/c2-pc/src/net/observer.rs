@@ -318,7 +318,10 @@ impl ObserverSession {
         }
         let since = self.last_supply.map(|t| t.elapsed().as_millis());
         if let Some(wait) = supply_wait_ms(since) {
-            anyhow::bail!("the helicopter is not back yet ({} s)", wait.div_ceil(1000));
+            anyhow::bail!(c2_core::text::trf(
+                c2_core::text::Key::MultiplayerTheHelicopterIsNotBackYetS,
+                &[&wait.div_ceil(1000)]
+            ));
         }
         match &mut self.inner {
             SessionInner::Hunter(h) => h
@@ -326,7 +329,9 @@ impl ObserverSession {
                 .send_supply_drop(at)
                 .context("supply drop refused")?,
             SessionInner::Host(h) => h.local_supply_drop(at)?,
-            SessionInner::Observer(_) => anyhow::bail!("observers cannot call supplies"),
+            SessionInner::Observer(_) => anyhow::bail!(c2_core::text::tr(
+                c2_core::text::Key::MultiplayerObserversCannotCallSupplies
+            )),
         }
         self.own_bag = Some(at);
         self.last_supply = Some(std::time::Instant::now());
@@ -469,7 +474,9 @@ impl ObserverSession {
     pub fn moderate(&mut self, action: c2_multiplayer::moderation::ModAction) -> Result<String> {
         match &mut self.inner {
             SessionInner::Host(h) => h.moderate(action),
-            _ => anyhow::bail!("only the host moderates"),
+            _ => anyhow::bail!(c2_core::text::tr(
+                c2_core::text::Key::MultiplayerOnlyTheHostModerates
+            )),
         }
     }
 
@@ -718,9 +725,10 @@ fn map_host_phase(phase: HostPhase) -> ObserverState {
     match phase {
         HostPhase::Lobby => ObserverState::Lobby,
         HostPhase::Loading | HostPhase::Hunting => ObserverState::Hunting,
-        HostPhase::Closed => {
-            ObserverState::Ended(Reason::SessionEnded, "Host session closed".to_owned())
-        }
+        HostPhase::Closed => ObserverState::Ended(
+            Reason::SessionEnded,
+            c2_core::text::tr(c2_core::text::Key::MultiplayerHostSessionClosed).to_owned(),
+        ),
     }
 }
 

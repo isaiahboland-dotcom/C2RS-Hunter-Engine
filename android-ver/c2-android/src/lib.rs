@@ -239,12 +239,10 @@ fn recovery_places(files: &Path, private: Option<&Path>) -> (PathBuf, Option<Pat
 /// from PC" button.
 fn how_to_get_a_game(root: &Path) -> Vec<String> {
     vec![
-        "In the PC launcher, build your game for Android and turn on \"Share on my network\". \
-         Then press Get from PC."
-            .into(),
-        format!(
-            "Or copy your PC Carnivores 2 install, or a game built from your mobile APK, to {}.",
-            root.join(GAME_DIR).display()
+        c2_core::text::tr(c2_core::text::Key::OtherGetGameHint1).into(),
+        c2_core::text::trf(
+            c2_core::text::Key::OtherGetGameHint2,
+            &[&root.join(GAME_DIR).display()],
         ),
     ]
 }

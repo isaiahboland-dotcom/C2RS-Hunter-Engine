@@ -125,7 +125,10 @@ pub fn unlock(row: &RowView, cat: &Catalog, state: &State, score: i32) -> Unlock
 }
 
 /// The text of the warning before an unlock is paid.
-pub const WARNING: &str = c2_core::dhc::terminal::UNLOCK_WARNING;
+/// The unlock warning, in the active language.
+pub fn warning() -> &'static str {
+    c2_core::dhc::terminal::unlock_warning()
+}
 
 /// `s` broken into lines of at most `n` characters, at spaces.
 pub fn wrap(s: &str, n: usize) -> Vec<String> {
@@ -433,10 +436,10 @@ mod tests {
 
     #[test]
     fn the_warning_is_the_shared_text() {
-        assert!(WARNING.starts_with("Warning, spending points will be a permanent"));
-        let lines = wrap(WARNING, DIALOG_CHARS);
+        assert!(warning().starts_with("Warning: points spent to unlock missions are"));
+        let lines = wrap(warning(), DIALOG_CHARS);
         assert!(lines.iter().all(|l| l.len() <= DIALOG_CHARS));
-        assert_eq!(lines.join(" "), WARNING);
+        assert_eq!(lines.join(" "), warning());
     }
 
     #[test]

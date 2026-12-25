@@ -19,7 +19,7 @@ use c2_core::{
     dhc::hunt_end::countdown,
     game::radar::{RadarKind, MYSTERY_PIXELS},
     game::{Hunt, HEALTH_BAR_ALPHA, HEALTH_BAR_BACK},
-    save_queue::NOTICE,
+    save_queue::notice,
 };
 
 /// The overlay texture (pixels) and its scale: the TV's pixels per logical
@@ -287,20 +287,26 @@ impl Overlay {
             KILL => {
                 let (name, score, range, tranq) = v.notice.kill.as_ref()?;
                 let dist = if v.units_us {
-                    format!("Range: {:.0} ft", range / 0.3)
+                    c2_core::text::trf(
+                        c2_core::text::Key::InHuntRange0Ft,
+                        &[&format_args!("{:.0}", range / 0.3)],
+                    )
                 } else {
-                    format!("Range: {range:.0} m")
+                    c2_core::text::trf(
+                        c2_core::text::Key::InHuntRangeRange0M,
+                        &[&format_args!("{range:.0}")],
+                    )
                 };
                 let bonus = v.notice.night_bonus.unwrap_or(if v.night { 10 } else { 0 });
                 let points = if bonus != 0 {
-                    format!("+{score} points (night +{bonus}%)")
+                    c2_core::text::trf(c2_core::text::Key::InHuntKillPointsNight, &[&score, &bonus])
                 } else {
-                    format!("+{score} points")
+                    c2_core::text::trf(c2_core::text::Key::InHuntScorePoints, &[&score])
                 };
                 let how = if *tranq {
-                    "Tranquilized (+25%, no trophy)"
+                    c2_core::text::tr(c2_core::text::Key::InHuntTranquilized25NoTrophy)
                 } else {
-                    "Killed"
+                    c2_core::text::tr(c2_core::text::Key::InHuntKilled2)
                 };
                 alloc::vec![name.clone(), points, dist, String::from(how)]
             }
@@ -337,7 +343,7 @@ impl Overlay {
                 // Its key: the colour, repainted on a change of weapon.
                 alloc::vec![format!("{:?}", h.scope_cross_rgba())]
             }
-            NOTICE_REGION if v.menu.save_failing() => alloc::vec![String::from(NOTICE)],
+            NOTICE_REGION if v.menu.save_failing() => alloc::vec![String::from(notice())],
             HEALTH => alloc::vec![format!(
                 "{}",
                 (h.health_bar()?.fraction() * HEALTH_STEPS) as u32
@@ -345,11 +351,14 @@ impl Overlay {
             STATUS => {
                 let s = h.survival.as_ref()?;
                 let wave = if s.wave == 0 {
-                    String::from("Get ready")
+                    String::from(c2_core::text::tr(c2_core::text::Key::SurvivalGetReady))
                 } else {
-                    format!("Wave {}", s.wave)
+                    c2_core::text::trf(c2_core::text::Key::SurvivalWave, &[&s.wave])
                 };
-                alloc::vec![wave, format!("Kills: {}", h.kills.len())]
+                alloc::vec![
+                    wave,
+                    c2_core::text::trf(c2_core::text::Key::SurvivalKills, &[&h.kills.len()])
+                ]
             }
             _ => return None,
         };
@@ -698,15 +707,33 @@ fn plaque_lines(v: &View, slot: usize) -> Option<Vec<String>> {
     let (sc, us) = (b.scale, v.units_us);
     let (weight, len, range) = if us {
         (
-            format!("{:.2}t", info.mass * sc * sc / 0.907),
-            format!("{:.2}ft", info.length * sc / 0.3),
-            format!("{:.1}ft", b.range / 0.3),
+            c2_core::text::trf(
+                c2_core::text::Key::TrophyRoomUnitTUs,
+                &[&format_args!("{:.2}", info.mass * sc * sc / 0.907)],
+            ),
+            c2_core::text::trf(
+                c2_core::text::Key::TrophyRoomN2Ft,
+                &[&format_args!("{:.2}", info.length * sc / 0.3)],
+            ),
+            c2_core::text::trf(
+                c2_core::text::Key::TrophyRoomN1Ft,
+                &[&format_args!("{:.1}", b.range / 0.3)],
+            ),
         )
     } else {
         (
-            format!("{:.2}T", info.mass * sc * sc),
-            format!("{:.2}m", info.length * sc),
-            format!("{:.1}m", b.range),
+            c2_core::text::trf(
+                c2_core::text::Key::TrophyRoomUnitTMetric,
+                &[&format_args!("{:.2}", info.mass * sc * sc)],
+            ),
+            c2_core::text::trf(
+                c2_core::text::Key::TrophyRoomUnitMLen,
+                &[&format_args!("{:.2}", info.length * sc)],
+            ),
+            c2_core::text::trf(
+                c2_core::text::Key::TrophyRoomUnitMRange,
+                &[&format_args!("{:.1}", b.range)],
+            ),
         )
     };
     let (d, m, y) = (b.date & 255, (b.date >> 10) & 255, b.date >> 20);
@@ -716,14 +743,24 @@ fn plaque_lines(v: &View, slot: usize) -> Option<Vec<String>> {
         format!("{d}.{m}.{y}")
     };
     let time = format!("{}:{:02}", (b.time >> 10) & 255, b.time & 255);
-    let lock = if b.locked() { "  (locked)" } else { "" };
+    let lock = if b.locked() {
+        c2_core::text::tr(c2_core::text::Key::TrophyRoomLocked)
+    } else {
+        ""
+    };
     let area = v.menu.area_numbered(b.area());
     Some(alloc::vec![
-        format!("Name: \u{1}{}{lock}", info.name),
-        format!("Weight: \u{1}{weight}  \u{1}Length: \u{1}{len}"),
-        format!("Weapon: \u{1}{weapon}  \u{1}Score: \u{1}{}", b.score),
-        format!("Range: \u{1}{range}  \u{1}Area: \u{1}{area}"),
-        format!("Date: \u{1}{date}  \u{1}Time: \u{1}{time}"),
+        c2_core::text::trf(
+            c2_core::text::Key::TrophyRoomPlaqueName,
+            &[&info.name, &lock]
+        ),
+        c2_core::text::trf(c2_core::text::Key::TrophyRoomPlaqueWeight, &[&weight, &len]),
+        c2_core::text::trf(
+            c2_core::text::Key::TrophyRoomPlaqueWeapon,
+            &[&weapon, &b.score]
+        ),
+        c2_core::text::trf(c2_core::text::Key::TrophyRoomPlaqueRange, &[&range, &area]),
+        c2_core::text::trf(c2_core::text::Key::TrophyRoomPlaqueDate, &[&date, &time]),
     ])
 }
 
@@ -739,7 +776,10 @@ fn evacuation(v: &View) -> Option<Vec<String>> {
         return None;
     }
     let c = countdown(v.hunt)?;
-    let seconds = format!("{}   {} seconds left", c.title, c.seconds);
+    let seconds = c2_core::text::trf(
+        c2_core::text::Key::InHuntEvacuation,
+        &[&c.title, &c.seconds],
+    );
     Some(alloc::vec![seconds, String::from(c.note)])
 }
 
@@ -750,20 +790,27 @@ fn prompt(v: &View) -> Option<String> {
         return None;
     }
     if v.notice.leaving {
-        return Some(String::from("Leaving the hunt..."));
+        return Some(String::from(c2_core::text::tr(
+            c2_core::text::Key::InHuntLeaving,
+        )));
     }
     if h.exit_prompt {
         return Some(String::from(if h.survival.is_some() {
-            "End the survival?   A: yes   B: no   Y: restart"
+            c2_core::text::tr(c2_core::text::Key::SurvivalExitPrompt)
         } else {
-            "Leave the hunt?   A: yes   B: no   Y: restart"
+            c2_core::text::tr(c2_core::text::Key::InHuntExitPrompt)
         }));
     }
     if h.paused {
-        return Some(String::from("Paused   D-pad Right: resume   +: leave"));
+        return Some(String::from(c2_core::text::tr(
+            c2_core::text::Key::InHuntPaused3,
+        )));
     }
     if let Some((_, ms)) = h.teleport.pending {
-        return Some(format!("Teleporting in {}", (ms + 999) / 1000));
+        return Some(c2_core::text::trf(
+            c2_core::text::Key::InHuntTeleportingIn,
+            &[&((ms + 999) / 1000)],
+        ));
     }
     if !h.opts.trophy {
         return None;
@@ -773,11 +820,13 @@ fn prompt(v: &View) -> Option<String> {
         .and_then(|s| h.room.bodies.get(s))
         .is_some_and(|b| b.locked());
     Some(String::from(match v.ask {
-        Some(Ask::Remove) => "Remove this trophy?   A: yes   B: no",
-        Some(Ask::Lock) if locked => "Unlock this trophy?   A: yes   B: no",
-        Some(Ask::Lock) => "Lock this trophy (it can't be removed)?   A: yes   B: no",
-        None if h.trophy_body.is_some() => "ZL / ZR: move   X: remove   Y: lock   +: leave",
-        None => "+: leave the trophy room",
+        Some(Ask::Remove) => c2_core::text::tr(c2_core::text::Key::TrophyRoomAskRemove2),
+        Some(Ask::Lock) if locked => c2_core::text::tr(c2_core::text::Key::TrophyRoomAskUnlock2),
+        Some(Ask::Lock) => c2_core::text::tr(c2_core::text::Key::TrophyRoomAskLock2),
+        None if h.trophy_body.is_some() => {
+            c2_core::text::tr(c2_core::text::Key::TrophyRoomControls2)
+        }
+        None => c2_core::text::tr(c2_core::text::Key::TrophyRoomLeave),
     }))
 }
 
@@ -908,27 +957,69 @@ fn hints(v: &View) -> Option<String> {
     let mut parts: Vec<(&str, &str)> = Vec::new();
     if h.opts.trophy {
         parts.extend([
-            ("L stick ", "Walk   "),
-            ("R stick ", "Look   "),
-            ("+ ", "Leave"),
+            (
+                c2_core::text::tr(c2_core::text::Key::TrophyRoomHintLstick),
+                c2_core::text::tr(c2_core::text::Key::TrophyRoomHintWalk),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::TrophyRoomHintRstick),
+                c2_core::text::tr(c2_core::text::Key::TrophyRoomHintLook),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::TrophyRoomHintPlus),
+                c2_core::text::tr(c2_core::text::Key::TrophyRoomHintLeave),
+            ),
         ]);
     } else {
         if armed {
             parts.extend([
-                ("ZR ", "Fire   "),
-                ("ZL ", "Holster   "),
-                ("Y ", "Next gun   "),
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntHintZr),
+                    c2_core::text::tr(c2_core::text::Key::InHuntHintFire2),
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntHintZl),
+                    c2_core::text::tr(c2_core::text::Key::InHuntHintHolster2),
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntHintY),
+                    c2_core::text::tr(c2_core::text::Key::InHuntHintNextGun2),
+                ),
             ]);
         }
         if h.survival.is_none() {
-            parts.extend([("X ", "Call   "), ("Down ", "Animal   ")]);
+            parts.extend([
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntHintX),
+                    c2_core::text::tr(c2_core::text::Key::InHuntHintCall2),
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntHintDown),
+                    c2_core::text::tr(c2_core::text::Key::InHuntHintAnimal),
+                ),
+            ]);
         }
         parts.extend([
-            ("A ", "Jump   "),
-            ("B ", "Sprint   "),
-            ("Up ", "Crouch   "),
-            ("R ", "Map   "),
-            ("+ ", "Menu"),
+            (
+                c2_core::text::tr(c2_core::text::Key::InHuntHintA),
+                c2_core::text::tr(c2_core::text::Key::InHuntHintJump),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::InHuntHintB),
+                c2_core::text::tr(c2_core::text::Key::InHuntHintSprint),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::InHuntHintUp),
+                c2_core::text::tr(c2_core::text::Key::InHuntHintCrouch),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::InHuntHintR),
+                c2_core::text::tr(c2_core::text::Key::InHuntHintMap),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::InHuntHintPlus),
+                c2_core::text::tr(c2_core::text::Key::InHuntHintMenu),
+            ),
         ]);
     }
     Some(

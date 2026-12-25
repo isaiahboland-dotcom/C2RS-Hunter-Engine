@@ -4,7 +4,6 @@
 //! `specimens.rs`) and the deploy sequence. Time only moves through [`Terminal::step`],
 //! so the same actions and steps always give the same state.
 
-use alloc::format;
 use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -27,7 +26,7 @@ mod unlock;
 pub use boot::{boot_log, BOOT_HOLD_S, BOOT_LINE_S};
 pub use missions::Row as MissionRow;
 pub use specimens::{Link, INDEX_TABS, SKIN_COLS};
-pub use unlock::{UnlockAsk, UNLOCK_WARNING};
+pub use unlock::{unlock_warning, UnlockAsk};
 
 /// Seconds the deploy sequence runs before the hunt starts.
 pub const DEPLOY_S: f32 = 1.6;
@@ -167,34 +166,48 @@ pub enum Notice {
 impl Notice {
     pub fn text(self) -> String {
         match self {
-            Notice::Funds => "INSUFFICIENT FUNDS".into(),
-            Notice::NotAuthorised => "NOT AUTHORISED ON THIS ISLAND".into(),
-            Notice::LimitAnimals(n) => format!("LIMIT REACHED: {n} TARGETS PER HUNT"),
-            Notice::LimitWeapons(n) => format!("LIMIT REACHED: {n} WEAPONS PER HUNT"),
-            Notice::NoTargets => "SELECT AT LEAST ONE TARGET".into(),
-            Notice::NoArms => "SELECT AT LEAST ONE WEAPON".into(),
-            Notice::TimeUnavailable => "NO TIME OF DAY AVAILABLE ON THIS ISLAND".into(),
-            Notice::MissionLocked => "MISSION LOCKED".into(),
-            Notice::MissionFloor(n) => format!("KEEP {n} PTS IN RESERVE FOR A HUNT"),
+            Notice::Funds => crate::text::tr(crate::text::Key::DhcOsInsufficientFunds).into(),
+            Notice::NotAuthorised => {
+                crate::text::tr(crate::text::Key::DhcOsNotAuthorisedOnThisIsland).into()
+            }
+            Notice::LimitAnimals(n) => {
+                crate::text::trf(crate::text::Key::DhcOsLimitReachedTargetsPerHunt, &[&n])
+            }
+            Notice::LimitWeapons(n) => {
+                crate::text::trf(crate::text::Key::DhcOsLimitReachedWeaponsPerHunt, &[&n])
+            }
+            Notice::NoTargets => {
+                crate::text::tr(crate::text::Key::DhcOsSelectAtLeastOneTarget).into()
+            }
+            Notice::NoArms => crate::text::tr(crate::text::Key::DhcOsSelectAtLeastOneWeapon).into(),
+            Notice::TimeUnavailable => {
+                crate::text::tr(crate::text::Key::DhcOsNoTimeOfDayAvailable).into()
+            }
+            Notice::MissionLocked => crate::text::tr(crate::text::Key::DhcOsMissionLocked).into(),
+            Notice::MissionFloor(n) => {
+                crate::text::trf(crate::text::Key::DhcOsKeepPtsInReserveFor, &[&n])
+            }
         }
     }
 }
 
 /// The field manual's text (controls are drawn by each platform).
-pub const MANUAL: [&str; 12] = [
-    "DINOHUNT CORP // FIELD MANUAL",
-    "",
-    "AREA     choose the island you are flown to.",
-    "TARGETS  animals you hold a permit for. Kills of",
-    "         unlisted animals earn half.",
-    "ARMS     weapons issued for the hunt.",
-    "GEAR     accessories. Radar x0.70, cover scent",
-    "         x0.80 and camouflage x0.85 on earnings.",
-    "",
-    "The budget meter shows your account after the",
-    "permits. Islands may restrict what is issued.",
-    "Unlisted items are marked RESTRICTED.",
-];
+pub fn manual() -> [&'static str; 12] {
+    [
+        crate::text::tr(crate::text::Key::DhcOsDinohuntCorpFieldManual),
+        "",
+        crate::text::tr(crate::text::Key::DhcOsAreaChooseTheIslandYou),
+        crate::text::tr(crate::text::Key::DhcOsTargetsAnimalsYouHoldA),
+        crate::text::tr(crate::text::Key::DhcOsUnlistedAnimalsEarnHalf),
+        crate::text::tr(crate::text::Key::DhcOsArmsWeaponsIssuedForThe),
+        crate::text::tr(crate::text::Key::DhcOsGearAccessoriesRadarX070),
+        crate::text::tr(crate::text::Key::DhcOsX080AndCamouflageX0),
+        "",
+        crate::text::tr(crate::text::Key::DhcOsTheBudgetMeterShowsYour),
+        crate::text::tr(crate::text::Key::DhcOsPermitsIslandsMayRestrictWhat),
+        crate::text::tr(crate::text::Key::DhcOsUnlistedItemsAreMarkedRestricted),
+    ]
+}
 
 /// An open file of the field manual: an item of the guide's list `kind`
 /// (area, animal or weapon; [`Terminal::guide_item`]), its focused link

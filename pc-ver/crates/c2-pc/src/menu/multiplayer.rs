@@ -86,13 +86,14 @@ impl Default for MpState {
         Self {
             tab: MpTab::Join,
             field: None,
-            session_name: "C2RS Hunt".to_owned(),
+            session_name: c2_core::text::tr(c2_core::text::Key::MultiplayerC2rsHunt).to_owned(),
             port_text: DEFAULT_MP_PORT.to_string(),
             join_addr: format!("127.0.0.1:{DEFAULT_MP_PORT}"),
             password: String::new(),
             chat_input: String::new(),
             chat_log: Vec::new(),
-            status: "Pick a LAN host or enter an address.".to_owned(),
+            status: c2_core::text::tr(c2_core::text::Key::MultiplayerPickALanHostOrEnterAnAddress)
+                .to_owned(),
             discovery: None,
             discovered: Vec::new(),
             selected_lan: None,
@@ -140,7 +141,12 @@ fn session_refusal() -> Option<String> {
         crate::cli::has_balance_file(),
     )
     .err()
-    .map(|why| format!("Multiplayer unavailable: {why}."))
+    .map(|why| {
+        c2_core::text::trf(
+            c2_core::text::Key::MultiplayerMultiplayerUnavailable,
+            &[&why],
+        )
+    })
 }
 
 impl Menu {
@@ -159,7 +165,12 @@ impl Menu {
         if self.mp.discovery.is_none() {
             match LanDiscovery::open() {
                 Ok(d) => self.mp.discovery = Some(d),
-                Err(e) => self.mp.status = format!("LAN discovery unavailable: {e}"),
+                Err(e) => {
+                    self.mp.status = c2_core::text::trf(
+                        c2_core::text::Key::MultiplayerLanDiscoveryUnavailable,
+                        &[&e],
+                    )
+                }
             }
         } else if let Some(d) = self.mp.discovery.as_mut() {
             d.refresh();
@@ -212,7 +223,7 @@ impl Menu {
         self.me()
             .map(|p| p.player_name())
             .filter(|s| !s.trim().is_empty())
-            .unwrap_or_else(|| "Hunter".to_owned())
+            .unwrap_or_else(|| c2_core::text::tr(c2_core::text::Key::MultiplayerHunter).to_owned())
     }
 
     /// The `HELLO` draw distance for this client: its own hunt view and render range in cells.
@@ -377,7 +388,7 @@ impl Menu {
         self.mp.session = Some(LobbySession::Host(host));
         self.mp.tab = MpTab::Lobby;
         self.mp.field = None;
-        self.mp.status = format!("Hosting on port {port}.");
+        self.mp.status = c2_core::text::trf(c2_core::text::Key::MultiplayerHostingOnPort, &[&port]);
         Ok(())
     }
 
@@ -408,7 +419,8 @@ impl Menu {
         self.mp.tab = MpTab::Lobby;
         self.mp.field = None;
         self.mp.ready = false;
-        self.mp.status = "Connecting as hunter...".to_owned();
+        self.mp.status =
+            c2_core::text::tr(c2_core::text::Key::MultiplayerConnectingAsHunter).to_owned();
         Ok(())
     }
 
@@ -430,7 +442,8 @@ impl Menu {
         self.mp.session = Some(LobbySession::Observer(observer));
         self.mp.tab = MpTab::Lobby;
         self.mp.field = None;
-        self.mp.status = "Connecting as observer...".to_owned();
+        self.mp.status =
+            c2_core::text::tr(c2_core::text::Key::MultiplayerConnectingAsObserver).to_owned();
         Ok(())
     }
 
@@ -598,7 +611,8 @@ impl Menu {
         match self.mp.session.take() {
             Some(LobbySession::Host(mut host)) => {
                 if let Err(e) = host.step_lobby() {
-                    self.mp.status = format!("Host error: {e}");
+                    self.mp.status =
+                        c2_core::text::trf(c2_core::text::Key::MultiplayerHostError, &[&e]);
                     self.mp.session = Some(LobbySession::Host(host));
                     return;
                 }
@@ -614,14 +628,17 @@ impl Menu {
                 if matches!(host.phase(), HostPhase::Loading | HostPhase::Hunting) {
                     launch = Some(ObserverSession::from_host(host));
                 } else {
-                    self.mp.status =
-                        format!("Lobby ({} remote hunters)", host.remote_hunters().len());
+                    self.mp.status = c2_core::text::trf(
+                        c2_core::text::Key::MultiplayerLobbyRemoteHunters,
+                        &[&host.remote_hunters().len()],
+                    );
                     self.mp.session = Some(LobbySession::Host(host));
                 }
             }
             Some(LobbySession::Hunter(mut hunter)) => {
                 if let Err(e) = hunter.step_lobby() {
-                    self.mp.status = format!("Hunter error: {e}");
+                    self.mp.status =
+                        c2_core::text::trf(c2_core::text::Key::MultiplayerHunterError, &[&e]);
                     self.mp.session = Some(LobbySession::Hunter(hunter));
                     return;
                 }
@@ -648,18 +665,28 @@ impl Menu {
                         launch = Some(ObserverSession::from_hunter(hunter));
                     }
                     HunterState::Ended(_, msg) => {
-                        self.mp.status = format!("Session ended: {msg}");
+                        self.mp.status = c2_core::text::trf(
+                            c2_core::text::Key::MultiplayerSessionEnded,
+                            &[&msg],
+                        );
                         self.mp.tab = MpTab::Join;
                     }
                     state => {
                         let stats = hunter.stats();
                         self.mp.status = if stats.rtt_ms > 0.0 || stats.loss_pct > 0.0 {
-                            format!(
-                                "Hunter: {state:?} — RTT {:.0}ms, loss {:.1}%",
-                                stats.rtt_ms, stats.loss_pct
+                            c2_core::text::trf(
+                                c2_core::text::Key::MultiplayerHunterRttMsLoss,
+                                &[
+                                    &format_args!("{state:?}"),
+                                    &format_args!("{:.0}", stats.rtt_ms),
+                                    &format_args!("{:.1}", stats.loss_pct),
+                                ],
                             )
                         } else {
-                            format!("Hunter: {state:?}")
+                            c2_core::text::trf(
+                                c2_core::text::Key::MultiplayerHunter2,
+                                &[&format_args!("{state:?}")],
+                            )
                         };
                         self.mp.session = Some(LobbySession::Hunter(hunter));
                     }
@@ -667,7 +694,8 @@ impl Menu {
             }
             Some(LobbySession::Observer(mut obs)) => {
                 if let Err(e) = obs.step_lobby() {
-                    self.mp.status = format!("Observer error: {e}");
+                    self.mp.status =
+                        c2_core::text::trf(c2_core::text::Key::MultiplayerObserverError, &[&e]);
                     self.mp.session = Some(LobbySession::Observer(obs));
                     return;
                 }
@@ -676,18 +704,28 @@ impl Menu {
                         launch = Some(obs);
                     }
                     ObserverState::Ended(_, msg) => {
-                        self.mp.status = format!("Session ended: {msg}");
+                        self.mp.status = c2_core::text::trf(
+                            c2_core::text::Key::MultiplayerSessionEnded,
+                            &[&msg],
+                        );
                         self.mp.tab = MpTab::Join;
                     }
                     state => {
                         let stats = obs.stats();
                         self.mp.status = if stats.rtt_ms > 0.0 || stats.loss_pct > 0.0 {
-                            format!(
-                                "Observer: {state:?} — RTT {:.0}ms, loss {:.1}%",
-                                stats.rtt_ms, stats.loss_pct
+                            c2_core::text::trf(
+                                c2_core::text::Key::MultiplayerObserverRttMsLoss,
+                                &[
+                                    &format_args!("{state:?}"),
+                                    &format_args!("{:.0}", stats.rtt_ms),
+                                    &format_args!("{:.1}", stats.loss_pct),
+                                ],
                             )
                         } else {
-                            format!("Observer: {state:?}")
+                            c2_core::text::trf(
+                                c2_core::text::Key::MultiplayerObserver,
+                                &[&format_args!("{state:?}")],
+                            )
                         };
                         self.mp.session = Some(LobbySession::Observer(obs));
                     }
@@ -747,7 +785,7 @@ impl Menu {
             Some(LobbySession::Observer(_)) | None => Ok(()),
         };
         if let Err(e) = res {
-            self.mp.status = format!("Chat failed: {e}");
+            self.mp.status = c2_core::text::trf(c2_core::text::Key::MultiplayerChatFailed, &[&e]);
         }
     }
 
@@ -755,7 +793,8 @@ impl Menu {
         if inside(p, MP_REFRESH_RECT) {
             if let Some(d) = self.mp.discovery.as_mut() {
                 d.refresh();
-                self.mp.status = "Refreshing LAN hosts...".to_owned();
+                self.mp.status =
+                    c2_core::text::tr(c2_core::text::Key::MultiplayerRefreshingLanHosts).to_owned();
             }
             return;
         }
@@ -787,7 +826,8 @@ impl Menu {
                         self.mp_connect_observer(addr, None)
                     };
                     if let Err(e) = res {
-                        self.mp.status = format!("Connect failed: {e}");
+                        self.mp.status =
+                            c2_core::text::trf(c2_core::text::Key::MultiplayerConnectFailed, &[&e]);
                     }
                 }
                 Err(e) => self.mp.status = e,
@@ -804,7 +844,8 @@ impl Menu {
             self.mp.field = Some(MpField::Password);
         } else if inside(p, MP_START_HOST_BTN) {
             if let Err(e) = self.mp_start_host(None) {
-                self.mp.status = format!("Host failed: {e}");
+                self.mp.status =
+                    c2_core::text::trf(c2_core::text::Key::MultiplayerHostFailed, &[&e]);
             }
         }
     }
@@ -828,7 +869,8 @@ impl Menu {
             self.mp.tab = MpTab::Join;
             self.mp.field = None;
             self.mp.roster_scroll = 0;
-            self.mp.status = "Left session.".to_owned();
+            self.mp.status =
+                c2_core::text::tr(c2_core::text::Key::MultiplayerLeftSession).to_owned();
             return;
         }
         if inside(p, MP_ACTION_BTN) {
@@ -842,7 +884,10 @@ impl Menu {
                     lobby.flags.0 |= c2_multiplayer::hnet_proto::msg::LobbyFlags::SUPPLIES;
                     let _ = host.set_lobby(lobby);
                     if let Err(e) = host.start_hunt(&drops, &[]) {
-                        self.mp.status = format!("Start hunt failed: {e}");
+                        self.mp.status = c2_core::text::trf(
+                            c2_core::text::Key::MultiplayerStartHuntFailed,
+                            &[&e],
+                        );
                     }
                 }
                 Some(LobbySession::Hunter(hunter)) => {
@@ -854,15 +899,29 @@ impl Menu {
                                 .client()
                                 .player()
                                 .map(|id| hunter.player_name(id))
-                                .unwrap_or_else(|| "Hunter".to_owned());
+                                .unwrap_or_else(|| {
+                                    c2_core::text::tr(c2_core::text::Key::MultiplayerHunter)
+                                        .to_owned()
+                                });
                             let msg = if next {
-                                format!("hunter {name} is ready")
+                                c2_core::text::trf(
+                                    c2_core::text::Key::MultiplayerHunterIsReady,
+                                    &[&name],
+                                )
                             } else {
-                                format!("hunter {name} is not ready")
+                                c2_core::text::trf(
+                                    c2_core::text::Key::MultiplayerHunterIsNotReady,
+                                    &[&name],
+                                )
                             };
                             let _ = hunter.chat(&msg);
                         }
-                        Err(e) => self.mp.status = format!("Ready failed: {e}"),
+                        Err(e) => {
+                            self.mp.status = c2_core::text::trf(
+                                c2_core::text::Key::MultiplayerReadyFailed,
+                                &[&e],
+                            )
+                        }
                     }
                 }
                 _ => {}
@@ -948,16 +1007,40 @@ impl Menu {
                 palette::PANEL(),
                 palette::LINE(),
             );
-            self.text(out, 56.0, 44.0, 20.0, palette::HI(), "MULTIPLAYER");
+            self.text(
+                out,
+                56.0,
+                44.0,
+                20.0,
+                palette::HI(),
+                c2_core::text::tr(c2_core::text::Key::MultiplayerMultiplayer),
+            );
         } else {
             self.fill(out, (0.0, 0.0, 800.0, 600.0), [0.06, 0.09, 0.06, 1.0]);
             self.fill(out, (36.0, 24.0, 728.0, 552.0), [0.10, 0.14, 0.10, 0.95]);
-            self.text(out, 56.0, 40.0, 20.0, SAND, "MULTIPLAYER");
+            self.text(
+                out,
+                56.0,
+                40.0,
+                20.0,
+                SAND,
+                c2_core::text::tr(c2_core::text::Key::MultiplayerMultiplayer),
+            );
         }
 
-        self.mp_button(out, MP_BACK_RECT, "BACK", false);
+        self.mp_button(
+            out,
+            MP_BACK_RECT,
+            c2_core::text::tr(c2_core::text::Key::CommonBack),
+            false,
+        );
         if self.mp.session.is_none() {
-            self.mp_button(out, MP_TAB_JOIN, "JOIN / LAN", self.mp.tab == MpTab::Join);
+            self.mp_button(
+                out,
+                MP_TAB_JOIN,
+                c2_core::text::tr(c2_core::text::Key::MultiplayerJoinLan),
+                self.mp.tab == MpTab::Join,
+            );
             self.mp_button(out, MP_TAB_HOST, "HOST", self.mp.tab == MpTab::Host);
         }
 
@@ -981,16 +1064,20 @@ impl Menu {
                     .roster()
                     .into_iter()
                     .map(|p| {
-                        let label = match host_stats
-                            .peers
-                            .iter()
-                            .find(|peer| peer.player == p.player)
-                        {
-                            Some(peer) if peer.rtt_ms > 0.0 || peer.loss_pct > 0.0 => {
-                                format!("{} ({:.0}ms {:.0}%)", p.name, peer.rtt_ms, peer.loss_pct)
-                            }
-                            _ => p.name.clone(),
-                        };
+                        let label =
+                            match host_stats.peers.iter().find(|peer| peer.player == p.player) {
+                                Some(peer) if peer.rtt_ms > 0.0 || peer.loss_pct > 0.0 => {
+                                    c2_core::text::trf(
+                                        c2_core::text::Key::MultiplayerMs,
+                                        &[
+                                            &p.name,
+                                            &format_args!("{:.0}", peer.rtt_ms),
+                                            &format_args!("{:.0}", peer.loss_pct),
+                                        ],
+                                    )
+                                }
+                                _ => p.name.clone(),
+                            };
                         (label, p.flags.has(ready_flag))
                     })
                     .collect()
@@ -1168,7 +1255,7 @@ fn parse_socket_addr(raw: &str) -> std::result::Result<SocketAddr, String> {
     if let Ok(ip) = trimmed.parse::<IpAddr>() {
         return Ok(SocketAddr::new(ip, DEFAULT_MP_PORT));
     }
-    Err("Invalid address (expected IP or IP:PORT).".to_owned())
+    Err(c2_core::text::tr(c2_core::text::Key::MultiplayerInvalidAddressExpectedIpOrIpPo).to_owned())
 }
 
 const MP_BACK_RECT: Rect = (630.0, 36.0, 110.0, 32.0);

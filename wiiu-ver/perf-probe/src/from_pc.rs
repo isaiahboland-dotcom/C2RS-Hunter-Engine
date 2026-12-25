@@ -393,7 +393,11 @@ impl WiiU {
         self.stop.button.set(
             self.buttons
                 .iter()
-                .find(|(_, i)| view.items.get(*i).is_some_and(|i| i.label == "Stop"))
+                .find(|(_, i)| {
+                    view.items.get(*i).is_some_and(|i| {
+                        i.label == c2_core::text::tr(c2_core::text::Key::OtherStop)
+                    })
+                })
                 .map(|(r, _)| *r),
         );
         self.shown = Some(view.clone());
@@ -644,19 +648,25 @@ pub extern "C" fn c2_get_game(
     let from_menu = why == 0;
     let (heading, detail) = match why {
         0 => (
-            "Get from your PC",
+            c2_core::text::tr(c2_core::text::Key::OtherGetFromPc2),
             alloc::vec![
-                "Update this app, or download a game.".into(),
-                "Going back closes the app.".into(),
+                c2_core::text::tr(c2_core::text::Key::OtherPcDetailUpdate).into(),
+                c2_core::text::tr(c2_core::text::Key::OtherGoingBackCloses).into(),
             ],
         ),
         -1 => (
-            "No compatible pack found",
-            alloc::vec![format!("There is no game in wiiu/apps/{running}.")],
+            c2_core::text::tr(c2_core::text::Key::OtherNoPackTitle),
+            alloc::vec![c2_core::text::trf(
+                c2_core::text::Key::OtherNoGame,
+                &[&running]
+            )],
         ),
         _ => (
-            "No compatible pack found",
-            alloc::vec![format!("The game in wiiu/apps/{running} is incomplete.")],
+            c2_core::text::tr(c2_core::text::Key::OtherNoPackTitle),
+            alloc::vec![c2_core::text::trf(
+                c2_core::text::Key::OtherIncomplete,
+                &[&running]
+            )],
         ),
     };
     let mut device = WiiU {
@@ -670,7 +680,7 @@ pub extern "C" fn c2_get_game(
     };
     let config = Config {
         target: target(running),
-        device: "Wii U",
+        device: c2_core::text::tr(c2_core::text::Key::OtherDeviceName),
         pairing_file: PAIRING_FILE.into(),
         heading: heading.into(),
         detail,

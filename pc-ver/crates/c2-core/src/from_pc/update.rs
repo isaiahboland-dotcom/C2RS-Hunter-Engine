@@ -166,14 +166,16 @@ impl RunningApp {
                 file.path = self.staged_name();
                 Ok(())
             }
-            _ => Err(Fail::Unusable("it is not this install's app".into())),
+            _ => Err(Fail::Unusable(
+                crate::text::tr(crate::text::Key::OtherItIsNotThisInstall).into(),
+            )),
         }
     }
 
     /// Whether the file at `path` is an app of this form, and for a title,
     /// this one.
     pub(crate) fn check(&self, card: &mut dyn Card, path: &str) -> Result<(), String> {
-        let bad = || String::from("it is not an app this console can use");
+        let bad = || String::from(crate::text::tr(crate::text::Key::OtherItIsNotAnApp));
         let Kind::File(size) = card.kind(path)? else {
             return Err(bad());
         };
@@ -192,7 +194,7 @@ impl RunningApp {
             let there = size.saturating_sub(at).min(TMD_LEN as u64) as usize;
             read_exact(card, path, at, &mut tmd[..there]).map_err(|_| bad())?;
             if tmd_title_id(&tmd[..there]).ok_or_else(bad)? != self.title_id {
-                return Err("it is another title's app; build it under this install's name".into());
+                return Err(crate::text::tr(crate::text::Key::OtherItIsAnotherTitleS).into());
             }
         }
         Ok(())

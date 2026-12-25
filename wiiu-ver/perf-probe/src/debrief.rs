@@ -229,14 +229,22 @@ impl Debrief {
     /// What the title says after the hunt.
     pub fn note(&self, hunt: &Hunt) -> Option<String> {
         if self.console.dropped() {
-            return Some(String::from("The hunt was not saved"));
+            return Some(String::from(c2_core::text::tr(
+                c2_core::text::Key::NoticesHuntNotSaved,
+            )));
         }
         match self.console.ending()? {
-            Ending::Escaped if hunt.opts.trophy => Some(String::from("Trophy room saved")),
-            Ending::Escaped if hunt.survival.is_some() => {
-                Some(format!("Survival ended at wave {}", hunt.wave()))
-            }
-            Ending::Escaped => Some(format!("Hunt saved: score {}", hunt.room.score)),
+            Ending::Escaped if hunt.opts.trophy => Some(String::from(c2_core::text::tr(
+                c2_core::text::Key::NoticesTrophyRoomSaved,
+            ))),
+            Ending::Escaped if hunt.survival.is_some() => Some(c2_core::text::trf(
+                c2_core::text::Key::SurvivalEndedWave,
+                &[&hunt.wave()],
+            )),
+            Ending::Escaped => Some(c2_core::text::trf(
+                c2_core::text::Key::NoticesHuntSaved,
+                &[&hunt.room.score],
+            )),
             _ => None,
         }
     }
@@ -255,9 +263,9 @@ impl Debrief {
             first: d.first_row(ROWS),
             bright: d.blink_bright(),
             time: match self.time {
-                TimeOfDay::Dusk => "DAWN",
-                TimeOfDay::Day => "DAY",
-                TimeOfDay::Night => "NIGHT",
+                TimeOfDay::Dusk => c2_core::text::tr(c2_core::text::Key::DhcOsDawn),
+                TimeOfDay::Day => c2_core::text::tr(c2_core::text::Key::DhcOsDay),
+                TimeOfDay::Night => c2_core::text::tr(c2_core::text::Key::DhcOsNight),
             },
         })
     }
@@ -436,7 +444,10 @@ fn paint(menu: &Menu, c: &mut Canvas, v: &View, lay: &Layout) {
             centred(c, font, 145.0, 20.0, t.dim, &recap.stats);
             let n = recap.rows.len();
             if n > ROWS {
-                let range = format!("KILLS {}-{} OF {n}", v.first + 1, (v.first + ROWS).min(n));
+                let range = c2_core::text::trf(
+                    c2_core::text::Key::DhcOsKillsRange,
+                    &[&(v.first + 1), &(v.first + ROWS).min(n), &n],
+                );
                 ending(c, font, (w - 20.0, 12.0), 20.0, 260.0, t.text, &range);
             }
             paint_list(c, font, [t.dim, t.text, t.white], recap, v.first);
@@ -453,7 +464,7 @@ fn paint(menu: &Menu, c: &mut Canvas, v: &View, lay: &Layout) {
             }
             if let Some(vitals) = recap.vitals {
                 // It blinks, and stays readable between.
-                let line = format!("[!] {vitals}");
+                let line = c2_core::text::trf(c2_core::text::Key::DhcOsVitals, &[&vitals]);
                 for (y, col) in [(BRIGHT_SRC, AMBER), (DIM_SRC, AMBER_DIM)] {
                     let strip = rect(VITALS_X, y, w - 2.0 * VITALS_X, VITALS_H);
                     c.fill(strip, t.bg);
@@ -516,13 +527,13 @@ fn paint(menu: &Menu, c: &mut Canvas, v: &View, lay: &Layout) {
         }
     }
     let hint = match v.page {
-        Page::Menu => "A select  B / + resume  Right pause  or tap",
-        Page::Confirm(_) => "A select  B back  Right pause  or tap",
+        Page::Menu => c2_core::text::tr(c2_core::text::Key::DhcOsHintMenu2),
+        Page::Confirm(_) => c2_core::text::tr(c2_core::text::Key::DhcOsHintConfirm2),
         Page::Recap { summary, .. } if summary.ending == Ending::Died => {
-            "A select  Y retry  B exit  Up / Down scroll"
+            c2_core::text::tr(c2_core::text::Key::DhcOsHintRetry)
         }
-        Page::Recap { .. } => "A select  Y try again  B exit  Up / Down scroll",
-        _ => "A select  B back  or tap",
+        Page::Recap { .. } => c2_core::text::tr(c2_core::text::Key::DhcOsHintRecap),
+        _ => c2_core::text::tr(c2_core::text::Key::DhcOsHintDefault2),
     };
     centred(c, font, h - 24.0, 18.0, t.dim, hint);
 }
@@ -549,15 +560,36 @@ fn paint_list(
             heading,
         );
     } else if n > 0 {
-        let mut names = alloc::vec![(ANIMAL, "ANIMAL"), (WEAPON, "WEAPON"), (RANGE, "RANGE")];
+        let mut names = alloc::vec![
+            (
+                ANIMAL,
+                c2_core::text::tr(c2_core::text::Key::DhcOsColAnimal)
+            ),
+            (
+                WEAPON,
+                c2_core::text::tr(c2_core::text::Key::DhcOsColWeapon)
+            ),
+            (RANGE, c2_core::text::tr(c2_core::text::Key::DhcOsColRange))
+        ];
         if recap.trophies {
-            names.push((TROPHY, "TROPHY"));
+            names.push((
+                TROPHY,
+                c2_core::text::tr(c2_core::text::Key::DhcOsColTrophy),
+            ));
         }
         for ((x, w), name) in names {
             left(c, font, (x, HEAD), 18.0, w, dim, name);
         }
         if recap.points {
-            ending(c, font, (RIGHT, HEAD), 18.0, POINTS_W, dim, "POINTS");
+            ending(
+                c,
+                font,
+                (RIGHT, HEAD),
+                18.0,
+                POINTS_W,
+                dim,
+                c2_core::text::tr(c2_core::text::Key::DhcOsPointsLabel),
+            );
         }
     }
     if let Some(empty) = recap.empty {

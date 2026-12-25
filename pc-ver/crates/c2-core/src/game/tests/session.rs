@@ -123,8 +123,8 @@ fn death_cancels_the_evacuation() {
 /// running, once, and before the death itself is reported.
 #[test]
 fn death_during_the_countdown_says_the_transport_is_cancelled() {
-    use crate::game::{GameEvent, TRANSPORT_CANCELLED};
-    let cancelled = GameEvent::Message(TRANSPORT_CANCELLED.into());
+    use crate::game::{transport_cancelled, GameEvent};
+    let cancelled = GameEvent::Message(transport_cancelled().into());
     for waiting in [false, true] {
         let (area, mut h, car) = setup(false);
         let cars = [None, Some(&car)];

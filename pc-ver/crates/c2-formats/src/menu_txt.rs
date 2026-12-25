@@ -37,28 +37,65 @@ pub struct MenuItem {
     pub length: f32,
 }
 
+/// One line of a description made from a huntable's entry, as data: the
+/// caller words it in the player's language.
+#[derive(Debug, Clone, PartialEq)]
+pub enum FallbackLine {
+    Name(String),
+    /// Feet; shown with no decimals.
+    LengthFt(f32),
+    /// Metres; shown with one decimal.
+    LengthM(f32),
+    /// Pounds; shown with no decimals.
+    WeightLbs(f32),
+    /// Tonnes; shown with one decimal.
+    WeightT(f32),
+}
+
+impl FallbackLine {
+    /// The line in English, in the files' layout.
+    fn english(&self) -> String {
+        match self {
+            FallbackLine::Name(name) => format!("Name   : {name}"),
+            FallbackLine::LengthFt(ft) => format!("Length : about {ft:.0} ft"),
+            FallbackLine::LengthM(m) => format!("Length : about {m:.1} m"),
+            FallbackLine::WeightLbs(lbs) => format!("Weight : about {lbs:.0} lbs"),
+            FallbackLine::WeightT(t) => format!("Weight : about {t:.1} t"),
+        }
+    }
+}
+
 impl MenuItem {
     /// A description for a huntable whose `DINOn.TXM`/`.TXU` is missing or
     /// blank (Genesis Redux ships them empty): its name and, when the entry
-    /// gives them, its length and weight, in the files' layout. `us` = the
-    /// `.TXU` units (feet, pounds).
-    pub fn fallback_text(&self, us: bool) -> Vec<String> {
-        let mut out = vec![format!("Name   : {}", self.name)];
+    /// gives them, its length and weight. `us` = the `.TXU` units (feet,
+    /// pounds).
+    pub fn fallback_lines(&self, us: bool) -> Vec<FallbackLine> {
+        let mut out = vec![FallbackLine::Name(self.name.clone())];
         if self.length > 0.0 {
             out.push(if us {
-                format!("Length : about {:.0} ft", self.length * 3.281)
+                FallbackLine::LengthFt(self.length * 3.281)
             } else {
-                format!("Length : about {:.1} m", self.length)
+                FallbackLine::LengthM(self.length)
             });
         }
         if self.mass > 0.0 {
             out.push(if us {
-                format!("Weight : about {:.0} lbs", self.mass * 2204.6)
+                FallbackLine::WeightLbs(self.mass * 2204.6)
             } else {
-                format!("Weight : about {:.1} t", self.mass)
+                FallbackLine::WeightT(self.mass)
             });
         }
         out
+    }
+
+    /// [`Self::fallback_lines`] in English, for front ends without the
+    /// translation table.
+    pub fn fallback_text(&self, us: bool) -> Vec<String> {
+        self.fallback_lines(us)
+            .iter()
+            .map(FallbackLine::english)
+            .collect()
     }
 }
 

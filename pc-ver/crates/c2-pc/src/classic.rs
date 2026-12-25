@@ -115,6 +115,8 @@ mod tests {
                     "256" => "300",
                     // The controller's buttons: a whole other assignment.
                     _ if k == "pad_map" => "15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0",
+                    // The language, saved as its code (its default is `en`).
+                    _ if k == "language" => "fr",
                     _ => "7",
                 };
                 format!("{k} = {v}\n")

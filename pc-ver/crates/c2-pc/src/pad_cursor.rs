@@ -243,7 +243,10 @@ impl PadCursor {
         // "A Select  B Back" in the bottom right while the pad is in use.
         let scale = (screen.1 as f32 / 480.0).floor().max(1.0);
         let px = 8.0 * scale;
-        let hints = [("A", "Select"), ("B", "Back")];
+        let hints = [
+            ("A", c2_core::text::tr(c2_core::text::Key::CommonSelect)),
+            ("B", c2_core::text::tr(c2_core::text::Key::CommonBack2)),
+        ];
         let space = self.hud.label_width(px, " ");
         let gap = 14.0 * scale;
         let width: f32 = hints

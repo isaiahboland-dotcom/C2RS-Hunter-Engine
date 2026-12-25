@@ -55,10 +55,10 @@ impl Tab {
 
     pub fn title(self) -> &'static str {
         match self {
-            Tab::Area => "AREA",
-            Tab::Targets => "TARGETS",
-            Tab::Arms => "ARMS",
-            Tab::Gear => "GEAR",
+            Tab::Area => crate::text::tr(crate::text::Key::DhcOsArea),
+            Tab::Targets => crate::text::tr(crate::text::Key::DhcOsTargets),
+            Tab::Arms => crate::text::tr(crate::text::Key::DhcOsArms),
+            Tab::Gear => crate::text::tr(crate::text::Key::DhcOsGear),
         }
     }
 }
@@ -208,7 +208,9 @@ pub fn island_listed<S: AsRef<str>>(
 }
 
 /// The World the menus list maps no group holds under, last.
-pub const OTHER_MAPS: &str = "Other maps";
+pub fn other_maps() -> &'static str {
+    crate::text::tr(crate::text::Key::DhcOsOtherMaps)
+}
 
 /// A map group as the menus list it: its name, its areas (catalog
 /// indices, in the catalog's order) and its hologram's colour.
@@ -218,7 +220,7 @@ pub struct Group {
     pub areas: Vec<usize>,
     /// The recipe's colour, or [`WORLD_GREEN`].
     pub color: [u8; 3],
-    /// The automatic World of the maps no group holds ([`OTHER_MAPS`]).
+    /// The automatic World of the maps no group holds ([`other_maps`]).
     pub other: bool,
 }
 
@@ -304,7 +306,7 @@ impl Rules {
     }
 
     /// The map groups ("Worlds") with the areas the catalog has of each,
-    /// in the rules' order, then [`OTHER_MAPS`] with the areas no group
+    /// in the rules' order, then [`other_maps`] with the areas no group
     /// holds. Groups with no area in the catalog are left out. Empty when
     /// the rules define no groups: the menus list the maps as they are.
     pub fn groups(&self, cat: &Catalog) -> Vec<Group> {
@@ -326,7 +328,7 @@ impl Rules {
                 other: false,
             })
             .chain(core::iter::once(Group {
-                name: OTHER_MAPS.into(),
+                name: other_maps().into(),
                 areas: Vec::new(),
                 color: dhc.other_color.unwrap_or(WORLD_GREEN),
                 other: true,

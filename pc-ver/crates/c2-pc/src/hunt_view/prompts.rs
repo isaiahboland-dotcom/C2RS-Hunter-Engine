@@ -55,7 +55,7 @@ impl HuntView {
     fn draw_bars(&self, screen: (u32, u32), scale: f32, out: &mut Vec<Sprite>) {
         if self.hunt.map_mode {
             let y = screen.1 as f32 - 28.0 * scale;
-            self.hint_bar(out, screen, scale, y, true, self.map_hints());
+            self.hint_bar(out, screen, scale, y, true, &self.map_hints());
         } else if self.setup.pc.hints != 0
             && !self.hud_hidden()
             && self.hunt.death.is_none()
@@ -84,7 +84,14 @@ impl HuntView {
         self.kit
             .as_ref()
             .filter(|_| !self.hunt.show_exit())
-            .map(|k| k.popup(&self.hud, screen, "Paused", out))
+            .map(|k| {
+                k.popup(
+                    &self.hud,
+                    screen,
+                    c2_core::text::tr(c2_core::text::Key::InHuntPaused),
+                    out,
+                )
+            })
     }
 
     /// Asking to leave: `EXIT.TGA` and its hints, or the kit's menu.
@@ -142,7 +149,11 @@ impl HuntView {
         // The furthest right: the settings, with the 4 key or the pad's X.
         if self.hex_settings() {
             let key = if self.pad_last { "X" } else { "4" };
-            entries.push(("OPTIONS", key, flow::Answer::Settings));
+            entries.push((
+                c2_core::text::tr(c2_core::text::Key::InHuntOptions),
+                key,
+                flow::Answer::Settings,
+            ));
         }
         if self.touch_exit_menu() {
             touch_menu::for_touch(&mut entries);
@@ -202,57 +213,133 @@ impl HuntView {
 
     /// The open map's hints: pad or keys, zoomable or not, teleporting or
     /// not.
-    fn map_hints(&self) -> &'static [(&'static str, &'static str)] {
+    fn map_hints(&self) -> Vec<(&'static str, &'static str)> {
         let zoom = self.setup.pc.map_zoom != 0;
         let teleport = self.hunt.can_teleport();
         if self.touch_user() {
             // The compass's place is the map button while the map is up.
             return if teleport {
-                &[("Tap", "Mark"), ("Relocate", "Go"), ("MAP", "Close")]
+                vec![
+                    (
+                        c2_core::text::tr(c2_core::text::Key::InHuntTap),
+                        c2_core::text::tr(c2_core::text::Key::InHuntMark),
+                    ),
+                    (
+                        c2_core::text::tr(c2_core::text::Key::InHuntRelocate),
+                        c2_core::text::tr(c2_core::text::Key::InHuntGo),
+                    ),
+                    (
+                        c2_core::text::tr(c2_core::text::Key::InHuntMap),
+                        c2_core::text::tr(c2_core::text::Key::InHuntClose),
+                    ),
+                ]
             } else {
-                &[("MAP", "Close")]
+                vec![(
+                    c2_core::text::tr(c2_core::text::Key::InHuntMap),
+                    c2_core::text::tr(c2_core::text::Key::InHuntClose),
+                )]
             };
         }
         if self.pad_last && !teleport {
             if zoom {
-                &[("R-stick", "Pointer"), ("RB", "Close")]
+                vec![
+                    (
+                        c2_core::text::tr(c2_core::text::Key::InHuntRStick),
+                        c2_core::text::tr(c2_core::text::Key::InHuntPointer),
+                    ),
+                    ("RB", c2_core::text::tr(c2_core::text::Key::InHuntClose)),
+                ]
             } else {
-                &[("RB", "Close")]
+                vec![("RB", c2_core::text::tr(c2_core::text::Key::InHuntClose))]
             }
         } else if self.touch_last && teleport {
-            &[("Tap", "Mark"), ("Relocate", "Go")]
+            vec![
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntTap),
+                    c2_core::text::tr(c2_core::text::Key::InHuntMark),
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntRelocate),
+                    c2_core::text::tr(c2_core::text::Key::InHuntGo),
+                ),
+            ]
         } else if self.pad_last {
-            &[
-                ("D-pad / R-stick", "Move"),
-                ("RT", "Mark"),
-                ("A", "Go"),
-                ("RB", "Close"),
+            vec![
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntDPadRStick),
+                    c2_core::text::tr(c2_core::text::Key::InHuntMove),
+                ),
+                ("RT", c2_core::text::tr(c2_core::text::Key::InHuntMark)),
+                ("A", c2_core::text::tr(c2_core::text::Key::InHuntGo)),
+                ("RB", c2_core::text::tr(c2_core::text::Key::InHuntClose)),
             ]
         } else if !zoom {
             if teleport {
-                &[
-                    ("Mouse", "Move"),
-                    ("Click", "Mark"),
-                    ("Enter", "Go"),
-                    ("Tab", "Close"),
+                vec![
+                    (
+                        c2_core::text::tr(c2_core::text::Key::InHuntMouse),
+                        c2_core::text::tr(c2_core::text::Key::InHuntMove),
+                    ),
+                    (
+                        c2_core::text::tr(c2_core::text::Key::InHuntClick),
+                        c2_core::text::tr(c2_core::text::Key::InHuntMark),
+                    ),
+                    (
+                        c2_core::text::tr(c2_core::text::Key::InHuntEnter),
+                        c2_core::text::tr(c2_core::text::Key::InHuntGo),
+                    ),
+                    (
+                        c2_core::text::tr(c2_core::text::Key::InHuntTab),
+                        c2_core::text::tr(c2_core::text::Key::InHuntClose),
+                    ),
                 ]
             } else {
-                &[("Tab", "Close")]
+                vec![(
+                    c2_core::text::tr(c2_core::text::Key::InHuntTab),
+                    c2_core::text::tr(c2_core::text::Key::InHuntClose),
+                )]
             }
         } else if !teleport {
-            &[
-                ("Wheel", "Zoom"),
-                ("Right-drag", "Pan"),
-                ("Home", "Full map"),
-                ("Tab", "Close"),
+            vec![
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntWheel),
+                    c2_core::text::tr(c2_core::text::Key::InHuntZoom),
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntRightDrag),
+                    c2_core::text::tr(c2_core::text::Key::InHuntPan),
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntHome),
+                    c2_core::text::tr(c2_core::text::Key::InHuntFullMap),
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntTab),
+                    c2_core::text::tr(c2_core::text::Key::InHuntClose),
+                ),
             ]
         } else {
-            &[
-                ("Wheel", "Zoom"),
-                ("Right-drag", "Pan"),
-                ("Click", "Mark"),
-                ("Enter", "Go"),
-                ("Tab", "Close"),
+            vec![
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntWheel),
+                    c2_core::text::tr(c2_core::text::Key::InHuntZoom),
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntRightDrag),
+                    c2_core::text::tr(c2_core::text::Key::InHuntPan),
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntClick),
+                    c2_core::text::tr(c2_core::text::Key::InHuntMark),
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntEnter),
+                    c2_core::text::tr(c2_core::text::Key::InHuntGo),
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::InHuntTab),
+                    c2_core::text::tr(c2_core::text::Key::InHuntClose),
+                ),
             ]
         }
     }
@@ -263,22 +350,64 @@ impl HuntView {
         let k = &self.hunt.room.options.keys;
         let pick = format!("1-6 / {}", keys_name(self.pick_key()));
         let keyboard = [
-            ("Tab".to_string(), "Map"),
-            (keys::name(k.binoculars), "Binoculars"),
-            (pick, "Next gun (hold: choose)"),
-            (keys::name(k.change_call), "Next call (hold: choose)"),
-            (keys::name(k.jump), "Jump"),
-            (keys::name(k.crouch), "Crouch"),
+            (
+                c2_core::text::tr(c2_core::text::Key::InHuntTab).to_string(),
+                c2_core::text::tr(c2_core::text::Key::InHuntMap2),
+            ),
+            (
+                keys::name(k.binoculars),
+                c2_core::text::tr(c2_core::text::Key::InHuntBinoculars),
+            ),
+            (
+                pick,
+                c2_core::text::tr(c2_core::text::Key::InHuntNextGunHoldChoose),
+            ),
+            (
+                keys::name(k.change_call),
+                c2_core::text::tr(c2_core::text::Key::InHuntNextCallHoldChoose),
+            ),
+            (
+                keys::name(k.jump),
+                c2_core::text::tr(c2_core::text::Key::InHuntJump),
+            ),
+            (
+                keys::name(k.crouch),
+                c2_core::text::tr(c2_core::text::Key::InHuntCrouch),
+            ),
         ];
         let pad = [
-            ("RB".to_string(), "Map"),
-            ("LB".to_string(), "Binoculars"),
-            ("Y".to_string(), "Weapon (hold: choose)"),
-            ("X".to_string(), "Call (hold: choose)"),
-            ("L stick click".to_string(), "Sprint"),
-            ("D-pad down".to_string(), "Next call"),
-            ("A".to_string(), "Jump"),
-            ("D-pad up".to_string(), "Crouch"),
+            (
+                "RB".to_string(),
+                c2_core::text::tr(c2_core::text::Key::InHuntMap2),
+            ),
+            (
+                "LB".to_string(),
+                c2_core::text::tr(c2_core::text::Key::InHuntBinoculars),
+            ),
+            (
+                "Y".to_string(),
+                c2_core::text::tr(c2_core::text::Key::InHuntWeaponHoldChoose),
+            ),
+            (
+                "X".to_string(),
+                c2_core::text::tr(c2_core::text::Key::InHuntCallHoldChoose),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::InHuntLStickClick).to_string(),
+                c2_core::text::tr(c2_core::text::Key::InHuntSprint),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::InHuntDPadDown).to_string(),
+                c2_core::text::tr(c2_core::text::Key::InHuntNextCall),
+            ),
+            (
+                "A".to_string(),
+                c2_core::text::tr(c2_core::text::Key::InHuntJump),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::InHuntDPadUp).to_string(),
+                c2_core::text::tr(c2_core::text::Key::InHuntCrouch),
+            ),
         ];
         let mut rows: Vec<(String, &str)> = if self.pad_last {
             pad.to_vec()
@@ -388,28 +517,49 @@ struct PauseInput {
 /// only resume (`Hunt::press_escape`), except in the trophy room, which
 /// they leave.
 fn pause_hints(i: PauseInput) -> Vec<(&'static str, &'static str)> {
-    let leave = "Exit menu";
+    let leave = c2_core::text::tr(c2_core::text::Key::InHuntExitMenu);
     if i.tap || i.back {
         let mut hints = Vec::new();
         if i.tap {
-            hints.push(("Tap", "Resume"));
+            hints.push((
+                c2_core::text::tr(c2_core::text::Key::InHuntTap),
+                c2_core::text::tr(c2_core::text::Key::InHuntResume),
+            ));
         }
         if i.back && i.trophy {
-            hints.push(("Back", leave));
+            hints.push((c2_core::text::tr(c2_core::text::Key::InHuntBack), leave));
         } else if i.back && !i.tap {
-            hints.push(("Back", "Resume"));
+            hints.push((
+                c2_core::text::tr(c2_core::text::Key::InHuntBack),
+                c2_core::text::tr(c2_core::text::Key::InHuntResume),
+            ));
         }
         return hints;
     }
     let (pause, escape, either) = match (i.pad, i.p_free) {
-        (true, _) => ("Start", "Select", "Start / Select"),
-        (false, true) => ("P", "Esc", "P / Esc"),
-        (false, false) => ("Pause", "Esc", "Pause / Esc"),
+        (true, _) => (
+            c2_core::text::tr(c2_core::text::Key::InHuntStart),
+            c2_core::text::tr(c2_core::text::Key::InHuntSelect),
+            c2_core::text::tr(c2_core::text::Key::InHuntStartSelect),
+        ),
+        (false, true) => (
+            "P",
+            c2_core::text::tr(c2_core::text::Key::InHuntEsc),
+            c2_core::text::tr(c2_core::text::Key::InHuntPEsc),
+        ),
+        (false, false) => (
+            c2_core::text::tr(c2_core::text::Key::InHuntPause),
+            c2_core::text::tr(c2_core::text::Key::InHuntEsc),
+            c2_core::text::tr(c2_core::text::Key::InHuntPauseEsc),
+        ),
     };
     if i.trophy {
-        vec![(pause, "Resume"), (escape, leave)]
+        vec![
+            (pause, c2_core::text::tr(c2_core::text::Key::InHuntResume)),
+            (escape, leave),
+        ]
     } else {
-        vec![(either, "Resume")]
+        vec![(either, c2_core::text::tr(c2_core::text::Key::InHuntResume))]
     }
 }
 

@@ -81,7 +81,9 @@ impl Hunt {
             if (d.pos[0] - px).powi(2) + (d.pos[2] - pz).powi(2) <= REACH * REACH {
                 d.taken = true;
                 self.weapons.add_load();
-                out.push(GameEvent::Message("Ammunition collected".to_string()));
+                out.push(GameEvent::Message(
+                    crate::text::tr(crate::text::Key::InHuntAmmunitionCollected).to_string(),
+                ));
             }
         }
     }

@@ -17,7 +17,7 @@ use c2_formats::bits::Bits;
 use c2_vfs::Vfs;
 
 use super::missions_view::{self as mv, Bar, DialogTap, RowView, Tap, Unlock};
-use super::{Keys, Menu, Step, TIMES};
+use super::{times, Keys, Menu, Step};
 use crate::dhc_look::*;
 use crate::draw2d::{Canvas, Rgba};
 use crate::gpu::{Gpu, Texture, TOP_W};
@@ -65,8 +65,11 @@ impl Screen {
 
 fn lock_text(l: &Lock) -> String {
     match l {
-        Lock::EasyFirst => "FINISH THE EASY ONES".into(),
-        Lock::Requires(id) => format!("NEEDS {}", id.to_uppercase()),
+        Lock::EasyFirst => c2_core::text::tr(c2_core::text::Key::MissionsLockEasyFirst).into(),
+        Lock::Requires(id) => c2_core::text::trf(
+            c2_core::text::Key::MissionsLockRequires,
+            &[&id.to_uppercase()],
+        ),
     }
 }
 
@@ -222,11 +225,17 @@ impl Menu {
         match mv::unlock(row, cat, state, score) {
             Unlock::Play => self.start_mission(row.index),
             Unlock::Funds => {
-                self.mission_note(format!("NEED {} POINTS", row.cost));
+                self.mission_note(c2_core::text::trf(
+                    c2_core::text::Key::MissionsNeedPoints,
+                    &[&row.cost],
+                ));
                 None
             }
             Unlock::Floor(f) => {
-                self.mission_note(format!("KEEP {f} POINTS FOR A HUNT"));
+                self.mission_note(c2_core::text::trf(
+                    c2_core::text::Key::MissionsKeepPoints,
+                    &[&f],
+                ));
                 None
             }
             Unlock::Warn(cost) => {
@@ -294,7 +303,7 @@ impl Menu {
             self.record.missions.hide_warning = true;
         }
         if !written {
-            self.mission_note("NOT SAVED YET, WILL RETRY".into());
+            self.mission_note(c2_core::text::tr(c2_core::text::Key::MissionsNotSaved).into());
         }
     }
 
@@ -305,12 +314,12 @@ impl Menu {
             self.missions.loadout(index, &self.term.cat),
             self.missions.plan(index),
         ) else {
-            self.mission_note("CANNOT START HERE".into());
+            self.mission_note(c2_core::text::tr(c2_core::text::Key::MissionsCannotStart).into());
             return None;
         };
         let bits = |v: &[usize]| v.iter().fold(Bits::NONE, |b, &i| Bits::bit(i) | b);
         self.area = l.area;
-        self.time = l.time.min(TIMES.len() - 1);
+        self.time = l.time.min(times().len() - 1);
         self.picked_dinos = bits(&l.animals);
         self.picked_weapons = bits(&l.weapons);
         self.picked_equip = bits(&l.equipment);
@@ -318,7 +327,7 @@ impl Menu {
         self.survival = None;
         self.extra_ammo = 0;
         if self.island_forbids() || !self.memory().fits {
-            self.mission_note("TOO MUCH FOR THIS CONSOLE".into());
+            self.mission_note(c2_core::text::tr(c2_core::text::Key::MissionsTooMuch).into());
             return None;
         }
         self.store_equipment();
@@ -335,7 +344,14 @@ impl Menu {
         c.rect([0.0, 0.0, TOP_W as f32, 240.0], BG());
         c.rect([0.0, 15.0, TOP_W as f32, 1.0], LINE());
         c.flush(gpu);
-        c.text(gpu, 4.0, 4.0, 1.0, HI(), "DHC-OS // MISSIONS");
+        c.text(
+            gpu,
+            4.0,
+            4.0,
+            1.0,
+            HI(),
+            c2_core::text::tr(c2_core::text::Key::MissionsHeader),
+        );
         self.missions_top(&mut c, gpu);
         c.flush(gpu);
         gpu.begin_2d(Some([BG()[0], BG()[1], BG()[2]]));
@@ -351,11 +367,25 @@ impl Menu {
         };
         let rows = self.mission_rows(s.hard);
         let Some(row) = rows.get(s.focus) else {
-            c.text_c(gpu, 200.0, 112.0, 1.0, LO(), "NO MISSIONS HERE");
+            c.text_c(
+                gpu,
+                200.0,
+                112.0,
+                1.0,
+                LO(),
+                c2_core::text::tr(c2_core::text::Key::MissionsNoneHere),
+            );
             return;
         };
         let pos = format!("{}/{}", s.focus + 1, rows.len());
-        c.text(gpu, 396.0 - pos.len() as f32 * 8.0, 4.0, 1.0, LO(), &pos);
+        c.text(
+            gpu,
+            396.0 - pos.chars().count() as f32 * 8.0,
+            4.0,
+            1.0,
+            LO(),
+            &pos,
+        );
         let p = [8.0, 22.0, 160.0, 93.0];
         frame(
             c,
@@ -378,7 +408,7 @@ impl Menu {
                 p[1] + p[3] / 2.0 - 4.0,
                 1.0,
                 FAINT(),
-                "NO IMAGE ON FILE",
+                c2_core::text::tr(c2_core::text::Key::MissionsNoImage),
             ),
         }
         let m = &self.missions.list[row.index].mission;
@@ -394,18 +424,36 @@ impl Menu {
         );
         let status: (String, Rgba) = match (row.done, row.bar) {
             (true, _) if row.best > 0 => (
-                format!("DONE {}:{:02}", row.best / 60, row.best % 60),
+                c2_core::text::trf(
+                    c2_core::text::Key::MissionsDoneTime,
+                    &[&(row.best / 60), &format_args!("{:02}", row.best % 60)],
+                ),
                 GREEN,
             ),
-            (true, _) => ("DONE".into(), GREEN),
-            (_, Bar::Red) => ("FAILED".into(), RED),
-            _ => ("NOT DONE".into(), LO()),
+            (true, _) => (
+                c2_core::text::tr(c2_core::text::Key::MissionsDone).into(),
+                GREEN,
+            ),
+            (_, Bar::Red) => (
+                c2_core::text::tr(c2_core::text::Key::MissionsStatusFailed).into(),
+                RED,
+            ),
+            _ => (
+                c2_core::text::tr(c2_core::text::Key::MissionsStatusNotDone).into(),
+                LO(),
+            ),
         };
         c.text(gpu, x, line(1), 1.0, status.1, &status.0);
         let time = if m.time_limit > 0 {
-            format!("LIMIT {}:{:02}", m.time_limit / 60, m.time_limit % 60)
+            c2_core::text::trf(
+                c2_core::text::Key::MissionsLimitTime,
+                &[
+                    &(m.time_limit / 60),
+                    &format_args!("{:02}", m.time_limit % 60),
+                ],
+            )
         } else {
-            "NO TIME LIMIT".into()
+            c2_core::text::tr(c2_core::text::Key::MissionsNoTimeLimit2).into()
         };
         c.text(gpu, x, line(2), 1.0, MD(), &time);
         let goal: Vec<String> = m
@@ -413,18 +461,32 @@ impl Menu {
             .iter()
             .map(|k| {
                 let name = if k.name.trim().is_empty() {
-                    "ANY"
+                    c2_core::text::tr(c2_core::text::Key::MissionsAny2)
                 } else {
                     k.name.trim()
                 };
                 format!("{} {}", k.count, name.to_uppercase())
             })
             .collect();
-        c.text(gpu, 8.0, 126.0, 1.0, LO(), "KILL");
+        c.text(
+            gpu,
+            8.0,
+            126.0,
+            1.0,
+            LO(),
+            c2_core::text::tr(c2_core::text::Key::MissionsKillLabel),
+        );
         for (i, l) in mv::wrap(&goal.join(", "), 44).iter().take(3).enumerate() {
             c.text(gpu, 48.0, 126.0 + i as f32 * 12.0, 1.0, MD(), l);
         }
-        c.text(gpu, 8.0, 168.0, 1.0, LO(), "CARRY");
+        c.text(
+            gpu,
+            8.0,
+            168.0,
+            1.0,
+            LO(),
+            c2_core::text::tr(c2_core::text::Key::MissionsCarryLabel),
+        );
         for (i, l) in mv::wrap(&row.gear.to_uppercase(), 42)
             .iter()
             .take(3)
@@ -438,13 +500,35 @@ impl Menu {
         let Some(s) = self.mission_screen.as_deref() else {
             return;
         };
-        c.text(gpu, 4.0, 4.0, 1.0, HI(), "MISSIONS");
+        c.text(
+            gpu,
+            4.0,
+            4.0,
+            1.0,
+            HI(),
+            c2_core::text::tr(c2_core::text::Key::MissionsTitle),
+        );
         let pts = format!("{} PTS", self.save.score);
-        c.text(gpu, 316.0 - pts.len() as f32 * 8.0, 4.0, 1.0, AMBER, &pts);
+        c.text(
+            gpu,
+            316.0 - pts.chars().count() as f32 * 8.0,
+            4.0,
+            1.0,
+            AMBER,
+            &pts,
+        );
         c.rect([0.0, 15.0, 320.0, 1.0], LINE());
         for (r, on, label) in [
-            (mv::TAB_EASY, !s.hard, "EASY"),
-            (mv::TAB_HARD, s.hard, "HARD"),
+            (
+                mv::TAB_EASY,
+                !s.hard,
+                c2_core::text::tr(c2_core::text::Key::MissionsEasy),
+            ),
+            (
+                mv::TAB_HARD,
+                s.hard,
+                c2_core::text::tr(c2_core::text::Key::MissionsHard),
+            ),
         ] {
             frame(
                 c,
@@ -458,12 +542,29 @@ impl Menu {
         }
         let rows = self.mission_rows(s.hard);
         if rows.is_empty() {
-            c.text_c(gpu, 160.0, 110.0, 1.0, LO(), "NONE ON THIS TAB");
+            c.text_c(
+                gpu,
+                160.0,
+                110.0,
+                1.0,
+                LO(),
+                c2_core::text::tr(c2_core::text::Key::MissionsNoneOnTab),
+            );
         }
         for (slot, row) in rows.iter().skip(s.top).take(mv::VISIBLE).enumerate() {
             self.mission_row(c, gpu, mv::row_rect(slot), row, s.top + slot == s.focus);
         }
-        for (r, label) in [(mv::BACK, "L BACK"), (mv::UP, "UP"), (mv::DOWN, "DOWN")] {
+        for (r, label) in [
+            (
+                mv::BACK,
+                c2_core::text::tr(c2_core::text::Key::MissionsLBack),
+            ),
+            (mv::UP, c2_core::text::tr(c2_core::text::Key::MissionsUp)),
+            (
+                mv::DOWN,
+                c2_core::text::tr(c2_core::text::Key::MissionsDown),
+            ),
+        ] {
             frame(c, r, PANEL(), MD());
             c.flush(gpu);
             c.text(gpu, r[0] + 8.0, r[1] + 8.0, 1.0, HI(), label);
@@ -487,8 +588,14 @@ impl Menu {
         let dim = row.lock.is_some();
         // The price or lock, right aligned.
         let tag = match (&row.lock, row.cost) {
-            (Some(Lock::EasyFirst), _) => Some(("LOCKED".to_string(), LO())),
-            (Some(Lock::Requires(_)), _) => Some(("LOCKED".to_string(), LO())),
+            (Some(Lock::EasyFirst), _) => Some((
+                c2_core::text::tr(c2_core::text::Key::MissionsLocked).to_string(),
+                LO(),
+            )),
+            (Some(Lock::Requires(_)), _) => Some((
+                c2_core::text::tr(c2_core::text::Key::MissionsLocked).to_string(),
+                LO(),
+            )),
             (None, cost) if cost > 0 => Some((format!("{cost} PTS"), AMBER)),
             _ => None,
         };
@@ -504,7 +611,7 @@ impl Menu {
         if let Some((t, col)) = tag {
             c.text(
                 gpu,
-                r[0] + r[2] - 6.0 - t.len() as f32 * 8.0,
+                r[0] + r[2] - 6.0 - t.chars().count() as f32 * 8.0,
                 r[1] + mv::NAME_Y,
                 1.0,
                 col,
@@ -537,9 +644,9 @@ impl Menu {
             d[1] + 8.0,
             1.0,
             AMBER,
-            &format!("UNLOCK FOR {} PTS", ask.cost),
+            &c2_core::text::trf(c2_core::text::Key::MissionsUnlockFor, &[&ask.cost]),
         );
-        for (i, l) in mv::wrap(mv::WARNING, mv::DIALOG_CHARS).iter().enumerate() {
+        for (i, l) in mv::wrap(mv::warning(), mv::DIALOG_CHARS).iter().enumerate() {
             c.text(
                 gpu,
                 d[0] + 12.0,
@@ -559,7 +666,16 @@ impl Menu {
             HI(),
             &format!("{mark} HIDE NEXT TIME (X)"),
         );
-        for (r, label) in [(mv::PAY, "A  UNLOCK"), (mv::CANCEL, "B  CANCEL")] {
+        for (r, label) in [
+            (
+                mv::PAY,
+                c2_core::text::tr(c2_core::text::Key::MissionsAUnlock),
+            ),
+            (
+                mv::CANCEL,
+                c2_core::text::tr(c2_core::text::Key::MissionsBCancel),
+            ),
+        ] {
             frame(c, r, PANEL(), MD());
             c.flush(gpu);
             c.text_c(gpu, r[0] + r[2] / 2.0, r[1] + 9.0, 1.0, HI(), label);

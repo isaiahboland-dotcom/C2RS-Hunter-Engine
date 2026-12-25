@@ -142,40 +142,64 @@ impl MissionStatus {
         let mut out = Vec::new();
         out.push(line(self.title.clone(), None));
         if self.kills.is_empty() {
-            out.push(line("Kills: none needed".into(), None));
+            out.push(line(
+                crate::text::tr(crate::text::Key::MissionsKillsNoneNeeded).into(),
+                None,
+            ));
         }
         for k in &self.kills {
             let who = if k.name.is_empty() {
-                "any of its animals"
+                crate::text::tr(crate::text::Key::MissionsAnyOfItsAnimals)
             } else {
                 &k.name
             };
             out.push(line(
-                format!("Kill {who}: {}/{}", k.done, k.need),
+                crate::text::trf(crate::text::Key::MissionsKillWho, &[&who, &k.done, &k.need]),
                 Some(k.done >= k.need),
             ));
         }
         out.push(line(
             match self.time_left {
-                Some(left) => format!("Time: {} of {}", clock(left), clock(self.limit_s)),
-                None => "Time: no limit".into(),
+                Some(left) => crate::text::trf(
+                    crate::text::Key::MissionsTimeOf2,
+                    &[&clock(left), &clock(self.limit_s)],
+                ),
+                None => crate::text::tr(crate::text::Key::MissionsTimeNoLimit).into(),
             },
             None,
         ));
         out.push(line(
-            format!("Entries {}  Exits {}", self.entries, self.exits),
+            crate::text::trf(
+                crate::text::Key::MissionsEntriesExits,
+                &[&self.entries, &self.exits],
+            ),
             None,
         ));
-        out.push(line(format!("Guns: {}", list(&self.weapons, "any")), None));
         out.push(line(
-            format!("Gear: {}", list(&self.equipment, "any")),
+            crate::text::trf(
+                crate::text::Key::MissionsGuns,
+                &[&list(
+                    &self.weapons,
+                    crate::text::tr(crate::text::Key::MissionsAny),
+                )],
+            ),
+            None,
+        ));
+        out.push(line(
+            crate::text::trf(
+                crate::text::Key::MissionsGear,
+                &[&list(
+                    &self.equipment,
+                    crate::text::tr(crate::text::Key::MissionsAny),
+                )],
+            ),
             None,
         ));
         out.push(line(
             if self.exit_open {
-                "Exit: open".into()
+                crate::text::tr(crate::text::Key::MissionsExitOpen).into()
             } else {
-                "Exit: shut until the kills are met".into()
+                crate::text::tr(crate::text::Key::MissionsExitShutUntilTheKills).into()
             },
             Some(self.exit_open),
         ));

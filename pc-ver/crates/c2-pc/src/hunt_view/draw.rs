@@ -562,22 +562,31 @@ impl HuntView {
         let (name, score, range, tranq, _, night_bonus) = self.kill.as_ref()?;
         let us = self.hunt.room.options.sys != 0;
         let dist = if us {
-            format!("Range: {:.0} ft", range / 0.3)
+            c2_core::text::trf(
+                c2_core::text::Key::InHuntRange0Ft,
+                &[&format_args!("{:.0}", range / 0.3)],
+            )
         } else {
-            format!("Range: {range:.0} m")
+            c2_core::text::trf(
+                c2_core::text::Key::InHuntRangeRange0M,
+                &[&format_args!("{range:.0}")],
+            )
         };
         Some([
             name.clone(),
             if *night_bonus != 0 {
-                format!("+{score} points (night +{night_bonus}%)")
+                c2_core::text::trf(
+                    c2_core::text::Key::InHuntScorePointsNightNightBonus,
+                    &[&score, &night_bonus],
+                )
             } else {
-                format!("+{score} points")
+                c2_core::text::trf(c2_core::text::Key::InHuntScorePoints, &[&score])
             },
             dist,
             if *tranq {
-                "Tranquilized (+25%, no trophy)".to_string()
+                c2_core::text::tr(c2_core::text::Key::InHuntTranquilized25NoTrophy).to_string()
             } else {
-                "Killed".to_string()
+                c2_core::text::tr(c2_core::text::Key::InHuntKilled2).to_string()
             },
         ])
     }
@@ -628,7 +637,10 @@ impl HuntView {
     fn draw_teleport_countdown(&self, screen: (u32, u32), scale: f32, out: &mut Vec<Sprite>) {
         if let Some((_, ms)) = self.hunt.teleport.pending {
             let px = 16.0 * scale.max(1.0).round();
-            let t = format!("Teleporting in {}", (ms + 999) / 1000);
+            let t = c2_core::text::trf(
+                c2_core::text::Key::InHuntTeleportingIn,
+                &[&((ms + 999) / 1000)],
+            );
             let w = self.hud.label_width(px, &t);
             let (x, y) = ((screen.0 as f32 - w) / 2.0, screen.1 as f32 * 0.15);
             out.extend(self.hud.label(x, y, px, [1.0, 0.85, 0.1, 1.0], &t));
@@ -650,14 +662,26 @@ impl HuntView {
         let lines = if imperial {
             [
                 li.name.clone(),
-                format!("Weight: {:.2}t", li.weight / 0.907),
-                format!("Distance: {}ft", (li.distance * 3.0 / 64.0) as i32),
+                c2_core::text::trf(
+                    c2_core::text::Key::InHuntWeight2T,
+                    &[&format_args!("{:.2}", li.weight / 0.907)],
+                ),
+                c2_core::text::trf(
+                    c2_core::text::Key::InHuntDistanceFt,
+                    &[&((li.distance * 3.0 / 64.0) as i32)],
+                ),
             ]
         } else {
             [
                 li.name.clone(),
-                format!("Weight: {:.2}T", li.weight),
-                format!("Distance: {}m", (li.distance * 3.0 / 64.0) as i32 / 3),
+                c2_core::text::trf(
+                    c2_core::text::Key::InHuntWeight2T2,
+                    &[&format_args!("{:.2}", li.weight)],
+                ),
+                c2_core::text::trf(
+                    c2_core::text::Key::InHuntDistanceM,
+                    &[&((li.distance * 3.0 / 64.0) as i32 / 3)],
+                ),
             ]
         };
         for (i, l) in lines.iter().enumerate() {
@@ -796,7 +820,7 @@ impl HuntView {
         let call = (h.call_icon_time > 0 && pic.is_none())
             .then(|| self.call_name())
             .flatten()
-            .map(|n| format!("Call: {n}"));
+            .map(|n| c2_core::text::trf(c2_core::text::Key::InHuntCallN, &[&n]));
         let note = match (&self.message, &h.survival) {
             (Some((m, _)), None) => Some(m.as_str()),
             _ => call.as_deref(),
@@ -981,7 +1005,7 @@ impl HuntView {
             if let Some(obs) = &self.observer {
                 if let c2_multiplayer::stats::NetStats::Client(c) = obs.net_stats() {
                     if c.connection_problem {
-                        let badge = "NET!";
+                        let badge = c2_core::text::tr(c2_core::text::Key::MultiplayerNet);
                         let pad = 4.0 * scale;
                         let w = badge.len() as f32 * 8.0 * scale + pad * 2.0;
                         let h = 8.0 * scale + pad * 2.0;

@@ -7,7 +7,6 @@
 //! ([`Writer`]).
 
 use alloc::boxed::Box;
-use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
@@ -21,7 +20,9 @@ pub mod console;
 pub mod recovery;
 
 /// The original screens' notice of a write that is waiting.
-pub const NOTICE: &str = "Save failed - still trying";
+pub fn notice() -> &'static str {
+    crate::text::tr(crate::text::Key::NoticesSaveFailedStillTrying)
+}
 /// Between tries of what waits.
 pub const RETRY_MS: u32 = 5000;
 
@@ -76,9 +77,9 @@ impl Rescued {
     pub fn line(&self) -> String {
         let sav = &self.sav;
         match &self.copy {
-            Ok(at) => format!("a recovery copy of what was not saved to {sav} is at {at}"),
+            Ok(at) => crate::text::trf(crate::text::Key::NoticesARecoveryCopyOfWhat, &[&sav, &at]),
             Err(why) => {
-                format!("no recovery copy of what was not saved to {sav} could be written: {why}")
+                crate::text::trf(crate::text::Key::NoticesNoRecoveryCopyOfWhat, &[&sav, &why])
             }
         }
     }
@@ -330,14 +331,15 @@ impl<P: Clone + PartialEq> Queue<P> {
             }
         }
         let Some(rec) = mine().next().map(|e| e.rec.clone()) else {
-            return Err("nothing waits".into());
+            return Err(crate::text::tr(crate::text::Key::NoticesNothingWaits).into());
         };
         let room = self.room(sav).cloned();
         let lines: Vec<HuntRecord> = mine().filter_map(|e| e.lines.clone()).collect();
         let mut notes = Vec::new();
         let now = from.save_now(sav).unwrap_or_else(|why| {
-            notes.push(format!(
-                "The save there could not be read ({why}); check this copy's score before using it."
+            notes.push(crate::text::trf(
+                crate::text::Key::NoticesTheSaveThereCouldNot,
+                &[&why],
             ));
             None
         });
@@ -345,7 +347,10 @@ impl<P: Clone + PartialEq> Queue<P> {
             let (mut record, whole) = match from.record_now(&rec) {
                 Ok(record) => (record, true),
                 Err(why) => {
-                    notes.push(format!("The record there could not be read ({why})."));
+                    notes.push(crate::text::trf(
+                        crate::text::Key::NoticesTheRecordThereCouldNot,
+                        &[&why],
+                    ));
                     (Record::default(), false)
                 }
             };

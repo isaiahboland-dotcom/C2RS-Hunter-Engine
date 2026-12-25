@@ -339,9 +339,12 @@ impl Menu {
     /// The note for a pick or start the island rules refuse.
     pub(super) fn island_note(&self) -> String {
         let area = self.columns[0].names.get(self.choice.area);
-        format!(
-            "Not allowed on {}",
-            area.map_or("this area", String::as_str)
+        c2_core::text::trf(
+            c2_core::text::Key::MainMenuNotAllowedOn,
+            &[&area.map_or(
+                c2_core::text::tr(c2_core::text::Key::MainMenuThisArea),
+                String::as_str,
+            )],
         )
     }
 
@@ -522,11 +525,11 @@ impl Menu {
         let fc = if on || region == 4 { PICKED } else { DIM };
         self.text(
             out,
-            301.0 - self.text_width(14.0, "FOG") / 2.0,
+            301.0 - self.text_width(14.0, c2_core::text::tr(c2_core::text::Key::MainMenuFog)) / 2.0,
             304.0,
             14.0,
             fc,
-            "FOG",
+            c2_core::text::tr(c2_core::text::Key::MainMenuFog),
         );
         let score = self.me().map_or(0, |s| s.score);
         let left = self.remaining();
@@ -546,8 +549,17 @@ impl Menu {
         for (ci, col) in self.columns.iter().enumerate() {
             // A survival: only the guns; the rest is random.
             if c.survival.is_some() && ci != 2 {
-                let note = ["Mount Ravan", "Wave animals", "Shotgun only", "-"][ci.min(3)];
-                let note = if ci == 1 { "Random, dangerous" } else { note };
+                let note = [
+                    c2_core::text::tr(c2_core::text::Key::SurvivalMountRavan),
+                    c2_core::text::tr(c2_core::text::Key::SurvivalWaveAnimals),
+                    c2_core::text::tr(c2_core::text::Key::SurvivalShotgunOnly),
+                    "-",
+                ][ci.min(3)];
+                let note = if ci == 1 {
+                    c2_core::text::tr(c2_core::text::Key::SurvivalRandomDangerous)
+                } else {
+                    note
+                };
                 self.text(out, col.rect.0 + 6.0, col.rect.1 + 6.0, 12.0, DIM, note);
                 continue;
             }
@@ -594,9 +606,11 @@ impl Menu {
         }
         // Our survival switch (a survival only).
         let mode = c.survival.map_or("", |k| match k {
-            SurvivalKind::Classic => "CLASSIC SURVIVAL",
-            SurvivalKind::Modded => "MODDED SURVIVAL",
-            SurvivalKind::Hardcore => "HARDCORE SURVIVAL",
+            SurvivalKind::Classic => c2_core::text::tr(c2_core::text::Key::SurvivalClassicSurvival),
+            SurvivalKind::Modded => c2_core::text::tr(c2_core::text::Key::SurvivalModdedSurvival),
+            SurvivalKind::Hardcore => {
+                c2_core::text::tr(c2_core::text::Key::SurvivalHardcoreSurvival)
+            }
         });
         let mc = if on_mode {
             HOVER
@@ -609,16 +623,16 @@ impl Menu {
         let mx = mx + (mw - self.text_width(14.0, mode)) / 2.0;
         self.text(out, mx, my + 8.0, 14.0, mc, mode);
         let mode_text: Vec<String> = [
-            "Survival (click to change the kind).",
+            c2_core::text::tr(c2_core::text::Key::SurvivalSurvivalClickToChangeTheKind),
             "",
-            "Waves of dangerous animals, picked",
-            "at random, come for you, more each",
-            "wave, in Mount Ravan's ravine. Health and",
-            "ammunition come back between waves.",
-            "Free; no trophies or score.",
-            "Budget: twice cheapest attacker; +10% per round.",
-            "Classic: base-game animals only.",
-            "Modded: all eligible installed animals.",
+            c2_core::text::tr(c2_core::text::Key::SurvivalWavesOfDangerousAnimalsPicked),
+            c2_core::text::tr(c2_core::text::Key::SurvivalAtRandomComeForYouMoreEach),
+            c2_core::text::tr(c2_core::text::Key::SurvivalWaveInMountRavanSRavineHealth),
+            c2_core::text::tr(c2_core::text::Key::SurvivalAmmunitionComeBackBetweenWaves),
+            c2_core::text::tr(c2_core::text::Key::SurvivalFreeNoTrophiesOrScore),
+            c2_core::text::tr(c2_core::text::Key::SurvivalBudgetTwiceCheapestAttacker10Pe),
+            c2_core::text::tr(c2_core::text::Key::SurvivalClassicBaseGameAnimalsOnly),
+            c2_core::text::tr(c2_core::text::Key::SurvivalModdedAllEligibleInstalledAnimal),
         ]
         .map(String::from)
         .to_vec();
@@ -648,26 +662,36 @@ impl Menu {
         let cap = MAX_PICKS.get().copied().unwrap_or(0);
         if !self.can_hunt() && region == 8 {
             let why = if !self.within_picks() {
-                format!("At most {cap} animals and {cap} weapons")
+                c2_core::text::trf(
+                    c2_core::text::Key::MainMenuAtMostAnimalsAndWeapons,
+                    &[&cap, &cap],
+                )
             } else if self.island_forbids() {
                 self.island_note()
             } else if self.choice.dinos.is_empty() && self.choice.survival.is_none() {
-                "Choose dinosaurs to hunt".into()
+                c2_core::text::tr(c2_core::text::Key::MainMenuChooseDinosaursToHunt).into()
             } else {
-                "Choose a weapon".into()
+                c2_core::text::tr(c2_core::text::Key::MainMenuChooseAWeapon).into()
             };
             self.text(out, 420.0, 566.0, 12.0, HOVER, &why);
         } else if c.barred {
             self.text(out, 420.0, 566.0, 12.0, HOVER, &self.island_note());
         } else if let Some(col) = c.full {
-            let what = if col == 1 { "animals" } else { "weapons" };
+            let what = if col == 1 {
+                c2_core::text::tr(c2_core::text::Key::MainMenuAnimals)
+            } else {
+                c2_core::text::tr(c2_core::text::Key::MainMenuWeapons)
+            };
             let hc = crate::instance_rules::get().hunt.max_firearms;
             let hc = hc.filter(|_| self.hardcore_applies());
             let cap = match hc.filter(|_| col == 2) {
                 Some(n) if cap == 0 || (n as usize) < cap => n as usize,
                 _ => cap,
             };
-            let note = format!("Limit reached: {cap} {what} per hunt");
+            let note = c2_core::text::trf(
+                c2_core::text::Key::MainMenuLimitReachedPerHunt,
+                &[&cap, &what],
+            );
             self.text(out, 420.0, 566.0, 12.0, HOVER, &note);
         }
     }

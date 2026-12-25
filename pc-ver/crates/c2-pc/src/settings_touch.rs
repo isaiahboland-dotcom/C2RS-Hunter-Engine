@@ -25,6 +25,21 @@ pub const ROW_COLOUR: &str = "Touch: button colour";
 /// colour theme, the rest are the themes' own (`c2_core::dhc::theme::NAMES`).
 const COLOUR_CHOICES: [&str; 6] = ["DHC OS colour", "Green", "Orange", "Red", "Purple", "Blue"];
 
+/// The words drawn for a colour choice (the names above and the themes').
+fn colour_word(name: &'static str) -> &'static str {
+    use c2_core::text::Key;
+    let key = match name {
+        "DHC OS colour" => Key::SettingsDhcOsColour,
+        "Green" => Key::SettingsGreen,
+        "Orange" => Key::SettingsOrange,
+        "Red" => Key::SettingsRed,
+        "Purple" => Key::SettingsPurple,
+        "Blue" => Key::SettingsBlue,
+        _ => return name,
+    };
+    c2_core::text::tr(key)
+}
+
 /// Whether `label` is one of the touch rows.
 pub fn is_row(label: &str) -> bool {
     matches!(
@@ -35,14 +50,31 @@ pub fn is_row(label: &str) -> bool {
 
 /// The values a toggle row steps through, as words: most are On and Off,
 /// these have more. `None`: the plain two.
-pub fn choices(label: &str) -> Option<&'static [&'static str]> {
+pub fn choices(label: &str) -> Option<Vec<&'static str>> {
     match label {
-        ROW_FIRE => Some(&["Left", "Tap lower screen", "On weapon"]),
-        ROW_LOOK_INVERT => Some(&["Off", "Up and down", "Left and right", "Both"]),
-        ROW_COLOUR => Some(&COLOUR_CHOICES),
-        crate::menu::CONTROLS_LIST => Some(&["Keyboard", "Controller"]),
-        crate::menu::KILL_CARD => Some(&["None", "Kill notice", "Trophy plaque"]),
-        crate::menu::DHC_THEME => Some(&crate::menu::THEME_NAMES),
+        ROW_FIRE => Some(vec![
+            c2_core::text::tr(c2_core::text::Key::SettingsLeft),
+            c2_core::text::tr(c2_core::text::Key::SettingsTapLowerScreen),
+            c2_core::text::tr(c2_core::text::Key::SettingsOnWeapon),
+        ]),
+        ROW_LOOK_INVERT => Some(vec![
+            c2_core::text::tr(c2_core::text::Key::SettingsOff),
+            c2_core::text::tr(c2_core::text::Key::SettingsUpAndDown),
+            c2_core::text::tr(c2_core::text::Key::SettingsLeftAndRight),
+            c2_core::text::tr(c2_core::text::Key::SettingsBoth),
+        ]),
+        ROW_COLOUR => Some(COLOUR_CHOICES.map(colour_word).to_vec()),
+        crate::menu::CONTROLS_LIST => Some(vec![
+            c2_core::text::tr(c2_core::text::Key::SettingsKeyboard),
+            c2_core::text::tr(c2_core::text::Key::SettingsController),
+        ]),
+        crate::menu::KILL_CARD => Some(vec![
+            c2_core::text::tr(c2_core::text::Key::SettingsNone),
+            c2_core::text::tr(c2_core::text::Key::SettingsKillNotice),
+            c2_core::text::tr(c2_core::text::Key::SettingsTrophyPlaque),
+        ]),
+        crate::menu::DHC_THEME => Some(crate::menu::theme_names().map(colour_word).to_vec()),
+        crate::settings::LANGUAGE_ROW => Some(c2_core::text::Lang::ALL.map(|l| l.name()).to_vec()),
         _ => None,
     }
 }
@@ -195,7 +227,7 @@ mod tests {
         assert_eq!(PcSettings::parse(&own.to_text()).touch.colour, 3);
         assert_eq!(PcSettings::parse("touch_colour = 99\n").touch.colour, 5);
         assert_eq!(PcSettings::parse("touch_colour = -2\n").touch.colour, 0);
-        assert_eq!(choices(ROW_COLOUR).map(<[_]>::len), Some(6));
+        assert_eq!(choices(ROW_COLOUR).map(|c| c.len()), Some(6));
         assert!(is_row(ROW_COLOUR));
     }
 

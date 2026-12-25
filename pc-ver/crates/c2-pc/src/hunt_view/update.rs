@@ -1,7 +1,7 @@
 //! Input, fixed simulation ticks and what follows them (events, sounds,
 //! the outcome, the camera).
 
-use c2_core::game::TRANSPORT_CANCELLED;
+use c2_core::game::transport_cancelled;
 use c2_formats::sav::KeyMap;
 use c2_pad::Action as Pad;
 
@@ -350,7 +350,7 @@ impl HuntView {
         let cancelled = self
             .events
             .iter()
-            .any(|e| matches!(e, GameEvent::Message(m) if m == TRANSPORT_CANCELLED));
+            .any(|e| matches!(e, GameEvent::Message(m) if m == transport_cancelled()));
         let (mut scored, mut kept) = (false, false);
         for e in self.events.drain(..) {
             match e {
@@ -380,7 +380,10 @@ impl HuntView {
                 GameEvent::Trophy { .. } => kept = true,
                 // A survival has its own kill feedback; the banner is noise there.
                 GameEvent::Killed { trophy: true, .. } if self.hunt.survival.is_none() => {
-                    self.message = Some(("Trophy!".into(), 2.0));
+                    self.message = Some((
+                        c2_core::text::tr(c2_core::text::Key::InHuntTrophy).into(),
+                        2.0,
+                    ));
                 }
                 _ => {}
             }
@@ -691,7 +694,10 @@ impl HuntView {
                         Some(((u * extent).clamp(lo, hi), (v * extent).clamp(lo, hi)));
                 }
                 Some(MapTap::Relocate) if self.teleport_pick.is_none() => {
-                    self.message = Some(("Tap the map to choose a spot".into(), 2.0));
+                    self.message = Some((
+                        c2_core::text::tr(c2_core::text::Key::InHuntTapTheMapToChooseASpot).into(),
+                        2.0,
+                    ));
                 }
                 Some(MapTap::Relocate) => go = true,
                 None => {}
@@ -701,7 +707,7 @@ impl HuntView {
         }
         if let (Some((px, pz)), true) = (self.teleport_pick, go && !self.hunt.show_exit()) {
             let msg = match self.hunt.request_teleport(self.view.area(), px, pz) {
-                Ok(()) => "Teleporting...".to_string(),
+                Ok(()) => c2_core::text::tr(c2_core::text::Key::InHuntTeleporting).to_string(),
                 Err(e) => e,
             };
             self.message = Some((msg, 2.0));
@@ -957,14 +963,24 @@ impl HuntView {
 /// What the hunter is told on dying: how, by whom, and that the evacuation
 /// is off if one was on its way.
 fn death_message(kind: i32, killer: Option<&str>, cancelled: bool) -> String {
-    let how = ["eaten", "drowned", "fell", "killed"];
-    let how = how.get(kind as usize).unwrap_or(&"killed");
+    let how = [
+        c2_core::text::tr(c2_core::text::Key::InHuntEaten),
+        c2_core::text::tr(c2_core::text::Key::InHuntDrowned),
+        c2_core::text::tr(c2_core::text::Key::InHuntFell),
+        c2_core::text::tr(c2_core::text::Key::InHuntKilled),
+    ];
+    let how = how
+        .get(kind as usize)
+        .copied()
+        .unwrap_or_else(|| c2_core::text::tr(c2_core::text::Key::InHuntKilled));
     let mut m = match killer {
-        Some(name) => format!("You were {how} by {name}."),
-        None => format!("You were {how}."),
+        Some(name) => {
+            c2_core::text::trf(c2_core::text::Key::InHuntYouWereHowByName, &[&how, &name])
+        }
+        None => c2_core::text::trf(c2_core::text::Key::InHuntYouWereHow, &[&how]),
     };
     if cancelled {
-        m = format!("{m} {TRANSPORT_CANCELLED}");
+        m = format!("{m} {}", transport_cancelled());
     }
     m
 }

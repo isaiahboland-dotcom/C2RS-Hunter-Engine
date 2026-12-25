@@ -67,7 +67,7 @@ pub(crate) fn info_value<'a>(info: &'a str, key: &str) -> Option<&'a str> {
 
 /// A pack's `C2RS/INFO.TXT`, after checking that the whole pack is there.
 pub(crate) fn pack_info(card: &mut dyn Card, path: &str) -> Result<String, String> {
-    let bad = || String::from("not a whole pack");
+    let bad = || String::from(crate::text::tr(crate::text::Key::OtherNotAWholePack));
     let Kind::File(size) = card.kind(path)? else {
         return Err(bad());
     };
@@ -114,8 +114,12 @@ impl Target {
             Self::App(_) => None,
             Self::N3ds {
                 new_model: false, ..
-            } if build.target.eq_ignore_ascii_case("n3ds") => Some("New 3DS only"),
-            _ if build.areas.trim().is_empty() => Some("no areas"),
+            } if build.target.eq_ignore_ascii_case("n3ds") => {
+                Some(crate::text::tr(crate::text::Key::OtherNew3dsOnly))
+            }
+            _ if build.areas.trim().is_empty() => {
+                Some(crate::text::tr(crate::text::Key::OtherNoAreas))
+            }
             _ => None,
         }
     }
@@ -200,7 +204,10 @@ impl Target {
             !folder && (lower == "meta.xml" || app && !self.is_app_file(build, name))
         });
         if other_app {
-            return Err(format!("{base} belongs to another app"));
+            return Err(crate::text::trf(
+                crate::text::Key::OtherBelongsToAnotherApp,
+                &[&base],
+            ));
         }
         Ok(())
     }

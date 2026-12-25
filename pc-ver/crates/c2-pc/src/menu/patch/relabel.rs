@@ -12,16 +12,16 @@ use super::*;
 /// align. `None` (the art untouched) unless all five letter.
 pub(super) fn lettered_main(art: &Art, hit: &[u8], incompatible: bool) -> Option<Art> {
     let fourth = if incompatible {
-        INCOMPATIBLE_TEXT
+        incompatible_text()
     } else {
-        w::CREDITS
+        w::credits()
     };
     let labels = [
-        (REGION, w::MORE),
-        (1, w::HUNT),
-        (3, w::TROPHY),
+        (REGION, w::more()),
+        (1, w::hunt()),
+        (3, w::trophy()),
         (INCOMPATIBLE_REGION, fourth),
-        (5, w::QUIT),
+        (5, w::quit()),
     ];
     // One face for all five: OPTIONS' size and offset (its own ink is the
     // vanilla cap height; QUIT's tail would otherwise enlarge its label),
@@ -43,7 +43,7 @@ pub(super) fn lettered_main(art: &Art, hit: &[u8], incompatible: bool) -> Option
 /// Replaces the OPTIONS wording on all three pictures with MORE. `None`
 /// (the art untouched) when the button cannot be read with confidence.
 pub(super) fn replace_options(art: &mut Art, hit: &[u8]) -> Option<()> {
-    stamp_wording(art, hit, REGION, w::MORE)
+    stamp_wording(art, hit, REGION, w::more())
 }
 
 /// Replaces region `region`'s wording on all three pictures with `text`.

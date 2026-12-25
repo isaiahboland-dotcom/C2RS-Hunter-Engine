@@ -52,19 +52,23 @@ pub(super) struct Art {
 /// The MORE page's wording and the main board region each goes on. Region 3
 /// has two: Hardcore Hunt and Multiplayer share its slot
 /// (`Offer::more_slots`).
-pub(super) const PAGE_TEXT: [(u8, &str); 6] = [
-    (1, w::OPTIONS),
-    (2, w::SURVIVAL),
-    (3, w::HARDCORE_HUNT),
-    (3, w::MULTIPLAYER),
-    (4, w::MISSIONS),
-    (5, w::GO_BACK),
-];
+pub(super) fn page_text() -> [(u8, &'static str); 6] {
+    [
+        (1, w::options()),
+        (2, w::survival()),
+        (3, w::hardcore_hunt()),
+        (3, w::multiplayer()),
+        (4, w::missions()),
+        (5, w::go_back()),
+    ]
+}
 
 /// The main board's region 4 wording where the Fallen Kings Dinopedia art
 /// stands: the Android build cannot run the Dinopedia, so its button says so.
 pub(super) const INCOMPATIBLE_REGION: u8 = 4;
-pub(super) const INCOMPATIBLE_TEXT: &str = w::INCOMPATIBLE;
+pub(super) fn incompatible_text() -> &'static str {
+    w::incompatible()
+}
 
 /// Everything [`prepare`] makes from the board's art.
 pub(super) struct Patch {
@@ -72,7 +76,7 @@ pub(super) struct Patch {
     pub main: Prepared,
     pub page: Page,
     /// The main board without MORE, for a board whose OPTIONS stays: the
-    /// art with [`INCOMPATIBLE_TEXT`] on region 4 when that was asked for.
+    /// art with [`incompatible_text()`] on region 4 when that was asked for.
     pub plain: Option<Art>,
 }
 
@@ -118,7 +122,7 @@ pub(super) struct OverlayArt {
 
 /// Reads the board's art from `dir` and makes the MORE button and page;
 /// `None` when the board is missing or not the 800x600 one (left untouched).
-/// `incompatible` also letters region 4 [`INCOMPATIBLE_TEXT`] (see
+/// `incompatible` also letters region 4 [`incompatible_text()`] (see
 /// [`Patch::plain`]).
 pub(super) fn prepare(dir: &Path, incompatible: bool) -> Option<Patch> {
     let rgba = |name: &str| {
@@ -141,7 +145,7 @@ pub(super) fn prepare(dir: &Path, incompatible: bool) -> Option<Patch> {
             &mut relabelled,
             &hit,
             INCOMPATIBLE_REGION,
-            INCOMPATIBLE_TEXT,
+            incompatible_text(),
         )
         .is_some()
         {

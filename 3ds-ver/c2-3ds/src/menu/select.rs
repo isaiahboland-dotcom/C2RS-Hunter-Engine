@@ -44,9 +44,9 @@ impl Menu {
             })
             .unwrap_or_default();
         if names.is_empty() {
-            "roams; comes when picked".into()
+            c2_core::text::tr(c2_core::text::Key::MainMenuRoamHint).into()
         } else {
-            format!("native to {}", names.join(", "))
+            c2_core::text::trf(c2_core::text::Key::MainMenuNativeTo2, &[&names.join(", ")])
         }
     }
 
@@ -66,13 +66,13 @@ impl Menu {
         let (name, price) = match (which, gear) {
             (Step::Animals, _) => (self.dinos[i].1.name.clone(), self.dinos[i].1.price),
             (_, false) => (self.weapons[i].name.clone(), self.weapons[i].price),
-            (_, true) => (self.equip[i].name.clone(), self.equip[i].price),
+            (_, true) => (self.equip[i].title().to_string(), self.equip[i].price),
         };
         // The area's island rules (`_DHC.TXT`): a barred item can't be
         // picked; one picked elsewhere can still be dropped.
         if !self.island_offers(which, i, gear) {
-            self.message = Some("Not allowed on this island".into());
-            return format!("{name}  {price} pts");
+            self.message = Some(c2_core::text::tr(c2_core::text::Key::MainMenuErrIsland).into());
+            return c2_core::text::trf(c2_core::text::Key::MainMenuItemPrice, &[&name, &price]);
         }
         let mask = match (which, gear) {
             (Step::Animals, _) => &mut self.picked_dinos,
@@ -85,12 +85,15 @@ impl Menu {
         if on && counted && mask.count() > MAX_PICKS as usize {
             mask.toggle(i);
             let what = if which == Step::Animals {
-                "animals"
+                c2_core::text::tr(c2_core::text::Key::MainMenuAnimals)
             } else {
-                "weapons"
+                c2_core::text::tr(c2_core::text::Key::MainMenuWeapons)
             };
-            self.message = Some(format!("{MAX_PICKS} {what} at most"));
-            return format!("{name}  {price} pts");
+            self.message = Some(c2_core::text::trf(
+                c2_core::text::Key::MainMenuPickLimit,
+                &[&MAX_PICKS, &what],
+            ));
+            return c2_core::text::trf(c2_core::text::Key::MainMenuItemPrice, &[&name, &price]);
         }
         if on && self.remaining() < 0 {
             let mask = match (which, gear) {
@@ -99,9 +102,10 @@ impl Menu {
                 (_, true) => &mut self.picked_equip,
             };
             mask.toggle(i);
-            self.message = Some("Not enough points".into());
+            self.message =
+                Some(c2_core::text::tr(c2_core::text::Key::MainMenuErrNotEnoughPoints).into());
         }
-        format!("{name}  {price} pts")
+        c2_core::text::trf(c2_core::text::Key::MainMenuItemPrice, &[&name, &price])
     }
 
     /// Whether item `i` may be picked (or is picked already) on the area:

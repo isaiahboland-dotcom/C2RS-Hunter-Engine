@@ -1,0 +1,4696 @@
+# English source text for C2RS. Every other language copies this file's keys.
+#
+# Rules for translators:
+#   * Edit only the text between the quotes. Keep the key names and the section headings.
+#   * {0}, {1}, ... are values the game fills in. Keep every one the English text uses,
+#     and you may move them around. Do not translate the words inside braces.
+#   * \n is a line break. \u0001 at the start of a label is a colour marker: keep it.
+#   * An empty value ("") or a missing key falls back to this English text.
+#   * Lines marked "Shown on" are for one platform. The 3DS and Wii U screens are small:
+#     keep those translations short. "width limit" means the text is in a fixed-width slot.
+#
+# Generated from the Phase 2 inventories; the copy-edit pass changes the English here.
+
+[main_menu]
+# Shown on: PC, Android, 3DS
+hunt = "HUNT"
+# Shown on: PC, Android
+hardcore_hunt = "HARDCORE HUNT"
+# Shown on: PC, Android, 3DS
+survival = "SURVIVAL"
+# Shown on: PC, Android
+trophy = "TROPHY"
+# Shown on: PC, Android
+multiplayer = "MULTIPLAYER"
+# Shown on: PC, Android
+options = "OPTIONS"
+# Shown on: PC, Android
+statistics = "STATISTICS"
+# Shown on: PC, Android
+credits = "CREDITS"
+# Shown on: PC, Android, 3DS
+quit = "QUIT"
+# Shown on: PC, Android, 3DS
+missions = "MISSIONS"
+# Shown on: PC, Android
+incompatible = "INCOMPATIBLE"
+# Shown on: PC, Android
+last_hunt = "LAST HUNT"
+# Shown on: PC, Android
+overall = "OVERALL"
+# Shown on: PC, Android
+records = "RECORDS"
+# Shown on: PC, Android, 3DS
+profile = "PROFILE"
+# Shown on: PC, Android
+please_register = "REGISTER HUNTER"
+# Shown on: PC, Android
+waiver = "WAIVER"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.0}
+ft = "{0} ft"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {m:.0}
+m = "{0} m"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+longest = "Longest: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+best_kill = "Best trophy: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+kills_hunt = "Hunt trophies: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+survival_2 = "Survival kills: {0}"
+# Shown on: PC, Android
+records_2 = "Records"
+# Shown on: PC, Android
+beginner = "Beginner"
+# Shown on: PC, Android
+advanced = "Advanced"
+# Shown on: PC, Android
+expert = "Expert"
+# Shown on: PC, Android
+# Arguments: {0} = {:.2}
+mi = "{0} mi"
+# Shown on: PC, Android
+# Arguments: {0} = {:.2}
+km = "{0} km"
+# Shown on: PC, Android
+# Arguments: {0} = {path:}
+path = "Path: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:02}, {2} = {:02}
+time = "Time: {0}:{1}:{2}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+shots = "Shots: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+success = "Success: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+rank = "Rank: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+delete = "Delete {0}?"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+not_allowed_on = "Not allowed on {0}"
+# Shown on: PC, Android
+this_area = "this area"
+# Shown on: PC, Android
+fog = "FOG"
+# Shown on: PC, Android
+# Arguments: {0} = {cap:}, {1} = {cap:}
+at_most_animals_and_weapons = "At most {0} animals and {1} weapons"
+# Shown on: PC, Android
+choose_dinosaurs_to_hunt = "Choose dinosaurs to hunt"
+# Shown on: PC, Android
+choose_a_weapon = "Choose a weapon"
+# Shown on: PC, Android, 3DS
+animals = "animals"
+# Shown on: PC, Android, 3DS
+weapons = "weapons"
+# Shown on: PC, Android
+# Arguments: {0} = {cap:}, {1} = {what:}
+limit_reached_per_hunt = "Limit reached: {0} {1} per hunt"
+# Shown on: PC, Android
+quit_game = "QUIT GAME?"
+# Shown on: PC, Android
+delete_this_hunter = "DELETE THIS HUNTER?"
+# Shown on: PC, Android
+loading = "LOADING..."
+# Shown on: PC, Android
+maps = "MAPS"
+# Shown on: PC, Android
+animals_2 = "ANIMALS"
+# Shown on: PC, Android
+# width limit
+weapons_gear = "WEAPONS & GEAR"
+# Shown on: PC, Android, 3DS
+dawn = "Dawn"
+# Shown on: PC, Android, 3DS
+day = "Day"
+# Shown on: PC, Android, 3DS
+night = "Night"
+# Shown on: PC, Android
+observer = "Observer"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {:}
+text = "{0} {1}"
+# Shown on: PC, Android, 3DS
+tranquilizer = "Tranquilizer"
+# Shown on: PC, Android, 3DS
+camouflage = "Camouflage"
+# Shown on: PC, Android, 3DS
+radar = "Radar"
+# Shown on: PC, Android, 3DS
+cover_scent = "Cover Scent"
+# Shown on: PC, Android
+night_vision = "Night vision"
+# Shown on: PC, Android
+flash_light = "Flash light"
+# Shown on: PC, Android
+binoculars = "Binoculars+"
+# Shown on: PC, Android
+scuba_gear = "Scuba gear"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {score:}
+text_2 = "{0} / {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}, {1} = {:}
+pts = "{0}  {1} pts"
+# Shown on: PC, Android
+tranquilizer_2 = "TRANQUILIZER"
+# Shown on: PC, Android
+tranquilize_instead_of_collecting_tr = "Tranquilize instead of collecting trophies. Adds 25% to the score."
+# Shown on: PC, Android
+camouflage_reduces_the_score_by_15 = "Camouflage reduces the score by 15%."
+# Shown on: PC, Android
+radar_reduces_the_score_by_30 = "Radar reduces the score by 30%."
+# Shown on: PC, Android
+cover_scent_reduces_the_score_by_20 = "Cover scent reduces the score by 20%."
+# Shown on: PC, Android
+please_select = "SELECT"
+# Shown on: PC, Android
+a_dinosaur = "A DINOSAUR"
+# Shown on: PC, Android
+to_start_exploring_you_need_to = "To start a hunt, select"
+# Shown on: PC, Android
+select_at_least_one_dinosaur = "at least one dinosaur."
+# Shown on: PC, Android
+# Arguments: {0} = {p:}
+cost = "cost: {0}"
+# Shown on: PC, Android
+next = "NEXT"
+# Shown on: PC, Android
+# Arguments: {0} = {total:}
+hunter_points = "Hunter points: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+available = "Available: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+your_account = "Your Account: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+area = "Area {0}"
+# Shown on: PC, Android
+costs_150_points_n_toggles_night_vis = "150 pts. N toggles night vision. Cancels the 20% night bonus."
+# Shown on: PC, Android
+flashlight = "Flashlight"
+# Shown on: PC, Android
+costs_15_points_l_toggles_the_flashl = "15 pts. L toggles flashlight. Night trophies keep the 20% bonus. B switches wide/long beam."
+# Shown on: PC, Android
+advanced_binoculars = "Advanced binoculars"
+# Shown on: PC, Android
+costs_40_points_through_the_binocula = "40 pts. Outlines animals in binoculars (green, red when charging). Trophies score 40% less."
+# Shown on: PC, Android
+costs_30_points_dive_and_swim_faster = "30 pts. Faster swimming, 2x underwater sight and air supply. Trophies score 15% less."
+# Shown on: PC, Android
+normally_unlicensed_on_no_map_s_spaw = "Unlicensed/secret: not on any map's table; spawns only when picked."
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+native_to = "Native to: {0}"
+# Shown on: PC, Android
+fog_2 = "Fog"
+# Shown on: PC, Android
+regardless_of_render_distance_this_o = "Locks view distance to original game range, ignoring render distance."
+# Shown on: PC, Android
+the_mobile_game = "the mobile game"
+# Shown on: Android
+get_from_pc = "Get from PC"
+# Shown on: Android
+download_a_game_from_the_pc_laun = "Download a game from the PC launcher on your network."
+# Shown on: Android
+no_game_yet = "No game yet"
+# Shown on: 3DS
+profile_name_hint = "Profile name"
+# Shown on: 3DS
+play = "PLAY"
+# Shown on: 3DS
+trophies = "TROPHIES"
+# Shown on: 3DS
+settings = "SETTINGS"
+# Shown on: 3DS
+field_guide = "FIELD GUIDE"
+# Shown on: 3DS
+tranq_half = "Half tranq"
+# Shown on: 3DS
+tranq_full = "Full tranq"
+# Shown on: 3DS
+# width limit
+tranq_half_short = "Tranq 1/2"
+# Shown on: 3DS
+tranq = "Tranq"
+# Shown on: 3DS
+observe = "Observe"
+# Shown on: 3DS
+enter = "Enter"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+ammo_x = "x{0}"
+# Shown on: 3DS
+ammo_plus = "Ammo+"
+# Shown on: 3DS
+ambient_animals = "Ambient animals"
+# Shown on: 3DS
+random_ambients = "Random ambients (4)"
+# Shown on: 3DS
+stealth = "Stealth"
+# Shown on: 3DS
+sprites = "Sprites"
+# Shown on: 3DS
+bounded_fleeing = "Bounded fleeing (exp)"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+run_speed = "Animal run speed {0}%"
+# Shown on: 3DS
+value_auto = "AUTO"
+# Shown on: 3DS
+value_on = "ON"
+# Shown on: 3DS
+value_off = "OFF"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+record_score = "Score   {0}"
+# Shown on: 3DS
+# Arguments: {0} = {trophies:}
+record_trophies = "Trophies {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+record_kills = "Kills   {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:.0}
+record_longest = "Longest {0} m"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:}
+record_best = "Best    {0} {1}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+record_wave = "Wave    {0}"
+# Shown on: 3DS
+points_test = "Points: test (unlimited)"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:}
+points_left = "Points: {0} / {1}"
+# Shown on: 3DS
+no_calls_1 = "No calls supplied,"
+# Shown on: 3DS
+no_calls_2 = "proceed with caution"
+# Shown on: 3DS
+observer_list = "Observer: just watch"
+# Shown on: 3DS
+list_animals = "Animals"
+# Shown on: 3DS
+random_dangerous = "Random, dangerous"
+# Shown on: 3DS
+list_weapons = "Weapons"
+# Shown on: 3DS
+# Arguments: {0} = {n:}, {1} = {pen:}
+gear_ammo = "Ammo x{0}{1}"
+# Shown on: 3DS
+list_gear = "Gear"
+# Shown on: 3DS
+hint_area = "Pick a place and the time of day"
+# Shown on: 3DS
+hint_animals = "Pick the animals to hunt"
+# Shown on: 3DS
+hint_gear = "Pick weapons and gear"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+area_default = "Area {0}"
+# Shown on: 3DS
+err_pick_weapon = "Pick a weapon"
+# Shown on: 3DS
+err_pick_animal_weapon = "Pick an animal and a weapon"
+# Shown on: 3DS
+err_not_enough_points = "Not enough points"
+# Shown on: 3DS
+err_island = "Not allowed on this island"
+# Shown on: 3DS
+err_memory = "Too much for this console"
+# Shown on: 3DS
+profiles_full = "Six profiles already"
+# Shown on: 3DS
+extra_ammo_off = "Extra ammo: off"
+# Shown on: 3DS
+roam_hint = "roams; comes when picked"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+native_to_2 = "native to {0}"
+# Shown on: 3DS
+# Arguments: {0} = {name:}, {1} = {price:}
+item_price = "{0}  {1} pts"
+# Shown on: 3DS
+# Arguments: {0} = {MAX_PICKS:}, {1} = {what:}
+pick_limit = "{0} {1} at most"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}
+plan_ready_memory = "Ready. Memory {0}/{1} + {2}/{3} MiB"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:.1}
+plan_ready_dinos = "Ready. Dinos up to {0}, ambient {1}, spare {2} MiB"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+plan_also = "Also {0}"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+err_memory_drop = "Too much for this console: drop {0}"
+# Shown on: 3DS
+plan_no_secret = "No unlicensed/secret animals from map"
+# Shown on: 3DS
+# Arguments: {0} = {next:}
+plan_secret_up_to = "Up to {0}: fewer come when memory is short"
+# Shown on: 3DS
+plan_secret_none = "Unlicensed/secret: 0"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+plan_secret_n = "Unlicensed/secret: <={0}"
+# Shown on: 3DS
+tranq_half_hint = "Half tranq: ammo switch in the hunt"
+# Shown on: 3DS
+tranq_full_hint = "Full tranq: darts only"
+# Shown on: Wii U
+game_name_default = "Carnivores 2"
+# Shown on: Wii U
+subtitle = "Classic, rebuilt for Wii U"
+# Shown on: Wii U
+item_play = "> PLAY"
+# Shown on: Wii U
+item_survival = "> SURVIVAL"
+# Shown on: Wii U
+item_trophy_room = "> TROPHY ROOM"
+# Shown on: Wii U
+item_settings = "> SETTINGS"
+# Shown on: Wii U
+item_profile = "> PROFILE"
+# Shown on: Wii U
+item_field_guide = "> FIELD GUIDE"
+# Shown on: Wii U
+item_missions = "> MISSIONS"
+# Shown on: Wii U
+item_quit = "> QUIT"
+# Shown on: Wii U
+button_hunt = "Hunt"
+# Shown on: Wii U
+button_survival = "Survival"
+# Shown on: Wii U
+button_trophy_room = "Trophy room"
+# Shown on: Wii U
+button_hunter_record = "Hunter record"
+# Shown on: Wii U
+button_missions = "Missions"
+# Shown on: Wii U
+button_settings = "Settings"
+# Shown on: Wii U
+button_exit = "Exit"
+# Shown on: Wii U
+# width limit
+hint = "A: select   D-pad: move   or tap the GamePad"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}
+longest_value = "{0} ({1}, {2})"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+best_value = "{0} points ({1})"
+# Shown on: Wii U
+record_score_2 = "Score"
+# Shown on: Wii U
+record_trophies_2 = "Trophies"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+record_trophies_value = "{0} of 24"
+# Shown on: Wii U
+record_kills_hunt = "Hunt trophies"
+# Shown on: Wii U
+record_kills_survival = "Survival kills"
+# Shown on: Wii U
+record_best_wave = "Best survival wave"
+# Shown on: Wii U
+record_longest_2 = "Longest shot"
+# Shown on: Wii U
+record_best_kill = "Best trophy"
+# Shown on: Wii U
+last_kills = "Last trophies"
+# Shown on: Wii U
+# width limit
+none_yet = "None yet. Leave a hunt with + to keep its trophies."
+# Shown on: Wii U
+mode_survival = "survival"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+kill_points = "{0} pts"
+# Shown on: Wii U
+pc_ask = "X again: leave the game for your PC"
+# Shown on: Wii U
+pc_hint = "X: update this app from your PC"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+fallback_name = "Name   : {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+fallback_length_ft = "Length : about {0} ft"
+# Shown on: PC, Android
+# Arguments: {0} = {:.1}
+fallback_length_m = "Length : about {0} m"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+fallback_weight_lbs = "Weight : about {0} lbs"
+# Shown on: PC, Android
+# Arguments: {0} = {:.1}
+fallback_weight_t = "Weight : about {0} t"
+# Shown on: PC, Android
+hunting_time = "Hunting time"
+# Shown on: PC, Android
+accessory = "Accessory"
+
+[in_hunt]
+# Shown on: PC, Android
+tranquilizer_ammo = "Tranquilizer ammo"
+# Shown on: PC, Android
+half_swap_lethal_darts_in_the_hunt = "Half: swap lethal / darts in the hunt"
+# Shown on: PC, Android, Wii U
+half_tranq = "Half tranq"
+# Shown on: PC, Android, Wii U
+full_tranq = "Full tranq"
+# Shown on: PC, Android
+tap_outside_no_tranquilizer = "Tap outside: no tranquilizer"
+# Shown on: PC, Android
+h_f_esc_no_tranquilizer = "H / F, Esc: no tranquilizer"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+score_when_killed = "Trophy value: {0}"
+# Shown on: PC, Android
+tranquilizer_ammo_2 = "TRANQUILIZER AMMO"
+# Shown on: PC, Android
+half_lethal_rounds_and_darts_swapped = "HALF: LETHAL ROUNDS AND DARTS, SWAPPED IN THE HUNT"
+# Shown on: PC, Android
+full_darts_only_as_the_original = "FULL: DARTS ONLY (CLASSIC)"
+# Shown on: PC, Android
+half_tranq_2 = "HALF TRANQ"
+# Shown on: PC, Android
+full_tranq_2 = "FULL TRANQ"
+# Shown on: PC, Android
+left_right_choose_a_answer_b_no_tran = "LEFT/RIGHT CHOOSE   [A] ANSWER   [B] NO TRANQUILIZER"
+# Shown on: PC, Android
+a_answer_b_no_tranquilizer = "[A] ANSWER   [B] NO TRANQUILIZER"
+# Shown on: PC, Android
+left_right_enter_or_h_f_answer_esc_n = "LEFT/RIGHT, ENTER OR H / F ANSWER   ESC NO TRANQUILIZER"
+# Shown on: PC, Android
+tap_outside_no_tranquilizer_2 = "TAP OUTSIDE: NO TRANQUILIZER"
+# Shown on: PC, Android
+paused = "Paused"
+# Shown on: PC, Android
+options = "OPTIONS"
+# Shown on: PC, Android
+# width limit
+tap = "Tap"
+# Shown on: PC, Android
+# width limit
+mark = "Mark"
+# Shown on: PC, Android
+# width limit
+relocate = "Relocate"
+# Shown on: PC, Android, 3DS
+# width limit
+go = "Go"
+# Shown on: PC, Android
+# width limit
+map = "MAP"
+# Shown on: PC, Android
+# width limit
+close = "Close"
+# Shown on: PC, Android
+# width limit
+r_stick = "R-stick"
+# Shown on: PC, Android
+# width limit
+pointer = "Pointer"
+# Shown on: PC, Android
+# width limit
+d_pad_r_stick = "D-pad / R-stick"
+# Shown on: PC, Android
+# width limit
+move = "Move"
+# Shown on: PC, Android
+# width limit
+mouse = "Mouse"
+# Shown on: PC, Android
+# width limit
+click = "Click"
+# Shown on: PC, Android
+# width limit
+enter = "Enter"
+# Shown on: PC, Android
+# width limit
+tab = "Tab"
+# Shown on: PC, Android
+# width limit
+wheel = "Wheel"
+# Shown on: PC, Android
+# width limit
+zoom = "Zoom"
+# Shown on: PC, Android
+# width limit
+right_drag = "Right-drag"
+# Shown on: PC, Android
+# width limit
+pan = "Pan"
+# Shown on: PC, Android
+# width limit
+home = "Home"
+# Shown on: PC, Android
+# width limit
+full_map = "Full map"
+# Shown on: PC, Android
+# width limit
+map_2 = "Map"
+# Shown on: PC, Android, 3DS
+# width limit
+binoculars = "Binoculars"
+# Shown on: PC, Android
+# width limit
+next_gun_hold_choose = "Next gun (hold: choose)"
+# Shown on: PC, Android
+# width limit
+next_call_hold_choose = "Next call (hold: choose)"
+# Shown on: PC, Android, 3DS
+# width limit
+jump = "Jump"
+# Shown on: PC, Android, 3DS
+# width limit
+crouch = "Crouch"
+# Shown on: PC, Android
+# width limit
+weapon_hold_choose = "Weapon (hold: choose)"
+# Shown on: PC, Android
+# width limit
+call_hold_choose = "Call (hold: choose)"
+# Shown on: PC, Android
+# width limit
+l_stick_click = "L stick click"
+# Shown on: PC, Android
+# width limit
+sprint = "Sprint"
+# Shown on: PC, Android
+# width limit
+d_pad_down = "D-pad down"
+# Shown on: PC, Android
+# width limit
+next_call = "Next call"
+# Shown on: PC, Android
+# width limit
+d_pad_up = "D-pad up"
+# Shown on: PC, Android
+exit_menu = "Exit menu"
+# Shown on: PC, Android
+resume = "Resume"
+# Shown on: PC, Android
+back = "Back"
+# Shown on: PC, Android
+start = "Start"
+# Shown on: PC, Android
+select = "Select"
+# Shown on: PC, Android
+start_select = "Start / Select"
+# Shown on: PC, Android
+esc = "Esc"
+# Shown on: PC, Android
+p_esc = "P / Esc"
+# Shown on: PC, Android, 3DS
+pause = "Pause"
+# Shown on: PC, Android
+pause_esc = "Pause / Esc"
+# Shown on: PC, Android, 3DS
+leave = "Leave"
+# Shown on: PC, Android
+restart = "Restart"
+# Shown on: PC, Android
+main_menu = "Main menu"
+# Shown on: PC, Android
+new_hunt = "New hunt"
+# Shown on: PC, Android
+restart_2 = "RESTART"
+# Shown on: PC, Android
+escape = "ESCAPE!"
+# Shown on: PC, Android
+resume_2 = "RESUME"
+# Shown on: PC, Android
+# width limit
+menu = "MENU"
+# Shown on: PC, Android
+again = "AGAIN"
+# Shown on: PC, Android
+settings = "SETTINGS"
+flying = "Flying"
+walking = "Walking"
+time_stopped = "Time stopped"
+time_going = "Time going"
+# Shown on: PC, Android
+a_twice = "A twice"
+# Shown on: PC, Android, 3DS
+fly = "Fly"
+# Shown on: PC, Android
+stop_resume_time = "Stop / resume time"
+# Shown on: PC, Android
+firing_mode = "Firing mode"
+# Shown on: PC, Android
+beam = "Beam"
+# Shown on: PC, Android
+stop_time = "Stop time"
+# Shown on: PC, Android
+lethal_tranq = "Lethal / tranq"
+# Shown on: PC, Android
+r_stick_click = "R stick click"
+# Shown on: PC, Android
+hold_breath = "Hold breath"
+# Shown on: PC, Android
+left_ctrl = "Left Ctrl"
+# Shown on: PC, Android
+r_stick_tap = "R stick tap"
+# Shown on: PC, Android
+lights = "Lights"
+# Shown on: PC, Android, Wii U
+night_vision = "Night vision"
+# Shown on: PC, Android, Wii U
+flashlight = "Flashlight"
+# Shown on: PC, Android
+nv = "nv"
+# Shown on: PC, Android
+light = "light"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+n_night_vision = "N: Night vision {0}"
+# Shown on: PC, Android
+on = "On"
+# Shown on: PC, Android
+off = "Off"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+teleporting_in_s = "Teleporting in {0}s"
+# Arguments: {0} = {:}
+teleport_ready_in_s = "Teleport ready in {0}s"
+# Shown on: PC, Android
+relocate_go_to_the_circle = "Relocate: go to the circle"
+# Shown on: PC, Android
+enter_teleport_to_the_circle = "Enter: teleport to the circle"
+# Shown on: PC, Android
+tap_a_spot_to_relocate_to = "Tap a spot to relocate to"
+# Shown on: PC, Android
+click_a_spot_to_teleport_to = "Click a spot to teleport to"
+# Shown on: PC, Android
+# width limit
+relocate_2 = "RELOCATE"
+# Shown on: PC, Android
+# width limit
+fire = "FIRE"
+# Shown on: PC, Android
+# width limit
+bino = "BINO"
+# Shown on: PC, Android
+# width limit
+call = "CALL"
+# Shown on: PC, Android
+# width limit
+exit = "EXIT"
+# Shown on: PC, Android
+map_3 = "map"
+# Shown on: PC, Android
+empty = "empty"
+# Shown on: PC, Android
+choose_a_call = "Choose a call"
+# Shown on: PC, Android
+choose_a_weapon = "Choose a weapon"
+# Shown on: PC, Android
+stick_d_pad_choose_a_release_tak = "Stick / D-pad: choose, A / release: take"
+# Shown on: PC, Android
+up_down_or_1_9_enter_or_let_go_t = "Up/Down or 1-9, Enter (or let go) to take, Esc"
+# Shown on: PC, Android
+swap_lethal_tranq = "Swap lethal / tranq"
+# Shown on: PC, Android
+change_flashlight_beam = "Change flashlight beam"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+call_2 = "Call {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {name:}
+name = "{0}. {1}"
+# Shown on: PC, Android
+the_hunt_begins_at_a_green_ring = "The hunt begins. At a green ring, tap MENU"
+# Shown on: PC, Android
+# Arguments: {0} = {key:}
+the_hunt_begins_key_calls_the_sh = "The hunt begins. {0} calls the ship"
+# Shown on: PC, Android
+hardcore_hunt_click_where_to_be = "Hardcore hunt: click drop-off zone"
+# Shown on: PC, Android
+tap_menu_to_escape = "Tap MENU to escape"
+# Shown on: PC, Android
+# Arguments: {0} = {key:}
+press_key_to_escape = "Press {0} to escape"
+# Shown on: PC, Android
+# Arguments: {0} = {gap:.0}
+click_the_pickup_zone_at_least_g = "Click the pickup zone (at least {0}m from the drop-off)"
+# Shown on: PC, Android
+leaving_this_way_forfeits_the_hu = "Leaving this way forfeits the hunt: trophies and points are lost"
+# Shown on: PC, Android
+extract_through_the_green_ring_t = "Extract through the green ring to keep them"
+# Shown on: PC, Android
+# Arguments: {0} = {key:}
+extract_through_the_green_ring_k = "Extract through the green ring ({0}) to keep them"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+ship_arrives_in_s = "Ship arrives in {0}s"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+ship_at_the_pickup_zone_leaves_i = "Ship at the pickup zone: leaves in {0}s"
+# Arguments: {0} = {:}
+ship_ready_in_s = "Ship ready in {0}s"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+ammo_0_m = "AMMO {0}m"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+dodge_in_s = "Dodge in {0}s"
+# Shown on: PC, Android
+# Arguments: {0} = {d:}
+knife_d = "KNIFE   {0}"
+# Shown on: PC, Android
+knife = "KNIFE"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+dodge = "{0}: dodge"
+# Shown on: PC, Android, Wii U
+trophy = "Trophy!"
+# Shown on: PC, Android
+teleporting = "Teleporting..."
+# Shown on: PC, Android
+tap_the_map_to_choose_a_spot = "Tap the map to choose a spot"
+# Shown on: PC, Android
+eaten = "eaten"
+# Shown on: PC, Android
+drowned = "drowned"
+# Shown on: PC, Android
+fell = "fell"
+# Shown on: PC, Android
+killed = "killed"
+# Shown on: PC, Android
+# Arguments: {0} = {how:}, {1} = {name:}
+you_were_how_by_name = "You were {0} by {1}."
+# Shown on: PC, Android
+# Arguments: {0} = {how:}
+you_were_how = "You were {0}."
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+seconds_left = "{0} seconds left"
+# Shown on: PC, Android, 3DS
+dawn = "DAWN"
+# Shown on: PC, Android, 3DS
+day = "DAY"
+# Shown on: PC, Android, 3DS
+night = "NIGHT"
+# Shown on: PC, Android
+# width limit
+animal = "ANIMAL"
+# Shown on: PC, Android
+# width limit
+weapon = "WEAPON"
+# Shown on: PC, Android
+# width limit
+range = "RANGE"
+# Shown on: PC, Android
+# width limit
+trophy_2 = "TROPHY"
+# Shown on: PC, Android
+# width limit
+points = "POINTS"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {n:}
+of_n = "{0}-{1} OF {2}"
+# Shown on: PC, Android
+tap_a_button_drag_the_list_to_sc = "TAP A BUTTON   DRAG THE LIST TO SCROLL"
+# Shown on: PC, Android
+tap_a_button = "TAP A BUTTON"
+# Shown on: PC, Android
+pause_2 = "PAUSE"
+# Shown on: PC, Android
+a_select_b_resume_start_pause = "[A] SELECT   [B] RESUME   [START] PAUSE"
+# Shown on: PC, Android
+# Arguments: {0} = {pause:}
+enter_select_esc_resume_pause_pa = "ENTER SELECT   ESC RESUME   {0} PAUSE   Y LEAVE   R RESTART"
+# Shown on: PC, Android
+# Arguments: {0} = {again:}
+a_select_y_again_b_exit_d_pad_up = "[A] SELECT   [Y] {0}   [B] EXIT   D-PAD UP/DOWN SCROLL"
+# Shown on: PC, Android
+# Arguments: {0} = {again:}
+enter_select_r_again_esc_exit_up = "ENTER SELECT   R {0}   ESC EXIT   UP/DOWN SCROLL"
+# Shown on: PC, Android
+a_select_b_back = "[A] SELECT   [B] BACK"
+# Shown on: PC, Android
+enter_select_esc_back = "ENTER SELECT   ESC BACK"
+# Shown on: PC, Android
+retry = "RETRY"
+# Shown on: PC, Android
+try_again = "TRY AGAIN"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.0}
+range_0_ft = "Range: {0} ft"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {range:.0}
+range_range_0_m = "Range: {0} m"
+# Arguments: {0} = {:}
+teleporting_in = "Teleporting in {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:.2}
+weight_2_t = "Weight: {0}t"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+distance_ft = "Distance: {0}ft"
+# Shown on: PC, Android, 3DS
+# Arguments: {0} = {:.2}
+weight_2_t_2 = "Weight: {0}T"
+# Shown on: PC, Android, 3DS
+# Arguments: {0} = {:}
+distance_m = "Distance: {0}m"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+call_n = "Call: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {score:}, {1} = {night_bonus:}
+score_points_night_night_bonus = "+{0} points (night +{1}%)"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {score:}
+score_points = "+{0} points"
+# Shown on: PC, Android, Wii U
+tranquilized_25_no_trophy = "Tranquilized (+25%, no trophy)"
+# Shown on: PC, Android, Wii U
+killed_2 = "Killed"
+# Shown on: PC, Android
+# width limit
+area_map = "AREA MAP"
+# Shown on: PC, Android
+tranquilized = "TRANQUILIZED"
+tranquilizer_darts_loaded = "Tranquilizer darts loaded"
+lethal_rounds_loaded = "Lethal rounds loaded"
+no_lethal_rounds_left = "No lethal rounds left"
+no_darts_left = "No darts left"
+transportation_cancelled = "Transportation cancelled."
+the_hunt_is_under_way = "The hunt is under way"
+no_ground_to_stand_on = "No ground to stand on there"
+# Arguments: {0} = {:}
+too_close_to_the_drop = "Too close to the drop-off: at least {0}m away"
+ammunition_collected = "Ammunition collected"
+no_ship_to_call = "No ship to call"
+the_ship_is_on_its = "The ship is on its way"
+the_ship_is_at_the = "The ship is at the pickup zone"
+the_ship_is_busy = "The ship is busy"
+# Arguments: {0} = {:}
+ship_called_at_the_pickup = "Ship called: at the pickup zone in {0}s"
+# Arguments: {0} = {:}
+the_ship_is_at_the_2 = "The ship is at the pickup zone for {0}s"
+extracted = "Extracted"
+# Arguments: {0} = {:}
+the_ship_left_ready_again = "The ship left. Ready again in {0}s"
+the_ship_left = "The ship left"
+no_teleporting_here = "No teleporting here"
+already_teleporting = "Already teleporting"
+teleported = "Teleported"
+no_weapon = "No weapon"
+# Shown on: 3DS
+# Arguments: {0} = {:.1}, {1} = {:}
+ready_status = "ready in {0} s, {1} animals"
+# Shown on: 3DS
+teleporting_2 = "Teleporting"
+# Shown on: 3DS
+teleporting_5s = "Teleporting in 5 seconds"
+# Shown on: 3DS
+leave_start = "LEAVE (START)"
+# Shown on: 3DS
+switch = "Switch"
+# Shown on: 3DS
+ammo_kind_tranq = "tranq"
+# Shown on: 3DS
+ammo_kind_lethal = "lethal"
+# Shown on: 3DS
+mode = "Mode"
+# Shown on: 3DS
+mode_full = "full"
+# Shown on: 3DS
+mode_semi = "semi"
+# Shown on: 3DS
+walk = "Walk"
+# Shown on: 3DS
+time_stop = "Stop"
+# Shown on: 3DS
+time_label = "time"
+# Shown on: 3DS
+confirm = "Confirm"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+teleport_in = "Teleport in {0}s"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+teleport_cooldown = "Teleport: {0}s"
+# Shown on: 3DS
+confirm_or_tap = "Confirm, or tap elsewhere"
+# Shown on: 3DS
+tap_map_teleport = "Tap the map: teleport"
+# Shown on: 3DS
+dead = "You are dead..."
+# Shown on: 3DS
+underwater = "Underwater"
+# Shown on: 3DS
+running = "Running"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+get_ready_kills = "Get ready  Kills: {0}"
+# Shown on: 3DS
+# Arguments: {0} = {n:}, {1} = {:}
+wave_kills = "Wave {0}  Kills: {1}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+bagged = "Trophies: {0}"
+# Shown on: 3DS
+ammo = "Ammo"
+# Shown on: 3DS
+bino_short = "Bino"
+# Shown on: 3DS
+wait = "Wait"
+# Shown on: 3DS
+binocs = "Binocs"
+# Shown on: 3DS
+leave_prompt = "Leave? A yes, B no"
+# Shown on: 3DS
+start_leave = "START: leave"
+# Shown on: 3DS
+paused_2 = "PAUSED"
+# Shown on: 3DS
+select_resume = "SELECT to resume"
+# Shown on: 3DS
+hint_fire = "Fire"
+# Shown on: 3DS
+hint_holster = "Holster"
+# Shown on: 3DS
+hint_next_gun = "Next gun"
+# Shown on: 3DS
+hint_call = "Call"
+# Shown on: 3DS
+hint_jump_hold_crouch = "Jump, hold: Crouch"
+# Shown on: 3DS
+hint_run_crouch = "Run/Crouch"
+# Shown on: 3DS, Wii U
+hint_menu = "Menu"
+# Shown on: 3DS, Wii U
+no_free_stand = "No free stand that way"
+# Shown on: 3DS
+trophy_locked = "Locked: D-Pad Right to unlock"
+# Shown on: 3DS
+ammo_refilled = "Ammo refilled"
+# Shown on: 3DS
+debrief_not_saved = "The hunt was not saved."
+# Shown on: 3DS
+# Arguments: {0} = {:}
+debrief_saved = "Saved. Score {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+debrief_survived = "Survived to wave {0}"
+# Shown on: 3DS
+debrief_died = "You died. Nothing was saved."
+# Shown on: 3DS
+debrief_forfeited = "Hunt forfeited. Nothing was saved."
+# Shown on: 3DS
+exit_hint_menu = "A = yes   B = main menu"
+# Shown on: 3DS
+exit_hint_no = "A = yes   B = no"
+# Shown on: 3DS
+leave_title = "Leave the hunt?"
+# Shown on: 3DS
+restart_hint = "Y = restart (this hunt isn't saved)"
+# Shown on: 3DS
+status_menu_restart = "A/B: menu  Y: restart"
+# Shown on: 3DS
+status_leave = "Leave? A yes, B no, Y restart"
+# Shown on: 3DS
+# Arguments: {0} = {score:}
+saved_score = "Saved. Score {0}"
+# Shown on: 3DS
+# Arguments: {0} = {score:}
+not_saved_score = "Not saved yet. Score {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:}
+survived_kills = "Survived to wave {0}, {1} kills"
+# Shown on: Wii U
+gear_camouflage = "Camouflage"
+# Shown on: Wii U
+gear_radar = "Radar"
+# Shown on: Wii U
+gear_cover_scent = "Cover scent"
+# Shown on: Wii U
+gear_double_ammo = "Double ammo"
+# Shown on: Wii U
+gear_night_vision = "Night vision (150)"
+# Shown on: Wii U
+gear_flashlight = "Flashlight (15)"
+# Shown on: Wii U
+gear_key_cover_scent = "Cover Scent"
+# Shown on: Wii U
+gear_key_double_ammo = "Double Ammo"
+# Shown on: Wii U
+time_dawn = "Dawn"
+# Shown on: Wii U
+time_day = "Day"
+# Shown on: Wii U
+time_night = "Night"
+# Shown on: Wii U
+err_night_points = "Not enough points for night equipment"
+# Shown on: Wii U
+err_pick_weapon = "Pick a weapon"
+# Shown on: Wii U
+err_pick_animal = "Pick at least one animal to hunt"
+# Shown on: Wii U
+err_island = "Not allowed on this island"
+# Shown on: Wii U
+err_pick_weapon_observer = "Pick a weapon, or Observer mode"
+# Shown on: Wii U
+err_too_many = "Too many animals for one hunt: pick fewer"
+# Shown on: Wii U
+loading = "Loading hunt..."
+# Shown on: Wii U
+setup_title = "Hunt setup"
+# Shown on: Wii U
+setup_area = "HUNT SETUP // AREA"
+# Shown on: Wii U
+setup_targets = "HUNT SETUP // TARGETS"
+# Shown on: Wii U
+setup_gear = "HUNT SETUP // ARMS & GEAR"
+# Shown on: Wii U
+tab_animals = "Animals"
+# Shown on: Wii U
+tab_area_caps = "AREA"
+# Shown on: Wii U
+tab_targets_caps = "TARGETS"
+# Shown on: Wii U
+# width limit
+tab_gear_caps = "ARMS & GEAR"
+# Shown on: Wii U
+tab_area = "Area"
+# Shown on: Wii U
+tab_gear = "Weapons & gear"
+# Shown on: Wii U
+tranq_half = "Tranquilizer (half)"
+# Shown on: Wii U
+tranq = "Tranquilizer"
+# Shown on: Wii U
+observer = "Observer mode"
+# Shown on: Wii U
+button_hunt = "Hunt!"
+# Shown on: Wii U
+summary_observer = "observer"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+summary_weapons = "{0} weapon{1}"
+# Shown on: Wii U
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}, {4} = {:}
+summary_line = "{0} - {1} - {2} animal{3} - {4}"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {k:.2}
+earnings = "{0}  //  EARNINGS x{1}"
+# Shown on: Wii U
+# width limit
+hint_setup = "A: pick   B: back   L/R: page   +: start the hunt"
+# Shown on: Wii U
+# width limit
+hint_setup_caps = "A: PICK   B: BACK   L/R: PAGE   +: DEPLOY"
+# Shown on: Wii U
+help_night_vision = "Night gear. Right stick toggles night vision. Costs 150 loadout pts."
+# Shown on: Wii U
+help_flashlight = "Night gear. Left stick toggles flashlight. Costs 15 loadout pts."
+# Shown on: Wii U
+death_title = "You were killed"
+# Shown on: Wii U
+death_subtitle = "Your hunt has ended"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+death_stats = "Shots {0}   Trophies {1}"
+# Shown on: Wii U
+button_restart = "Restart hunt"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+hud_night_vision = "Night vision {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+hud_flashlight = "Flashlight {0}"
+# Shown on: Wii U
+notice_locked = "Locked: Y to unlock it first"
+# Shown on: Wii U
+tv_tab_areas = "AREAS"
+# Shown on: Wii U
+# Arguments: {0} = {number:}
+area_fallback = "Area {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+weapon_fallback = "Weapon {0}"
+# Shown on: Wii U
+# Arguments: {0} = {score:}, {1} = {bonus:}
+kill_points_night = "+{0} points (night +{1}%)"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+evacuation = "{0}   {1} seconds left"
+# Shown on: Wii U
+leaving = "Leaving the hunt..."
+# Shown on: Wii U
+# width limit
+exit_prompt = "Leave the hunt?   A: yes   B: no   Y: restart"
+# Shown on: Wii U
+# width limit
+paused_3 = "Paused   D-pad Right: resume   +: leave"
+# Shown on: Wii U
+hint_zr = "ZR "
+# Shown on: Wii U
+hint_fire_2 = "Fire   "
+# Shown on: Wii U
+hint_zl = "ZL "
+# Shown on: Wii U
+hint_holster_2 = "Holster   "
+# Shown on: Wii U
+hint_y = "Y "
+# Shown on: Wii U
+hint_next_gun_2 = "Next gun   "
+# Shown on: Wii U
+hint_x = "X "
+# Shown on: Wii U
+hint_call_2 = "Call   "
+# Shown on: Wii U
+hint_down = "Down "
+# Shown on: Wii U
+hint_animal = "Animal   "
+# Shown on: Wii U
+hint_a = "A "
+# Shown on: Wii U
+hint_jump = "Jump   "
+# Shown on: Wii U
+hint_b = "B "
+# Shown on: Wii U
+hint_sprint = "Sprint   "
+# Shown on: Wii U
+hint_up = "Up "
+# Shown on: Wii U
+hint_crouch = "Crouch   "
+# Shown on: Wii U
+hint_r = "R "
+# Shown on: Wii U
+hint_map = "Map   "
+# Shown on: Wii U
+hint_plus = "+ "
+
+[survival]
+# Shown on: PC, Android
+survive = "SURVIVE"
+# Shown on: PC, Android, 3DS
+classic = "CLASSIC"
+# Shown on: PC, Android, 3DS
+modded = "MODDED"
+# Shown on: PC, Android
+hardcore = "HARDCORE"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+best_wave = "Best wave: {0}"
+# Shown on: PC, Android
+mount_ravan = "Mount Ravan"
+# Shown on: PC, Android
+wave_animals = "Wave animals"
+# Shown on: PC, Android
+shotgun_only = "Shotgun only"
+# Shown on: PC, Android
+random_dangerous = "Random, dangerous"
+# Shown on: PC, Android
+classic_survival = "CLASSIC SURVIVAL"
+# Shown on: PC, Android
+modded_survival = "MODDED SURVIVAL"
+# Shown on: PC, Android
+hardcore_survival = "HARDCORE SURVIVAL"
+# Shown on: PC, Android
+survival_click_to_change_the_kind = "Survival (click to switch mode)."
+# Shown on: PC, Android
+waves_of_dangerous_animals_picked = "Waves of dangerous animals, picked"
+# Shown on: PC, Android
+at_random_come_for_you_more_each = "at random, come for you, more each"
+# Shown on: PC, Android
+wave_in_mount_ravan_s_ravine_health = "wave, in Mount Ravan's ravine. Health and"
+# Shown on: PC, Android
+ammunition_come_back_between_waves = "ammunition come back between waves."
+# Shown on: PC, Android
+free_no_trophies_or_score = "Free; no score, kills only."
+# Shown on: PC, Android
+budget_twice_cheapest_attacker_10_pe = "Budget: twice cheapest attacker; +10% per round."
+# Shown on: PC, Android
+classic_base_game_animals_only = "Classic: base-game animals only."
+# Shown on: PC, Android
+modded_all_eligible_installed_animal = "Modded: all eligible installed animals."
+# Shown on: PC, Android
+flight_plan_filed_survival_zone = "> FLIGHT PLAN FILED: SURVIVAL ZONE"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+protocol = "> PROTOCOL: {0}"
+# Shown on: PC, Android
+no_extraction_scheduled = "> NO EXTRACTION SCHEDULED"
+# Shown on: PC, Android
+dropship_departing = "> DROPSHIP DEPARTING..."
+# Shown on: PC, Android, Wii U
+get_ready = "Get ready"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:}
+wave = "Wave {0}"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:}
+kills = "Kills: {0}"
+# Shown on: PC, Android
+survival_needs_a_loaded_animal_t = "Survival needs a loaded animal that can attack"
+# Shown on: PC, Android, 3DS
+survival_needs_a_weapon = "Survival needs a weapon"
+classic_survival_2 = "Classic survival"
+modded_survival_2 = "Modded survival"
+hardcore_survival_2 = "Hardcore survival"
+no_eligible_animal_fits_this = "No eligible animal fits this wave budget"
+no_scripted_wave_has_an = "No scripted wave has an animal in this game"
+survival_spawn_blocked_retrying = "Survival spawn blocked; retrying"
+# Arguments: {0} = {n:}, {1} = {:}
+wave_points = "Wave {0} ({1} points)"
+# Arguments: {0} = {n:}
+wave_2 = "Wave {0}"
+# Shown on: 3DS
+pick_title = "Which survival?"
+# Shown on: 3DS
+tap_elsewhere = "Tap elsewhere to go back"
+# Shown on: 3DS
+default_summary = "Survival: Mount Ravan, daylight, shotgun"
+# Shown on: 3DS
+err_attacker = "Survival needs an attacking animal"
+# Shown on: 3DS
+err_no_dangerous = "No dangerous animal fits"
+# Shown on: 3DS
+focus_classic = "Stock animals; menu prices, +10% per wave"
+# Shown on: 3DS
+focus_modded = "All eligible animals; menu prices, +10% per wave"
+# Shown on: 3DS
+err_area = "Survival needs an area"
+# Shown on: Wii U
+kind_classic = "Classic"
+# Shown on: Wii U
+kind_modded = "Modded"
+# Shown on: Wii U
+help_classic = "Stock animals. Budget starts at twice the cheapest attacker; +10% per round."
+# Shown on: Wii U
+help_modded = "All eligible animals. Budget starts at twice the cheapest attacker; +10% per round."
+# Shown on: Wii U
+err_no_dangerous_2 = "No dangerous animals available for survival"
+# Shown on: Wii U
+err_too_many = "Too many animals in this game for survival"
+# Shown on: Wii U
+err_needs_area = "Survival needs an area and a weapon"
+# Shown on: Wii U
+loading = "Loading survival..."
+# Shown on: Wii U
+setup_title = "Choose survival mode"
+# Shown on: Wii U
+setup_select = "SURVIVAL // SELECT"
+# Shown on: Wii U
+tab_waves = "Waves"
+# Shown on: Wii U
+# width limit
+summary_fixed = "Mount Ravan ravine - daylight - shotgun only"
+# Shown on: Wii U
+# width limit
+hint_select = "A: start selected mode   B: back"
+# Shown on: Wii U
+# width limit
+hint_select_caps = "A: START SELECTED MODE   B: BACK"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+kind_title = "{0} survival"
+# Shown on: Wii U
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}
+death_stats = "Survived to wave {0}   Shots {1}   Kills {2}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+ended_wave = "Survival ended at wave {0}"
+# Shown on: Wii U
+# Arguments: {0} = {wave:}, {1} = {kills:}, {2} = {:}
+ended_notice = "Survival ended at wave {0}, {1} kill{2}"
+# Shown on: Wii U
+# width limit
+exit_prompt = "End survival?   A: yes   B: no   Y: restart"
+
+[missions]
+# Shown on: PC, Android
+no_gear = "NO GEAR"
+# Shown on: PC, Android
+locked_clear_every_easy_mission = "LOCKED: CLEAR EVERY EASY MISSION"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+locked_complete_first = "LOCKED: COMPLETE {0} FIRST"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+unlock_pts = "UNLOCK {0} PTS"
+# Shown on: PC, Android
+free = "FREE"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:02}
+best = "BEST {0}:{1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+pts = "{0} PTS"
+# Shown on: PC, Android
+# Arguments: {0} = {:.1}
+m = "{0} M"
+done = "DONE"
+# Shown on: PC, Android, 3DS
+easy = "EASY"
+# Shown on: PC, Android, 3DS
+hard = "HARD"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+unlock_for_pts_account = "UNLOCK FOR {0} PTS   (ACCOUNT {1})"
+# Shown on: PC, Android
+# Arguments: {0} = {mark:}
+hide_next_time = "{0} HIDE NEXT TIME"
+# Shown on: PC, Android
+unlock = "UNLOCK"
+# Shown on: PC, Android
+cancel = "CANCEL"
+# Shown on: PC, Android
+no_kills_to_make = "No trophies needed"
+# Shown on: PC, Android
+no_time_limit = "No time limit"
+# Shown on: PC, Android
+no_exit_the_kills_end_it = "No exit: trophies end it"
+exit_open = "Exit: open"
+# Shown on: PC, Android
+exit_once_the_kills_are_met = "Exit: opens after trophies"
+any_of_its_animals = "any of its animals"
+# Arguments: {0} = {who:}, {1} = {:}, {2} = {:}
+kill_who = "Hunt {0}: {1}/{2}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+time_of = "Time {0} of {1}"
+# Arguments: {0} = {:}
+gear = "Gear: {0}"
+mission_complete = "Mission complete"
+time_is_up = "Time is up"
+kills_none_needed = "Trophies: none"
+# Arguments: {0} = {:}, {1} = {:}
+time_of_2 = "Time: {0} of {1}"
+time_no_limit = "Time: no limit"
+# Arguments: {0} = {:}, {1} = {:}
+entries_exits = "Entries {0}  Exits {1}"
+any = "any"
+# Arguments: {0} = {:}
+guns = "Guns: {0}"
+exit_shut_until_the_kills = "Exit: locked until trophies met"
+# Shown on: 3DS
+lock_easy_first = "FINISH THE EASY ONES"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+lock_requires = "NEEDS {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+need_points = "NEED {0} POINTS"
+# Shown on: 3DS
+# Arguments: {0} = {f:}
+keep_points = "KEEP {0} POINTS FOR A HUNT"
+# Shown on: 3DS
+not_saved = "NOT SAVED YET, WILL RETRY"
+# Shown on: 3DS
+cannot_start = "CANNOT START HERE"
+# Shown on: 3DS
+too_much = "TOO MUCH FOR THIS CONSOLE"
+# Shown on: 3DS
+header = "DHC-OS // MISSIONS"
+# Shown on: 3DS
+none_here = "NO MISSIONS HERE"
+# Shown on: 3DS
+no_image = "NO IMAGE ON FILE"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:02}
+done_time = "DONE {0}:{1}"
+# Shown on: 3DS
+status_failed = "FAILED"
+# Shown on: 3DS
+status_not_done = "NOT DONE"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:02}
+limit_time = "LIMIT {0}:{1}"
+# Shown on: 3DS
+no_time_limit_2 = "NO TIME LIMIT"
+# Shown on: 3DS
+any_2 = "ANY"
+# Shown on: 3DS
+kill_label = "HUNT"
+# Shown on: 3DS
+carry_label = "CARRY"
+# Shown on: 3DS
+title = "MISSIONS"
+# Shown on: 3DS
+none_on_tab = "NONE ON THIS TAB"
+# Shown on: 3DS
+l_back = "L BACK"
+# Shown on: 3DS
+up = "UP"
+# Shown on: 3DS
+down = "DOWN"
+# Shown on: 3DS
+locked = "LOCKED"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}
+unlock_for = "UNLOCK FOR {0} PTS"
+# Shown on: 3DS
+a_unlock = "A  UNLOCK"
+# Shown on: 3DS
+b_cancel = "B  CANCEL"
+# Shown on: 3DS
+button_mission = "Mission"
+# Shown on: Wii U
+button_back = "BACK"
+# Shown on: Wii U
+err_too_many = "Too many animals in this mission for one hunt"
+# Shown on: Wii U
+header_2 = "Missions"
+# Shown on: Wii U
+tab_easy = "Easy"
+# Shown on: Wii U
+tab_hard = "Hard"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+points = "Points: {0}"
+# Shown on: Wii U
+none = "none"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+done_time_2 = "DONE  {0}"
+# Shown on: Wii U
+lock_easy_first_2 = "Finish every easy mission first"
+# Shown on: Wii U
+# Arguments: {0} = {id:}
+lock_requires_2 = "Needs mission {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+unlock_cost = "Unlock for {0} pts"
+# Shown on: Wii U
+failed = "FAILED: try again"
+# Shown on: Wii U
+open = "Open"
+# Shown on: Wii U
+back = "Back"
+# Shown on: Wii U
+# width limit
+hint = "A: play or unlock   B: back   Left/Right or L/R: easy and hard   Up/Down: rows"
+# Shown on: Wii U
+unlock_title = "Unlock this mission"
+# Shown on: Wii U
+# Arguments: {0} = {cost:}, {1} = {score:}
+unlock_cost_line = "Cost {0} points of your {1}"
+# Shown on: Wii U
+hide_next = "Hide next time   (X)"
+# Shown on: Wii U
+button_unlock = "Unlock (A)"
+# Shown on: Wii U
+button_cancel = "Cancel (B)"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+complete = "Mission complete in {0}"
+# Shown on: Wii U
+# width limit
+failed_notice = "Mission failed: try again from the Missions page"
+
+[multiplayer]
+# Shown on: PC, Android
+c2rs_hunt = "C2RS Hunt"
+# Shown on: PC, Android
+pick_a_lan_host_or_enter_an_address = "Pick a LAN host or enter an address."
+# Shown on: PC, Android
+# Arguments: {0} = {why:}
+multiplayer_unavailable = "Multiplayer unavailable: {0}."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+lan_discovery_unavailable = "LAN discovery unavailable: {0}"
+# Shown on: PC, Android
+hunter = "Hunter"
+# Shown on: PC, Android
+# Arguments: {0} = {port:}
+hosting_on_port = "Hosting on port {0}."
+# Shown on: PC, Android
+connecting_as_hunter = "Connecting as hunter..."
+# Shown on: PC, Android
+connecting_as_observer = "Connecting as observer..."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+host_error = "Host error: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+lobby_remote_hunters = "Lobby ({0} remote hunters)"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+hunter_error = "Hunter error: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {msg:}
+session_ended = "Session ended: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}, {1} = {:.0}, {2} = {:.1}
+hunter_rtt_ms_loss = "Hunter: {0} - RTT {1}ms, loss {2}%"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}
+hunter_2 = "Hunter: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+observer_error = "Observer error: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}, {1} = {:.0}, {2} = {:.1}
+observer_rtt_ms_loss = "Observer: {0} - RTT {1}ms, loss {2}%"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}
+observer = "Observer: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+chat_failed = "Chat failed: {0}"
+# Shown on: PC, Android
+refreshing_lan_hosts = "Refreshing LAN hosts..."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+connect_failed = "Connect failed: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+host_failed = "Host failed: {0}"
+# Shown on: PC, Android
+left_session = "Left session."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+start_hunt_failed = "Start hunt failed: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+hunter_is_ready = "hunter {0} is ready"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+hunter_is_not_ready = "hunter {0} is not ready"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+ready_failed = "Ready failed: {0}"
+# Shown on: PC, Android
+multiplayer = "MULTIPLAYER"
+# Shown on: PC, Android
+join_lan = "JOIN / LAN"
+# Shown on: PC, Android
+host = "HOST"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:.0}, {2} = {:.0}
+ms = "{0} ({1}ms {2}%)"
+# Shown on: PC, Android
+invalid_address_expected_ip_or_ip_po = "Invalid address (expected IP or IP:PORT)."
+# Shown on: PC, Android
+lan_sessions = "LAN SESSIONS"
+# Shown on: PC, Android
+refresh = "REFRESH"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}, {4} = {:}
+text = "{0}  |  {1}  |  {2}/{3}  |  {4}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+incompatible_host_protocol = "Incompatible host (protocol {0})"
+# Shown on: PC, Android
+no_lan_hosts_found_yet = "No LAN hosts found yet."
+# Shown on: PC, Android
+address = "ADDRESS"
+# Shown on: PC, Android
+password = "PASSWORD"
+# Shown on: PC, Android
+join_hunt = "JOIN HUNT"
+# Shown on: PC, Android
+observe = "OBSERVE"
+# Shown on: PC, Android
+session_name = "SESSION NAME"
+# Shown on: PC, Android
+udp_port = "UDP PORT"
+# Shown on: PC, Android
+start_host = "START HOST"
+# Shown on: PC, Android
+session_lobby = "SESSION LOBBY"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+hunters = "HUNTERS ({0})"
+# Shown on: PC, Android
+ready = "[READY]"
+# Shown on: PC, Android
+text_2 = "[...]"
+# Shown on: PC, Android
+chat = "CHAT"
+# Shown on: PC, Android
+start_hunt = "START HUNT"
+# Shown on: PC, Android
+ready_on = "READY (ON)"
+# Shown on: PC, Android
+ready_2 = "READY"
+# Shown on: PC, Android
+waiting = "WAITING"
+# Shown on: PC, Android
+leave = "LEAVE"
+# Shown on: PC, Android
+tap = "Tap"
+# Shown on: PC, Android
+press = "Press"
+# Shown on: PC, Android
+# Arguments: {0} = {press:}, {1} = {:}
+press_again_to = "{0} again to {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+failed_e = "Failed: {0}"
+# Shown on: PC, Android
+kick = "kick"
+# Shown on: PC, Android
+ban = "ban"
+# Shown on: PC, Android
+players = "HUNTERS"
+# Shown on: PC, Android
+players_f6_close_pgup_pgdn_f7_mu = "HUNTERS (F6 close, PgUp/PgDn, F7 mute, F8 kick, F9 ban)"
+# Shown on: PC, Android
+no_other_players = "No other hunters"
+# Shown on: PC, Android
+unmute = "UNMUTE"
+# Shown on: PC, Android
+mute = "MUTE"
+# Shown on: PC, Android
+kick_2 = "KICK"
+# Shown on: PC, Android
+ban_2 = "BAN"
+# Shown on: PC, Android
+sure = "SURE?"
+# Shown on: PC, Android
+supply_bag_collected_ammunition = "Supply bag collected: ammunition restocked"
+# Shown on: PC, Android
+supply_drop_called_walk_to_the_b = "Supply drop called: walk to the bag"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+no_supply_drop_e = "No supply drop: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {cells:}
+evacuation_only_at_an_extraction = "Evacuation only at an extraction point ({0} cells away)"
+# Shown on: PC, Android
+a_creature = "a creature"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+supply_bag_0_cells = "Supply bag: {0} cells"
+# Shown on: PC, Android
+evacuated_waiting_for_the_others = "EVACUATED - waiting for the others (tap: leave)"
+# Shown on: PC, Android
+evacuated_waiting_for_the_others_2 = "EVACUATED - waiting for the others (Enter: leave)"
+# Shown on: PC, Android
+scoreboard_f2_close = "SCOREBOARD (F2: close)"
+# Shown on: PC, Android
+tap_2 = "tap"
+# Shown on: PC, Android
+enter = "Enter"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {leave:}
+hunt_over_leave_leave = "HUNT OVER - {0} ({1}) - {2}: leave"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+winner = "Winner: {0}"
+# Shown on: PC, Android
+# width limit
+player = "HUNTER"
+# Shown on: PC, Android
+# width limit
+score = "SCORE"
+# Shown on: PC, Android
+# width limit
+trophies = "TROPHIES"
+# Shown on: PC, Android
+# width limit
+ping = "PING"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+watching_name_or_tap_left_right = "Watching {0}   ,  .  or tap left / right: switch"
+# Shown on: PC, Android
+no_one_left_to_watch = "No one left to watch"
+# Shown on: PC, Android
+net = "NET!"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+the_helicopter_is_not_back_yet_s = "the helicopter is not back yet ({0} s)"
+# Shown on: PC, Android
+observers_cannot_call_supplies = "observers cannot call supplies"
+# Shown on: PC, Android
+only_the_host_moderates = "only the host moderates"
+# Shown on: PC, Android
+host_session_closed = "Host session closed"
+sessions_refuse_mods_and_add = "sessions refuse mods and add-ons"
+sessions_refuse_script_mods = "sessions refuse script mods"
+sessions_refuse_balance_files = "sessions refuse balance files"
+# Shown on: PC, Android
+you = "You"
+# Shown on: PC, Android
+verb_darted = "darted"
+# Shown on: PC, Android
+verb_killed = "killed"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {verb:}, {2} = {:}, {3} = {:}
+kill_line = "{0} {1} {2} (+{3})"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+killed_by_creature = "{0} was killed by a creature"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+evacuating = "{0} is evacuating"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+evacuated = "{0} was evacuated"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+died = "{0} died"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+called_call = "{0} called a {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+called_supply_drop = "{0} called a supply drop"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+supply_picked_up = "{0} picked up the supply bag"
+# Shown on: PC, Android
+body_collected = "A body is being collected"
+# Shown on: PC, Android
+reason_host_ended = "The host ended the hunt"
+# Shown on: PC, Android
+reason_time_up = "Time is up"
+# Shown on: PC, Android
+reason_no_hunter = "No hunter is left"
+# Shown on: PC, Android
+# Arguments: {0} = {id:}
+mismatch_dinosaur = "dinosaur {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {id:}, {1} = {mine:}
+mismatch_weapon_yours = "weapon {0} (yours: {1})"
+# Shown on: PC, Android
+# Arguments: {0} = {id:}
+mismatch_weapon = "weapon {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {more:}
+mismatch_more = " and {0} more"
+# Shown on: PC, Android
+# Arguments: {0} = {shown:}, {1} = {more:}
+recipe_mismatch = "Different recipe from the host: {0}{1}. Use the host's recipe to join."
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_muted = "{0} muted"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_unmuted = "{0} unmuted"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_kicked = "{0} kicked"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_banned = "{0} banned"
+# Shown on: PC, Android
+join_refused_mod_policy = "cannot join session due to mod policy"
+# Shown on: PC, Android
+# Arguments: {0} = {player:}
+hunter_fallback_name = "Hunter {0}"
+# Shown on: PC, Android
+system_sender = "NOTICE"
+# Shown on: PC, Android
+observer_mode = "Mode"
+
+[settings]
+# Shown on: PC, Android, 3DS, Wii U
+language = "Language"
+# Shown on: PC, Android, 3DS, Wii U. Under the language row; the row applies at the next start.
+language_restart = "Takes effect the next time the game starts."
+# Shown on: PC, Android
+aggressiveness = "Aggressiveness"
+# Shown on: PC, Android, 3DS
+density = "Density"
+# Shown on: PC, Android, 3DS
+sensitivity = "Sensitivity"
+# Shown on: PC, Android
+measurement = "Measurement"
+# Shown on: PC, Android, Wii U
+metric = "Metric"
+# Shown on: PC, Android
+us = "US"
+blood = "Blood"
+# Shown on: PC, Android
+death_animation = "Death animation"
+# Shown on: PC, Android, Wii U
+all_dinos_huntable = "All dinos huntable"
+# Shown on: PC, Android
+allow_all_dinos_to_be_trophies = "Allow all dinos to be trophies"
+# Shown on: PC, Android
+total_number_of_secret_dinos_on_map = "Unlicensed/secret dinos on map"
+# Shown on: PC, Android
+dynamic_time = "Dynamic time"
+# Shown on: PC, Android
+pitch_black_night = "Pitch black night"
+# Shown on: PC, Android
+map_puts_the_gun_away = "Map puts the gun away"
+multi_ammo = "Multi ammo"
+# Shown on: PC, Android, Wii U
+advanced_observer_mode = "Advanced observer mode"
+# Shown on: PC, Android
+water_animals_on_radar = "Water animals on radar"
+# Shown on: PC, Android, Wii U
+show_secret_dinosaurs_on_radar = "Unlicensed/secret on radar"
+# Shown on: PC, Android
+fire_reloads_when_empty = "Fire reloads when empty"
+# Shown on: PC, Android
+pause_weapon_call_pickers = "Pause weapon / call pickers"
+# Shown on: PC, Android
+remember_last_hunt = "Remember last hunt"
+# Shown on: PC, Android
+hide_hud_menu_only = "Hide HUD (menu only)"
+# Shown on: PC, Android
+crosshair_dot = "Crosshair dot"
+# Shown on: PC, Android
+kill_confirmation = "Trophy display"
+# Shown on: PC, Android
+disable_tranq_notice = "Disable tranq notice"
+# Shown on: Android
+high_end_view_experimental = "High-end view (experimental)"
+# Shown on: PC
+high_end_view = "High-end view"
+# Shown on: PC, Android
+modern_graphics = "Modern graphics"
+# Shown on: PC, Android
+benchmark = "Benchmark"
+# Shown on: PC, Android
+n_3d_shadows = "3D shadows"
+# Shown on: Android
+resolution = "Resolution"
+# Shown on: PC, Android
+view_range = "View range"
+# Shown on: PC, Android
+render_distance = "Render distance"
+# Shown on: PC, Android
+brightness = "Brightness"
+# Shown on: PC, Android
+foliage_distance = "Foliage distance"
+# Shown on: PC, Android
+mobile_radar = "Mobile radar"
+# Shown on: PC, Android
+map_where_you_look = "Map: where you look"
+# Shown on: PC, Android
+map_zoom_pan = "Map zoom / pan"
+# Shown on: PC, Android
+teleport_map = "Teleport (map)"
+# Shown on: PC, Android
+pretty_underwater_view = "Pretty underwater view"
+# Shown on: PC, Android
+original_underwater_fog = "Original underwater fog"
+# Shown on: PC, Android
+classic_texture_filter = "Classic texture filter"
+# Shown on: PC, Android
+off = "Off"
+# Shown on: PC, Android
+on = "On"
+# Shown on: PC, Android
+bounded_fleeing = "Bounded fleeing"
+# Shown on: PC, Android
+animated_waves = "Animated waves"
+# Shown on: PC, Android
+water_depth_tint = "Water depth tint"
+# Shown on: PC, Android
+sun_and_moon_glow = "Sun and moon glow"
+# Shown on: PC, Android
+pretty_water = "Pretty water"
+# Shown on: PC, Android
+sun_through_fog = "Sun through fog"
+# Shown on: PC, Android
+desaturated_night = "Desaturated night"
+# Shown on: PC, Android
+underwater_effects = "Underwater effects"
+# Shown on: PC, Android
+mouse_sensitivity = "Mouse sensitivity"
+# Shown on: PC, Android
+reverse_mouse = "Reverse mouse"
+# Shown on: PC, Android, Wii U
+button_hints = "Button hints"
+# Shown on: PC, Android
+controls = "Controls"
+# Shown on: PC, Android
+forward = "Forward"
+# Shown on: PC, Android
+backward = "Backward"
+# Shown on: PC, Android
+look_up = "Look up"
+# Shown on: PC, Android
+look_down = "Look down"
+# Shown on: PC, Android
+turn_left = "Turn left"
+# Shown on: PC, Android
+turn_right = "Turn right"
+# Shown on: PC, Android
+fire = "Fire"
+# Shown on: PC, Android
+get_weapon = "Get weapon"
+# Shown on: PC, Android
+step_left = "Step left"
+# Shown on: PC, Android
+step_right = "Step right"
+# Shown on: PC, Android
+strafe = "Strafe"
+# Shown on: PC, Android
+jump = "Jump"
+# Shown on: PC, Android
+run = "Run"
+# Shown on: PC, Android
+crouch = "Crouch"
+# Shown on: PC, Android
+call = "Call"
+# Shown on: PC, Android
+change_call = "Change call"
+# Shown on: PC, Android
+binoculars = "Binoculars"
+# Shown on: PC
+hide_hud = "Hide HUD"
+# Shown on: PC
+dismiss_kill_card = "Clear trophy card"
+# Shown on: PC
+flashlight_beam = "Flashlight beam"
+# Shown on: PC
+swap_ammo_stop_time = "Swap ammo / stop time"
+# Shown on: PC
+fly_observer = "Fly (observer)"
+# Shown on: PC
+reload_rack = "Reload / Rack"
+# Shown on: PC
+map = "Map"
+# Shown on: PC
+call_ship_escape = "Call ship / Escape"
+# Shown on: PC
+dodge_knife = "Dodge (knife)"
+# Shown on: PC, Android
+off_selected_dinos_only = "Off (selected dinos only)"
+# Shown on: Android
+get_game_from_pc = "Get game from PC"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+click_again_remove = "Click again: remove {0}"
+# Shown on: PC, Android
+remove_unlocked_trophies = "Remove unlocked trophies"
+# Shown on: PC, Android
+press_a_button = "press a button..."
+# Shown on: PC, Android
+press_a_key = "press a key..."
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+click_again_to_start = "Click again to start: {0}"
+# Shown on: PC, Android
+game = "GAME"
+# Shown on: PC, Android
+controls_2 = "CONTROLS"
+# Shown on: PC, Android
+video = "VIDEO"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {count:}
+text = "{0}: {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {pct:}
+text_2 = "{0}: {1}%"
+# Shown on: PC, Android
+click_again_to_start_2 = "Click again to start"
+# Shown on: PC, Android
+press_a_button_2 = "Press a button..."
+# Shown on: PC, Android
+press_a_key_2 = "Press a key..."
+# Shown on: PC, Android
+reset_to_defaults = "[RESET TO DEFAULTS]"
+# Shown on: PC, Android
+keyboard_bind_keys_controller_choose = "Keyboard: bind keys. Controller: choose which button does what."
+# Shown on: PC, Android
+how_readily_the_animals_attack = "How readily the animals attack."
+# Shown on: PC, Android
+how_many_animals_a_hunt_puts_on_the = "How many animals a hunt puts on the map."
+# Shown on: PC, Android
+how_fast_the_view_turns_in_a_hunt = "How fast the view turns in a hunt."
+# Shown on: PC, Android
+metric_or_us_units_for_lengths_and_w = "Metric or US units for lengths and weights."
+# Shown on: PC, Android
+blood_sprays_and_trails = "Blood sprays and trails."
+# Shown on: PC, Android
+the_camera_around_a_dead_hunter_off = "The camera around a dead hunter; off: a black screen."
+# Shown on: PC, Android
+a_kill_of_a_land_ambient_with_a_trop = "Land ambients with trophy spots count as trophies. Kept trophies stay."
+# Shown on: PC, Android
+lists_roaming_add_on_animals_in_the = "Lists roaming add-on animals in the hunt setup."
+# Shown on: PC, Android
+unpicked_huntable_animals_on_the_map = "Unlicensed/secret dinos on map; 0: none."
+# Shown on: PC, Android
+a_day_and_night_cycle_in_the_hunt_wi = "A day and night cycle in the hunt, with night gear."
+# Shown on: PC, Android
+without_night_vision_the_night_is_ne = "Without night vision the night is nearly black."
+# Shown on: PC, Android
+opening_the_map_holsters_the_weapon = "Opening the map holsters the weapon first."
+# Shown on: PC, Android
+with_the_tranquilizer_asks_for_half = "With the tranquilizer, asks for half or full darts."
+# Shown on: PC, Android
+observing_teleport_fly_and_stop_time = "Observing: teleport, fly and stop time."
+# Shown on: PC, Android
+fish_and_mosasaurus_kinds_show_on_th = "Fish and Mosasaurus kinds show on the radar."
+# Shown on: PC, Android
+off_default_the_original_s_radar_on = "Off (default): the original's radar. On: huntable animals nothing marks show blue."
+# Shown on: PC, Android
+on_the_night_time_survival_this_game = "On: the night-time survival this game offers. Off: hidden."
+# Shown on: PC, Android
+fire_reloads_an_empty_weapon_that_ne = "Fire reloads an empty weapon that needs a reload."
+# Shown on: PC, Android
+the_aim_drifts_as_in_the_pc_game_ctr = "The aim drifts, as in the PC game; Ctrl or a stick click holds the breath."
+# Shown on: PC, Android
+off_bullet_pictures_on_a_count_both = "Off: bullet pictures; on: a count. Both are top left."
+# Shown on: PC, Android
+hides_the_radar_ammunition_hints_and = "Hides the radar, ammunition, hints and messages over a hunt. Esc (or the menu tab) still opens the menu."
+# Shown on: PC, Android
+what_a_kill_shows_in_a_hunt_nothing = "Trophy display: none, notice (points/range, 6s), or plaque (20s). C or tap clears it."
+# Shown on: PC, Android
+leaves_the_red_tranquilized_stamp_of = "Hides the red Tranquilized stamp on tranquilized trophy plaques."
+# Shown on: PC, Android
+a_small_dot_at_the_middle_of_the_vie = "A small dot at the middle of the view. Hidden with the HUD."
+# Shown on: PC, Android
+mirrors_the_touch_controls_for_the_l = "Mirrors the touch controls for the left hand."
+# Shown on: PC, Android
+left_the_button_replaces_binoculars = "Left: the button replaces binoculars. Tap lower screen: a quick tap fires. On weapon: the button sits at the weapon."
+# Shown on: PC, Android
+a_quick_tap_on_the_look_area_jumps = "A quick tap on the look area jumps."
+# Shown on: PC, Android
+how_fast_a_finger_drag_turns_the_vie = "How fast a finger drag turns the view; the middle is the default."
+# Shown on: PC, Android
+inverts_the_touch_look_on_top_of_rev = "Inverts the touch look, on top of Reverse mouse."
+# Shown on: PC, Android
+the_drawn_touch_buttons_colour_dhc_o = "The drawn touch buttons' colour: DHC OS colour follows the terminal's, or pick their own. Applies from the next hunt."
+# Shown on: PC, Android
+the_hunt_waits_while_a_picker_is_ope = "The hunt waits while a picker is open."
+# Shown on: PC, Android
+the_hunt_setup_starts_from_the_last = "The hunt setup starts from the last hunt's picks."
+# Shown on: PC, Android
+how_far_the_hunt_s_view_reaches_befo = "How far the hunt's view reaches before fog."
+# Shown on: PC, Android
+extends_drawing_past_the_original_vi = "Extends drawing past the original view range."
+# Shown on: PC, Android
+the_hunt_s_brightness = "The hunt's brightness."
+# Shown on: PC, Android
+how_far_trees_and_rocks_are_drawn_as = "How far trees and rocks are drawn as models."
+# Shown on: PC, Android
+the_map_in_the_mobile_game_s_style = "The map in the mobile game's style."
+# Shown on: PC, Android
+the_map_shows_which_way_you_face = "The map shows which way you face."
+# Shown on: PC, Android
+zoom_the_map_with_the_wheel_drag_to = "Zoom the map with the wheel, drag to pan."
+# Shown on: PC, Android
+travel_to_a_marker_on_the_map_with_a = "Travel to a marker on the map, with a cooldown."
+# Shown on: PC, Android
+the_whole_map_in_view_for_faster_mac = "The whole map in view; for faster machines."
+# Shown on: PC, Android
+fog_and_tint_in_the_water_s_colour_u = "Fog and tint in the water's colour under water."
+# Shown on: PC, Android
+underwater_fog_thickens_with_depth_a = "Underwater fog thickens with depth, as the original."
+# Shown on: PC, Android
+sharp_unfiltered_textures_as_softwar = "Sharp, unfiltered textures, as software rendering."
+# Shown on: PC, Android
+animals_cast_shadows_on_the_ground = "Animals cast shadows on the ground."
+# Shown on: PC, Android
+scared_animals_stay_inside_the_map_a = "Scared animals stay inside the map and stop in time."
+# Shown on: Android
+lower_draws_fewer_pixels_and_runs_fa = "Lower draws fewer pixels and runs faster."
+# Shown on: PC, Android
+optional_looks_each_off_by_default = "Optional looks, each off by default."
+# Shown on: PC, Android
+a_swell_on_open_water = "A swell on open water."
+# Shown on: PC, Android
+under_water_colours_darken_with_dept = "Under water, colours darken with depth."
+# Shown on: PC, Android
+halos_around_the_sun_and_moon = "Halos around the sun and moon."
+# Shown on: PC, Android
+the_water_mirrors_the_world_costs_fr = "The water mirrors the world; costs frame rate."
+# Shown on: PC, Android
+fog_glows_towards_the_sun = "Fog glows towards the sun."
+# Shown on: PC, Android
+a_greyer_darker_night_without_night = "A greyer, darker night without night vision."
+# Shown on: PC, Android
+a_blue_underwater_view = "A blue underwater view."
+# Shown on: PC, Android
+how_fast_the_mouse_turns_the_view = "How fast the mouse turns the view."
+# Shown on: PC, Android
+inverts_the_mouse_s_up_and_down = "Inverts the mouse's up and down."
+# Shown on: PC, Android
+shows_the_buttons_in_the_hunt_and_th = "Shows the buttons in the hunt and the preparation."
+# Shown on: PC, Android
+no_unlocked_trophies_in_the_room = "No unlocked trophies in the room."
+# Shown on: PC, Android
+removes_the_1_unlocked_trophy_after = "Removes 1 unlocked trophy (confirms first)."
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+removes_the_unlocked_trophies_after = "Removes {0} unlocked trophies (confirms first)."
+# Shown on: PC, Android
+one_map_at_day_dawn_and_night_about = "One map at day, dawn and night, about a minute. Press twice to start."
+# Shown on: PC, Android
+three_maps_at_day_dawn_and_night_abo = "Three maps at day, dawn and night, about five minutes. Press twice to start."
+# Shown on: PC, Android
+# Arguments: {0} = {action:}
+select_then_press_the_controller_but = "{0}: select, then press the controller button to use."
+# Shown on: PC, Android
+# Arguments: {0} = {action:}
+select_then_press_the_new_key_or_mou = "{0}: select, then press the new key or mouse button."
+# Shown on: PC, Android
+system_options = "SYSTEM OPTIONS"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tabs_d_pad_move_left_righ = "[B] BACK  [L]/[R] TABS  D-PAD MOVE, LEFT/RIGHT CHANGE  [A] SELECT"
+# Shown on: PC, Android
+# width limit
+esc_back_1_4_tab_tabs_arrows_move_an = "[ESC] BACK  1-4 / TAB: TABS  ARROWS MOVE AND CHANGE  ENTER SELECT"
+# Shown on: PC, Android
+remove_unlocked_trophies_2 = "REMOVE UNLOCKED TROPHIES"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+trophies_to_remove = "TROPHIES TO REMOVE: {0}"
+# Shown on: PC, Android
+locked_trophies_stay_this_cannot_be = "Locked trophies stay. This cannot be undone."
+# Shown on: PC, Android
+y_remove = "[Y] REMOVE"
+# Shown on: PC, Android
+n_keep = "[N] KEEP"
+# Shown on: PC, Android
+tap_again = "Tap again"
+# Shown on: PC, Android
+press_again = "Press again"
+# Shown on: Android
+download_a_game_from_the_pc_launcher = "Download a game from the PC launcher on your network."
+# Shown on: PC, Android
+press_a_button_3 = "PRESS A BUTTON"
+# Shown on: PC, Android
+press_a_key_3 = "PRESS A KEY"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+for = "FOR: {0}"
+# Shown on: PC, Android
+on_the_controller = "On the controller."
+# Shown on: PC, Android
+a_mouse_button_works_too = "A mouse button works too."
+# Shown on: PC, Android
+cancel = "CANCEL"
+# Shown on: PC, Android
+tap_cancel = "TAP CANCEL"
+# Shown on: PC, Android
+b_cancels = "[B] CANCELS"
+# Shown on: PC, Android
+esc_cancels = "ESC CANCELS"
+# Shown on: PC, Android
+hunt = "HUNT"
+# Shown on: PC, Android
+dhc_os = "DHC OS"
+# Shown on: PC, Android
+the_settings_could_not_open = "The settings could not open."
+# Shown on: PC, Android
+touch_lefty_layout = "Touch: lefty layout"
+# Shown on: PC, Android
+touch_fire_button = "Touch: fire button"
+# Shown on: PC, Android
+touch_tap_to_jump = "Touch: tap to jump"
+# Shown on: PC, Android
+touch_look_speed = "Touch: look speed"
+# Shown on: PC, Android
+touch_invert_look = "Touch: invert look"
+# Shown on: PC, Android
+touch_button_colour = "Touch: button colour"
+# Shown on: PC, Android, Wii U
+dhc_os_colour = "DHC OS colour"
+# Shown on: PC, Android
+green = "Green"
+# Shown on: PC, Android
+orange = "Orange"
+# Shown on: PC, Android
+red = "Red"
+# Shown on: PC, Android
+purple = "Purple"
+# Shown on: PC, Android
+blue = "Blue"
+# Shown on: PC, Android
+left = "Left"
+# Shown on: PC, Android
+tap_lower_screen = "Tap lower screen"
+# Shown on: PC, Android
+on_weapon = "On weapon"
+# Shown on: PC, Android
+up_and_down = "Up and down"
+# Shown on: PC, Android
+left_and_right = "Left and right"
+# Shown on: PC, Android
+both = "Both"
+# Shown on: PC, Android
+keyboard = "Keyboard"
+# Shown on: PC, Android
+controller = "Controller"
+# Shown on: PC, Android
+none = "None"
+# Shown on: PC, Android
+kill_notice = "Trophy notice"
+# Shown on: PC, Android
+trophy_plaque = "Trophy plaque"
+# Shown on: PC, Android
+low = "Low"
+# Shown on: PC, Android
+standard = "Standard"
+# Shown on: PC, Android
+high = "High"
+# Shown on: PC, Android, 3DS
+shadows = "Shadows"
+# Shown on: PC, Android
+resolution_scale = "Resolution scale"
+# Shown on: PC, Android
+high_end_view_2 = "High end view"
+# Shown on: PC, Android
+overhauled_graphics = "Overhauled graphics"
+# Shown on: 3DS
+tab_game = "Game"
+# Shown on: 3DS
+tab_hunt = "Hunt"
+# Shown on: 3DS
+tab_system = "System"
+# Shown on: 3DS
+game_aggressive = "Aggressive"
+# Shown on: 3DS
+toggle_death_anim = "Death anim"
+# Shown on: 3DS
+toggle_mobile_map = "Mobile map"
+# Shown on: 3DS, Wii U
+toggle_teleport = "Teleport"
+# Shown on: 3DS
+toggle_hints = "Hints"
+# Shown on: 3DS
+toggle_dhc_terminal = "DHC terminal"
+# Shown on: 3DS
+toggle_all_dinos = "All dinos"
+# Shown on: 3DS
+# width limit
+toggle_secret_radar = "Unlicensed/secret"
+# Shown on: 3DS
+toggle_test_points = "Test points"
+# Shown on: 3DS
+toggle_adv_observer = "Adv observer"
+# Shown on: 3DS
+focus_stealth_crouch = "Stealth crouch: turning the 3DS aims"
+# Shown on: 3DS
+focus_shadows_on = "Basic shadows under the animals"
+# Shown on: 3DS
+focus_shadows_off = "No shadows under the animals"
+# Shown on: 3DS, Wii U
+shadows_ask_title = "Show shadows"
+# Shown on: 3DS
+shadows_ask_warn_1 = "Can cause performance issues"
+# Shown on: 3DS
+shadows_ask_warn_2 = "in larger modded games."
+# Shown on: 3DS
+shadows_ask_continue = "Continue?"
+# Shown on: 3DS
+ask_yes = "A: Yes"
+# Shown on: 3DS
+ask_no = "B: No"
+# Shown on: 3DS
+focus_teleport = "Tap the map in a hunt; 5 s, then a minute"
+# Shown on: 3DS
+focus_dhc_terminal = "DHC OS terminal: L/R pages, A picks"
+# Shown on: 3DS
+focus_dhc_hexagon = "The hexagon menu"
+# Shown on: 3DS
+focus_tranq = "Tranq asks: half lethal/half darts, or all"
+# Shown on: 3DS
+focus_observe = "Observe: teleport, fly, stop time"
+# Shown on: 3DS
+# width limit
+focus_test_points = "Test: unlimited points (save keeps its own)"
+# Shown on: 3DS
+focus_points = "Points: the hunter's score"
+# Shown on: 3DS
+focus_secret_radar = "Unlicensed/secret on radar: blue"
+# Shown on: 3DS
+# width limit
+focus_radar_original = "Radar as the original: marked animals only"
+# Shown on: 3DS
+focus_all_dinos = "Add-ons that roam are in the list"
+# Shown on: 3DS
+focus_all_dinos_maps = "Add-ons that roam: on their maps"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+crouch_value = "Crouch: {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+gyro_value = "Gyro aim: {0}%"
+# Shown on: 3DS
+# Arguments: {0} = {name:}
+colour_value = "Colour: {0}"
+# Shown on: 3DS
+value_on = "ON"
+# Shown on: 3DS
+value_off = "OFF"
+# Shown on: 3DS
+# Arguments: {0} = {unlocked:}
+clear_again = "Again: remove {0}"
+# Shown on: 3DS
+clear_trophies = "Clear trophies"
+# Shown on: 3DS
+dpad_tabs = "D-Pad: tabs"
+# Shown on: 3DS
+help_game_opts = "Aggressive / Density / Sensitivity: as the"
+# Shown on: 3DS
+help_crouch = "Crouch: ZL (New 3DS); Hold L (tap L jumps);"
+# Shown on: 3DS
+help_gyro = "Gyro aim: how far turning the 3DS aims"
+# Shown on: 3DS
+help_blood = "Blood / Death animation"
+# Shown on: 3DS
+help_mobile_map = "Mobile map: the phone game's map look"
+# Shown on: 3DS
+help_teleport = "Teleport: tap the map in a hunt"
+# Shown on: 3DS
+help_multi_ammo = "Multi ammo: lethal and tranquilizer rounds"
+# Shown on: 3DS
+help_adv_observer = "Adv observer: teleport, fly, stop time"
+# Shown on: 3DS
+help_hints = "Hints: the controls shown in a hunt"
+# Shown on: 3DS
+help_all_dinos = "All dinos: add-ons that roam are listed"
+# Shown on: 3DS
+help_run_speed = "Run speed, ambient animals, 3DS friendly,"
+# Shown on: 3DS
+help_stealth = "stealth and fleeing are set before each"
+# Shown on: 3DS
+help_hunt_page = "hunt, on its options page."
+# Shown on: 3DS
+help_dhc = "DHC: the DinoHunt Corp terminal look"
+# Shown on: 3DS
+help_shadows = "Shadows: a basic shadow under each animal;"
+# Shown on: 3DS
+help_test_points = "Test points: unlimited points; the save"
+# Shown on: 3DS
+help_clear_trophies = "Clear trophies: tap twice to remove every"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+focus_ambient_max = "As many as memory leaves, up to {0}"
+# Shown on: 3DS
+focus_ambient_off = "No ambient animals"
+# Shown on: 3DS
+focus_notice_near = "Animals notice you from closer"
+# Shown on: 3DS
+focus_see_full = "Animals see you from the full 76 cells"
+# Shown on: 3DS
+focus_sprites_on = "Trees as flat sprites: faster forests"
+# Shown on: 3DS
+focus_sprites_off = "Trees as models near you"
+# Shown on: 3DS
+# width limit
+focus_flee_map = "Scared animals stay on the map (experimental)"
+# Shown on: 3DS
+focus_flee_original = "Scared animals flee as in the original"
+# Shown on: 3DS
+focus_crouch_toggle = "Crouch toggles; turn the 3DS to aim"
+# Shown on: 3DS
+focus_crouch_held = "Crouch while held"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+not_saved = "settings not saved: {0}"
+# Shown on: 3DS
+crouch_zl = "ZL"
+# Shown on: 3DS
+crouch_hold_l = "Hold L"
+# Shown on: 3DS
+crouch_dpad_up = "D-Pad Up"
+# Shown on: Wii U
+header = "Settings"
+# Shown on: Wii U
+run_speed = "Dinosaur run speed"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+run_speed_value = "<  {0}%  >"
+# Shown on: Wii U
+# width limit
+run_speed_desc = "Slows every species by the same amount. 100% is the original."
+# Shown on: Wii U
+ambient = "Ambient animals"
+# Shown on: Wii U
+ambient_desc = "The small animals that score nothing."
+# Shown on: Wii U
+dynamic_time_2 = "Dynamic time (experimental)"
+# Shown on: Wii U
+# width limit
+dynamic_time_desc = "Day to night: 30 minutes; night to day: 30 minutes. Approximate lighting."
+# Shown on: Wii U
+blood_desc = "Blood sprays and the trails of wounded animals."
+# Shown on: Wii U
+death_camera = "Death camera"
+# Shown on: Wii U
+death_camera_desc = "Off: straight to the restart screen when you die."
+# Shown on: Wii U
+units = "Animal descriptions"
+# Shown on: Wii U
+units_us = "US units"
+# Shown on: Wii U
+units_desc = "Sizes and weights in the animal descriptions."
+# Shown on: Wii U
+map_look = "Map look"
+# Shown on: Wii U
+map_mobile = "Mobile"
+# Shown on: Wii U
+map_original = "Original"
+# Shown on: Wii U
+# width limit
+map_look_desc = "Mobile: a yellow frame, ring and view cone. Original: the PC game's dotted ring."
+# Shown on: Wii U
+# width limit
+teleport_desc = "Tap a spot on the GamePad map, then Teleport: there in 5 s, then wait a minute. Not in survival."
+# Shown on: Wii U
+hints_desc = "The hunt's controls along the bottom of the TV."
+# Shown on: Wii U
+# width limit
+multi_ammo_desc = "With the tranquilizer: half lethal rounds and half darts (D-pad Left swaps them), or darts only."
+# Shown on: Wii U
+# width limit
+advanced_observer_desc = "Observer mode with unlimited instant teleports, flying (D-pad Left) and stopping time (Y)."
+# Shown on: Wii U
+bounded_flee = "Bounded fleeing (experimental)"
+# Shown on: Wii U
+# width limit
+bounded_flee_desc = "Scared animals stay on the map and stop after about 24 cells or 20 seconds. Off: the original."
+# Shown on: Wii U
+dhc_look = "DHC OS look"
+# Shown on: Wii U
+# width limit
+dhc_look_desc = "The DinoHunt Corp terminal's green phosphor colours. Off: the original menu colours."
+# Shown on: Wii U
+dhc_colour_desc = "The DHC OS look's colour: green, orange, red, purple or blue."
+# Shown on: Wii U
+logging = "Enable logging"
+# Shown on: Wii U
+# width limit
+logging_desc = "For developers: writes log and timing files to the SD card, which can cause stutters."
+# Shown on: Wii U
+# width limit
+shadows_desc = "A shadow under each animal, as on the PC. Can cause performance issues in larger modded games."
+# Shown on: Wii U
+# width limit
+secret_radar_desc = "On: huntable animals nothing marks, and picked ones the mod hides, show blue. Off: the original's radar."
+# Shown on: Wii U
+all_huntable_desc = "Add-ons that only roam their own maps are in the animal list too."
+# Shown on: Wii U
+# width limit
+hint = "A: change   Left/Right: run speed   B: back (settings are saved)"
+# Shown on: Wii U
+shadows_dialog_body = "Can cause performance issues in larger modded games."
+# Shown on: Wii U
+logging_dialog_title = "Are you sure?"
+# Shown on: Wii U
+logging_dialog_body = "For developers only."
+# Shown on: Wii U
+logging_dialog_detail = "It writes files to the SD card while you play and can cause stutters."
+
+[trophy_room]
+weight_tonnes_us = "{0}t"
+weight_tonnes = "{0}T"
+# Shown on: PC, Android
+locked_unlock_it_first = "Locked: unlock it first"
+# Shown on: PC, Android
+no_free_stand_that_way = "No free stand that way"
+# Shown on: PC, Android
+yes = "Yes"
+# Shown on: PC, Android
+no = "No"
+# Shown on: PC, Android
+move = "< Move"
+# Shown on: PC, Android
+move_2 = "Move >"
+# Shown on: PC, Android
+remove = "Remove"
+# Shown on: PC, Android
+lock = "Lock"
+# Shown on: PC, Android
+a_yes = "A  Yes"
+# Shown on: PC, Android
+b_no = "B  No"
+# Shown on: PC, Android
+y_yes = "Y  Yes"
+# Shown on: PC, Android
+n_no = "N  No"
+# Shown on: PC, Android
+left_move = "Left  Move"
+# Shown on: PC, Android
+right_move = "Right  Move"
+# Shown on: PC, Android
+x_remove = "X  Remove"
+# Shown on: PC, Android
+y_lock = "Y  Lock"
+# Shown on: PC, Android
+move_3 = "[  Move"
+# Shown on: PC, Android
+move_4 = "]  Move"
+# Shown on: PC, Android
+r_remove = "R  Remove"
+# Shown on: PC, Android
+l_lock = "L  Lock"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.2}
+n_2_ft = "{0}ft"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.1}
+n_1_ft = "{0}ft"
+# Shown on: PC, Android, Wii U
+locked = "  (locked)"
+# Shown on: PC, Android
+name = "Name: "
+# Shown on: PC, Android
+weight = "Weight: "
+# Shown on: PC, Android
+length = "Length: "
+# Shown on: PC, Android
+weapon = "Weapon: "
+# Shown on: PC, Android
+score = "Score: "
+# Shown on: PC, Android
+range = "Range: "
+# Shown on: PC, Android
+area = "Area: "
+# Shown on: PC, Android
+date = "Date: "
+# Shown on: PC, Android
+time = "Time: "
+# Shown on: PC, Android
+remove_this_trophy = "Remove this trophy?"
+# Shown on: PC, Android
+unlock_this_trophy = "Unlock this trophy?"
+# Shown on: PC, Android
+lock_this_trophy_it_can_t_be_rem = "Lock this trophy (it can't be removed)?"
+# Arguments: {0} = {:.1}, {1} = {:.0}
+t_ft = "{0}t {1}ft"
+# Arguments: {0} = {:}
+score_2 = "Score {0}"
+# Shown on: 3DS
+lowmem_sorry = "3DS memory limit reached"
+# Shown on: 3DS
+lowmem_for = "for the trophy room."
+# Shown on: 3DS
+lowmem_panic = "Low-memory mode is now active."
+# Shown on: 3DS
+lowmem_enabled = "You can still view your"
+# Shown on: 3DS
+lowmem_2d = "trophies as 2D pictures instead"
+# Shown on: 3DS
+lowmem_3d = "of 3D models."
+# Shown on: 3DS
+title = "Trophy room"
+# Shown on: 3DS
+press_a_continue = "Press A to continue"
+# Shown on: 3DS
+list_title = "Your trophies"
+# Shown on: 3DS
+locked_2 = "Locked"
+# Shown on: 3DS
+# Arguments: {0} = {weight:}, {1} = {length:}
+weight_length = "Weight {0}   Length {1}"
+# Shown on: 3DS
+# Arguments: {0} = {weapon:}
+weapon_2 = "Weapon {0}"
+# Shown on: 3DS
+# Arguments: {0} = {range:}, {1} = {:}
+range_score = "Range {0}   Score {1}"
+# Shown on: 3DS
+# Arguments: {0} = {area:}
+area_2 = "Area {0}"
+# Shown on: 3DS
+# Arguments: {0} = {d:}, {1} = {m:}, {2} = {yr:}
+date_2 = "Date {0}.{1}.{2}"
+# Shown on: 3DS
+walk_up = "Walk up to a trophy to read it."
+# Shown on: 3DS
+ask_remove = "Remove this trophy?  A yes, B no"
+# Shown on: 3DS
+ask_unlock = "Unlock this trophy?  A yes, B no"
+# Shown on: 3DS
+ask_lock = "Lock it (no removing)?  A / B"
+# Shown on: 3DS
+controls = "L/R move  Down remove  Right lock"
+# Shown on: Wii U
+err_no_room = "This game has no trophy room"
+# Shown on: Wii U
+loading = "Opening the trophy room..."
+# Shown on: Wii U
+# Arguments: {0} = {:.2}
+unit_t_us = "{0}t"
+# Shown on: Wii U
+# Arguments: {0} = {:.2}
+unit_t_metric = "{0}T"
+# Shown on: Wii U
+# Arguments: {0} = {:.2}
+unit_m_len = "{0}m"
+# Shown on: Wii U
+# Arguments: {0} = {:.1}
+unit_m_range = "{0}m"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {lock:}
+plaque_name = "Name: \u0001{0}{1}"
+# Shown on: Wii U
+# Arguments: {0} = {weight:}, {1} = {len:}
+plaque_weight = "Weight: \u0001{0}  \u0001Length: \u0001{1}"
+# Shown on: Wii U
+# Arguments: {0} = {weapon:}, {1} = {:}
+plaque_weapon = "Weapon: \u0001{0}  \u0001Score: \u0001{1}"
+# Shown on: Wii U
+# Arguments: {0} = {range:}, {1} = {area:}
+plaque_range = "Range: \u0001{0}  \u0001Area: \u0001{1}"
+# Shown on: Wii U
+# Arguments: {0} = {date:}, {1} = {time:}
+plaque_date = "Date: \u0001{0}  \u0001Time: \u0001{1}"
+# Shown on: Wii U
+ask_remove_2 = "Remove this trophy?   A: yes   B: no"
+# Shown on: Wii U
+ask_unlock_2 = "Unlock this trophy?   A: yes   B: no"
+# Shown on: Wii U
+# width limit
+ask_lock_2 = "Lock this trophy (it can't be removed)?   A: yes   B: no"
+# Shown on: Wii U
+# width limit
+controls_2 = "ZL / ZR: move   X: remove   Y: lock   +: leave"
+# Shown on: Wii U
+leave = "+: leave the trophy room"
+# Shown on: Wii U
+hint_lstick = "L stick "
+# Shown on: Wii U
+hint_walk = "Walk   "
+# Shown on: Wii U
+hint_rstick = "R stick "
+# Shown on: Wii U
+hint_look = "Look   "
+# Shown on: Wii U
+hint_plus = "+ "
+# Shown on: Wii U
+hint_leave = "Leave"
+
+[notices]
+# Shown on: PC, Android
+hunting_dinosaurs_is_dangerous_i_hun = "Hunting dinosaurs is dangerous. I hunt at my own"
+# Shown on: PC, Android
+risk_and_i_accept_the_reserve_s_rule = "risk, and I accept the reserve's rules."
+# Shown on: PC, Android
+built_from_your_own_copy_of = "Built from your own copy of"
+# Shown on: PC, Android
+carnivores_tatem_games_action_forms = "Carnivores: Tatem Games, Action Forms"
+# Shown on: PC, Android
+this_port_c2rs = "This port: c2rs"
+# Shown on: PC, Android
+click_to_go_back = "Click to go back"
+# Shown on: PC, Android
+dinohunt_corp_hunting_licence_and_li = "DINOHUNT CORP // HUNTING LICENCE AND LIABILITY WAIVER"
+# Shown on: PC, Android
+the_bearer_is_licensed_to_hunt_on_di = "The bearer is licensed to hunt on DinoHunt Corp islands"
+# Shown on: PC, Android
+under_the_terms_of_the_permits_issue = "under the terms of the permits issued for each hunt."
+# Shown on: PC, Android
+the_animals_on_these_islands_are_wil = "The animals on these islands are wild and dangerous."
+# Shown on: PC, Android
+dinohunt_corp_accepts_no_liability_f = "DinoHunt Corp accepts no liability for injury or death"
+# Shown on: PC, Android
+of_the_bearer_howsoever_caused_on_or = "of the bearer, howsoever caused, on or off the islands."
+# Shown on: PC, Android
+accept_these_terms_to_open_a_hunter = "Accept these terms to open a hunter record."
+# Shown on: PC, Android
+tap_to_close = "Tap to close"
+# Shown on: PC
+ok = "OK"
+# Shown on: PC
+don_t_show_again = "Don't show again"
+# Shown on: PC
+some_users_may_find_the_pc_menu = "The PC menu is built for mouse and keyboard. For touch, switch to the Android menu or DHC OS. Controllers are also supported."
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+screenshot_saved_name = "Screenshot saved: {0}"
+# Shown on: PC, Android
+screenshot_failed = "Screenshot failed"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}, {1} = {:}
+could_not_write_name = "Could not write {0}: {1}"
+# Arguments: {0} = {name:}, {1} = {why:}
+could_not_write = "Could not write {0}: {1}"
+it_is_there_but_is = "it is there but is not a readable save"
+it_is_there_but_is_2 = "it is there but is not text"
+the_save_is_not_damaged = "the save is not damaged"
+save_file_damaged = "Save file damaged"
+# Arguments: {0} = {name:}
+cannot_be_read = "{0} cannot be read."
+nothing_will_be_saved_over = "Nothing will be saved over it."
+delete_it_to_start_a = "Delete it to start a new hunter,"
+or_exit_and_back_it = "or exit and back it up from the card."
+delete_the_damaged_save = "Delete the damaged save?"
+# Arguments: {0} = {name:}
+will_be_erased = "{0} will be erased."
+this_cannot_be_undone = "This cannot be undone."
+could_not_delete_the_save = "Could not delete the save"
+# Arguments: {0} = {name:}, {1} = {why:}
+text = "{0}: {1}"
+a_delete = "A: Delete"
+b_exit = "B: Exit"
+a_yes_delete = "A: Yes, delete"
+b_keep_it = "B: Keep it"
+save_failed_still_trying = "Save failed - still trying"
+# Arguments: {0} = {sav:}, {1} = {at:}
+a_recovery_copy_of_what = "a recovery copy of what was not saved to {0} is at {1}"
+# Arguments: {0} = {sav:}, {1} = {why:}
+no_recovery_copy_of_what = "no recovery copy of what was not saved to {0} could be written: {1}"
+nothing_waits = "nothing waits"
+# Arguments: {0} = {why:}
+the_save_there_could_not = "The save there could not be read ({0}); check this copy's score before using it."
+# Arguments: {0} = {why:}
+the_record_there_could_not = "The record there could not be read ({0})."
+it_is_not_a_readable = "it is not a readable save"
+closing_with_something_not_saved = "closing with something not saved"
+an_earlier_write_is_still = "an earlier write is still waiting"
+# Arguments: {0} = {why:}
+error_could_not_save_the = "error: could not save the hunt: {0}; it is kept and will be tried again"
+the_unsaved_hunt_has_been = "the unsaved hunt has been saved"
+# Arguments: {0} = {:}
+only_the_lines_that_were = ": only the lines that were not saved; don't copy it over {0}"
+there_is_nothing_to_copy = "there is nothing to copy"
+# Arguments: {0} = {dir:}, {1} = {e:}
+text_2 = "{0}: {1}"
+there_is_nowhere_to_put = "there is nowhere to put one"
+# Arguments: {0} = {at:}
+a_recovery_copy_was_moved = "a recovery copy was moved to {0}"
+# Arguments: {0} = {name:}
+is_gone = "{0} is gone"
+no_files = "no files"
+c2rs_recovery_copy_progress_that = "c2rs recovery copy: progress that could not be saved.\n"
+# Arguments: {0} = {:}, {1} = {:}
+hunter_score = "Hunter: {0}\nScore: {1}\n"
+hunter_unknown_the_save_could = "Hunter: unknown (the save could not be read)\n"
+# Arguments: {0} = {:}, {1} = {:}
+record_hunts_deployed_kills = "Record: {0} hunts deployed, {1} kills\n"
+the_save_itself_had_nothing = "The save itself had nothing new to write.\n"
+files_and_where_each_belongs = "Files, and where each belongs:\n"
+nothing_is_restored_automatically_read = "Nothing is restored automatically: read \"Recovery copies\" in docs/PLAYING.md\n"
+first_so_an_old_copy = "first, so an old copy does not replace newer progress.\n"
+no_free_number = "no free number"
+# Arguments: {0} = {name:}, {1} = {e:}
+could_not_write_2 = "could not write {0}: {1}"
+# Arguments: {0} = {why:}, {1} = {:}
+written = "{0} (written: {1})"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+save_failed = "save failed: {0}"
+# Shown on: 3DS
+no_sound = "no sound: this pack was cooked without it"
+# Shown on: Wii U
+no_game = "No game found on the SD card"
+# Shown on: Wii U
+# width limit
+save_hint = "Trophies and score are saved when you leave a hunt (+, then A)"
+# Shown on: Wii U
+hunt_not_saved = "The hunt was not saved"
+# Shown on: Wii U
+trophy_room_saved = "Trophy room saved"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+hunt_saved = "Hunt saved: score {0}"
+# Shown on: Wii U
+# Arguments: {0} = {saved:}
+trophy_room_saved_fmt = "Trophy room {0}"
+# Shown on: Wii U
+# Arguments: {0} = {saved:}, {1} = {kills:}, {2} = {:}, {3} = {:}
+hunt_saved_fmt = "Hunt {0}: {1} kill{2}, score {3}"
+# Shown on: Wii U
+word_saved = "saved"
+# Shown on: Wii U
+word_not_saved_yet = "not saved yet"
+# Shown on: Wii U
+# width limit
+save_unreadable = "The save could not be read when the game started: check this copy's score before using it."
+# Shown on: Wii U
+# Arguments: {0} = {path:}
+sd_card_place = "SD card {0}"
+# Shown on: Wii U
+# Arguments: {0} = {at:}
+recovery_copy = "Not saved yet. Recovery copy: {0}"
+# Shown on: Wii U
+recovery_failed = "Not saved, and no recovery copy could be written"
+# Shown on: Wii U
+load_no_game = "no game is installed"
+# Shown on: Wii U
+load_no_map = "the map could not be loaded"
+# Shown on: Wii U
+load_no_animal = "no animal to hunt could be loaded"
+# Shown on: Wii U
+load_no_landing = "the map has no landing place"
+# Shown on: Wii U
+load_no_room = "there is no room to place the animals"
+# Shown on: Wii U
+load_no_weapon = "no weapon could be loaded"
+# Shown on: Wii U
+load_no_attacker = "survival has no animal that can attack"
+# Shown on: Wii U
+load_too_many = "too many animals for one hunt, pick fewer"
+# Shown on: Wii U
+load_data = "the game data could not be loaded"
+# Shown on: Wii U
+# Arguments: {0} = {why:}, {1} = {status:}
+load_failed = "The hunt could not start: {0} ({1})"
+
+[common]
+# Shown on: PC, Android
+more = "MORE"
+# Shown on: PC, Android
+back = "BACK"
+# Shown on: PC, Android
+go_back = "GO BACK"
+# Shown on: PC, Android
+delete = "DELETE"
+# Shown on: PC, Android
+cancel = "CANCEL"
+# Shown on: PC, Android
+accept = "ACCEPT"
+# Shown on: PC, Android
+decline = "DECLINE"
+# Shown on: PC, Android
+yes = "YES"
+# Shown on: PC, Android
+no = "NO"
+# Shown on: PC, Android
+ok = "OK"
+back_2 = "Back"
+next = "Next"
+# Shown on: PC, Android
+select = "Select"
+# Shown on: PC, Android
+backspace = "Backspace"
+# Shown on: PC, Android
+tab = "Tab"
+# Shown on: PC, Android
+enter = "Enter"
+# Shown on: PC, Android
+shift = "Shift"
+# Shown on: PC, Android
+ctrl = "Ctrl"
+# Shown on: PC, Android
+alt = "Alt"
+# Shown on: PC, Android
+caps_lock = "Caps Lock"
+# Shown on: PC, Android
+space = "Space"
+# Shown on: PC, Android
+page_up = "Page Up"
+# Shown on: PC, Android
+page_down = "Page Down"
+# Shown on: PC, Android
+end = "End"
+# Shown on: PC, Android
+home = "Home"
+# Shown on: PC, Android
+left = "Left"
+# Shown on: PC, Android
+up = "Up"
+# Shown on: PC, Android
+right = "Right"
+# Shown on: PC, Android
+down = "Down"
+# Shown on: PC, Android
+insert = "Insert"
+# Shown on: PC, Android
+delete_2 = "Delete"
+# Shown on: PC, Android
+num_0 = "Num 0"
+# Shown on: PC, Android
+num_1 = "Num 1"
+# Shown on: PC, Android
+num_2 = "Num 2"
+# Shown on: PC, Android
+num_3 = "Num 3"
+# Shown on: PC, Android
+num_4 = "Num 4"
+# Shown on: PC, Android
+num_5 = "Num 5"
+# Shown on: PC, Android
+num_6 = "Num 6"
+# Shown on: PC, Android
+num_7 = "Num 7"
+# Shown on: PC, Android
+num_8 = "Num 8"
+# Shown on: PC, Android
+num_9 = "Num 9"
+# Shown on: PC, Android
+num = "Num *"
+# Shown on: PC, Android
+num_10 = "Num +"
+# Shown on: PC, Android
+num_11 = "Num -"
+# Shown on: PC, Android
+num_12 = "Num ."
+# Shown on: PC, Android
+num_13 = "Num /"
+# Shown on: PC
+mouse1 = "Mouse1"
+# Shown on: PC
+mouse2 = "Mouse2"
+# Shown on: 3DS
+loading_menu = "the menu"
+# Shown on: 3DS
+loading = "Loading..."
+# Shown on: 3DS
+rank_beginner = "Beginner"
+# Shown on: 3DS
+rank_advanced = "Advanced"
+# Shown on: 3DS
+rank_expert = "Expert"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+loading_area = "area {0}"
+# Shown on: 3DS
+loading_rules = "rules (_RES.TXT)"
+# Shown on: 3DS
+loading_animals = "animals"
+# Shown on: 3DS
+loading_weapons = "weapons"
+# Shown on: Wii U
+on = "On"
+# Shown on: Wii U
+off = "Off"
+# Shown on: Wii U
+skip_hint = "Any button or touch: skip"
+# Shown on: Wii U
+continue = "Continue?"
+# Shown on: Wii U
+yes_2 = "Yes"
+# Shown on: Wii U
+no_2 = "No"
+# Shown on: Wii U
+enable = "Enable"
+# Shown on: Wii U
+cancel_2 = "Cancel"
+# Shown on: Wii U
+main_menu = "Main menu"
+
+[dhc_os]
+# Shown on: PC, Android
+dhc_os_terminal = "DHC OS terminal"
+# Shown on: PC, Android
+dhc_os_colour_theme = "DHC OS colour theme"
+# Shown on: PC, Android
+dhc_os_3d_specimens = "DHC OS 3D specimens"
+# Shown on: PC, Android
+dhc_os_crt_effects = "DHC OS CRT effects"
+# Shown on: PC, Android
+dhc_os_sounds = "DHC OS sounds"
+# Shown on: PC, Android
+dhc_os_large_menu_text = "DHC OS large menu text"
+# Shown on: PC, Android
+this_terminal_off_the_original_menus = "This terminal; off: the original menus."
+# Shown on: PC, Android
+scanlines_vignette_and_noise_over_th = "Scanlines, vignette and noise over the terminal."
+# Shown on: PC, Android
+the_terminal_s_beeps = "The terminal's beeps."
+# Shown on: PC, Android
+the_terminal_s_colour_green_orange_r = "The terminal's colour: green, orange, red, purple or blue."
+# Shown on: PC, Android
+field_guide_files_show_a_turning_3d = "Field Guide files show a turning 3D model."
+# Shown on: PC, Android
+larger_text_and_buttons_for_small_sc = "Larger text and buttons, for small screens (always on for a phone)."
+# Shown on: PC, Android
+the_hunt_setup_as_a_carousel_prepara = "The hunt setup as a carousel preparation."
+dawn = "DAWN"
+day = "DAY"
+night = "NIGHT"
+# Shown on: PC, Android
+any_key_skip = "ANY KEY: SKIP"
+# Shown on: PC, Android
+# width limit
+esc_log_off_up_down_enter_1_9 = "[ESC] LOG OFF   UP/DOWN  ENTER  1-9"
+# Shown on: PC, Android
+# width limit
+b_log_off_d_pad_move_a_select = "[B] LOG OFF   D-PAD MOVE   [A] SELECT"
+# Shown on: PC, Android
+# width limit
+esc_back_up_down_enter_1_3 = "[ESC] BACK   UP/DOWN  ENTER  1-3"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_move_a_select = "[B] BACK   D-PAD MOVE   [A] SELECT"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_easy_hard_up_down_enter = "[ESC] BACK   L/R EASY-HARD   UP/DOWN  ENTER START"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tab_d_pad_move_a_start = "[B] BACK   L/R TAB   D-PAD MOVE   [A] START"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_1_4_tabs_enter_pick_v_f = "[ESC] BACK  L/R 1-4 TABS  ENTER PICK  V FILE  T TIME  F DEPLOY"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_1_4_tabs_enter_pick_t_t = "[ESC] BACK  L/R 1-4 TABS  ENTER PICK  T TIME  F DEPLOY"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tabs_a_pick_x_file_y_obse = "[B] BACK  [L]/[R] TABS  [A] PICK  [X] FILE  [Y] OBSERVER  [START] DEPLOY"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tabs_a_pick_x_time_y_obse = "[B] BACK  [L]/[R] TABS  [A] PICK  [X] TIME  [Y] OBSERVER  [START] DEPLOY"
+# Shown on: PC, Android
+esc_back_up_down_or_wheel_enter_open = "[ESC] BACK   UP/DOWN or wheel  ENTER OPEN FILE"
+# Shown on: PC, Android
+b_back_d_pad_move_a_open_file = "[B] BACK   D-PAD MOVE   [A] OPEN FILE"
+# Shown on: PC, Android
+# width limit
+type_to_search_backspace_erase_enter = "TYPE TO SEARCH   BACKSPACE ERASE   ENTER or ESC DONE"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_1_3_lists_search_k_kind = "[ESC] BACK  L/R 1-3 LISTS  / SEARCH  K KIND  S STATUS  M MAP  X CLEAR  ENTER OPEN"
+# Shown on: PC, Android
+# width limit
+b_down_list_d_pad_left_right_move_a = "[B] / DOWN: LIST  D-PAD LEFT/RIGHT MOVE  [A] USE"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_lists_a_open_lt_rt_page_u = "[B] BACK  [L]/[R] LISTS  [A] OPEN  [LT]/[RT] PAGE  UP AT TOP: FILTERS"
+# Shown on: PC, Android
+# width limit
+esc_close_box_arrows_move_enter_show = "[ESC] CLOSE BOX  ARROWS MOVE  ENTER SHOW SKIN  CLICK A SKIN  V CLOSE"
+# Shown on: PC, Android
+b_close_box_d_pad_move_a_show_skin_x = "[B] CLOSE BOX  D-PAD MOVE  [A] SHOW SKIN  [X] CLOSE"
+# Shown on: PC, Android
+# width limit
+esc_close_l_r_next_file_v_view_skins = "[ESC] CLOSE  L/R NEXT FILE  V VIEW SKINS  UP/DOWN LINKS  ENTER OPEN"
+# Shown on: PC, Android
+# width limit
+b_close_d_pad_l_r_next_file_x_view_s = "[B] CLOSE  D-PAD L/R NEXT FILE  [X] VIEW SKINS  R-STICK TURN"
+# Shown on: PC, Android
+# width limit
+esc_close_l_r_next_file_up_down_skin = "[ESC] CLOSE  L/R NEXT FILE  UP/DOWN SKINS  ENTER SHOW  wheel SCROLL"
+# Shown on: PC, Android
+# width limit
+b_close_d_pad_l_r_next_file_up_down = "[B] CLOSE  D-PAD L/R NEXT FILE, UP/DOWN SKINS  [A] SHOW  R-STICK TURN"
+# Shown on: PC, Android
+# width limit
+esc_close_l_r_next_file_up_down_link = "[ESC] CLOSE  L/R NEXT FILE  UP/DOWN LINKS  ENTER OPEN  wheel SCROLL"
+# Shown on: PC, Android
+# width limit
+b_close_d_pad_l_r_next_file_up_down_2 = "[B] CLOSE  D-PAD L/R NEXT FILE, UP/DOWN LINKS  [A] OPEN  R-STICK TURN"
+# Shown on: PC, Android
+# width limit
+esc_close_file_l_r_next_file_up_down = "[ESC] CLOSE FILE   L/R NEXT FILE   UP/DOWN or wheel  SCROLL"
+# Shown on: PC, Android
+# width limit
+b_close_file_d_pad_l_r_next_file_up = "[B] CLOSE FILE   D-PAD L/R NEXT FILE, UP/DOWN SCROLL"
+# Shown on: PC, Android
+any_key_skip_esc_abort = "ANY KEY: SKIP   [ESC] ABORT"
+# Shown on: PC, Android
+any_key_skip_b_abort = "ANY KEY: SKIP   [B] ABORT"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+points_left = "POINTS LEFT {0}"
+dinohunt_corp_dhc_os = "DINOHUNT CORP // DHC-OS"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+hunter = "HUNTER: {0}"
+# Shown on: PC, Android
+not_logged_in = "NOT LOGGED IN"
+# Shown on: PC, Android
+back = "BACK"
+# Shown on: PC, Android
+main_menu = "MAIN MENU"
+beginner = "BEGINNER"
+advanced = "ADVANCED"
+expert = "EXPERT"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+hunter_2 = "HUNTER   {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+account_pts = "ACCOUNT  {0} PTS"
+# Shown on: PC, Android
+# Arguments: {0} = {rank:}
+rank = "RANK     {0}"
+# Shown on: PC, Android
+rules_recipe = "RULES    RECIPE"
+# Shown on: PC, Android
+# Arguments: {0} = {islands:}
+islands_restricted = "ISLANDS  {0} RESTRICTED"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+licence_pts = "LICENCE  {0} PTS"
+# Shown on: PC, Android
+rules_standard = "RULES    STANDARD"
+# Shown on: PC, Android
+plan_a_hunt_area_targets_arms_and_ge = "Plan a hunt: area, targets, arms and gear."
+# Shown on: PC, Android
+the_same_setup_under_the_hardcore_ru = "The same setup under the hardcore rules: a leaner loadout, a drop-off and a pickup zone."
+# Shown on: PC, Android
+survive_the_waves_of_animals = "Survive the waves of animals."
+# Shown on: PC, Android
+host_or_join_a_multiplayer_hunt = "Host or join a multiplayer hunt."
+# Shown on: PC, Android
+fixed_challenges_with_a_set_loadout = "Fixed challenges with a set loadout: easy, then hard."
+# Shown on: PC, Android
+the_specimen_database_every_animal_s = "The specimen database: every animal's file, with your records."
+# Shown on: PC, Android
+how_permits_budgets_and_earnings_wor = "How permits, budgets and earnings work."
+# Shown on: PC, Android
+visit_your_trophy_room = "Visit your trophy room."
+# Shown on: PC, Android
+game_video_and_control_settings = "Game, video and control settings."
+# Shown on: PC, Android
+sign_in_as_another_hunter_register_o = "Sign in as another hunter, register or delete one."
+# Shown on: PC, Android
+the_original_menu_until_the_game_res = "The original menu, until the game restarts."
+# Shown on: PC, Android
+leave_the_game = "Leave the game."
+survival = "SURVIVAL"
+# Shown on: PC, Android
+loading = "LOADING..."
+hardcore_hunt = "HARDCORE HUNT"
+# Shown on: PC, Android, 3DS
+restricted = "RESTRICTED"
+nothing_on_file = "NOTHING ON FILE"
+# Arguments: {0} = {:}
+pts = "{0} PTS"
+# Shown on: PC, Android
+# Arguments: {0} = {score:}, {1} = {spent:}, {2} = {left:}
+account_permits_balance = "ACCOUNT {0}   PERMITS -{1}   BALANCE {2}"
+# Shown on: PC, Android
+earnings_x1_00 = "EARNINGS x1.00"
+# Shown on: PC, Android, 3DS
+# Arguments: {0} = {k:.2}
+earnings_x = "EARNINGS x{0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+time_t = "TIME: {0}  [T]"
+tranq = "TRANQ"
+# width limit
+observer = "OBSERVER"
+# Shown on: PC, Android
+# Arguments: {0} = {label:}, {1} = {:}, {2} = {:}
+text = "{0}: {1}  [{2}]"
+# Shown on: PC, Android
+on = "ON"
+# Shown on: PC, Android
+off = "OFF"
+# Shown on: PC, Android
+f_deploy = "[F] DEPLOY"
+# Shown on: PC, Android
+tap_skip = "TAP: SKIP"
+# Shown on: PC, Android
+tap_a_key = "TAP A KEY"
+# Shown on: PC, Android
+log_off = "< LOG OFF"
+# Shown on: PC, Android
+close = "< CLOSE"
+# Shown on: PC, Android
+back_2 = "< BACK"
+# Shown on: PC, Android
+restricted_on_this_island = "RESTRICTED ON THIS ISLAND"
+# Shown on: PC, Android, 3DS
+issued = "ISSUED"
+insufficient_funds = "INSUFFICIENT FUNDS"
+# Shown on: PC, Android, 3DS
+available = "AVAILABLE"
+log_off_2 = "LOG OFF"
+# Shown on: PC, Android
+close_the_dinohunt_corp_terminal_and = "Close the DinoHunt Corp terminal and leave the game?"
+# Shown on: PC, Android
+your_account_and_trophies_are_saved = "Your account and trophies are saved."
+# Shown on: PC, Android
+y_log_off = "[Y] LOG OFF"
+# Shown on: PC, Android
+n_stay = "[N] STAY"
+# Shown on: PC, Android
+y_accept = "[Y] ACCEPT"
+# Shown on: PC, Android
+n_decline = "[N] DECLINE"
+# Shown on: PC, Android
+delete_hunter_record = "DELETE HUNTER RECORD"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+hunter_3 = "HUNTER: {0}"
+# Shown on: PC, Android
+the_record_its_account_and_its_troph = "The record, its account and its trophies are erased."
+# Shown on: PC, Android
+this_cannot_be_undone = "This cannot be undone."
+# Shown on: PC, Android
+y_delete = "[Y] DELETE"
+# Shown on: PC, Android
+n_cancel = "[N] CANCEL"
+# Shown on: PC, Android
+esc_back = "[ESC] BACK"
+# Shown on: PC, Android
+b_back = "[B] BACK"
+# Shown on: PC, Android
+# width limit
+a_log_in_d_pad_select_x_delete_y_new = "[A] LOG IN   D-PAD SELECT   [X] DELETE   [Y] NEW HUNTER"
+# Shown on: PC, Android
+# width limit
+type_a_name_up_down_select_enter_log = "TYPE A NAME   UP/DOWN SELECT   ENTER LOG IN   DEL DELETE"
+# Shown on: PC, Android
+hunter_authentication = "HUNTER AUTHENTICATION"
+hunter_records = "HUNTER RECORDS"
+# Shown on: PC, Android
+new_hunter = "> + NEW HUNTER"
+# Shown on: PC, Android
+new_hunter_2 = "  + NEW HUNTER"
+# Shown on: PC, Android
+no_records_on_file = "NO RECORDS ON FILE"
+# Shown on: PC, Android
+hunter_id = "HUNTER ID"
+# Shown on: PC, Android
+record_found = "RECORD FOUND"
+# Shown on: PC, Android
+logged_in_now = "LOGGED IN NOW"
+# Shown on: PC, Android
+pick_new_hunter_to_type_a = "Pick NEW HUNTER to type a"
+# Shown on: PC, Android
+hunter_id_2 = "hunter ID."
+# Shown on: PC, Android
+type_a_new_hunter_id_or_pick = "Type a new hunter ID, or pick"
+# Shown on: PC, Android
+a_record_on_the_left = "a record on the left."
+# Shown on: PC, Android
+all_hunter_records_in_use = "ALL HUNTER RECORDS IN USE"
+# Shown on: PC, Android
+delete_one_to_register = "Delete one to register."
+# Shown on: PC, Android
+new_hunter_3 = "NEW HUNTER"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+opening_account_pts = "Opening account: {0} PTS"
+# Shown on: PC, Android
+a_liability_waiver_follows = "A liability waiver follows."
+# Shown on: PC, Android
+# Arguments: {0} = {enter:}
+log_in = "[{0}] LOG IN"
+# Shown on: PC, Android
+# Arguments: {0} = {enter:}
+register = "[{0}] REGISTER"
+# Shown on: PC, Android
+# Arguments: {0} = {del:}
+delete = "[{0}] DELETE"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_browse_a_r_use_this_wor = "[B] BACK   D-PAD BROWSE   [A]/[R] USE THIS WORLD"
+# Shown on: PC, Android
+# width limit
+esc_back_left_right_or_wheel_browse = "[ESC] BACK   LEFT/RIGHT or wheel BROWSE   ENTER USE THIS WORLD"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_browse_a_r_use_this_map = "[B] BACK   D-PAD BROWSE   [A]/[R] USE THIS MAP"
+# Shown on: PC, Android
+# width limit
+esc_back_left_right_or_wheel_browse_2 = "[ESC] BACK   LEFT/RIGHT or wheel BROWSE   ENTER USE THIS MAP"
+# Shown on: PC, Android
+# width limit
+b_back_a_pick_x_time_start_hunt_y_ob = "[B] BACK  [A] PICK  [X] TIME  [START] HUNT  [Y] OBSERVE"
+# Shown on: PC, Android
+# width limit
+esc_back_up_down_enter_pick_t_time_q = "[ESC] BACK  UP/DOWN  ENTER PICK  T TIME  Q TRANQ  F HUNT  O OBSERVE"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_browse_a_add_r_next = "[B] BACK   D-PAD BROWSE   [A] ADD   [R] NEXT"
+# Shown on: PC, Android
+# width limit
+esc_back_left_right_browse_space_add = "[ESC] BACK   LEFT/RIGHT BROWSE   SPACE ADD   ENTER NEXT"
+# Shown on: PC, Android
+world = "WORLD"
+# Shown on: PC, Android
+map = "MAP"
+dinosaurs = "DINOSAURS"
+# Shown on: PC, Android
+guns = "GUNS"
+# Shown on: PC, Android
+equipment = "EQUIPMENT"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+total_points = "TOTAL POINTS: {0}"
+# Shown on: PC, Android
+not_enough_points = "NOT ENOUGH POINTS"
+# Shown on: PC, Android
+in_your_loadout = "IN YOUR LOADOUT"
+# Shown on: PC, Android
+added_to_your_hunt = "ADDED TO YOUR HUNT"
+# Shown on: PC, Android
+added_to_your_loadout = "ADDED TO YOUR LOADOUT"
+# Shown on: PC, Android
+rendering_survey = "RENDERING SURVEY..."
+# Shown on: PC, Android
+hold_x_remove = "HOLD x: REMOVE"
+# Shown on: PC, Android
+loadout_record = "LOADOUT RECORD"
+# Shown on: PC, Android
+pending = "Pending"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+more = "+{0} MORE"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+equipment_2 = "EQUIPMENT  {0}/{1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+time = "TIME: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+tranquilizer = "TRANQUILIZER: {0}"
+# Shown on: PC, Android
+total_score_multiplier = "TOTAL SCORE MULTIPLIER"
+# Shown on: PC, Android
+bonus_score = "BONUS SCORE"
+# Shown on: PC, Android
+reduced_score = "REDUCED SCORE"
+# Shown on: PC, Android
+normal_score = "NORMAL SCORE"
+area_survey = "AREA SURVEY"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+permit_pts = "PERMIT {0} PTS"
+# Shown on: PC, Android
+all_regular_species = "ALL REGULAR SPECIES"
+# Shown on: PC, Android
+weapons = "WEAPONS"
+# Shown on: PC, Android
+all_weapons = "ALL WEAPONS"
+none_authorised = "NONE AUTHORISED"
+# Shown on: PC, Android
+# Arguments: {0} = {unknown:}
+undiscovered_dinosaurs_on_this_map = "Undiscovered dinosaurs on this map: {0}"
+# Shown on: PC, Android
+specimen_sheet = "SPECIMEN SHEET"
+# Shown on: PC, Android
+armoury_file = "ARMOURY FILE"
+# Shown on: PC, Android
+equipment_file = "EQUIPMENT FILE"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+price_pts = "PRICE {0} PTS"
+# Shown on: PC, Android
+senses = "SENSES"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+points_remaining = "POINTS REMAINING: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {k:.2}
+permits_earnings_x = "PERMITS -{0}   EARNINGS x{1}"
+# Shown on: PC, Android
+use_this_world = "USE THIS WORLD"
+# Shown on: PC, Android
+use_this_map = "USE THIS MAP"
+# Shown on: PC, Android
+add_to_hunt = "ADD TO HUNT"
+# Shown on: PC, Android
+add_to_loadout = "ADD TO LOADOUT"
+# Shown on: PC, Android
+remove = "REMOVE"
+# Shown on: PC, Android
+next = "NEXT"
+# Shown on: PC, Android
+begin_hunt = "BEGIN HUNT"
+# Shown on: PC, Android
+deploy_observation_probe = "DEPLOY OBSERVATION PROBE"
+# Shown on: PC, Android
+begin_observer_mode = "BEGIN OBSERVER MODE"
+# Shown on: PC, Android
+your_world = "YOUR WORLD"
+# Shown on: PC, Android
+world_survey = "WORLD SURVEY"
+# Shown on: PC, Android
+maps_in_no_world = "MAPS IN NO WORLD"
+# Shown on: PC, Android
+n_1_map = "1 MAP"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+maps = "{0} MAPS"
+# Shown on: PC, Android
+maps_in_this_world = "MAPS IN THIS WORLD"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+more_2 = "+{0} MORE"
+# Shown on: PC, Android
+exclusive_to_this_world = "EXCLUSIVE TO THIS WORLD"
+# Shown on: PC, Android
+none_every_other_dinosaur_and_gun_is = "NONE. EVERY OTHER DINOSAUR AND GUN IS ISSUED ON ALL MAPS."
+no_image_on_file = "NO IMAGE ON FILE"
+kills = "KILLS"
+hunts = "HUNTS"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {what:}
+text_2 = "{0} {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {class:}
+text_3 = " *  {0} ({1})"
+# Shown on: PC, Android
+nothing_matches = "NOTHING MATCHES"
+price = "PRICE"
+permit = "PERMIT"
+unidentified = "UNIDENTIFIED"
+not_issued = "NOT ISSUED"
+bounty = "BOUNTY"
+# Shown on: PC, Android
+# Arguments: {0} = {s:}
+pts_2 = "{0} PTS"
+# Shown on: PC, Android
+a_open_file = "[A] OPEN FILE"
+# Shown on: PC, Android
+tap_a_row_open_file = "TAP A ROW: OPEN FILE"
+# Shown on: PC, Android
+enter_open_file = "[ENTER] OPEN FILE"
+# Shown on: PC, Android
+search = "SEARCH"
+# Shown on: PC, Android
+search_2 = "SEARCH  [/]"
+all = "ALL"
+# Shown on: PC, Android
+kind = "KIND"
+# Shown on: PC, Android
+# Arguments: {0} = {label:}, {1} = {value:}
+text_4 = "{0}: {1}"
+survey = "SURVEY"
+# Shown on: PC, Android
+terrain_model = "TERRAIN MODEL"
+survey_notes = "SURVEY NOTES"
+# Shown on: PC, Android
+n_3d_schematic = "3D SCHEMATIC"
+# Shown on: PC, Android
+armoury_notes = "ARMOURY NOTES"
+# Shown on: PC, Android
+specimen_file = "SPECIMEN FILE"
+# Shown on: PC, Android
+n_3d_specimen = "3D SPECIMEN"
+field_notes = "FIELD NOTES"
+# Shown on: PC, Android
+# Arguments: {0} = {model:}
+drag_turn_wheel_zoom = "{0}  DRAG: TURN  WHEEL: ZOOM"
+# Shown on: PC, Android
+# Arguments: {0} = {model:}
+drag_turn_pinch_zoom = "{0}  DRAG: TURN  PINCH: ZOOM"
+# Shown on: PC, Android
+# Arguments: {0} = {title:}, {1} = {:}
+text_5 = "{0}: {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {found:}, {1} = {:}
+view_skins = "VIEW SKINS  {0}/{1}"
+# Shown on: PC, Android
+# Arguments: {0} = {found:}, {1} = {:}
+skins_found = "SKINS  {0}/{1} FOUND"
+# Shown on: PC, Android
+close_2 = "CLOSE"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+shown = "{0}  (SHOWN)"
+# Shown on: PC, Android
+back_to_the_animal_s_own_model_pick = "BACK TO THE ANIMAL'S OWN MODEL: PICK IT AGAIN"
+# Shown on: PC, Android
+a_show_in_the_3d_view_b_close = "[A] SHOW IN THE 3D VIEW   [B] CLOSE"
+# Shown on: PC, Android
+tap_show_in_the_3d_view = "TAP: SHOW IN THE 3D VIEW"
+# Shown on: PC, Android
+click_or_enter_show_in_the_3d_view_e = "CLICK OR ENTER: SHOW IN THE 3D VIEW   ESC: CLOSE"
+not_found_yet = "NOT FOUND YET"
+# Shown on: PC, Android
+kill_it_be_killed_by_it_or_scan_it_t = "KILL IT, BE KILLED BY IT OR SCAN IT TO FIND IT"
+# Shown on: PC, Android
+shift = "SHIFT"
+# Shown on: PC, Android
+space = "SPACE"
+# Shown on: PC, Android
+erase = "ERASE"
+# Shown on: PC, Android
+ok = "OK"
+# Shown on: PC, Android
+cancel = "CANCEL"
+# Shown on: PC, Android
+# width limit
+a_type_x_erase_y_space_l_r_case_star = "[A] TYPE  [X] ERASE  [Y] SPACE  [L]/[R] CASE  [START] OK  [B] CANCEL"
+# Shown on: PC, Android
+# width limit
+x_erase_y_space_l_r_case_start_ok_b = "[X] ERASE  [Y] SPACE  [L]/[R] CASE  [START] OK  [B] CANCEL"
+# Shown on: PC, Android
+# width limit
+click_a_key_enter_presses_the_lit_ke = "CLICK A KEY   ENTER PRESSES THE LIT KEY   ESC CANCEL"
+# Shown on: PC, Android
+time_2 = "TIME"
+# Shown on: PC, Android
+start_deploy = "[START] DEPLOY"
+# Shown on: PC, Android
+deploy = "DEPLOY"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}, {1} = {:}
+balance_of = "BALANCE {0} OF {1}"
+# Shown on: PC, Android
+hardcore = "HARDCORE  "
+# Shown on: PC, Android
+# Arguments: {0} = {hard:}, {1} = {k:.2}
+earnings_x_2 = "{0}EARNINGS x{1}"
+# Shown on: PC, Android
+a_answer_d_pad_left_right_choose_b_b = "[A] ANSWER   D-PAD LEFT/RIGHT CHOOSE   [B] BACK"
+# Shown on: PC, Android
+left_right_choose_enter_answer_y_n_e = "LEFT/RIGHT CHOOSE   ENTER ANSWER   Y / N   ESC BACK"
+# Shown on: PC, Android
+trophy_record = "TROPHY RECORD"
+specifications = "SPECIFICATIONS"
+rounds = "ROUNDS"
+magazine = "MAGAZINE"
+pellets = "PELLETS"
+# Arguments: {0} = {:}
+per_shot = "{0} PER SHOT"
+optics = "OPTICS"
+telescopic_sight = "TELESCOPIC SIGHT"
+water = "WATER"
+fires_below_the_surface = "FIRES BELOW THE SURFACE"
+licensing = "LICENSING"
+restrictions = "RESTRICTIONS"
+darts_not_permitted = "DARTS NOT PERMITTED"
+trophies = "TROPHIES"
+kills_are_not_kept = "NO TROPHIES KEPT"
+authorised_areas = "AUTHORISED AREAS"
+no_authorised_area = "NO AUTHORISED AREA"
+no_hunter_signed_in = "NO HUNTER SIGNED IN"
+brought = "BROUGHT"
+# Arguments: {0} = {brought:}
+hunts_2 = "{0} HUNTS"
+fired = "FIRED"
+# Arguments: {0} = {fired:}
+rounds_2 = "{0} ROUNDS"
+missed = "MISSED"
+accuracy = "ACCURACY"
+no_kills_on_file = "NO KILLS ON FILE"
+long_shot = "LONG SHOT"
+aquatic = "AQUATIC"
+ambient = "AMBIENT"
+found = "FOUND"
+not_found = "NOT FOUND"
+ambient_wildlife = "AMBIENT WILDLIFE"
+connection_failed_vitals_offline = "connection failed, vitals offline"
+forfeiting_the_hunt = "FORFEITING THE HUNT"
+# width limit
+stay_alive_this_cannot_be = "Stay alive. This cannot be cancelled."
+preparing_for_evacuation = "PREPARING FOR EVACUATION"
+# width limit
+stay_alive_evacuation_cannot_be = "Stay alive. Evacuation cannot be cancelled."
+# width limit
+# Arguments: {0} = {n:}, {1} = {:}
+kill = "{0} kill{1}"
+# width limit
+resume_hunt = "RESUME HUNT"
+# width limit
+pause = "PAUSE"
+# width limit
+freezes_the_hunt = "freezes the hunt"
+# width limit
+settings = "SETTINGS"
+# width limit
+leave_trophy_room = "LEAVE TROPHY ROOM"
+# width limit
+saves_the_room = "saves the room"
+# width limit
+forfeit_hunt = "FORFEIT HUNT"
+# width limit
+trophies_and_points_are_lost = "trophies and points are lost"
+# width limit
+end_survival = "END SURVIVAL"
+# width limit
+ends_it_at_once = "ends it at once"
+# width limit
+leave = "LEAVE"
+# width limit
+evacuation_takes_4_s = "evacuation takes 4 s"
+# width limit
+leave_hunt = "LEAVE HUNT"
+# width limit
+evacuation_takes_4_s_then = "evacuation takes 4 s, then saves"
+# width limit
+restart_hunt = "RESTART HUNT"
+# width limit
+discards_this_hunt = "discards this hunt"
+# width limit
+keep_hunting = "KEEP HUNTING"
+# width limit
+restart = "RESTART"
+# width limit
+forfeit = "FORFEIT"
+# width limit
+retry = "RETRY"
+# width limit
+try_again = "TRY AGAIN"
+# width limit
+exit_game = "EXIT GAME"
+# width limit
+exit_to_menu = "EXIT TO MENU"
+# width limit
+save_again = "SAVE AGAIN"
+# width limit
+restart_without_saving = "RESTART WITHOUT SAVING"
+# width limit
+leave_without_saving = "LEAVE WITHOUT SAVING"
+# width limit
+keep_trying = "KEEP TRYING"
+# width limit
+discard_hunt = "DISCARD HUNT"
+# width limit
+dhc_os_field_link = "DHC-OS // FIELD LINK"
+# width limit
+paused = "PAUSED"
+# width limit
+link_live_animals_are_still = "LINK LIVE: ANIMALS ARE STILL ACTIVE"
+# width limit
+trophy_room = "TROPHY ROOM"
+# width limit
+# Arguments: {0} = {:}, {1} = {:}
+survival_wave = "SURVIVAL  wave {0}  {1}"
+# width limit
+saved_only_by_the_ship = "saved only by the ship"
+# width limit
+saved_on_leaving = "saved on leaving"
+# width limit
+# Arguments: {0} = {:}, {1} = {points:}, {2} = {saved:}
+this_hunt_pts = "THIS HUNT  {0}  {1} pts  ({2})"
+# Arguments: {0} = {:}, {1} = {:}
+seconds_left = "{0}: {1} seconds left"
+discard_this_hunt = "DISCARD THIS HUNT?"
+# width limit
+# Arguments: {0} = {points:}
+points_and_their_trophies_are = "{0} points and their trophies are not saved."
+# width limit
+a_new_one_starts = "A new one starts."
+forfeit_this_hunt = "FORFEIT THIS HUNT?"
+# width limit
+# Arguments: {0} = {points:}
+leaving_without_the_ship_loses = "Leaving without the ship loses {0} points and their trophies."
+# width limit
+kills_stay_in_the_field = "Kills stay in the Field Guide."
+# width limit
+link_live = "LINK LIVE"
+dhc_os_debrief = "DHC-OS // DEBRIEF"
+hunt_not_saved = "HUNT NOT SAVED"
+discard_the_unsaved_hunt = "DISCARD THE UNSAVED HUNT?"
+# width limit
+what_could_not_be_saved = "What could not be saved is lost."
+# Arguments: {0} = {:}
+stand = "stand {0}"
+# Arguments: {0} = {:}
+stand_replaced = "stand {0} (replaced)"
+no_free_stand = "no free stand"
+replaced_later = "replaced later"
+you_died = "You Died!"
+hunt_forfeited = "Hunt Forfeited"
+survival_ended = "Survival Ended"
+hunt_successful = "Hunt Successful!"
+# Arguments: {0} = {how:}
+you_were = "You were {0}."
+# Arguments: {0} = {how:}, {1} = {:}
+you_were_by = "You were {0} by {1}."
+not_target = "NOT TARGET"
+# Arguments: {0} = {:.0}
+ft = "{0} ft"
+# Arguments: {0} = {:02}, {1} = {:02}
+in_the_field = "{0}:{1} in the field"
+# Arguments: {0} = {time:}, {1} = {:}, {2} = {:}
+wave = "{0}   wave {1}   {2}"
+# Arguments: {0} = {time:}, {1} = {:}, {2} = {n:}
+shots_kills = "{0}  shots {1}, trophies {2}"
+# Arguments: {0} = {:}, {1} = {:}
+wave_2 = "WAVE {0}   {1}"
+# Arguments: {0} = {:}
+final_score = "FINAL SCORE {0}"
+new_high_score = "NEW HIGH SCORE"
+# Arguments: {0} = {:}
+highest_score = "HIGHEST SCORE {0}"
+saved = "SAVED"
+record_only_no_save = "RECORD ONLY: NO SAVE"
+# Arguments: {0} = {:}, {1} = {:}
+total_pts = "TOTAL {0}   +{1} PTS"
+# Arguments: {0} = {:}, {1} = {:}
+account_saved = "ACCOUNT {0} -> {1}   SAVED"
+no_points_banked_trophies_off = "NO POINTS SAVED (TROPHIES OFF FOR THIS MISSION)"
+no_points_banked_left_the = "NO POINTS SAVED (LEFT THE MISSION EARLY)"
+# Arguments: {0} = {:}
+pts_and_its_trophies_lost = "{0} PTS AND ITS TROPHIES LOST."
+nothing_banked = "NOTHING SAVED."
+kills_this_hunt_not_banked = "HUNT TROPHIES: NOT SAVED"
+no_kills_recorded_this_hunt = "No trophies this hunt."
+# width limit
+area = "AREA"
+targets = "TARGETS"
+arms = "ARMS"
+gear = "GEAR"
+other_maps = "Other maps"
+sight = "SIGHT"
+scent = "SCENT"
+hearing = "HEARING"
+classification = "CLASSIFICATION"
+status = "STATUS"
+no_positive_identification_on_file = "NO POSITIVE IDENTIFICATION ON FILE."
+kill_one_or_identify_one = "KILL ONE OR IDENTIFY ONE THROUGH THE BINOCULARS TO OPEN ITS FILE."
+reported_on = "REPORTED ON"
+# Arguments: {0} = {:}
+area_2 = "AREA {0}"
+dhc_survey_archive = "DHC SURVEY ARCHIVE"
+dhc_armoury = "DHC ARMOURY"
+dhc_specimen_database = "DHC SPECIMEN DATABASE"
+rendering_terrain_model = "RENDERING TERRAIN MODEL"
+retrieving_aerial_photograph = "RETRIEVING AERIAL PHOTOGRAPH"
+armoury_licences = "ARMOURY LICENCES"
+rendering_3d_schematic = "RENDERING 3D SCHEMATIC"
+retrieving_photograph = "RETRIEVING PHOTOGRAPH"
+reconstructing_3d_specimen = "RECONSTRUCTING 3D SPECIMEN"
+# Arguments: {0} = {:}
+querying = "> QUERYING {0}..."
+# Arguments: {0} = {:}
+file_located = "> FILE LOCATED: {0}"
+# Arguments: {0} = {notes:}
+decrypting = "> DECRYPTING {0}..."
+# Arguments: {0} = {model:}
+text_6 = "> {0}..."
+cross_checking_hunter_records = "> CROSS-CHECKING HUNTER RECORDS..."
+access_granted = "> ACCESS GRANTED"
+# Arguments: {0} = {:.1}
+ft_2 = "{0} ft"
+carnivore = "CARNIVORE"
+herbivore = "HERBIVORE"
+unclassified = "UNCLASSIFIED"
+diet = "DIET"
+length = "LENGTH"
+height = "HEIGHT"
+# Arguments: {0} = {h:}
+est = "{0} (EST.)"
+weight = "WEIGHT"
+class = "CLASS"
+# Arguments: {0} = {s:}, {1} = {tranq:}
+pts_tranq = "{0} PTS (TRANQ {1})"
+native_to = "NATIVE TO"
+may_appear_on = "MAY APPEAR ON"
+permit_hunts_only = "PERMIT HUNTS ONLY"
+every_area = "EVERY AREA"
+herding = "HERDING"
+own_kind = "OWN KIND"
+herds_with = "HERDS WITH"
+young = "YOUNG"
+friendly_from_the_start = "FRIENDLY FROM THE START"
+trusted_from_the_start = "TRUSTED FROM THE START"
+when_quiet = "WHEN QUIET"
+accepts_hunter = "ACCEPTS HUNTER"
+selected = "SELECTED"
+# Arguments: {0} = {selected:}
+hunts_2_2 = "{0} HUNTS"
+skins_found_2 = "SKINS FOUND"
+shown_2 = "  (SHOWN)"
+archived_kept_after_a_trophy = "ARCHIVED: KEPT AFTER A TROPHY LEAVES THE ROOM"
+fatalities = "FATALITIES"
+# Arguments: {0} = {:}
+hunters = "{0} HUNTERS"
+sighted = "SIGHTED"
+# Arguments: {0} = {:}
+hunts_3 = "{0} HUNTS"
+# Arguments: {0} = {:}
+sedated = "{0} SEDATED"
+largest = "LARGEST"
+size_not_recorded = "SIZE NOT RECORDED"
+top_score = "TOP SCORE"
+none = "NONE"
+times = "TIMES"
+licensed_specimens = "LICENSED SPECIMENS"
+authorised_arms = "AUTHORISED ARMS"
+# Arguments: {0} = {unknown:}
+total_dinosaurs_unknown = "TOTAL DINOSAURS UNKNOWN: {0}"
+identified_not_licensed = "IDENTIFIED, NOT LICENSED"
+# Arguments: {0} = {found:}, {1} = {all:}
+aquatic_dinos_discovered_of = "AQUATIC DINOS DISCOVERED: {0} OF {1}"
+deployed = "DEPLOYED"
+# Arguments: {0} = {deployed:}
+hunts_4 = "{0} HUNTS"
+# Arguments: {0} = {:}
+completed = "{0} COMPLETED"
+deaths = "DEATHS"
+per_hunt = "PER HUNT"
+# Arguments: {0} = {avg:.1}
+kills_2 = "{0} KILLS"
+not_authorised_on_this_island = "NOT AUTHORISED ON THIS ISLAND"
+# Arguments: {0} = {n:}
+limit_reached_targets_per_hunt = "LIMIT REACHED: {0} TARGETS PER HUNT"
+# Arguments: {0} = {n:}
+limit_reached_weapons_per_hunt = "LIMIT REACHED: {0} WEAPONS PER HUNT"
+select_at_least_one_target = "SELECT AT LEAST ONE TARGET"
+select_at_least_one_weapon = "SELECT AT LEAST ONE WEAPON"
+no_time_of_day_available = "NO TIME OF DAY AVAILABLE ON THIS ISLAND"
+mission_locked = "MISSION LOCKED"
+# Arguments: {0} = {n:}
+keep_pts_in_reserve_for = "KEEP {0} PTS IN RESERVE FOR A HUNT"
+# width limit
+dinohunt_corp_field_manual = "DINOHUNT CORP // FIELD MANUAL"
+# width limit
+area_choose_the_island_you = "AREA     choose the island you are flown to."
+# width limit
+targets_animals_you_hold_a = "TARGETS  permitted animals. Unlisted trophies"
+# width limit
+unlisted_animals_earn_half = "         earn half points."
+# width limit
+arms_weapons_issued_for_the = "ARMS     weapons issued for the hunt."
+# width limit
+gear_accessories_radar_x0_70 = "GEAR     accessories. Radar x0.70, cover scent"
+# width limit
+x0_80_and_camouflage_x0 = "         x0.80 and camouflage x0.85 on earnings."
+# width limit
+the_budget_meter_shows_your = "The budget meter shows your account after the"
+# width limit
+permits_islands_may_restrict_what = "permits. Islands may restrict what is issued."
+# width limit
+unlisted_items_are_marked_restricted = "Unlisted items are marked RESTRICTED."
+# width limit
+dhc_os_field_terminal_dinohunt = "DHC-OS FIELD TERMINAL // DINOHUNT CORP"
+# width limit
+secure_link_ok = "SECURE LINK ........... OK"
+# width limit
+# Arguments: {0} = {:}
+area_surveys = "AREA SURVEYS .......... {0}"
+# width limit
+# Arguments: {0} = {:}
+specimen_index = "SPECIMEN INDEX ........ {0}"
+# width limit
+# Arguments: {0} = {:}
+armoury = "ARMOURY ............... {0}"
+# width limit
+# Arguments: {0} = {:}
+field_equipment = "FIELD EQUIPMENT ....... {0}"
+# width limit
+# Arguments: {0} = {restricted:}
+restricted_islands = "RESTRICTED ISLANDS .... {0}"
+# width limit
+# Arguments: {0} = {:}
+licence_fee_pts = "LICENCE FEE ........... {0} PTS"
+# width limit
+corporate_rules_standard = "CORPORATE RULES ....... STANDARD"
+# width limit
+ready = "READY."
+# Arguments: {0} = {area:}, {1} = {time:}
+flight_plan_filed = "> FLIGHT PLAN FILED: {0} / {1}"
+# Arguments: {0} = {:}
+permits_issued = "> PERMITS ISSUED: {0}"
+# Arguments: {0} = {:}
+arms_crated = "> ARMS CRATED: {0}"
+# Arguments: {0} = {:}
+permits_filed_pts = "> PERMITS FILED: {0} PTS"
+dropship_departing = "> DROPSHIP DEPARTING..."
+ruleset_hardcore = "> RULESET: HARDCORE"
+hunt_setup = "HUNT SETUP"
+multiplayer = "MULTIPLAYER"
+missions = "MISSIONS"
+field_manual = "FIELD MANUAL"
+system_options = "SYSTEM OPTIONS"
+change_hunter = "CHANGE HUNTER"
+classic_menu = "CLASSIC MENU"
+field_guide = "FIELD GUIDE"
+warning_spending_points_will_be = "Warning: points spent to unlock missions are permanently deducted."
+green = "Green"
+orange = "Orange"
+red = "Red"
+purple = "Purple"
+blue = "Blue"
+# Shown on: 3DS
+extra_ammo_off = "Extra ammo: off"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+extra_ammo_n = "Extra ammo: x{0}"
+# Shown on: 3DS
+gear_tranquilizer = "Tranquilizer"
+# Shown on: 3DS
+tranq_price_mult = "x1.25"
+# Shown on: 3DS
+gear_observer = "Observer"
+# Shown on: 3DS
+free = "FREE"
+# Shown on: 3DS
+any_button_skip = "ANY BUTTON: SKIP"
+# Shown on: 3DS
+tab_arms_gear = "ARMS & GEAR"
+# Shown on: 3DS
+test_pts = "TEST PTS"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}
+balance = "BAL {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+x_time = "X TIME: {0}"
+# Shown on: 3DS
+l_back = "L BACK"
+# Shown on: 3DS
+r_next = "R NEXT"
+# Shown on: 3DS
+a_pick = "A PICK"
+# Shown on: 3DS
+tranq_rounds_title = "TRANQUILIZER ROUNDS"
+# Shown on: 3DS
+tranq_half_desc_1 = "Half: lethal and darts, switch"
+# Shown on: 3DS
+tranq_half_desc_2 = "in the hunt. Full: darts only."
+# Shown on: 3DS
+a_half = "A HALF"
+# Shown on: 3DS
+y_full = "Y FULL"
+# Shown on: 3DS
+gear_extra_ammo = "Extra ammo"
+# Shown on: 3DS
+status_restricted_here = "RESTRICTED HERE"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+summary_area = "AREA  {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+summary_time = "TIME  {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {MAX_PICKS:}
+summary_targets = "TARGETS {0}/{1}"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {MAX_PICKS:}
+summary_arms = "ARMS    {0}/{1}"
+# Shown on: 3DS
+account_test = "ACCOUNT: TEST (UNLIMITED)"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {score:}, {1} = {spent:}, {2} = {left:}
+account_line = "ACCOUNT {0}  PERMITS -{1}  BALANCE {2}"
+# Shown on: 3DS
+no_calls = "NO CALLS +10%"
+# Shown on: 3DS
+# width limit
+extra_ammo_info = "Extra ammunition (3DS): more reloads for every weapon."
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {n:}, {2} = {p:}, {3} = {pen:}
+extra_ammo_row = "x{0}: {1} refill(s), {2} pts{3}"
+# Shown on: 3DS, Wii U
+record_rank = "RANK"
+# Shown on: 3DS, Wii U
+record_score = "SCORE"
+# Shown on: 3DS, Wii U
+record_longest = "LONGEST"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = {:.0}
+record_longest_value = "{0} m"
+# Shown on: 3DS, Wii U
+record_best = "BEST"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {animal:}
+record_best_value = "{0} {1}"
+# Shown on: 3DS, Wii U
+record_wave = "WAVE"
+# Shown on: 3DS, Wii U
+hunter_record = "HUNTER RECORD"
+# Shown on: 3DS
+survival_select_header = "SURVIVAL // SELECT"
+# Shown on: 3DS
+tap_elsewhere_back = "TAP ELSEWHERE TO GO BACK"
+# Shown on: 3DS
+profiles_header = "PROFILES"
+# Shown on: 3DS
+filter_dinos = "DINOS"
+# Shown on: 3DS
+guide_header = "DHC-OS // FIELD GUIDE"
+# Shown on: 3DS
+opening_archive = "OPENING ARCHIVE..."
+# Shown on: 3DS
+# Arguments: {0} = {:}
+kind_button = "X {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+status_button = "Y {0}"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}
+sel_button = "SEL {0}"
+# Shown on: 3DS, Wii U
+tab_animals = "ANIMALS"
+# Shown on: 3DS, Wii U
+tab_areas = "AREAS"
+# Shown on: 3DS, Wii U
+no_files_match = "NO FILES MATCH THE FILTERS"
+# Shown on: 3DS, Wii U
+b_list = "B LIST"
+# Shown on: 3DS, Wii U
+a_read_file = "A READ FILE"
+# Shown on: 3DS, Wii U
+x_next_skin = "X NEXT SKIN"
+# Shown on: 3DS, Wii U
+next_file = "NEXT FILE"
+# Shown on: 3DS, Wii U
+r_areas = "R AREAS"
+# Shown on: 3DS, Wii U
+r_animals = "R ANIMALS"
+# Shown on: 3DS, Wii U
+default_label_dinosaur = "DINOSAUR"
+# Shown on: 3DS, Wii U
+own = "OWN"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = {at:}, {1} = {:}, {2} = {which:}
+skin_progress = "SKIN {0}/{1}: {2}"
+# Shown on: 3DS
+keys_scroll = "UP/DOWN  SCROLL"
+# Shown on: 3DS
+keys_browse = "LEFT/RIGHT  BROWSE"
+# Shown on: 3DS
+keys_skins = "X/Y  SKINS"
+# Shown on: 3DS, Wii U
+# width limit
+keys_read = "A  READ THE FILE"
+# Shown on: 3DS
+hint_menu = "A SELECT  B/START RESUME  SELECT PAUSE"
+# Shown on: 3DS
+hint_confirm = "A SELECT  B BACK  SELECT PAUSE"
+# Shown on: 3DS
+hint_default = "A SELECT  B BACK"
+# Shown on: 3DS
+# Arguments: {0} = {again:}
+hint_ending = "A SELECT  Y {0}  B EXIT  UP/DOWN"
+# Shown on: 3DS, Wii U
+points_label = "POINTS"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {n:}
+kills_range = "KILLS {0}-{1} OF {2}"
+# Shown on: Wii U
+# Arguments: {0} = {vitals:}
+vitals = "[!] {0}"
+# Shown on: Wii U
+# width limit
+hint_menu_2 = "A select  B / + resume  Right pause  or tap"
+# Shown on: Wii U
+# width limit
+hint_confirm_2 = "A select  B back  Right pause  or tap"
+# Shown on: Wii U
+# width limit
+hint_retry = "A select  Y retry  B exit  Up / Down scroll"
+# Shown on: Wii U
+# width limit
+hint_recap = "A select  Y try again  B exit  Up / Down scroll"
+# Shown on: Wii U
+hint_default_2 = "A select  B back  or tap"
+# Shown on: Wii U
+col_animal = "ANIMAL"
+# Shown on: Wii U
+col_weapon = "WEAPON"
+# Shown on: Wii U
+col_range = "RANGE"
+# Shown on: Wii U
+col_trophy = "TROPHY"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+filter_kind = "X KIND: {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+filter_status = "Y STATUS: {0}"
+# Shown on: Wii U
+# Arguments: {0} = {map:}
+filter_map = "L MAP: {0}"
+# Shown on: Wii U
+button_back = "B BACK"
+# Shown on: Wii U
+guide_header_2 = "DINOHUNT CORP // DHC-OS // FIELD GUIDE"
+# Shown on: Wii U
+unknown = "???"
+# Shown on: Wii U
+hint_filters = "X / Y / L  FILTERS"
+# Shown on: Wii U
+hint_tabs = "R  ANIMALS / AREAS"
+# Shown on: Wii U
+hint_scroll = "UP / DOWN  SCROLL"
+# Shown on: Wii U
+hint_browse = "LEFT / RIGHT  BROWSE"
+# Shown on: Wii U
+hint_back_list = "B  BACK TO THE LIST"
+# Shown on: Wii U
+hint_skins = "X / Y  SKINS"
+# Shown on: PC, Android
+group_base = "Screen and text"
+# Shown on: PC, Android
+group_language = "Names, points and warnings"
+# Shown on: PC, Android
+group_controls = "Buttons and bars"
+# Shown on: PC, Android
+slot_bg = "Background"
+# Shown on: PC, Android
+slot_bg_desc = "The whole screen"
+# Shown on: PC, Android
+slot_panel = "Panel"
+# Shown on: PC, Android
+slot_panel_desc = "Boxes and the carousel's panels"
+# Shown on: PC, Android
+slot_line = "Lines"
+# Shown on: PC, Android
+slot_line_desc = "Rules, frames and bars' outlines"
+# Shown on: PC, Android
+slot_hi = "Bright text"
+# Shown on: PC, Android
+slot_hi_desc = "Titles, the lit stage, the hunter"
+# Shown on: PC, Android
+slot_md = "Text"
+# Shown on: PC, Android
+slot_md_desc = "Menu rows and most text"
+# Shown on: PC, Android
+slot_lo = "Dim text"
+# Shown on: PC, Android
+slot_lo_desc = "Captions, hints and counters"
+# Shown on: PC, Android
+slot_faint = "Faint text"
+# Shown on: PC, Android
+slot_faint_desc = "Stages not shown yet, empty slots"
+# Shown on: PC, Android
+slot_inv = "Text on selection"
+# Shown on: PC, Android
+slot_inv_desc = "The text of the highlighted menu row"
+# Shown on: PC, Android
+slot_amber = "Notice"
+# Shown on: PC, Android
+slot_amber_desc = "Rules in force and cautions"
+# Shown on: PC, Android
+slot_red = "Warning"
+# Shown on: PC, Android
+slot_red_desc = "Not enough points, remove marks"
+# Shown on: PC, Android
+slot_blue = "Dinosaur names"
+# Shown on: PC, Android
+slot_blue_desc = "Dinosaurs in the carousel and the record"
+# Shown on: PC, Android
+slot_white = "Item names"
+# Shown on: PC, Android
+slot_white_desc = "Maps and guns in the carousel and the record"
+# Shown on: PC, Android
+slot_yellow = "Total points"
+# Shown on: PC, Android
+slot_yellow_desc = "The account, top right"
+# Shown on: PC, Android
+slot_orange = "Points left"
+# Shown on: PC, Android
+slot_orange_desc = "Points remaining while the balance is whole"
+# Shown on: PC, Android
+slot_ok = "Confirmed"
+# Shown on: PC, Android
+slot_ok_desc = "Good readings in the equipment sheet"
+# Shown on: PC, Android
+slot_button = "Button"
+# Shown on: PC, Android
+slot_button_desc = "Next, Begin hunt"
+# Shown on: PC, Android
+slot_button_hi = "Button, hovered"
+# Shown on: PC, Android
+slot_button_hi_desc = "A button under the pointer"
+# Shown on: PC, Android
+slot_probe = "Probe bar"
+# Shown on: PC, Android
+slot_probe_desc = "The probe bar"
+# Shown on: PC, Android
+slot_probe_hi = "Probe bar, hovered"
+# Shown on: PC, Android
+slot_probe_hi_desc = "The probe bar under the pointer"
+
+[other]
+# Shown on: PC, Android
+c2rs = "C2RS"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+area_n = "Area {0}"
+# Shown on: PC, Android
+share = "Share"
+done = "Done"
+# Shown on: PC, Android
+tap_to_go_back_the_results_are_s = "Tap to go back. The results are saved in the app's folder."
+# Shown on: PC
+any_key_goes_back_o_opens_the_fo = "Any key goes back.  O opens the folder."
+# Shown on: PC
+any_key_goes_back = "Any key goes back."
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}, {4} = {:.0}
+benchmark_area_0 = "Benchmark {0}/{1}  Area {2}  {3}  {4}%"
+benchmark = "Benchmark"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+the_benchmark_could_not_run_n_e = "The benchmark could not run:\n{0}"
+# Shown on: Android, 3DS, Wii U
+back = "Back"
+# Shown on: Android, 3DS, Wii U
+try_again = "Try again"
+# Shown on: Android, 3DS, Wii U
+play_something_else = "Play something else"
+# Shown on: Android, 3DS, Wii U
+pair_again = "Pair again"
+# Shown on: Android, 3DS, Wii U
+this_device_could_not_make = "This device could not make a secure random number."
+# Shown on: Android, 3DS, Wii U
+get_from_pc = "Get from PC"
+# Shown on: Android, 3DS, Wii U
+close = "Close"
+# Shown on: Android, 3DS, Wii U
+connect_to_pc = "Connect to PC"
+# Shown on: Android, 3DS, Wii U
+go_back = "Go back"
+# Shown on: Android, 3DS, Wii U
+not_connected = "Not connected"
+# Shown on: Android, 3DS, Wii U
+search_again = "Search again"
+# Shown on: Android, 3DS, Wii U
+type_the_address = "Type the address"
+# Shown on: Android, 3DS, Wii U
+looking_for_your_pc = "Looking for your PC..."
+# Shown on: Android, 3DS, Wii U
+choose_your_pc = "Choose your PC"
+# Shown on: Android, 3DS, Wii U
+no_pc_found = "No PC found."
+# Shown on: Android, 3DS, Wii U
+in_the_launcher_settings_send = "In the launcher: Settings > Send games to consoles > Share on my network."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+last_used = "Last used: {0}"
+# Shown on: Android, 3DS, Wii U
+delete = "Delete"
+# Shown on: Android, 3DS, Wii U
+clear = "Clear"
+# Shown on: Android, 3DS, Wii U
+connect = "Connect"
+# Shown on: Android, 3DS, Wii U
+the_pc_s_address = "The PC's address"
+# Shown on: Android, 3DS, Wii U
+the_launcher_shows_it_under = "The launcher shows it under \"Share on my network\"."
+# Shown on: Android, 3DS, Wii U
+pair = "Pair"
+# Shown on: Android, 3DS, Wii U
+enter_the_code = "Enter the code"
+# Shown on: Android, 3DS, Wii U
+on_the_pc_press_pair = "On the PC, press \"Pair a console\" and type the 4 digits it shows."
+# Shown on: Android, 3DS, Wii U
+not_paired = "Not paired"
+# Shown on: Android, 3DS, Wii U
+pairing = "Pairing..."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {attempts_left:}
+wrong_code_tries_left = "Wrong code. Tries left: {0}."
+# Shown on: Android, 3DS, Wii U
+asking_the_pc = "Asking the PC..."
+# Shown on: Android, 3DS, Wii U
+this_device_has_to_pair = "This device has to pair again."
+# Shown on: Android, 3DS, Wii U
+not_your_pc = "Not your PC?"
+# Shown on: Android, 3DS, Wii U
+no_list = "No list"
+# Shown on: Android, 3DS, Wii U
+pairing_not_saved = "Pairing not saved"
+# Shown on: Android, 3DS, Wii U
+you_will_have_to_pair = "You will have to pair again next time."
+# Shown on: Android, 3DS, Wii U
+refresh = "Refresh"
+# Shown on: Android, 3DS, Wii U
+choose_a_game = "Choose a game"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+this_app_version = "This app: version {0}."
+# Shown on: Android, 3DS, Wii U
+the_pc_has_no_app = "The PC has no app for this install (build it again to send one)."
+# Shown on: Android, 3DS, Wii U
+the_pc_has_nothing_for = "The PC has nothing for this device. Build it in the launcher first."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {why:}
+text = " - {0}"
+# Shown on: Android, 3DS, Wii U
+installed = " - installed"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {mark:}
+text_2 = "{0} ({1}){2}"
+# Shown on: Android, 3DS, Wii U
+what_arrived_is_kept_trying = "What arrived is kept; trying again continues from there."
+# Shown on: Android, 3DS, Wii U
+stopped = "Stopped"
+# Shown on: Android, 3DS, Wii U
+not_installed = "Not installed"
+# Shown on: Android, 3DS, Wii U
+the_app_s_game_folder = "the app's game folder"
+# Shown on: Android, 3DS, Wii U
+download = "Download"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+size = "Size: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+to = "To: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+free_on_the_card = "Free on the card: {0}"
+# Shown on: Android, 3DS, Wii U
+this_build_is_already_installed = "This build is already installed."
+# Shown on: Android, 3DS, Wii U
+made_by_another_version_of = "Made by another version of the launcher; update both if it fails."
+# Shown on: Android, 3DS, Wii U
+an_installed_copy_is_replaced = "An installed copy is replaced only when the whole download is good."
+# Shown on: Android, 3DS, Wii U
+saves_are_kept = "Saves are kept."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+is_installed = "{0} is installed."
+# Shown on: Android, 3DS, Wii U
+open_the_app_again_to = "Open the app again to play."
+# Shown on: Android, 3DS, Wii U
+continue = "Continue"
+# Shown on: Android, 3DS, Wii U
+update = "Update"
+# Shown on: Android, 3DS, Wii U
+update_this_app_to = "Update this app to"
+# Shown on: Android, 3DS, Wii U
+install_this_app_again = "Install this app again:"
+# Shown on: Android, 3DS, Wii U
+go_back_to_the_older = "Go back to the older app"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {what:}, {1} = {:}, {2} = {:}
+text_3 = "{0} {1} ({2})"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+this_app = "This app: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}
+on_the_pc = "On the PC: {0} ({1})"
+# Shown on: Android, 3DS, Wii U
+the_pc_s_app_is = "The PC's app is older than this one."
+# Shown on: Android, 3DS, Wii U
+games_packs_and_saves_are = "Games, packs and saves are not touched."
+# Shown on: Android, 3DS, Wii U
+app_update = "App update"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+this_app_s_file_is = "This app's file is not at {0}."
+# Shown on: Android, 3DS, Wii U
+not_updated = "Not updated"
+# Shown on: Android, 3DS, Wii U
+installing_the_new_app = "Installing the new app..."
+# Shown on: Android, 3DS, Wii U
+do_not_turn_the_console = "Do not turn the console off."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+version_is_installed = "Version {0} is installed."
+# Shown on: Android, 3DS, Wii U
+start_the_app_again_to = "Start the app again to use it."
+# Shown on: Android, 3DS, Wii U
+updated = "Updated"
+# Shown on: Android, 3DS, Wii U
+not_replaced = "Not replaced"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {why:}
+the_console_did_not_take = "The console did not take the new app: {0}"
+# Shown on: Android, 3DS, Wii U
+the_app_you_have_is = "The app you have is unchanged."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+to_finish_install_with_fbi = "To finish, install {0} with FBI."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+your_app_is_now = "Your app is now {0}."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+the_new_one_is = "The new one is {0}."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+to_finish_put_the_sd = "To finish, put the SD card in a PC and copy it over {0}."
+# Shown on: Android, 3DS, Wii U
+stop = "Stop"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}
+of = "{0} of {1}"
+# Shown on: Android, 3DS, Wii U
+the_pc_is_checking_the = "The PC is checking the files..."
+# Shown on: Android, 3DS, Wii U
+installing = "Installing..."
+# Shown on: Android, 3DS, Wii U
+checking_what_already_arrived = "Checking what already arrived"
+# Shown on: Android, 3DS, Wii U
+connecting_again = "Connecting again..."
+# Shown on: Android, 3DS, Wii U
+connection_lost_trying_again = "Connection lost; trying again..."
+# Shown on: Android, 3DS, Wii U
+downloading = "Downloading"
+# Shown on: Android, 3DS, Wii U
+an_impossible_file_list = "an impossible file list"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+it_names_a_file_it = "it names a file it may not write: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+is_too_large_for_the = "{0} is too large for the card"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+is_listed_twice = "{0} is listed twice"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}
+is_both_a_file_and = "{0} is both a file and a folder"
+# Shown on: Android, 3DS, Wii U
+the_build_is_incomplete = "the build is incomplete"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {top:}
+too_many_files_in = "too many files in {0}"
+# Shown on: Android, 3DS, Wii U
+comparing_with_what_is_installed = "Comparing with what is installed"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {dest:}
+is_a_folder = "{0} is a folder"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {full:}
+is_a_file = "{0} is a file"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+did_not_arrive = "{0} did not arrive"
+# Shown on: Android, 3DS, Wii U
+it_is_not_the_build = "it is not the build that was listed"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}
+cannot_be_read = "{0} cannot be read"
+# Shown on: Android, 3DS, Wii U
+no_pack = "no pack"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {oldest:}, {1} = {newest:}
+this_app_reads_pack_versions = "this app reads pack versions {0} to {1}"
+# Shown on: 3DS
+the_pack_is_for_the = "the pack is for the New 3DS only"
+# Shown on: Wii U
+it_is_not_a_wii = "it is not a Wii U install"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {missing:}
+is_missing = "{0} is missing"
+# Shown on: Android, 3DS, Wii U
+no_app = "no app"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {journal:}
+cannot_be_read_2 = "{0} cannot be read"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {journal:}
+is_damaged = "{0} is damaged"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {dest:}
+was_lost_download_the_build = "{0} was lost; download the build again"
+# Shown on: Android, 3DS, Wii U
+this_device_cannot_install_apps = "this device cannot install apps"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}
+is_shorter_than_expected = "{0} is shorter than expected"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+mb = "{0} MB"
+# Shown on: Android, 3DS, Wii U
+stopped_2 = "Stopped."
+# Shown on: Android, 3DS, Wii U
+no_connection_to_the_pc = "No connection to the PC. Check that sharing is still on."
+# Shown on: Android, 3DS, Wii U
+this_app_and_the_pc = "This app and the PC launcher don't match. Update both."
+# Shown on: Android, 3DS, Wii U
+the_pc_no_longer_knows = "The PC no longer knows this device. Pair again."
+# Shown on: Android, 3DS, Wii U
+this_device_is_blocked_after = "This device is blocked after 5 wrong codes. Unblock it on the PC."
+# Shown on: Android, 3DS, Wii U
+the_pc_is_not_showing = "The PC is not showing a code. On the PC, press \"Pair a console\"."
+# Shown on: Android, 3DS, Wii U
+wrong_code = "Wrong code."
+# Shown on: Android, 3DS, Wii U
+the_build_changed_on_the = "The build changed on the PC. Choose it again."
+# Shown on: Android, 3DS, Wii U
+the_pc_could_not_read = "The PC could not read the file."
+# Shown on: Android, 3DS, Wii U
+the_pc_refused_the_request = "The PC refused the request."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}
+not_enough_free_space_needed = "Not enough free space: {0} needed, {1} free."
+# Shown on: Android, 3DS, Wii U
+this_pc_could_not_prove = "This PC could not prove it is the one you paired with."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+card_error = "Card error: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+cannot_use_what_the_pc = "Cannot use what the PC sent: {0}"
+# Shown on: Android, 3DS, Wii U
+an_unreadable_reply = "an unreadable reply"
+# Shown on: Android, 3DS, Wii U
+a_damaged_file = "a damaged file"
+# Shown on: Android, 3DS, Wii U
+too_many_files = "too many files"
+# Shown on: Android, 3DS, Wii U
+the_file_list_is_incomplete = "the file list is incomplete"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}, {1} = {e:}
+text_4 = "{0}: {1}"
+# Shown on: Android, 3DS, Wii U
+no_file_is_open = "no file is open"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+writing = "writing: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+saving = "saving: {0}"
+# Shown on: Android, 3DS, Wii U
+not_a_whole_pack = "not a whole pack"
+# Shown on: 3DS
+new_3ds_only = "New 3DS only"
+# Shown on: Android, 3DS, Wii U
+no_areas = "no areas"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {base:}
+belongs_to_another_app = "{0} belongs to another app"
+# Shown on: Android, 3DS, Wii U
+it_is_not_this_install = "it is not this install's app"
+# Shown on: Android, 3DS, Wii U
+it_is_not_an_app = "it is not an app this console can use"
+# Shown on: Android, 3DS, Wii U
+it_is_another_title_s = "it is another title's app; build it under this install's name"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+pack_pick_title = "c2rs for 3DS\n\nWhich game? (in {0}/)\n"
+# Shown on: 3DS
+# Arguments: {0} = {mark:}
+pack_pick_pc = "\n {0} Get from your PC (packs, updates)..."
+# Shown on: 3DS
+pack_pick_help = "\nD-Pad to choose, A to play, START to quit."
+# Shown on: 3DS
+press_start_quit = "\nPress START to quit."
+# Shown on: 3DS
+# Arguments: {0} = {:}
+out_of_memory = "\n\nOut of memory ({0} bytes wanted).\nPick fewer animals or weapons,\nor cook the pack with --target o3ds.\n\nPress START to quit."
+# Shown on: 3DS
+# Arguments: {0} = {p:}
+shot_saved = "saved {0}"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+shot_failed = "screenshot failed: {0}"
+# Shown on: 3DS
+err_not_pack = "not a c2rs pack (no C2RS/INFO.TXT)"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {PACK_OLDEST:}, {2} = {PACK_VERSION:}
+err_pack_version = "this pack is version {0}, this app reads versions {1} to {2}; cook it again"
+# Shown on: 3DS, Wii U
+no_pack_title = "No compatible pack found"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+no_pack_none = "There is no pack in {0}/."
+# Shown on: 3DS
+no_pack_get_pc = "Get one from your PC, or copy a .c2pk file there."
+# Shown on: 3DS, Wii U
+get_from_pc_2 = "Get from your PC"
+# Shown on: 3DS
+get_from_pc_detail = "Download a pack the launcher built, or update this app."
+# Shown on: 3DS
+# Arguments: {0} = {e:}, {1} = {:}
+copy_pack_hint = "{0}\n\nCopy a .c2pk pack to {1}/."
+# Shown on: 3DS
+# Arguments: {0} = {e:#}
+crash_error = "\nerror: {0}"
+# Shown on: 3DS
+update_or_download = "Update this app, or download a pack."
+# Shown on: 3DS, Wii U
+going_back_closes = "Going back closes the app."
+# Shown on: 3DS
+pc_entry_ask = "X again: leave the game for your PC"
+# Shown on: 3DS
+pc_entry_update = "X: update from your PC"
+# Shown on: 3DS
+bench_no_survival = "no survival in this pack"
+# Shown on: 3DS
+# Arguments: {0} = {what:}, {1} = {:08X}
+failed_format = "{0}: error 0x{1}"
+# Shown on: 3DS
+err_no_access = "no access to installing"
+# Shown on: 3DS
+err_could_not_start = "could not start"
+# Shown on: 3DS
+err_writing = "writing"
+# Shown on: 3DS
+err_could_not_finish = "could not finish"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+unfinished_download = "An unfinished download could not be installed:\n{0}"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+unfinished_update = "An unfinished update could not be finished:\n{0}"
+# Shown on: 3DS
+err_no_answer = "no answer"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+err_no_network = "no network: {0}"
+# Shown on: 3DS
+bench_intro_1 = "Observer scenes, survivals and hunts,"
+# Shown on: 3DS
+bench_intro_2 = "each twice, without and with two speed-ups."
+# Shown on: 3DS
+bench_intro_3 = "Survival and hunt: hunter cannot die."
+# Shown on: 3DS
+bench_intro_4 = "Leave the console alone while it runs,"
+# Shown on: 3DS
+bench_intro_5 = "plugged in and with the lid open."
+# Shown on: 3DS
+bench_run_all = "A: run all (about 17 minutes)"
+# Shown on: 3DS
+# width limit
+bench_keys_1 = "X: observer only    Y: survival and hunt only"
+# Shown on: 3DS
+bench_keys_2 = "B: play normally    START: quit"
+# Shown on: 3DS
+model_new3ds = "New 3DS"
+# Shown on: 3DS
+model_old3ds = "Old 3DS"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = {:}
+bench_saved = "Saved {0}"
+# Shown on: 3DS
+bench_start_quit = "START: quit"
+# Shown on: Wii U
+pc_detail_update = "Update this app, or download a game."
+# Shown on: Wii U
+# Arguments: {0} = {running:}
+no_game = "There is no game in wiiu/apps/{0}."
+# Shown on: Wii U
+# Arguments: {0} = {running:}
+incomplete = "The game in wiiu/apps/{0} is incomplete."
+# Shown on: Wii U
+device_name = "Wii U"
+# Shown on: Wii U
+# Arguments: {0} = {:<14}
+bench_skipped = "{0} skipped"
+# Shown on: Wii U
+# Arguments: {0} = {name:<14}, {1} = {:5.1}, {2} = {:5.1}
+bench_result = "{0} {1} fps  p95 {2} ms"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+bench_offer = "{0} fixed scenes, a few minutes."
+# Shown on: Wii U
+bench_leave = "Leave the console alone while it runs."
+# Shown on: Wii U
+bench_keys = "A: run     B: play normally     +: quit"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}
+bench_scene = "Scene {0} of {1}: {2}"
+# Shown on: Wii U
+bench_loading = "Loading... (+ stops the run)"
+# Shown on: Wii U
+bench_quit = "+: quit"
+# Shown on: Android
+get_game_hint_1 = "In the PC launcher, build your game for Android and turn on \"Share on my network\". Then press Get from PC."
+# Shown on: Android
+# Arguments: {0} = {:}
+get_game_hint_2 = "Or copy your PC Carnivores 2 install, or a game built from your mobile APK, to {0}."
+# Shown on: Android
+share_chooser_title = "Share benchmark result"

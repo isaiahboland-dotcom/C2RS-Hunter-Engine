@@ -104,7 +104,7 @@ impl Menu {
             _ => {
                 let h = max_h.min(120.0);
                 self.term_box(out, (x, y, w, h), [0.0, 0.0, 0.0, 0.3], FAINT());
-                let s = "NO IMAGE ON FILE";
+                let s = c2_core::text::tr(c2_core::text::Key::DhcOsNoImageOnFile);
                 let tx = x + (w - self.text_width(SMALL, s)) / 2.0;
                 self.text(out, tx, y + h / 2.0 - 6.0, SMALL, FAINT(), s);
                 h
@@ -140,15 +140,24 @@ impl Menu {
     /// area.
     fn tally(&self, t: &Terminal, kind: Tab, i: usize) -> (&'static str, usize) {
         let Some(rec) = self.rec() else {
-            return ("KILLS", 0);
+            return (c2_core::text::tr(c2_core::text::Key::DhcOsKills), 0);
         };
         let Some(it) = t.guide_item(kind, i) else {
-            return ("KILLS", 0);
+            return (c2_core::text::tr(c2_core::text::Key::DhcOsKills), 0);
         };
         match kind {
-            Tab::Area => ("HUNTS", rec.hunts_on(&it.stem)),
-            Tab::Arms => ("KILLS", rec.kills_with(&it.name).count()),
-            _ => ("KILLS", rec.count_of(&it.name)),
+            Tab::Area => (
+                c2_core::text::tr(c2_core::text::Key::DhcOsHunts),
+                rec.hunts_on(&it.stem),
+            ),
+            Tab::Arms => (
+                c2_core::text::tr(c2_core::text::Key::DhcOsKills),
+                rec.kills_with(&it.name).count(),
+            ),
+            _ => (
+                c2_core::text::tr(c2_core::text::Key::DhcOsKills),
+                rec.count_of(&it.name),
+            ),
         }
     }
 
@@ -197,7 +206,7 @@ impl Menu {
             };
             let right = match self.tally(t, kind, i) {
                 (_, 0) => String::new(),
-                (what, n) => format!("{n} {what}"),
+                (what, n) => c2_core::text::trf(c2_core::text::Key::DhcOsText2, &[&n, &what]),
             };
             let (c, rc) = if at == focus {
                 self.fill(out, r, LO());
@@ -212,7 +221,10 @@ impl Menu {
                 format!(" ?  {}", it.name)
             } else if t.guide_unlisted(i) {
                 match t.guide_find(i).and_then(|f| f.label()) {
-                    Some(class) => format!(" *  {} ({class})", it.name.to_uppercase()),
+                    Some(class) => c2_core::text::trf(
+                        c2_core::text::Key::DhcOsText3,
+                        &[&it.name.to_uppercase(), &class],
+                    ),
                     None => format!(" *  {}", it.name.to_uppercase()),
                 }
             } else {
@@ -227,9 +239,9 @@ impl Menu {
         }
         if items.is_empty() {
             let s = if t.index_filter().active() {
-                "NOTHING MATCHES"
+                c2_core::text::tr(c2_core::text::Key::DhcOsNothingMatches)
             } else {
-                "NOTHING ON FILE"
+                c2_core::text::tr(c2_core::text::Key::DhcOsNothingOnFile)
             };
             let y = g.index_row(0).1 + 4.0;
             self.text(out, list.0 + 12.0, y, SMALL, LO(), s);
@@ -248,19 +260,26 @@ impl Menu {
         y += self.term_picture(out, pic, (x, y, w, max_pic)) + self.sized(14.0, 8.0);
         self.term_text(out, x, y, PX, HI(), &it.name.to_uppercase(), w);
         y += 26.0;
-        let price = if kind == Tab::Arms { "PRICE" } else { "PERMIT" };
-        let permit = if t.guide_unknown(focus).is_some() {
-            "UNIDENTIFIED".to_string()
-        } else if t.guide_unlisted(focus) {
-            "NOT ISSUED".to_string()
+        let price = if kind == Tab::Arms {
+            c2_core::text::tr(c2_core::text::Key::DhcOsPrice)
         } else {
-            format!("{} PTS", it.price)
+            c2_core::text::tr(c2_core::text::Key::DhcOsPermit)
+        };
+        let permit = if t.guide_unknown(focus).is_some() {
+            c2_core::text::tr(c2_core::text::Key::DhcOsUnidentified).to_string()
+        } else if t.guide_unlisted(focus) {
+            c2_core::text::tr(c2_core::text::Key::DhcOsNotIssued).to_string()
+        } else {
+            c2_core::text::trf(c2_core::text::Key::DhcOsPts, &[&it.price])
         };
         let mut lines = vec![(price, permit)];
         if kind == Tab::Targets {
             let k = self.item(v, kind, focus);
             if let Some(s) = k.and_then(|k| self.specimens.facts.get(k)?.score) {
-                lines.push(("BOUNTY", format!("{s} PTS")));
+                lines.push((
+                    c2_core::text::tr(c2_core::text::Key::DhcOsBounty),
+                    c2_core::text::trf(c2_core::text::Key::DhcOsPts2, &[&s]),
+                ));
             }
         }
         let (what, n) = self.tally(t, kind, focus);
@@ -271,11 +290,11 @@ impl Menu {
             y += self.sized(LINE_H, 22.0);
         }
         let open = if self.pad_used {
-            "[A] OPEN FILE"
+            c2_core::text::tr(c2_core::text::Key::DhcOsAOpenFile)
         } else if g.compact || self.ui.finger {
-            "TAP A ROW: OPEN FILE"
+            c2_core::text::tr(c2_core::text::Key::DhcOsTapARowOpenFile)
         } else {
-            "[ENTER] OPEN FILE"
+            c2_core::text::tr(c2_core::text::Key::DhcOsEnterOpenFile)
         };
         self.text(out, x, d.1 + d.3 - 26.0, SMALL, HI(), open);
     }
@@ -296,8 +315,14 @@ impl Menu {
                 ""
             };
             let (text, c) = match (f.query.is_empty(), typing) {
-                (true, false) if self.pad_used || self.ui.finger => ("SEARCH".to_string(), FAINT()),
-                (true, false) => ("SEARCH  [/]".to_string(), FAINT()),
+                (true, false) if self.pad_used || self.ui.finger => (
+                    c2_core::text::tr(c2_core::text::Key::DhcOsSearch).to_string(),
+                    FAINT(),
+                ),
+                (true, false) => (
+                    c2_core::text::tr(c2_core::text::Key::DhcOsSearch2).to_string(),
+                    FAINT(),
+                ),
                 _ => (format!("> {}{cursor}", f.query.to_uppercase()), HI()),
             };
             let y = self.row_text_y(r, SMALL, 5.0);
@@ -311,14 +336,22 @@ impl Menu {
         if t.index_tab() != Tab::Targets {
             return;
         }
-        let map = f
-            .map
-            .and_then(|m| t.cat.areas.get(m))
-            .map_or("ALL".to_string(), |a| a.name.to_uppercase());
+        let map = f.map.and_then(|m| t.cat.areas.get(m)).map_or(
+            c2_core::text::tr(c2_core::text::Key::DhcOsAll).to_string(),
+            |a| a.name.to_uppercase(),
+        );
         let chips = [
-            ("KIND", f.kind.label().to_string(), f.kind != Kind::All),
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsKind),
+                f.kind.label().to_string(),
+                f.kind != Kind::All,
+            ),
             ("", f.status.label().to_string(), f.status != Status::All),
-            ("MAP", map, f.map.is_some()),
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsMap),
+                map,
+                f.map.is_some(),
+            ),
         ];
         for (i, (label, value, on)) in chips.iter().enumerate() {
             let r = g.index_chip(i);
@@ -326,7 +359,7 @@ impl Menu {
             let s = if label.is_empty() {
                 value.clone()
             } else {
-                format!("{label}: {value}")
+                c2_core::text::trf(c2_core::text::Key::DhcOsText4, &[&label, &value])
             };
             let c = if *on { INV() } else { MD() };
             let y = self.row_text_y(r, SMALL, 5.0);

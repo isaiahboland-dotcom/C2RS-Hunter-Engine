@@ -363,8 +363,8 @@ pub(crate) fn menu_scene() -> crate::scene::MakeScene {
     make_scene(
         files,
         free,
-        "Get from PC".into(),
-        vec!["Download a game from the PC launcher on your network.".into()],
+        c2_core::text::tr(c2_core::text::Key::MainMenuGetFromPc).into(),
+        vec![c2_core::text::tr(c2_core::text::Key::MainMenuDownloadAGameFromThePcLaun).into()],
     )
 }
 
@@ -376,7 +376,12 @@ pub fn get_from_pc(
     free: fn(&Path) -> Option<u64>,
     detail: Vec<String>,
 ) -> Result<()> {
-    crate::app::run(make_scene(files, free, "No game yet".into(), detail))
+    crate::app::run(make_scene(
+        files,
+        free,
+        c2_core::text::tr(c2_core::text::Key::MainMenuNoGameYet).into(),
+        detail,
+    ))
 }
 
 #[cfg(test)]

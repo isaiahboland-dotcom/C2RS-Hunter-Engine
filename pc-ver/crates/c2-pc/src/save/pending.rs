@@ -29,7 +29,10 @@ pub struct Failed {
 impl Failed {
     fn new(path: &Path, error: anyhow::Error) -> Self {
         let name = path.file_name().unwrap_or_default().to_string_lossy();
-        let shown = format!("Could not write {name}: {}", error.root_cause());
+        let shown = c2_core::text::trf(
+            c2_core::text::Key::NoticesCouldNotWriteName,
+            &[&name, &error.root_cause()],
+        );
         Failed { error, shown }
     }
 }

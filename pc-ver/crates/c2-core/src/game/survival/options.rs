@@ -70,9 +70,9 @@ impl SurvivalKind {
 
     pub fn name(self) -> &'static str {
         match self {
-            Self::Classic => "Classic survival",
-            Self::Modded => "Modded survival",
-            Self::Hardcore => "Hardcore survival",
+            Self::Classic => crate::text::tr(crate::text::Key::SurvivalClassicSurvival2),
+            Self::Modded => crate::text::tr(crate::text::Key::SurvivalModdedSurvival2),
+            Self::Hardcore => crate::text::tr(crate::text::Key::SurvivalHardcoreSurvival2),
         }
     }
 

@@ -108,6 +108,6 @@ pub trait Platform {
     /// Installs a title from the `.cia` at `path` (a 3DS title updating
     /// itself). The system keeps the old title until the new one is whole.
     fn install_title(&mut self, _path: &str) -> Result<(), String> {
-        Err("this device cannot install apps".into())
+        Err(crate::text::tr(crate::text::Key::OtherThisDeviceCannotInstallApps).into())
     }
 }

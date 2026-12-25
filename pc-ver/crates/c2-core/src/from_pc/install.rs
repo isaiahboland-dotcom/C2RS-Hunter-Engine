@@ -104,19 +104,28 @@ fn staged_name(file: &RemoteFile) -> String {
 fn check_list(target: &Target, build: &Build, files: &[RemoteFile]) -> Result<(), Fail> {
     let bad = |what: String| Err(Fail::Unusable(what));
     if files.is_empty() || files.len() > MAX_FILES {
-        return bad("an impossible file list".into());
+        return bad(crate::text::tr(crate::text::Key::OtherAnImpossibleFileList).into());
     }
     // The card does not tell upper case from lower.
     let mut seen = BTreeSet::new();
     for f in files {
         if !is_safe_path(&f.path) || !target.accepts(build, &f.path) {
-            return bad(format!("it names a file it may not write: {}", f.path));
+            return bad(crate::text::trf(
+                crate::text::Key::OtherItNamesAFileIt,
+                &[&f.path],
+            ));
         }
         if f.size > MAX_FILE {
-            return bad(format!("{} is too large for the card", f.path));
+            return bad(crate::text::trf(
+                crate::text::Key::OtherIsTooLargeForThe,
+                &[&f.path],
+            ));
         }
         if !seen.insert(f.path.to_ascii_lowercase()) {
-            return bad(format!("{} is listed twice", f.path));
+            return bad(crate::text::trf(
+                crate::text::Key::OtherIsListedTwice,
+                &[&f.path],
+            ));
         }
     }
     for path in &seen {
@@ -124,7 +133,10 @@ fn check_list(target: &Target, build: &Build, files: &[RemoteFile]) -> Result<()
             .match_indices('/')
             .any(|(i, _)| seen.contains(&path[..i]))
         {
-            return bad(format!("{path} is both a file and a folder"));
+            return bad(crate::text::trf(
+                crate::text::Key::OtherIsBothAFileAnd,
+                &[&path],
+            ));
         }
     }
     let has = |name: &str| seen.contains(&name.to_ascii_lowercase());
@@ -137,7 +149,7 @@ fn check_list(target: &Target, build: &Build, files: &[RemoteFile]) -> Result<()
         }
     };
     if !whole {
-        return bad("the build is incomplete".into());
+        return bad(crate::text::tr(crate::text::Key::OtherTheBuildIsIncomplete).into());
     }
     Ok(())
 }
@@ -155,7 +167,10 @@ fn walk(card: &mut dyn Card, base: &str, top: &str) -> Result<BTreeSet<String>, 
                 found.insert(path);
             }
             if found.len() + folders.len() > 4 * MAX_FILES {
-                return Err(Fail::Card(format!("too many files in {top}")));
+                return Err(Fail::Card(crate::text::trf(
+                    crate::text::Key::OtherTooManyFilesIn,
+                    &[&top],
+                )));
             }
         }
     }
@@ -180,7 +195,7 @@ fn matches(
         }
         check.update(&buf[..n.min(buf.len())]);
         if !w.step(
-            "Comparing with what is installed",
+            crate::text::tr(crate::text::Key::OtherComparingWithWhatIsInstalled),
             done + check.len(),
             total,
         ) {
@@ -242,7 +257,11 @@ pub(crate) fn plan(
     let mut last = None;
     for (number, file) in files.iter().enumerate() {
         done += file.size;
-        if !w.step("Comparing with what is installed", done - file.size, total) {
+        if !w.step(
+            crate::text::tr(crate::text::Key::OtherComparingWithWhatIsInstalled),
+            done - file.size,
+            total,
+        ) {
             return Err(Fail::Cancelled);
         }
         if target.keeps_app_file(w.card(), build, &file.path) {
@@ -252,7 +271,10 @@ pub(crate) fn plan(
         check_folders(w.card(), &plan, &file.path)?;
         let kind = w.card().kind(&dest).map_err(Fail::card)?;
         if kind == Kind::Folder {
-            return Err(Fail::Card(format!("{dest} is a folder")));
+            return Err(Fail::Card(crate::text::trf(
+                crate::text::Key::OtherIsAFolder,
+                &[&dest],
+            )));
         }
         // What says the build is installed is always written again, last.
         let same_name = *target != Target::Android
@@ -327,7 +349,10 @@ fn check_folders(card: &mut dyn Card, plan: &Plan, path: &str) -> Result<(), Fai
         let folder = &path[..i];
         let full = join(&plan.base, folder);
         if file_exists(card, &full)? && !plan.deletes.iter().any(|d| d == folder) {
-            return Err(Fail::Card(format!("{full} is a file")));
+            return Err(Fail::Card(crate::text::trf(
+                crate::text::Key::OtherIsAFile,
+                &[&full],
+            )));
         }
     }
     Ok(())
@@ -366,7 +391,10 @@ impl Plan {
         for m in &self.moves {
             let ready = join(&self.stage, &format!("{}.ok", m.name));
             if card.kind(&ready)? != Kind::File(m.size) {
-                return Err(format!("{} did not arrive", m.path));
+                return Err(crate::text::trf(
+                    crate::text::Key::OtherDidNotArrive,
+                    &[&m.path],
+                ));
             }
         }
         let same = |info: &str| {
@@ -375,7 +403,9 @@ impl Plan {
                 .is_some_and(|wanted| PackIdentity::parse(info) != Some(wanted))
                 || info_value(info, "areas").is_some_and(|a| a != build.areas)
             {
-                Err(String::from("it is not the build that was listed"))
+                Err(String::from(crate::text::tr(
+                    crate::text::Key::OtherItIsNotTheBuild,
+                )))
             } else {
                 Ok(())
             }
@@ -383,7 +413,7 @@ impl Plan {
         let read = |card: &mut dyn Card, path: &str| {
             self.new_version(path)
                 .and_then(|at| read_small(card, &at, MAX_LIST))
-                .ok_or_else(|| format!("{path} cannot be read"))
+                .ok_or_else(|| crate::text::trf(crate::text::Key::OtherCannotBeRead, &[&path]))
         };
         match target {
             Target::N3ds {
@@ -394,22 +424,25 @@ impl Plan {
             } => {
                 // An unchanged pack has no move and was compared whole.
                 let Some(path) = self.paths.first().and_then(|p| self.new_version(p)) else {
-                    return Err("no pack".into());
+                    return Err(crate::text::tr(crate::text::Key::OtherNoPack).into());
                 };
                 let info = pack_info(card, &path)?;
                 let version = info_value(&info, "pack").and_then(|v| v.parse::<u32>().ok());
                 if !version.is_some_and(|v| (*oldest..=*newest).contains(&v)) {
-                    return Err(format!("this app reads pack versions {oldest} to {newest}"));
+                    return Err(crate::text::trf(
+                        crate::text::Key::OtherThisAppReadsPackVersions,
+                        &[&oldest, &newest],
+                    ));
                 }
                 if !new_model && info_value(&info, "target") == Some("n3ds") {
-                    return Err("the pack is for the New 3DS only".into());
+                    return Err(crate::text::tr(crate::text::Key::OtherThePackIsForThe).into());
                 }
                 same(&info)
             }
             Target::WiiU { .. } => {
                 let info = read(card, "INFO.TXT")?;
                 if info_value(&info, "wiiu").is_none() {
-                    return Err("it is not a Wii U install".into());
+                    return Err(crate::text::tr(crate::text::Key::OtherItIsNotAWii).into());
                 }
                 let listed: BTreeSet<String> =
                     self.paths.iter().map(|p| p.to_ascii_lowercase()).collect();
@@ -419,13 +452,18 @@ impl Plan {
                     .map(str::trim)
                     .find(|l| !l.is_empty() && !listed.contains(&l.to_ascii_lowercase()));
                 if let Some(missing) = missing {
-                    return Err(format!("{missing} is missing"));
+                    return Err(crate::text::trf(
+                        crate::text::Key::OtherIsMissing,
+                        &[&missing],
+                    ));
                 }
                 same(&info)
             }
             Target::Android => same(&read(card, "game/C2RS/INFO.TXT")?),
             Target::App(app) => {
-                let path = self.new_version(&app.staged_name()).ok_or("no app")?;
+                let path = self
+                    .new_version(&app.staged_name())
+                    .ok_or(crate::text::tr(crate::text::Key::OtherNoApp))?;
                 app.check(card, &path)
             }
         }
@@ -482,8 +520,8 @@ fn apply(card: &mut dyn Card, base: &str) -> Result<(), String> {
     let journal = join(&stage, JOURNAL);
     let list = read_small(card, &journal, MAX_LIST)
         .filter(|l| l.lines().next() == Some(HEADER))
-        .ok_or_else(|| format!("{journal} cannot be read"))?;
-    let damaged = || format!("{journal} is damaged");
+        .ok_or_else(|| crate::text::trf(crate::text::Key::OtherCannotBeRead2, &[&journal]))?;
+    let damaged = || crate::text::trf(crate::text::Key::OtherIsDamaged, &[&journal]);
     // Removals are all made first, and once: a build may have the same file
     // under a name that differs only in case.
     let marker = join(&stage, DELETED);
@@ -533,7 +571,10 @@ fn apply(card: &mut dyn Card, base: &str) -> Result<(), String> {
         let dest = join(base, path);
         if card.kind(ready)? == Kind::Nothing {
             if card.kind(&dest)? != Kind::File(*size) {
-                return Err(format!("{dest} was lost; download the build again"));
+                return Err(crate::text::trf(
+                    crate::text::Key::OtherWasLostDownloadTheBuild,
+                    &[&dest],
+                ));
             }
             continue;
         }

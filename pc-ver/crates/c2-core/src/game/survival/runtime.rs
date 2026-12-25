@@ -1,7 +1,7 @@
 //! Survival state, hunt setup and wave progression.
 
 #[cfg(not(feature = "std"))]
-use alloc::{format, vec::Vec};
+use alloc::vec::Vec;
 
 use super::options::{SurvivalOptions, WaveList};
 use super::{tuning, Arena};
@@ -190,8 +190,12 @@ impl Hunt {
             }
             out.push(GameEvent::Message(
                 match s.opts.waves {
-                    WaveList::Budget => "No eligible animal fits this wave budget",
-                    WaveList::Scripted => "No scripted wave has an animal in this game",
+                    WaveList::Budget => {
+                        crate::text::tr(crate::text::Key::SurvivalNoEligibleAnimalFitsThis)
+                    }
+                    WaveList::Scripted => {
+                        crate::text::tr(crate::text::Key::SurvivalNoScriptedWaveHasAn)
+                    }
                 }
                 .into(),
             ));
@@ -205,15 +209,18 @@ impl Hunt {
                 s.wave -= 1;
             }
             out.push(GameEvent::Message(
-                "Survival spawn blocked; retrying".into(),
+                crate::text::tr(crate::text::Key::SurvivalSurvivalSpawnBlockedRetrying).into(),
             ));
             return;
         }
         self.health = self.rules.max_health;
         self.weapons.resupply();
         out.push(GameEvent::Message(match s.opts.waves {
-            WaveList::Budget => format!("Wave {n} ({} points)", s.opts.wave_budget(n)),
-            WaveList::Scripted => format!("Wave {n}"),
+            WaveList::Budget => crate::text::trf(
+                crate::text::Key::SurvivalWavePoints,
+                &[&n, &s.opts.wave_budget(n)],
+            ),
+            WaveList::Scripted => crate::text::trf(crate::text::Key::SurvivalWave2, &[&n]),
         }));
     }
 }

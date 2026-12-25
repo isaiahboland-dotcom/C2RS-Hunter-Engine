@@ -1,7 +1,7 @@
 //! Getting a build's files from the PC onto the card, with progress, a way to
 //! stop, and reconnecting when the network drops.
 
-use alloc::{boxed::Box, format, string::String, vec::Vec};
+use alloc::{boxed::Box, string::String, vec::Vec};
 
 use c2_net::lan::{Client, ClientError, FileCheck, Link, MAX_REPLY};
 
@@ -17,7 +17,9 @@ use super::{nonce, signed_in};
 const CHUNK: usize = 32 << 10;
 /// Drops in a row without a byte arriving before giving up.
 const TRIES: u32 = 3;
-const STOP: &str = "Stop";
+fn stop() -> &'static str {
+    crate::text::tr(crate::text::Key::OtherStop)
+}
 
 /// The progress screen, as the install engine sees it.
 struct Screen<'a, P> {
@@ -26,9 +28,12 @@ struct Screen<'a, P> {
 }
 
 fn progress_view(title: &str, what: &str, done: u64, total: u64) -> View {
-    let mut view = View::new(title).line(what).button(STOP);
+    let mut view = View::new(title).line(what).button(stop());
     if total > 0 {
-        view = view.line(format!("{} of {}", mb(done), mb(total)));
+        view = view.line(crate::text::trf(
+            crate::text::Key::OtherOf,
+            &[&mb(done), &mb(total)],
+        ));
         view.progress = Some((done, total));
     }
     view
@@ -55,10 +60,10 @@ pub(super) fn install<P: Platform>(
     limit: usize,
 ) -> Result<Option<String>, Fail> {
     // The launcher hashes the files before it first lists them.
-    let waiting = "The PC is checking the files...";
+    let waiting = crate::text::tr(crate::text::Key::OtherThePcIsCheckingThe);
     let mut files = signed_in(p, at, who, waiting, |p, c| {
         remote::files(c, build, limit, &mut |_| {
-            p.working(&View::new(waiting).button(STOP))
+            p.working(&View::new(waiting).button(stop()))
         })
     })?;
     if let Target::App(app) = target {
@@ -70,7 +75,7 @@ pub(super) fn install<P: Platform>(
     download(&mut Screen { p, title }, at, who, build, &plan, &mut buf)?;
     // No stopping from here: the moves are quick, and finished by `recover`
     // if the power goes.
-    p.working(&View::new(title).line("Installing..."));
+    p.working(&View::new(title).line(crate::text::tr(crate::text::Key::OtherInstalling)));
     install::commit(p.card(), target, build, &plan)?;
     Ok(match target {
         Target::N3ds { .. } => files.first().map(|f| f.path.clone()),
@@ -98,7 +103,11 @@ fn on_card<P: Platform>(
             break;
         }
         check.update(&buf[..n.min(buf.len())]);
-        if !w.step("Checking what already arrived", done + check.len(), total) {
+        if !w.step(
+            crate::text::tr(crate::text::Key::OtherCheckingWhatAlreadyArrived),
+            done + check.len(),
+            total,
+        ) {
             return Err(Fail::Cancelled);
         }
     }
@@ -134,7 +143,11 @@ fn download<P: Platform>(
             Ok(link) => link,
             Err(_) => {
                 drops += 1;
-                if !w.step("Connecting again...", done + before, total) {
+                if !w.step(
+                    crate::text::tr(crate::text::Key::OtherConnectingAgain),
+                    done + before,
+                    total,
+                ) {
                     return Err(Fail::Cancelled);
                 }
                 if drops >= TRIES {
@@ -147,7 +160,11 @@ fn download<P: Platform>(
         let nonce = nonce(w.p)?;
         if let Err(e) = client.authenticate(who.client, &who.key, nonce) {
             let e = Fail::from(e);
-            if !w.step("Connecting again...", done + before, total) {
+            if !w.step(
+                crate::text::tr(crate::text::Key::OtherConnectingAgain),
+                done + before,
+                total,
+            ) {
                 return Err(Fail::Cancelled);
             }
             drops += 1;
@@ -179,7 +196,11 @@ fn download<P: Platform>(
                     let part = file.part(&plan.stage);
                     let arrived = file_len(w.card().kind(&part).map_err(Fail::card)?);
                     drops = if arrived > before { 1 } else { drops + 1 };
-                    if !w.step("Connection lost; trying again...", done + arrived, total) {
+                    if !w.step(
+                        crate::text::tr(crate::text::Key::OtherConnectionLostTryingAgain),
+                        done + arrived,
+                        total,
+                    ) {
                         return Err(Fail::Cancelled);
                     }
                     if drops >= TRIES {
@@ -212,12 +233,12 @@ fn receive<P: Platform, L: Link>(
     (done, total): (u64, u64),
     buf: &mut [u8],
 ) -> Result<(), Fail> {
-    const WHAT: &str = "Downloading";
+    let what = crate::text::tr(crate::text::Key::OtherDownloading);
     let part = file.part(&plan.stage);
     let resume = !have.is_empty();
     let stopped = |w: &mut Screen<P>, e: Fail| {
         // A read the player cancelled looks like a lost connection.
-        if w.step(WHAT, done, total) {
+        if w.step(what, done, total) {
             e
         } else {
             Fail::Cancelled
@@ -246,7 +267,7 @@ fn receive<P: Platform, L: Link>(
         if n == 0 {
             break Ok(());
         }
-        if !w.step(WHAT, done + download.received(), total) {
+        if !w.step(what, done + download.received(), total) {
             break Err(Fail::Cancelled);
         }
     };

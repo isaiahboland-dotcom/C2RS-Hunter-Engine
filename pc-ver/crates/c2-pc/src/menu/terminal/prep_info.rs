@@ -34,7 +34,14 @@ impl Menu {
         let t = &v.term;
         let p = pg.info;
         let (x, w) = (p.0 + 10.0, p.2 - 20.0);
-        self.text(out, x, p.1 + 8.0, SMALL, LO(), "AREA SURVEY");
+        self.text(
+            out,
+            x,
+            p.1 + 8.0,
+            SMALL,
+            LO(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsAreaSurvey),
+        );
         let h = v.prep.highlight(t, Stage::Map);
         let (Some(it), Some(&k)) = (t.cat.areas.get(h), v.map[0].get(h)) else {
             return;
@@ -44,17 +51,33 @@ impl Menu {
         y += self.term_picture(out, col.pics.get(k).copied().flatten(), (x, y, w, 104.0)) + 8.0;
         self.term_text(out, x, y, PX, WHITE(), &it.name.to_uppercase(), w);
         y += 18.0;
-        self.text(out, x, y, SMALL, MD(), &format!("PERMIT {} PTS", it.price));
+        self.text(
+            out,
+            x,
+            y,
+            SMALL,
+            MD(),
+            &c2_core::text::trf(c2_core::text::Key::DhcOsPermitPts, &[&it.price]),
+        );
         y += 16.0;
         let (allowed, afford) = (t.allowed(Tab::Area, h), t.affordable(Tab::Area, h));
         let status = if !allowed {
-            ("RESTRICTED", AMBER())
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsRestricted),
+                AMBER(),
+            )
         } else if h == t.area {
-            ("IN YOUR LOADOUT", HI())
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsInYourLoadout),
+                HI(),
+            )
         } else if !afford {
-            ("INSUFFICIENT FUNDS", RED())
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsInsufficientFunds),
+                RED(),
+            )
         } else {
-            ("AVAILABLE", MD())
+            (c2_core::text::tr(c2_core::text::Key::DhcOsAvailable), MD())
         };
         self.text(out, x, y, SMALL, status.1, status.0);
         y += 18.0;
@@ -79,8 +102,18 @@ impl Menu {
         let appear = self.specimens.appear.get(k).map_or(&[][..], |a| &a[..]);
         let unknown = t.unknown(appear);
         for (head, tab, colour, all) in [
-            ("DINOSAURS", Tab::Targets, DINO(), "ALL REGULAR SPECIES"),
-            ("WEAPONS", Tab::Arms, WHITE(), "ALL WEAPONS"),
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsDinosaurs),
+                Tab::Targets,
+                DINO(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsAllRegularSpecies),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsWeapons),
+                Tab::Arms,
+                WHITE(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsAllWeapons),
+            ),
         ] {
             if y + 30.0 > limit {
                 break;
@@ -89,7 +122,9 @@ impl Menu {
             y += 15.0;
             let line = match names(tab) {
                 None => vec![all.to_string()],
-                Some(l) if l.is_empty() => vec!["NONE AUTHORISED".to_string()],
+                Some(l) if l.is_empty() => {
+                    vec![c2_core::text::tr(c2_core::text::Key::DhcOsNoneAuthorised).to_string()]
+                }
                 Some(l) => wrap(&self.hud, SMALL, w, &[l.join(", ")]),
             };
             let room = if tab == Tab::Targets { 3 } else { 2 };
@@ -100,7 +135,10 @@ impl Menu {
                 y += 14.0;
             }
             if tab == Tab::Targets {
-                let mut note = vec![format!("Undiscovered dinosaurs on this map: {unknown}")];
+                let mut note = vec![c2_core::text::trf(
+                    c2_core::text::Key::DhcOsUndiscoveredDinosaursOnThisMap,
+                    &[&unknown],
+                )];
                 note.extend(c2_core::dhc::survey::aquatic_line(t.guide.aquatic_on(h)));
                 for l in wrap(&self.hud, SMALL, w, &note) {
                     self.text(out, x, y, SMALL, MD(), &l);

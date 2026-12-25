@@ -4,7 +4,7 @@
 
 use c2_formats::bits::Bits;
 
-use super::{Menu, Pick, TIMES};
+use super::{times, Menu, Pick};
 use crate::rules::Role;
 
 /// What the plan gives the picks, and what the console has (KiB: linear,
@@ -62,7 +62,7 @@ impl Menu {
         let setup = self.setup();
         let rules = self.rules.hunt_with(
             &setup.area,
-            TIMES[self.time].0,
+            times()[self.time].0,
             setup.targets,
             &setup.roamers,
         );
@@ -107,19 +107,23 @@ impl Menu {
     pub(super) fn plan_line(&self) -> String {
         let m = self.memory();
         if !m.planned || self.trophy() {
-            return format!(
-                "Ready. Memory {}/{} + {}/{} MiB",
-                m.heap.0 / 1024,
-                m.heap.1 / 1024,
-                m.linear.0 / 1024,
-                m.linear.1 / 1024
+            return c2_core::text::trf(
+                c2_core::text::Key::MainMenuPlanReadyMemory,
+                &[
+                    &(m.heap.0 / 1024),
+                    &(m.heap.1 / 1024),
+                    &(m.linear.0 / 1024),
+                    &(m.linear.1 / 1024),
+                ],
             );
         }
-        format!(
-            "Ready. Dinos up to {}, ambient {}, spare {:.1} MiB",
-            m.dinos,
-            m.ambients,
-            m.spare as f32 / 1024.0
+        c2_core::text::trf(
+            c2_core::text::Key::MainMenuPlanReadyDinos,
+            &[
+                &m.dinos,
+                &m.ambients,
+                &format_args!("{:.1}", m.spare as f32 / 1024.0),
+            ],
         )
     }
 
@@ -133,7 +137,8 @@ impl Menu {
         if m.aquatic > 0 {
             parts.push(format!("{} aquatic", m.aquatic));
         }
-        (m.planned && m.fits && !parts.is_empty()).then(|| format!("Also {}", parts.join(", ")))
+        (m.planned && m.fits && !parts.is_empty())
+            .then(|| c2_core::text::trf(c2_core::text::Key::MainMenuPlanAlso, &[&parts.join(", ")]))
     }
 
     /// "Too much for this console", with the animal to drop when the plan
@@ -143,9 +148,9 @@ impl Menu {
         match name {
             Some(d) => {
                 let n: String = d.1.name.chars().take(18).collect();
-                format!("Too much for this console: drop {n}")
+                c2_core::text::trf(c2_core::text::Key::MainMenuErrMemoryDrop, &[&n])
             }
-            None => "Too much for this console".into(),
+            None => c2_core::text::tr(c2_core::text::Key::MainMenuErrMemory).into(),
         }
     }
 
@@ -167,17 +172,17 @@ impl Menu {
             .unwrap_or(SECRET_STEPS[0]);
         self.settings.secret_dinos = next;
         self.focus = Some(if next == 0 {
-            "No secret animals from the map's own tables".into()
+            c2_core::text::tr(c2_core::text::Key::MainMenuPlanNoSecret).into()
         } else {
-            format!("Up to {next}: fewer come when memory is short")
+            c2_core::text::trf(c2_core::text::Key::MainMenuPlanSecretUpTo, &[&next])
         });
     }
 
     /// The row's label.
     pub(super) fn secrets_label(&self) -> String {
         match self.settings.secret_dinos {
-            0 => "Secret animals: NONE".into(),
-            n => format!("Secret animals: up to {n}"),
+            0 => c2_core::text::tr(c2_core::text::Key::MainMenuPlanSecretNone).into(),
+            n => c2_core::text::trf(c2_core::text::Key::MainMenuPlanSecretN, &[&n]),
         }
     }
 }

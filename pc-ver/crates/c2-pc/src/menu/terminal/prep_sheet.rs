@@ -144,9 +144,18 @@ impl Menu {
         let tab = stage.tab();
         let (x, w) = (p.0 + 10.0, p.2 - 20.0);
         let (title, colour) = match stage {
-            Stage::Dinos => ("SPECIMEN SHEET", DINO()),
-            Stage::Guns => ("ARMOURY FILE", WHITE()),
-            _ => ("EQUIPMENT FILE", WHITE()),
+            Stage::Dinos => (
+                c2_core::text::tr(c2_core::text::Key::DhcOsSpecimenSheet),
+                DINO(),
+            ),
+            Stage::Guns => (
+                c2_core::text::tr(c2_core::text::Key::DhcOsArmouryFile),
+                WHITE(),
+            ),
+            _ => (
+                c2_core::text::tr(c2_core::text::Key::DhcOsEquipmentFile),
+                WHITE(),
+            ),
         };
         self.text(out, x, p.1 + 8.0, SMALL, LO(), title);
         let h = v.prep.highlight(t, stage);
@@ -166,17 +175,33 @@ impl Menu {
         };
         self.term_text(out, x, y, px, colour, &name, w);
         y += 18.0;
-        self.text(out, x, y, SMALL, MD(), &format!("PRICE {} PTS", it.price));
+        self.text(
+            out,
+            x,
+            y,
+            SMALL,
+            MD(),
+            &c2_core::text::trf(c2_core::text::Key::DhcOsPricePts, &[&it.price]),
+        );
         y += 16.0;
         let (allowed, afford, picked) = (t.allowed(tab, h), t.affordable(tab, h), t.picked(tab, h));
         let status = if !allowed {
-            ("RESTRICTED", AMBER())
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsRestricted),
+                AMBER(),
+            )
         } else if picked {
-            ("ADDED TO YOUR LOADOUT", HI())
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsAddedToYourLoadout),
+                HI(),
+            )
         } else if !afford {
-            ("INSUFFICIENT FUNDS", RED())
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsInsufficientFunds),
+                RED(),
+            )
         } else {
-            ("AVAILABLE", MD())
+            (c2_core::text::tr(c2_core::text::Key::DhcOsAvailable), MD())
         };
         self.text(out, x, y, SMALL, status.1, status.0);
         // Only the stage in front scrolls (the one sliding out stays put).
@@ -218,7 +243,14 @@ impl Menu {
     /// full as the animal is sensitive among all the animals listed.
     fn sense_bars(&self, out: &mut Vec<Sprite>, (x, y, w): (f32, f32, f32), s: &Senses) {
         self.fill(out, (x, y, w, 1.0), LINE());
-        self.text(out, x, y + 4.0, SMALL, LO(), "SENSES");
+        self.text(
+            out,
+            x,
+            y + 4.0,
+            SMALL,
+            LO(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsSenses),
+        );
         let Some(ranges) = Ranges::of(
             self.specimens
                 .facts

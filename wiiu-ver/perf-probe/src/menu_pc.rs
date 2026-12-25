@@ -4,8 +4,12 @@
 use super::{button, Action, Menu, Page};
 use crate::ui::{rect, Canvas, Rect};
 
-const ASK: &str = "X again: leave the game for your PC";
-const HINT: &str = "X: update this app from your PC";
+fn ask() -> &'static str {
+    c2_core::text::tr(c2_core::text::Key::MainMenuPcAsk)
+}
+fn hint() -> &'static str {
+    c2_core::text::tr(c2_core::text::Key::MainMenuPcHint)
+}
 
 /// Where the title page's second footer line goes.
 pub(super) const LINE: Rect = rect(60.0, 682.0, 760.0, 34.0);
@@ -21,7 +25,7 @@ impl Menu {
             self.action = Action::FromPc;
         } else {
             self.pc_asked = true;
-            self.message = Some(ASK);
+            self.message = Some(ask());
         }
         true
     }
@@ -31,7 +35,7 @@ impl Menu {
         let t = self.theme();
         let (line, color) = match self.message {
             Some(m) => (m, t.gold),
-            None => (HINT, t.dim),
+            None => (hint(), t.dim),
         };
         c.text(&self.font, 72.0, 688.0, 20.0, color, line);
     }

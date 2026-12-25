@@ -275,9 +275,9 @@ fn dialog_top(out: &mut Vec<Item>, v: &View) {
         }
     }
     let hint = match v.page {
-        Page::Menu => "A SELECT  B/START RESUME  SELECT PAUSE",
-        Page::Confirm(_) => "A SELECT  B BACK  SELECT PAUSE",
-        _ => "A SELECT  B BACK",
+        Page::Menu => c2_core::text::tr(c2_core::text::Key::DhcOsHintMenu),
+        Page::Confirm(_) => c2_core::text::tr(c2_core::text::Key::DhcOsHintConfirm),
+        _ => c2_core::text::tr(c2_core::text::Key::DhcOsHintDefault),
     };
     centred(out, cx, 213.0, 1, Ink::Low, hint);
 }
@@ -307,8 +307,12 @@ fn recap_top(out: &mut Vec<Item>, v: &View, recap: &RecapText, died: bool) {
         let ink = if v.bright { Ink::Amber } else { Ink::AmberDim };
         centred(out, cx, 194.0, 1, ink, &format!("[!] {vitals}"));
     }
-    let again = if died { "RETRY" } else { "TRY AGAIN" };
-    let hint = format!("A SELECT  Y {again}  B EXIT  UP/DOWN");
+    let again = if died {
+        c2_core::text::tr(c2_core::text::Key::DhcOsRetry)
+    } else {
+        c2_core::text::tr(c2_core::text::Key::DhcOsTryAgain)
+    };
+    let hint = c2_core::text::trf(c2_core::text::Key::DhcOsHintEnding, &[&again]);
     centred(out, cx, 217.0, 1, Ink::Low, &hint);
 }
 
@@ -319,9 +323,21 @@ fn recap_list(out: &mut Vec<Item>, recap: &RecapText, first: usize) {
     if let Some(heading) = recap.heading {
         text(out, 8.0, 4.0, Ink::Amber, cut(heading, 27));
     } else if n > 0 {
-        text(out, 8.0, 4.0, Ink::Low, "KILLS");
+        text(
+            out,
+            8.0,
+            4.0,
+            Ink::Low,
+            c2_core::text::tr(c2_core::text::Key::DhcOsKills),
+        );
         if recap.points && range.is_none() {
-            ending(out, 312.0, 4.0, Ink::Low, "POINTS");
+            ending(
+                out,
+                312.0,
+                4.0,
+                Ink::Low,
+                c2_core::text::tr(c2_core::text::Key::DhcOsPointsLabel),
+            );
         }
     }
     if let Some(range) = range {

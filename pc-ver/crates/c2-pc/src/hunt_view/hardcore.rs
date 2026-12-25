@@ -37,9 +37,13 @@ impl HuntView {
                         self.prev_cam = self.hunt.camera().0;
                         let key = keys::name(self.setup.pc.ship_key);
                         let t = if self.touch_user() {
-                            "The hunt begins. At a green ring, tap MENU".to_string()
+                            c2_core::text::tr(c2_core::text::Key::InHuntTheHuntBeginsAtAGreenRing)
+                                .to_string()
                         } else {
-                            format!("The hunt begins. {key} calls the ship")
+                            c2_core::text::trf(
+                                c2_core::text::Key::InHuntTheHuntBeginsKeyCallsTheSh,
+                                &[&key],
+                            )
                         };
                         self.message = Some((t, 4.0));
                     }
@@ -112,9 +116,12 @@ impl HuntView {
         }
         let gap = h.rules.extraction.unwrap_or_default().zone_gap as f32 * 4.0;
         let status = match h.deploy {
-            Some(Deploy::DropOff) => Some("Hardcore hunt: click where to be dropped off".into()),
-            Some(Deploy::Pickup) => Some(format!(
-                "Click the pickup zone (at least {gap:.0}m from the drop-off)"
+            Some(Deploy::DropOff) => {
+                Some(c2_core::text::tr(c2_core::text::Key::InHuntHardcoreHuntClickWhereToBe).into())
+            }
+            Some(Deploy::Pickup) => Some(c2_core::text::trf(
+                c2_core::text::Key::InHuntClickThePickupZoneAtLeastG,
+                &[&format_args!("{gap:.0}")],
             )),
             None => None,
         };
@@ -136,11 +143,14 @@ impl HuntView {
         // (DHC OS says so in its field menu.)
         if !self.dhc() && self.hunt.show_exit() && self.hunt.exit_forfeits() {
             let key = keys::name(self.setup.pc.ship_key);
-            let t = "Leaving this way forfeits the hunt: trophies and points are lost";
+            let t = c2_core::text::tr(c2_core::text::Key::InHuntLeavingThisWayForfeitsTheHu);
             let u = if self.touch_user() {
-                "Extract through the green ring to keep them".to_string()
+                c2_core::text::tr(c2_core::text::Key::InHuntExtractThroughTheGreenRingT).to_string()
             } else {
-                format!("Extract through the green ring ({key}) to keep them")
+                c2_core::text::trf(
+                    c2_core::text::Key::InHuntExtractThroughTheGreenRingK,
+                    &[&key],
+                )
             };
             // Under the touch menu's hexagons.
             let y = sh * if self.touch_exit_menu() { 0.66 } else { 0.25 };
@@ -154,14 +164,21 @@ impl HuntView {
         let secs = |ms: i32| (ms + 999) / 1000;
         let ship = match h.pickup {
             Pickup::Idle => None,
-            Pickup::Arriving(ms) => Some((format!("Ship arrives in {}s", secs(ms)), AMBER)),
+            Pickup::Arriving(ms) => Some((
+                c2_core::text::trf(c2_core::text::Key::InHuntShipArrivesInS, &[&secs(ms)]),
+                AMBER,
+            )),
             Pickup::Hovering(ms) => Some((
-                format!("Ship at the pickup zone: leaves in {}s", secs(ms)),
+                c2_core::text::trf(
+                    c2_core::text::Key::InHuntShipAtThePickupZoneLeavesI,
+                    &[&secs(ms)],
+                ),
                 GREEN,
             )),
-            Pickup::Cooldown(ms) => {
-                Some((format!("Ship ready in {}s", secs(ms)), [0.8, 0.8, 0.8, 1.0]))
-            }
+            Pickup::Cooldown(ms) => Some((
+                c2_core::text::trf(c2_core::text::Key::InHuntShipReadyInS, &[&secs(ms)]),
+                [0.8, 0.8, 0.8, 1.0],
+            )),
         };
         if let Some((t, c)) = ship {
             centred(out, sh * 0.08, px * 1.5, c, &t);
@@ -175,9 +192,9 @@ impl HuntView {
             let key = keys::name(self.setup.pc.ship_key);
             // The menu tab calls the ship in the ring, as Esc does.
             let t = if self.touch_user() {
-                "Tap MENU to escape".to_string()
+                c2_core::text::tr(c2_core::text::Key::InHuntTapMenuToEscape).to_string()
             } else {
-                format!("Press {key} to escape")
+                c2_core::text::trf(c2_core::text::Key::InHuntPressKeyToEscape, &[&key])
             };
             centred(out, sh * 0.14, px * 1.5, GREEN, &t);
         }
@@ -219,7 +236,10 @@ impl HuntView {
                 s - 2.0,
                 AMBER,
             ));
-            let t = format!("AMMO {:.0}m", dist / 64.0);
+            let t = c2_core::text::trf(
+                c2_core::text::Key::InHuntAmmo0M,
+                &[&format_args!("{:.0}", dist / 64.0)],
+            );
             let w = self.hud.label_width(px, &t);
             out.extend(
                 self.hud
@@ -276,12 +296,17 @@ impl HuntView {
             .is_some_and(|r| r.knife_dodge && !self.touch_user())
             // (Dodging has no touch button.)
             .then(|| match k.dodge_cooldown {
-                0 => format!("{}: dodge", keys::name(self.setup.pc.dodge_key)),
-                ms => format!("Dodge in {}s", (ms + 999) / 1000),
+                0 => c2_core::text::trf(
+                    c2_core::text::Key::InHuntDodge,
+                    &[&keys::name(self.setup.pc.dodge_key)],
+                ),
+                ms => {
+                    c2_core::text::trf(c2_core::text::Key::InHuntDodgeInS, &[&((ms + 999) / 1000)])
+                }
             });
         let t = match dodge {
-            Some(d) => format!("KNIFE   {d}"),
-            None => "KNIFE".into(),
+            Some(d) => c2_core::text::trf(c2_core::text::Key::InHuntKnifeD, &[&d]),
+            None => c2_core::text::tr(c2_core::text::Key::InHuntKnife).into(),
         };
         let w = self.hud.label_width(px, &t);
         out.extend(

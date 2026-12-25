@@ -150,13 +150,19 @@ impl HuntView {
         let locked = self.hunt.room.bodies.get(slot).is_some_and(|b| b.locked());
         match act {
             Act::Remove if locked => {
-                self.message = Some(("Locked: unlock it first".into(), 3.0));
+                self.message = Some((
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomLockedUnlockItFirst).into(),
+                    3.0,
+                ));
             }
             Act::Remove => self.ask = Some(Ask::Remove),
             Act::Lock => self.ask = Some(Ask::Lock),
             Act::Move(dir) => {
                 if !self.hunt.move_current_trophy(self.view.area(), dir) {
-                    self.message = Some(("No free stand that way".into(), 2.0));
+                    self.message = Some((
+                        c2_core::text::tr(c2_core::text::Key::TrophyRoomNoFreeStandThatWay).into(),
+                        2.0,
+                    ));
                 }
             }
             Act::Yes | Act::No => {}
@@ -169,11 +175,35 @@ impl HuntView {
         let touch = self.touch_user();
         if self.ask.is_some() {
             return if touch {
-                vec![(Act::Yes, "Yes"), (Act::No, "No")]
+                vec![
+                    (
+                        Act::Yes,
+                        c2_core::text::tr(c2_core::text::Key::TrophyRoomYes),
+                    ),
+                    (Act::No, c2_core::text::tr(c2_core::text::Key::TrophyRoomNo)),
+                ]
             } else if self.pad_last {
-                vec![(Act::Yes, "A  Yes"), (Act::No, "B  No")]
+                vec![
+                    (
+                        Act::Yes,
+                        c2_core::text::tr(c2_core::text::Key::TrophyRoomAYes),
+                    ),
+                    (
+                        Act::No,
+                        c2_core::text::tr(c2_core::text::Key::TrophyRoomBNo),
+                    ),
+                ]
             } else {
-                vec![(Act::Yes, "Y  Yes"), (Act::No, "N  No")]
+                vec![
+                    (
+                        Act::Yes,
+                        c2_core::text::tr(c2_core::text::Key::TrophyRoomYYes),
+                    ),
+                    (
+                        Act::No,
+                        c2_core::text::tr(c2_core::text::Key::TrophyRoomNNo),
+                    ),
+                ]
             };
         }
         if self.hunt.trophy_body.is_none() {
@@ -181,24 +211,60 @@ impl HuntView {
         }
         if touch {
             vec![
-                (Act::Move(-1), "< Move"),
-                (Act::Move(1), "Move >"),
-                (Act::Remove, "Remove"),
-                (Act::Lock, "Lock"),
+                (
+                    Act::Move(-1),
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomMove),
+                ),
+                (
+                    Act::Move(1),
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomMove2),
+                ),
+                (
+                    Act::Remove,
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomRemove),
+                ),
+                (
+                    Act::Lock,
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomLock),
+                ),
             ]
         } else if self.pad_last {
             vec![
-                (Act::Move(-1), "Left  Move"),
-                (Act::Move(1), "Right  Move"),
-                (Act::Remove, "X  Remove"),
-                (Act::Lock, "Y  Lock"),
+                (
+                    Act::Move(-1),
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomLeftMove),
+                ),
+                (
+                    Act::Move(1),
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomRightMove),
+                ),
+                (
+                    Act::Remove,
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomXRemove),
+                ),
+                (
+                    Act::Lock,
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomYLock),
+                ),
             ]
         } else {
             vec![
-                (Act::Move(-1), "[  Move"),
-                (Act::Move(1), "]  Move"),
-                (Act::Remove, "R  Remove"),
-                (Act::Lock, "L  Lock"),
+                (
+                    Act::Move(-1),
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomMove3),
+                ),
+                (
+                    Act::Move(1),
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomMove4),
+                ),
+                (
+                    Act::Remove,
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomRRemove),
+                ),
+                (
+                    Act::Lock,
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomLLock),
+                ),
             ]
         }
     }
@@ -250,13 +316,25 @@ impl HuntView {
         let (sc, date, time) = (b.scale, b.date, b.time);
         let (weight, len, range) = if us {
             (
-                format!("{:.2}t", mass * sc * sc / 0.907),
-                format!("{:.2}ft", length * sc / 0.3),
-                format!("{:.1}ft", b.range / 0.3),
+                c2_core::text::trf(
+                    c2_core::text::Key::TrophyRoomWeightTonnesUs,
+                    &[&format_args!("{:.2}", mass * sc * sc / 0.907)],
+                ),
+                c2_core::text::trf(
+                    c2_core::text::Key::TrophyRoomN2Ft,
+                    &[&format_args!("{:.2}", length * sc / 0.3)],
+                ),
+                c2_core::text::trf(
+                    c2_core::text::Key::TrophyRoomN1Ft,
+                    &[&format_args!("{:.1}", b.range / 0.3)],
+                ),
             )
         } else {
             (
-                format!("{:.2}T", mass * sc * sc),
+                c2_core::text::trf(
+                    c2_core::text::Key::TrophyRoomWeightTonnes,
+                    &[&format_args!("{:.2}", mass * sc * sc)],
+                ),
                 format!("{:.2}m", length * sc),
                 format!("{:.1}m", b.range),
             )
@@ -268,17 +346,48 @@ impl HuntView {
             format!("{d}.{m}.{y}")
         };
         let time = format!("{}:{:02}", (time >> 10) & 255, time & 255);
-        let lock = if b.locked() { "  (locked)" } else { "" };
+        let lock = if b.locked() {
+            c2_core::text::tr(c2_core::text::Key::TrophyRoomLocked)
+        } else {
+            ""
+        };
         let area = crate::save::area_title(&self.setup.game_dir, b.area());
         vec![
-            vec![("Name: ", name + lock)],
-            vec![("Weight: ", weight + " "), ("Length: ", len)],
+            vec![(
+                c2_core::text::tr(c2_core::text::Key::TrophyRoomName),
+                name + lock,
+            )],
             vec![
-                ("Weapon: ", format!("{weapon}    ")),
-                ("Score: ", b.score.to_string()),
+                (
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomWeight),
+                    weight + " ",
+                ),
+                (c2_core::text::tr(c2_core::text::Key::TrophyRoomLength), len),
             ],
-            vec![("Range: ", range + "  "), ("Area: ", area)],
-            vec![("Date: ", date + "   "), ("Time: ", time)],
+            vec![
+                (
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomWeapon),
+                    format!("{weapon}    "),
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomScore),
+                    b.score.to_string(),
+                ),
+            ],
+            vec![
+                (
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomRange),
+                    range + "  ",
+                ),
+                (c2_core::text::tr(c2_core::text::Key::TrophyRoomArea), area),
+            ],
+            vec![
+                (
+                    c2_core::text::tr(c2_core::text::Key::TrophyRoomDate),
+                    date + "   ",
+                ),
+                (c2_core::text::tr(c2_core::text::Key::TrophyRoomTime), time),
+            ],
         ]
     }
 
@@ -402,9 +511,11 @@ impl HuntView {
             .and_then(|s| self.hunt.room.bodies.get(s))
             .is_some_and(|b| b.locked());
         let q = match ask {
-            Ask::Remove => "Remove this trophy?",
-            Ask::Lock if locked => "Unlock this trophy?",
-            Ask::Lock => "Lock this trophy (it can't be removed)?",
+            Ask::Remove => c2_core::text::tr(c2_core::text::Key::TrophyRoomRemoveThisTrophy),
+            Ask::Lock if locked => {
+                c2_core::text::tr(c2_core::text::Key::TrophyRoomUnlockThisTrophy)
+            }
+            Ask::Lock => c2_core::text::tr(c2_core::text::Key::TrophyRoomLockThisTrophyItCanTBeRem),
         };
         let tw = self.hud.label_width(px, q);
         let at = (x + 0.0).min(screen.0 as f32 - tw - 8.0 * scale).max(0.0);

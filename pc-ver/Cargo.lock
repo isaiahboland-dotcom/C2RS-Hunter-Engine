@@ -617,6 +617,7 @@ dependencies = [
  "libm",
  "png",
  "thiserror 2.0.21",
+ "toml",
  "tracing",
 ]
 

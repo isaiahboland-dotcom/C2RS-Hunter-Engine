@@ -1,7 +1,7 @@
 //! The conversation with the launcher: what it offers, copied out of the
 //! client's buffer, and what its refusals mean to the player.
 
-use alloc::{format, string::String, vec::Vec};
+use alloc::{string::String, vec::Vec};
 
 use c2_net::lan::{Client, ClientError, ClientId, ErrorCode, Key, Link, PackageId, PackageKind};
 use c2_net::PackIdentity;
@@ -67,7 +67,10 @@ pub(crate) enum Fail {
 
 /// Megabytes, as the launcher shows them.
 pub(crate) fn mb(bytes: u64) -> String {
-    format!("{} MB", bytes.saturating_add(500_000) / 1_000_000)
+    crate::text::trf(
+        crate::text::Key::OtherMb,
+        &[&(bytes.saturating_add(500_000) / 1_000_000)],
+    )
 }
 
 impl Fail {
@@ -78,34 +81,39 @@ impl Fail {
     /// What to tell the player.
     pub fn text(&self) -> String {
         match self {
-            Self::Cancelled => "Stopped.".into(),
-            Self::Lost => "No connection to the PC. Check that sharing is still on.".into(),
+            Self::Cancelled => crate::text::tr(crate::text::Key::OtherStopped2).into(),
+            Self::Lost => crate::text::tr(crate::text::Key::OtherNoConnectionToThePc).into(),
             Self::Refused { code, .. } => match code {
                 ErrorCode::Version => {
-                    "This app and the PC launcher don't match. Update both.".into()
+                    crate::text::tr(crate::text::Key::OtherThisAppAndThePc).into()
                 }
-                ErrorCode::Unauthorized => "The PC no longer knows this device. Pair again.".into(),
+                ErrorCode::Unauthorized => {
+                    crate::text::tr(crate::text::Key::OtherThePcNoLongerKnows).into()
+                }
                 ErrorCode::Banned => {
-                    "This device is blocked after 5 wrong codes. Unblock it on the PC.".into()
+                    crate::text::tr(crate::text::Key::OtherThisDeviceIsBlockedAfter).into()
                 }
                 ErrorCode::PairingClosed => {
-                    "The PC is not showing a code. On the PC, press \"Pair a console\".".into()
+                    crate::text::tr(crate::text::Key::OtherThePcIsNotShowing).into()
                 }
-                ErrorCode::WrongCode => "Wrong code.".into(),
+                ErrorCode::WrongCode => crate::text::tr(crate::text::Key::OtherWrongCode).into(),
                 ErrorCode::NotFound | ErrorCode::Changed => {
-                    "The build changed on the PC. Choose it again.".into()
+                    crate::text::tr(crate::text::Key::OtherTheBuildChangedOnThe).into()
                 }
-                ErrorCode::Failed => "The PC could not read the file.".into(),
-                ErrorCode::Malformed | ErrorCode::Other(_) => "The PC refused the request.".into(),
+                ErrorCode::Failed => {
+                    crate::text::tr(crate::text::Key::OtherThePcCouldNotRead).into()
+                }
+                ErrorCode::Malformed | ErrorCode::Other(_) => {
+                    crate::text::tr(crate::text::Key::OtherThePcRefusedTheRequest).into()
+                }
             },
-            Self::Space { need, free } => format!(
-                "Not enough free space: {} needed, {} free.",
-                mb(*need),
-                mb(*free)
+            Self::Space { need, free } => crate::text::trf(
+                crate::text::Key::OtherNotEnoughFreeSpaceNeeded,
+                &[&mb(*need), &mb(*free)],
             ),
-            Self::Unproven => "This PC could not prove it is the one you paired with.".into(),
-            Self::Card(e) => format!("Card error: {e}"),
-            Self::Unusable(e) => format!("Cannot use what the PC sent: {e}"),
+            Self::Unproven => crate::text::tr(crate::text::Key::OtherThisPcCouldNotProve).into(),
+            Self::Card(e) => crate::text::trf(crate::text::Key::OtherCardError, &[&e]),
+            Self::Unusable(e) => crate::text::trf(crate::text::Key::OtherCannotUseWhatThePc, &[&e]),
         }
     }
 }
@@ -114,7 +122,9 @@ impl<E> From<ClientError<E>> for Fail {
     fn from(e: ClientError<E>) -> Self {
         match e {
             ClientError::Link(_) | ClientError::Closed => Self::Lost,
-            ClientError::Protocol => Self::Unusable("an unreadable reply".into()),
+            ClientError::Protocol => {
+                Self::Unusable(crate::text::tr(crate::text::Key::OtherAnUnreadableReply).into())
+            }
             ClientError::Refused {
                 code,
                 attempts_left,
@@ -122,7 +132,9 @@ impl<E> From<ClientError<E>> for Fail {
                 code,
                 attempts_left,
             },
-            ClientError::HashMismatch => Self::Unusable("a damaged file".into()),
+            ClientError::HashMismatch => {
+                Self::Unusable(crate::text::tr(crate::text::Key::OtherADamagedFile).into())
+            }
             ClientError::Unproven => Self::Unproven,
         }
     }
@@ -170,7 +182,7 @@ pub(crate) fn files<L: Link>(
     limit: usize,
     go_on: &mut dyn FnMut(usize) -> bool,
 ) -> Result<Vec<RemoteFile>, Fail> {
-    let too_many = || Fail::Unusable("too many files".into());
+    let too_many = || Fail::Unusable(crate::text::tr(crate::text::Key::OtherTooManyFiles).into());
     if build.files as usize > limit {
         return Err(too_many());
     }
@@ -192,7 +204,9 @@ pub(crate) fn files<L: Link>(
         next = page.next_start();
     }
     if out.len() != build.files as usize {
-        return Err(Fail::Unusable("the file list is incomplete".into()));
+        return Err(Fail::Unusable(
+            crate::text::tr(crate::text::Key::OtherTheFileListIsIncomplete).into(),
+        ));
     }
     Ok(out)
 }

@@ -49,9 +49,24 @@ impl Kit {
         quit_parts.append(&mut vec![
             Panel(FULL),
             Art("base_popup_background", (250.0, 270.0, 300.0, 124.0)),
-            Words(296.0, 290.0, "QUIT GAME?", true),
-            Button(1, (270.0, 344.0, 128.0, 38.0), "button_small_01", "YES"),
-            Button(2, (402.0, 344.0, 128.0, 38.0), "button_small_01", "NO"),
+            Words(
+                296.0,
+                290.0,
+                c2_core::text::tr(c2_core::text::Key::MainMenuQuitGame),
+                true,
+            ),
+            Button(
+                1,
+                (270.0, 344.0, 128.0, 38.0),
+                "button_small_01",
+                c2_core::text::tr(c2_core::text::Key::CommonYes),
+            ),
+            Button(
+                2,
+                (402.0, 344.0, 128.0, 38.0),
+                "button_small_01",
+                c2_core::text::tr(c2_core::text::Key::CommonNo),
+            ),
         ]);
         let quit = self.board(hud, gpu, &quit_parts);
         // Registration: on the phone's second picture, a panel with the
@@ -61,11 +76,21 @@ impl Kit {
                 Back("menu_more_background"),
                 Art("menu_main_logo_small", (230.0, 40.0, 340.0, 102.0)),
                 Art("base_popup_background", (270.0, 240.0, 260.0, 304.0)),
-                Words(296.0, 262.0, w::PLEASE_REGISTER, true),
+                Words(296.0, 262.0, w::please_register(), true),
                 Panel((300.0, 316.0, 200.0, 26.0)),
                 Panel((300.0, 362.0, 200.0, 126.0)),
-                Button(1, (290.0, 496.0, 108.0, 36.0), "button_small_01", "OK"),
-                Button(2, (402.0, 496.0, 108.0, 36.0), "button_small_01", w::DELETE),
+                Button(
+                    1,
+                    (290.0, 496.0, 108.0, 36.0),
+                    "button_small_01",
+                    c2_core::text::tr(c2_core::text::Key::CommonOk),
+                ),
+                Button(
+                    2,
+                    (402.0, 496.0, 108.0, 36.0),
+                    "button_small_01",
+                    w::delete(),
+                ),
             ];
             p.append(extra);
             p
@@ -77,9 +102,24 @@ impl Kit {
             &reg_parts(&mut vec![
                 Panel(FULL),
                 Art("base_popup_background", (262.0, 384.0, 278.0, 104.0)),
-                Words(300.0, 400.0, "DELETE THIS HUNTER?", false),
-                Button(1, (270.0, 444.0, 130.0, 36.0), "button_small_01", w::DELETE),
-                Button(2, (402.0, 444.0, 130.0, 36.0), "button_small_01", w::CANCEL),
+                Words(
+                    300.0,
+                    400.0,
+                    c2_core::text::tr(c2_core::text::Key::MainMenuDeleteThisHunter),
+                    false,
+                ),
+                Button(
+                    1,
+                    (270.0, 444.0, 130.0, 36.0),
+                    "button_small_01",
+                    w::delete(),
+                ),
+                Button(
+                    2,
+                    (402.0, 444.0, 130.0, 36.0),
+                    "button_small_01",
+                    w::cancel(),
+                ),
             ]),
         );
         let waiver = self.board(
@@ -88,25 +128,30 @@ impl Kit {
             &reg_parts(&mut vec![
                 Panel(FULL),
                 Art("base_popup_background", (180.0, 330.0, 440.0, 210.0)),
-                Words(350.0, 344.0, w::WAIVER, true),
+                Words(350.0, 344.0, w::waiver(), true),
                 Words(
                     204.0,
                     388.0,
-                    "Hunting dinosaurs is dangerous. I hunt at my own",
+                    c2_core::text::tr(c2_core::text::Key::NoticesHuntingDinosaursIsDangerousIHun),
                     false,
                 ),
                 Words(
                     204.0,
                     408.0,
-                    "risk, and I accept the reserve's rules.",
+                    c2_core::text::tr(c2_core::text::Key::NoticesRiskAndIAcceptTheReserveSRule),
                     false,
                 ),
-                Button(1, (192.0, 494.0, 206.0, 38.0), "button_small_01", w::ACCEPT),
+                Button(
+                    1,
+                    (192.0, 494.0, 206.0, 38.0),
+                    "button_small_01",
+                    w::accept(),
+                ),
                 Button(
                     2,
                     (402.0, 494.0, 206.0, 38.0),
                     "button_small_01",
-                    w::DECLINE,
+                    w::decline(),
                 ),
             ]),
         );
@@ -120,11 +165,31 @@ impl Kit {
                 Back("menu_about_background"),
                 Art("menu_main_logo", (200.0, 40.0, 400.0, 120.0)),
                 Panel((150.0, 210.0, 500.0, 230.0)),
-                Words(176.0, 228.0, "Built from your own copy of", false),
+                Words(
+                    176.0,
+                    228.0,
+                    c2_core::text::tr(c2_core::text::Key::NoticesBuiltFromYourOwnCopyOf),
+                    false,
+                ),
                 Words(176.0, 252.0, title, true),
-                Words(176.0, 300.0, "Carnivores: Tatem Games, Action Forms", false),
-                Words(176.0, 324.0, "This port: c2rs", false),
-                Words(176.0, 380.0, "Click to go back", false),
+                Words(
+                    176.0,
+                    300.0,
+                    c2_core::text::tr(c2_core::text::Key::NoticesCarnivoresTatemGamesActionForms),
+                    false,
+                ),
+                Words(
+                    176.0,
+                    324.0,
+                    c2_core::text::tr(c2_core::text::Key::NoticesThisPortC2rs),
+                    false,
+                ),
+                Words(
+                    176.0,
+                    380.0,
+                    c2_core::text::tr(c2_core::text::Key::NoticesClickToGoBack),
+                    false,
+                ),
             ],
         );
         // While a hunt loads: the phone's picture and logo.
@@ -134,7 +199,12 @@ impl Kit {
             &[
                 Back("menu_main_background"),
                 Art("menu_main_logo", (200.0, 120.0, 400.0, 120.0)),
-                Words(330.0, 420.0, "LOADING...", true),
+                Words(
+                    330.0,
+                    420.0,
+                    c2_core::text::tr(c2_core::text::Key::MainMenuLoading),
+                    true,
+                ),
             ],
         );
         Boards {

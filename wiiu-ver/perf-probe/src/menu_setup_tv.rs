@@ -7,7 +7,7 @@
 
 use alloc::vec::Vec;
 
-use super::{rect, Id, Mark, Menu, Page, Rect, EQUIPMENT, TIMES};
+use super::{equipment, rect, times, Id, Mark, Menu, Page, Rect};
 use crate::ui::Canvas;
 
 /// The focused row's picture and text.
@@ -98,9 +98,12 @@ impl Menu {
         let ch = &self.choice;
         self.draw_info(c, TV_INFO, 300.0, 24.0);
         let (heading, kind) = match self.page {
-            Page::Area => ("AREAS", 0),
-            Page::Animals => ("TARGETS", 1),
-            _ => ("ARMS & GEAR", 2),
+            Page::Area => (c2_core::text::tr(c2_core::text::Key::InHuntTvTabAreas), 0),
+            Page::Animals => (
+                c2_core::text::tr(c2_core::text::Key::InHuntTabTargetsCaps),
+                1,
+            ),
+            _ => (c2_core::text::tr(c2_core::text::Key::InHuntTabGearCaps), 2),
         };
         let total = self.rows(kind).len();
         c.text(
@@ -154,7 +157,7 @@ impl Menu {
                 Id::Time(i) => self.list_row(
                     c,
                     r,
-                    TIMES[i],
+                    times()[i],
                     Mark::Radio,
                     ch.time == i as u32,
                     focused,
@@ -169,15 +172,15 @@ impl Menu {
                         ch.night_vision,
                         ch.flashlight,
                     ][i] != 0;
-                    self.list_row(c, r, EQUIPMENT[i], Mark::Check, on, focused, enabled)
+                    self.list_row(c, r, equipment()[i], Mark::Check, on, focused, enabled)
                 }
                 Id::Tranq => self.list_row(
                     c,
                     r,
                     if ch.half_tranq() {
-                        "Tranquilizer (half)"
+                        c2_core::text::tr(c2_core::text::Key::InHuntTranqHalf)
                     } else {
-                        "Tranquilizer"
+                        c2_core::text::tr(c2_core::text::Key::InHuntTranq)
                     },
                     Mark::Check,
                     ch.tranq != 0 && enabled,
@@ -187,7 +190,7 @@ impl Menu {
                 Id::Observer => self.list_row(
                     c,
                     r,
-                    "Observer mode",
+                    c2_core::text::tr(c2_core::text::Key::InHuntObserver),
                     Mark::Check,
                     ch.observer != 0,
                     focused,

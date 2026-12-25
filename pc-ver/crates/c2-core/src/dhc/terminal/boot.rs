@@ -2,7 +2,6 @@
 //! starts, and the pause after the last. [`Terminal::step`] leaves the boot
 //! screen once they have all shown.
 
-use alloc::format;
 use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -20,20 +19,29 @@ pub fn boot_log(cat: &Catalog, rules: &Rules) -> Vec<String> {
         .as_ref()
         .map_or(0, |d| d.islands.iter().filter(|i| !i.is_open()).count());
     let mut v = vec![
-        "DHC-OS FIELD TERMINAL // DINOHUNT CORP".into(),
-        "SECURE LINK ........... OK".into(),
-        format!("AREA SURVEYS .......... {}", cat.areas.len()),
-        format!("SPECIMEN INDEX ........ {}", cat.animals.len()),
-        format!("ARMOURY ............... {}", cat.weapons.len()),
-        format!("FIELD EQUIPMENT ....... {}", cat.equipment.len()),
+        crate::text::tr(crate::text::Key::DhcOsDhcOsFieldTerminalDinohunt).into(),
+        crate::text::tr(crate::text::Key::DhcOsSecureLinkOk).into(),
+        crate::text::trf(crate::text::Key::DhcOsAreaSurveys, &[&cat.areas.len()]),
+        crate::text::trf(crate::text::Key::DhcOsSpecimenIndex, &[&cat.animals.len()]),
+        crate::text::trf(crate::text::Key::DhcOsArmoury, &[&cat.weapons.len()]),
+        crate::text::trf(
+            crate::text::Key::DhcOsFieldEquipment,
+            &[&cat.equipment.len()],
+        ),
     ];
     match &rules.dhc {
         Some(d) => {
-            v.push(format!("RESTRICTED ISLANDS .... {restricted}"));
-            v.push(format!("LICENCE FEE ........... {} PTS", d.licence_cost));
+            v.push(crate::text::trf(
+                crate::text::Key::DhcOsRestrictedIslands,
+                &[&restricted],
+            ));
+            v.push(crate::text::trf(
+                crate::text::Key::DhcOsLicenceFeePts,
+                &[&d.licence_cost],
+            ));
         }
-        None => v.push("CORPORATE RULES ....... STANDARD".into()),
+        None => v.push(crate::text::tr(crate::text::Key::DhcOsCorporateRulesStandard).into()),
     }
-    v.push("READY.".into());
+    v.push(crate::text::tr(crate::text::Key::DhcOsReady).into());
     v
 }
