@@ -18,8 +18,8 @@ fn trophy(score: i32) -> Trophy {
 /// Archive (from 1000).
 fn manager(platform: TrophyPlatform, room: usize, archive: usize) -> Manager {
     let mut col = TrophyCollection::new(platform);
-    for stand in 0..room {
-        col.rooms[0].trophies[stand] = Some(trophy(stand as i32));
+    for (i, stand) in col.rooms[0].trophies.iter_mut().take(room).enumerate() {
+        *stand = Some(trophy(i as i32));
     }
     for i in 0..archive {
         col.archive.trophies.push(trophy(1000 + i as i32));
