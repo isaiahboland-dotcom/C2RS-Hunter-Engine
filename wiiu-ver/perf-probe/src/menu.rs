@@ -163,6 +163,11 @@ mod pc;
 #[path = "menu_missions.rs"]
 pub mod missions;
 
+/// Single-room Trophy Archive (opt-in, cap 100): GamePad list/actions and
+/// TV picture/stats viewer.
+#[path = "archive.rs"]
+mod archive;
+
 /// What the menu asks C to do.
 #[repr(u32)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -197,6 +202,10 @@ pub enum Page {
     Guide,
     /// The missions: easy and hard tabs of rows (`menu_missions.rs`).
     Missions,
+    /// Two-option entry when Trophy Archive is opted in.
+    TrophyChoice,
+    /// Dual-screen Trophy Archive (GamePad list/actions, TV picture/stats).
+    Archive,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -251,6 +260,11 @@ pub enum Id {
     Shadows,
     ShadowsYes,
     ShadowsNo,
+    /// Opt-in single-room Trophy Archive (settings row).
+    TrophyArchive,
+    /// Two-option Trophy Room entry buttons.
+    EnterTrophyRoom,
+    OpenArchive,
     Restart,
     MainMenu,
 }
@@ -305,6 +319,15 @@ pub struct Menu {
     /// default off), and its "Continue?" is open over the settings.
     shadows: bool,
     shadows_ask: bool,
+    /// Opt-in single-room Trophy Archive (`settings.txt` `multi_trophy_room`,
+    /// default off). Stored on `Menu` so `HuntChoice`'s C ABI is unchanged.
+    multi_trophy_room: bool,
+    /// Loaded Trophy Archive collection (`TrophyPlatform::WiiU`, cap 100).
+    collection: Option<c2_core::trophy_collection::TrophyCollection>,
+    /// State for `Page::Archive` while open (`archive.rs`).
+    archive: Option<alloc::boxed::Box<archive::ArchiveView>>,
+    /// Collection changed and should be flushed to the SD card.
+    archive_dirty: bool,
     /// The first visible row of the area, animal and weapon lists (DHC OS look).
     pub scroll: [usize; 3],
     /// The DHC OS boot log and the frames it has run (`None`: not booting).
@@ -361,7 +384,7 @@ fn lock_of(id: Id) -> Option<c2_formats::rules::Lock> {
     })
 }
 
-const SETTINGS_ROWS: [Id; 19] = [
+const SETTINGS_ROWS: [Id; 20] = [
     Id::RunSpeed,
     Id::Ambient,
     Id::AllHuntable,
@@ -380,6 +403,7 @@ const SETTINGS_ROWS: [Id; 19] = [
     Id::DhcTerminal,
     Id::DhcTheme,
     Id::Shadows,
+    Id::TrophyArchive,
     Id::Logging,
 ];
 
@@ -509,6 +533,10 @@ impl Menu {
             logging_ask: false,
             shadows: false,
             shadows_ask: false,
+            multi_trophy_room: false,
+            collection: None,
+            archive: None,
+            archive_dirty: false,
             scroll: [0; 3],
             boot: None,
             guide: None,
@@ -838,9 +866,9 @@ impl Menu {
             None => shown,
         };
         format!(
-            "area={}\ntime={}\nanimals={}\nweapons={}\nradar={}\ncamo={}\nscent={}\ndouble_ammo={}\ntranq={}\nobserver={}\nrun_pct={}\nblood={}\ndeath_anim={}\nambient={}\nunits_us={}\nsurvival={}\nmap_mobile={}\nteleport={}\nhints={}\nall_huntable={}\nsecret_radar={}\ndynamic_time={}\nnight_vision={}\nflashlight={}\nmulti_ammo={}\nhalf_tranq={}\nadvanced_observer={}\nbounded_flee={}\ndhc_terminal={}\ndhc_theme={}\nlogging={}\nshadows={}\nlanguage={}\n",
+            "area={}\ntime={}\nanimals={}\nweapons={}\nradar={}\ncamo={}\nscent={}\ndouble_ammo={}\ntranq={}\nobserver={}\nrun_pct={}\nblood={}\ndeath_anim={}\nambient={}\nunits_us={}\nsurvival={}\nmap_mobile={}\nteleport={}\nhints={}\nall_huntable={}\nsecret_radar={}\ndynamic_time={}\nnight_vision={}\nflashlight={}\nmulti_ammo={}\nhalf_tranq={}\nadvanced_observer={}\nbounded_flee={}\ndhc_terminal={}\ndhc_theme={}\nlogging={}\nshadows={}\nlanguage={}\nmulti_trophy_room={}\n",
             c.area, c.time, c.animals.to_text(), c.weapons.to_text(), c.radar, c.camo, c.scent, c.double_ammo, c.tranq,
-            c.observer, c.run_pct, c.blood, c.death_anim, c.ambient, c.units_us, c.survival, c.map_mobile, c.teleport, c.hints, c.all_huntable, c.secret_radar, c.dynamic_time, c.night_vision, c.flashlight, c.multi_ammo, c.half_tranq, c.free_observer, c.bounded_flee, self.dhc_terminal as u32, self.dhc_theme as u32, self.logging as u32, self.shadows as u32, self.lang.code()
+            c.observer, c.run_pct, c.blood, c.death_anim, c.ambient, c.units_us, c.survival, c.map_mobile, c.teleport, c.hints, c.all_huntable, c.secret_radar, c.dynamic_time, c.night_vision, c.flashlight, c.multi_ammo, c.half_tranq, c.free_observer, c.bounded_flee, self.dhc_terminal as u32, self.dhc_theme as u32, self.logging as u32, self.shadows as u32, self.lang.code(), self.multi_trophy_room as u32
         )
     }
 
@@ -871,6 +899,10 @@ impl Menu {
             }
             if k.trim() == "shadows" {
                 self.shadows = v.trim() == "1";
+                continue;
+            }
+            if k.trim() == "multi_trophy_room" {
+                self.multi_trophy_room = v.trim() == "1";
                 continue;
             }
             if k.trim() == "animals" {
@@ -1109,16 +1141,21 @@ impl Menu {
                     !lock_of(id).is_some_and(|l| self.inst().is_some_and(|r| r.is_locked(l)))
                 });
                 for (i, id) in rows.enumerate() {
-                    // Nineteen rows above the help line at 586.
-                    v.push((id, rect(200.0, 90.0 + i as f32 * 26.1, 880.0, 24.6)));
+                    // Twenty rows above the help line at 586.
+                    v.push((id, rect(200.0, 90.0 + i as f32 * 24.8, 880.0, 23.4)));
                 }
+            }
+            Page::TrophyChoice => {
+                v.push((Id::EnterTrophyRoom, rect(340.0, 250.0, 600.0, 84.0)));
+                v.push((Id::OpenArchive, rect(340.0, 360.0, 600.0, 84.0)));
+                v.push((Id::Back, BACK));
             }
             Page::Death => {
                 v.push((Id::Restart, rect(430.0, 420.0, 420.0, 64.0)));
                 v.push((Id::MainMenu, rect(430.0, 500.0, 420.0, 64.0)));
             }
-            // Its own places (`guide::FieldGuide::hit`).
-            Page::Record | Page::Guide | Page::Missions => {}
+            // Its own places (`guide::FieldGuide::hit`, `archive::ArchiveView`).
+            Page::Record | Page::Guide | Page::Missions | Page::Archive => {}
         }
         if SETUP.contains(&self.page) || matches!(self.page, Page::Settings | Page::Record) {
             v.push((Id::Back, BACK));
@@ -1390,6 +1427,9 @@ impl Menu {
         if self.page == Page::Missions {
             return self.mission_input(buttons);
         }
+        if self.page == Page::Archive {
+            return self.archive_input(buttons);
+        }
         if self.pc_input(buttons) {
             return true;
         }
@@ -1438,6 +1478,9 @@ impl Menu {
         }
         if self.page == Page::Missions {
             return self.mission_touch(x, y);
+        }
+        if self.page == Page::Archive {
+            return self.archive_touch(x, y);
         }
         if self.scroll_tap(x, y) {
             return true;
@@ -1510,6 +1553,8 @@ impl Menu {
             Page::Record => Id::Back,
             Page::Guide => Id::FieldGuide,
             Page::Missions => Id::Back,
+            Page::TrophyChoice => Id::EnterTrophyRoom,
+            Page::Archive => Id::OpenArchive,
         };
         self.reveal();
     }
@@ -1550,6 +1595,11 @@ impl Menu {
             Page::Gear => self.go(Page::Animals),
             Page::Guide => self.close_guide(),
             Page::Missions => self.close_missions(),
+            Page::TrophyChoice => {
+                self.go(Page::Title);
+                self.focus = Id::Trophies;
+            }
+            Page::Archive => self.close_archive(),
             // As on the other consoles, B leaves a dead hunt for the main menu.
             Page::Death => self.action = Action::MainMenu,
             Page::Title => {}
@@ -1758,10 +1808,20 @@ impl Menu {
                 self.message = Some(c2_core::text::tr(c2_core::text::Key::TrophyRoomErrNoRoom))
             }
             Id::Trophies => {
+                if self.multi_trophy_room {
+                    self.open_trophy_choice();
+                } else {
+                    c.mode = MODE_TROPHY;
+                    self.action = Action::Hunt;
+                    self.loading = true;
+                }
+            }
+            Id::EnterTrophyRoom => {
                 c.mode = MODE_TROPHY;
                 self.action = Action::Hunt;
                 self.loading = true;
             }
+            Id::OpenArchive => self.open_archive(),
             Id::Record => self.go(Page::Record),
             Id::FieldGuide => self.open_guide(),
             Id::Missions => self.open_missions(),
@@ -1873,6 +1933,10 @@ impl Menu {
                 self.ask_shadows(false);
             }
             Id::ShadowsNo => self.ask_shadows(false),
+            Id::TrophyArchive => {
+                self.multi_trophy_room = !self.multi_trophy_room;
+                self.full = true;
+            }
             Id::SecretRadar => c.secret_radar ^= 1,
             Id::AllHuntable => {
                 c.all_huntable ^= 1;
@@ -1933,6 +1997,8 @@ impl Menu {
             Page::Record => self.draw_record(c),
             Page::Guide => self.draw_guide(c, surface),
             Page::Missions => self.draw_missions(c),
+            Page::TrophyChoice => self.draw_trophy_choice(c),
+            Page::Archive => self.draw_archive(c, surface),
             _ => self.draw_setup(c, surface),
         }
         if self.loading {
@@ -3016,6 +3082,11 @@ impl Menu {
                     c2_core::text::tr(c2_core::text::Key::SettingsAllDinosHuntable),
                     String::from(flag(ch.all_huntable)),
                     c2_core::text::tr(c2_core::text::Key::SettingsAllHuntableDesc),
+                ),
+                Id::TrophyArchive => (
+                    c2_core::text::tr(c2_core::text::Key::SettingsTrophyArchive),
+                    String::from(flag(self.multi_trophy_room as u32)),
+                    c2_core::text::tr(c2_core::text::Key::SettingsTrophyArchiveDesc),
                 ),
                 Id::Back => {
                     self.button(

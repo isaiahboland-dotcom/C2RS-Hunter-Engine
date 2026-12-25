@@ -42,6 +42,10 @@ pub(super) enum Dialog {
     ApkUse(super::apk_choice::Chosen),
     /// The folder an APK build would go into has files (`apk_target.rs`).
     ApkFolder(super::apk_target::ApkBuild),
+    /// Confirmation before enabling Multi-Trophy Room & Archive.
+    MultiTrophyEnable(super::multi_trophy::EnablePrompt),
+    /// Additional confirmation before disabling Multi-Trophy Room & Archive.
+    MultiTrophyDisable(super::multi_trophy::DisablePrompt),
 }
 
 /// Where Fix missing is.
@@ -369,6 +373,18 @@ impl Launcher {
             }
             return;
         }
+        if let Dialog::MultiTrophyEnable(prompt) = &mut d {
+            if !self.multi_trophy_enable_dialog(ctx, prompt) {
+                self.ui.dialog = Some(d);
+            }
+            return;
+        }
+        if let Dialog::MultiTrophyDisable(prompt) = &d {
+            if !self.multi_trophy_disable_dialog(ctx, prompt) {
+                self.ui.dialog = Some(d);
+            }
+            return;
+        }
         if let Dialog::Review(p) = &d {
             let p = p.clone();
             let mut done = false;
@@ -414,7 +430,9 @@ impl Launcher {
                 | Dialog::ApkRepair(_)
                 | Dialog::AddonRepair(_)
                 | Dialog::ApkUse(_)
-                | Dialog::ApkFolder(_) => done = true,
+                | Dialog::ApkFolder(_)
+                | Dialog::MultiTrophyEnable(_)
+                | Dialog::MultiTrophyDisable(_) => done = true,
                 Dialog::DeleteOther(id) => {
                     let name = self
                         .cfg
@@ -541,7 +559,9 @@ impl Launcher {
             | Dialog::ApkRepair(_)
             | Dialog::AddonRepair(_)
             | Dialog::ApkUse(_)
-            | Dialog::ApkFolder(_) => {}
+            | Dialog::ApkFolder(_)
+            | Dialog::MultiTrophyEnable(_)
+            | Dialog::MultiTrophyDisable(_) => {}
         }
     }
 

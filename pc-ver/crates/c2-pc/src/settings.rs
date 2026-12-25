@@ -109,6 +109,9 @@ pub struct PcSettings {
     /// A kill of a land ambient with a trophy spot earns a trophy (0 = off:
     /// only scored animals do; trophies already kept stay either way).
     pub all_trophies: i32,
+    /// Opt-in gate for the Multi-Trophy Room & Archive feature (0 = off by
+    /// default; stored per-instance in `instance.cfg`).
+    pub multi_trophy_room: i32,
     /// The most characters placed in one hunt of a dialect game (the
     /// launcher's "Animals per hunt"; 256..=1014, 256 the original's).
     /// Multiplayer and the 3DS keep 256 ([`PcSettings::hunt_chars`]).
@@ -316,6 +319,7 @@ impl Default for PcSettings {
             fire_reloads_empty: i32::from(cfg!(target_os = "android")),
             rifle_sway: 0,
             all_trophies: 0,
+            multi_trophy_room: 0,
             animals_per_hunt: 256,
             ammo_count: 0,
             pause_pickers: 1,
@@ -533,6 +537,7 @@ impl PcSettings {
                 "fire_reloads_empty" => s.fire_reloads_empty = i32::from(v != 0),
                 "rifle_sway" => s.rifle_sway = i32::from(v != 0),
                 "all_trophies" => s.all_trophies = i32::from(v != 0),
+                "multi_trophy_room" => s.multi_trophy_room = i32::from(v != 0),
                 "animals_per_hunt" => s.animals_per_hunt = v.clamp(256, 1014),
                 "ammo_count" => s.ammo_count = i32::from(v != 0),
                 "pause_pickers" => s.pause_pickers = i32::from(v != 0),
@@ -645,7 +650,7 @@ impl PcSettings {
         let s = self;
         format!(
             "render_distance = {}\nfog = {}\nblood = {}\ndeath_animation = {}\nmodel_distance = {}\n\
-             map_heading = {}\nmap_mobile = {}\nmap_zoom = {}\nteleport = {}\nbutton_hints = {}\nall_huntable = {}\nsecret_dinos = {}\ndynamic_time = {}\nnarrow_flashlight = {}\nmulti_ammo = {}\nhalf_tranq = {}\nadvanced_observer = {}\nhardcore_survival_enabled = {}\nmap_holsters = {}\nhigh_end_view = {}\nrender_scale = {}\nfire_reloads_empty = {}\nrifle_sway = {}\nall_trophies = {}\nanimals_per_hunt = {}\nammo_count = {}\npause_pickers = {}\nhide_hud = {}\nradar_water = {}\nsecret_radar = {}\npretty_underwater = {}\nclassic_filter = {}\nbounded_flee = {}\ndhc_terminal = {}\ndhc_crt = {}\ndhc_crt_layers = {}\ndhc_beeps = {}\ndhc_theme = {}\ndhc_models = {}\ndhc_advanced = {}\nmodern_waves = {}\nmodern_water_tint = {}\nmodern_sky_glow = {}\npretty_water = {}\nmodern_fog_glow = {}\ndesaturated_night = {}\npitch_black_night = {}\noriginal_underwater_fog = {}\nmodern_underwater = {}\nremember_hunt = {}\ndhc_large_menu = {}\nhide_hud_key = {}\ncrosshair_dot = {}\nkill_card = {}\nno_tranq_stamp = {}\ndismiss_key = {}\nbeam_key = {}\nswap_key = {}\nfly_key = {}\nreload_key = {}\nmap_key = {}\nship_key = {}\ndodge_key = {}\n",
+             map_heading = {}\nmap_mobile = {}\nmap_zoom = {}\nteleport = {}\nbutton_hints = {}\nall_huntable = {}\nsecret_dinos = {}\ndynamic_time = {}\nnarrow_flashlight = {}\nmulti_ammo = {}\nhalf_tranq = {}\nadvanced_observer = {}\nhardcore_survival_enabled = {}\nmap_holsters = {}\nhigh_end_view = {}\nrender_scale = {}\nfire_reloads_empty = {}\nrifle_sway = {}\nall_trophies = {}\nmulti_trophy_room = {}\nanimals_per_hunt = {}\nammo_count = {}\npause_pickers = {}\nhide_hud = {}\nradar_water = {}\nsecret_radar = {}\npretty_underwater = {}\nclassic_filter = {}\nbounded_flee = {}\ndhc_terminal = {}\ndhc_crt = {}\ndhc_crt_layers = {}\ndhc_beeps = {}\ndhc_theme = {}\ndhc_models = {}\ndhc_advanced = {}\nmodern_waves = {}\nmodern_water_tint = {}\nmodern_sky_glow = {}\npretty_water = {}\nmodern_fog_glow = {}\ndesaturated_night = {}\npitch_black_night = {}\noriginal_underwater_fog = {}\nmodern_underwater = {}\nremember_hunt = {}\ndhc_large_menu = {}\nhide_hud_key = {}\ncrosshair_dot = {}\nkill_card = {}\nno_tranq_stamp = {}\ndismiss_key = {}\nbeam_key = {}\nswap_key = {}\nfly_key = {}\nreload_key = {}\nmap_key = {}\nship_key = {}\ndodge_key = {}\n",
             s.render,
             s.fog,
             s.blood,
@@ -670,6 +675,7 @@ impl PcSettings {
             s.fire_reloads_empty,
             s.rifle_sway,
             s.all_trophies,
+            s.multi_trophy_room,
             s.animals_per_hunt,
             s.ammo_count,
             s.pause_pickers,
@@ -1131,5 +1137,14 @@ mod tests {
         assert_eq!(s.dhc_theme, 3);
         assert_eq!(PcSettings::parse(&s.to_text()).dhc_theme, 3);
         assert_eq!(PcSettings::parse("dhc_theme = 99\n").dhc_theme, 4);
+    }
+
+    #[test]
+    fn multi_trophy_room_defaults_off_and_round_trips() {
+        assert_eq!(PcSettings::default().multi_trophy_room, 0);
+        assert_eq!(PcSettings::parse("").multi_trophy_room, 0);
+        let on = PcSettings::parse("multi_trophy_room = 1\n");
+        assert_eq!(on.multi_trophy_room, 1);
+        assert_eq!(PcSettings::parse(&on.to_text()).multi_trophy_room, 1);
     }
 }

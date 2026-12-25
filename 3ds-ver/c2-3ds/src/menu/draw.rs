@@ -46,6 +46,10 @@ impl Menu {
             self.draw_missions(gpu);
             return;
         }
+        if self.trophy_archive_active() {
+            self.draw_trophy_archive(gpu);
+            return;
+        }
         if self.settings.dhc_terminal && self.step == Step::Settings {
             // The settings in the terminal's colours, on both screens.
             let mut c = std::mem::replace(&mut self.c, Canvas::new(None));
@@ -239,8 +243,8 @@ impl Menu {
                 self.c = c;
                 return;
             }
-            // Drawn by `draw_guide` and `draw_missions`.
-            Step::Guide | Step::Missions => {
+            // Drawn by `draw_guide`, `draw_missions`, and `draw_trophy_archive`.
+            Step::Guide | Step::Missions | Step::TrophyChoice | Step::Archive => {
                 self.c = c;
                 return;
             }
@@ -921,9 +925,16 @@ impl Menu {
                 c2_core::text::tr(c2_core::text::Key::MainMenuHintGear).into(),
                 pal.dim,
             ),
-            (Step::Title | Step::Settings | Step::Hunters | Step::Guide | Step::Missions, _) => {
-                (String::new(), pal.dim)
-            }
+            (
+                Step::Title
+                | Step::Settings
+                | Step::Hunters
+                | Step::Guide
+                | Step::Missions
+                | Step::TrophyChoice
+                | Step::Archive,
+                _,
+            ) => (String::new(), pal.dim),
         };
         c.text(gpu, 8.0, 226.0, 1.0, col, &msg);
         self.c = c;

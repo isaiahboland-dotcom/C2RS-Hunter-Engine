@@ -114,6 +114,16 @@ impl Menu {
                 Err(_) => self.standing.unreadable[i] = true,
             }
         }
+        if let Ok(Some(col)) = save_file::load_trophy_collection(
+            disk,
+            FILES[0],
+            &self.room,
+            c2_core::trophy_collection::TrophyPlatform::WiiU,
+            true,
+        ) {
+            self.collection = Some(col);
+            self.sync_active_room_from_save();
+        }
         self.standing.unreadable
     }
 
@@ -195,6 +205,7 @@ impl Menu {
         self.set_wave(wave);
         if left && hunt.survival.is_none() {
             self.room = hunt.room.clone();
+            self.sync_active_room_from_save();
             self.changed(PROFILE_SAVE);
             let said = |saved: &str| {
                 if hunt.opts.trophy {
@@ -250,6 +261,7 @@ impl Menu {
         // A survival writes no save here.
         if let Some((room, false)) = unsaved.room {
             self.room = *room;
+            self.sync_active_room_from_save();
             self.changed(PROFILE_SAVE);
         }
         if let Some(lines) = unsaved.record {
@@ -323,6 +335,41 @@ impl Menu {
         self.standing.log.push(line);
         self.standing.copy = Some(Copied { written, title });
         self.full = true;
+    }
+
+    /// Keeps the active room of `self.collection` in sync with `self.room.bodies`
+    /// whenever the opt-in Trophy Archive collection is loaded.
+    pub(super) fn sync_active_room_from_save(&mut self) {
+        let Some(col) = self.collection.as_mut() else {
+            return;
+        };
+        let active_id = col.active_room_id;
+        if let Some(room) = col.rooms.iter_mut().find(|r| r.id == active_id) {
+            room.trophies = self
+                .room
+                .bodies
+                .iter()
+                .map(|b| (b.ctype != 0).then_some(*b))
+                .collect();
+        }
+    }
+
+    /// Writes the hunter's save and `.trm` Trophy Archive sidecar when an
+    /// archive action changed them; whether anything was written.
+    pub fn write_archive(&mut self, disk: &mut dyn Disk) -> bool {
+        if !core::mem::take(&mut self.archive_dirty) {
+            return false;
+        }
+        let Some(col) = self.collection.clone() else {
+            return false;
+        };
+        col.sync_to_legacy_save(&mut self.room);
+        self.changed(PROFILE_SAVE);
+        self.save_profiles(disk);
+        if let Err(why) = save_file::store_trophy_collection(disk, FILES[0], &col) {
+            self.diag(format!("write_archive .trm failed: {why}"));
+        }
+        true
     }
 
     /// Writes both files, as a hunt's end does with the original screens.

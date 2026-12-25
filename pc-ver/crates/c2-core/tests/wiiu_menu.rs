@@ -633,6 +633,36 @@ fn experimental_clock_is_saved_and_fits_settings_page() {
     assert_eq!(restored.choice.dynamic_time, 1);
 }
 
+/// Every settings row is shown above the help line and none overlaps the next.
+#[test]
+fn every_settings_row_fits_above_the_help_line() {
+    let mut m = Menu::new(font());
+    m.page = Page::Settings;
+    let rows: Vec<_> = m
+        .items()
+        .into_iter()
+        .filter(|(id, _)| *id != Id::Back)
+        .collect();
+    assert_eq!(rows.len(), 20);
+    for id in [Id::Language, Id::TrophyArchive] {
+        assert!(rows.iter().any(|(row, _)| *row == id), "{id:?}");
+    }
+    for pair in rows.windows(2) {
+        assert!(pair[0].1.y + pair[0].1.h <= pair[1].1.y, "{:?}", pair[1].0);
+    }
+    let last = rows.last().unwrap().1;
+    assert!(last.y + last.h <= 586.0, "ends at {}", last.y + last.h);
+}
+
+/// The language and the Trophy Archive are both kept by the settings file.
+#[test]
+fn language_and_trophy_archive_are_saved_together() {
+    let saved = "language=de\nmulti_trophy_room=1\n";
+    let mut m = Menu::new(font());
+    m.load_settings(saved);
+    assert!(m.settings_text().ends_with(saved), "{}", m.settings_text());
+}
+
 /// An install locking blood and the death animation: both are fixed whatever
 /// the settings file says, their rows are hidden, and the file keeps the
 /// player's own.

@@ -131,6 +131,8 @@ pub enum TrophyFate {
     Replaced(u8),
     /// The room had no stand for it.
     NoStand,
+    /// Multi-trophy room mode: active room was full, routed to overflow/archive.
+    Overflow,
     /// A later kill of the same hunt took its stand (summaries only).
     Overwritten,
 }

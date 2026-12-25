@@ -139,3 +139,53 @@ fn closing_the_window_keeps_a_saved_instance() {
         },
     );
 }
+
+#[test]
+fn cloning_copies_save_files_and_cancel_cleans_up_clone_only() {
+    isolated(
+        "new_instance::cloning_copies_save_files_and_cancel_cleans_up_clone_only",
+        |s| {
+            let dir = s.join("recipes");
+            let path = recipe(&dir, "");
+            let orig_data = crate::config::instance_data_dir("r");
+            std::fs::create_dir_all(&orig_data).unwrap();
+            std::fs::write(orig_data.join("trophy00.sav"), b"original-save").unwrap();
+            std::fs::write(orig_data.join("trophy00.rec"), b"original-rec").unwrap();
+
+            let mut w = Window::past_notices(s);
+            // The save files make this an existing player, who is offered it.
+            w.app
+                .cfg
+                .notices_seen
+                .insert(crate::app::sources::WHATS_NEW.into());
+            w.app.clone_recipe(&path, "copy");
+            w.settle();
+
+            let copy_data = crate::config::instance_data_dir("copy");
+            assert_eq!(
+                std::fs::read(copy_data.join("trophy00.sav")).unwrap(),
+                b"original-save"
+            );
+            assert_eq!(
+                std::fs::read(copy_data.join("trophy00.rec")).unwrap(),
+                b"original-rec"
+            );
+
+            // Mutating the clone's save must not touch the original.
+            std::fs::write(copy_data.join("trophy00.sav"), b"clone-save").unwrap();
+            assert_eq!(
+                std::fs::read(orig_data.join("trophy00.sav")).unwrap(),
+                b"original-save"
+            );
+
+            // Canceling the unsaved clone removes its copied data dir but keeps the original.
+            w.click("Cancel");
+            assert!(!dir.join("copy.toml").exists());
+            assert!(!copy_data.exists());
+            assert_eq!(
+                std::fs::read(orig_data.join("trophy00.sav")).unwrap(),
+                b"original-save"
+            );
+        },
+    );
+}

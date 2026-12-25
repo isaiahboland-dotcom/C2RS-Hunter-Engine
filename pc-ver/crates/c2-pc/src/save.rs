@@ -100,6 +100,11 @@ pub fn slot_path(reg: i32) -> PathBuf {
     saves_dir().join(format!("trophy0{reg}.sav"))
 }
 
+/// Sidecar path for hunter `reg`'s multi-trophy collection (`trophy0N.trm`).
+pub fn trophy_collection_path(reg: i32) -> PathBuf {
+    slot_path(reg).with_extension("trm")
+}
+
 pub use c2_core::profile::new_player;
 
 fn read(p: &Path) -> Option<Save> {
@@ -296,9 +301,54 @@ pub fn area_title(game_dir: &Path, n: i32) -> String {
         })
 }
 
+/// Loads hunter `reg`'s multi-trophy collection when `enabled` is true.
+/// When `enabled` is `false`, returns `Ok(None)` and leaves single-room saves
+/// completely untouched. When no `.trm` sidecar exists yet, migrates
+/// `legacy_save` into `"Trophy Room #1"` with an empty archive.
+pub fn load_trophy_collection(
+    reg: i32,
+    legacy_save: &Save,
+    enabled: bool,
+) -> Result<Option<c2_core::trophy_collection::TrophyCollection>> {
+    if !enabled {
+        return Ok(None);
+    }
+    let p = trophy_collection_path(reg);
+    let platform = c2_core::trophy_collection::TrophyPlatform::current();
+    match std::fs::read(&p) {
+        Ok(bytes) => c2_core::trophy_collection::TrophyCollection::from_bytes(&bytes, platform)
+            .map(Some)
+            .map_err(|e| anyhow::anyhow!("reading {}: {e}", p.display())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Some(
+            c2_core::trophy_collection::TrophyCollection::migrate_from_legacy(
+                legacy_save,
+                platform,
+            ),
+        )),
+        Err(e) => Err(e).with_context(|| format!("reading {}", p.display())),
+    }
+}
+
+/// Writes hunter `reg`'s multi-trophy collection sidecar atomically.
+pub fn store_trophy_collection(
+    reg: i32,
+    collection: &c2_core::trophy_collection::TrophyCollection,
+) -> Result<()> {
+    let p = trophy_collection_path(reg);
+    write_whole(&p, &collection.to_bytes())?;
+    tracing::info!("saved {}", p.display());
+    Ok(())
+}
+
 pub fn delete(reg: i32) -> Result<()> {
     let p = slot_path(reg);
     pending::lock(pending::queue()).forget(&p);
+    let trm = trophy_collection_path(reg);
+    match std::fs::remove_file(&trm) {
+        Ok(()) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => return Err(e).with_context(|| format!("deleting {}", trm.display())),
+    }
     std::fs::remove_file(&p).with_context(|| format!("deleting {}", p.display()))
 }
 

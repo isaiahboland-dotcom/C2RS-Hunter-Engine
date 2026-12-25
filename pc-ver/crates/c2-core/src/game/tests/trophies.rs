@@ -2,7 +2,7 @@ use super::support::{blank_save, info, rifle, setup, target_car, weapon_ticks};
 use crate::area::Area;
 use crate::dino::{ai, Herd, Species};
 use crate::game::{
-    GameEvent, Hunt, HuntInput, HuntOptions, Outcome, WeaponAnims, WeaponState, Weapons,
+    GameEvent, Hunt, HuntInput, HuntOptions, Outcome, TrophyFate, WeaponAnims, WeaponState, Weapons,
 };
 use crate::player::Player;
 use crate::rng::MsRand;
@@ -685,4 +685,34 @@ fn a_kills_plaque_can_be_dismissed_but_the_rooms_stays() {
     h.trophy_body = Some(0);
     h.dismiss_trophy_card();
     assert_eq!(h.trophy_body, Some(0));
+}
+
+#[test]
+fn multi_trophy_room_flag_routes_full_room_kills_to_overflow_without_overwriting() {
+    // Opt-in OFF (default): existing single-room behavior overwrites slot 23.
+    let (legacy_hunt, legacy_slot) = full_room_kill(&[], false);
+    assert!(!legacy_hunt.multi_trophy_room);
+    assert_eq!(legacy_slot, Some(23));
+    assert!(legacy_hunt.overflow_trophies.is_empty());
+
+    // Opt-in ON: slot 23 stays untouched and the kill goes into overflow_trophies.
+    let (area, mut hunt, _) = setup(false);
+    hunt.multi_trophy_room = true;
+    hunt.herd.species[1].info.base_score = 100.0;
+    for (i, b) in hunt.room.bodies.iter_mut().enumerate() {
+        *b = TrophyItem {
+            ctype: 1,
+            score: 1000 + i as i32,
+            ..Default::default()
+        };
+    }
+    let mut out = Vec::new();
+    hunt.add_ship_task(&area, 0, &mut out);
+    assert_eq!(hunt.room.bodies[23].score, 1023);
+    assert_eq!(hunt.overflow_trophies.len(), 1);
+    assert_eq!(
+        hunt.kills.last().map(|k| k.trophy),
+        Some(TrophyFate::Overflow)
+    );
+    assert!(!out.iter().any(|e| matches!(e, GameEvent::Trophy { .. })));
 }

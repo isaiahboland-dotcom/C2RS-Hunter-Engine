@@ -47,9 +47,21 @@ impl Launcher {
 
     /// Opens the instance just written to `to` as `text`, as never saved.
     pub(super) fn edit_new(&mut self, to: &Path, text: String) {
+        self.edit_new_with_data(to, text, None);
+    }
+
+    /// Opens the instance just written to `to` as `text`, tracking an
+    /// optional newly created `data_dir` copied during Clone.
+    pub(super) fn edit_new_with_data(
+        &mut self,
+        to: &Path,
+        text: String,
+        data_dir: Option<PathBuf>,
+    ) {
         self.edit_recipe(to);
         if let Some(e) = self.ui.recipe_edit.as_mut().filter(|e| e.path == to) {
             e.unsaved_file = Some(text.into_bytes());
+            e.unsaved_data_dir = data_dir;
         }
     }
 
@@ -60,24 +72,29 @@ impl Launcher {
             .ui
             .recipe_edit
             .take_if(|e| e.unsaved_file.is_some())
-            .and_then(|e| Some((e.path, e.unsaved_file?)));
-        if let Some((path, written)) = unsaved {
-            self.remove_unsaved(&path, &written);
+            .and_then(|e| Some((e.path, e.unsaved_file?, e.unsaved_data_dir)));
+        if let Some((path, written, data_dir)) = unsaved {
+            self.remove_unsaved(&path, &written, data_dir.as_deref());
             self.save();
         }
     }
 
     /// Cancel on a never saved instance: its file and what the launcher
     /// kept for it removed, if the file is still as `written`.
-    pub(super) fn remove_unsaved(&mut self, path: &Path, written: &[u8]) {
+    pub(super) fn remove_unsaved(&mut self, path: &Path, written: &[u8], data_dir: Option<&Path>) {
         let shown = path.display();
         let kept = |why: String| (format!("Kept {shown}: {why}."), theme::red());
         self.ui.note = Some(match std::fs::read(path) {
             Ok(now) if now == written => match self.remove_instance(path) {
-                Ok(()) => (
-                    format!("New instance not saved: removed {shown}."),
-                    theme::text(),
-                ),
+                Ok(()) => {
+                    if let Some(dir) = data_dir {
+                        let _ = std::fs::remove_dir_all(dir);
+                    }
+                    (
+                        format!("New instance not saved: removed {shown}."),
+                        theme::text(),
+                    )
+                }
                 Err(e) => kept(format!("it can't be removed ({e})")),
             },
             Ok(_) => kept("its file changed since it was made".into()),

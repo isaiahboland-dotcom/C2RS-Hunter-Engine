@@ -139,7 +139,11 @@ impl Hunt {
             .and_then(|s| s.variant.as_ref())
             .map_or(c.ctype, |v| v.owner);
         let t = if spots.is_empty() {
-            plain_stand(&self.room.bodies)
+            if self.multi_trophy_room {
+                self.room.bodies.iter().position(|b| b.ctype == 0)
+            } else {
+                plain_stand(&self.room.bodies)
+            }
         } else {
             // A spot made for it; else a plain stand past the spots (the
             // room's other landing cells, `Herd::place_trophies`), so a
@@ -221,6 +225,7 @@ impl Hunt {
         let kept = !tranq && allow_trophy && self.keeps_trophies();
         let trophy = match t {
             _ if !kept => TrophyFate::Unkept,
+            None if self.multi_trophy_room => TrophyFate::Overflow,
             None => TrophyFate::NoStand,
             Some(t) if self.room.bodies[t].ctype != 0 => TrophyFate::Replaced(t as u8),
             Some(t) => TrophyFate::Stand(t as u8),
@@ -235,9 +240,9 @@ impl Hunt {
             off_target,
             trophy,
         });
-        if let (true, Some(t)) = (kept, t) {
+        if kept {
             let (y, mo, d, h, mi) = self.clock;
-            self.room.bodies[t] = TrophyItem {
+            let mut item = TrophyItem {
                 ctype: ctype as i32,
                 scale,
                 weapon: weapon as i32,
@@ -248,19 +253,26 @@ impl Hunt {
                 range,
                 ..Default::default()
             };
-            self.room.bodies[t].set_area(self.area_no);
+            item.set_area(self.area_no);
             let sp = &self.herd.species[ctype];
             if let Some(v) = sp.variant.as_ref().filter(|v| !v.registry) {
-                self.room.bodies[t].set_variant_token(v.token);
+                item.set_variant_token(v.token);
             } else if let Some(id) = sp.trophy_id.as_ref() {
-                self.room.bodies[t].set_registry_token(id.token);
+                item.set_registry_token(id.token);
             }
-            self.trophy_time = 20 * 1000;
-            self.trophy_body = Some(t);
-            out.push(GameEvent::Trophy {
-                slot: t,
-                score: points,
-            });
+            if let Some(t) = t {
+                self.room.bodies[t] = item;
+                self.trophy_time = 20 * 1000;
+                self.trophy_body = Some(t);
+                out.push(GameEvent::Trophy {
+                    slot: t,
+                    score: points,
+                });
+            } else if self.multi_trophy_room {
+                self.overflow_trophies.push(item);
+                self.trophy_time = 20 * 1000;
+                self.trophy_body = None;
+            }
         }
     }
 

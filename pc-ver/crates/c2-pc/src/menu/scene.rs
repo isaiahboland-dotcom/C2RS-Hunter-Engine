@@ -47,7 +47,8 @@ impl Scene for Menu {
         let mp = self.screen == Screen::Multiplayer;
         #[cfg(not(feature = "multiplayer"))]
         let mp = false;
-        (matches!(self.screen, Screen::Register) || search || mp) && !pad && !ours
+        let hub_text = self.screen == Screen::TrophyHub && self.trophy_hub.wants_text();
+        (matches!(self.screen, Screen::Register) || search || mp || hub_text) && !pad && !ours
     }
 
     fn before_update(&mut self, input: &mut Input) {
@@ -175,6 +176,7 @@ impl Scene for Menu {
             }
             Screen::Loading => {}
             Screen::Terminal => self.update_terminal(gpu, dt, input),
+            Screen::TrophyHub => self.update_trophy_hub(gpu, dt, input),
             #[cfg(feature = "multiplayer")]
             Screen::Multiplayer => self.update_multiplayer(input),
         }
@@ -203,6 +205,12 @@ impl Scene for Menu {
                 .as_mut()
                 .and_then(|v| v.previews.viewer(tab, item))
             {
+                w.draw_clipped(gpu, pass, r, clip, light, screen);
+            }
+        }
+        // The Advanced DHC OS Trophy Hub's 3D carousel models.
+        for (key, path, r, clip, light) in self.trophy_hub_view_rects() {
+            if let Some(w) = self.trophy_hub.previews.viewer(key, &path) {
                 w.draw_clipped(gpu, pass, r, clip, light, screen);
             }
         }
@@ -300,6 +308,7 @@ impl Menu {
                 self.shown_loading = true;
             }
             Screen::Terminal => self.draw_terminal(&mut out),
+            Screen::TrophyHub => self.draw_trophy_hub(&mut out),
             #[cfg(feature = "multiplayer")]
             Screen::Multiplayer => self.draw_multiplayer(&mut out),
         }

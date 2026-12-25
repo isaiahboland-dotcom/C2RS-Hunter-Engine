@@ -8,7 +8,7 @@ translate, or a key it does not have, shows the English text.
 
 | Path | Contents |
 |---|---|
-| `locales/en.toml` | The English text, the source of every key. Sections group the text by screen (`main_menu`, `in_hunt`, `survival`, `missions`, `multiplayer`, `settings`, `trophy_room`, `notices`, `common`, `dhc_os`, `other`). |
+| `locales/en.toml` | The English text, the source of every key. Sections group the text by screen (`main_menu`, `in_hunt`, `survival`, `missions`, `multiplayer`, `settings`, `trophy_room`, `trophy_archive`, `notices`, `common`, `dhc_os`, `other`). |
 | `locales/{es,fr,de,pt_br,id,it,tl,nl}.toml` | One translation per language. Each copies the keys of `en.toml`. |
 | `pc-ver/crates/c2-core/build.rs` | Reads the files above at build time and writes the lookup table. |
 | `pc-ver/crates/c2-core/src/text.rs` | The runtime API: `Lang`, `set_lang`, `lang`, `tr`, `trf`. |

@@ -61,7 +61,11 @@ impl Menu {
                 Some(TitleButton::Play) => self.open_setup(),
                 Some(TitleButton::Survival) => self.survival_pick = true,
                 Some(TitleButton::Trophies) if self.trophy_room => {
-                    return Some(self.trophy_setup());
+                    if self.settings.multi_trophy_room {
+                        self.open_trophy_choice();
+                    } else {
+                        return Some(self.trophy_setup());
+                    }
                 }
                 Some(TitleButton::Settings) => self.step = Step::Settings,
                 Some(TitleButton::Profile) => self.step = Step::Hunters,
@@ -85,8 +89,8 @@ impl Menu {
                 }
             }
             Step::Settings => self.settings_tap(x, y),
-            // Its own input (`guide_input`).
-            Step::Guide | Step::Missions => {}
+            // Its own input (`guide_input`, `trophy_archive_input`).
+            Step::Guide | Step::Missions | Step::TrophyChoice | Step::Archive => {}
             Step::Area => {
                 if let Some(i) = hit(&self.area_cells()) {
                     self.area = i;
@@ -255,6 +259,11 @@ impl Menu {
                 self.mission_screen = None;
                 Step::Title
             }
+            Step::TrophyChoice => {
+                self.archive_screen = None;
+                Step::Title
+            }
+            Step::Archive => Step::TrophyChoice,
             Step::Animals => Step::Area,
             Step::Gear if self.survival.is_some() => Step::Title,
             Step::Gear => Step::Animals,
@@ -289,7 +298,12 @@ impl Menu {
                 self.term_fit();
                 self.step = Step::Area;
             }
-            Step::Settings | Step::Hunters | Step::Guide | Step::Missions => self.back(),
+            Step::Settings
+            | Step::Hunters
+            | Step::Guide
+            | Step::Missions
+            | Step::TrophyChoice
+            | Step::Archive => self.back(),
             Step::Area if !self.trophy() => self.step = Step::Animals,
             Step::Animals => self.step = Step::Gear,
             Step::Gear => self.step = Step::Options,

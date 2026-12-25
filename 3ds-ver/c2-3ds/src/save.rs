@@ -95,8 +95,10 @@ pub fn use_pack(pack: &std::path::Path) {
     // A write the last session was cut short in. Once, here: the profile
     // pages list the hunters every frame.
     for n in 0..HUNTERS {
-        recover(&path_of(n));
-        recover(&path_of(n).replace(".sav", ".rec"));
+        let p = path_of(n);
+        recover(&p);
+        recover(&p.replace(".sav", ".rec"));
+        recover(&save_file::trophy_collection_path(&p));
     }
 }
 
@@ -181,6 +183,47 @@ pub fn load_record() -> c2_core::record::Record {
 pub fn load(start_score: i32) -> Save {
     recover(&path());
     read(&path()).unwrap_or_else(|| c2_core::profile::new_player("Hunter", hunter(), start_score))
+}
+
+/// Loads the opt-in Trophy Archive collection (`TrophyPlatform::N3ds`, cap 50,
+/// single room) beside the current hunter's `.sav`, migrating from `save` if
+/// no `.trm` sidecar exists yet. Active room slots are synced from `save.bodies`
+/// so in-room changes and newly earned hunt trophies are always reflected.
+pub fn load_trophy_collection(save: &Save) -> c2_core::trophy_collection::TrophyCollection {
+    use c2_core::trophy_collection::{TrophyCollection, TrophyPlatform};
+    let sav_path = path();
+    recover(&save_file::trophy_collection_path(&sav_path));
+    let mut collection = save_file::load_trophy_collection(
+        &mut StdDisk,
+        &sav_path,
+        save,
+        TrophyPlatform::N3ds,
+        true,
+    )
+    .ok()
+    .flatten()
+    .unwrap_or_else(|| TrophyCollection::migrate_from_legacy(save, TrophyPlatform::N3ds));
+    let active_id = collection.active_room_id;
+    if let Some(room) = collection.rooms.iter_mut().find(|r| r.id == active_id) {
+        room.trophies = save
+            .bodies
+            .iter()
+            .map(|b| (b.ctype != 0).then_some(*b))
+            .collect();
+    }
+    collection
+}
+
+/// Syncs `collection`'s active room back to `save` and writes both the `.sav`
+/// and `.trm` sidecar.
+pub fn store_trophy_collection(
+    collection: &c2_core::trophy_collection::TrophyCollection,
+    save: &mut Save,
+) -> bool {
+    collection.sync_to_legacy_save(save);
+    let sav_ok = store(save);
+    let trm_ok = save_file::store_trophy_collection(&mut StdDisk, &path(), collection).is_ok();
+    sav_ok && trm_ok
 }
 
 /// A menu's change to the save: written, or kept until it can be. Whether it

@@ -561,6 +561,9 @@ fn menu(
             // The Field Guide: lists and files (`menu::guide`).
             m.guide_input(k, tap);
             None
+        } else if m.trophy_archive_active() {
+            // The Trophy Room choice / Archive (`menu::archive`).
+            m.trophy_archive_input(k, tap)
         } else {
             let mut pick = tap.and_then(|(x, y)| m.tap(x, y));
             if down.contains(KeyPad::A) {

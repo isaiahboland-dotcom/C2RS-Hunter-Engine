@@ -69,7 +69,7 @@ pub(super) const SWIPE: f32 = 40.0;
 
 impl Menu {
     /// Whether the Advanced DHC OS UI presents the hunt setup.
-    pub(super) fn advanced_ui(&self) -> bool {
+    pub(in crate::menu) fn advanced_ui(&self) -> bool {
         advanced_ui_look(&self.pc)
     }
 

@@ -66,6 +66,13 @@ pub struct Hunt {
     pub ship_anim_ms: i32,
     /// The player's trophy room; trophies and score are added to it.
     pub room: Save,
+    /// Opt-in multi-trophy room mode: when `true`, a full active room never
+    /// overwrites an occupied stand and instead queues trophies in
+    /// [`overflow_trophies`](Self::overflow_trophies).
+    pub multi_trophy_room: bool,
+    /// Trophies earned while `multi_trophy_room` is enabled and the active room
+    /// had no empty pedestal.
+    pub overflow_trophies: Vec<c2_formats::sav::TrophyItem>,
     /// Local date and time for trophy records: (year, month, day, hour, minute).
     pub clock: (i32, i32, i32, i32, i32),
     /// The exit prompt is showing (`EXITMODE`).
@@ -209,6 +216,8 @@ impl Hunt {
             ship,
             ship_anim_ms: 1,
             room,
+            multi_trophy_room: false,
+            overflow_trophies: Vec::new(),
             clock: (2026, 1, 1, 12, 0),
             exit_prompt: false,
             paused: false,

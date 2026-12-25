@@ -381,7 +381,9 @@ impl Menu {
         match o {
             Outcome::Deploy(l) => self.deploy(&l),
             Outcome::TrophyRoom => {
-                if let Some(trophy) =
+                if self.pc.multi_trophy_room != 0 {
+                    self.open_trophy_hub();
+                } else if let Some(trophy) =
                     find_file(&self.huntdat, "AREAS").and_then(|a| find_file(&a, "TROPHY.MAP"))
                 {
                     self.start(trophy, TimeOfDay::Day, Bits::NONE, Bits::NONE, false, false);

@@ -283,6 +283,7 @@ impl Menu {
             guide: None,
             missions: Default::default(),
             mission_screen: None,
+            archive_screen: None,
             settings_tab: 0,
         };
         if m.remaining() < 0 {
