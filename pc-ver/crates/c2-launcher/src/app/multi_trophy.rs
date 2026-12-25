@@ -1,4 +1,4 @@
-//! Opt-in gate and confirmation modals for the "Multi-Trophy Room & Archive"
+//! Opt-in gate and confirmation modal for the "Multi-Trophy Room & Archive"
 //! feature. Stored per-instance in `instance.cfg` (`game_cfg::MULTI_TROPHY_ROOM`,
 //! default: off). No trophy room UI or save schema changes live here.
 
@@ -6,25 +6,75 @@ use std::path::PathBuf;
 
 use super::*;
 use crate::game_cfg::{multi_trophy_room, set_multi_trophy_room};
+use crate::touch::TOUCH;
 use c2_core::text::{tr, trf, Key};
 
-/// Result summary for a backup clone created from the enable modal.
+/// A finished backup clone.
+#[derive(Clone)]
 pub(super) struct BackupStatus {
     pub(super) name: String,
     pub(super) path: PathBuf,
     pub(super) files_copied: usize,
 }
 
-/// Modal state when attempting to enable Multi-Trophy Room & Archive.
-pub(super) struct EnablePrompt {
-    pub(super) path: PathBuf,
-    pub(super) id: String,
-    pub(super) backup: Option<Result<BackupStatus, String>>,
+impl BackupStatus {
+    /// A phone's player can't open the folder: its path is left out.
+    pub(super) fn text(&self, phone: bool) -> String {
+        if phone {
+            trf(
+                Key::TrophyArchiveLauncherBackupDonePhone,
+                &[&self.name, &self.files_copied],
+            )
+        } else {
+            trf(
+                Key::TrophyArchiveLauncherBackupDone,
+                &[&self.name, &self.path.display(), &self.files_copied],
+            )
+        }
+    }
 }
 
-/// Modal state when attempting to disable Multi-Trophy Room & Archive.
-pub(super) struct DisablePrompt {
-    pub(super) id: String,
+pub(super) fn failed(why: &str) -> String {
+    trf(Key::TrophyArchiveLauncherBackupFailed, &[&why])
+}
+
+/// The question before Multi-Trophy Room & Archive is turned on or off.
+pub(super) struct Prompt {
+    /// Turning it on.
+    enable: bool,
+    path: PathBuf,
+    id: String,
+    /// The backup clone being made.
+    copying: bool,
+    backup: Option<Result<BackupStatus, String>>,
+}
+
+impl Prompt {
+    /// The clone asked for from `path` is done; whether this question asked.
+    pub(super) fn backed_up(&mut self, path: &Path, status: &Result<BackupStatus, String>) -> bool {
+        let mine = self.copying && self.path == path;
+        if mine {
+            self.copying = false;
+            self.backup = Some(status.clone());
+        }
+        mine
+    }
+
+    /// The button that goes on: "Enable" once there is a clone to go back to.
+    fn go_text(&self) -> &'static str {
+        tr(match (self.enable, &self.backup) {
+            (false, _) => Key::TrophyArchiveLauncherDisable,
+            (true, Some(Ok(_))) => Key::TrophyArchiveLauncherEnable,
+            (true, _) => Key::TrophyArchiveLauncherProceed,
+        })
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Answer {
+    Backup,
+    Go,
+    Cancel,
 }
 
 /// Returns the instance's save folder and any existing `trophy0N.sav` files in it.
@@ -84,156 +134,137 @@ impl Launcher {
             .checkbox(&mut checked, tr(Key::TrophyArchiveLauncherToggle))
             .changed()
         {
-            if !on && checked {
-                self.ui.dialog = Some(home::Dialog::MultiTrophyEnable(EnablePrompt {
-                    path,
-                    id,
-                    backup: None,
-                }));
-            } else if on && !checked {
-                self.ui.dialog = Some(home::Dialog::MultiTrophyDisable(DisablePrompt { id }));
-            }
+            self.ui.dialog = Some(home::Dialog::MultiTrophy(Prompt {
+                enable: !on,
+                path,
+                id,
+                copying: false,
+                backup: None,
+            }));
         }
         help(ui, tr(Key::TrophyArchiveLauncherToggleHelp));
     }
 
-    /// Modal shown when trying to enable Multi-Trophy Room & Archive.
-    /// Returns `true` when the modal should close.
-    pub(super) fn multi_trophy_enable_dialog(
-        &mut self,
-        ctx: &egui::Context,
-        prompt: &mut EnablePrompt,
-    ) -> bool {
-        let mut done = false;
-        let mut create_backup = false;
-        let mut proceed = false;
-        egui::Modal::new(egui::Id::unique("multi-trophy-enable-dialog")).show(ctx, |ui| {
-            ui.set_width(500.0);
-            ui.label(
-                RichText::new(tr(Key::TrophyArchiveLauncherEnableTitle))
-                    .color(theme::gold())
-                    .strong(),
-            );
+    /// The question; returns `true` when it should close.
+    pub(super) fn multi_trophy_dialog(&mut self, ctx: &egui::Context, prompt: &mut Prompt) -> bool {
+        let phone = self.ui.mode == Mode::Phone;
+        let busy = self.busy();
+        let mut answer = None;
+        egui::Modal::new(egui::Id::unique("multi-trophy-dialog")).show(ctx, |ui| {
+            let screen = ctx.content_rect().size();
+            ui.set_width((screen.x - 48.0).clamp(200.0, 500.0));
+            let title = if prompt.enable {
+                Key::TrophyArchiveLauncherEnableTitle
+            } else {
+                Key::TrophyArchiveLauncherDisableTitle
+            };
+            ui.label(RichText::new(tr(title)).color(theme::gold()).strong());
             ui.add_space(4.0);
-            ui.label(tr(Key::TrophyArchiveLauncherEnableNote));
-            ui.add_space(4.0);
-            ui.label(tr(Key::TrophyArchiveLauncherEnableBackup));
-            ui.add_space(6.0);
-            save_location_ui(ui, &prompt.id);
-            if let Some(backup) = &prompt.backup {
-                ui.add_space(8.0);
-                match backup {
-                    Ok(b) => {
-                        ui.label(
-                            RichText::new(trf(
-                                Key::TrophyArchiveLauncherBackupDone,
-                                &[&b.name, &b.path.display(), &b.files_copied],
-                            ))
-                            .color(theme::gold()),
-                        );
-                    }
-                    Err(err) => {
-                        ui.label(
-                            RichText::new(trf(Key::TrophyArchiveLauncherBackupFailed, &[err]))
-                                .color(theme::red()),
-                        );
-                    }
-                }
-            }
-            ui.add_space(10.0);
-            ui.horizontal_wrapped(|ui| {
-                if ui
-                    .button(
-                        RichText::new(tr(Key::TrophyArchiveLauncherBackupButton))
-                            .color(theme::gold()),
-                    )
-                    .clicked()
-                {
-                    create_backup = true;
-                }
-                if ui
-                    .add(
-                        egui::Button::new(
-                            RichText::new(tr(Key::TrophyArchiveLauncherProceed))
-                                .color(theme::gold()),
-                        )
-                        .fill(theme::green()),
-                    )
-                    .clicked()
-                {
-                    proceed = true;
-                }
-                if ui.button(tr(Key::CommonCancel2)).clicked() {
-                    done = true;
-                }
-            });
-        });
-        if create_backup {
-            prompt.backup = Some(
-                self.clone_backup_instance(&prompt.path)
-                    .map(|c| BackupStatus {
-                        name: c.name,
-                        path: c.path,
-                        files_copied: c.files_copied,
+            // The body scrolls; the buttons stay in view.
+            let buttons = if phone { 3.0 * (TOUCH + 8.0) } else { 60.0 };
+            egui::ScrollArea::vertical()
+                .max_height((screen.y - buttons - 110.0).max(TOUCH))
+                .show(ui, |ui| prompt.body(ui, phone));
+            ui.add_space(8.0);
+            let choices = [
+                (
+                    Answer::Backup,
+                    RichText::new(tr(Key::TrophyArchiveLauncherBackupButton)).color(theme::gold()),
+                    !busy,
+                ),
+                (
+                    Answer::Go,
+                    RichText::new(prompt.go_text()).color(if prompt.enable {
+                        theme::gold()
+                    } else {
+                        theme::red()
                     }),
-            );
-        }
-        if proceed {
-            if let Err(e) = set_multi_trophy_room(&prompt.id, true) {
-                self.ui.note = Some((
-                    trf(Key::TrophyArchiveLauncherSavingSettings, &[&e]),
-                    theme::red(),
-                ));
+                    !prompt.copying,
+                ),
+                (Answer::Cancel, RichText::new(tr(Key::CommonCancel2)), true),
+            ];
+            let mut button = |ui: &mut egui::Ui, (choice, text, on): (Answer, RichText, bool)| {
+                let mut button = egui::Button::new(text);
+                if phone {
+                    button = button.min_size(egui::vec2(ui.available_width(), TOUCH));
+                }
+                if prompt.enable && matches!(choice, Answer::Go) {
+                    button = button.fill(theme::green());
+                }
+                if ui.add_enabled(on, button).clicked() {
+                    answer = Some(choice);
+                }
+            };
+            if phone {
+                choices.into_iter().for_each(|c| button(ui, c));
+            } else {
+                ui.horizontal_wrapped(|ui| choices.into_iter().for_each(|c| button(ui, c)));
             }
-            done = true;
-        }
-        done
-    }
-
-    /// Modal shown when trying to disable Multi-Trophy Room & Archive after
-    /// it has been enabled. Returns `true` when the modal should close.
-    pub(super) fn multi_trophy_disable_dialog(
-        &mut self,
-        ctx: &egui::Context,
-        prompt: &DisablePrompt,
-    ) -> bool {
-        let mut done = false;
-        let mut disable = false;
-        egui::Modal::new(egui::Id::unique("multi-trophy-disable-dialog")).show(ctx, |ui| {
-            ui.set_width(480.0);
-            ui.label(
-                RichText::new(tr(Key::TrophyArchiveLauncherDisableTitle))
-                    .color(theme::gold())
-                    .strong(),
-            );
-            ui.add_space(4.0);
-            ui.label(tr(Key::TrophyArchiveLauncherDisableNote));
-            ui.add_space(6.0);
-            save_location_ui(ui, &prompt.id);
-            ui.add_space(10.0);
-            ui.horizontal(|ui| {
-                if ui
-                    .button(
-                        RichText::new(tr(Key::TrophyArchiveLauncherDisable)).color(theme::red()),
-                    )
-                    .clicked()
-                {
-                    disable = true;
-                }
-                if ui.button(tr(Key::CommonCancel2)).clicked() {
-                    done = true;
-                }
-            });
         });
-        if disable {
-            if let Err(e) = set_multi_trophy_room(&prompt.id, false) {
-                self.ui.note = Some((
-                    trf(Key::TrophyArchiveLauncherSavingSettings, &[&e]),
-                    theme::red(),
-                ));
+        match answer {
+            None => return false,
+            Some(Answer::Backup) => {
+                match self.start_backup_clone(&prompt.path) {
+                    Ok(()) => {
+                        prompt.copying = true;
+                        prompt.backup = None;
+                    }
+                    Err(e) => prompt.backup = Some(Err(e)),
+                }
+                return false;
             }
-            done = true;
+            Some(Answer::Go) => match set_multi_trophy_room(&prompt.id, prompt.enable) {
+                Err(e) => {
+                    self.ui.note = Some((
+                        trf(Key::TrophyArchiveLauncherSavingSettings, &[&e]),
+                        theme::red(),
+                    ));
+                }
+                Ok(()) if !prompt.enable => {
+                    self.ui.note = Some((
+                        tr(Key::TrophyArchiveLauncherDisabledReminder).into(),
+                        theme::gold(),
+                    ));
+                }
+                Ok(()) => {}
+            },
+            Some(Answer::Cancel) => {}
         }
-        done
+        true
+    }
+}
+
+impl Prompt {
+    fn body(&self, ui: &mut egui::Ui, phone: bool) {
+        let (note, advice) = if self.enable {
+            (
+                Key::TrophyArchiveLauncherEnableNote,
+                Key::TrophyArchiveLauncherEnableBackup,
+            )
+        } else {
+            (
+                Key::TrophyArchiveLauncherDisableNote,
+                Key::TrophyArchiveLauncherDisableBackup,
+            )
+        };
+        ui.label(tr(note));
+        ui.add_space(4.0);
+        ui.label(tr(advice));
+        if !phone {
+            ui.add_space(6.0);
+            save_location_ui(ui, &self.id);
+        }
+        if self.copying {
+            ui.add_space(8.0);
+            ui.spinner();
+        }
+        if let Some(backup) = &self.backup {
+            ui.add_space(8.0);
+            let (text, color) = match backup {
+                Ok(b) => (b.text(phone), theme::gold()),
+                Err(e) => (failed(e), theme::red()),
+            };
+            ui.label(RichText::new(text).color(color));
+        }
     }
 }

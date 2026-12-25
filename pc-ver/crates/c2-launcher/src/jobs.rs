@@ -76,6 +76,8 @@ pub(crate) enum Completion {
     /// Another game closed: its id, seconds, and any error.
     PlayedOther(Box<(String, u64, Option<String>)>),
     Saved(Box<(c2_mods::recipe::Recipe, crate::config::RecipeUse)>),
+    /// A backup clone of the instance at the path, or why there is none.
+    BackupClone(Box<(PathBuf, Result<crate::backup_clone::Made, String>)>),
     /// What a look at the first-run paths found (`crate::sources`).
     Sources(Box<crate::sources::Report>),
     ApkBase {

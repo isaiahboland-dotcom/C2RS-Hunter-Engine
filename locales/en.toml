@@ -3185,23 +3185,33 @@ launcher_toggle_help = "Opt-in feature (off by default) for this instance only. 
 # Shown on: Launcher
 launcher_enable_title = "Enable Multi-Trophy Room & Archive?"
 # Shown on: Launcher
-launcher_enable_note = "Once enabled, disabling or removing Multi-Trophy Room & Archive will require additional confirmation."
+launcher_enable_note = "Back up your saves before you turn this on. There's no guarantee your trophies will work with it enabled."
 # Shown on: Launcher
-launcher_enable_backup = "If you ever plan to revert, please back up your save file first. We recommend creating a backup clone of this instance before proceeding."
+launcher_enable_backup = "We recommend a backup clone: a copy of this instance with its own saves. If something goes wrong, you can go back to the clone. If you turn this off later, back up again."
 # Shown on: Launcher
 # Arguments: {0} = instance name, {1} = path, {2} = files
-launcher_backup_done = "Backup clone '{0}' created at {1} ({2} file(s) copied). You can now safely proceed or cancel."
+launcher_backup_done = "Backup clone `{0}` created at `{1}` ({2} file(s) copied)."
 # Shown on: Launcher
 # Arguments: {0} = reason
-launcher_backup_failed = "Backup clone failed: {0}"
+launcher_backup_failed = "Couldn't create the backup clone: {0}"
 # Shown on: Launcher
 launcher_backup_button = "Create a Backup Clone"
 # Shown on: Launcher
 launcher_proceed = "Proceed Anyway"
 # Shown on: Launcher
+# After a backup clone was made, in place of launcher_proceed.
+launcher_enable = "Enable"
+# Shown on: Launcher (Android)
+# Arguments: {0} = instance name, {1} = files
+launcher_backup_done_phone = "Backup clone `{0}` created ({1} file(s) copied)."
+# Shown on: Launcher
+launcher_disable_backup = "We recommend a backup clone. It keeps this setting on, so you can go back to your rooms and Archive."
+# Shown on: Launcher
+launcher_disabled_reminder = "Multi-Trophy Room & Archive is off. Back up your saves again now."
+# Shown on: Launcher
 launcher_disable_title = "Disable Multi-Trophy Room & Archive?"
 # Shown on: Launcher
-launcher_disable_note = "You are disabling Multi-Trophy Room & Archive after it has been enabled. Reverting may affect how saves created while it was enabled behave later. Make sure you have a backup of your save file if you plan to restore it."
+launcher_disable_note = "Back up your saves before you turn this off, and again after. The game will only show the last room you used. There's no guarantee your trophies will carry over."
 # Shown on: Launcher
 launcher_disable = "Disable"
 # Shown on: Launcher

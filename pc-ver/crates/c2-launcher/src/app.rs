@@ -20,6 +20,7 @@ mod animals;
 mod apk_choice;
 mod apk_repair;
 mod apk_target;
+mod backup;
 mod batch;
 mod builds;
 mod console_stale;
@@ -46,6 +47,7 @@ mod menu;
 mod multi_trophy;
 mod multiplayer;
 mod new_instance;
+pub(crate) use new_instance::create as write_new;
 mod other_games;
 mod phone;
 mod picks;
@@ -502,6 +504,10 @@ impl Launcher {
                 Ok(crate::jobs::Completion::PlayedOther(p)) => {
                     let (id, secs, error) = *p;
                     self.played_other(&id, secs, error);
+                }
+                Ok(crate::jobs::Completion::BackupClone(made)) => {
+                    let (from, made) = *made;
+                    self.backup_clone_done(&from, made);
                 }
                 Ok(crate::jobs::Completion::Saved(saved)) => {
                     let (r, u) = *saved;
