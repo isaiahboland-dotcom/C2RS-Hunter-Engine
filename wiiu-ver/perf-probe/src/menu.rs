@@ -257,13 +257,11 @@ pub enum Id {
     /// The DHC OS colour theme (settings row).
     DhcTheme,
     Logging,
-    /// The answers to "Enable logging?".
-    LoggingYes,
-    LoggingNo,
-    /// Show shadows (settings row) and the answers to its question.
+    /// Show shadows (settings row).
     Shadows,
-    ShadowsYes,
-    ShadowsNo,
+    /// The answers to a setting's question (`SettingAsk`).
+    AskYes,
+    AskNo,
     /// Opt-in single-room Trophy Archive (settings row).
     TrophyArchive,
     /// Two-option Trophy Room entry buttons.
@@ -271,6 +269,25 @@ pub enum Id {
     OpenArchive,
     Restart,
     MainMenu,
+}
+
+/// A setting that asks before it turns on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SettingAsk {
+    Logging,
+    Shadows,
+    /// Once: it reminds the player to copy the saves first.
+    TrophyArchive,
+}
+
+impl SettingAsk {
+    fn row(self) -> Id {
+        match self {
+            SettingAsk::Logging => Id::Logging,
+            SettingAsk::Shadows => Id::Shadows,
+            SettingAsk::TrophyArchive => Id::TrophyArchive,
+        }
+    }
 }
 
 pub struct Menu {
@@ -317,15 +334,17 @@ pub struct Menu {
     lang: Lang,
     /// Log files go to the SD card (`settings.txt` `logging`, default off).
     logging: bool,
-    /// "Enable logging?" is open over the settings.
-    logging_ask: bool,
+    /// A setting's question is open over the settings.
+    setting_ask: Option<SettingAsk>,
     /// Show shadows: a shadow under each animal (`settings.txt` `shadows`,
-    /// default off), and its "Continue?" is open over the settings.
+    /// default off).
     shadows: bool,
-    shadows_ask: bool,
     /// Opt-in single-room Trophy Archive (`settings.txt` `multi_trophy_room`,
     /// default off). Stored on `Menu` so `HuntChoice`'s C ABI is unchanged.
     multi_trophy_room: bool,
+    /// The player was told once to copy the saves before turning it on
+    /// (`trophy_archive_told`).
+    trophy_archive_told: bool,
     /// Loaded Trophy Archive collection (`TrophyPlatform::WiiU`, cap 100).
     collection: Option<c2_core::trophy_collection::TrophyCollection>,
     collected: collection::Collected,
@@ -535,10 +554,10 @@ impl Menu {
             dhc_theme: 0,
             lang: Lang::En,
             logging: false,
-            logging_ask: false,
+            setting_ask: None,
             shadows: false,
-            shadows_ask: false,
             multi_trophy_room: false,
+            trophy_archive_told: false,
             collection: None,
             collected: collection::Collected::default(),
             archive: None,
@@ -872,9 +891,9 @@ impl Menu {
             None => shown,
         };
         format!(
-            "area={}\ntime={}\nanimals={}\nweapons={}\nradar={}\ncamo={}\nscent={}\ndouble_ammo={}\ntranq={}\nobserver={}\nrun_pct={}\nblood={}\ndeath_anim={}\nambient={}\nunits_us={}\nsurvival={}\nmap_mobile={}\nteleport={}\nhints={}\nall_huntable={}\nsecret_radar={}\ndynamic_time={}\nnight_vision={}\nflashlight={}\nmulti_ammo={}\nhalf_tranq={}\nadvanced_observer={}\nbounded_flee={}\ndhc_terminal={}\ndhc_theme={}\nlogging={}\nshadows={}\nlanguage={}\nmulti_trophy_room={}\n",
+            "area={}\ntime={}\nanimals={}\nweapons={}\nradar={}\ncamo={}\nscent={}\ndouble_ammo={}\ntranq={}\nobserver={}\nrun_pct={}\nblood={}\ndeath_anim={}\nambient={}\nunits_us={}\nsurvival={}\nmap_mobile={}\nteleport={}\nhints={}\nall_huntable={}\nsecret_radar={}\ndynamic_time={}\nnight_vision={}\nflashlight={}\nmulti_ammo={}\nhalf_tranq={}\nadvanced_observer={}\nbounded_flee={}\ndhc_terminal={}\ndhc_theme={}\nlogging={}\nshadows={}\ntrophy_archive_told={}\nlanguage={}\nmulti_trophy_room={}\n",
             c.area, c.time, c.animals.to_text(), c.weapons.to_text(), c.radar, c.camo, c.scent, c.double_ammo, c.tranq,
-            c.observer, c.run_pct, c.blood, c.death_anim, c.ambient, c.units_us, c.survival, c.map_mobile, c.teleport, c.hints, c.all_huntable, c.secret_radar, c.dynamic_time, c.night_vision, c.flashlight, c.multi_ammo, c.half_tranq, c.free_observer, c.bounded_flee, self.dhc_terminal as u32, self.dhc_theme as u32, self.logging as u32, self.shadows as u32, self.lang.code(), self.multi_trophy_room as u32
+            c.observer, c.run_pct, c.blood, c.death_anim, c.ambient, c.units_us, c.survival, c.map_mobile, c.teleport, c.hints, c.all_huntable, c.secret_radar, c.dynamic_time, c.night_vision, c.flashlight, c.multi_ammo, c.half_tranq, c.free_observer, c.bounded_flee, self.dhc_terminal as u32, self.dhc_theme as u32, self.logging as u32, self.shadows as u32, self.trophy_archive_told as u32, self.lang.code(), self.multi_trophy_room as u32
         )
     }
 
@@ -905,6 +924,10 @@ impl Menu {
             }
             if k.trim() == "shadows" {
                 self.shadows = v.trim() == "1";
+                continue;
+            }
+            if k.trim() == "trophy_archive_told" {
+                self.trophy_archive_told = v.trim() == "1";
                 continue;
             }
             if k.trim() == "multi_trophy_room" {
@@ -1130,15 +1153,10 @@ impl Menu {
                     ));
                 }
             }
-            Page::Settings if self.shadows_ask => {
-                v.push((Id::ShadowsNo, rect(340.0, 420.0, 280.0, 64.0)));
-                v.push((Id::ShadowsYes, rect(660.0, 420.0, 280.0, 64.0)));
-                return v;
-            }
-            Page::Settings if self.logging_ask => {
+            Page::Settings if self.setting_ask.is_some() => {
                 // The question alone: nothing behind it can be picked.
-                v.push((Id::LoggingNo, rect(340.0, 420.0, 280.0, 64.0)));
-                v.push((Id::LoggingYes, rect(660.0, 420.0, 280.0, 64.0)));
+                v.push((Id::AskNo, rect(340.0, 420.0, 280.0, 64.0)));
+                v.push((Id::AskYes, rect(660.0, 420.0, 280.0, 64.0)));
                 return v;
             }
             Page::Settings => {
@@ -1577,12 +1595,8 @@ impl Menu {
     }
 
     fn back(&mut self) {
-        if self.shadows_ask {
-            self.ask_shadows(false);
-            return;
-        }
-        if self.logging_ask {
-            self.ask_logging(false);
+        if self.setting_ask.is_some() {
+            self.answer_setting(false);
             return;
         }
         match self.page {
@@ -1926,19 +1940,14 @@ impl Menu {
             }
             Id::Hints => c.hints ^= 1,
             Id::Logging if self.logging => self.logging = false,
-            Id::Logging => self.ask_logging(true),
-            Id::LoggingYes => {
-                self.logging = true;
-                self.ask_logging(false);
-            }
-            Id::LoggingNo => self.ask_logging(false),
+            Id::Logging => self.ask_setting(SettingAsk::Logging),
             Id::Shadows if self.shadows => self.shadows = false,
-            Id::Shadows => self.ask_shadows(true),
-            Id::ShadowsYes => {
-                self.shadows = true;
-                self.ask_shadows(false);
+            Id::Shadows => self.ask_setting(SettingAsk::Shadows),
+            Id::AskYes => self.answer_setting(true),
+            Id::AskNo => self.answer_setting(false),
+            Id::TrophyArchive if !self.multi_trophy_room && !self.trophy_archive_told => {
+                self.ask_setting(SettingAsk::TrophyArchive);
             }
-            Id::ShadowsNo => self.ask_shadows(false),
             Id::TrophyArchive => {
                 self.multi_trophy_room = !self.multi_trophy_room;
                 self.full = true;
@@ -2972,12 +2981,8 @@ impl Menu {
     fn draw_settings(&self, c: &mut Canvas) {
         let t = self.theme();
         self.header(c, c2_core::text::tr(c2_core::text::Key::SettingsHeader));
-        if self.shadows_ask {
-            self.draw_shadows_ask(c);
-            return;
-        }
-        if self.logging_ask {
-            self.draw_logging_ask(c);
+        if let Some(ask) = self.setting_ask {
+            self.draw_setting_ask(c, ask);
             return;
         }
         let ch = &self.choice;
@@ -3143,88 +3148,74 @@ impl Menu {
         );
     }
 
-    /// Opens or closes "Enable logging?". No is picked first.
-    fn ask_logging(&mut self, open: bool) {
-        self.logging_ask = open;
-        self.focus = if open { Id::LoggingNo } else { Id::Logging };
+    /// Opens a setting's question. No is picked first.
+    fn ask_setting(&mut self, ask: SettingAsk) {
+        self.setting_ask = Some(ask);
+        self.focus = Id::AskNo;
         self.full = true;
     }
 
-    /// Opens or closes "Show shadows: continue?". No is picked first.
-    fn ask_shadows(&mut self, open: bool) {
-        self.shadows_ask = open;
-        self.focus = if open { Id::ShadowsNo } else { Id::Shadows };
-        self.full = true;
-    }
-
-    fn draw_shadows_ask(&self, c: &mut Canvas) {
-        let t = self.theme();
-        let panel = rect(240.0, 180.0, 800.0, 340.0);
-        c.fill(panel, t.panel);
-        c.frame(panel, 3.0, t.gold);
-        c.text_centered(
-            &self.font,
-            rect(panel.x, 210.0, panel.w, 50.0),
-            40.0,
-            t.gold,
-            c2_core::text::tr(c2_core::text::Key::SettingsShadowsAskTitle),
-        );
-        c.text_centered(
-            &self.font,
-            rect(panel.x, 290.0, panel.w, 36.0),
-            28.0,
-            t.white,
-            c2_core::text::tr(c2_core::text::Key::SettingsShadowsDialogBody),
-        );
-        c.text_centered(
-            &self.font,
-            rect(panel.x, 336.0, panel.w, 30.0),
-            22.0,
-            t.text,
-            c2_core::text::tr(c2_core::text::Key::CommonContinue),
-        );
-        for (id, r) in self.items() {
-            let label = if id == Id::ShadowsYes {
-                c2_core::text::tr(c2_core::text::Key::CommonYes2)
-            } else {
-                c2_core::text::tr(c2_core::text::Key::CommonNo2)
-            };
-            self.button(c, r, label, self.focus == id, true);
+    /// Its answer: Yes turns the setting on.
+    fn answer_setting(&mut self, yes: bool) {
+        let Some(ask) = self.setting_ask.take() else {
+            return;
+        };
+        if yes {
+            match ask {
+                SettingAsk::Logging => self.logging = true,
+                SettingAsk::Shadows => self.shadows = true,
+                SettingAsk::TrophyArchive => {
+                    self.multi_trophy_room = true;
+                    self.trophy_archive_told = true;
+                }
+            }
         }
+        self.focus = ask.row();
+        self.full = true;
     }
 
-    fn draw_logging_ask(&self, c: &mut Canvas) {
+    fn draw_setting_ask(&self, c: &mut Canvas, ask: SettingAsk) {
+        use c2_core::text::{tr, Key};
+        let (title, body, detail) = match ask {
+            SettingAsk::Logging => (
+                Key::SettingsLoggingDialogTitle,
+                Key::SettingsLoggingDialogBody,
+                Key::SettingsLoggingDialogDetail,
+            ),
+            SettingAsk::Shadows => (
+                Key::SettingsShadowsAskTitle,
+                Key::SettingsShadowsDialogBody,
+                Key::CommonContinue,
+            ),
+            SettingAsk::TrophyArchive => (
+                Key::TrophyArchiveConsoleAskTitle,
+                Key::TrophyArchiveConsoleAskBody,
+                Key::CommonContinue,
+            ),
+        };
+        let (yes, no) = match ask {
+            SettingAsk::Logging => (Key::CommonEnable, Key::CommonCancel2),
+            _ => (Key::CommonYes2, Key::CommonNo2),
+        };
         let t = self.theme();
+        let f = &self.font;
         let panel = rect(240.0, 180.0, 800.0, 340.0);
         c.fill(panel, t.panel);
         c.frame(panel, 3.0, t.gold);
-        c.text_centered(
-            &self.font,
-            rect(panel.x, 210.0, panel.w, 50.0),
-            40.0,
-            t.gold,
-            c2_core::text::tr(c2_core::text::Key::SettingsLoggingDialogTitle),
-        );
-        c.text_centered(
-            &self.font,
-            rect(panel.x, 290.0, panel.w, 36.0),
-            28.0,
-            t.white,
-            c2_core::text::tr(c2_core::text::Key::SettingsLoggingDialogBody),
-        );
-        c.text_centered(
-            &self.font,
-            rect(panel.x, 336.0, panel.w, 30.0),
-            22.0,
-            t.text,
-            c2_core::text::tr(c2_core::text::Key::SettingsLoggingDialogDetail),
-        );
+        let mut line = |y: f32, h: f32, size: f32, color: Rgba, text: &str| {
+            c.text_centered(f, rect(panel.x, y, panel.w, h), size, color, text);
+        };
+        line(210.0, 50.0, 40.0, t.gold, tr(title));
+        let body = crate::ui::wrap(f, 28.0, panel.w - 48.0, tr(body));
+        // Up to three lines over the detail.
+        let mut y = if body.len() > 1 { 270.0 } else { 290.0 };
+        for part in &body {
+            line(y, 36.0, 28.0, t.white, part);
+            y += 36.0;
+        }
+        line(y + 8.0, 30.0, 22.0, t.text, tr(detail));
         for (id, r) in self.items() {
-            let label = if id == Id::LoggingYes {
-                c2_core::text::tr(c2_core::text::Key::CommonEnable)
-            } else {
-                c2_core::text::tr(c2_core::text::Key::CommonCancel2)
-            };
+            let label = tr(if id == Id::AskYes { yes } else { no });
             self.button(c, r, label, self.focus == id, true);
         }
     }

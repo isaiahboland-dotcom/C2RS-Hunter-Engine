@@ -936,7 +936,7 @@ static int run_session(void *ui) {
     int start_hunt = run_menu(ui, 0, 0, 0);
     c2_menu_choice(ui, &menu);
     {
-        char text[768]; uint32_t len = c2_menu_settings(ui, text, sizeof(text));
+        char text[1024]; uint32_t len = c2_menu_settings(ui, text, sizeof(text));
         if (len && save_file("settings.txt", text, len)) startup_checkpoint("settings.txt: save FAIL");
     }
     set_logging(c2_menu_logging(ui));

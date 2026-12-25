@@ -257,7 +257,7 @@ impl Menu {
             on_disk,
             want_name: false,
             clear_armed: false,
-            shadow_ask: false,
+            setting_ask: None,
             tranq_ask: false,
             reload: false,
             record,

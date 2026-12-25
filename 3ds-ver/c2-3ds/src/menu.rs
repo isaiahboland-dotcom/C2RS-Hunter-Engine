@@ -457,8 +457,8 @@ pub struct Menu {
     pub want_name: bool,
     /// Settings: "Remove unlocked trophies" tapped once.
     clear_armed: bool,
-    /// "Show shadows" is asking whether to turn on.
-    shadow_ask: bool,
+    /// A setting is asking whether to turn on.
+    setting_ask: Option<settings_ui::SettingAsk>,
     /// Settings: the tab shown (`settings_ui`).
     settings_tab: usize,
     /// Multi ammo's Half / Full tranq question is up on the gear page.

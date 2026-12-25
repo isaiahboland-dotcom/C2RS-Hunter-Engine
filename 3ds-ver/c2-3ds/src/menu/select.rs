@@ -206,7 +206,7 @@ impl Menu {
 
     /// Another page of this step's grid (`d` -1 or +1), if it has pages.
     pub fn flip_page(&mut self, d: i32) {
-        if self.shadow_ask {
+        if self.setting_ask.is_some() {
             return;
         }
         if self.step == Step::Settings {
