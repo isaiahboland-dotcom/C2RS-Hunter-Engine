@@ -331,7 +331,7 @@ fn a_table_of_another_kind_is_warned_about_and_ignored() {
 }
 
 #[test]
-fn a_two_sided_or_empty_roster_is_warned_about() {
+fn a_two_sided_roster_is_warned_about_and_the_whitelist_is_kept() {
     let w = world(
         "[[settings.world.missions]]\nid = \"t\"\ntype = \"horde\"\narea = \"Vengar\"\nanimals = [\"Moa\"]\nweapons = [\"Shotgun\"]\n\
          [settings.world.missions.roster]\nwhitelist = [\"Moa\"]\nblacklist = [\"Dodo\"]\n",
@@ -385,4 +385,39 @@ fn a_kind_recipe_survives_a_toml_round_trip() {
     .to_toml();
     let back = Recipe::parse(&text).unwrap_or_else(|e| panic!("{e}\n{text}"));
     assert_eq!(back.settings.world, Some(w), "{text}");
+}
+
+#[test]
+fn a_pinned_dinosaur_on_water_is_warned_about() {
+    use crate::mission_map::{AreaFacts, Terrain};
+    use crate::validate::Names;
+    let mut terrain = Terrain::flat(10);
+    terrain.set_wet(140, 90);
+    let names = Names {
+        areas: vec!["Vengar".into()],
+        animals: vec!["Tyrannosaurus Rex".into()],
+        weapons: vec!["Shotgun".into()],
+        maps: vec![AreaFacts {
+            area: "Vengar".into(),
+            terrain: Some(terrain),
+            spawning: None,
+        }],
+        ..Names::default()
+    };
+    let w = world(
+        "[[settings.world.missions]]\nid = \"e\"\ntype = \"extract\"\narea = \"Vengar\"\n\
+         animals = [\"Tyrannosaurus Rex\"]\nweapons = [\"Shotgun\"]\nexits = [\"pad\"]\n\
+         dinos = [{ at = [140, 90], species = \"Tyrannosaurus Rex\" }, { at = [5, 5], species = \"Tyrannosaurus Rex\" }]\n",
+    );
+    let mut out = Vec::new();
+    check(&w, Some(&names), &mut |k, m| out.push((k, m)));
+    assert!(
+        out.iter()
+            .any(|(k, _)| k.ends_with("missions[0].dinos[0].at")),
+        "{out:?}"
+    );
+    assert!(
+        !out.iter().any(|(k, _)| k.ends_with("dinos[1].at")),
+        "{out:?}"
+    );
 }
