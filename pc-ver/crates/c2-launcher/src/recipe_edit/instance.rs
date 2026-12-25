@@ -65,7 +65,7 @@ pub(super) struct Extras {
     /// The map editor (`super::world`).
     pub(super) world: super::world::State,
     /// The mission editor's own map (`super::mission_map`).
-    pub(super) mission_map: super::world::State,
+    pub(super) mission_map: super::mission_map::Map,
 }
 
 /// The game folder in `dir` (the folder as given, if none is found).
@@ -165,7 +165,10 @@ impl Extras {
 
     /// The instance's values or the map editor's picture are being read.
     pub(super) fn reading(&self) -> bool {
-        self.reading || self.hands_reading() || self.world.reading() || self.mission_map.reading()
+        self.reading
+            || self.hands_reading()
+            || self.world.reading()
+            || self.mission_map.state.reading()
     }
 
     /// The hands editor's weapons are being read (never, without the editor).
@@ -288,7 +291,7 @@ impl Extras {
         #[cfg(feature = "hands-editor")]
         self.hands.failed(error);
         self.world.failed(error);
-        self.mission_map.failed(error);
+        self.mission_map.state.failed(error);
         if self.reading {
             self.error = Some(error.into());
             self.values = None;

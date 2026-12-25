@@ -38,17 +38,17 @@ pub(super) struct Lists<'a> {
 }
 
 /// The middle of the map, the default of a new cell.
-const CENTRE: [i32; 2] = [MAP_SIZE as i32 / 2, MAP_SIZE as i32 / 2];
+pub(super) const CENTRE: [i32; 2] = [MAP_SIZE as i32 / 2, MAP_SIZE as i32 / 2];
 /// A horde's or defend's wave interval when none is set, seconds.
 const WAVE_DEFAULT_S: u32 = 30;
 /// A new kill count of a kill-count horde.
 const KILLS_DEFAULT: u32 = 10;
 /// A new guarded area's radius, cells.
-const GUARD_DEFAULT: u32 = 30;
+pub(super) const GUARD_DEFAULT: u32 = 30;
 /// A new spawn spot's radius, cells.
-const SPAWN_DEFAULT: u32 = 10;
+pub(super) const SPAWN_DEFAULT: u32 = 10;
 /// A new extraction zone's radius, cells (the format's default).
-const ZONE_DEFAULT: u32 = 6;
+pub(super) const ZONE_DEFAULT: u32 = 6;
 /// A new weapon limit's rounds.
 const AMMO_DEFAULT: u32 = 10;
 /// The warning beside a defend's guarded area, as the 2026-12-24 decision words it.
@@ -202,8 +202,35 @@ fn cell_widgets(ui: &mut egui::Ui, c: &mut [i32; 2]) -> bool {
     x.changed() || z.changed()
 }
 
+/// A new extraction zone at `at`, with the default radius and no hold.
+pub(super) fn new_zone(at: [i32; 2]) -> Zone {
+    Zone {
+        at: Some(at),
+        radius: Some(ZONE_DEFAULT),
+        hold: None,
+    }
+}
+
+/// A new boss of the area's first animal, with no cell yet.
+pub(super) fn new_boss(animals: &[String]) -> Boss {
+    Boss {
+        species: animals.first().cloned().unwrap_or_default(),
+        ..Boss::default()
+    }
+}
+
+/// A new circle at `at` of `radius` cells.
+pub(super) fn new_circle(at: [i32; 2], radius: u32) -> Shape {
+    Shape {
+        shape: "circle".into(),
+        at: Some(at),
+        radius: Some(radius),
+        points: Vec::new(),
+    }
+}
+
 /// An optional cell: drawn from the centre when unset, and set on a change.
-fn cell_edit(ui: &mut egui::Ui, at: &mut Option<[i32; 2]>) {
+pub(super) fn cell_edit(ui: &mut egui::Ui, at: &mut Option<[i32; 2]>) {
     let mut c = at.unwrap_or(CENTRE);
     if cell_widgets(ui, &mut c) {
         *at = Some(c);
@@ -211,7 +238,7 @@ fn cell_edit(ui: &mut egui::Ui, at: &mut Option<[i32; 2]>) {
 }
 
 /// A combo box over `all` for one name; true when it changed.
-fn species_combo(
+pub(super) fn species_combo(
     ui: &mut egui::Ui,
     salt: impl std::hash::Hash + std::fmt::Debug,
     value: &mut String,
@@ -675,10 +702,7 @@ fn boss_ui(ui: &mut egui::Ui, salt: (&str, usize), boss: &mut Option<Boss>, anim
     phone_size(ui, |ui| {
         let mut on = boss.is_some();
         if ui.checkbox(&mut on, "A boss").changed() {
-            *boss = on.then(|| Boss {
-                species: animals.first().cloned().unwrap_or_default(),
-                ..Boss::default()
-            });
+            *boss = on.then(|| new_boss(animals));
         }
         let Some(b) = boss.as_mut() else { return };
         ui.horizontal_wrapped(|ui| {
@@ -736,17 +760,13 @@ fn zone_ui(ui: &mut egui::Ui, zone: &mut Option<Zone>) {
     phone_size(ui, |ui| {
         let mut on = zone.is_some();
         if ui.checkbox(&mut on, "An extraction zone").changed() {
-            *zone = on.then_some(Zone {
-                at: Some(CENTRE),
-                radius: Some(ZONE_DEFAULT),
-                hold: None,
-            });
+            *zone = on.then(|| new_zone(CENTRE));
         }
         let Some(z) = zone.as_mut() else { return };
         ui.horizontal_wrapped(|ui| {
             cell_edit(ui, &mut z.at);
             let mut r = z.radius.unwrap_or(ZONE_DEFAULT);
-            if number(ui, &mut r, fmt::ZONE_RADIUS_RANGE, " cells across") {
+            if number(ui, &mut r, fmt::ZONE_RADIUS_RANGE, " cells from the centre") {
                 z.radius = Some(r);
             }
             let mut hold = z.hold.unwrap_or(0);
@@ -767,12 +787,7 @@ fn shape_ui(
 ) {
     let mut on = shape.is_some();
     if ui.checkbox(&mut on, text).changed() {
-        *shape = on.then(|| Shape {
-            shape: "circle".into(),
-            at: Some(CENTRE),
-            radius: Some(default_radius),
-            points: Vec::new(),
-        });
+        *shape = on.then(|| new_circle(CENTRE, default_radius));
     }
     let Some(s) = shape.as_mut() else { return };
     if !s.shape.trim().eq_ignore_ascii_case("circle") {
@@ -782,7 +797,7 @@ fn shape_ui(
     ui.horizontal_wrapped(|ui| {
         cell_edit(ui, &mut s.at);
         let mut r = s.radius.unwrap_or(default_radius);
-        if number(ui, &mut r, range, " cells across") {
+        if number(ui, &mut r, range, " cells from the centre") {
             s.radius = Some(r);
         }
     });

@@ -160,7 +160,7 @@ impl Extras {
         if self.world.reading() {
             self.world.read(area, rgba);
         } else {
-            self.mission_map.read(area, rgba);
+            self.mission_map.state.read(area, rgba);
         }
     }
 
@@ -174,9 +174,9 @@ impl Extras {
         handle: &mut crate::jobs::Handle,
     ) {
         let (this, other) = if mission {
-            (&mut self.mission_map, &self.world)
+            (&mut self.mission_map.state, &self.world)
         } else {
-            (&mut self.world, &self.mission_map)
+            (&mut self.world, &self.mission_map.state)
         };
         if !other.reading() {
             this.want(of, handle);
@@ -187,7 +187,7 @@ impl Extras {
     /// it is on screen (a closed section must not hold the other back).
     pub(super) fn show_pictures(&mut self, ctx: &egui::Context) {
         self.world.show_arrived(ctx, "world-map");
-        self.mission_map.show_arrived(ctx, "mission-map");
+        self.mission_map.state.show_arrived(ctx, "mission-map");
     }
 
     /// The Advanced page's map editor.

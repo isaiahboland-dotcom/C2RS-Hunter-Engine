@@ -24,7 +24,7 @@ use eframe::egui::{self, RichText};
 
 use super::instance::{instance, Extras};
 use super::mission_kind::{self, Lists};
-use super::mission_map::mission_map_ui;
+use super::mission_map::Who;
 use super::pick::names_menu;
 use super::rules::with_missing;
 use super::world_edit::same_area;
@@ -231,7 +231,7 @@ fn mission_ui(
     k: usize,
     m: &mut Mission,
     o: &Offer,
-    map: &mut dyn FnMut(&mut egui::Ui, &mut Mission),
+    map: &mut dyn FnMut(&mut egui::Ui, &mut Mission, &[String]),
 ) {
     // Only what the mission's area allows: an exclusive animal of another
     // World never appears here, so the mission must not ask for it.
@@ -281,7 +281,7 @@ fn mission_ui(
             ui.horizontal(|ui| time_ui(ui, m));
             ui.end_row();
         });
-    map(ui, m);
+    map(ui, m, &animals_here);
     let entries = ids_on(o.spawns, &m.area);
     let exits = ids_on(o.extractions, &m.area);
     let lists = Lists {
@@ -384,6 +384,7 @@ impl Extras {
         handle: &mut crate::jobs::Handle,
     ) {
         let mut w = r.settings.world.clone().unwrap_or_default();
+        self.mission_map.follow(w.missions.len());
         let before = w.clone();
         ui.label(
             RichText::new("Missions (experimental)")
@@ -459,7 +460,19 @@ impl Extras {
             } else {
                 names.areas.first().cloned().unwrap_or_default()
             };
-            super::missions_touch::phone_ui(ui, &mut w, &names, &offer, &area);
+            let mut map = |ui: &mut egui::Ui,
+                           w: &mut World,
+                           k: usize,
+                           m: &mut Mission,
+                           animals: &[String]| {
+                let who = Who {
+                    k,
+                    animals,
+                    inst: inst.as_ref(),
+                };
+                self.mission_section(ui, w, who, m, handle);
+            };
+            super::missions_touch::phone_ui(ui, &mut w, &names, &offer, &area, &mut map);
             if w != before {
                 r.settings.world = (w != World::default()).then_some(w);
             }
@@ -488,15 +501,16 @@ impl Extras {
                         k,
                         &mut m,
                         &offer,
-                        &mut |ui: &mut egui::Ui, m: &mut Mission| {
+                        &mut |ui: &mut egui::Ui, m: &mut Mission, animals: &[String]| {
                             egui::CollapsingHeader::new(RichText::new("Map").color(theme::text()))
                                 .id_salt(("mission-map", k))
                                 .show(ui, |ui| {
-                                    if let Some(i) = &inst {
-                                        let of = (i.clone(), m.area.clone());
-                                        self.want_picture(true, &of, handle);
-                                    }
-                                    mission_map_ui(ui, &mut self.mission_map, &mut w, m);
+                                    let who = Who {
+                                        k,
+                                        animals,
+                                        inst: inst.as_ref(),
+                                    };
+                                    self.mission_section(ui, &mut w, who, m, handle);
                                 });
                         },
                     );
@@ -625,7 +639,7 @@ mod tests {
         let before = w.missions.clone();
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
             for (k, m) in w.missions.iter_mut().enumerate() {
-                mission_ui(ui, k, m, &offer, &mut |_, _| {});
+                mission_ui(ui, k, m, &offer, &mut |_, _, _| {});
             }
         });
         out.textures_delta.clear();

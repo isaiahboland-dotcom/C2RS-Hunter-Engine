@@ -68,7 +68,7 @@ pub(super) fn paint_picture(painter: &egui::Painter, rect: egui::Rect, s: &State
                 _ => "Reading the map... (entries can be edited meanwhile)".into(),
             };
             painter.text(
-                rect.center(),
+                painter.clip_rect().center(),
                 egui::Align2::CENTER_CENTER,
                 text,
                 egui::FontId::proportional(13.0),
