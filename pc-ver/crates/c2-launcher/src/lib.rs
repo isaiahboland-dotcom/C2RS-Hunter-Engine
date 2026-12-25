@@ -8,6 +8,7 @@
 mod android;
 mod apk_repair;
 mod app;
+mod backup_clone;
 mod balance;
 mod benchmark;
 mod browser;

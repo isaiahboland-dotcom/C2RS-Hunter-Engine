@@ -42,10 +42,8 @@ pub(super) enum Dialog {
     ApkUse(super::apk_choice::Chosen),
     /// The folder an APK build would go into has files (`apk_target.rs`).
     ApkFolder(super::apk_target::ApkBuild),
-    /// Confirmation before enabling Multi-Trophy Room & Archive.
-    MultiTrophyEnable(super::multi_trophy::EnablePrompt),
-    /// Additional confirmation before disabling Multi-Trophy Room & Archive.
-    MultiTrophyDisable(super::multi_trophy::DisablePrompt),
+    /// Before Multi-Trophy Room & Archive is turned on or off.
+    MultiTrophy(super::multi_trophy::Prompt),
 }
 
 /// Where Fix missing is.
@@ -373,14 +371,8 @@ impl Launcher {
             }
             return;
         }
-        if let Dialog::MultiTrophyEnable(prompt) = &mut d {
-            if !self.multi_trophy_enable_dialog(ctx, prompt) {
-                self.ui.dialog = Some(d);
-            }
-            return;
-        }
-        if let Dialog::MultiTrophyDisable(prompt) = &d {
-            if !self.multi_trophy_disable_dialog(ctx, prompt) {
+        if let Dialog::MultiTrophy(prompt) = &mut d {
+            if !self.multi_trophy_dialog(ctx, prompt) {
                 self.ui.dialog = Some(d);
             }
             return;
@@ -431,8 +423,7 @@ impl Launcher {
                 | Dialog::AddonRepair(_)
                 | Dialog::ApkUse(_)
                 | Dialog::ApkFolder(_)
-                | Dialog::MultiTrophyEnable(_)
-                | Dialog::MultiTrophyDisable(_) => done = true,
+                | Dialog::MultiTrophy(_) => done = true,
                 Dialog::DeleteOther(id) => {
                     let name = self
                         .cfg
@@ -560,8 +551,7 @@ impl Launcher {
             | Dialog::AddonRepair(_)
             | Dialog::ApkUse(_)
             | Dialog::ApkFolder(_)
-            | Dialog::MultiTrophyEnable(_)
-            | Dialog::MultiTrophyDisable(_) => {}
+            | Dialog::MultiTrophy(_) => {}
         }
     }
 
@@ -646,6 +636,9 @@ impl Launcher {
 
     /// The recipe file deleted, and what the launcher kept for it.
     pub(super) fn remove_instance(&mut self, path: &Path) -> std::io::Result<()> {
+        let used = self.cfg.remembered(path);
+        let used = used.map_or_else(Vec::new, |u| crate::backup_clone::folders_of(&self.cfg, u));
+        let id = Recipe::load(path).map(|r| crate::backup_clone::own_id(&r, path));
         std::fs::remove_file(path)?;
         self.cfg.remembered.retain(|u| u.path != path);
         self.cfg.accepted_bases.remove(path);
@@ -656,6 +649,16 @@ impl Launcher {
         self.cfg.card_art.remove(path);
         if self.cfg.recipe.as_ref().is_some_and(|u| u.path == path) {
             self.cfg.recipe = None;
+        }
+        self.cfg.instance_engines.remove(path);
+        if let Ok(id) = id {
+            crate::backup_clone::remove_files(
+                &crate::config::data_dir(),
+                path,
+                &id,
+                &used,
+                &self.cfg,
+            );
         }
         self.save();
         self.ui.instances.refresh(&self.cfg);

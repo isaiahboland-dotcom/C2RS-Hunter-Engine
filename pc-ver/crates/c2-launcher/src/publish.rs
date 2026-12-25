@@ -158,6 +158,7 @@ pub(crate) fn pending(root: &Path) -> Vec<PathBuf> {
         root.join("mobile"),
         root.join("apk-base"),
         root.join("addons"),
+        root.join("clones"),
     ] {
         if let Ok(entries) = fs::read_dir(parent) {
             for entry in entries.flatten() {

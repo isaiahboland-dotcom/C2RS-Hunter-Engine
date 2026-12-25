@@ -51,6 +51,7 @@ fn scan(data: PathBuf, outs: Vec<PathBuf>) -> Report {
         data.join("mobile"),
         data.join("apk-base"),
         data.join("addons"),
+        data.join("clones"),
     ];
     places.extend(outs.iter().cloned());
     Report {

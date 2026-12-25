@@ -4,24 +4,7 @@ use super::*;
 pub(super) struct ClonedInstance {
     pub(super) path: PathBuf,
     pub(super) text: String,
-    pub(super) name: String,
-    pub(super) files_copied: usize,
     pub(super) created_data_dir: Option<PathBuf>,
-}
-
-/// Picks a free backup name beside `from`: `"<base> backup"`, then
-/// `"<base> backup 2"`, `"<base> backup 3"`, ...
-fn free_backup_name(from: &Path, base_name: &str) -> String {
-    (1..)
-        .map(|n| match n {
-            1 => format!("{base_name} backup"),
-            n => format!("{base_name} backup {n}"),
-        })
-        .find(|candidate| {
-            let id = crate::instances::id_from(candidate);
-            !from.with_file_name(format!("{id}.toml")).exists()
-        })
-        .unwrap_or_else(|| format!("{base_name} backup"))
 }
 
 impl Launcher {
@@ -162,7 +145,9 @@ impl Launcher {
         self.write_instance(r, u);
     }
 
-    /// Metadata returned after cloning an instance (with its save/data files).
+    /// An instance copied beside `from` with its saves and settings; it plays
+    /// with the same game and mod folders (a backup clone has its own,
+    /// `app/backup.rs`).
     pub(super) fn clone_recipe_core(
         &mut self,
         from: &Path,
@@ -174,13 +159,7 @@ impl Launcher {
             return Err(format!("{} exists already", to.display()));
         }
         let r = c2_mods::recipe::Recipe::load(from).map_err(|e| e.to_string())?;
-        let from_id = if !r.recipe.id.is_empty() {
-            r.recipe.id.clone()
-        } else {
-            from.file_stem()
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default()
-        };
+        let from_id = crate::backup_clone::own_id(&r, from);
         let mut c = crate::recipe_edit::renamed_for(&r, &to);
         c.recipe.name = name.trim().to_string();
         let to_id = c.recipe.id.clone();
@@ -201,28 +180,8 @@ impl Launcher {
         Ok(ClonedInstance {
             path: to,
             text,
-            name: c.recipe.name,
-            files_copied,
             created_data_dir,
         })
-    }
-
-    /// Creates a persisted backup clone of `from` (including its save files)
-    /// without opening the editor.
-    pub(super) fn clone_backup_instance(&mut self, from: &Path) -> Result<ClonedInstance, String> {
-        let base_name = c2_mods::recipe::Recipe::load(from)
-            .map(|r| crate::instances::display_name(&r))
-            .map_err(|e| e.to_string())?;
-        let backup_name = free_backup_name(from, &base_name);
-        let cloned = self.clone_recipe_core(from, &backup_name)?;
-        self.ui.note = Some((
-            c2_core::text::trf(
-                c2_core::text::Key::TrophyArchiveLauncherBackupNote,
-                &[&cloned.path.display(), &cloned.files_copied],
-            ),
-            theme::text(),
-        ));
-        Ok(cloned)
     }
 
     /// Clone: the recipe saved beside it under `name` (with the folders

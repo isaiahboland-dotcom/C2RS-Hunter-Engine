@@ -70,6 +70,8 @@ struct Window {
     frame: eframe::Frame,
     /// The text drawn in the last frame, with where it is.
     drawn: Vec<(String, egui::Rect)>,
+    /// The window's size in points.
+    size: egui::Vec2,
 }
 
 fn texts(shape: &egui::Shape, out: &mut Vec<(String, egui::Rect)>) {
@@ -93,6 +95,7 @@ impl Window {
             ctx,
             frame: eframe::Frame::_new_kittest(),
             drawn: Vec::new(),
+            size: egui::vec2(1200.0, 3000.0),
         }
     }
 
@@ -112,10 +115,7 @@ impl Window {
 
     fn draw(&mut self, events: Vec<egui::Event>) {
         let input = egui::RawInput {
-            screen_rect: Some(egui::Rect::from_min_size(
-                egui::Pos2::ZERO,
-                egui::vec2(1200.0, 3000.0),
-            )),
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, self.size)),
             events,
             ..Default::default()
         };

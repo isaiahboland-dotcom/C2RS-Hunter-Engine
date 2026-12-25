@@ -44,42 +44,11 @@ pub fn copy_instance_data_in(data_dir: &Path, from_id: &str, to_id: &str) -> Res
         return Ok(0);
     }
     let existed = to_dir.exists();
-    match copy_dir_recursive(&from_dir, &to_dir) {
-        Ok(n) => Ok(n),
-        Err(e) => {
-            if !existed {
-                let _ = std::fs::remove_dir_all(&to_dir);
-            }
-            Err(e)
+    crate::backup_clone::copy_tree(&from_dir, &to_dir).inspect_err(|_| {
+        if !existed {
+            let _ = std::fs::remove_dir_all(&to_dir);
         }
-    }
-}
-
-fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<usize, String> {
-    let entries = std::fs::read_dir(src).map_err(|e| format!("reading {}: {e}", src.display()))?;
-    let mut copied = 0usize;
-    for entry in entries {
-        let entry = entry.map_err(|e| format!("reading entry in {}: {e}", src.display()))?;
-        let file_type = entry
-            .file_type()
-            .map_err(|e| format!("reading type of {}: {e}", entry.path().display()))?;
-        let from_path = entry.path();
-        let to_path = dst.join(entry.file_name());
-        if file_type.is_dir() {
-            copied += copy_dir_recursive(&from_path, &to_path)?;
-        } else if file_type.is_file() {
-            std::fs::create_dir_all(dst).map_err(|e| format!("creating {}: {e}", dst.display()))?;
-            std::fs::copy(&from_path, &to_path).map_err(|e| {
-                format!(
-                    "copying {} to {}: {e}",
-                    from_path.display(),
-                    to_path.display()
-                )
-            })?;
-            copied += 1;
-        }
-    }
-    Ok(copied)
+    })
 }
 
 /// Instance `id`'s survival waves file (the launcher's "Edit waves").
@@ -404,6 +373,10 @@ pub struct Config {
     /// Instance -> the APK of a game chosen for it only (`instance_apks.rs`).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub instance_apks: BTreeMap<PathBuf, BTreeMap<crate::sources::Title, PathBuf>>,
+    /// Backup clone -> the game program copied with it (`backup_clone.rs`),
+    /// which Play starts in place of the launcher's.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub instance_engines: BTreeMap<PathBuf, PathBuf>,
     /// Local output paths and packaging choices, separate from shareable recipes.
     pub instance_builds: BTreeMap<PathBuf, InstanceBuilds>,
     /// Where an instance's downloads are looked for, besides the ones it

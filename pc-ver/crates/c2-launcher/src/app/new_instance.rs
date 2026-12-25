@@ -8,7 +8,7 @@ use c2_mods::recipe::Recipe;
 use super::*;
 
 /// Writes the new file `to`, never over a file that is there.
-pub(super) fn create(to: &Path, text: &str) -> std::io::Result<()> {
+pub(crate) fn create(to: &Path, text: &str) -> std::io::Result<()> {
     let mut file = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
