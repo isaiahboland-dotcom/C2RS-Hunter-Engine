@@ -26,15 +26,24 @@ pub fn mismatches(host: &IdTable, local: &IdTable) -> Vec<String> {
     let local_species = ids_of(local, IdKind::Species);
     for id in ids_of(host, IdKind::Species) {
         if !local_species.contains(&id) {
-            out.push(format!("dinosaur {id}"));
+            out.push(c2_core::text::trf(
+                c2_core::text::Key::MultiplayerMismatchDinosaur,
+                &[&id],
+            ));
         }
     }
     let local_weapons = ids_of(local, IdKind::Weapon);
     for (i, id) in ids_of(host, IdKind::Weapon).into_iter().enumerate() {
         match local_weapons.get(i) {
             Some(&mine) if mine == id => {}
-            Some(&mine) => out.push(format!("weapon {id} (yours: {mine})")),
-            None => out.push(format!("weapon {id}")),
+            Some(&mine) => out.push(c2_core::text::trf(
+                c2_core::text::Key::MultiplayerMismatchWeaponYours,
+                &[&id, &mine],
+            )),
+            None => out.push(c2_core::text::trf(
+                c2_core::text::Key::MultiplayerMismatchWeapon,
+                &[&id],
+            )),
         }
     }
     out
@@ -53,12 +62,13 @@ pub fn explain(differences: &[String]) -> Option<String> {
         .join(", ");
     let more = differences.len().saturating_sub(MAX_LISTED);
     let more = if more > 0 {
-        format!(" and {more} more")
+        c2_core::text::trf(c2_core::text::Key::MultiplayerMismatchMore, &[&more])
     } else {
         String::new()
     };
-    Some(format!(
-        "Different recipe from the host: {shown}{more}. Use the host's recipe to join."
+    Some(c2_core::text::trf(
+        c2_core::text::Key::MultiplayerRecipeMismatch,
+        &[&shown, &more],
     ))
 }
 

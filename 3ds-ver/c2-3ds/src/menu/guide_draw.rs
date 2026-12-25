@@ -17,10 +17,10 @@ fn cut(s: &str, n: usize) -> String {
 fn kind_label(k: c2_core::dhc::filter::Kind) -> &'static str {
     use c2_core::dhc::filter::Kind::*;
     match k {
-        All => "ALL",
-        Dinosaurs => "DINOS",
-        Aquatic => "AQUATIC",
-        Ambient => "AMBIENT",
+        All => c2_core::text::tr(c2_core::text::Key::DhcOsAll),
+        Dinosaurs => c2_core::text::tr(c2_core::text::Key::DhcOsFilterDinos),
+        Aquatic => c2_core::text::tr(c2_core::text::Key::DhcOsAquatic),
+        Ambient => c2_core::text::tr(c2_core::text::Key::DhcOsAmbient),
     }
 }
 
@@ -36,11 +36,25 @@ impl Menu {
         c.rect([0.0, 0.0, TOP_W as f32, 240.0], BG());
         c.rect([0.0, 15.0, TOP_W as f32, 1.0], LINE());
         c.flush(gpu);
-        c.text(gpu, 4.0, 4.0, 1.0, HI(), "DHC-OS // FIELD GUIDE");
+        c.text(
+            gpu,
+            4.0,
+            4.0,
+            1.0,
+            HI(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsGuideHeader),
+        );
         if let Some(g) = self.guide.as_deref() {
             Self::guide_top(g, &mut c, gpu);
         } else {
-            c.text_c(gpu, 200.0, 112.0, 1.0, LO(), "OPENING ARCHIVE...");
+            c.text_c(
+                gpu,
+                200.0,
+                112.0,
+                1.0,
+                LO(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsOpeningArchive),
+            );
         }
         c.flush(gpu);
         gpu.begin_2d(Some([BG()[0], BG()[1], BG()[2]]));
@@ -67,20 +81,23 @@ impl Menu {
         // The filters, lit when they narrow the list.
         let animals = g.shelf == Shelf::Animals;
         let f = &g.filter;
-        let map = f
-            .map
-            .and_then(|m| g.cat.areas.get(m))
-            .map_or("ALL".to_string(), |a| a.name.to_uppercase());
+        let map = f.map.and_then(|m| g.cat.areas.get(m)).map_or(
+            c2_core::text::tr(c2_core::text::Key::DhcOsAll).to_string(),
+            |a| a.name.to_uppercase(),
+        );
         let chips = [
             (
-                format!("X {}", kind_label(f.kind)),
+                c2_core::text::trf(c2_core::text::Key::DhcOsKindButton, &[&kind_label(f.kind)]),
                 f.kind != Default::default(),
             ),
             (
-                format!("Y {}", f.status.label()),
+                c2_core::text::trf(c2_core::text::Key::DhcOsStatusButton, &[&f.status.label()]),
                 f.status != Default::default(),
             ),
-            (format!("SEL {}", cut(&map, 8)), f.map.is_some()),
+            (
+                c2_core::text::trf(c2_core::text::Key::DhcOsSelButton, &[&cut(&map, 8)]),
+                f.map.is_some(),
+            ),
         ];
         if animals {
             for (r, (_, lit)) in gl::CHIPS.iter().zip(&chips) {
@@ -106,8 +123,22 @@ impl Menu {
         frame(c, gl::MID, PANEL(), LINE());
         frame(c, gl::SWITCH, MD(), HI());
         c.flush(gpu);
-        c.text(gpu, 4.0, 4.0, 1.0, HI(), "FIELD GUIDE");
-        for (i, (r, label)) in gl::TABS.iter().zip(["ANIMALS", "AREAS"]).enumerate() {
+        c.text(
+            gpu,
+            4.0,
+            4.0,
+            1.0,
+            HI(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsFieldGuide),
+        );
+        for (i, (r, label)) in gl::TABS
+            .iter()
+            .zip([
+                c2_core::text::tr(c2_core::text::Key::DhcOsTabAnimals),
+                c2_core::text::tr(c2_core::text::Key::DhcOsTabAreas),
+            ])
+            .enumerate()
+        {
             let col = if g.shelf as usize == i { INV() } else { MD() };
             c.text_c(gpu, centre(*r), r[1] + 3.0, 1.0, col, label);
         }
@@ -124,51 +155,88 @@ impl Menu {
                 Shelf::Animals => {
                     let r = &g.rows[k];
                     match (r.entry, r.label) {
-                        (None, _) => (r.name.clone(), "UNIDENTIFIED".into(), FAINT(), AMBER),
+                        (None, _) => (
+                            r.name.clone(),
+                            c2_core::text::tr(c2_core::text::Key::DhcOsUnidentified).into(),
+                            FAINT(),
+                            AMBER,
+                        ),
                         (_, Some(l)) => {
                             let tag = if l.starts_with("AMBIENT") {
-                                "AMBIENT"
+                                c2_core::text::tr(c2_core::text::Key::DhcOsAmbient)
                             } else {
                                 l
                             };
                             (r.name.clone(), tag.into(), MD(), LO())
                         }
-                        _ if r.found => (r.name.clone(), "FOUND".into(), HI(), MD()),
+                        _ if r.found => (
+                            r.name.clone(),
+                            c2_core::text::tr(c2_core::text::Key::DhcOsFound).into(),
+                            HI(),
+                            MD(),
+                        ),
                         _ => (r.name.clone(), String::new(), MD(), LO()),
                     }
                 }
                 Shelf::Areas => {
                     let name = g.cat.areas.get(k).map_or(String::new(), |a| a.name.clone());
-                    (name, "SURVEY".into(), MD(), LO())
+                    (
+                        name,
+                        c2_core::text::tr(c2_core::text::Key::DhcOsSurvey).into(),
+                        MD(),
+                        LO(),
+                    )
                 }
             };
             let (col, rcol) = if on { (INV(), INV()) } else { (col, rcol) };
             let room = 38usize.saturating_sub(right.len() + 1);
             c.text(gpu, 6.0, y, 1.0, col, &cut(&name.to_uppercase(), room));
-            c.text(gpu, 314.0 - right.len() as f32 * 8.0, y, 1.0, rcol, &right);
+            c.text(
+                gpu,
+                314.0 - right.chars().count() as f32 * 8.0,
+                y,
+                1.0,
+                rcol,
+                &right,
+            );
         }
         if n == 0 {
             let why = if f.narrows() && animals {
-                "NO FILES MATCH THE FILTERS"
+                c2_core::text::tr(c2_core::text::Key::DhcOsNoFilesMatch)
             } else {
-                "NOTHING ON FILE"
+                c2_core::text::tr(c2_core::text::Key::DhcOsNothingOnFile)
             };
             c.text(gpu, 8.0, gl::LIST_Y + 4.0, 1.0, LO(), why);
         }
         let pages = n.div_ceil(gl::ROWS).max(1);
         if pages > 1 {
             let p = format!("{}/{pages}", first / gl::ROWS + 1);
-            c.text(gpu, 314.0 - p.len() as f32 * 8.0, 197.0, 1.0, LO(), &p);
+            c.text(
+                gpu,
+                314.0 - p.chars().count() as f32 * 8.0,
+                197.0,
+                1.0,
+                LO(),
+                &p,
+            );
         }
-        let back = if g.reading { "B LIST" } else { "L BACK" };
+        let back = if g.reading {
+            c2_core::text::tr(c2_core::text::Key::DhcOsBList)
+        } else {
+            c2_core::text::tr(c2_core::text::Key::DhcOsLBack)
+        };
         c.text_c(gpu, centre(gl::BACK), gl::BACK[1] + 8.0, 1.0, MD(), back);
         let mid = match (g.reading, g.skins().is_empty()) {
-            (false, _) => "A READ FILE",
-            (true, false) => "X NEXT SKIN",
-            (true, true) => "NEXT FILE",
+            (false, _) => c2_core::text::tr(c2_core::text::Key::DhcOsAReadFile),
+            (true, false) => c2_core::text::tr(c2_core::text::Key::DhcOsXNextSkin),
+            (true, true) => c2_core::text::tr(c2_core::text::Key::DhcOsNextFile),
         };
         c.text_c(gpu, centre(gl::MID), gl::MID[1] + 8.0, 1.0, MD(), mid);
-        let switch = if animals { "R AREAS" } else { "R ANIMALS" };
+        let switch = if animals {
+            c2_core::text::tr(c2_core::text::Key::DhcOsRAreas)
+        } else {
+            c2_core::text::tr(c2_core::text::Key::DhcOsRAnimals)
+        };
         c.text_c(
             gpu,
             centre(gl::SWITCH),
@@ -183,7 +251,14 @@ impl Menu {
         let n = g.len();
         if n > 0 {
             let pos = format!("{}/{n}", g.focus() + 1);
-            c.text(gpu, 396.0 - pos.len() as f32 * 8.0, 4.0, 1.0, LO(), &pos);
+            c.text(
+                gpu,
+                396.0 - pos.chars().count() as f32 * 8.0,
+                4.0,
+                1.0,
+                LO(),
+                &pos,
+            );
         }
         let p = gl::PIC;
         frame(
@@ -212,7 +287,7 @@ impl Menu {
                 p[1] + p[3] / 2.0 - 4.0,
                 1.0,
                 FAINT(),
-                "NO IMAGE ON FILE",
+                c2_core::text::tr(c2_core::text::Key::DhcOsNoImageOnFile),
             ),
             None => {}
         }
@@ -222,13 +297,23 @@ impl Menu {
         let (name, kind, status): (String, &str, (&str, Rgba)) = match (g.shelf, row) {
             (Shelf::Animals, Some(r)) => {
                 let status = match (r.entry, r.found) {
-                    (None, _) => ("UNIDENTIFIED", AMBER),
-                    (_, true) => ("FOUND", HI()),
-                    _ => ("NOT FOUND YET", LO()),
+                    (None, _) => (
+                        c2_core::text::tr(c2_core::text::Key::DhcOsUnidentified),
+                        AMBER,
+                    ),
+                    (_, true) => (c2_core::text::tr(c2_core::text::Key::DhcOsFound), HI()),
+                    _ => (
+                        c2_core::text::tr(c2_core::text::Key::DhcOsNotFoundYet),
+                        LO(),
+                    ),
                 };
                 (
                     r.name.clone(),
-                    r.label.unwrap_or(if unknown { "" } else { "DINOSAUR" }),
+                    r.label.unwrap_or(if unknown {
+                        ""
+                    } else {
+                        c2_core::text::tr(c2_core::text::Key::DhcOsDefaultLabelDinosaur)
+                    }),
                     status,
                 )
             }
@@ -238,7 +323,11 @@ impl Menu {
                     .areas
                     .get(g.focus())
                     .map_or(String::new(), |a| a.name.clone());
-                (name, "AREA SURVEY", ("", MD()))
+                (
+                    name,
+                    c2_core::text::tr(c2_core::text::Key::DhcOsAreaSurvey),
+                    ("", MD()),
+                )
             }
             _ => (String::new(), "", ("", MD())),
         };
@@ -247,7 +336,7 @@ impl Menu {
         c.text(gpu, x, line(2), 1.0, status.1, status.0);
         if !skins.is_empty() {
             let which = match g.skin {
-                None => "OWN".to_string(),
+                None => c2_core::text::tr(c2_core::text::Key::DhcOsOwn).to_string(),
                 Some(k) => match skins.get(k).and_then(Option::as_ref) {
                     Some(t) => t.name.to_uppercase(),
                     None => "???".into(),
@@ -260,17 +349,30 @@ impl Menu {
                 line(3),
                 1.0,
                 MD(),
-                &cut(&format!("SKIN {at}/{}: {which}", skins.len()), 27),
+                &cut(
+                    &c2_core::text::trf(
+                        c2_core::text::Key::DhcOsSkinProgress,
+                        &[&at, &skins.len(), &which],
+                    ),
+                    27,
+                ),
             );
         }
         let keys: &[&str] = if g.reading {
             if skins.is_empty() {
-                &["UP/DOWN  SCROLL", "LEFT/RIGHT  BROWSE"]
+                &[
+                    c2_core::text::tr(c2_core::text::Key::DhcOsKeysScroll),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsKeysBrowse),
+                ]
             } else {
-                &["UP/DOWN  SCROLL", "LEFT/RIGHT  BROWSE", "X/Y  SKINS"]
+                &[
+                    c2_core::text::tr(c2_core::text::Key::DhcOsKeysScroll),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsKeysBrowse),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsKeysSkins),
+                ]
             }
         } else {
-            &["A  READ THE FILE"]
+            &[c2_core::text::tr(c2_core::text::Key::DhcOsKeysRead)]
         };
         for (i, k) in keys.iter().enumerate() {
             c.text(gpu, x, line(5 + i), 1.0, LO(), k);

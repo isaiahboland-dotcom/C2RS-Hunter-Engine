@@ -195,15 +195,36 @@ impl HuntView {
         if let Some(c) = lay.attached {
             // The fire button at the weapon; the left one is binoculars.
             let a = if fire_held { 1.0 } else { 0.85 };
-            self.round_ctl(Ctl::Fire, fire_held, c, a, "FIRE", out);
+            self.round_ctl(
+                Ctl::Fire,
+                fire_held,
+                c,
+                a,
+                c2_core::text::tr(c2_core::text::Key::InHuntFire),
+                out,
+            );
         }
         if self.touch_armed() && prefs.fire == FIRE_LEFT {
             let a = if fire_held { 1.0 } else { 0.85 };
-            self.round_ctl(Ctl::Fire, fire_held, lay.left, a, "FIRE", out);
+            self.round_ctl(
+                Ctl::Fire,
+                fire_held,
+                lay.left,
+                a,
+                c2_core::text::tr(c2_core::text::Key::InHuntFire),
+                out,
+            );
         } else {
             let on = self.hunt.bin_mode;
             let a = if on { 1.0 } else { 0.85 };
-            self.round_ctl(Ctl::Binoculars, on, lay.left, a, "BINO", out);
+            self.round_ctl(
+                Ctl::Binoculars,
+                on,
+                lay.left,
+                a,
+                c2_core::text::tr(c2_core::text::Key::InHuntBino),
+                out,
+            );
         }
         let held = |kind| matches!(self.touch.hold, Some((_, k, _)) if k == kind);
         let a = if held(Pick::Call) { 1.0 } else { 0.85 };
@@ -220,7 +241,14 @@ impl HuntView {
                 });
             }
         }
-        self.round_ctl(Ctl::Call, held(Pick::Call), lay.call, a, "CALL", out);
+        self.round_ctl(
+            Ctl::Call,
+            held(Pick::Call),
+            lay.call,
+            a,
+            c2_core::text::tr(c2_core::text::Key::InHuntCall),
+            out,
+        );
         let ws = &self.hunt.weapons;
         let w = ws.target;
         let wheld = held(Pick::Weapon);
@@ -270,7 +298,14 @@ impl HuntView {
     fn map_button(&self, c: (f32, f32, f32), alpha: f32, out: &mut Vec<Sprite>) {
         if self.kit.is_some() {
             // The phone's own: its yellow disc and word.
-            self.round_ctl(Ctl::Call, false, c, alpha, "map", out);
+            self.round_ctl(
+                Ctl::Call,
+                false,
+                c,
+                alpha,
+                c2_core::text::tr(c2_core::text::Key::InHuntMap3),
+                out,
+            );
             return;
         }
         let art = self
@@ -288,7 +323,7 @@ impl HuntView {
             (x, y),
             (d * 0.26).round(),
             [INK[0], INK[1], INK[2], alpha],
-            "MAP",
+            c2_core::text::tr(c2_core::text::Key::InHuntMap),
             out,
         );
     }
@@ -304,9 +339,9 @@ impl HuntView {
             [0.95, 0.86, 0.25, 1.0],
             // The trophy room is left at once.
             if self.hunt.opts.trophy {
-                "EXIT"
+                c2_core::text::tr(c2_core::text::Key::InHuntExit)
             } else {
-                "MENU"
+                c2_core::text::tr(c2_core::text::Key::InHuntMenu)
             },
             out,
         );
@@ -351,7 +386,7 @@ impl HuntView {
                     let sub = if shots > 0 {
                         shots.to_string()
                     } else {
-                        "empty".to_string()
+                        c2_core::text::tr(c2_core::text::Key::InHuntEmpty).to_string()
                     };
                     (ws.info[i].name.to_string(), sub)
                 }

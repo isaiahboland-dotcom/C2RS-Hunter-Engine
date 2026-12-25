@@ -45,7 +45,11 @@ pub fn share_text(
         &[JValue::Object(&key), JValue::Object(&body)],
     )
     .map_err(e)?;
-    let title = env.new_string("Share benchmark result").map_err(e)?;
+    let title = env
+        .new_string(c2_core::text::tr(
+            c2_core::text::Key::OtherShareChooserTitle,
+        ))
+        .map_err(e)?;
     let chooser = env
         .call_static_method(
             "android/content/Intent",

@@ -42,7 +42,10 @@ impl HuntView {
             }
             Err(e) => {
                 tracing::error!("settings: {e:#}");
-                self.message = Some(("The settings could not open.".into(), 2.5));
+                self.message = Some((
+                    c2_core::text::tr(c2_core::text::Key::SettingsTheSettingsCouldNotOpen).into(),
+                    2.5,
+                ));
             }
         }
     }

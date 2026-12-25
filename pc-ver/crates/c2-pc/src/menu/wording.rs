@@ -1,42 +1,52 @@
 //! The menus' button and heading wording, in one place.
 //!
-//! Translating the classic and phone-kit menus means editing this table
-//! (and checking the font covers the script). The tests pin every string so
-//! a change is deliberate.
+//! Each word is looked up in the active language (`locales/*.toml`). The tests
+//! pin every English string so a change is deliberate.
 
-pub(super) const HUNT: &str = "HUNT";
-pub(super) const HARDCORE_HUNT: &str = "HARDCORE HUNT";
-pub(super) const SURVIVAL: &str = "SURVIVAL";
-pub(super) const SURVIVE: &str = "SURVIVE";
-pub(super) const TROPHY: &str = "TROPHY";
-pub(super) const MULTIPLAYER: &str = "MULTIPLAYER";
-pub(super) const MORE: &str = "MORE";
-pub(super) const OPTIONS: &str = "OPTIONS";
-pub(super) const STATISTICS: &str = "STATISTICS";
-pub(super) const CREDITS: &str = "CREDITS";
-pub(super) const QUIT: &str = "QUIT";
-pub(super) const MISSIONS: &str = "MISSIONS";
-pub(super) const BACK: &str = "BACK";
-pub(super) const GO_BACK: &str = "GO BACK";
-/// Lettered on the Fallen Kings Dinopedia button where it cannot run.
-pub(super) const INCOMPATIBLE: &str = "INCOMPATIBLE";
+macro_rules! words {
+    ($($(#[$doc:meta])* $name:ident = $key:ident;)*) => {
+        $(
+            $(#[$doc])*
+            pub(super) fn $name() -> &'static str {
+                c2_core::text::tr(c2_core::text::Key::$key)
+            }
+        )*
+    };
+}
 
-/// The survival mode picker.
-pub(super) const CLASSIC: &str = "CLASSIC";
-pub(super) const MODDED: &str = "MODDED";
-pub(super) const HARDCORE: &str = "HARDCORE";
-
-/// The phone kit's statistics and registration pages.
-pub(super) const LAST_HUNT: &str = "LAST HUNT";
-pub(super) const OVERALL: &str = "OVERALL";
-pub(super) const RECORDS: &str = "RECORDS";
-pub(super) const PROFILE: &str = "PROFILE";
-pub(super) const PLEASE_REGISTER: &str = "PLEASE REGISTER";
-pub(super) const DELETE: &str = "DELETE";
-pub(super) const CANCEL: &str = "CANCEL";
-pub(super) const WAIVER: &str = "WAIVER";
-pub(super) const ACCEPT: &str = "ACCEPT";
-pub(super) const DECLINE: &str = "DECLINE";
+words! {
+    hunt = MainMenuHunt;
+    hardcore_hunt = MainMenuHardcoreHunt;
+    survival = MainMenuSurvival;
+    survive = SurvivalSurvive;
+    trophy = MainMenuTrophy;
+    multiplayer = MainMenuMultiplayer;
+    more = CommonMore;
+    options = MainMenuOptions;
+    statistics = MainMenuStatistics;
+    credits = MainMenuCredits;
+    quit = MainMenuQuit;
+    missions = MainMenuMissions;
+    back = CommonBack;
+    go_back = CommonGoBack;
+    /// Lettered on the Fallen Kings Dinopedia button where it cannot run.
+    incompatible = MainMenuIncompatible;
+    /// The survival mode picker.
+    classic = SurvivalClassic;
+    modded = SurvivalModded;
+    hardcore = SurvivalHardcore;
+    /// The phone kit's statistics and registration pages.
+    last_hunt = MainMenuLastHunt;
+    overall = MainMenuOverall;
+    records = MainMenuRecords;
+    profile = MainMenuProfile;
+    please_register = MainMenuPleaseRegister;
+    delete = CommonDelete;
+    cancel = CommonCancel;
+    waiver = MainMenuWaiver;
+    accept = CommonAccept;
+    decline = CommonDecline;
+}
 
 #[cfg(test)]
 mod tests {
@@ -45,34 +55,34 @@ mod tests {
     #[test]
     fn wording_table_is_pinned() {
         let table = [
-            (HUNT, "HUNT"),
-            (HARDCORE_HUNT, "HARDCORE HUNT"),
-            (SURVIVAL, "SURVIVAL"),
-            (SURVIVE, "SURVIVE"),
-            (TROPHY, "TROPHY"),
-            (MULTIPLAYER, "MULTIPLAYER"),
-            (MORE, "MORE"),
-            (OPTIONS, "OPTIONS"),
-            (STATISTICS, "STATISTICS"),
-            (CREDITS, "CREDITS"),
-            (QUIT, "QUIT"),
-            (MISSIONS, "MISSIONS"),
-            (BACK, "BACK"),
-            (GO_BACK, "GO BACK"),
-            (INCOMPATIBLE, "INCOMPATIBLE"),
-            (CLASSIC, "CLASSIC"),
-            (MODDED, "MODDED"),
-            (HARDCORE, "HARDCORE"),
-            (LAST_HUNT, "LAST HUNT"),
-            (OVERALL, "OVERALL"),
-            (RECORDS, "RECORDS"),
-            (PROFILE, "PROFILE"),
-            (PLEASE_REGISTER, "PLEASE REGISTER"),
-            (DELETE, "DELETE"),
-            (CANCEL, "CANCEL"),
-            (WAIVER, "WAIVER"),
-            (ACCEPT, "ACCEPT"),
-            (DECLINE, "DECLINE"),
+            (hunt(), "HUNT"),
+            (hardcore_hunt(), "HARDCORE HUNT"),
+            (survival(), "SURVIVAL"),
+            (survive(), "SURVIVE"),
+            (trophy(), "TROPHY"),
+            (multiplayer(), "MULTIPLAYER"),
+            (more(), "MORE"),
+            (options(), "OPTIONS"),
+            (statistics(), "STATISTICS"),
+            (credits(), "CREDITS"),
+            (quit(), "QUIT"),
+            (missions(), "MISSIONS"),
+            (back(), "BACK"),
+            (go_back(), "GO BACK"),
+            (incompatible(), "INCOMPATIBLE"),
+            (classic(), "CLASSIC"),
+            (modded(), "MODDED"),
+            (hardcore(), "HARDCORE"),
+            (last_hunt(), "LAST HUNT"),
+            (overall(), "OVERALL"),
+            (records(), "RECORDS"),
+            (profile(), "PROFILE"),
+            (please_register(), "REGISTER HUNTER"),
+            (delete(), "DELETE"),
+            (cancel(), "CANCEL"),
+            (waiver(), "WAIVER"),
+            (accept(), "ACCEPT"),
+            (decline(), "DECLINE"),
         ];
         for (got, want) in table {
             assert_eq!(got, want);

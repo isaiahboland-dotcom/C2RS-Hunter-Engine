@@ -1172,7 +1172,7 @@ fn main() -> Result<()> {
         let f = format!("HUNTDAT/SOUNDFX/HUM_DIE{n}.WAV");
         c.wav(&vfs, &f, &format!("H{}", n - 1));
     }
-    c.picture("C2RS/FONT.TX", &font(), 128, 64);
+    c.picture("C2RS/FONT.TX", &font(), 128, 128);
     // Framebuffers, depth buffer, command buffer; terrain chunks around the
     // hunter, those with their middle within the view and a chunk (6
     // corners per cell, 24 bytes each; past `detail`, a quarter of the cells

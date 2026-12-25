@@ -34,7 +34,7 @@ fn real_board_is_patched_in_memory_when_the_game_is_here() {
         plain.is_none(),
         "no relabelled plain board without a reason"
     );
-    assert_eq!(page.labels.len() + page.badges.len(), PAGE_TEXT.len());
+    assert_eq!(page.labels.len() + page.badges.len(), page_text().len());
     assert!(page.badges.is_empty(), "{:?}", page.badges);
     assert_eq!(art.idle.len(), W * H * 4);
     // The five main-board buttons are lettered; nothing outside them moved.

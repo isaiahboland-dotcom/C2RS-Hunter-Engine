@@ -68,8 +68,10 @@ impl Find {
     pub fn label(self) -> Option<&'static str> {
         match self {
             Find::Secret => None,
-            Find::Aquatic => Some("AQUATIC"),
-            Find::Ambient | Find::AquaticAmbient => Some("AMBIENT WILDLIFE"),
+            Find::Aquatic => Some(crate::text::tr(crate::text::Key::DhcOsAquatic)),
+            Find::Ambient | Find::AquaticAmbient => {
+                Some(crate::text::tr(crate::text::Key::DhcOsAmbientWildlife))
+            }
         }
     }
 }

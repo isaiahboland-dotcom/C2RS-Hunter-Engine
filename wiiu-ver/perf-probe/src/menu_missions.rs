@@ -16,7 +16,7 @@ use crate::pick_mask::{PickMask, PICKS};
 use crate::ui::{measure, rect, Canvas, Rect, Rgba, HEIGHT, WIDTH};
 use alloc::{boxed::Box, format, string::String, vec::Vec};
 use c2_core::dhc::missions::{Lock, Missions};
-use c2_core::dhc::terminal::{Action as Act, Outcome, Screen, Terminal, UNLOCK_WARNING};
+use c2_core::dhc::terminal::{unlock_warning, Action as Act, Outcome, Screen, Terminal};
 use c2_core::dhc::{Catalog, Item, Loadout, Rules};
 use c2_core::game::{HuntRecord, MissionPlan, MissionUnlock};
 use c2_core::save_file::Disk;
@@ -417,7 +417,7 @@ impl Menu {
             .as_ref()
             .is_some_and(|i| crate::hunt_setup::too_many_models(i, &choice))
         {
-            self.message = Some("Too many animals in this mission for one hunt");
+            self.message = Some(c2_core::text::tr(c2_core::text::Key::MissionsErrTooMany));
             if let Some(b) = self.missions.as_mut() {
                 b.term.notice = Some(c2_core::dhc::terminal::Notice::NoTargets);
             }
@@ -479,9 +479,20 @@ impl Menu {
         };
         let t = self.theme();
         let term = &b.term;
-        self.header(c, "Missions");
+        self.header(c, c2_core::text::tr(c2_core::text::Key::MissionsHeader2));
         let hard = term.mission_hard();
-        for (r, label, on) in [(EASY_TAB, "Easy", !hard), (HARD_TAB, "Hard", hard)] {
+        for (r, label, on) in [
+            (
+                EASY_TAB,
+                c2_core::text::tr(c2_core::text::Key::MissionsTabEasy),
+                !hard,
+            ),
+            (
+                HARD_TAB,
+                c2_core::text::tr(c2_core::text::Key::MissionsTabHard),
+                hard,
+            ),
+        ] {
             c.fill(r, if on { t.focus } else { t.panel });
             c.frame(
                 r,
@@ -496,7 +507,7 @@ impl Menu {
                 label,
             );
         }
-        let points = format!("Points: {}", term.score);
+        let points = c2_core::text::trf(c2_core::text::Key::MissionsPoints, &[&term.score]);
         c.text(&self.font, 460.0, 106.0, 26.0, t.gold, &points);
         for (r, label) in [(SCROLL_UP, "^"), (SCROLL_DOWN, "v")] {
             self.button(c, r, label, false, true);
@@ -560,7 +571,13 @@ impl Menu {
                     v.join(", ")
                 }
             };
-            let guns = format!("Guns: {}", join(&e.mission.weapons, "none"));
+            let guns = c2_core::text::trf(
+                c2_core::text::Key::MissionsGuns,
+                &[&join(
+                    &e.mission.weapons,
+                    c2_core::text::tr(c2_core::text::Key::MissionsNone),
+                )],
+            );
             c.text(
                 &self.font,
                 tx,
@@ -569,7 +586,13 @@ impl Menu {
                 if open { t.text } else { t.dim },
                 &guns,
             );
-            let gear = format!("Gear: {}", join(&e.mission.equipment, "none"));
+            let gear = c2_core::text::trf(
+                c2_core::text::Key::MissionsGear,
+                &[&join(
+                    &e.mission.equipment,
+                    c2_core::text::tr(c2_core::text::Key::MissionsNone),
+                )],
+            );
             c.text(
                 &self.font,
                 tx,
@@ -580,13 +603,36 @@ impl Menu {
             );
             // The status, right aligned: what the row is waiting for.
             let (status, tone) = match &row.lock {
-                _ if row.done && row.best > 0 => (format!("DONE  {}", clock(row.best)), done_ink),
-                _ if row.done => (String::from("DONE"), done_ink),
-                Some(Lock::EasyFirst) => (String::from("Finish every easy mission first"), t.dim),
-                Some(Lock::Requires(id)) => (format!("Needs mission {id}"), t.dim),
-                None if row.cost > 0 => (format!("Unlock for {} pts", row.cost), t.gold),
-                None if row.failed => (String::from("FAILED: try again"), failed_ink),
-                None => (String::from("Open"), t.text),
+                _ if row.done && row.best > 0 => (
+                    c2_core::text::trf(c2_core::text::Key::MissionsDoneTime2, &[&clock(row.best)]),
+                    done_ink,
+                ),
+                _ if row.done => (
+                    String::from(c2_core::text::tr(c2_core::text::Key::MissionsDone)),
+                    done_ink,
+                ),
+                Some(Lock::EasyFirst) => (
+                    String::from(c2_core::text::tr(
+                        c2_core::text::Key::MissionsLockEasyFirst2,
+                    )),
+                    t.dim,
+                ),
+                Some(Lock::Requires(id)) => (
+                    c2_core::text::trf(c2_core::text::Key::MissionsLockRequires2, &[&id]),
+                    t.dim,
+                ),
+                None if row.cost > 0 => (
+                    c2_core::text::trf(c2_core::text::Key::MissionsUnlockCost, &[&row.cost]),
+                    t.gold,
+                ),
+                None if row.failed => (
+                    String::from(c2_core::text::tr(c2_core::text::Key::MissionsFailed)),
+                    failed_ink,
+                ),
+                None => (
+                    String::from(c2_core::text::tr(c2_core::text::Key::MissionsOpen)),
+                    t.text,
+                ),
             };
             let w = measure(&self.font, 22.0, &status);
             c.text(
@@ -606,12 +652,16 @@ impl Menu {
             }
         }
         c.fill(rect(0.0, 632.0, WIDTH, 2.0), t.edge);
-        self.button(c, BACK, "Back", false, true);
+        self.button(
+            c,
+            BACK,
+            c2_core::text::tr(c2_core::text::Key::MissionsBack),
+            false,
+            true,
+        );
         let hint = match term.notice {
             Some(n) => n.text(),
-            None => String::from(
-                "A: play or unlock   B: back   Left/Right or L/R: easy and hard   Up/Down: rows",
-            ),
+            None => String::from(c2_core::text::tr(c2_core::text::Key::MissionsHint)),
         };
         let ink = if term.notice.is_some() { t.gold } else { t.dim };
         c.text_centered(
@@ -670,9 +720,10 @@ impl Menu {
             PANEL.y + 24.0,
             34.0,
             t.gold,
-            "Unlock this mission",
+            c2_core::text::tr(c2_core::text::Key::MissionsUnlockTitle),
         );
-        let price = format!("Cost {cost} points of your {score}");
+        let price =
+            c2_core::text::trf(c2_core::text::Key::MissionsUnlockCostLine, &[&cost, &score]);
         c.text(
             &self.font,
             PANEL.x + 40.0,
@@ -689,7 +740,7 @@ impl Menu {
             PANEL.y + 380.0,
             26.0,
             t.text,
-            UNLOCK_WARNING,
+            unlock_warning(),
         );
         let hide_box = rect(ASK_HIDE.x, ASK_HIDE.y + 4.0, 36.0, 36.0);
         c.frame(hide_box, 2.0, t.white);
@@ -702,9 +753,21 @@ impl Menu {
             ASK_HIDE.y + 8.0,
             26.0,
             t.white,
-            "Hide next time   (X)",
+            c2_core::text::tr(c2_core::text::Key::MissionsHideNext),
         );
-        self.button(c, ASK_OK, "Unlock (A)", true, true);
-        self.button(c, ASK_CANCEL, "Cancel (B)", false, true);
+        self.button(
+            c,
+            ASK_OK,
+            c2_core::text::tr(c2_core::text::Key::MissionsButtonUnlock),
+            true,
+            true,
+        );
+        self.button(
+            c,
+            ASK_CANCEL,
+            c2_core::text::tr(c2_core::text::Key::MissionsButtonCancel),
+            false,
+            true,
+        );
     }
 }

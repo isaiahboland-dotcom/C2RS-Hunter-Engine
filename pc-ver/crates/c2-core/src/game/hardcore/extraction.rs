@@ -48,25 +48,32 @@ impl Hunt {
     /// Calls the ship to the pickup zone; why not, if it can't come.
     pub fn call_ship(&mut self, out: &mut Vec<GameEvent>) -> Result<(), String> {
         let Some(h) = self.hardcore.as_deref() else {
-            return Err("No ship to call".into());
+            return Err(crate::text::tr(crate::text::Key::InHuntNoShipToCall).into());
         };
         let (Some(e), Some(_)) = (h.rules.extraction, h.zone) else {
-            return Err("No ship to call".into());
+            return Err(crate::text::tr(crate::text::Key::InHuntNoShipToCall).into());
         };
         if self.death.is_some() || self.outcome.is_some() {
-            return Err("No ship to call".into());
+            return Err(crate::text::tr(crate::text::Key::InHuntNoShipToCall).into());
         }
         match h.pickup {
             Pickup::Idle => {}
-            Pickup::Arriving(_) => return Err("The ship is on its way".into()),
-            Pickup::Hovering(_) => return Err("The ship is at the pickup zone".into()),
+            Pickup::Arriving(_) => {
+                return Err(crate::text::tr(crate::text::Key::InHuntTheShipIsOnIts).into())
+            }
+            Pickup::Hovering(_) => {
+                return Err(crate::text::tr(crate::text::Key::InHuntTheShipIsAtThe).into())
+            }
             Pickup::Cooldown(ms) => {
-                return Err(format!("Ship ready in {}s", (ms + 999) / 1000));
+                return Err(crate::text::trf(
+                    crate::text::Key::InHuntShipReadyInS,
+                    &[&((ms + 999) / 1000)],
+                ));
             }
         }
         // It is out collecting a trophy.
         if self.ship.state != -1 || !self.ship.tasks.is_empty() {
-            return Err("The ship is busy".into());
+            return Err(crate::text::tr(crate::text::Key::InHuntTheShipIsBusy).into());
         }
         let ms = e.arrive_s as i32 * 1000;
         if let Some(h) = self.hardcore.as_deref_mut() {
@@ -76,9 +83,9 @@ impl Hunt {
             slot: ship_sound::CALL,
             at: None,
         }));
-        out.push(GameEvent::Message(format!(
-            "Ship called: at the pickup zone in {}s",
-            e.arrive_s
+        out.push(GameEvent::Message(crate::text::trf(
+            crate::text::Key::InHuntShipCalledAtThePickup,
+            &[&e.arrive_s],
         )));
         Ok(())
     }
@@ -166,9 +173,9 @@ impl Hunt {
                         slot: ship_sound::ARRIVE,
                         at: Some(hover),
                     }));
-                    out.push(GameEvent::Message(format!(
-                        "The ship is at the pickup zone for {}s",
-                        e.hover_s
+                    out.push(GameEvent::Message(crate::text::trf(
+                        crate::text::Key::InHuntTheShipIsAtThe2,
+                        &[&e.hover_s],
                     )));
                     Pickup::Hovering(e.hover_s as i32 * 1000)
                 };
@@ -180,7 +187,9 @@ impl Hunt {
                 if inside {
                     // Out alive: a normal exit, trophies and points kept.
                     self.leave_alive();
-                    out.push(GameEvent::Message("Extracted".into()));
+                    out.push(GameEvent::Message(
+                        crate::text::tr(crate::text::Key::InHuntExtracted).into(),
+                    ));
                     return;
                 }
                 let ms = ms - dt;
@@ -192,9 +201,12 @@ impl Hunt {
                         at: Some(hover),
                     }));
                     out.push(GameEvent::Message(if cooldown_ms > 0 {
-                        format!("The ship left. Ready again in {}s", e.cooldown_s)
+                        crate::text::trf(
+                            crate::text::Key::InHuntTheShipLeftReadyAgain,
+                            &[&e.cooldown_s],
+                        )
                     } else {
-                        "The ship left".to_string()
+                        crate::text::tr(crate::text::Key::InHuntTheShipLeft).to_string()
                     }));
                     leaving = LEAVE_MS;
                     Pickup::Cooldown(cooldown_ms)

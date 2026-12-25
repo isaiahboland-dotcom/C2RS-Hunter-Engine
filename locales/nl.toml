@@ -1,0 +1,4689 @@
+# Dutch (nl).
+#
+# Copy every key from en.toml and translate the text between the quotes; keep the
+# {0}, {1}, ... placeholders and the rules in en.toml. A key left out, or with an empty
+# value, shows the English text.
+
+[main_menu]
+# Shown on: PC, Android, 3DS
+hunt = "JACHT"
+# Shown on: PC, Android
+hardcore_hunt = "HARDCORE JACHT"
+# Shown on: PC, Android, 3DS
+survival = "OVERLEVEN"
+# Shown on: PC, Android
+trophy = "TROFEE"
+# Shown on: PC, Android
+multiplayer = "MULTIPLAYER"
+# Shown on: PC, Android
+options = "OPTIES"
+# Shown on: PC, Android
+statistics = "STATISTIEKEN"
+# Shown on: PC, Android
+credits = "CREDITS"
+# Shown on: PC, Android, 3DS
+quit = "AFSLUITEN"
+# Shown on: PC, Android, 3DS
+missions = "MISSIES"
+# Shown on: PC, Android
+incompatible = "INCOMPATIBEL"
+# Shown on: PC, Android
+last_hunt = "LAATSTE JACHT"
+# Shown on: PC, Android
+overall = "TOTAAL"
+# Shown on: PC, Android
+records = "RECORDS"
+# Shown on: PC, Android, 3DS
+profile = "PROFIEL"
+# Shown on: PC, Android
+please_register = "JAGER REGISTREREN"
+# Shown on: PC, Android
+waiver = "AFSTANDSVERKLARING"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.0}
+ft = "{0} ft"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {m:.0}
+m = "{0} m"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+longest = "Langste: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+best_kill = "Beste trofee: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+kills_hunt = "Jachttrofeeën: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+survival_2 = "Overlevingskills: {0}"
+# Shown on: PC, Android
+records_2 = "Records"
+# Shown on: PC, Android
+beginner = "Beginner"
+# Shown on: PC, Android
+advanced = "Gevorderd"
+# Shown on: PC, Android
+expert = "Expert"
+# Shown on: PC, Android
+# Arguments: {0} = {:.2}
+mi = "{0} mi"
+# Shown on: PC, Android
+# Arguments: {0} = {:.2}
+km = "{0} km"
+# Shown on: PC, Android
+# Arguments: {0} = {path:}
+path = "Pad: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:02}, {2} = {:02}
+time = "Tijd: {0}:{1}:{2}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+shots = "Schoten: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+success = "Succes: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+rank = "Rang: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+delete = "{0} verwijderen?"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+not_allowed_on = "Niet toegestaan op {0}"
+# Shown on: PC, Android
+this_area = "dit gebied"
+# Shown on: PC, Android
+fog = "MIST"
+# Shown on: PC, Android
+# Arguments: {0} = {cap:}, {1} = {cap:}
+at_most_animals_and_weapons = "Maximaal {0} dieren en {1} wapens"
+# Shown on: PC, Android
+choose_dinosaurs_to_hunt = "Kies dinosauriërs om te bejagen"
+# Shown on: PC, Android
+choose_a_weapon = "Kies een wapen"
+# Shown on: PC, Android, 3DS
+animals = "dieren"
+# Shown on: PC, Android, 3DS
+weapons = "wapens"
+# Shown on: PC, Android
+# Arguments: {0} = {cap:}, {1} = {what:}
+limit_reached_per_hunt = "Limiet bereikt: {0} {1} per jacht"
+# Shown on: PC, Android
+quit_game = "SPEL AFSLUITEN?"
+# Shown on: PC, Android
+delete_this_hunter = "DEZE JAGER VERWIJDEREN?"
+# Shown on: PC, Android
+loading = "LADEN..."
+# Shown on: PC, Android
+maps = "KAARTEN"
+# Shown on: PC, Android
+animals_2 = "DIEREN"
+# Shown on: PC, Android
+# width limit
+weapons_gear = "WAPENS & UITR."
+# Shown on: PC, Android, 3DS
+dawn = "Dageraad"
+# Shown on: PC, Android, 3DS
+day = "Dag"
+# Shown on: PC, Android, 3DS
+night = "Nacht"
+# Shown on: PC, Android
+observer = "Waarnemer"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {:}
+text = "{0} {1}"
+# Shown on: PC, Android, 3DS
+tranquilizer = "Verdover"
+# Shown on: PC, Android, 3DS
+camouflage = "Camouflage"
+# Shown on: PC, Android, 3DS
+radar = "Radar"
+# Shown on: PC, Android, 3DS
+cover_scent = "Geurmasker"
+# Shown on: PC, Android
+night_vision = "Nachtkijker"
+# Shown on: PC, Android
+flash_light = "Zaklamp"
+# Shown on: PC, Android
+binoculars = "Verrekijker+"
+# Shown on: PC, Android
+scuba_gear = "Duikuitrusting"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {score:}
+text_2 = "{0} / {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}, {1} = {:}
+pts = "{0}  {1} ptn"
+# Shown on: PC, Android
+tranquilizer_2 = "VERDOVER"
+# Shown on: PC, Android
+tranquilize_instead_of_collecting_tr = "Verdoven in plaats van trofeeën verzamelen. Geeft 25% extra score."
+# Shown on: PC, Android
+camouflage_reduces_the_score_by_15 = "Camouflage verlaagt de score met 15%."
+# Shown on: PC, Android
+radar_reduces_the_score_by_30 = "Radar verlaagt de score met 30%."
+# Shown on: PC, Android
+cover_scent_reduces_the_score_by_20 = "Geurmasker verlaagt de score met 20%."
+# Shown on: PC, Android
+please_select = "SELECTEER"
+# Shown on: PC, Android
+a_dinosaur = "EEN DINOSAURIËR"
+# Shown on: PC, Android
+to_start_exploring_you_need_to = "Om een jacht te starten, selecteer"
+# Shown on: PC, Android
+select_at_least_one_dinosaur = "minstens één dinosauriër."
+# Shown on: PC, Android
+# Arguments: {0} = {p:}
+cost = "kosten: {0}"
+# Shown on: PC, Android
+next = "VOLGENDE"
+# Shown on: PC, Android
+# Arguments: {0} = {total:}
+hunter_points = "Jagerpunten: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+available = "Beschikbaar: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+your_account = "Jouw saldo: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+area = "Gebied {0}"
+# Shown on: PC, Android
+costs_150_points_n_toggles_night_vis = "150 ptn. N schakelt nachtkijker. Heft de 20% nachtbonus op."
+# Shown on: PC, Android
+flashlight = "Zaklamp"
+# Shown on: PC, Android
+costs_15_points_l_toggles_the_flashl = "15 ptn. L schakelt zaklamp. Nachttrofeeën behouden 20% bonus. B wisselt brede/verre bundel."
+# Shown on: PC, Android
+advanced_binoculars = "Geavanceerde verrekijker"
+# Shown on: PC, Android
+costs_40_points_through_the_binocula = "40 ptn. Omlijnt dieren door de verrekijker (groen, rood bij aanval). Trofeeën scoren 40% minder."
+# Shown on: PC, Android
+costs_30_points_dive_and_swim_faster = "30 ptn. Sneller zwemmen, 2x zicht en lucht onder water. Trofeeën scoren 15% minder."
+# Shown on: PC, Android
+normally_unlicensed_on_no_map_s_spaw = "Zonder vergunning/geheim: niet op kaarttabellen; verschijnt alleen indien gekozen."
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+native_to = "Inheems in: {0}"
+# Shown on: PC, Android
+fog_2 = "Mist"
+# Shown on: PC, Android
+regardless_of_render_distance_this_o = "Zet zichtafstand vast op origineel bereik en negeert renderafstand."
+# Shown on: PC, Android
+the_mobile_game = "het mobiele spel"
+# Shown on: Android
+get_from_pc = "Ophalen van PC"
+# Shown on: Android
+download_a_game_from_the_pc_laun = "Download een spel via de PC-launcher op je netwerk."
+# Shown on: Android
+no_game_yet = "Nog geen spel"
+# Shown on: 3DS
+profile_name_hint = "Profielnaam"
+# Shown on: 3DS
+play = "SPELEN"
+# Shown on: 3DS
+trophies = "TROFEEËN"
+# Shown on: 3DS
+settings = "INSTELLINGEN"
+# Shown on: 3DS
+field_guide = "VELDGIDS"
+# Shown on: 3DS
+tranq_half = "Half verdoven"
+# Shown on: 3DS
+tranq_full = "Vol verdoven"
+# Shown on: 3DS
+# width limit
+tranq_half_short = "Verd. 1/2"
+# Shown on: 3DS
+tranq = "Verd."
+# Shown on: 3DS
+observe = "Waarnemen"
+# Shown on: 3DS
+enter = "Enter"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+ammo_x = "x{0}"
+# Shown on: 3DS
+ammo_plus = "Munitie+"
+# Shown on: 3DS
+ambient_animals = "Omgevingsdieren"
+# Shown on: 3DS
+random_ambients = "Willek. omgevingsd. (4)"
+# Shown on: 3DS
+stealth = "Sluipen"
+# Shown on: 3DS
+sprites = "Sprites"
+# Shown on: 3DS
+bounded_fleeing = "Begrensd vluchten (exp)"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+run_speed = "Rensnelheid dier {0}%"
+# Shown on: 3DS
+value_auto = "AUTO"
+# Shown on: 3DS
+value_on = "AAN"
+# Shown on: 3DS
+value_off = "UIT"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+record_score = "Score   {0}"
+# Shown on: 3DS
+# Arguments: {0} = {trophies:}
+record_trophies = "Trofeeën {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+record_kills = "Kills   {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:.0}
+record_longest = "Langste {0} m"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:}
+record_best = "Beste   {0} {1}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+record_wave = "Golf    {0}"
+# Shown on: 3DS
+points_test = "Punten: test (onbeperkt)"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:}
+points_left = "Punten: {0} / {1}"
+# Shown on: 3DS
+no_calls_1 = "Geen lokroep mee,"
+# Shown on: 3DS
+no_calls_2 = "wees voorzichtig"
+# Shown on: 3DS
+observer_list = "Waarnemer: alleen kijken"
+# Shown on: 3DS
+list_animals = "Dieren"
+# Shown on: 3DS
+random_dangerous = "Willekeurig, gevaarlijk"
+# Shown on: 3DS
+list_weapons = "Wapens"
+# Shown on: 3DS
+# Arguments: {0} = {n:}, {1} = {pen:}
+gear_ammo = "Munitie x{0}{1}"
+# Shown on: 3DS
+list_gear = "Uitrusting"
+# Shown on: 3DS
+hint_area = "Kies een gebied en tijdstip"
+# Shown on: 3DS
+hint_animals = "Kies de dieren om te bejagen"
+# Shown on: 3DS
+hint_gear = "Kies wapens en uitrusting"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+area_default = "Gebied {0}"
+# Shown on: 3DS
+err_pick_weapon = "Kies een wapen"
+# Shown on: 3DS
+err_pick_animal_weapon = "Kies een dier en een wapen"
+# Shown on: 3DS
+err_not_enough_points = "Niet genoeg punten"
+# Shown on: 3DS
+err_island = "Niet toegestaan op dit eiland"
+# Shown on: 3DS
+err_memory = "Te veel voor deze console"
+# Shown on: 3DS
+profiles_full = "Al zes profielen aanwezig"
+# Shown on: 3DS
+extra_ammo_off = "Extra munitie: uit"
+# Shown on: 3DS
+roam_hint = "zwerft rond; komt indien gekozen"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+native_to_2 = "inheems in {0}"
+# Shown on: 3DS
+# Arguments: {0} = {name:}, {1} = {price:}
+item_price = "{0}  {1} ptn"
+# Shown on: 3DS
+# Arguments: {0} = {MAX_PICKS:}, {1} = {what:}
+pick_limit = "Max. {0} {1}"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}
+plan_ready_memory = "Klaar. Geh. {0}/{1} + {2}/{3} MiB"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:.1}
+plan_ready_dinos = "Klaar. Dino's tot {0}, omg. {1}, vrij {2} MiB"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+plan_also = "Ook {0}"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+err_memory_drop = "Te veel voor console: verwijder {0}"
+# Shown on: 3DS
+plan_no_secret = "Geen z. verg./geheime dieren op kaart"
+# Shown on: 3DS
+# Arguments: {0} = {next:}
+plan_secret_up_to = "Tot {0}: minder bij geheugentekort"
+# Shown on: 3DS
+plan_secret_none = "Zonder verg./geheim: 0"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+plan_secret_n = "Zonder verg./geheim: <={0}"
+# Shown on: 3DS
+tranq_half_hint = "Half verdoven: munitiewissel in jacht"
+# Shown on: 3DS
+tranq_full_hint = "Vol verdoven: alleen pijltjes"
+# Shown on: Wii U
+game_name_default = "Carnivores 2"
+# Shown on: Wii U
+subtitle = "Klassieker, herbouwd voor Wii U"
+# Shown on: Wii U
+item_play = "> SPELEN"
+# Shown on: Wii U
+item_survival = "> OVERLEVEN"
+# Shown on: Wii U
+item_trophy_room = "> TROFEEKAMER"
+# Shown on: Wii U
+item_settings = "> INSTELLINGEN"
+# Shown on: Wii U
+item_profile = "> PROFIEL"
+# Shown on: Wii U
+item_field_guide = "> VELDGIDS"
+# Shown on: Wii U
+item_missions = "> MISSIES"
+# Shown on: Wii U
+item_quit = "> AFSLUITEN"
+# Shown on: Wii U
+button_hunt = "Jacht"
+# Shown on: Wii U
+button_survival = "Overleven"
+# Shown on: Wii U
+button_trophy_room = "Trofeekamer"
+# Shown on: Wii U
+button_hunter_record = "Jagerrecord"
+# Shown on: Wii U
+button_missions = "Missies"
+# Shown on: Wii U
+button_settings = "Instellingen"
+# Shown on: Wii U
+button_exit = "Afsluiten"
+# Shown on: Wii U
+# width limit
+hint = "A: kies   D-pad: beweeg   of tik GamePad"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}
+longest_value = "{0} ({1}, {2})"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+best_value = "{0} punten ({1})"
+# Shown on: Wii U
+record_score_2 = "Score"
+# Shown on: Wii U
+record_trophies_2 = "Trofeeën"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+record_trophies_value = "{0} van 24"
+# Shown on: Wii U
+record_kills_hunt = "Jachttrofeeën"
+# Shown on: Wii U
+record_kills_survival = "Overlevingskills"
+# Shown on: Wii U
+record_best_wave = "Beste overlevingsgolf"
+# Shown on: Wii U
+record_longest_2 = "Langste schot"
+# Shown on: Wii U
+record_best_kill = "Beste trofee"
+# Shown on: Wii U
+last_kills = "Laatste trofeeën"
+# Shown on: Wii U
+# width limit
+none_yet = "Nog geen. Verlaat jacht met + voor trofeeën."
+# Shown on: Wii U
+mode_survival = "overleven"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+kill_points = "{0} ptn"
+# Shown on: Wii U
+pc_ask = "X nogmaals: verlaat spel voor je PC"
+# Shown on: Wii U
+pc_hint = "X: werk deze app bij vanaf je PC"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+fallback_name = "Naam    : {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+fallback_length_ft = "Lengte  : ong. {0} ft"
+# Shown on: PC, Android
+# Arguments: {0} = {:.1}
+fallback_length_m = "Lengte  : ong. {0} m"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+fallback_weight_lbs = "Gewicht : ong. {0} lbs"
+# Shown on: PC, Android
+# Arguments: {0} = {:.1}
+fallback_weight_t = "Gewicht : ong. {0} t"
+# Shown on: PC, Android
+hunting_time = "Jachttijd"
+# Shown on: PC, Android
+accessory = "Accessoire"
+
+[in_hunt]
+# Shown on: PC, Android
+tranquilizer_ammo = "Verdovingsmunitie"
+# Shown on: PC, Android
+half_swap_lethal_darts_in_the_hunt = "Half: wissel dodelijk / pijltjes tijdens de jacht"
+# Shown on: PC, Android, Wii U
+half_tranq = "Half verdov."
+# Shown on: PC, Android, Wii U
+full_tranq = "Vol verdov."
+# Shown on: PC, Android
+tap_outside_no_tranquilizer = "Tik erbuiten: geen verdoving"
+# Shown on: PC, Android
+h_f_esc_no_tranquilizer = "H / F, Esc: geen verdoving"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+score_when_killed = "Trofeewaarde: {0}"
+# Shown on: PC, Android
+tranquilizer_ammo_2 = "VERDOVINGSMUNITIE"
+# Shown on: PC, Android
+half_lethal_rounds_and_darts_swapped = "HALF: DODELIJKE KOGELS EN PIJLTJES, WISSELEN TIJDENS JACHT"
+# Shown on: PC, Android
+full_darts_only_as_the_original = "VOL: ALLEEN PIJLTJES (KLASSIEK)"
+# Shown on: PC, Android
+half_tranq_2 = "HALF VERDOV."
+# Shown on: PC, Android
+full_tranq_2 = "VOL VERDOV."
+# Shown on: PC, Android
+left_right_choose_a_answer_b_no_tran = "LINKS/RECHTS KIEZEN   [A] ANTWOORD   [B] GEEN VERDOVING"
+# Shown on: PC, Android
+a_answer_b_no_tranquilizer = "[A] ANTWOORD   [B] GEEN VERDOVING"
+# Shown on: PC, Android
+left_right_enter_or_h_f_answer_esc_n = "LINKS/RECHTS, ENTER OF H / F ANTWOORD   ESC GEEN VERDOVING"
+# Shown on: PC, Android
+tap_outside_no_tranquilizer_2 = "TIK ERBUITEN: GEEN VERDOVING"
+# Shown on: PC, Android
+paused = "Gepauzeerd"
+# Shown on: PC, Android
+options = "OPTIES"
+# Shown on: PC, Android
+# width limit
+tap = "Tik"
+# Shown on: PC, Android
+# width limit
+mark = "Markeer"
+# Shown on: PC, Android
+# width limit
+relocate = "Verplaats"
+# Shown on: PC, Android, 3DS
+# width limit
+go = "Ga"
+# Shown on: PC, Android
+# width limit
+map = "KAART"
+# Shown on: PC, Android
+# width limit
+close = "Sluit"
+# Shown on: PC, Android
+# width limit
+r_stick = "R-stick"
+# Shown on: PC, Android
+# width limit
+pointer = "Aanwijzer"
+# Shown on: PC, Android
+# width limit
+d_pad_r_stick = "D-pad / R-stick"
+# Shown on: PC, Android
+# width limit
+move = "Beweeg"
+# Shown on: PC, Android
+# width limit
+mouse = "Muis"
+# Shown on: PC, Android
+# width limit
+click = "Klik"
+# Shown on: PC, Android
+# width limit
+enter = "Enter"
+# Shown on: PC, Android
+# width limit
+tab = "Tab"
+# Shown on: PC, Android
+# width limit
+wheel = "Wiel"
+# Shown on: PC, Android
+# width limit
+zoom = "Zoom"
+# Shown on: PC, Android
+# width limit
+right_drag = "Rechts slepen"
+# Shown on: PC, Android
+# width limit
+pan = "Schuif"
+# Shown on: PC, Android
+# width limit
+home = "Home"
+# Shown on: PC, Android
+# width limit
+full_map = "Volle kaart"
+# Shown on: PC, Android
+# width limit
+map_2 = "Kaart"
+# Shown on: PC, Android, 3DS
+# width limit
+binoculars = "Verrekijker"
+# Shown on: PC, Android
+# width limit
+next_gun_hold_choose = "Volgend wapen (houd: kies)"
+# Shown on: PC, Android
+# width limit
+next_call_hold_choose = "Volgende lokroep (houd: kies)"
+# Shown on: PC, Android, 3DS
+# width limit
+jump = "Spring"
+# Shown on: PC, Android, 3DS
+# width limit
+crouch = "Hurk"
+# Shown on: PC, Android
+# width limit
+weapon_hold_choose = "Wapen (houd: kies)"
+# Shown on: PC, Android
+# width limit
+call_hold_choose = "Lokroep (houd: kies)"
+# Shown on: PC, Android
+# width limit
+l_stick_click = "L-stick klik"
+# Shown on: PC, Android
+# width limit
+sprint = "Sprint"
+# Shown on: PC, Android
+# width limit
+d_pad_down = "D-pad omlaag"
+# Shown on: PC, Android
+# width limit
+next_call = "Volg. lokroep"
+# Shown on: PC, Android
+# width limit
+d_pad_up = "D-pad omhoog"
+# Shown on: PC, Android
+exit_menu = "Verlaat menu"
+# Shown on: PC, Android
+resume = "Hervat"
+# Shown on: PC, Android
+back = "Terug"
+# Shown on: PC, Android
+start = "Start"
+# Shown on: PC, Android
+select = "Select"
+# Shown on: PC, Android
+start_select = "Start / Select"
+# Shown on: PC, Android
+esc = "Esc"
+# Shown on: PC, Android
+p_esc = "P / Esc"
+# Shown on: PC, Android, 3DS
+pause = "Pauze"
+# Shown on: PC, Android
+pause_esc = "Pauze / Esc"
+# Shown on: PC, Android, 3DS
+leave = "Stoppen"
+# Shown on: PC, Android
+restart = "Herstart"
+# Shown on: PC, Android
+main_menu = "Hoofdmenu"
+# Shown on: PC, Android
+new_hunt = "Nieuwe jacht"
+# Shown on: PC, Android
+restart_2 = "HERSTART"
+# Shown on: PC, Android
+escape = "ONTSNAP!"
+# Shown on: PC, Android
+resume_2 = "HERVAT"
+# Shown on: PC, Android
+# width limit
+menu = "MENU"
+# Shown on: PC, Android
+again = "OPNIEUW"
+# Shown on: PC, Android
+settings = "INSTELLINGEN"
+flying = "Vliegen"
+walking = "Lopen"
+time_stopped = "Tijd gestopt"
+time_going = "Tijd loopt"
+# Shown on: PC, Android
+a_twice = "A tweemaal"
+# Shown on: PC, Android, 3DS
+fly = "Vlieg"
+# Shown on: PC, Android
+stop_resume_time = "Tijd stoppen / hervatten"
+# Shown on: PC, Android
+firing_mode = "Vuurstand"
+# Shown on: PC, Android
+beam = "Bundel"
+# Shown on: PC, Android
+stop_time = "Stop tijd"
+# Shown on: PC, Android
+lethal_tranq = "Dodelijk / verdov."
+# Shown on: PC, Android
+r_stick_click = "R-stick klik"
+# Shown on: PC, Android
+hold_breath = "Adem inhouden"
+# Shown on: PC, Android
+left_ctrl = "Linker Ctrl"
+# Shown on: PC, Android
+r_stick_tap = "R-stick tik"
+# Shown on: PC, Android
+lights = "Verlichting"
+# Shown on: PC, Android, Wii U
+night_vision = "Nachtzicht"
+# Shown on: PC, Android, Wii U
+flashlight = "Zaklamp"
+# Shown on: PC, Android
+nv = "nz"
+# Shown on: PC, Android
+light = "licht"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+n_night_vision = "N: Nachtzicht {0}"
+# Shown on: PC, Android
+on = "Aan"
+# Shown on: PC, Android
+off = "Uit"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+teleporting_in_s = "Teleporteren over {0}s"
+# Arguments: {0} = {:}
+teleport_ready_in_s = "Teleporteren gereed over {0}s"
+# Shown on: PC, Android
+relocate_go_to_the_circle = "Verplaats: ga naar de cirkel"
+# Shown on: PC, Android
+enter_teleport_to_the_circle = "Enter: teleporteer naar de cirkel"
+# Shown on: PC, Android
+tap_a_spot_to_relocate_to = "Tik op een plek om te verplaatsen"
+# Shown on: PC, Android
+click_a_spot_to_teleport_to = "Klik op een plek om te teleporteren"
+# Shown on: PC, Android
+# width limit
+relocate_2 = "VERPLAATS"
+# Shown on: PC, Android
+# width limit
+fire = "VUUR"
+# Shown on: PC, Android
+# width limit
+bino = "KIJKER"
+# Shown on: PC, Android
+# width limit
+call = "ROEP"
+# Shown on: PC, Android
+# width limit
+exit = "UIT"
+# Shown on: PC, Android
+map_3 = "kaart"
+# Shown on: PC, Android
+empty = "leeg"
+# Shown on: PC, Android
+choose_a_call = "Kies een lokroep"
+# Shown on: PC, Android
+choose_a_weapon = "Kies een wapen"
+# Shown on: PC, Android
+stick_d_pad_choose_a_release_tak = "Stick / D-pad: kies, A / loslaten: neem"
+# Shown on: PC, Android
+up_down_or_1_9_enter_or_let_go_t = "Omhoog/Omlaag of 1-9, Enter (of loslaten): neem, Esc"
+# Shown on: PC, Android
+swap_lethal_tranq = "Wissel dodelijk / verdov."
+# Shown on: PC, Android
+change_flashlight_beam = "Verander lichtbundel zaklamp"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+call_2 = "Lokroep {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {name:}
+name = "{0}. {1}"
+# Shown on: PC, Android
+the_hunt_begins_at_a_green_ring = "De jacht begint. Bij een groene ring: tik op MENU"
+# Shown on: PC, Android
+# Arguments: {0} = {key:}
+the_hunt_begins_key_calls_the_sh = "De jacht begint. {0} roept het schip op"
+# Shown on: PC, Android
+hardcore_hunt_click_where_to_be = "Hardcore-jacht: klik op de afzetzone"
+# Shown on: PC, Android
+tap_menu_to_escape = "Tik op MENU om te ontsnappen"
+# Shown on: PC, Android
+# Arguments: {0} = {key:}
+press_key_to_escape = "Druk op {0} om te ontsnappen"
+# Shown on: PC, Android
+# Arguments: {0} = {gap:.0}
+click_the_pickup_zone_at_least_g = "Klik op de ophaalzone (minimaal {0}m van de afzetzone)"
+# Shown on: PC, Android
+leaving_this_way_forfeits_the_hu = "Op deze manier stoppen geeft de jacht op: trofeeën en punten gaan verloren"
+# Shown on: PC, Android
+extract_through_the_green_ring_t = "Vertrek via de groene ring om ze te behouden"
+# Shown on: PC, Android
+# Arguments: {0} = {key:}
+extract_through_the_green_ring_k = "Vertrek via de groene ring ({0}) om ze te behouden"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+ship_arrives_in_s = "Schip arriveert over {0}s"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+ship_at_the_pickup_zone_leaves_i = "Schip in ophaalzone: vertrekt over {0}s"
+# Arguments: {0} = {:}
+ship_ready_in_s = "Schip gereed over {0}s"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+ammo_0_m = "MUNITIE {0}m"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+dodge_in_s = "Ontwijk over {0}s"
+# Shown on: PC, Android
+# Arguments: {0} = {d:}
+knife_d = "MES   {0}"
+# Shown on: PC, Android
+knife = "MES"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+dodge = "{0}: ontwijk"
+# Shown on: PC, Android, Wii U
+trophy = "Trofee!"
+# Shown on: PC, Android
+teleporting = "Teleporteren..."
+# Shown on: PC, Android
+tap_the_map_to_choose_a_spot = "Tik op de kaart om een plek te kiezen"
+# Shown on: PC, Android
+eaten = "opgegeten"
+# Shown on: PC, Android
+drowned = "verdronken"
+# Shown on: PC, Android
+fell = "gevallen"
+# Shown on: PC, Android
+killed = "gedood"
+# Shown on: PC, Android
+# Arguments: {0} = {how:}, {1} = {name:}
+you_were_how_by_name = "Je bent {0} door {1}."
+# Shown on: PC, Android
+# Arguments: {0} = {how:}
+you_were_how = "Je bent {0}."
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+seconds_left = "{0} seconden over"
+# Shown on: PC, Android, 3DS
+dawn = "DAGERAAD"
+# Shown on: PC, Android, 3DS
+day = "DAG"
+# Shown on: PC, Android, 3DS
+night = "NACHT"
+# Shown on: PC, Android
+# width limit
+animal = "DIER"
+# Shown on: PC, Android
+# width limit
+weapon = "WAPEN"
+# Shown on: PC, Android
+# width limit
+range = "AFSTAND"
+# Shown on: PC, Android
+# width limit
+trophy_2 = "TROFEE"
+# Shown on: PC, Android
+# width limit
+points = "PUNTEN"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {n:}
+of_n = "{0}-{1} VAN {2}"
+# Shown on: PC, Android
+tap_a_button_drag_the_list_to_sc = "TIK OP EEN KNOP   SLEEP DE LIJST OM TE SCROLLEN"
+# Shown on: PC, Android
+tap_a_button = "TIK OP EEN KNOP"
+# Shown on: PC, Android
+pause_2 = "PAUZE"
+# Shown on: PC, Android
+a_select_b_resume_start_pause = "[A] KIES   [B] HERVAT   [START] PAUZE"
+# Shown on: PC, Android
+# Arguments: {0} = {pause:}
+enter_select_esc_resume_pause_pa = "ENTER KIES   ESC HERVAT   {0} PAUZE   Y STOPPEN   R HERSTART"
+# Shown on: PC, Android
+# Arguments: {0} = {again:}
+a_select_y_again_b_exit_d_pad_up = "[A] KIES   [Y] {0}   [B] UIT   D-PAD OMHOOG/OMLAAG SCROLL"
+# Shown on: PC, Android
+# Arguments: {0} = {again:}
+enter_select_r_again_esc_exit_up = "ENTER KIES   R {0}   ESC UIT   OMHOOG/OMLAAG SCROLL"
+# Shown on: PC, Android
+a_select_b_back = "[A] KIES   [B] TERUG"
+# Shown on: PC, Android
+enter_select_esc_back = "ENTER KIES   ESC TERUG"
+# Shown on: PC, Android
+retry = "OPNIEUW"
+# Shown on: PC, Android
+try_again = "PROBEER OPNIEUW"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.0}
+range_0_ft = "Afstand: {0} ft"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {range:.0}
+range_range_0_m = "Afstand: {0} m"
+# Arguments: {0} = {:}
+teleporting_in = "Teleporteren over {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:.2}
+weight_2_t = "Gewicht: {0}t"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+distance_ft = "Afstand: {0}ft"
+# Shown on: PC, Android, 3DS
+# Arguments: {0} = {:.2}
+weight_2_t_2 = "Gewicht: {0}T"
+# Shown on: PC, Android, 3DS
+# Arguments: {0} = {:}
+distance_m = "Afstand: {0}m"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+call_n = "Lokroep: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {score:}, {1} = {night_bonus:}
+score_points_night_night_bonus = "+{0} punten (nacht +{1}%)"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {score:}
+score_points = "+{0} punten"
+# Shown on: PC, Android, Wii U
+tranquilized_25_no_trophy = "Verdoofd (+25%, geen trofee)"
+# Shown on: PC, Android, Wii U
+killed_2 = "Gedood"
+# Shown on: PC, Android
+# width limit
+area_map = "GEBIEDSKAART"
+# Shown on: PC, Android
+tranquilized = "VERDOOFD"
+tranquilizer_darts_loaded = "Verdovingspijltjes geladen"
+lethal_rounds_loaded = "Dodelijke kogels geladen"
+no_lethal_rounds_left = "Geen dodelijke kogels over"
+no_darts_left = "Geen pijltjes over"
+transportation_cancelled = "Transport geannuleerd."
+the_hunt_is_under_way = "De jacht is begonnen"
+no_ground_to_stand_on = "Geen grond om op te staan daar"
+# Arguments: {0} = {:}
+too_close_to_the_drop = "Te dicht bij de afzetzone: minimaal {0}m afstand"
+ammunition_collected = "Munitie verzameld"
+no_ship_to_call = "Geen schip om op te roepen"
+the_ship_is_on_its = "Het schip is onderweg"
+the_ship_is_at_the = "Het schip is in de ophaalzone"
+the_ship_is_busy = "Het schip is bezig"
+# Arguments: {0} = {:}
+ship_called_at_the_pickup = "Schip opgeroepen: in ophaalzone over {0}s"
+# Arguments: {0} = {:}
+the_ship_is_at_the_2 = "Het schip blijft {0}s in de ophaalzone"
+extracted = "Geëxtraheerd"
+# Arguments: {0} = {:}
+the_ship_left_ready_again = "Het schip is vertrokken. Weer gereed over {0}s"
+the_ship_left = "Het schip is vertrokken"
+no_teleporting_here = "Hier niet teleporteren"
+already_teleporting = "Al aan het teleporteren"
+teleported = "Geteleporteerd"
+no_weapon = "Geen wapen"
+# Shown on: 3DS
+# Arguments: {0} = {:.1}, {1} = {:}
+ready_status = "gereed over {0} s, {1} dieren"
+# Shown on: 3DS
+teleporting_2 = "Teleporteren"
+# Shown on: 3DS
+teleporting_5s = "Teleporteren over 5 seconden"
+# Shown on: 3DS
+leave_start = "STOPPEN (START)"
+# Shown on: 3DS
+switch = "Wissel"
+# Shown on: 3DS
+ammo_kind_tranq = "verdov."
+# Shown on: 3DS
+ammo_kind_lethal = "dodelijk"
+# Shown on: 3DS
+mode = "Stand"
+# Shown on: 3DS
+mode_full = "vol"
+# Shown on: 3DS
+mode_semi = "semi"
+# Shown on: 3DS
+walk = "Loop"
+# Shown on: 3DS
+time_stop = "Stop"
+# Shown on: 3DS
+time_label = "tijd"
+# Shown on: 3DS
+confirm = "Bevestig"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+teleport_in = "Teleporteer in {0}s"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+teleport_cooldown = "Teleporteer: {0}s"
+# Shown on: 3DS
+confirm_or_tap = "Bevestig, of tik elders"
+# Shown on: 3DS
+tap_map_teleport = "Tik op kaart: teleporteer"
+# Shown on: 3DS
+dead = "Je bent dood..."
+# Shown on: 3DS
+underwater = "Onder water"
+# Shown on: 3DS
+running = "Rennen"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+get_ready_kills = "Maak je klaar  Gedood: {0}"
+# Shown on: 3DS
+# Arguments: {0} = {n:}, {1} = {:}
+wave_kills = "Golf {0}  Gedood: {1}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+bagged = "Trofeeën: {0}"
+# Shown on: 3DS
+ammo = "Munitie"
+# Shown on: 3DS
+bino_short = "Kijker"
+# Shown on: 3DS
+wait = "Wacht"
+# Shown on: 3DS
+binocs = "Kijker"
+# Shown on: 3DS
+leave_prompt = "Stoppen? A ja, B nee"
+# Shown on: 3DS
+start_leave = "START: stoppen"
+# Shown on: 3DS
+paused_2 = "GEPAUZEERD"
+# Shown on: 3DS
+select_resume = "SELECT om te hervatten"
+# Shown on: 3DS
+hint_fire = "Vuur"
+# Shown on: 3DS
+hint_holster = "Berg op"
+# Shown on: 3DS
+hint_next_gun = "Volg. wapen"
+# Shown on: 3DS
+hint_call = "Lokroep"
+# Shown on: 3DS
+hint_jump_hold_crouch = "Spring, houd: Hurk"
+# Shown on: 3DS
+hint_run_crouch = "Ren/Hurk"
+# Shown on: 3DS, Wii U
+hint_menu = "Menu"
+# Shown on: 3DS, Wii U
+no_free_stand = "Geen vrije plek die kant op"
+# Shown on: 3DS
+trophy_locked = "Vergrendeld: D-pad Rechts om te ontgrendelen"
+# Shown on: 3DS
+ammo_refilled = "Munitie aangevuld"
+# Shown on: 3DS
+debrief_not_saved = "De jacht is niet opgeslagen."
+# Shown on: 3DS
+# Arguments: {0} = {:}
+debrief_saved = "Opgeslagen. Score {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+debrief_survived = "Overleefd tot golf {0}"
+# Shown on: 3DS
+debrief_died = "Je bent gestorven. Niets opgeslagen."
+# Shown on: 3DS
+debrief_forfeited = "Jacht opgegeven. Niets opgeslagen."
+# Shown on: 3DS
+exit_hint_menu = "A = ja   B = hoofdmenu"
+# Shown on: 3DS
+exit_hint_no = "A = ja   B = nee"
+# Shown on: 3DS
+leave_title = "De jacht verlaten?"
+# Shown on: 3DS
+restart_hint = "Y = herstart (jacht wordt niet opgeslagen)"
+# Shown on: 3DS
+status_menu_restart = "A/B: menu  Y: herstart"
+# Shown on: 3DS
+status_leave = "Stoppen? A ja, B nee, Y herstart"
+# Shown on: 3DS
+# Arguments: {0} = {score:}
+saved_score = "Opgeslagen. Score {0}"
+# Shown on: 3DS
+# Arguments: {0} = {score:}
+not_saved_score = "Nog niet opgeslagen. Score {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:}
+survived_kills = "Overleefd tot golf {0}, {1} gedood"
+# Shown on: Wii U
+gear_camouflage = "Camouflage"
+# Shown on: Wii U
+gear_radar = "Radar"
+# Shown on: Wii U
+gear_cover_scent = "Maskeergeur"
+# Shown on: Wii U
+gear_double_ammo = "Dubbele munitie"
+# Shown on: Wii U
+gear_night_vision = "Nachtzicht (150)"
+# Shown on: Wii U
+gear_flashlight = "Zaklamp (15)"
+# Shown on: Wii U
+gear_key_cover_scent = "Maskeergeur"
+# Shown on: Wii U
+gear_key_double_ammo = "Dubbele Munitie"
+# Shown on: Wii U
+time_dawn = "Dageraad"
+# Shown on: Wii U
+time_day = "Dag"
+# Shown on: Wii U
+time_night = "Nacht"
+# Shown on: Wii U
+err_night_points = "Niet genoeg punten voor nachtuitrusting"
+# Shown on: Wii U
+err_pick_weapon = "Kies een wapen"
+# Shown on: Wii U
+err_pick_animal = "Kies minstens één dier om op te jagen"
+# Shown on: Wii U
+err_island = "Niet toegestaan op dit eiland"
+# Shown on: Wii U
+err_pick_weapon_observer = "Kies een wapen, of Waarnemersstand"
+# Shown on: Wii U
+err_too_many = "Te veel dieren voor één jacht: kies er minder"
+# Shown on: Wii U
+loading = "Jacht laden..."
+# Shown on: Wii U
+setup_title = "Jacht instellen"
+# Shown on: Wii U
+setup_area = "JACHT INSTELLEN // GEBIED"
+# Shown on: Wii U
+setup_targets = "JACHT INSTELLEN // DOELWITTEN"
+# Shown on: Wii U
+setup_gear = "JACHT INSTELLEN // WAPENS & UITRUSTING"
+# Shown on: Wii U
+tab_animals = "Dieren"
+# Shown on: Wii U
+tab_area_caps = "GEBIED"
+# Shown on: Wii U
+tab_targets_caps = "DOELWITTEN"
+# Shown on: Wii U
+# width limit
+tab_gear_caps = "UITRUSTING"
+# Shown on: Wii U
+tab_area = "Gebied"
+# Shown on: Wii U
+tab_gear = "Wapens & uitrusting"
+# Shown on: Wii U
+tranq_half = "Verdoving (half)"
+# Shown on: Wii U
+tranq = "Verdoving"
+# Shown on: Wii U
+observer = "Waarnemersstand"
+# Shown on: Wii U
+button_hunt = "Jagen!"
+# Shown on: Wii U
+summary_observer = "waarnemer"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+summary_weapons = "{0} wapen{1}"
+# Shown on: Wii U
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}, {4} = {:}
+summary_line = "{0} - {1} - {2} dinosauriër{3} - {4}"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {k:.2}
+earnings = "{0}  //  OPBRENGST x{1}"
+# Shown on: Wii U
+# width limit
+hint_setup = "A: kies   B: terug   L/R: pagina   +: start de jacht"
+# Shown on: Wii U
+# width limit
+hint_setup_caps = "A: KIES   B: TERUG   L/R: PAGINA   +: START"
+# Shown on: Wii U
+help_night_vision = "Nachtuitrusting. Rechter stick zet nachtzicht aan/uit. Kost 150 ptn."
+# Shown on: Wii U
+help_flashlight = "Nachtuitrusting. Linker stick zet zaklamp aan/uit. Kost 15 ptn."
+# Shown on: Wii U
+death_title = "Je bent gedood"
+# Shown on: Wii U
+death_subtitle = "Je jacht is voorbij"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+death_stats = "Schoten {0}   Trofeeën {1}"
+# Shown on: Wii U
+button_restart = "Jacht herstarten"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+hud_night_vision = "Nachtzicht {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+hud_flashlight = "Zaklamp {0}"
+# Shown on: Wii U
+notice_locked = "Vergrendeld: Y om eerst te ontgrendelen"
+# Shown on: Wii U
+tv_tab_areas = "GEBIEDEN"
+# Shown on: Wii U
+# Arguments: {0} = {number:}
+area_fallback = "Gebied {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+weapon_fallback = "Wapen {0}"
+# Shown on: Wii U
+# Arguments: {0} = {score:}, {1} = {bonus:}
+kill_points_night = "+{0} punten (nacht +{1}%)"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+evacuation = "{0}   {1} seconden over"
+# Shown on: Wii U
+leaving = "Jacht verlaten..."
+# Shown on: Wii U
+# width limit
+exit_prompt = "Jacht verlaten?   A: ja   B: nee   Y: herstart"
+# Shown on: Wii U
+# width limit
+paused_3 = "Gepauzeerd   D-pad Rechts: hervat   +: stop"
+# Shown on: Wii U
+hint_zr = "ZR "
+# Shown on: Wii U
+hint_fire_2 = "Vuur   "
+# Shown on: Wii U
+hint_zl = "ZL "
+# Shown on: Wii U
+hint_holster_2 = "Berg op   "
+# Shown on: Wii U
+hint_y = "Y "
+# Shown on: Wii U
+hint_next_gun_2 = "Volg. wapen   "
+# Shown on: Wii U
+hint_x = "X "
+# Shown on: Wii U
+hint_call_2 = "Lokroep   "
+# Shown on: Wii U
+hint_down = "Omlaag "
+# Shown on: Wii U
+hint_animal = "Dier   "
+# Shown on: Wii U
+hint_a = "A "
+# Shown on: Wii U
+hint_jump = "Spring   "
+# Shown on: Wii U
+hint_b = "B "
+# Shown on: Wii U
+hint_sprint = "Sprint   "
+# Shown on: Wii U
+hint_up = "Omhoog "
+# Shown on: Wii U
+hint_crouch = "Hurk   "
+# Shown on: Wii U
+hint_r = "R "
+# Shown on: Wii U
+hint_map = "Kaart   "
+# Shown on: Wii U
+hint_plus = "+ "
+
+[survival]
+# Shown on: PC, Android
+survive = "OVERLEEF"
+# Shown on: PC, Android, 3DS
+classic = "KLASSIEK"
+# Shown on: PC, Android, 3DS
+modded = "MODS"
+# Shown on: PC, Android
+hardcore = "HARDCORE"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+best_wave = "Beste golf: {0}"
+# Shown on: PC, Android
+mount_ravan = "Mount Ravan"
+# Shown on: PC, Android
+wave_animals = "Golfdieren"
+# Shown on: PC, Android
+shotgun_only = "Alleen jachtgeweer"
+# Shown on: PC, Android
+random_dangerous = "Willekeurig, gevaarlijk"
+# Shown on: PC, Android
+classic_survival = "KLASSIEKE OVERLEVING"
+# Shown on: PC, Android
+modded_survival = "GEMODDE OVERLEVING"
+# Shown on: PC, Android
+hardcore_survival = "HARDCORE OVERLEVING"
+# Shown on: PC, Android
+survival_click_to_change_the_kind = "Overleving (klik om modus te wisselen)."
+# Shown on: PC, Android
+waves_of_dangerous_animals_picked = "Golven gevaarlijke dieren, willekeurig"
+# Shown on: PC, Android
+at_random_come_for_you_more_each = "gekozen, komen op je af, elke golf"
+# Shown on: PC, Android
+wave_in_mount_ravan_s_ravine_health = "meer, in het ravijn van Mount Ravan. Leven"
+# Shown on: PC, Android
+ammunition_come_back_between_waves = "en munitie herstellen tussen de golven."
+# Shown on: PC, Android
+free_no_trophies_or_score = "Gratis; geen score, alleen kills."
+# Shown on: PC, Android
+budget_twice_cheapest_attacker_10_pe = "Budget: 2x goedkoopste aanvaller; +10%/ronde."
+# Shown on: PC, Android
+classic_base_game_animals_only = "Klassiek: alleen dieren uit basisspel."
+# Shown on: PC, Android
+modded_all_eligible_installed_animal = "Mods: alle geschikte geïnstalleerde dieren."
+# Shown on: PC, Android
+flight_plan_filed_survival_zone = "> VLUCHTPLAN INGEDIEND: OVERLEVINGSZONE"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+protocol = "> PROTOCOL: {0}"
+# Shown on: PC, Android
+no_extraction_scheduled = "> GEEN EXTRACTIE GEPLAND"
+# Shown on: PC, Android
+dropship_departing = "> DROPSHIP VERTREKT..."
+# Shown on: PC, Android, Wii U
+get_ready = "Maak je klaar"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:}
+wave = "Golf {0}"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:}
+kills = "Kills: {0}"
+# Shown on: PC, Android
+survival_needs_a_loaded_animal_t = "Overleving vereist een geladen aanvallend dier"
+# Shown on: PC, Android, 3DS
+survival_needs_a_weapon = "Overleving vereist een wapen"
+classic_survival_2 = "Klassieke overleving"
+modded_survival_2 = "Gemodde overleving"
+hardcore_survival_2 = "Hardcore overleving"
+no_eligible_animal_fits_this = "Geen geschikt dier past in dit golfbudget"
+no_scripted_wave_has_an = "Geen gescripte golf heeft een dier in dit spel"
+survival_spawn_blocked_retrying = "Spawn geblokkeerd; opnieuw proberen"
+# Arguments: {0} = {n:}, {1} = {:}
+wave_points = "Golf {0} ({1} punten)"
+# Arguments: {0} = {n:}
+wave_2 = "Golf {0}"
+# Shown on: 3DS
+pick_title = "Welke overleving?"
+# Shown on: 3DS
+tap_elsewhere = "Tik elders om terug te gaan"
+# Shown on: 3DS
+default_summary = "Overleving: Mount Ravan, daglicht, shotgun"
+# Shown on: 3DS
+err_attacker = "Overleving vereist een aanvallend dier"
+# Shown on: 3DS
+err_no_dangerous = "Geen gevaarlijk dier past"
+# Shown on: 3DS
+focus_classic = "Standaarddieren; menuprijzen, +10% per golf"
+# Shown on: 3DS
+focus_modded = "Alle geschikte dieren; menuprijzen, +10%/golf"
+# Shown on: 3DS
+err_area = "Overleving vereist een gebied"
+# Shown on: Wii U
+kind_classic = "Klassiek"
+# Shown on: Wii U
+kind_modded = "Mods"
+# Shown on: Wii U
+help_classic = "Standaarddieren. Budget start op 2x de goedkoopste aanvaller; +10% per ronde."
+# Shown on: Wii U
+help_modded = "Alle geschikte dieren. Budget start op 2x de goedkoopste aanvaller; +10% per ronde."
+# Shown on: Wii U
+err_no_dangerous_2 = "Geen gevaarlijke dieren beschikbaar voor overleving"
+# Shown on: Wii U
+err_too_many = "Te veel dieren in dit spel voor overleving"
+# Shown on: Wii U
+err_needs_area = "Overleving vereist een gebied en een wapen"
+# Shown on: Wii U
+loading = "Overleving laden..."
+# Shown on: Wii U
+setup_title = "Kies overlevingsmodus"
+# Shown on: Wii U
+setup_select = "OVERLEVING // SELECTEER"
+# Shown on: Wii U
+tab_waves = "Golven"
+# Shown on: Wii U
+# width limit
+summary_fixed = "Mount Ravan-ravijn - daglicht - alleen shotgun"
+# Shown on: Wii U
+# width limit
+hint_select = "A: start gekozen modus   B: terug"
+# Shown on: Wii U
+# width limit
+hint_select_caps = "A: START GEKOZEN MODUS   B: TERUG"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+kind_title = "{0} overleving"
+# Shown on: Wii U
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}
+death_stats = "Overleefd tot golf {0}   Schoten {1}   Kills {2}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+ended_wave = "Overleving gestopt bij golf {0}"
+# Shown on: Wii U
+# Arguments: {0} = {wave:}, {1} = {kills:}, {2} = {:}
+ended_notice = "Overleving gestopt bij golf {0}, {1} kill{2}"
+# Shown on: Wii U
+# width limit
+exit_prompt = "Overleving stoppen?  A: ja  B: nee  Y: herstart"
+
+[missions]
+# Shown on: PC, Android
+no_gear = "GEEN UITRUSTING"
+# Shown on: PC, Android
+locked_clear_every_easy_mission = "VERGRENDELD: VOLTOOI ALLE MAKKELIJKE MISSIES"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+locked_complete_first = "VERGRENDELD: VOLTOOI EERST {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+unlock_pts = "ONTGRENDEL {0} PTN"
+# Shown on: PC, Android
+free = "GRATIS"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:02}
+best = "BESTE {0}:{1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+pts = "{0} PTN"
+# Shown on: PC, Android
+# Arguments: {0} = {:.1}
+m = "{0} M"
+done = "KLAAR"
+# Shown on: PC, Android, 3DS
+easy = "MAKKELIJK"
+# Shown on: PC, Android, 3DS
+hard = "MOEILIJK"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+unlock_for_pts_account = "ONTGRENDEL VOOR {0} PTN   (ACCOUNT {1})"
+# Shown on: PC, Android
+# Arguments: {0} = {mark:}
+hide_next_time = "{0} NIET MEER TONEN"
+# Shown on: PC, Android
+unlock = "ONTGRENDEL"
+# Shown on: PC, Android
+cancel = "ANNULEREN"
+# Shown on: PC, Android
+no_kills_to_make = "Geen trofeeën nodig"
+# Shown on: PC, Android
+no_time_limit = "Geen tijdslimiet"
+# Shown on: PC, Android
+no_exit_the_kills_end_it = "Geen uitgang: trofeeën beëindigen het"
+exit_open = "Uitgang: open"
+# Shown on: PC, Android
+exit_once_the_kills_are_met = "Uitgang: opent na trofeeën"
+any_of_its_animals = "een van zijn dieren"
+# Arguments: {0} = {who:}, {1} = {:}, {2} = {:}
+kill_who = "Jaag op {0}: {1}/{2}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+time_of = "Tijd {0} van {1}"
+# Arguments: {0} = {:}
+gear = "Uitrusting: {0}"
+mission_complete = "Missie voltooid"
+time_is_up = "De tijd is om"
+kills_none_needed = "Trofeeën: geen"
+# Arguments: {0} = {:}, {1} = {:}
+time_of_2 = "Tijd: {0} van {1}"
+time_no_limit = "Tijd: geen limiet"
+# Arguments: {0} = {:}, {1} = {:}
+entries_exits = "Ingangen {0}  Uitgangen {1}"
+any = "elke"
+# Arguments: {0} = {:}
+guns = "Wapens: {0}"
+exit_shut_until_the_kills = "Uitgang: dicht tot trofeeën behaald"
+# Shown on: 3DS
+lock_easy_first = "VOLTOOI EERST DE MAKKELIJKE"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+lock_requires = "VEREIST {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+need_points = "{0} PUNTEN NODIG"
+# Shown on: 3DS
+# Arguments: {0} = {f:}
+keep_points = "BEWAAR {0} PUNTEN VOOR JACHT"
+# Shown on: 3DS
+not_saved = "NOG NIET OPGESLAGEN, HERHAAL"
+# Shown on: 3DS
+cannot_start = "KAN HIER NIET STARTEN"
+# Shown on: 3DS
+too_much = "TE ZWAAR VOOR DEZE CONSOLE"
+# Shown on: 3DS
+header = "DHC-OS // MISSIES"
+# Shown on: 3DS
+none_here = "GEEN MISSIES HIER"
+# Shown on: 3DS
+no_image = "GEEN BEELD BESCHIKBAAR"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:02}
+done_time = "KLAAR {0}:{1}"
+# Shown on: 3DS
+status_failed = "MISLUKT"
+# Shown on: 3DS
+status_not_done = "NIET KLAAR"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:02}
+limit_time = "LIMIET {0}:{1}"
+# Shown on: 3DS
+no_time_limit_2 = "GEEN TIJDSLIMIET"
+# Shown on: 3DS
+any_2 = "ELKE"
+# Shown on: 3DS
+kill_label = "JACHT"
+# Shown on: 3DS
+carry_label = "DRAGEN"
+# Shown on: 3DS
+title = "MISSIES"
+# Shown on: 3DS
+none_on_tab = "GEEN OP DIT TABBLAD"
+# Shown on: 3DS
+l_back = "L TERUG"
+# Shown on: 3DS
+up = "OMHOOG"
+# Shown on: 3DS
+down = "OMLAAG"
+# Shown on: 3DS
+locked = "VERGRENDELD"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}
+unlock_for = "ONTGRENDEL: {0} PTN"
+# Shown on: 3DS
+a_unlock = "A  ONTGRENDEL"
+# Shown on: 3DS
+b_cancel = "B  ANNULEREN"
+# Shown on: 3DS
+button_mission = "Missie"
+# Shown on: Wii U
+button_back = "TERUG"
+# Shown on: Wii U
+err_too_many = "Te veel dieren in deze missie voor een jacht"
+# Shown on: Wii U
+header_2 = "Missies"
+# Shown on: Wii U
+tab_easy = "Makkelijk"
+# Shown on: Wii U
+tab_hard = "Moeilijk"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+points = "Punten: {0}"
+# Shown on: Wii U
+none = "geen"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+done_time_2 = "KLAAR  {0}"
+# Shown on: Wii U
+lock_easy_first_2 = "Voltooi eerst alle makkelijke missies"
+# Shown on: Wii U
+# Arguments: {0} = {id:}
+lock_requires_2 = "Vereist missie {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+unlock_cost = "Ontgrendel voor {0} ptn"
+# Shown on: Wii U
+failed = "MISLUKT: probeer opnieuw"
+# Shown on: Wii U
+open = "Open"
+# Shown on: Wii U
+back = "Terug"
+# Shown on: Wii U
+# width limit
+hint = "A: spelen/ontgrendelen  B: terug  L/R: makkelijk/moeilijk  Omhoog/Omlaag: rijen"
+# Shown on: Wii U
+unlock_title = "Ontgrendel deze missie"
+# Shown on: Wii U
+# Arguments: {0} = {cost:}, {1} = {score:}
+unlock_cost_line = "Kost {0} punten van jouw {1}"
+# Shown on: Wii U
+hide_next = "Volgende keer verbergen  (X)"
+# Shown on: Wii U
+button_unlock = "Ontgrendel (A)"
+# Shown on: Wii U
+button_cancel = "Annuleren (B)"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+complete = "Missie voltooid in {0}"
+# Shown on: Wii U
+# width limit
+failed_notice = "Missie mislukt: probeer opnieuw via Missies"
+
+[multiplayer]
+# Shown on: PC, Android
+c2rs_hunt = "C2RS-jacht"
+# Shown on: PC, Android
+pick_a_lan_host_or_enter_an_address = "Kies een LAN-host of voer een adres in."
+# Shown on: PC, Android
+# Arguments: {0} = {why:}
+multiplayer_unavailable = "Multiplayer niet beschikbaar: {0}."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+lan_discovery_unavailable = "LAN-detectie niet beschikbaar: {0}"
+# Shown on: PC, Android
+hunter = "Jager"
+# Shown on: PC, Android
+# Arguments: {0} = {port:}
+hosting_on_port = "Hosten op poort {0}."
+# Shown on: PC, Android
+connecting_as_hunter = "Verbinden als jager..."
+# Shown on: PC, Android
+connecting_as_observer = "Verbinden als waarnemer..."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+host_error = "Hostfout: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+lobby_remote_hunters = "Lobby ({0} andere jagers)"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+hunter_error = "Jagerfout: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {msg:}
+session_ended = "Sessie beëindigd: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}, {1} = {:.0}, {2} = {:.1}
+hunter_rtt_ms_loss = "Jager: {0} - RTT {1}ms, verlies {2}%"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}
+hunter_2 = "Jager: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+observer_error = "Waarnemerfout: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}, {1} = {:.0}, {2} = {:.1}
+observer_rtt_ms_loss = "Waarnemer: {0} - RTT {1}ms, verlies {2}%"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}
+observer = "Waarnemer: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+chat_failed = "Chat mislukt: {0}"
+# Shown on: PC, Android
+refreshing_lan_hosts = "LAN-hosts vernieuwen..."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+connect_failed = "Verbinden mislukt: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+host_failed = "Hosten mislukt: {0}"
+# Shown on: PC, Android
+left_session = "Sessie verlaten."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+start_hunt_failed = "Jacht starten mislukt: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+hunter_is_ready = "jager {0} is klaar"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+hunter_is_not_ready = "jager {0} is niet klaar"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+ready_failed = "Klaarmelden mislukt: {0}"
+# Shown on: PC, Android
+multiplayer = "MULTIPLAYER"
+# Shown on: PC, Android
+join_lan = "DEELNEMEN / LAN"
+# Shown on: PC, Android
+host = "HOST"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:.0}, {2} = {:.0}
+ms = "{0} ({1}ms {2}%)"
+# Shown on: PC, Android
+invalid_address_expected_ip_or_ip_po = "Ongeldig adres (verwacht IP of IP:POORT)."
+# Shown on: PC, Android
+lan_sessions = "LAN-SESSIES"
+# Shown on: PC, Android
+refresh = "VERNIEUWEN"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}, {4} = {:}
+text = "{0}  |  {1}  |  {2}/{3}  |  {4}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+incompatible_host_protocol = "Incompatibele host (protocol {0})"
+# Shown on: PC, Android
+no_lan_hosts_found_yet = "Nog geen LAN-hosts gevonden."
+# Shown on: PC, Android
+address = "ADRES"
+# Shown on: PC, Android
+password = "WACHTWOORD"
+# Shown on: PC, Android
+join_hunt = "DOE MEE"
+# Shown on: PC, Android
+observe = "KIJKEN"
+# Shown on: PC, Android
+session_name = "SESSIENAAM"
+# Shown on: PC, Android
+udp_port = "UDP-POORT"
+# Shown on: PC, Android
+start_host = "START HOST"
+# Shown on: PC, Android
+session_lobby = "SESSIELOBBY"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+hunters = "JAGERS ({0})"
+# Shown on: PC, Android
+ready = "[KLAAR]"
+# Shown on: PC, Android
+text_2 = "[...]"
+# Shown on: PC, Android
+chat = "CHAT"
+# Shown on: PC, Android
+start_hunt = "START JACHT"
+# Shown on: PC, Android
+ready_on = "KLAAR (AAN)"
+# Shown on: PC, Android
+ready_2 = "KLAAR"
+# Shown on: PC, Android
+waiting = "WACHTEN"
+# Shown on: PC, Android
+leave = "VERLATEN"
+# Shown on: PC, Android
+tap = "Tik"
+# Shown on: PC, Android
+press = "Druk"
+# Shown on: PC, Android
+# Arguments: {0} = {press:}, {1} = {:}
+press_again_to = "{0} opnieuw om te {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+failed_e = "Mislukt: {0}"
+# Shown on: PC, Android
+kick = "verwijderen"
+# Shown on: PC, Android
+ban = "verbannen"
+# Shown on: PC, Android
+players = "JAGERS"
+# Shown on: PC, Android
+players_f6_close_pgup_pgdn_f7_mu = "JAGERS (F6 sluiten, PgUp/PgDn, F7 dempen, F8 verwijderen, F9 verbannen)"
+# Shown on: PC, Android
+no_other_players = "Geen andere jagers"
+# Shown on: PC, Android
+unmute = "DEMPEN UIT"
+# Shown on: PC, Android
+mute = "DEMPEN"
+# Shown on: PC, Android
+kick_2 = "VERWIJDER"
+# Shown on: PC, Android
+ban_2 = "VERBAN"
+# Shown on: PC, Android
+sure = "ZEKER?"
+# Shown on: PC, Android
+supply_bag_collected_ammunition = "Voorraadtas opgepakt: munitie aangevuld"
+# Shown on: PC, Android
+supply_drop_called_walk_to_the_b = "Voorraaddrop opgeroepen: loop naar de tas"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+no_supply_drop_e = "Geen voorraaddrop: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {cells:}
+evacuation_only_at_an_extraction = "Evacuatie alleen bij een extractiepunt ({0} vakjes weg)"
+# Shown on: PC, Android
+a_creature = "een wezen"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+supply_bag_0_cells = "Voorraadtas: {0} vakjes"
+# Shown on: PC, Android
+evacuated_waiting_for_the_others = "GEËVACUEERD - wachten op de anderen (tik: verlaten)"
+# Shown on: PC, Android
+evacuated_waiting_for_the_others_2 = "GEËVACUEERD - wachten op de anderen (Enter: verlaten)"
+# Shown on: PC, Android
+scoreboard_f2_close = "SCOREBORD (F2: sluiten)"
+# Shown on: PC, Android
+tap_2 = "tik"
+# Shown on: PC, Android
+enter = "Enter"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {leave:}
+hunt_over_leave_leave = "JACHT VOORBIJ - {0} ({1}) - {2}: verlaten"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+winner = "Winnaar: {0}"
+# Shown on: PC, Android
+# width limit
+player = "JAGER"
+# Shown on: PC, Android
+# width limit
+score = "SCORE"
+# Shown on: PC, Android
+# width limit
+trophies = "TROFEEËN"
+# Shown on: PC, Android
+# width limit
+ping = "PING"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+watching_name_or_tap_left_right = "Kijken naar {0}   ,  .  of tik links / rechts: wisselen"
+# Shown on: PC, Android
+no_one_left_to_watch = "Niemand meer om te bekijken"
+# Shown on: PC, Android
+net = "NET!"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+the_helicopter_is_not_back_yet_s = "de helikopter is nog niet terug ({0} s)"
+# Shown on: PC, Android
+observers_cannot_call_supplies = "waarnemers kunnen geen voorraden oproepen"
+# Shown on: PC, Android
+only_the_host_moderates = "alleen de host modereert"
+# Shown on: PC, Android
+host_session_closed = "Hostsessie gesloten"
+sessions_refuse_mods_and_add = "sessies weigeren mods en add-ons"
+sessions_refuse_script_mods = "sessies weigeren scriptmods"
+sessions_refuse_balance_files = "sessies weigeren balansbestanden"
+# Shown on: PC, Android
+you = "Jij"
+# Shown on: PC, Android
+verb_darted = "verdoofde"
+# Shown on: PC, Android
+verb_killed = "velde"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {verb:}, {2} = {:}, {3} = {:}
+kill_line = "{0} {1} {2} (+{3})"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+killed_by_creature = "{0} werd gedood door een wezen"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+evacuating = "{0} wordt geëvacueerd"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+evacuated = "{0} is geëvacueerd"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+died = "{0} is overleden"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+called_call = "{0} riep een {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+called_supply_drop = "{0} riep een voorraaddrop op"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+supply_picked_up = "{0} pakte de voorraadtas op"
+# Shown on: PC, Android
+body_collected = "Een lichaam wordt opgehaald"
+# Shown on: PC, Android
+reason_host_ended = "De host heeft de jacht beëindigd"
+# Shown on: PC, Android
+reason_time_up = "De tijd is om"
+# Shown on: PC, Android
+reason_no_hunter = "Er is geen jager meer over"
+# Shown on: PC, Android
+# Arguments: {0} = {id:}
+mismatch_dinosaur = "dinosaurus {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {id:}, {1} = {mine:}
+mismatch_weapon_yours = "wapen {0} (jouw: {1})"
+# Shown on: PC, Android
+# Arguments: {0} = {id:}
+mismatch_weapon = "wapen {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {more:}
+mismatch_more = " en nog {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {shown:}, {1} = {more:}
+recipe_mismatch = "Ander recept dan de host: {0}{1}. Gebruik het recept van de host om deel te nemen."
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_muted = "{0} gedempt"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_unmuted = "{0} demping opgeheven"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_kicked = "{0} verwijderd"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_banned = "{0} verbannen"
+# Shown on: PC, Android
+join_refused_mod_policy = "kan niet deelnemen door modbeleid"
+# Shown on: PC, Android
+# Arguments: {0} = {player:}
+hunter_fallback_name = "Jager {0}"
+# Shown on: PC, Android
+system_sender = "MELDING"
+# Shown on: PC, Android
+observer_mode = "Modus"
+
+[settings]
+# Shown on: PC, Android, 3DS, Wii U
+language = "Taal"
+# Shown on: PC, Android, 3DS, Wii U. Under the language row; the row applies at the next start.
+language_restart = "Wordt van kracht bij de volgende start van het spel."
+# Shown on: PC, Android
+aggressiveness = "Agressiviteit"
+# Shown on: PC, Android, 3DS
+density = "Dichtheid"
+# Shown on: PC, Android, 3DS
+sensitivity = "Gevoeligheid"
+# Shown on: PC, Android
+measurement = "Maateenheden"
+# Shown on: PC, Android, Wii U
+metric = "Metrisch"
+# Shown on: PC, Android
+us = "VS"
+blood = "Bloed"
+# Shown on: PC, Android
+death_animation = "Doodsanimatie"
+# Shown on: PC, Android, Wii U
+all_dinos_huntable = "Alle dino's bejaagbaar"
+# Shown on: PC, Android
+allow_all_dinos_to_be_trophies = "Alle dino's als trofee toestaan"
+# Shown on: PC, Android
+total_number_of_secret_dinos_on_map = "Dino's zonder verg./geheim op kaart"
+# Shown on: PC, Android
+dynamic_time = "Dynamische tijd"
+# Shown on: PC, Android
+pitch_black_night = "Pikdonkere nacht"
+# Shown on: PC, Android
+map_puts_the_gun_away = "Kaart bergt wapen op"
+multi_ammo = "Multi-munitie"
+# Shown on: PC, Android, Wii U
+advanced_observer_mode = "Uitgebreide kijkmodus"
+# Shown on: PC, Android
+water_animals_on_radar = "Waterdieren op radar"
+# Shown on: PC, Android, Wii U
+show_secret_dinosaurs_on_radar = "Zonder verg./geheim op radar"
+# Shown on: PC, Android
+fire_reloads_when_empty = "Schieten herlaadt bij leeg"
+# Shown on: PC, Android
+pause_weapon_call_pickers = "Pauze bij wapen-/lokmenu"
+# Shown on: PC, Android
+remember_last_hunt = "Laatste jacht onthouden"
+# Shown on: PC, Android
+hide_hud_menu_only = "HUD verbergen (alleen menu)"
+# Shown on: PC, Android
+crosshair_dot = "Richtpunt"
+# Shown on: PC, Android
+kill_confirmation = "Trofeeweergave"
+# Shown on: PC, Android
+disable_tranq_notice = "Geen verdovingsstempel"
+# Shown on: Android
+high_end_view_experimental = "Hoge weergave (experimenteel)"
+# Shown on: PC
+high_end_view = "Hoge weergave"
+# Shown on: PC, Android
+modern_graphics = "Moderne graphics"
+# Shown on: PC, Android
+benchmark = "Benchmark"
+# Shown on: PC, Android
+n_3d_shadows = "3D-schaduwen"
+# Shown on: Android
+resolution = "Resolutie"
+# Shown on: PC, Android
+view_range = "Zichtbereik"
+# Shown on: PC, Android
+render_distance = "Renderafstand"
+# Shown on: PC, Android
+brightness = "Helderheid"
+# Shown on: PC, Android
+foliage_distance = "Begroeiingsafstand"
+# Shown on: PC, Android
+mobile_radar = "Mobiele radar"
+# Shown on: PC, Android
+map_where_you_look = "Kaart: kijkrichting"
+# Shown on: PC, Android
+map_zoom_pan = "Kaart zoomen / schuiven"
+# Shown on: PC, Android
+teleport_map = "Teleporteren (kaart)"
+# Shown on: PC, Android
+pretty_underwater_view = "Mooi onderwaterzicht"
+# Shown on: PC, Android
+original_underwater_fog = "Originele onderwatermist"
+# Shown on: PC, Android
+classic_texture_filter = "Klassiek textuurfilter"
+# Shown on: PC, Android
+off = "Uit"
+# Shown on: PC, Android
+on = "Aan"
+# Shown on: PC, Android
+bounded_fleeing = "Begrensd vluchten"
+# Shown on: PC, Android
+animated_waves = "Bewegende golven"
+# Shown on: PC, Android
+water_depth_tint = "Waterdieptetint"
+# Shown on: PC, Android
+sun_and_moon_glow = "Zon- en maangloed"
+# Shown on: PC, Android
+pretty_water = "Mooi water"
+# Shown on: PC, Android
+sun_through_fog = "Zon door mist"
+# Shown on: PC, Android
+desaturated_night = "Ontverzadigde nacht"
+# Shown on: PC, Android
+underwater_effects = "Onderwatereffecten"
+# Shown on: PC, Android
+mouse_sensitivity = "Muisgevoeligheid"
+# Shown on: PC, Android
+reverse_mouse = "Muis omkeren"
+# Shown on: PC, Android, Wii U
+button_hints = "Knoptips"
+# Shown on: PC, Android
+controls = "Besturing"
+# Shown on: PC, Android
+forward = "Vooruit"
+# Shown on: PC, Android
+backward = "Achteruit"
+# Shown on: PC, Android
+look_up = "Omhoog kijken"
+# Shown on: PC, Android
+look_down = "Omlaag kijken"
+# Shown on: PC, Android
+turn_left = "Links draaien"
+# Shown on: PC, Android
+turn_right = "Rechts draaien"
+# Shown on: PC, Android
+fire = "Schieten"
+# Shown on: PC, Android
+get_weapon = "Wapen pakken"
+# Shown on: PC, Android
+step_left = "Stap links"
+# Shown on: PC, Android
+step_right = "Stap rechts"
+# Shown on: PC, Android
+strafe = "Zijwaarts"
+# Shown on: PC, Android
+jump = "Springen"
+# Shown on: PC, Android
+run = "Rennen"
+# Shown on: PC, Android
+crouch = "Hurken"
+# Shown on: PC, Android
+call = "Lokken"
+# Shown on: PC, Android
+change_call = "Lokroep wisselen"
+# Shown on: PC, Android
+binoculars = "Verrekijker"
+# Shown on: PC
+hide_hud = "HUD verbergen"
+# Shown on: PC
+dismiss_kill_card = "Trofeekaart sluiten"
+# Shown on: PC
+flashlight_beam = "Zaklamp"
+# Shown on: PC
+swap_ammo_stop_time = "Munitie wisselen / tijd stop"
+# Shown on: PC
+fly_observer = "Vliegen (kijker)"
+# Shown on: PC
+reload_rack = "Herladen / Doorladen"
+# Shown on: PC
+map = "Kaart"
+# Shown on: PC
+call_ship_escape = "Schip roepen / Esc"
+# Shown on: PC
+dodge_knife = "Ontwijken (mes)"
+# Shown on: PC, Android
+off_selected_dinos_only = "Uit (alleen gekozen dino's)"
+# Shown on: Android
+get_game_from_pc = "Spel ophalen van PC"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+click_again_remove = "Nogmaals klikken: verwijder {0}"
+# Shown on: PC, Android
+remove_unlocked_trophies = "Ontgrendelde trofeeën wissen"
+# Shown on: PC, Android
+press_a_button = "druk op een knop..."
+# Shown on: PC, Android
+press_a_key = "druk op een toets..."
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+click_again_to_start = "Nogmaals klikken om te starten: {0}"
+# Shown on: PC, Android
+game = "SPEL"
+# Shown on: PC, Android
+controls_2 = "BESTURING"
+# Shown on: PC, Android
+video = "VIDEO"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {count:}
+text = "{0}: {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {pct:}
+text_2 = "{0}: {1}%"
+# Shown on: PC, Android
+click_again_to_start_2 = "Nogmaals klikken om te starten"
+# Shown on: PC, Android
+press_a_button_2 = "Druk op een knop..."
+# Shown on: PC, Android
+press_a_key_2 = "Druk op een toets..."
+# Shown on: PC, Android
+reset_to_defaults = "[STANDAARD HERSTELLEN]"
+# Shown on: PC, Android
+keyboard_bind_keys_controller_choose = "Toetsenbord: toetsen binden. Controller: kies wat elke knop doet."
+# Shown on: PC, Android
+how_readily_the_animals_attack = "Hoe snel de dieren aanvallen."
+# Shown on: PC, Android
+how_many_animals_a_hunt_puts_on_the = "Hoeveel dieren een jacht op de kaart zet."
+# Shown on: PC, Android
+how_fast_the_view_turns_in_a_hunt = "Hoe snel het zicht draait tijdens een jacht."
+# Shown on: PC, Android
+metric_or_us_units_for_lengths_and_w = "Metrische of VS-eenheden voor maten en gewichten."
+# Shown on: PC, Android
+blood_sprays_and_trails = "Bloedspetters en bloedsporen."
+# Shown on: PC, Android
+the_camera_around_a_dead_hunter_off = "Camera rond een dode jager; uit: zwart scherm."
+# Shown on: PC, Android
+a_kill_of_a_land_ambient_with_a_trop = "Achtergronddieren op land met trofeeplekken tellen als trofee. Bewaarde trofeeën blijven."
+# Shown on: PC, Android
+lists_roaming_add_on_animals_in_the = "Toont rondzwervende add-on-dieren in de jachtopstelling."
+# Shown on: PC, Android
+unpicked_huntable_animals_on_the_map = "Dieren zonder vergunning / geheim op kaart; 0: geen."
+# Shown on: PC, Android
+a_day_and_night_cycle_in_the_hunt_wi = "Een dag- en nachtcyclus in de jacht, met nachtuitrusting."
+# Shown on: PC, Android
+without_night_vision_the_night_is_ne = "Zonder nachtzicht is de nacht bijna pikzwart."
+# Shown on: PC, Android
+opening_the_map_holsters_the_weapon = "De kaart openen bergt eerst het wapen op."
+# Shown on: PC, Android
+with_the_tranquilizer_asks_for_half = "Vraagt bij het verdovingsgeweer om halve of volle pijlen."
+# Shown on: PC, Android
+observing_teleport_fly_and_stop_time = "Kijkmodus: teleporteren, vliegen en tijd stoppen."
+# Shown on: PC, Android
+fish_and_mosasaurus_kinds_show_on_th = "Vissen en Mosasaurus-soorten tonen op de radar."
+# Shown on: PC, Android
+off_default_the_original_s_radar_on = "Uit (standaard): originele radar. Aan: ongemarkeerde bejaagbare dieren tonen blauw."
+# Shown on: PC, Android
+on_the_night_time_survival_this_game = "Aan: de nachtelijke overlevingsmodus van dit spel. Uit: verborgen."
+# Shown on: PC, Android
+fire_reloads_an_empty_weapon_that_ne = "Schieten herlaadt een leeg wapen dat herladen moet worden."
+# Shown on: PC, Android
+the_aim_drifts_as_in_the_pc_game_ctr = "Het richtpunt beweegt zoals in de PC-versie; Ctrl of stickklik houdt de adem in."
+# Shown on: PC, Android
+off_bullet_pictures_on_a_count_both = "Uit: kogelicoontjes; aan: een teller. Beide linksboven."
+# Shown on: PC, Android
+hides_the_radar_ammunition_hints_and = "Verbergt radar, munitie, tips en berichten tijdens een jacht. Esc (of menutab) opent het menu."
+# Shown on: PC, Android
+what_a_kill_shows_in_a_hunt_nothing = "Trofeeweergave: niets, melding (punten/afstand, 6s), of plaquette (20s). C of tik sluit deze."
+# Shown on: PC, Android
+leaves_the_red_tranquilized_stamp_of = "Verbergt het rode Verdoofd-stempel op trofeeplaquettes."
+# Shown on: PC, Android
+a_small_dot_at_the_middle_of_the_vie = "Een klein puntje in het midden van het beeld. Verborgen met de HUD."
+# Shown on: PC, Android
+mirrors_the_touch_controls_for_the_l = "Spiegelt de aanraakbediening voor linkshandigen."
+# Shown on: PC, Android
+left_the_button_replaces_binoculars = "Links: knop vervangt verrekijker. Tik onderaan: korte tik schiet. Op wapen: knop bij het wapen."
+# Shown on: PC, Android
+a_quick_tap_on_the_look_area_jumps = "Een snelle tik op het kijkgebied laat je springen."
+# Shown on: PC, Android
+how_fast_a_finger_drag_turns_the_vie = "Hoe snel een vingerbeweging het zicht draait; het midden is standaard."
+# Shown on: PC, Android
+inverts_the_touch_look_on_top_of_rev = "Keert het aanraakkijken om, bovenop Muis omkeren."
+# Shown on: PC, Android
+the_drawn_touch_buttons_colour_dhc_o = "Kleur van de aanraakknoppen: volgt DHC OS of een eigen kleur. Geldt vanaf de volgende jacht."
+# Shown on: PC, Android
+the_hunt_waits_while_a_picker_is_ope = "De jacht wacht terwijl een keuzemenu openstaat."
+# Shown on: PC, Android
+the_hunt_setup_starts_from_the_last = "De jachtopstelling start met de keuzes van de vorige jacht."
+# Shown on: PC, Android
+how_far_the_hunt_s_view_reaches_befo = "Hoe ver het zicht in de jacht reikt voor de mist."
+# Shown on: PC, Android
+extends_drawing_past_the_original_vi = "Breidt tekenen uit voorbij het originele zichtbereik."
+# Shown on: PC, Android
+the_hunt_s_brightness = "De helderheid van de jacht."
+# Shown on: PC, Android
+how_far_trees_and_rocks_are_drawn_as = "Hoe ver bomen en rotsen als 3D-modellen worden getekend."
+# Shown on: PC, Android
+the_map_in_the_mobile_game_s_style = "De kaart in de stijl van de mobiele game."
+# Shown on: PC, Android
+the_map_shows_which_way_you_face = "De kaart toont welke kant je op kijkt."
+# Shown on: PC, Android
+zoom_the_map_with_the_wheel_drag_to = "Zoom op de kaart met het wiel, sleep om te verschuiven."
+# Shown on: PC, Android
+travel_to_a_marker_on_the_map_with_a = "Reis naar een punt op de kaart, met wachttijd."
+# Shown on: PC, Android
+the_whole_map_in_view_for_faster_mac = "De hele kaart in beeld; voor snellere computers."
+# Shown on: PC, Android
+fog_and_tint_in_the_water_s_colour_u = "Mist en tint in de kleur van het water onder water."
+# Shown on: PC, Android
+underwater_fog_thickens_with_depth_a = "Onderwatermist wordt dikker met de diepte, zoals origineel."
+# Shown on: PC, Android
+sharp_unfiltered_textures_as_softwar = "Scherpe, ongefilterde texturen, zoals softwarerendering."
+# Shown on: PC, Android
+animals_cast_shadows_on_the_ground = "Dieren werpen schaduwen op de grond."
+# Shown on: PC, Android
+scared_animals_stay_inside_the_map_a = "Geschrokken dieren blijven binnen de kaart en stoppen op tijd."
+# Shown on: Android
+lower_draws_fewer_pixels_and_runs_fa = "Lager tekent minder pixels en loopt sneller."
+# Shown on: PC, Android
+optional_looks_each_off_by_default = "Optionele effecten, standaard allemaal uit."
+# Shown on: PC, Android
+a_swell_on_open_water = "Deining op open water."
+# Shown on: PC, Android
+under_water_colours_darken_with_dept = "Onder water worden kleuren donkerder met de diepte."
+# Shown on: PC, Android
+halos_around_the_sun_and_moon = "Gloedringen rond de zon en maan."
+# Shown on: PC, Android
+the_water_mirrors_the_world_costs_fr = "Het water spiegelt de wereld; kost framerate."
+# Shown on: PC, Android
+fog_glows_towards_the_sun = "Mist gloeit richting de zon."
+# Shown on: PC, Android
+a_greyer_darker_night_without_night = "Een grijzere, donkerdere nacht zonder nachtzicht."
+# Shown on: PC, Android
+a_blue_underwater_view = "Een blauw onderwaterzicht."
+# Shown on: PC, Android
+how_fast_the_mouse_turns_the_view = "Hoe snel de muis het zicht draait."
+# Shown on: PC, Android
+inverts_the_mouse_s_up_and_down = "Keert omhoog en omlaag van de muis om."
+# Shown on: PC, Android
+shows_the_buttons_in_the_hunt_and_th = "Toont de knoppen tijdens de jacht en de voorbereiding."
+# Shown on: PC, Android
+no_unlocked_trophies_in_the_room = "Geen ontgrendelde trofeeën in de kamer."
+# Shown on: PC, Android
+removes_the_1_unlocked_trophy_after = "Verwijdert 1 ontgrendelde trofee (vraagt bevestiging)."
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+removes_the_unlocked_trophies_after = "Verwijdert {0} ontgrendelde trofeeën (vraagt bevestiging)."
+# Shown on: PC, Android
+one_map_at_day_dawn_and_night_about = "Eén kaart bij dag, ochtend en nacht, ca. 1 minuut. Druk tweemaal om te starten."
+# Shown on: PC, Android
+three_maps_at_day_dawn_and_night_abo = "Drie kaarten bij dag, ochtend en nacht, ca. 5 minuten. Druk tweemaal om te starten."
+# Shown on: PC, Android
+# Arguments: {0} = {action:}
+select_then_press_the_controller_but = "{0}: selecteer, druk dan op de controllerknop."
+# Shown on: PC, Android
+# Arguments: {0} = {action:}
+select_then_press_the_new_key_or_mou = "{0}: selecteer, druk dan op de nieuwe toets of muisknop."
+# Shown on: PC, Android
+system_options = "SYSTEEMOPTIES"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tabs_d_pad_move_left_righ = "[B] TERUG  [L]/[R] TABS  D-PAD: KIES, L/R: WIJZIG  [A] OK"
+# Shown on: PC, Android
+# width limit
+esc_back_1_4_tab_tabs_arrows_move_an = "[ESC] TERUG  1-4/TAB: TABS  PIJLEN: KIES/WIJZIG  ENTER: OK"
+# Shown on: PC, Android
+remove_unlocked_trophies_2 = "ONTGRENDELDE TROFEEËN WISSEN"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+trophies_to_remove = "TE WISSEN TROFEEËN: {0}"
+# Shown on: PC, Android
+locked_trophies_stay_this_cannot_be = "Vergrendelde trofeeën blijven. Dit kan niet ongedaan worden."
+# Shown on: PC, Android
+y_remove = "[Y] WISSEN"
+# Shown on: PC, Android
+n_keep = "[N] HOUDEN"
+# Shown on: PC, Android
+tap_again = "Tik nogmaals"
+# Shown on: PC, Android
+press_again = "Druk nogmaals"
+# Shown on: Android
+download_a_game_from_the_pc_launcher = "Download een spel via de PC-launcher in je netwerk."
+# Shown on: PC, Android
+press_a_button_3 = "DRUK OP EEN KNOP"
+# Shown on: PC, Android
+press_a_key_3 = "DRUK OP EEN TOETS"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+for = "VOOR: {0}"
+# Shown on: PC, Android
+on_the_controller = "Op de controller."
+# Shown on: PC, Android
+a_mouse_button_works_too = "Een muisknop werkt ook."
+# Shown on: PC, Android
+cancel = "ANNULEREN"
+# Shown on: PC, Android
+tap_cancel = "TIK ANNULEREN"
+# Shown on: PC, Android
+b_cancels = "[B] ANNULEERT"
+# Shown on: PC, Android
+esc_cancels = "ESC ANNULEERT"
+# Shown on: PC, Android
+hunt = "JACHT"
+# Shown on: PC, Android
+dhc_os = "DHC OS"
+# Shown on: PC, Android
+the_settings_could_not_open = "De instellingen konden niet worden geopend."
+# Shown on: PC, Android
+touch_lefty_layout = "Aanraking: linkshandig"
+# Shown on: PC, Android
+touch_fire_button = "Aanraking: vuurknop"
+# Shown on: PC, Android
+touch_tap_to_jump = "Aanraking: tik om te springen"
+# Shown on: PC, Android
+touch_look_speed = "Aanraking: kijksnelheid"
+# Shown on: PC, Android
+touch_invert_look = "Aanraking: kijk omkeren"
+# Shown on: PC, Android
+touch_button_colour = "Aanraking: knopkleur"
+# Shown on: PC, Android, Wii U
+dhc_os_colour = "DHC OS-kleur"
+# Shown on: PC, Android
+green = "Groen"
+# Shown on: PC, Android
+orange = "Oranje"
+# Shown on: PC, Android
+red = "Rood"
+# Shown on: PC, Android
+purple = "Paars"
+# Shown on: PC, Android
+blue = "Blauw"
+# Shown on: PC, Android
+left = "Links"
+# Shown on: PC, Android
+tap_lower_screen = "Tik onderste scherm"
+# Shown on: PC, Android
+on_weapon = "Op wapen"
+# Shown on: PC, Android
+up_and_down = "Omhoog en omlaag"
+# Shown on: PC, Android
+left_and_right = "Links en rechts"
+# Shown on: PC, Android
+both = "Beide"
+# Shown on: PC, Android
+keyboard = "Toetsenbord"
+# Shown on: PC, Android
+controller = "Controller"
+# Shown on: PC, Android
+none = "Geen"
+# Shown on: PC, Android
+kill_notice = "Trofeemelding"
+# Shown on: PC, Android
+trophy_plaque = "Trofeeplaquette"
+# Shown on: PC, Android
+low = "Laag"
+# Shown on: PC, Android
+standard = "Standaard"
+# Shown on: PC, Android
+high = "Hoog"
+# Shown on: PC, Android, 3DS
+shadows = "Schaduwen"
+# Shown on: PC, Android
+resolution_scale = "Resolutieschaal"
+# Shown on: PC, Android
+high_end_view_2 = "Hoge weergave"
+# Shown on: PC, Android
+overhauled_graphics = "Vernieuwde graphics"
+# Shown on: 3DS
+tab_game = "Spel"
+# Shown on: 3DS
+tab_hunt = "Jacht"
+# Shown on: 3DS
+tab_system = "Systeem"
+# Shown on: 3DS
+game_aggressive = "Agressief"
+# Shown on: 3DS
+toggle_death_anim = "Doodsanim."
+# Shown on: 3DS
+toggle_mobile_map = "Mobiele kaart"
+# Shown on: 3DS, Wii U
+toggle_teleport = "Teleporteren"
+# Shown on: 3DS
+toggle_hints = "Tips"
+# Shown on: 3DS
+toggle_dhc_terminal = "DHC-terminal"
+# Shown on: 3DS
+toggle_all_dinos = "Alle dino's"
+# Shown on: 3DS
+# width limit
+toggle_secret_radar = "Zonder verg./geh."
+# Shown on: 3DS
+toggle_test_points = "Testpunten"
+# Shown on: 3DS
+toggle_adv_observer = "Uitg. kijker"
+# Shown on: 3DS
+focus_stealth_crouch = "Sluiphurken: draaien van 3DS richt"
+# Shown on: 3DS
+focus_shadows_on = "Eenvoudige schaduwen onder dieren"
+# Shown on: 3DS
+focus_shadows_off = "Geen schaduwen onder dieren"
+# Shown on: 3DS, Wii U
+shadows_ask_title = "Schaduwen tonen"
+# Shown on: 3DS
+shadows_ask_warn_1 = "Kan prestatieproblemen geven"
+# Shown on: 3DS
+shadows_ask_warn_2 = "in grotere gemodde spellen."
+# Shown on: 3DS
+shadows_ask_continue = "Doorgaan?"
+# Shown on: 3DS
+ask_yes = "A: Ja"
+# Shown on: 3DS
+ask_no = "B: Nee"
+# Shown on: 3DS
+focus_teleport = "Tik op kaart in jacht; 5 s, dan 1 min."
+# Shown on: 3DS
+focus_dhc_terminal = "DHC OS-terminal: L/R pagina's, A kiest"
+# Shown on: 3DS
+focus_dhc_hexagon = "Het zeshoekmenu"
+# Shown on: 3DS
+focus_tranq = "Verdoving: half scherp/pijlen, of alles"
+# Shown on: 3DS
+focus_observe = "Kijken: teleporteer, vlieg, tijd stop"
+# Shown on: 3DS
+# width limit
+focus_test_points = "Test: onbeperkte punten (eigen save)"
+# Shown on: 3DS
+focus_points = "Punten: de score van de jager"
+# Shown on: 3DS
+focus_secret_radar = "Zonder verg./geheim op radar: blauw"
+# Shown on: 3DS
+# width limit
+focus_radar_original = "Originele radar: alleen gemarkeerd"
+# Shown on: 3DS
+focus_all_dinos = "Zwervende add-ons staan in de lijst"
+# Shown on: 3DS
+focus_all_dinos_maps = "Zwervende add-ons: op hun kaarten"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+crouch_value = "Hurken: {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+gyro_value = "Gyro-richting: {0}%"
+# Shown on: 3DS
+# Arguments: {0} = {name:}
+colour_value = "Kleur: {0}"
+# Shown on: 3DS
+value_on = "AAN"
+# Shown on: 3DS
+value_off = "UIT"
+# Shown on: 3DS
+# Arguments: {0} = {unlocked:}
+clear_again = "Nogmaals: wis {0}"
+# Shown on: 3DS
+clear_trophies = "Trofeeën wissen"
+# Shown on: 3DS
+dpad_tabs = "D-Pad: tabs"
+# Shown on: 3DS
+help_game_opts = "Agressief / Dichtheid / Gevoeligheid:"
+# Shown on: 3DS
+help_crouch = "Hurken: ZL (New 3DS); L inhouden (tik=spring);"
+# Shown on: 3DS
+help_gyro = "Gyro-richting: hoeveel 3DS draaien richt"
+# Shown on: 3DS
+help_blood = "Bloed / Doodsanimatie"
+# Shown on: 3DS
+help_mobile_map = "Mobiele kaart: kaartstijl van telefoongame"
+# Shown on: 3DS
+help_teleport = "Teleport: tik op de kaart in een jacht"
+# Shown on: 3DS
+help_multi_ammo = "Multi-munitie: scherpe en verdovingspijlen"
+# Shown on: 3DS
+help_adv_observer = "Uitg. kijker: teleport, vlieg, tijd stop"
+# Shown on: 3DS
+help_hints = "Tips: de besturing tijdens een jacht"
+# Shown on: 3DS
+help_all_dinos = "Alle dino's: zwervende add-ons getoond"
+# Shown on: 3DS
+help_run_speed = "Rensnelheid, bijdieren, 3DS-vriendelijk,"
+# Shown on: 3DS
+help_stealth = "sluipen en vluchten stel je in voor elke"
+# Shown on: 3DS
+help_hunt_page = "jacht, op de optiepagina."
+# Shown on: 3DS
+help_dhc = "DHC: de DinoHunt Corp terminalstijl"
+# Shown on: 3DS
+help_shadows = "Schaduwen: simpele schaduw onder elk dier;"
+# Shown on: 3DS
+help_test_points = "Testpunten: onbeperkte punten; de save"
+# Shown on: 3DS
+help_clear_trophies = "Trofeeën wissen: tik tweemaal om alle"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+focus_ambient_max = "Zoveel als geheugen toelaat, max {0}"
+# Shown on: 3DS
+focus_ambient_off = "Geen achtergronddieren"
+# Shown on: 3DS
+focus_notice_near = "Dieren merken je van dichterbij op"
+# Shown on: 3DS
+focus_see_full = "Dieren zien je op volle 76 vakjes"
+# Shown on: 3DS
+focus_sprites_on = "Bomen als sprites: snellere bossen"
+# Shown on: 3DS
+focus_sprites_off = "Bomen als modellen dichtbij"
+# Shown on: 3DS
+# width limit
+focus_flee_map = "Dieren blijven op kaart (experimenteel)"
+# Shown on: 3DS
+focus_flee_original = "Geschrokken dieren vluchten als origineel"
+# Shown on: 3DS
+focus_crouch_toggle = "Hurken schakelt; draai 3DS om te richten"
+# Shown on: 3DS
+focus_crouch_held = "Hurken zolang ingedrukt"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+not_saved = "instellingen niet opgeslagen: {0}"
+# Shown on: 3DS
+crouch_zl = "ZL"
+# Shown on: 3DS
+crouch_hold_l = "L inhouden"
+# Shown on: 3DS
+crouch_dpad_up = "D-Pad omhoog"
+# Shown on: Wii U
+header = "Instellingen"
+# Shown on: Wii U
+run_speed = "Rensnelheid dino's"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+run_speed_value = "<  {0}%  >"
+# Shown on: Wii U
+# width limit
+run_speed_desc = "Vertraagt elke soort evenveel. 100% is het origineel."
+# Shown on: Wii U
+ambient = "Achtergronddieren"
+# Shown on: Wii U
+ambient_desc = "De kleine dieren die geen punten opleveren."
+# Shown on: Wii U
+dynamic_time_2 = "Dynamische tijd (experimenteel)"
+# Shown on: Wii U
+# width limit
+dynamic_time_desc = "Dag naar nacht: 30 min.; nacht naar dag: 30 min. Benaderende verlichting."
+# Shown on: Wii U
+blood_desc = "Bloedspetters en de sporen van gewonde dieren."
+# Shown on: Wii U
+death_camera = "Doodscamera"
+# Shown on: Wii U
+death_camera_desc = "Uit: direct naar het herstartscherm als je sterft."
+# Shown on: Wii U
+units = "Dierbeschrijvingen"
+# Shown on: Wii U
+units_us = "VS-eenheden"
+# Shown on: Wii U
+units_desc = "Maten en gewichten in de dierbeschrijvingen."
+# Shown on: Wii U
+map_look = "Kaartweergave"
+# Shown on: Wii U
+map_mobile = "Mobiel"
+# Shown on: Wii U
+map_original = "Origineel"
+# Shown on: Wii U
+# width limit
+map_look_desc = "Mobiel: geel kader, ring en zichtkegel. Origineel: de stippelring van de PC."
+# Shown on: Wii U
+# width limit
+teleport_desc = "Tik een plek op de GamePad-kaart, dan Teleport: 5 s, daarna 1 min. wachten. Niet in survival."
+# Shown on: Wii U
+hints_desc = "De jachtbesturing onderaan het tv-scherm."
+# Shown on: Wii U
+# width limit
+multi_ammo_desc = "Met verdovingsgeweer: half scherp en half pijlen (D-pad links wisselt), of alleen pijlen."
+# Shown on: Wii U
+# width limit
+advanced_observer_desc = "Kijkmodus met onbeperkt teleporteren, vliegen (D-pad links) en tijd stoppen (Y)."
+# Shown on: Wii U
+bounded_flee = "Begrensd vluchten (experimenteel)"
+# Shown on: Wii U
+# width limit
+bounded_flee_desc = "Dieren blijven op de kaart en stoppen na ca. 24 vakjes of 20 s. Uit: het origineel."
+# Shown on: Wii U
+dhc_look = "DHC OS-uiterlijk"
+# Shown on: Wii U
+# width limit
+dhc_look_desc = "De groene fosforkleuren van de DinoHunt Corp-terminal. Uit: originele menukleuren."
+# Shown on: Wii U
+dhc_colour_desc = "De kleur van DHC OS: groen, oranje, rood, paars of blauw."
+# Shown on: Wii U
+logging = "Logging inschakelen"
+# Shown on: Wii U
+# width limit
+logging_desc = "Voor ontwikkelaars: schrijft log- en timingbestanden naar de SD-kaart (kan stotteren)."
+# Shown on: Wii U
+# width limit
+shadows_desc = "Een schaduw onder elk dier, zoals op de PC. Kan prestaties verlagen in grote mods."
+# Shown on: Wii U
+# width limit
+secret_radar_desc = "Aan: ongemarkeerde bejaagbare en verborgen mod-dieren tonen blauw. Uit: originele radar."
+# Shown on: Wii U
+all_huntable_desc = "Add-ons die alleen op hun eigen kaarten zwerven staan ook in de dierenlijst."
+# Shown on: Wii U
+# width limit
+hint = "A: wijzigen   Links/Rechts: rensnelheid   B: terug (opgeslagen)"
+# Shown on: Wii U
+shadows_dialog_body = "Kan prestatieproblemen geven in grotere gemodde spellen."
+# Shown on: Wii U
+logging_dialog_title = "Weet je het zeker?"
+# Shown on: Wii U
+logging_dialog_body = "Alleen voor ontwikkelaars."
+# Shown on: Wii U
+logging_dialog_detail = "Schrijft tijdens het spelen naar de SD-kaart en kan haperingen veroorzaken."
+
+[trophy_room]
+weight_tonnes_us = "{0}t"
+weight_tonnes = "{0}T"
+# Shown on: PC, Android
+locked_unlock_it_first = "Vergrendeld: eerst ontgrendelen"
+# Shown on: PC, Android
+no_free_stand_that_way = "Geen vrije sokkel die kant op"
+# Shown on: PC, Android
+yes = "Ja"
+# Shown on: PC, Android
+no = "Nee"
+# Shown on: PC, Android
+move = "< Verplaats"
+# Shown on: PC, Android
+move_2 = "Verplaats >"
+# Shown on: PC, Android
+remove = "Verwijder"
+# Shown on: PC, Android
+lock = "Vergrendel"
+# Shown on: PC, Android
+a_yes = "A  Ja"
+# Shown on: PC, Android
+b_no = "B  Nee"
+# Shown on: PC, Android
+y_yes = "Y  Ja"
+# Shown on: PC, Android
+n_no = "N  Nee"
+# Shown on: PC, Android
+left_move = "Links  Verplaats"
+# Shown on: PC, Android
+right_move = "Rechts  Verplaats"
+# Shown on: PC, Android
+x_remove = "X  Verwijder"
+# Shown on: PC, Android
+y_lock = "Y  Vergrendel"
+# Shown on: PC, Android
+move_3 = "[  Verplaats"
+# Shown on: PC, Android
+move_4 = "]  Verplaats"
+# Shown on: PC, Android
+r_remove = "R  Verwijder"
+# Shown on: PC, Android
+l_lock = "L  Vergrendel"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.2}
+n_2_ft = "{0}ft"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.1}
+n_1_ft = "{0}ft"
+# Shown on: PC, Android, Wii U
+locked = "  (vergrendeld)"
+# Shown on: PC, Android
+name = "Naam: "
+# Shown on: PC, Android
+weight = "Gewicht: "
+# Shown on: PC, Android
+length = "Lengte: "
+# Shown on: PC, Android
+weapon = "Wapen: "
+# Shown on: PC, Android
+score = "Score: "
+# Shown on: PC, Android
+range = "Afstand: "
+# Shown on: PC, Android
+area = "Gebied: "
+# Shown on: PC, Android
+date = "Datum: "
+# Shown on: PC, Android
+time = "Tijd: "
+# Shown on: PC, Android
+remove_this_trophy = "Deze trofee verwijderen?"
+# Shown on: PC, Android
+unlock_this_trophy = "Deze trofee ontgrendelen?"
+# Shown on: PC, Android
+lock_this_trophy_it_can_t_be_rem = "Trofee vergrendelen (niet te verwijderen)?"
+# Arguments: {0} = {:.1}, {1} = {:.0}
+t_ft = "{0}t {1}ft"
+# Arguments: {0} = {:}
+score_2 = "Score {0}"
+# Shown on: 3DS
+lowmem_sorry = "3DS-geheugenlimiet bereikt"
+# Shown on: 3DS
+lowmem_for = "voor de trofeeënkamer."
+# Shown on: 3DS
+lowmem_panic = "Laag-geheugenmodus is nu actief."
+# Shown on: 3DS
+lowmem_enabled = "Je kunt je trofeeën nog"
+# Shown on: 3DS
+lowmem_2d = "steeds bekijken als 2D-beelden"
+# Shown on: 3DS
+lowmem_3d = "in plaats van 3D-modellen."
+# Shown on: 3DS
+title = "Trofeeënkamer"
+# Shown on: 3DS
+press_a_continue = "Druk op A om door te gaan"
+# Shown on: 3DS
+list_title = "Jouw trofeeën"
+# Shown on: 3DS
+locked_2 = "Vergrendeld"
+# Shown on: 3DS
+# Arguments: {0} = {weight:}, {1} = {length:}
+weight_length = "Gewicht {0}   Lengte {1}"
+# Shown on: 3DS
+# Arguments: {0} = {weapon:}
+weapon_2 = "Wapen {0}"
+# Shown on: 3DS
+# Arguments: {0} = {range:}, {1} = {:}
+range_score = "Afstand {0}   Score {1}"
+# Shown on: 3DS
+# Arguments: {0} = {area:}
+area_2 = "Gebied {0}"
+# Shown on: 3DS
+# Arguments: {0} = {d:}, {1} = {m:}, {2} = {yr:}
+date_2 = "Datum {0}.{1}.{2}"
+# Shown on: 3DS
+walk_up = "Loop naar een trofee om deze te lezen."
+# Shown on: 3DS
+ask_remove = "Trofee verwijderen?  A ja, B nee"
+# Shown on: 3DS
+ask_unlock = "Trofee ontgrendelen?  A ja, B nee"
+# Shown on: 3DS
+ask_lock = "Vergrendelen (blijft staan)? A / B"
+# Shown on: 3DS
+controls = "L/R verpl.  Omlaag verw.  Rechts vergr."
+# Shown on: Wii U
+err_no_room = "Dit spel heeft geen trofeeënkamer"
+# Shown on: Wii U
+loading = "Trofeeënkamer openen..."
+# Shown on: Wii U
+# Arguments: {0} = {:.2}
+unit_t_us = "{0}t"
+# Shown on: Wii U
+# Arguments: {0} = {:.2}
+unit_t_metric = "{0}T"
+# Shown on: Wii U
+# Arguments: {0} = {:.2}
+unit_m_len = "{0}m"
+# Shown on: Wii U
+# Arguments: {0} = {:.1}
+unit_m_range = "{0}m"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {lock:}
+plaque_name = "Naam: \u0001{0}{1}"
+# Shown on: Wii U
+# Arguments: {0} = {weight:}, {1} = {len:}
+plaque_weight = "Gewicht: \u0001{0}  \u0001Lengte: \u0001{1}"
+# Shown on: Wii U
+# Arguments: {0} = {weapon:}, {1} = {:}
+plaque_weapon = "Wapen: \u0001{0}  \u0001Score: \u0001{1}"
+# Shown on: Wii U
+# Arguments: {0} = {range:}, {1} = {area:}
+plaque_range = "Afstand: \u0001{0}  \u0001Gebied: \u0001{1}"
+# Shown on: Wii U
+# Arguments: {0} = {date:}, {1} = {time:}
+plaque_date = "Datum: \u0001{0}  \u0001Tijd: \u0001{1}"
+# Shown on: Wii U
+ask_remove_2 = "Deze trofee verwijderen?   A: ja   B: nee"
+# Shown on: Wii U
+ask_unlock_2 = "Deze trofee ontgrendelen?   A: ja   B: nee"
+# Shown on: Wii U
+# width limit
+ask_lock_2 = "Trofee vergrendelen (niet te verwijderen)?  A: ja  B: nee"
+# Shown on: Wii U
+# width limit
+controls_2 = "ZL / ZR: verpl.  X: verw.  Y: vergr.  +: weg"
+# Shown on: Wii U
+leave = "+: trofeeënkamer verlaten"
+# Shown on: Wii U
+hint_lstick = "L-stick "
+# Shown on: Wii U
+hint_walk = "Lopen  "
+# Shown on: Wii U
+hint_rstick = "R-stick "
+# Shown on: Wii U
+hint_look = "Kijken "
+# Shown on: Wii U
+hint_plus = "+ "
+# Shown on: Wii U
+hint_leave = "Weg"
+
+[notices]
+# Shown on: PC, Android
+hunting_dinosaurs_is_dangerous_i_hun = "Op dinosaurussen jagen is gevaarlijk. Ik jaag"
+# Shown on: PC, Android
+risk_and_i_accept_the_reserve_s_rule = "op eigen risico en aanvaard de regels."
+# Shown on: PC, Android
+built_from_your_own_copy_of = "Gebouwd op basis van je eigen kopie van"
+# Shown on: PC, Android
+carnivores_tatem_games_action_forms = "Carnivores: Tatem Games, Action Forms"
+# Shown on: PC, Android
+this_port_c2rs = "Deze port: c2rs"
+# Shown on: PC, Android
+click_to_go_back = "Klik om terug te gaan"
+# Shown on: PC, Android
+dinohunt_corp_hunting_licence_and_li = "DINOHUNT CORP // JACHTVERGUNNING EN AANSPRAKELIJKHEID"
+# Shown on: PC, Android
+the_bearer_is_licensed_to_hunt_on_di = "De houder mag jagen op eilanden van DinoHunt Corp"
+# Shown on: PC, Android
+under_the_terms_of_the_permits_issue = "onder de voorwaarden van de verleende vergunningen."
+# Shown on: PC, Android
+the_animals_on_these_islands_are_wil = "De dieren op deze eilanden zijn wild en gevaarlijk."
+# Shown on: PC, Android
+dinohunt_corp_accepts_no_liability_f = "DinoHunt Corp aanvaardt geen aansprakelijkheid voor"
+# Shown on: PC, Android
+of_the_bearer_howsoever_caused_on_or = "letsel of overlijden, op of buiten de eilanden."
+# Shown on: PC, Android
+accept_these_terms_to_open_a_hunter = "Aanvaard deze voorwaarden om een jagerprofiel te openen."
+# Shown on: PC, Android
+tap_to_close = "Tik om te sluiten"
+# Shown on: PC
+ok = "OK"
+# Shown on: PC
+don_t_show_again = "Niet meer tonen"
+# Shown on: PC
+some_users_may_find_the_pc_menu = "Het pc-menu is gemaakt voor muis en toetsenbord. Voor aanraking kun je wisselen naar het Android-menu of DHC OS. Controllers worden ook ondersteund."
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+screenshot_saved_name = "Screenshot opgeslagen: {0}"
+# Shown on: PC, Android
+screenshot_failed = "Screenshot mislukt"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}, {1} = {:}
+could_not_write_name = "Kon {0} niet opslaan: {1}"
+# Arguments: {0} = {name:}, {1} = {why:}
+could_not_write = "Kon {0} niet schrijven: {1}"
+it_is_there_but_is = "het bestand bestaat maar is niet leesbaar"
+it_is_there_but_is_2 = "het bestand bestaat maar is geen tekst"
+the_save_is_not_damaged = "het opgeslagen bestand is niet beschadigd"
+save_file_damaged = "Opgeslagen bestand beschadigd"
+# Arguments: {0} = {name:}
+cannot_be_read = "{0} kan niet worden gelezen."
+nothing_will_be_saved_over = "Er wordt niets overheen opgeslagen."
+delete_it_to_start_a = "Verwijder het voor een nieuwe jager,"
+or_exit_and_back_it = "of sluit af en maak eerst een back-up."
+delete_the_damaged_save = "Beschadigd bestand verwijderen?"
+# Arguments: {0} = {name:}
+will_be_erased = "{0} wordt gewist."
+this_cannot_be_undone = "Dit kan niet ongedaan worden gemaakt."
+could_not_delete_the_save = "Kon het opgeslagen bestand niet verwijderen"
+# Arguments: {0} = {name:}, {1} = {why:}
+text = "{0}: {1}"
+a_delete = "A: Verwijderen"
+b_exit = "B: Afsluiten"
+a_yes_delete = "A: Ja, verwijderen"
+b_keep_it = "B: Bewaren"
+save_failed_still_trying = "Opslaan mislukt - nog bezig"
+# Arguments: {0} = {sav:}, {1} = {at:}
+a_recovery_copy_of_what = "een herstelkopie van wat niet is opgeslagen naar {0} staat in {1}"
+# Arguments: {0} = {sav:}, {1} = {why:}
+no_recovery_copy_of_what = "geen herstelkopie van wat niet is opgeslagen naar {0}: {1}"
+nothing_waits = "niets wacht"
+# Arguments: {0} = {why:}
+the_save_there_could_not = "Het bestand kon niet worden gelezen ({0}); controleer eerst de score."
+# Arguments: {0} = {why:}
+the_record_there_could_not = "Het record daar kon niet worden gelezen ({0})."
+it_is_not_a_readable = "het is geen leesbaar opgeslagen bestand"
+closing_with_something_not_saved = "afsluiten met niet-opgeslagen gegevens"
+an_earlier_write_is_still = "een eerdere schrijfopdracht wacht nog"
+# Arguments: {0} = {why:}
+error_could_not_save_the = "fout: kon jacht niet opslaan: {0}; bewaard, wordt opnieuw geprobeerd"
+the_unsaved_hunt_has_been = "de niet-opgeslagen jacht is opgeslagen"
+# Arguments: {0} = {:}
+only_the_lines_that_were = ": alleen de niet-opgeslagen regels; kopieer niet over {0}"
+there_is_nothing_to_copy = "er is niets om te kopiëren"
+# Arguments: {0} = {dir:}, {1} = {e:}
+text_2 = "{0}: {1}"
+there_is_nowhere_to_put = "er is geen plek om het te plaatsen"
+# Arguments: {0} = {at:}
+a_recovery_copy_was_moved = "een herstelkopie is verplaatst naar {0}"
+# Arguments: {0} = {name:}
+is_gone = "{0} is weg"
+no_files = "geen bestanden"
+c2rs_recovery_copy_progress_that = "c2rs-herstelkopie: voortgang die niet kon worden opgeslagen.\n"
+# Arguments: {0} = {:}, {1} = {:}
+hunter_score = "Jager: {0}\nScore: {1}\n"
+hunter_unknown_the_save_could = "Jager: onbekend (opgeslagen bestand onleesbaar)\n"
+# Arguments: {0} = {:}, {1} = {:}
+record_hunts_deployed_kills = "Statistieken: {0} jachten gestart, {1} kills\n"
+the_save_itself_had_nothing = "Het opgeslagen bestand zelf had niets nieuws te schrijven.\n"
+files_and_where_each_belongs = "Bestanden en waar elk thuishoort:\n"
+nothing_is_restored_automatically_read = "Niets wordt automatisch hersteld: lees \"Recovery copies\" in docs/PLAYING.md\n"
+first_so_an_old_copy = "eerst, zodat een oude kopie geen nieuwere voortgang vervangt.\n"
+no_free_number = "geen vrij nummer"
+# Arguments: {0} = {name:}, {1} = {e:}
+could_not_write_2 = "kon {0} niet schrijven: {1}"
+# Arguments: {0} = {why:}, {1} = {:}
+written = "{0} (geschreven: {1})"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+save_failed = "opslaan mislukt: {0}"
+# Shown on: 3DS
+no_sound = "geen geluid: dit pakket is zonder geluid gemaakt"
+# Shown on: Wii U
+no_game = "Geen spel gevonden op de SD-kaart"
+# Shown on: Wii U
+# width limit
+save_hint = "Trofeeën en score worden opgeslagen na een jacht (+, dan A)"
+# Shown on: Wii U
+hunt_not_saved = "De jacht is niet opgeslagen"
+# Shown on: Wii U
+trophy_room_saved = "Trofeeënkamer opgeslagen"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+hunt_saved = "Jacht opgeslagen: score {0}"
+# Shown on: Wii U
+# Arguments: {0} = {saved:}
+trophy_room_saved_fmt = "Trofeeënkamer {0}"
+# Shown on: Wii U
+# Arguments: {0} = {saved:}, {1} = {kills:}, {2} = {:}, {3} = {:}
+hunt_saved_fmt = "Jacht {0}: {1} kill{2}, score {3}"
+# Shown on: Wii U
+word_saved = "opgeslagen"
+# Shown on: Wii U
+word_not_saved_yet = "nog niet opgeslagen"
+# Shown on: Wii U
+# width limit
+save_unreadable = "Het bestand was onleesbaar bij het starten: controleer eerst de score."
+# Shown on: Wii U
+# Arguments: {0} = {path:}
+sd_card_place = "SD-kaart {0}"
+# Shown on: Wii U
+# Arguments: {0} = {at:}
+recovery_copy = "Nog niet opgeslagen. Herstelkopie: {0}"
+# Shown on: Wii U
+recovery_failed = "Niet opgeslagen en geen herstelkopie mogelijk"
+# Shown on: Wii U
+load_no_game = "geen spel geïnstalleerd"
+# Shown on: Wii U
+load_no_map = "de kaart kon niet worden geladen"
+# Shown on: Wii U
+load_no_animal = "geen te bejagen dier kon worden geladen"
+# Shown on: Wii U
+load_no_landing = "de kaart heeft geen landingsplaats"
+# Shown on: Wii U
+load_no_room = "er is geen ruimte om de dieren te plaatsen"
+# Shown on: Wii U
+load_no_weapon = "geen wapen kon worden geladen"
+# Shown on: Wii U
+load_no_attacker = "overleving heeft geen dier dat kan aanvallen"
+# Shown on: Wii U
+load_too_many = "te veel dieren voor een jacht, kies er minder"
+# Shown on: Wii U
+load_data = "de spelgegevens konden niet worden geladen"
+# Shown on: Wii U
+# Arguments: {0} = {why:}, {1} = {status:}
+load_failed = "De jacht kon niet starten: {0} ({1})"
+
+[common]
+# Shown on: PC, Android
+more = "MEER"
+# Shown on: PC, Android
+back = "TERUG"
+# Shown on: PC, Android
+go_back = "GA TERUG"
+# Shown on: PC, Android
+delete = "VERWIJDER"
+# Shown on: PC, Android
+cancel = "ANNULEER"
+# Shown on: PC, Android
+accept = "ACCEPTEER"
+# Shown on: PC, Android
+decline = "WEIGER"
+# Shown on: PC, Android
+yes = "JA"
+# Shown on: PC, Android
+no = "NEE"
+# Shown on: PC, Android
+ok = "OK"
+back_2 = "Terug"
+next = "Volgende"
+# Shown on: PC, Android
+select = "Selecteer"
+# Shown on: PC, Android
+backspace = "Backspace"
+# Shown on: PC, Android
+tab = "Tab"
+# Shown on: PC, Android
+enter = "Enter"
+# Shown on: PC, Android
+shift = "Shift"
+# Shown on: PC, Android
+ctrl = "Ctrl"
+# Shown on: PC, Android
+alt = "Alt"
+# Shown on: PC, Android
+caps_lock = "Caps Lock"
+# Shown on: PC, Android
+space = "Spatie"
+# Shown on: PC, Android
+page_up = "Page Up"
+# Shown on: PC, Android
+page_down = "Page Down"
+# Shown on: PC, Android
+end = "End"
+# Shown on: PC, Android
+home = "Home"
+# Shown on: PC, Android
+left = "Links"
+# Shown on: PC, Android
+up = "Omhoog"
+# Shown on: PC, Android
+right = "Rechts"
+# Shown on: PC, Android
+down = "Omlaag"
+# Shown on: PC, Android
+insert = "Insert"
+# Shown on: PC, Android
+delete_2 = "Delete"
+# Shown on: PC, Android
+num_0 = "Num 0"
+# Shown on: PC, Android
+num_1 = "Num 1"
+# Shown on: PC, Android
+num_2 = "Num 2"
+# Shown on: PC, Android
+num_3 = "Num 3"
+# Shown on: PC, Android
+num_4 = "Num 4"
+# Shown on: PC, Android
+num_5 = "Num 5"
+# Shown on: PC, Android
+num_6 = "Num 6"
+# Shown on: PC, Android
+num_7 = "Num 7"
+# Shown on: PC, Android
+num_8 = "Num 8"
+# Shown on: PC, Android
+num_9 = "Num 9"
+# Shown on: PC, Android
+num = "Num *"
+# Shown on: PC, Android
+num_10 = "Num +"
+# Shown on: PC, Android
+num_11 = "Num -"
+# Shown on: PC, Android
+num_12 = "Num ."
+# Shown on: PC, Android
+num_13 = "Num /"
+# Shown on: PC
+mouse1 = "Muis1"
+# Shown on: PC
+mouse2 = "Muis2"
+# Shown on: 3DS
+loading_menu = "het menu"
+# Shown on: 3DS
+loading = "Laden..."
+# Shown on: 3DS
+rank_beginner = "Beginner"
+# Shown on: 3DS
+rank_advanced = "Gevorderd"
+# Shown on: 3DS
+rank_expert = "Expert"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+loading_area = "gebied {0}"
+# Shown on: 3DS
+loading_rules = "regels (_RES.TXT)"
+# Shown on: 3DS
+loading_animals = "dieren"
+# Shown on: 3DS
+loading_weapons = "wapens"
+# Shown on: Wii U
+on = "Aan"
+# Shown on: Wii U
+off = "Uit"
+# Shown on: Wii U
+skip_hint = "Druk of tik: overslaan"
+# Shown on: Wii U
+continue = "Doorgaan?"
+# Shown on: Wii U
+yes_2 = "Ja"
+# Shown on: Wii U
+no_2 = "Nee"
+# Shown on: Wii U
+enable = "Inschakelen"
+# Shown on: Wii U
+cancel_2 = "Annuleren"
+# Shown on: Wii U
+main_menu = "Hoofdmenu"
+
+[dhc_os]
+# Shown on: PC, Android
+dhc_os_terminal = "DHC OS-terminal"
+# Shown on: PC, Android
+dhc_os_colour_theme = "DHC OS-kleurenthema"
+# Shown on: PC, Android
+dhc_os_3d_specimens = "DHC OS 3D-specimens"
+# Shown on: PC, Android
+dhc_os_crt_effects = "DHC OS CRT-effecten"
+# Shown on: PC, Android
+dhc_os_sounds = "DHC OS-geluiden"
+# Shown on: PC, Android
+dhc_os_large_menu_text = "DHC OS grote menutekst"
+# Shown on: PC, Android
+this_terminal_off_the_original_menus = "Deze terminal; uit: de originele menu's."
+# Shown on: PC, Android
+scanlines_vignette_and_noise_over_th = "Scanlijnen, vignet en ruis over de terminal."
+# Shown on: PC, Android
+the_terminal_s_beeps = "De piepjes van de terminal."
+# Shown on: PC, Android
+the_terminal_s_colour_green_orange_r = "De kleur van de terminal: groen, oranje, rood, paars of blauw."
+# Shown on: PC, Android
+field_guide_files_show_a_turning_3d = "Veldgidsdossiers tonen een draaiend 3D-model."
+# Shown on: PC, Android
+larger_text_and_buttons_for_small_sc = "Grotere tekst en knoppen voor kleine schermen (altijd aan op een telefoon)."
+# Shown on: PC, Android
+the_hunt_setup_as_a_carousel_prepara = "De jachtopstelling als carrouselvoorbereiding."
+dawn = "DAGERAAD"
+day = "DAG"
+night = "NACHT"
+# Shown on: PC, Android
+any_key_skip = "ELKE TOETS: OVERSLAAN"
+# Shown on: PC, Android
+# width limit
+esc_log_off_up_down_enter_1_9 = "[ESC] AFMELDEN   OMHOOG/OMLAAG  ENTER  1-9"
+# Shown on: PC, Android
+# width limit
+b_log_off_d_pad_move_a_select = "[B] AFMELDEN   D-PAD BEWEEG   [A] KIES"
+# Shown on: PC, Android
+# width limit
+esc_back_up_down_enter_1_3 = "[ESC] TERUG   OMHOOG/OMLAAG  ENTER  1-3"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_move_a_select = "[B] TERUG   D-PAD BEWEEG   [A] KIES"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_easy_hard_up_down_enter = "[ESC] TERUG   L/R MAKK.-MOEIL.   OMH./OML.  ENTER START"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tab_d_pad_move_a_start = "[B] TERUG   L/R TAB   D-PAD BEWEEG   [A] START"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_1_4_tabs_enter_pick_v_f = "[ESC] TERUG  L/R 1-4 TABS  ENTER KIES  V DOSSIER  T TIJD  F INZET"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_1_4_tabs_enter_pick_t_t = "[ESC] TERUG  L/R 1-4 TABS  ENTER KIES  T TIJD  F INZET"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tabs_a_pick_x_file_y_obse = "[B] TERUG  [L]/[R] TABS  [A] KIES  [X] DOSSIER  [Y] OBSERVER  [START] INZET"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tabs_a_pick_x_time_y_obse = "[B] TERUG  [L]/[R] TABS  [A] KIES  [X] TIJD  [Y] OBSERVER  [START] INZET"
+# Shown on: PC, Android
+esc_back_up_down_or_wheel_enter_open = "[ESC] TERUG   OMHOOG/OMLAAG of wiel  ENTER OPEN DOSSIER"
+# Shown on: PC, Android
+b_back_d_pad_move_a_open_file = "[B] TERUG   D-PAD BEWEEG   [A] OPEN DOSSIER"
+# Shown on: PC, Android
+# width limit
+type_to_search_backspace_erase_enter = "TYP OM TE ZOEKEN   BACKSPACE WIS   ENTER of ESC KLAAR"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_1_3_lists_search_k_kind = "[ESC] TERUG  L/R 1-3 LIJSTEN  / ZOEK  K SOORT  S STATUS  M KAART  X WIS  ENTER OPEN"
+# Shown on: PC, Android
+# width limit
+b_down_list_d_pad_left_right_move_a = "[B] / OMLAAG: LIJST  D-PAD L/R BEWEEG  [A] GEBRUIK"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_lists_a_open_lt_rt_page_u = "[B] TERUG  [L]/[R] LIJSTEN  [A] OPEN  [LT]/[RT] PAGINA  BOVENAAN OMHOOG: FILTERS"
+# Shown on: PC, Android
+# width limit
+esc_close_box_arrows_move_enter_show = "[ESC] SLUIT VAK  PIJLEN BEWEEG  ENTER TOON HUID  KLIK HUID  V SLUIT"
+# Shown on: PC, Android
+b_close_box_d_pad_move_a_show_skin_x = "[B] SLUIT VAK  D-PAD BEWEEG  [A] TOON HUID  [X] SLUIT"
+# Shown on: PC, Android
+# width limit
+esc_close_l_r_next_file_v_view_skins = "[ESC] SLUIT  L/R VOLGEND DOSSIER  V HUIDEN  OMH./OML. LINKS  ENTER OPEN"
+# Shown on: PC, Android
+# width limit
+b_close_d_pad_l_r_next_file_x_view_s = "[B] SLUIT  D-PAD L/R VOLG. DOSSIER  [X] HUIDEN  R-STICK DRAAI"
+# Shown on: PC, Android
+# width limit
+esc_close_l_r_next_file_up_down_skin = "[ESC] SLUIT  L/R VOLG. DOSSIER  OMH./OML. HUIDEN  ENTER TOON  wiel SCROLL"
+# Shown on: PC, Android
+# width limit
+b_close_d_pad_l_r_next_file_up_down = "[B] SLUIT  D-PAD L/R VOLG. DOSSIER, OMH./OML. HUIDEN  [A] TOON  R-STICK DRAAI"
+# Shown on: PC, Android
+# width limit
+esc_close_l_r_next_file_up_down_link = "[ESC] SLUIT  L/R VOLG. DOSSIER  OMH./OML. LINKS  ENTER OPEN  wiel SCROLL"
+# Shown on: PC, Android
+# width limit
+b_close_d_pad_l_r_next_file_up_down_2 = "[B] SLUIT  D-PAD L/R VOLG. DOSSIER, OMH./OML. LINKS  [A] OPEN  R-STICK DRAAI"
+# Shown on: PC, Android
+# width limit
+esc_close_file_l_r_next_file_up_down = "[ESC] SLUIT DOSSIER   L/R VOLG. DOSSIER   OMH./OML. of wiel  SCROLL"
+# Shown on: PC, Android
+# width limit
+b_close_file_d_pad_l_r_next_file_up = "[B] SLUIT DOSSIER   D-PAD L/R VOLG. DOSSIER, OMH./OML. SCROLL"
+# Shown on: PC, Android
+any_key_skip_esc_abort = "ELKE TOETS: OVERSLAAN   [ESC] AFBREKEN"
+# Shown on: PC, Android
+any_key_skip_b_abort = "ELKE TOETS: OVERSLAAN   [B] AFBREKEN"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+points_left = "PUNTEN OVER {0}"
+dinohunt_corp_dhc_os = "DINOHUNT CORP // DHC-OS"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+hunter = "JAGER: {0}"
+# Shown on: PC, Android
+not_logged_in = "NIET AANGEMELD"
+# Shown on: PC, Android
+back = "TERUG"
+# Shown on: PC, Android
+main_menu = "HOOFDMENU"
+beginner = "BEGINNER"
+advanced = "GEVORDERD"
+expert = "EXPERT"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+hunter_2 = "JAGER    {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+account_pts = "REKENING {0} PTS"
+# Shown on: PC, Android
+# Arguments: {0} = {rank:}
+rank = "RANG     {0}"
+# Shown on: PC, Android
+rules_recipe = "REGELS   RECEPT"
+# Shown on: PC, Android
+# Arguments: {0} = {islands:}
+islands_restricted = "EILANDEN {0} BEPERKT"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+licence_pts = "VERG.    {0} PTS"
+# Shown on: PC, Android
+rules_standard = "REGELS   STANDAARD"
+# Shown on: PC, Android
+plan_a_hunt_area_targets_arms_and_ge = "Plan een jacht: gebied, doelen, wapens en uitrusting."
+# Shown on: PC, Android
+the_same_setup_under_the_hardcore_ru = "Dezelfde opstelling onder hardcore-regels: krappere uitrusting, afzetpunt en ophaalzone."
+# Shown on: PC, Android
+survive_the_waves_of_animals = "Overleef de golven dieren."
+# Shown on: PC, Android
+host_or_join_a_multiplayer_hunt = "Host een multiplayer-jacht of doe mee."
+# Shown on: PC, Android
+fixed_challenges_with_a_set_loadout = "Vaste uitdagingen met vaste uitrusting: makkelijk, dan moeilijk."
+# Shown on: PC, Android
+the_specimen_database_every_animal_s = "De specimendatabase: elk dierdossier met jouw records."
+# Shown on: PC, Android
+how_permits_budgets_and_earnings_wor = "Hoe vergunningen, budgetten en opbrengsten werken."
+# Shown on: PC, Android
+visit_your_trophy_room = "Bezoek je trofeekamer."
+# Shown on: PC, Android
+game_video_and_control_settings = "Spel-, beeld- en besturingsinstellingen."
+# Shown on: PC, Android
+sign_in_as_another_hunter_register_o = "Meld aan als andere jager, registreer of verwijder er een."
+# Shown on: PC, Android
+the_original_menu_until_the_game_res = "Het originele menu, tot het spel opnieuw opstart."
+# Shown on: PC, Android
+leave_the_game = "Het spel verlaten."
+survival = "OVERLEVING"
+# Shown on: PC, Android
+loading = "LADEN..."
+hardcore_hunt = "HARDCORE-JACHT"
+# Shown on: PC, Android, 3DS
+restricted = "BEPERKT"
+nothing_on_file = "NIETS IN DOSSIER"
+# Arguments: {0} = {:}
+pts = "{0} PTS"
+# Shown on: PC, Android
+# Arguments: {0} = {score:}, {1} = {spent:}, {2} = {left:}
+account_permits_balance = "REKENING {0}   VERG. -{1}   SALDO {2}"
+# Shown on: PC, Android
+earnings_x1_00 = "OPBRENGST x1.00"
+# Shown on: PC, Android, 3DS
+# Arguments: {0} = {k:.2}
+earnings_x = "OPBRENGST x{0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+time_t = "TIJD: {0}  [T]"
+tranq = "VERD."
+# width limit
+observer = "OBSERVER"
+# Shown on: PC, Android
+# Arguments: {0} = {label:}, {1} = {:}, {2} = {:}
+text = "{0}: {1}  [{2}]"
+# Shown on: PC, Android
+on = "AAN"
+# Shown on: PC, Android
+off = "UIT"
+# Shown on: PC, Android
+f_deploy = "[F] INZETTEN"
+# Shown on: PC, Android
+tap_skip = "TIK: OVERSLAAN"
+# Shown on: PC, Android
+tap_a_key = "TIK EEN TOETS"
+# Shown on: PC, Android
+log_off = "< AFMELDEN"
+# Shown on: PC, Android
+close = "< SLUITEN"
+# Shown on: PC, Android
+back_2 = "< TERUG"
+# Shown on: PC, Android
+restricted_on_this_island = "BEPERKT OP DIT EILAND"
+# Shown on: PC, Android, 3DS
+issued = "UITGEGEVEN"
+insufficient_funds = "ONVOLDOENDE SALDO"
+# Shown on: PC, Android, 3DS
+available = "BESCHIKBAAR"
+log_off_2 = "AFMELDEN"
+# Shown on: PC, Android
+close_the_dinohunt_corp_terminal_and = "De DinoHunt Corp-terminal sluiten en het spel verlaten?"
+# Shown on: PC, Android
+your_account_and_trophies_are_saved = "Je account en trofeeën zijn opgeslagen."
+# Shown on: PC, Android
+y_log_off = "[Y] AFMELDEN"
+# Shown on: PC, Android
+n_stay = "[N] BLIJVEN"
+# Shown on: PC, Android
+y_accept = "[Y] ACCEPTEREN"
+# Shown on: PC, Android
+n_decline = "[N] WEIGEREN"
+# Shown on: PC, Android
+delete_hunter_record = "JAGERDOSSIER VERWIJDEREN"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+hunter_3 = "JAGER: {0}"
+# Shown on: PC, Android
+the_record_its_account_and_its_troph = "Het dossier, het account en de trofeeën worden gewist."
+# Shown on: PC, Android
+this_cannot_be_undone = "Dit kan niet ongedaan worden gemaakt."
+# Shown on: PC, Android
+y_delete = "[Y] VERWIJDEREN"
+# Shown on: PC, Android
+n_cancel = "[N] ANNULEREN"
+# Shown on: PC, Android
+esc_back = "[ESC] TERUG"
+# Shown on: PC, Android
+b_back = "[B] TERUG"
+# Shown on: PC, Android
+# width limit
+a_log_in_d_pad_select_x_delete_y_new = "[A] AANMELDEN   D-PAD KIES   [X] WIS   [Y] NIEUWE JAGER"
+# Shown on: PC, Android
+# width limit
+type_a_name_up_down_select_enter_log = "TYP NAAM   OMH./OML. KIES   ENTER AANMELDEN   DEL WIS"
+# Shown on: PC, Android
+hunter_authentication = "JAGERAUTHENTICATIE"
+hunter_records = "JAGERDOSSIERS"
+# Shown on: PC, Android
+new_hunter = "> + NIEUWE JAGER"
+# Shown on: PC, Android
+new_hunter_2 = "  + NIEUWE JAGER"
+# Shown on: PC, Android
+no_records_on_file = "GEEN DOSSIERS AANWEZIG"
+# Shown on: PC, Android
+hunter_id = "JAGER-ID"
+# Shown on: PC, Android
+record_found = "DOSSIER GEVONDEN"
+# Shown on: PC, Android
+logged_in_now = "NU AANGEMELD"
+# Shown on: PC, Android
+pick_new_hunter_to_type_a = "Kies NIEUWE JAGER om een"
+# Shown on: PC, Android
+hunter_id_2 = "jager-ID in te typen."
+# Shown on: PC, Android
+type_a_new_hunter_id_or_pick = "Typ een nieuwe jager-ID of kies"
+# Shown on: PC, Android
+a_record_on_the_left = "een dossier aan de linkerkant."
+# Shown on: PC, Android
+all_hunter_records_in_use = "ALLE JAGERDOSSIERS IN GEBRUIK"
+# Shown on: PC, Android
+delete_one_to_register = "Verwijder er een om te registreren."
+# Shown on: PC, Android
+new_hunter_3 = "NIEUWE JAGER"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+opening_account_pts = "Startsaldo: {0} PTS"
+# Shown on: PC, Android
+a_liability_waiver_follows = "Er volgt een aansprakelijkheidsverklaring."
+# Shown on: PC, Android
+# Arguments: {0} = {enter:}
+log_in = "[{0}] AANMELDEN"
+# Shown on: PC, Android
+# Arguments: {0} = {enter:}
+register = "[{0}] REGISTREREN"
+# Shown on: PC, Android
+# Arguments: {0} = {del:}
+delete = "[{0}] VERWIJDEREN"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_browse_a_r_use_this_wor = "[B] TERUG   D-PAD BLADER   [A]/[R] GEBRUIK WERELD"
+# Shown on: PC, Android
+# width limit
+esc_back_left_right_or_wheel_browse = "[ESC] TERUG   L/R of wiel BLADER   ENTER GEBRUIK WERELD"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_browse_a_r_use_this_map = "[B] TERUG   D-PAD BLADER   [A]/[R] GEBRUIK KAART"
+# Shown on: PC, Android
+# width limit
+esc_back_left_right_or_wheel_browse_2 = "[ESC] TERUG   L/R of wiel BLADER   ENTER GEBRUIK KAART"
+# Shown on: PC, Android
+# width limit
+b_back_a_pick_x_time_start_hunt_y_ob = "[B] TERUG  [A] KIES  [X] TIJD  [START] JACHT  [Y] OBSERVEER"
+# Shown on: PC, Android
+# width limit
+esc_back_up_down_enter_pick_t_time_q = "[ESC] TERUG  OMH./OML.  ENTER KIES  T TIJD  Q VERD.  F JACHT  O OBSERVEER"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_browse_a_add_r_next = "[B] TERUG   D-PAD BLADER   [A] TOEVOEGEN   [R] VOLGENDE"
+# Shown on: PC, Android
+# width limit
+esc_back_left_right_browse_space_add = "[ESC] TERUG   L/R BLADER   SPATIE TOEVOEGEN   ENTER VOLGENDE"
+# Shown on: PC, Android
+world = "WERELD"
+# Shown on: PC, Android
+map = "KAART"
+dinosaurs = "DINOSAURUSSEN"
+# Shown on: PC, Android
+guns = "WAPENS"
+# Shown on: PC, Android
+equipment = "UITRUSTING"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+total_points = "TOTAAL PUNTEN: {0}"
+# Shown on: PC, Android
+not_enough_points = "NIET GENOEG PUNTEN"
+# Shown on: PC, Android
+in_your_loadout = "IN JE UITRUSTING"
+# Shown on: PC, Android
+added_to_your_hunt = "TOEGEVOEGD AAN JE JACHT"
+# Shown on: PC, Android
+added_to_your_loadout = "TOEGEVOEGD AAN UITRUSTING"
+# Shown on: PC, Android
+rendering_survey = "KAART RENDEREN..."
+# Shown on: PC, Android
+hold_x_remove = "HOUD x: VERWIJDER"
+# Shown on: PC, Android
+loadout_record = "UITRUSTINGSDOSSIER"
+# Shown on: PC, Android
+pending = "In afwachting"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+more = "+{0} MEER"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+equipment_2 = "UITRUSTING {0}/{1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+time = "TIJD: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+tranquilizer = "VERDOVING: {0}"
+# Shown on: PC, Android
+total_score_multiplier = "TOTALE SCOREVERMENIGVULDIGER"
+# Shown on: PC, Android
+bonus_score = "BONUSSCORE"
+# Shown on: PC, Android
+reduced_score = "VERLAAGDE SCORE"
+# Shown on: PC, Android
+normal_score = "NORMALE SCORE"
+area_survey = "GEBIEDSOVERZICHT"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+permit_pts = "VERG. {0} PTS"
+# Shown on: PC, Android
+all_regular_species = "ALLE REGULIERE SOORTEN"
+# Shown on: PC, Android
+weapons = "WAPENS"
+# Shown on: PC, Android
+all_weapons = "ALLE WAPENS"
+none_authorised = "NIETS TOEGESTAAN"
+# Shown on: PC, Android
+# Arguments: {0} = {unknown:}
+undiscovered_dinosaurs_on_this_map = "Onontdekte dinosaurussen op deze kaart: {0}"
+# Shown on: PC, Android
+specimen_sheet = "SPECIMENFICHE"
+# Shown on: PC, Android
+armoury_file = "WAPENDOSSIER"
+# Shown on: PC, Android
+equipment_file = "UITRUSTINGSDOSSIER"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+price_pts = "PRIJS {0} PTS"
+# Shown on: PC, Android
+senses = "ZINTUIGEN"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+points_remaining = "PUNTEN OVER: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {k:.2}
+permits_earnings_x = "VERG. -{0}   OPBRENGST x{1}"
+# Shown on: PC, Android
+use_this_world = "GEBRUIK DEZE WERELD"
+# Shown on: PC, Android
+use_this_map = "GEBRUIK DEZE KAART"
+# Shown on: PC, Android
+add_to_hunt = "TOEVOEGEN AAN JACHT"
+# Shown on: PC, Android
+add_to_loadout = "TOEVOEGEN AAN UITR."
+# Shown on: PC, Android
+remove = "VERWIJDER"
+# Shown on: PC, Android
+next = "VOLGENDE"
+# Shown on: PC, Android
+begin_hunt = "START JACHT"
+# Shown on: PC, Android
+deploy_observation_probe = "OBSERVATIESONDE INZETTEN"
+# Shown on: PC, Android
+begin_observer_mode = "START OBSERVERMODUS"
+# Shown on: PC, Android
+your_world = "JOUW WERELD"
+# Shown on: PC, Android
+world_survey = "WERELDOVERZICHT"
+# Shown on: PC, Android
+maps_in_no_world = "KAARTEN ZONDER WERELD"
+# Shown on: PC, Android
+n_1_map = "1 KAART"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+maps = "{0} KAARTEN"
+# Shown on: PC, Android
+maps_in_this_world = "KAARTEN IN DEZE WERELD"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+more_2 = "+{0} MEER"
+# Shown on: PC, Android
+exclusive_to_this_world = "EXCLUSIEF VOOR DEZE WERELD"
+# Shown on: PC, Android
+none_every_other_dinosaur_and_gun_is = "GEEN. ELKE ANDERE DINOSAURUS EN ELK WAPEN IS OP ALLE KAARTEN TOEGESTAAN."
+no_image_on_file = "GEEN AFBEELDING"
+kills = "TREFFERS"
+hunts = "JACHTEN"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {what:}
+text_2 = "{0} {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {class:}
+text_3 = " *  {0} ({1})"
+# Shown on: PC, Android
+nothing_matches = "GEEN OVEREENKOMSTEN"
+price = "PRIJS"
+permit = "VERGUNNING"
+unidentified = "ONBEKEND"
+not_issued = "NIET UITGEGEVEN"
+bounty = "PREMIE"
+# Shown on: PC, Android
+# Arguments: {0} = {s:}
+pts_2 = "{0} PTS"
+# Shown on: PC, Android
+a_open_file = "[A] OPEN DOSSIER"
+# Shown on: PC, Android
+tap_a_row_open_file = "TIK OP RIJ: OPEN DOSSIER"
+# Shown on: PC, Android
+enter_open_file = "[ENTER] OPEN DOSSIER"
+# Shown on: PC, Android
+search = "ZOEKEN"
+# Shown on: PC, Android
+search_2 = "ZOEKEN  [/]"
+all = "ALLES"
+# Shown on: PC, Android
+kind = "SOORT"
+# Shown on: PC, Android
+# Arguments: {0} = {label:}, {1} = {value:}
+text_4 = "{0}: {1}"
+survey = "OVERZICHT"
+# Shown on: PC, Android
+terrain_model = "TERREINMODEL"
+survey_notes = "OVERZICHTSNOTITIES"
+# Shown on: PC, Android
+n_3d_schematic = "3D-SCHEMA"
+# Shown on: PC, Android
+armoury_notes = "WAPENNOTITIES"
+# Shown on: PC, Android
+specimen_file = "SPECIMENDOSSIER"
+# Shown on: PC, Android
+n_3d_specimen = "3D-SPECIMEN"
+field_notes = "VELDNOTITIES"
+# Shown on: PC, Android
+# Arguments: {0} = {model:}
+drag_turn_wheel_zoom = "{0}  SLEEP: DRAAI  WIEL: ZOOM"
+# Shown on: PC, Android
+# Arguments: {0} = {model:}
+drag_turn_pinch_zoom = "{0}  SLEEP: DRAAI  KNIJP: ZOOM"
+# Shown on: PC, Android
+# Arguments: {0} = {title:}, {1} = {:}
+text_5 = "{0}: {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {found:}, {1} = {:}
+view_skins = "BEKIJK HUIDEN  {0}/{1}"
+# Shown on: PC, Android
+# Arguments: {0} = {found:}, {1} = {:}
+skins_found = "HUIDEN  {0}/{1} GEVONDEN"
+# Shown on: PC, Android
+close_2 = "SLUITEN"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+shown = "{0}  (GETOOND)"
+# Shown on: PC, Android
+back_to_the_animal_s_own_model_pick = "TERUG NAAR HET EIGEN MODEL: KIES HET OPNIEUW"
+# Shown on: PC, Android
+a_show_in_the_3d_view_b_close = "[A] TOON IN 3D-WEERGAVE   [B] SLUIT"
+# Shown on: PC, Android
+tap_show_in_the_3d_view = "TIK: TOON IN 3D-WEERGAVE"
+# Shown on: PC, Android
+click_or_enter_show_in_the_3d_view_e = "KLIK OF ENTER: TOON IN 3D-WEERGAVE   ESC: SLUIT"
+not_found_yet = "NOG NIET GEVONDEN"
+# Shown on: PC, Android
+kill_it_be_killed_by_it_or_scan_it_t = "DOOD HET, WORD GEDOOD OF SCAN HET OM HET TE VINDEN"
+# Shown on: PC, Android
+shift = "SHIFT"
+# Shown on: PC, Android
+space = "SPATIE"
+# Shown on: PC, Android
+erase = "WIS"
+# Shown on: PC, Android
+ok = "OK"
+# Shown on: PC, Android
+cancel = "ANNULEREN"
+# Shown on: PC, Android
+# width limit
+a_type_x_erase_y_space_l_r_case_star = "[A] TYP  [X] WIS  [Y] SPATIE  [L]/[R] HOOFDL.  [START] OK  [B] ANN."
+# Shown on: PC, Android
+# width limit
+x_erase_y_space_l_r_case_start_ok_b = "[X] WIS  [Y] SPATIE  [L]/[R] HOOFDL.  [START] OK  [B] ANN."
+# Shown on: PC, Android
+# width limit
+click_a_key_enter_presses_the_lit_ke = "KLIK TOETS   ENTER DRUKT OPGELICHTE TOETS   ESC ANN."
+# Shown on: PC, Android
+time_2 = "TIJD"
+# Shown on: PC, Android
+start_deploy = "[START] INZET"
+# Shown on: PC, Android
+deploy = "INZETTEN"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}, {1} = {:}
+balance_of = "SALDO {0} VAN {1}"
+# Shown on: PC, Android
+hardcore = "HARDCORE  "
+# Shown on: PC, Android
+# Arguments: {0} = {hard:}, {1} = {k:.2}
+earnings_x_2 = "{0}OPBRENGST x{1}"
+# Shown on: PC, Android
+a_answer_d_pad_left_right_choose_b_b = "[A] ANTWOORD   D-PAD L/R KIES   [B] TERUG"
+# Shown on: PC, Android
+left_right_choose_enter_answer_y_n_e = "L/R KIES   ENTER ANTWOORD   Y / N   ESC TERUG"
+# Shown on: PC, Android
+trophy_record = "TROFEERECORD"
+specifications = "SPECIFICATIES"
+rounds = "PATRONEN"
+magazine = "MAGAZIJN"
+pellets = "HAGELKORRELS"
+# Arguments: {0} = {:}
+per_shot = "{0} PER SCHOT"
+optics = "OPTIEK"
+telescopic_sight = "TELESCOPISCH VIZIER"
+water = "WATER"
+fires_below_the_surface = "VUURT ONDER WATER"
+licensing = "VERGUNNINGEN"
+restrictions = "BEPERKINGEN"
+darts_not_permitted = "PIJLTJES NIET TOEGESTAAN"
+trophies = "TROFEEËN"
+kills_are_not_kept = "GEEN TROFEEËN BEWAARD"
+authorised_areas = "TOEGESTANE GEBIEDEN"
+no_authorised_area = "GEEN TOEGESTAAN GEBIED"
+no_hunter_signed_in = "GEEN JAGER AANGEMELD"
+brought = "MEEGENOMEN"
+# Arguments: {0} = {brought:}
+hunts_2 = "{0} JACHTEN"
+fired = "AFGEVUURD"
+# Arguments: {0} = {fired:}
+rounds_2 = "{0} PATRONEN"
+missed = "GEMIST"
+accuracy = "NAUWKEURIGHEID"
+no_kills_on_file = "GEEN TREFFERS IN DOSSIER"
+long_shot = "VER SCHOT"
+aquatic = "WATERDIER"
+ambient = "OMGEVING"
+found = "GEVONDEN"
+not_found = "NIET GEVONDEN"
+ambient_wildlife = "OMGEVINGSDIEREN"
+connection_failed_vitals_offline = "verbinding mislukt, vitale functies offline"
+forfeiting_the_hunt = "JACHT WORDT OPGEGEVEN"
+# width limit
+stay_alive_this_cannot_be = "Blijf in leven. Dit kan niet worden geannuleerd."
+preparing_for_evacuation = "VOORBEREIDEN OP EVACUATIE"
+# width limit
+stay_alive_evacuation_cannot_be = "Blijf in leven. Evacuatie kan niet worden geannuleerd."
+# width limit
+# Arguments: {0} = {n:}, {1} = {:}
+kill = "{0} treffer{1}"
+# width limit
+resume_hunt = "HERVAT JACHT"
+# width limit
+pause = "PAUZE"
+# width limit
+freezes_the_hunt = "bevriest de jacht"
+# width limit
+settings = "INSTELLINGEN"
+# width limit
+leave_trophy_room = "VERLAAT TROFEEKAMER"
+# width limit
+saves_the_room = "slaat de kamer op"
+# width limit
+forfeit_hunt = "JACHT OPGEVEN"
+# width limit
+trophies_and_points_are_lost = "trofeeën en punten gaan verloren"
+# width limit
+end_survival = "STOP OVERLEVING"
+# width limit
+ends_it_at_once = "stopt het meteen"
+# width limit
+leave = "VERLATEN"
+# width limit
+evacuation_takes_4_s = "evacuatie duurt 4 s"
+# width limit
+leave_hunt = "VERLAAT JACHT"
+# width limit
+evacuation_takes_4_s_then = "evacuatie duurt 4 s, dan opslaan"
+# width limit
+restart_hunt = "HERSTART JACHT"
+# width limit
+discards_this_hunt = "gooit deze jacht weg"
+# width limit
+keep_hunting = "BLIJF JAGEN"
+# width limit
+restart = "HERSTARTEN"
+# width limit
+forfeit = "OPGEVEN"
+# width limit
+retry = "OPNIEUW"
+# width limit
+try_again = "PROBEER OPNIEUW"
+# width limit
+exit_game = "SPEL AFSLUITEN"
+# width limit
+exit_to_menu = "NAAR MENU"
+# width limit
+save_again = "OPNIEUW OPSLAAN"
+# width limit
+restart_without_saving = "HERSTART ZONDER OPSLAAN"
+# width limit
+leave_without_saving = "VERLAAT ZONDER OPSLAAN"
+# width limit
+keep_trying = "BLIJF PROBEREN"
+# width limit
+discard_hunt = "JACHT WEGGOOIEN"
+# width limit
+dhc_os_field_link = "DHC-OS // VELDVERBINDING"
+# width limit
+paused = "GEPAUZEERD"
+# width limit
+link_live_animals_are_still = "LINK ACTIEF: DIEREN ZIJN NOG ACTIEF"
+# width limit
+trophy_room = "TROFEEËNKAMER"
+# width limit
+# Arguments: {0} = {:}, {1} = {:}
+survival_wave = "OVERLEVEN  golf {0}  {1}"
+# width limit
+saved_only_by_the_ship = "alleen opgeslagen door schip"
+# width limit
+saved_on_leaving = "opgeslagen bij vertrek"
+# width limit
+# Arguments: {0} = {:}, {1} = {points:}, {2} = {saved:}
+this_hunt_pts = "DEZE JACHT  {0}  {1} ptn  ({2})"
+# Arguments: {0} = {:}, {1} = {:}
+seconds_left = "{0}: {1} seconden over"
+discard_this_hunt = "DEZE JACHT WEGGOOIEN?"
+# width limit
+# Arguments: {0} = {points:}
+points_and_their_trophies_are = "{0} punten en hun trofeeën gaan verloren."
+# width limit
+a_new_one_starts = "Er begint een nieuwe jacht."
+forfeit_this_hunt = "DEZE JACHT OPGEVEN?"
+# width limit
+# Arguments: {0} = {points:}
+leaving_without_the_ship_loses = "Vertrekken zonder schip kost {0} ptn en trofeeën."
+# width limit
+kills_stay_in_the_field = "Vangsten blijven in de Veldgids."
+# width limit
+link_live = "LINK ACTIEF"
+dhc_os_debrief = "DHC-OS // NABESPREKING"
+hunt_not_saved = "JACHT NIET OPGESLAGEN"
+discard_the_unsaved_hunt = "NIET-OPGESLAGEN JACHT WEGGOOIEN?"
+# width limit
+what_could_not_be_saved = "Wat niet kon worden opgeslagen gaat verloren."
+# Arguments: {0} = {:}
+stand = "stand {0}"
+# Arguments: {0} = {:}
+stand_replaced = "stand {0} (vervangen)"
+no_free_stand = "geen vrije stand"
+replaced_later = "later vervangen"
+you_died = "Je bent overleden!"
+hunt_forfeited = "Jacht opgegeven"
+survival_ended = "Overleven beëindigd"
+hunt_successful = "Jacht geslaagd!"
+# Arguments: {0} = {how:}
+you_were = "Je werd {0}."
+# Arguments: {0} = {how:}, {1} = {:}
+you_were_by = "Je werd {0} door {1}."
+not_target = "GEEN DOEL"
+# Arguments: {0} = {:.0}
+ft = "{0} ft"
+# Arguments: {0} = {:02}, {1} = {:02}
+in_the_field = "{0}:{1} in het veld"
+# Arguments: {0} = {time:}, {1} = {:}, {2} = {:}
+wave = "{0}   golf {1}   {2}"
+# Arguments: {0} = {time:}, {1} = {:}, {2} = {n:}
+shots_kills = "{0}  schoten {1}, trofeeën {2}"
+# Arguments: {0} = {:}, {1} = {:}
+wave_2 = "GOLF {0}   {1}"
+# Arguments: {0} = {:}
+final_score = "EINDSCORE {0}"
+new_high_score = "NIEUWE TOPSCORE"
+# Arguments: {0} = {:}
+highest_score = "HOOGSTE SCORE {0}"
+saved = "OPGESLAGEN"
+record_only_no_save = "ALLEEN RECORD: NIET OPGESLAGEN"
+# Arguments: {0} = {:}, {1} = {:}
+total_pts = "TOTAAL {0}   +{1} PTN"
+# Arguments: {0} = {:}, {1} = {:}
+account_saved = "REKENING {0} -> {1}   OPGESLAGEN"
+no_points_banked_trophies_off = "GEEN PUNTEN OPGESLAGEN (TROFEEËN UIT VOOR DEZE MISSIE)"
+no_points_banked_left_the = "GEEN PUNTEN OPGESLAGEN (MISSIE VROEGTIJDIG VERLATEN)"
+# Arguments: {0} = {:}
+pts_and_its_trophies_lost = "{0} PTN EN BIJBEHORENDE TROFEEËN VERLOREN."
+nothing_banked = "NIETS OPGESLAGEN."
+kills_this_hunt_not_banked = "JACHTTROFEEËN: NIET OPGESLAGEN"
+no_kills_recorded_this_hunt = "Geen trofeeën deze jacht."
+# width limit
+area = "GEBIED"
+targets = "DOELEN"
+arms = "WAPENS"
+gear = "UITRUSTING"
+other_maps = "Overige kaarten"
+sight = "ZICHT"
+scent = "REUK"
+hearing = "GEHOOR"
+classification = "CLASSIFICATIE"
+status = "STATUS"
+no_positive_identification_on_file = "GEEN POSITIEVE IDENTIFICATIE IN DOSSIER."
+kill_one_or_identify_one = "NEERHALEN OF IDENTIFICEREN MET VERREKIJKER OM DOSSIER TE OPENEN."
+reported_on = "GEMELD OP"
+# Arguments: {0} = {:}
+area_2 = "GEBIED {0}"
+dhc_survey_archive = "DHC VERKENNINGSARCHIEF"
+dhc_armoury = "DHC WAPENKAMER"
+dhc_specimen_database = "DHC SPECIMENDATABASE"
+rendering_terrain_model = "TERREINMODEL RENDEREN"
+retrieving_aerial_photograph = "LUCHTFOTO OPHALEN"
+armoury_licences = "WAPENVERGUNNINGEN"
+rendering_3d_schematic = "3D-SCHEMA RENDEREN"
+retrieving_photograph = "FOTO OPHALEN"
+reconstructing_3d_specimen = "3D-SPECIMEN RECONSTRUEREN"
+# Arguments: {0} = {:}
+querying = "> {0} RAADPLEGEN..."
+# Arguments: {0} = {:}
+file_located = "> BESTAND GEVONDEN: {0}"
+# Arguments: {0} = {notes:}
+decrypting = "> {0} ONTSLEUTELEN..."
+# Arguments: {0} = {model:}
+text_6 = "> {0}..."
+cross_checking_hunter_records = "> JAGERDOSSIERS CONTROLEREN..."
+access_granted = "> TOEGANG VERLEEND"
+# Arguments: {0} = {:.1}
+ft_2 = "{0} ft"
+carnivore = "CARNIVOOR"
+herbivore = "HERBIVOOR"
+unclassified = "ONGECLASSIFICEERD"
+diet = "DIEET"
+length = "LENGTE"
+height = "HOOGTE"
+# Arguments: {0} = {h:}
+est = "{0} (GESCH.)"
+weight = "GEWICHT"
+class = "KLASSE"
+# Arguments: {0} = {s:}, {1} = {tranq:}
+pts_tranq = "{0} PTN (VERD. {1})"
+native_to = "INHEEMS OP"
+may_appear_on = "KAN VERSCHIJNEN OP"
+permit_hunts_only = "ALLEEN JACHTEN MET VERGUNNING"
+every_area = "ELK GEBIED"
+herding = "KUDDEGEDRAG"
+own_kind = "EIGEN SOORT"
+herds_with = "IN KUDDE MET"
+young = "JONG"
+friendly_from_the_start = "VRIENDELIJK VANAF HET BEGIN"
+trusted_from_the_start = "VERTROUWD VANAF HET BEGIN"
+when_quiet = "BIJ STILTE"
+accepts_hunter = "ACCEPTEERT JAGER"
+selected = "GESELECTEERD"
+# Arguments: {0} = {selected:}
+hunts_2_2 = "{0} JACHTEN"
+skins_found_2 = "HUIDEN GEVONDEN"
+shown_2 = "  (GETOOND)"
+archived_kept_after_a_trophy = "GEARCHIVEERD: BEWAARD NADAT EEN TROFEE DE KAMER VERLAAT"
+fatalities = "SLACHTOFFERS"
+# Arguments: {0} = {:}
+hunters = "{0} JAGERS"
+sighted = "WAARGENOMEN"
+# Arguments: {0} = {:}
+hunts_3 = "{0} JACHTEN"
+# Arguments: {0} = {:}
+sedated = "{0} VERDOOFD"
+largest = "GROOTSTE"
+size_not_recorded = "FORMAAT NIET GEREGISTREERD"
+top_score = "TOPSCORE"
+none = "GEEN"
+times = "KEREN"
+licensed_specimens = "SPECIMENS MET VERGUNNING"
+authorised_arms = "TOEGELATEN WAPENS"
+# Arguments: {0} = {unknown:}
+total_dinosaurs_unknown = "TOTAAL ONBEKENDE DINOSAURUSSEN: {0}"
+identified_not_licensed = "GEÏDENTIFICEERD, ZONDER VERGUNNING"
+# Arguments: {0} = {found:}, {1} = {all:}
+aquatic_dinos_discovered_of = "WATERDINO'S ONTDEKT: {0} VAN {1}"
+deployed = "INGEZET"
+# Arguments: {0} = {deployed:}
+hunts_4 = "{0} JACHTEN"
+# Arguments: {0} = {:}
+completed = "{0} VOLTOOID"
+deaths = "STERFGEVALLEN"
+per_hunt = "PER JACHT"
+# Arguments: {0} = {avg:.1}
+kills_2 = "{0} VANGSTEN"
+not_authorised_on_this_island = "NIET TOEGELATEN OP DIT EILAND"
+# Arguments: {0} = {n:}
+limit_reached_targets_per_hunt = "LIMIET BEREIKT: {0} DOELEN PER JACHT"
+# Arguments: {0} = {n:}
+limit_reached_weapons_per_hunt = "LIMIET BEREIKT: {0} WAPENS PER JACHT"
+select_at_least_one_target = "KIES TEN MINSTE EEN DOEL"
+select_at_least_one_weapon = "KIES TEN MINSTE EEN WAPEN"
+no_time_of_day_available = "GEEN TIJDSTIP BESCHIKBAAR OP DIT EILAND"
+mission_locked = "MISSIE VERGRENDELD"
+# Arguments: {0} = {n:}
+keep_pts_in_reserve_for = "HOUD {0} PTN IN RESERVE VOOR EEN JACHT"
+# width limit
+dinohunt_corp_field_manual = "DINOHUNT CORP // VELDHANDLEIDING"
+# width limit
+area_choose_the_island_you = "GEBIED   kies het eiland waar je landt."
+# width limit
+targets_animals_you_hold_a = "DOELEN   vergunde dieren. Overige trofeeën"
+# width limit
+unlisted_animals_earn_half = "         leveren halve punten op."
+# width limit
+arms_weapons_issued_for_the = "WAPENS   wapens voor de jacht."
+# width limit
+gear_accessories_radar_x0_70 = "UITR.    accessoires. Radar x0.70, lokgeur"
+# width limit
+x0_80_and_camouflage_x0 = "         x0.80 en camouflage x0.85 op opbrengst."
+# width limit
+the_budget_meter_shows_your = "De budgetmeter toont je rekening na de"
+# width limit
+permits_islands_may_restrict_what = "vergunningen. Eilanden beperken soms wat kan."
+# width limit
+unlisted_items_are_marked_restricted = "Niet-toegelaten items heten BEPERKT."
+# width limit
+dhc_os_field_terminal_dinohunt = "DHC-OS VELDTERMINAL // DINOHUNT CORP"
+# width limit
+secure_link_ok = "VEILIGE LINK .......... OK"
+# width limit
+# Arguments: {0} = {:}
+area_surveys = "TERREINVERKENNINGEN ... {0}"
+# width limit
+# Arguments: {0} = {:}
+specimen_index = "SPECIMENINDEX ......... {0}"
+# width limit
+# Arguments: {0} = {:}
+armoury = "WAPENKAMER ............ {0}"
+# width limit
+# Arguments: {0} = {:}
+field_equipment = "VELDUITRUSTING ........ {0}"
+# width limit
+# Arguments: {0} = {restricted:}
+restricted_islands = "BEPERKTE EILANDEN ..... {0}"
+# width limit
+# Arguments: {0} = {:}
+licence_fee_pts = "VERGUNNINGSKOSTEN ..... {0} PTN"
+# width limit
+corporate_rules_standard = "BEDRIJFSREGELS ........ STANDAARD"
+# width limit
+ready = "GEREED."
+# Arguments: {0} = {area:}, {1} = {time:}
+flight_plan_filed = "> VLUCHTPLAN INGEDIEND: {0} / {1}"
+# Arguments: {0} = {:}
+permits_issued = "> VERGUNNINGEN VERSTREKT: {0}"
+# Arguments: {0} = {:}
+arms_crated = "> WAPENS INGEPAKT: {0}"
+# Arguments: {0} = {:}
+permits_filed_pts = "> VERGUNNINGEN INGEDIEND: {0} PTN"
+dropship_departing = "> LANDINGSSCHIP VERTREKT..."
+ruleset_hardcore = "> REGELSET: HARDCORE"
+hunt_setup = "JACHTINSTELLINGEN"
+multiplayer = "MULTIPLAYER"
+missions = "MISSIES"
+field_manual = "VELDHANDLEIDING"
+system_options = "SYSTEEMOPTIES"
+change_hunter = "JAGER WISSELEN"
+classic_menu = "KLASSIEK MENU"
+field_guide = "VELDGIDS"
+warning_spending_points_will_be = "Waarschuwing: punten om missies te ontgrendelen worden definitief afgeschreven."
+green = "Groen"
+orange = "Oranje"
+red = "Rood"
+purple = "Paars"
+blue = "Blauw"
+# Shown on: 3DS
+extra_ammo_off = "Extra munitie: uit"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+extra_ammo_n = "Extra munitie: x{0}"
+# Shown on: 3DS
+gear_tranquilizer = "Verdovingsgeweer"
+# Shown on: 3DS
+tranq_price_mult = "x1.25"
+# Shown on: 3DS
+gear_observer = "Waarnemer"
+# Shown on: 3DS
+free = "GRATIS"
+# Shown on: 3DS
+any_button_skip = "ELKE KNOP: OVERSLAAN"
+# Shown on: 3DS
+tab_arms_gear = "WAPENS & UITR."
+# Shown on: 3DS
+test_pts = "TESTPTN"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}
+balance = "SALDO {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+x_time = "X TIJD: {0}"
+# Shown on: 3DS
+l_back = "L TERUG"
+# Shown on: 3DS
+r_next = "R VOLG."
+# Shown on: 3DS
+a_pick = "A KIES"
+# Shown on: 3DS
+tranq_rounds_title = "VERDOVINGSMUNITIE"
+# Shown on: 3DS
+tranq_half_desc_1 = "Half: scherp en pijlen, wissel"
+# Shown on: 3DS
+tranq_half_desc_2 = "tijdens jacht. Vol: alleen pijlen."
+# Shown on: 3DS
+a_half = "A HALF"
+# Shown on: 3DS
+y_full = "Y VOL"
+# Shown on: 3DS
+gear_extra_ammo = "Extra munitie"
+# Shown on: 3DS
+status_restricted_here = "HIER BEPERKT"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+summary_area = "GEBIED {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+summary_time = "TIJD   {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {MAX_PICKS:}
+summary_targets = "DOELEN {0}/{1}"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {MAX_PICKS:}
+summary_arms = "WAPENS {0}/{1}"
+# Shown on: 3DS
+account_test = "REKENING: TEST (ONBEPERKT)"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {score:}, {1} = {spent:}, {2} = {left:}
+account_line = "REK. {0}  VERG. -{1}  SALDO {2}"
+# Shown on: 3DS
+no_calls = "GEEN LOKROEP +10%"
+# Shown on: 3DS
+# width limit
+extra_ammo_info = "Extra munitie (3DS): meer herladingen voor elk wapen."
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {n:}, {2} = {p:}, {3} = {pen:}
+extra_ammo_row = "x{0}: {1} herlading(en), {2} ptn{3}"
+# Shown on: 3DS, Wii U
+record_rank = "RANG"
+# Shown on: 3DS, Wii U
+record_score = "SCORE"
+# Shown on: 3DS, Wii U
+record_longest = "VERSTE"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = {:.0}
+record_longest_value = "{0} m"
+# Shown on: 3DS, Wii U
+record_best = "BESTE"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {animal:}
+record_best_value = "{0} {1}"
+# Shown on: 3DS, Wii U
+record_wave = "GOLF"
+# Shown on: 3DS, Wii U
+hunter_record = "JAGERRECORD"
+# Shown on: 3DS
+survival_select_header = "OVERLEVEN // KIEZEN"
+# Shown on: 3DS
+tap_elsewhere_back = "TIK ELDERS OM TERUG TE GAAN"
+# Shown on: 3DS
+profiles_header = "PROFIELEN"
+# Shown on: 3DS
+filter_dinos = "DINO'S"
+# Shown on: 3DS
+guide_header = "DHC-OS // VELDGIDS"
+# Shown on: 3DS
+opening_archive = "ARCHIEF OPENEN..."
+# Shown on: 3DS
+# Arguments: {0} = {:}
+kind_button = "X {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+status_button = "Y {0}"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}
+sel_button = "SEL {0}"
+# Shown on: 3DS, Wii U
+tab_animals = "DIEREN"
+# Shown on: 3DS, Wii U
+tab_areas = "GEBIEDEN"
+# Shown on: 3DS, Wii U
+no_files_match = "GEEN BESTANDEN VOOR DEZE FILTERS"
+# Shown on: 3DS, Wii U
+b_list = "B LIJST"
+# Shown on: 3DS, Wii U
+a_read_file = "A LEES DOSSIER"
+# Shown on: 3DS, Wii U
+x_next_skin = "X VOLG. HUID"
+# Shown on: 3DS, Wii U
+next_file = "VOLG. DOSSIER"
+# Shown on: 3DS, Wii U
+r_areas = "R GEBIEDEN"
+# Shown on: 3DS, Wii U
+r_animals = "R DIEREN"
+# Shown on: 3DS, Wii U
+default_label_dinosaur = "DINOSAURUS"
+# Shown on: 3DS, Wii U
+own = "EIGEN"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = {at:}, {1} = {:}, {2} = {which:}
+skin_progress = "HUID {0}/{1}: {2}"
+# Shown on: 3DS
+keys_scroll = "OMHOOG/OMLAAG  SCROLLEN"
+# Shown on: 3DS
+keys_browse = "LINKS/RECHTS  BLADEREN"
+# Shown on: 3DS
+keys_skins = "X/Y  HUIDEN"
+# Shown on: 3DS, Wii U
+# width limit
+keys_read = "A  DOSSIER LEZEN"
+# Shown on: 3DS
+hint_menu = "A KIES  B/START HERVAT  SELECT PAUZE"
+# Shown on: 3DS
+hint_confirm = "A KIES  B TERUG  SELECT PAUZE"
+# Shown on: 3DS
+hint_default = "A KIES  B TERUG"
+# Shown on: 3DS
+# Arguments: {0} = {again:}
+hint_ending = "A KIES  Y {0}  B STOP  OMHOOG/OMLAAG"
+# Shown on: 3DS, Wii U
+points_label = "PUNTEN"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {n:}
+kills_range = "VANGSTEN {0}-{1} VAN {2}"
+# Shown on: Wii U
+# Arguments: {0} = {vitals:}
+vitals = "[!] {0}"
+# Shown on: Wii U
+# width limit
+hint_menu_2 = "A kies  B / + hervat  Rechts pauze  of tik"
+# Shown on: Wii U
+# width limit
+hint_confirm_2 = "A kies  B terug  Rechts pauze  of tik"
+# Shown on: Wii U
+# width limit
+hint_retry = "A kies  Y opnieuw  B stop  Omhoog / Omlaag"
+# Shown on: Wii U
+# width limit
+hint_recap = "A kies  Y opnieuw  B stop  Omhoog / Omlaag"
+# Shown on: Wii U
+hint_default_2 = "A kies  B terug  of tik"
+# Shown on: Wii U
+col_animal = "DIER"
+# Shown on: Wii U
+col_weapon = "WAPEN"
+# Shown on: Wii U
+col_range = "AFSTAND"
+# Shown on: Wii U
+col_trophy = "TROFEE"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+filter_kind = "X SOORT: {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+filter_status = "Y STATUS: {0}"
+# Shown on: Wii U
+# Arguments: {0} = {map:}
+filter_map = "L KAART: {0}"
+# Shown on: Wii U
+button_back = "B TERUG"
+# Shown on: Wii U
+guide_header_2 = "DINOHUNT CORP // DHC-OS // VELDGIDS"
+# Shown on: Wii U
+unknown = "???"
+# Shown on: Wii U
+hint_filters = "X / Y / L  FILTERS"
+# Shown on: Wii U
+hint_tabs = "R  DIEREN / GEBIEDEN"
+# Shown on: Wii U
+hint_scroll = "OMHOOG / OMLAAG  SCROLLEN"
+# Shown on: Wii U
+hint_browse = "LINKS / RECHTS  BLADEREN"
+# Shown on: Wii U
+hint_back_list = "B  TERUG NAAR LIJST"
+# Shown on: Wii U
+hint_skins = "X / Y  HUIDEN"
+# Shown on: PC, Android
+group_base = "Scherm en tekst"
+# Shown on: PC, Android
+group_language = "Namen, punten en waarschuwingen"
+# Shown on: PC, Android
+group_controls = "Knoppen en balken"
+# Shown on: PC, Android
+slot_bg = "Achtergrond"
+# Shown on: PC, Android
+slot_bg_desc = "Het hele scherm"
+# Shown on: PC, Android
+slot_panel = "Paneel"
+# Shown on: PC, Android
+slot_panel_desc = "Vakken en de panelen van de carrousel"
+# Shown on: PC, Android
+slot_line = "Lijnen"
+# Shown on: PC, Android
+slot_line_desc = "Lijnen, kaders en balkranden"
+# Shown on: PC, Android
+slot_hi = "Heldere tekst"
+# Shown on: PC, Android
+slot_hi_desc = "Titels, de actieve stap, de jager"
+# Shown on: PC, Android
+slot_md = "Tekst"
+# Shown on: PC, Android
+slot_md_desc = "Menurijen en de meeste tekst"
+# Shown on: PC, Android
+slot_lo = "Gedimde tekst"
+# Shown on: PC, Android
+slot_lo_desc = "Bijschriften, hints en tellers"
+# Shown on: PC, Android
+slot_faint = "Zwakke tekst"
+# Shown on: PC, Android
+slot_faint_desc = "Nog niet getoonde stappen, lege vakken"
+# Shown on: PC, Android
+slot_inv = "Tekst op selectie"
+# Shown on: PC, Android
+slot_inv_desc = "De tekst van de geselecteerde menurij"
+# Shown on: PC, Android
+slot_amber = "Melding"
+# Shown on: PC, Android
+slot_amber_desc = "Geldende regels en aandachtspunten"
+# Shown on: PC, Android
+slot_red = "Waarschuwing"
+# Shown on: PC, Android
+slot_red_desc = "Te weinig punten, markeringen verwijderen"
+# Shown on: PC, Android
+slot_blue = "Dinosaurusnamen"
+# Shown on: PC, Android
+slot_blue_desc = "Dinosaurussen in carrousel en record"
+# Shown on: PC, Android
+slot_white = "Itemnamen"
+# Shown on: PC, Android
+slot_white_desc = "Kaarten en wapens in carrousel en record"
+# Shown on: PC, Android
+slot_yellow = "Totaalpunten"
+# Shown on: PC, Android
+slot_yellow_desc = "De rekening, rechtsboven"
+# Shown on: PC, Android
+slot_orange = "Resterende punten"
+# Shown on: PC, Android
+slot_orange_desc = "Resterende punten zolang saldo heel is"
+# Shown on: PC, Android
+slot_ok = "Bevestigd"
+# Shown on: PC, Android
+slot_ok_desc = "Goede metingen in het uitrustingsblad"
+# Shown on: PC, Android
+slot_button = "Knop"
+# Shown on: PC, Android
+slot_button_desc = "Volgende, Jacht beginnen"
+# Shown on: PC, Android
+slot_button_hi = "Knop, aangewezen"
+# Shown on: PC, Android
+slot_button_hi_desc = "Een knop onder de aanwijzer"
+# Shown on: PC, Android
+slot_probe = "Peilbalk"
+# Shown on: PC, Android
+slot_probe_desc = "De peilbalk"
+# Shown on: PC, Android
+slot_probe_hi = "Peilbalk, aangewezen"
+# Shown on: PC, Android
+slot_probe_hi_desc = "De peilbalk onder de aanwijzer"
+
+[other]
+# Shown on: PC, Android
+c2rs = "C2RS"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+area_n = "Gebied {0}"
+# Shown on: PC, Android
+share = "Delen"
+done = "Klaar"
+# Shown on: PC, Android
+tap_to_go_back_the_results_are_s = "Tik om terug te gaan. De resultaten worden opgeslagen in de app-map."
+# Shown on: PC
+any_key_goes_back_o_opens_the_fo = "Druk op een toets om terug te gaan.  O opent de map."
+# Shown on: PC
+any_key_goes_back = "Druk op een toets om terug te gaan."
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}, {4} = {:.0}
+benchmark_area_0 = "Benchmark {0}/{1}  Gebied {2}  {3}  {4}%"
+benchmark = "Benchmark"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+the_benchmark_could_not_run_n_e = "De benchmark kon niet worden uitgevoerd:\n{0}"
+# Shown on: Android, 3DS, Wii U
+back = "Terug"
+# Shown on: Android, 3DS, Wii U
+try_again = "Opnieuw proberen"
+# Shown on: Android, 3DS, Wii U
+play_something_else = "Iets anders spelen"
+# Shown on: Android, 3DS, Wii U
+pair_again = "Opnieuw koppelen"
+# Shown on: Android, 3DS, Wii U
+this_device_could_not_make = "Dit apparaat kon geen veilig willekeurig getal maken."
+# Shown on: Android, 3DS, Wii U
+get_from_pc = "Van PC halen"
+# Shown on: Android, 3DS, Wii U
+close = "Sluiten"
+# Shown on: Android, 3DS, Wii U
+connect_to_pc = "Verbinden met PC"
+# Shown on: Android, 3DS, Wii U
+go_back = "Ga terug"
+# Shown on: Android, 3DS, Wii U
+not_connected = "Niet verbonden"
+# Shown on: Android, 3DS, Wii U
+search_again = "Opnieuw zoeken"
+# Shown on: Android, 3DS, Wii U
+type_the_address = "Typ het adres"
+# Shown on: Android, 3DS, Wii U
+looking_for_your_pc = "Zoeken naar je PC..."
+# Shown on: Android, 3DS, Wii U
+choose_your_pc = "Kies je PC"
+# Shown on: Android, 3DS, Wii U
+no_pc_found = "Geen PC gevonden."
+# Shown on: Android, 3DS, Wii U
+in_the_launcher_settings_send = "In de launcher: Instellingen > Spellen naar consoles sturen > Delen op mijn netwerk."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+last_used = "Laatst gebruikt: {0}"
+# Shown on: Android, 3DS, Wii U
+delete = "Verwijderen"
+# Shown on: Android, 3DS, Wii U
+clear = "Wissen"
+# Shown on: Android, 3DS, Wii U
+connect = "Verbinden"
+# Shown on: Android, 3DS, Wii U
+the_pc_s_address = "Adres van de PC"
+# Shown on: Android, 3DS, Wii U
+the_launcher_shows_it_under = "De launcher toont het onder \"Delen op mijn netwerk\"."
+# Shown on: Android, 3DS, Wii U
+pair = "Koppelen"
+# Shown on: Android, 3DS, Wii U
+enter_the_code = "Voer de code in"
+# Shown on: Android, 3DS, Wii U
+on_the_pc_press_pair = "Druk op de PC op \"Console koppelen\" en typ de 4 cijfers die worden getoond."
+# Shown on: Android, 3DS, Wii U
+not_paired = "Niet gekoppeld"
+# Shown on: Android, 3DS, Wii U
+pairing = "Koppelen..."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {attempts_left:}
+wrong_code_tries_left = "Verkeerde code. Pogingen over: {0}."
+# Shown on: Android, 3DS, Wii U
+asking_the_pc = "Vragen aan de PC..."
+# Shown on: Android, 3DS, Wii U
+this_device_has_to_pair = "Dit apparaat moet opnieuw koppelen."
+# Shown on: Android, 3DS, Wii U
+not_your_pc = "Niet jouw PC?"
+# Shown on: Android, 3DS, Wii U
+no_list = "Geen lijst"
+# Shown on: Android, 3DS, Wii U
+pairing_not_saved = "Koppeling niet opgeslagen"
+# Shown on: Android, 3DS, Wii U
+you_will_have_to_pair = "Je moet de volgende keer opnieuw koppelen."
+# Shown on: Android, 3DS, Wii U
+refresh = "Vernieuwen"
+# Shown on: Android, 3DS, Wii U
+choose_a_game = "Kies een spel"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+this_app_version = "Deze app: versie {0}."
+# Shown on: Android, 3DS, Wii U
+the_pc_has_no_app = "De PC heeft geen app voor deze installatie (bouw opnieuw om er een te sturen)."
+# Shown on: Android, 3DS, Wii U
+the_pc_has_nothing_for = "De PC heeft niets voor dit apparaat. Bouw het eerst in de launcher."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {why:}
+text = " - {0}"
+# Shown on: Android, 3DS, Wii U
+installed = " - geïnstalleerd"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {mark:}
+text_2 = "{0} ({1}){2}"
+# Shown on: Android, 3DS, Wii U
+what_arrived_is_kept_trying = "Wat al binnen is wordt bewaard; opnieuw proberen gaat daar verder."
+# Shown on: Android, 3DS, Wii U
+stopped = "Gestopt"
+# Shown on: Android, 3DS, Wii U
+not_installed = "Niet geïnstalleerd"
+# Shown on: Android, 3DS, Wii U
+the_app_s_game_folder = "de spelmap van de app"
+# Shown on: Android, 3DS, Wii U
+download = "Downloaden"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+size = "Grootte: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+to = "Naar: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+free_on_the_card = "Vrij op de kaart: {0}"
+# Shown on: Android, 3DS, Wii U
+this_build_is_already_installed = "Deze build is al geïnstalleerd."
+# Shown on: Android, 3DS, Wii U
+made_by_another_version_of = "Gemaakt door een andere launcherversie; werk beide bij als het mislukt."
+# Shown on: Android, 3DS, Wii U
+an_installed_copy_is_replaced = "Een geïnstalleerde kopie wordt pas vervangen als de hele download goed is."
+# Shown on: Android, 3DS, Wii U
+saves_are_kept = "Opgeslagen spellen blijven bewaard."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+is_installed = "{0} is geïnstalleerd."
+# Shown on: Android, 3DS, Wii U
+open_the_app_again_to = "Open de app opnieuw om te spelen."
+# Shown on: Android, 3DS, Wii U
+continue = "Doorgaan"
+# Shown on: Android, 3DS, Wii U
+update = "Bijwerken"
+# Shown on: Android, 3DS, Wii U
+update_this_app_to = "Deze app bijwerken naar"
+# Shown on: Android, 3DS, Wii U
+install_this_app_again = "Deze app opnieuw installeren:"
+# Shown on: Android, 3DS, Wii U
+go_back_to_the_older = "Terug naar de oudere app"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {what:}, {1} = {:}, {2} = {:}
+text_3 = "{0} {1} ({2})"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+this_app = "Deze app: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}
+on_the_pc = "Op de PC: {0} ({1})"
+# Shown on: Android, 3DS, Wii U
+the_pc_s_app_is = "De app op de PC is ouder dan deze."
+# Shown on: Android, 3DS, Wii U
+games_packs_and_saves_are = "Spellen, pakketten en opslag blijven onaangeraakt."
+# Shown on: Android, 3DS, Wii U
+app_update = "App-update"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+this_app_s_file_is = "Het bestand van deze app staat niet op {0}."
+# Shown on: Android, 3DS, Wii U
+not_updated = "Niet bijgewerkt"
+# Shown on: Android, 3DS, Wii U
+installing_the_new_app = "Nieuwe app installeren..."
+# Shown on: Android, 3DS, Wii U
+do_not_turn_the_console = "Zet de console niet uit."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+version_is_installed = "Versie {0} is geïnstalleerd."
+# Shown on: Android, 3DS, Wii U
+start_the_app_again_to = "Start de app opnieuw om deze te gebruiken."
+# Shown on: Android, 3DS, Wii U
+updated = "Bijgewerkt"
+# Shown on: Android, 3DS, Wii U
+not_replaced = "Niet vervangen"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {why:}
+the_console_did_not_take = "De console weigerde de nieuwe app: {0}"
+# Shown on: Android, 3DS, Wii U
+the_app_you_have_is = "De huidige app is ongewijzigd."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+to_finish_install_with_fbi = "Installeer {0} met FBI om te voltooien."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+your_app_is_now = "Je app is nu {0}."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+the_new_one_is = "De nieuwe is {0}."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+to_finish_put_the_sd = "Stop de SD-kaart in een PC en kopieer deze over {0} om te voltooien."
+# Shown on: Android, 3DS, Wii U
+stop = "Stop"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}
+of = "{0} van {1}"
+# Shown on: Android, 3DS, Wii U
+the_pc_is_checking_the = "De PC controleert de bestanden..."
+# Shown on: Android, 3DS, Wii U
+installing = "Installeren..."
+# Shown on: Android, 3DS, Wii U
+checking_what_already_arrived = "Controleren wat al binnen is"
+# Shown on: Android, 3DS, Wii U
+connecting_again = "Opnieuw verbinden..."
+# Shown on: Android, 3DS, Wii U
+connection_lost_trying_again = "Verbinding verbroken; opnieuw proberen..."
+# Shown on: Android, 3DS, Wii U
+downloading = "Downloaden"
+# Shown on: Android, 3DS, Wii U
+an_impossible_file_list = "een onmogelijke bestandslijst"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+it_names_a_file_it = "noemt een bestand dat het niet mag schrijven: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+is_too_large_for_the = "{0} is te groot voor de kaart"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+is_listed_twice = "{0} staat er twee keer in"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}
+is_both_a_file_and = "{0} is zowel een bestand als een map"
+# Shown on: Android, 3DS, Wii U
+the_build_is_incomplete = "de build is onvolledig"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {top:}
+too_many_files_in = "te veel bestanden in {0}"
+# Shown on: Android, 3DS, Wii U
+comparing_with_what_is_installed = "Vergelijken met geïnstalleerde versie"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {dest:}
+is_a_folder = "{0} is een map"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {full:}
+is_a_file = "{0} is een bestand"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+did_not_arrive = "{0} is niet aangekomen"
+# Shown on: Android, 3DS, Wii U
+it_is_not_the_build = "het is niet de build die vermeld stond"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}
+cannot_be_read = "{0} kan niet worden gelezen"
+# Shown on: Android, 3DS, Wii U
+no_pack = "geen pakket"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {oldest:}, {1} = {newest:}
+this_app_reads_pack_versions = "deze app leest pakketversies {0} t/m {1}"
+# Shown on: 3DS
+the_pack_is_for_the = "het pakket is alleen voor de New 3DS"
+# Shown on: Wii U
+it_is_not_a_wii = "het is geen Wii U-installatie"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {missing:}
+is_missing = "{0} ontbreekt"
+# Shown on: Android, 3DS, Wii U
+no_app = "geen app"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {journal:}
+cannot_be_read_2 = "{0} kan niet worden gelezen"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {journal:}
+is_damaged = "{0} is beschadigd"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {dest:}
+was_lost_download_the_build = "{0} is verloren gegaan; download de build opnieuw"
+# Shown on: Android, 3DS, Wii U
+this_device_cannot_install_apps = "dit apparaat kan geen apps installeren"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}
+is_shorter_than_expected = "{0} is korter dan verwacht"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+mb = "{0} MB"
+# Shown on: Android, 3DS, Wii U
+stopped_2 = "Gestopt."
+# Shown on: Android, 3DS, Wii U
+no_connection_to_the_pc = "Geen verbinding met de PC. Controleer of delen nog aan staat."
+# Shown on: Android, 3DS, Wii U
+this_app_and_the_pc = "Deze app en de PC-launcher komen niet overeen. Werk beide bij."
+# Shown on: Android, 3DS, Wii U
+the_pc_no_longer_knows = "De PC kent dit apparaat niet meer. Koppel opnieuw."
+# Shown on: Android, 3DS, Wii U
+this_device_is_blocked_after = "Dit apparaat is geblokkeerd na 5 verkeerde codes. Deblokkeer op de PC."
+# Shown on: Android, 3DS, Wii U
+the_pc_is_not_showing = "De PC toont geen code. Druk op de PC op \"Console koppelen\"."
+# Shown on: Android, 3DS, Wii U
+wrong_code = "Verkeerde code."
+# Shown on: Android, 3DS, Wii U
+the_build_changed_on_the = "De build is gewijzigd op de PC. Kies deze opnieuw."
+# Shown on: Android, 3DS, Wii U
+the_pc_could_not_read = "De PC kon het bestand niet lezen."
+# Shown on: Android, 3DS, Wii U
+the_pc_refused_the_request = "De PC heeft het verzoek geweigerd."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}
+not_enough_free_space_needed = "Onvoldoende vrije ruimte: {0} nodig, {1} vrij."
+# Shown on: Android, 3DS, Wii U
+this_pc_could_not_prove = "Deze PC kon niet bewijzen dat het de gekoppelde PC is."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+card_error = "Kaartfout: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+cannot_use_what_the_pc = "Kan niet gebruiken wat de PC stuurde: {0}"
+# Shown on: Android, 3DS, Wii U
+an_unreadable_reply = "een onleesbaar antwoord"
+# Shown on: Android, 3DS, Wii U
+a_damaged_file = "een beschadigd bestand"
+# Shown on: Android, 3DS, Wii U
+too_many_files = "te veel bestanden"
+# Shown on: Android, 3DS, Wii U
+the_file_list_is_incomplete = "de bestandslijst is onvolledig"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}, {1} = {e:}
+text_4 = "{0}: {1}"
+# Shown on: Android, 3DS, Wii U
+no_file_is_open = "er is geen bestand open"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+writing = "schrijven: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+saving = "opslaan: {0}"
+# Shown on: Android, 3DS, Wii U
+not_a_whole_pack = "geen volledig pakket"
+# Shown on: 3DS
+new_3ds_only = "Alleen New 3DS"
+# Shown on: Android, 3DS, Wii U
+no_areas = "geen gebieden"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {base:}
+belongs_to_another_app = "{0} hoort bij een andere app"
+# Shown on: Android, 3DS, Wii U
+it_is_not_this_install = "het is niet de app van deze installatie"
+# Shown on: Android, 3DS, Wii U
+it_is_not_an_app = "het is geen app die deze console kan gebruiken"
+# Shown on: Android, 3DS, Wii U
+it_is_another_title_s = "het is een app van een andere titel; bouw onder de naam van deze installatie"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+pack_pick_title = "c2rs voor 3DS\n\nWelk spel? (in {0}/)\n"
+# Shown on: 3DS
+# Arguments: {0} = {mark:}
+pack_pick_pc = "\n {0} Van je PC halen (pakketten, updates)..."
+# Shown on: 3DS
+pack_pick_help = "\nRichtingspad: kiezen, A: spelen, START: stoppen."
+# Shown on: 3DS
+press_start_quit = "\nDruk op START om te stoppen."
+# Shown on: 3DS
+# Arguments: {0} = {:}
+out_of_memory = "\n\nOnvoldoende geheugen ({0} bytes nodig).\nKies minder dieren of wapens,\nof bouw het pakket met --target o3ds.\n\nDruk op START om te stoppen."
+# Shown on: 3DS
+# Arguments: {0} = {p:}
+shot_saved = "opgeslagen: {0}"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+shot_failed = "screenshot mislukt: {0}"
+# Shown on: 3DS
+err_not_pack = "geen c2rs-pakket (geen C2RS/INFO.TXT)"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {PACK_OLDEST:}, {2} = {PACK_VERSION:}
+err_pack_version = "dit pakket is versie {0}, deze app leest versie {1} t/m {2}; bouw opnieuw"
+# Shown on: 3DS, Wii U
+no_pack_title = "Geen compatibel pakket gevonden"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+no_pack_none = "Er staat geen pakket in {0}/."
+# Shown on: 3DS
+no_pack_get_pc = "Haal er een van je PC, of kopieer een .c2pk-bestand daarheen."
+# Shown on: 3DS, Wii U
+get_from_pc_2 = "Van je PC halen"
+# Shown on: 3DS
+get_from_pc_detail = "Download een pakket uit de launcher of werk deze app bij."
+# Shown on: 3DS
+# Arguments: {0} = {e:}, {1} = {:}
+copy_pack_hint = "{0}\n\nKopieer een .c2pk-pakket naar {1}/."
+# Shown on: 3DS
+# Arguments: {0} = {e:#}
+crash_error = "\nfout: {0}"
+# Shown on: 3DS
+update_or_download = "Werk deze app bij of download een pakket."
+# Shown on: 3DS, Wii U
+going_back_closes = "Teruggaan sluit de app."
+# Shown on: 3DS
+pc_entry_ask = "X opnieuw: verlaat spel voor je PC"
+# Shown on: 3DS
+pc_entry_update = "X: bijwerken vanaf je PC"
+# Shown on: 3DS
+bench_no_survival = "geen overleving in dit pakket"
+# Shown on: 3DS
+# Arguments: {0} = {what:}, {1} = {:08X}
+failed_format = "{0}: fout 0x{1}"
+# Shown on: 3DS
+err_no_access = "geen toegang om te installeren"
+# Shown on: 3DS
+err_could_not_start = "kon niet starten"
+# Shown on: 3DS
+err_writing = "schrijven"
+# Shown on: 3DS
+err_could_not_finish = "kon niet voltooien"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+unfinished_download = "Een onvoltooide download kon niet worden geïnstalleerd:\n{0}"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+unfinished_update = "Een onvoltooide update kon niet worden voltooid:\n{0}"
+# Shown on: 3DS
+err_no_answer = "geen antwoord"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+err_no_network = "geen netwerk: {0}"
+# Shown on: 3DS
+bench_intro_1 = "Waarnemerscènes, overlevingen en jachten,"
+# Shown on: 3DS
+bench_intro_2 = "elk twee keer, zonder en met twee versnellingen."
+# Shown on: 3DS
+bench_intro_3 = "Overleving en jacht: jager kan niet sterven."
+# Shown on: 3DS
+bench_intro_4 = "Laat de console met rust tijdens de test,"
+# Shown on: 3DS
+bench_intro_5 = "aan de lader en met het klepje open."
+# Shown on: 3DS
+bench_run_all = "A: alles draaien (ong. 17 minuten)"
+# Shown on: 3DS
+# width limit
+bench_keys_1 = "X: alleen waarnemer   Y: alleen overleving/jacht"
+# Shown on: 3DS
+bench_keys_2 = "B: normaal spelen    START: stoppen"
+# Shown on: 3DS
+model_new3ds = "New 3DS"
+# Shown on: 3DS
+model_old3ds = "Old 3DS"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = {:}
+bench_saved = "Opgeslagen: {0}"
+# Shown on: 3DS
+bench_start_quit = "START: stoppen"
+# Shown on: Wii U
+pc_detail_update = "Werk deze app bij of download een spel."
+# Shown on: Wii U
+# Arguments: {0} = {running:}
+no_game = "Er staat geen spel in wiiu/apps/{0}."
+# Shown on: Wii U
+# Arguments: {0} = {running:}
+incomplete = "Het spel in wiiu/apps/{0} is onvolledig."
+# Shown on: Wii U
+device_name = "Wii U"
+# Shown on: Wii U
+# Arguments: {0} = {:<14}
+bench_skipped = "{0} overgeslagen"
+# Shown on: Wii U
+# Arguments: {0} = {name:<14}, {1} = {:5.1}, {2} = {:5.1}
+bench_result = "{0} {1} fps  p95 {2} ms"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+bench_offer = "{0} vaste scènes, enkele minuten."
+# Shown on: Wii U
+bench_leave = "Laat de console met rust tijdens de test."
+# Shown on: Wii U
+bench_keys = "A: starten     B: normaal spelen     +: stoppen"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}
+bench_scene = "Scène {0} van {1}: {2}"
+# Shown on: Wii U
+bench_loading = "Laden... (+ stopt de test)"
+# Shown on: Wii U
+bench_quit = "+: stoppen"
+# Shown on: Android
+get_game_hint_1 = "Bouw in de PC-launcher je spel voor Android en zet \"Delen op mijn netwerk\" aan. Druk dan op Van PC halen."
+# Shown on: Android
+# Arguments: {0} = {:}
+get_game_hint_2 = "Of kopieer je PC-installatie van Carnivores 2, of een spel gebouwd vanuit je mobiele APK, naar {0}."
+# Shown on: Android
+share_chooser_title = "Benchmarkresultaat delen"

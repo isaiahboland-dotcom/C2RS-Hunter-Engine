@@ -13,8 +13,9 @@ use crate::dhc::missions::Missions;
 use crate::dhc::{Catalog, Loadout, Tab};
 
 /// The text of the warning before an unlock is paid.
-pub const UNLOCK_WARNING: &str =
-    "Warning, spending points will be a permanent expenditure of funds for the missions";
+pub fn unlock_warning() -> &'static str {
+    crate::text::tr(crate::text::Key::DhcOsWarningSpendingPointsWillBe)
+}
 
 /// The warning waiting for an answer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

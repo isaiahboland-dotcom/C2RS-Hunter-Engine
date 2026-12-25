@@ -243,6 +243,8 @@ impl IndexBuf {
 pub struct Texture {
     // citro3d keeps a pointer to the bound texture, so it must not move.
     tex: Box<c3d::C3D_Tex>,
+    /// Width and height in texels, as uploaded.
+    size: [u32; 2],
 }
 
 impl Texture {
@@ -259,7 +261,15 @@ impl Texture {
             c3d::C3D_TexSetFilter(&mut *tex, sys::GPU_LINEAR, sys::GPU_LINEAR);
             c3d::C3D_TexSetWrap(&mut *tex, sys::GPU_CLAMP_TO_EDGE, sys::GPU_CLAMP_TO_EDGE);
         }
-        Some(Self { tex })
+        Some(Self {
+            tex,
+            size: [u32::from(t.width), u32::from(t.height)],
+        })
+    }
+
+    /// Width and height in texels.
+    pub fn size(&self) -> [u32; 2] {
+        self.size
     }
 
     /// Tile the texture instead of clamping (the scrolling sky).

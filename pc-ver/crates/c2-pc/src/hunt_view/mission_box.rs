@@ -30,43 +30,49 @@ fn lines(s: &MissionStatus) -> Vec<Line> {
     }];
     if s.kills.is_empty() {
         out.push(Line {
-            text: "No kills to make".into(),
+            text: c2_core::text::tr(c2_core::text::Key::MissionsNoKillsToMake).into(),
             ink: LO(),
         });
     }
     for k in &s.kills {
         let who = if k.name.is_empty() {
-            "any of its animals"
+            c2_core::text::tr(c2_core::text::Key::MissionsAnyOfItsAnimals)
         } else {
             k.name.as_str()
         };
         let met = k.done >= k.need;
         out.push(Line {
-            text: format!("Kill {who}: {}/{}", k.done.min(k.need), k.need),
+            text: c2_core::text::trf(
+                c2_core::text::Key::MissionsKillWho,
+                &[&who, &k.done.min(k.need), &k.need],
+            ),
             ink: if met { MD() } else { AMBER() },
         });
     }
     out.push(match s.time_left {
         Some(t) => Line {
-            text: format!("Time {} of {}", clock(t), clock(s.limit_s)),
+            text: c2_core::text::trf(
+                c2_core::text::Key::MissionsTimeOf,
+                &[&clock(t), &clock(s.limit_s)],
+            ),
             ink: if t <= 30 { AMBER() } else { MD() },
         },
         None => Line {
-            text: "No time limit".into(),
+            text: c2_core::text::tr(c2_core::text::Key::MissionsNoTimeLimit).into(),
             ink: LO(),
         },
     });
     out.push(match (s.exits, s.exit_open) {
         (0, _) => Line {
-            text: "No exit: the kills end it".into(),
+            text: c2_core::text::tr(c2_core::text::Key::MissionsNoExitTheKillsEndIt).into(),
             ink: LO(),
         },
         (_, true) => Line {
-            text: "Exit: open".into(),
+            text: c2_core::text::tr(c2_core::text::Key::MissionsExitOpen).into(),
             ink: HI(),
         },
         _ => Line {
-            text: "Exit: once the kills are met".into(),
+            text: c2_core::text::tr(c2_core::text::Key::MissionsExitOnceTheKillsAreMet).into(),
             ink: LO(),
         },
     });
@@ -79,7 +85,7 @@ fn lines(s: &MissionStatus) -> Vec<Line> {
         .collect();
     if !gear.is_empty() {
         out.push(Line {
-            text: format!("Gear: {}", gear.join(", ")),
+            text: c2_core::text::trf(c2_core::text::Key::MissionsGear, &[&gear.join(", ")]),
             ink: LO(),
         });
     }
@@ -159,10 +165,10 @@ mod tests {
             text,
             [
                 "Rex run",
-                "Kill Rex: 1/2",
-                "Kill any of its animals: 3/3",
+                "Hunt Rex: 1/2",
+                "Hunt any of its animals: 3/3",
                 "Time 1:35 of 5:00",
-                "Exit: once the kills are met",
+                "Exit: opens after trophies",
                 "Gear: Rifle",
             ]
         );
@@ -179,8 +185,8 @@ mod tests {
         s.weapons = vec!["x".repeat(80)];
         let l = lines(&s);
         assert!(l.iter().any(|x| x.text == "No time limit"));
-        assert!(l.iter().any(|x| x.text == "No exit: the kills end it"));
-        assert!(l.iter().any(|x| x.text == "No kills to make"));
+        assert!(l.iter().any(|x| x.text == "No exit: trophies end it"));
+        assert!(l.iter().any(|x| x.text == "No trophies needed"));
         let gear = l.last().unwrap();
         assert_eq!(gear.text.chars().count(), LINE_CHARS);
         assert!(gear.text.ends_with('…'));

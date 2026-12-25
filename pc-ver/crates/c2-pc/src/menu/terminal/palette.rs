@@ -226,7 +226,7 @@ mod tests {
         t.set(slots::find("panel").unwrap_or(0), Some([255, 0, 0]));
         t.set(slots::find("red").unwrap_or(0), Some([0, 0, 255]));
         set_overrides(t);
-        for i in 0..crate::menu::THEME_NAMES.len() {
+        for i in 0..crate::menu::theme_names().len() {
             set_theme(i as i32);
             assert_eq!(PANEL(), [1.0, 0.0, 0.0, BASE_PANEL[3]]);
             assert_eq!(RED(), [0.0, 0.0, 1.0, 1.0]);
@@ -242,7 +242,7 @@ mod tests {
         set_overrides(Theme::default());
         set_theme(0);
         assert_eq!(HI(), BASE_HI);
-        for i in 0..crate::menu::THEME_NAMES.len() {
+        for i in 0..crate::menu::theme_names().len() {
             set_theme(i as i32);
             assert_eq!(theme(), i);
             // Text stays readable on the background.

@@ -22,8 +22,11 @@ pub mod dhc;
 pub mod dino;
 #[cfg(any(feature = "std", feature = "portable-hunt"))]
 pub mod effects;
+/// Player-visible text in the active language (`locales/`).
+pub mod fallback_text;
 pub mod figure;
 pub mod fog;
+pub mod text;
 // Floats' `rem_euclid` is std-only; no console uses the shared frame.
 #[cfg(feature = "std")]
 pub mod frame;

@@ -164,9 +164,10 @@ impl Hunt {
     /// spot can't be used.
     pub fn pick_zone(&mut self, area: &Area, x: f32, z: f32) -> Result<(), String> {
         let Some(step) = self.deploying() else {
-            return Err("The hunt is under way".into());
+            return Err(crate::text::tr(crate::text::Key::InHuntTheHuntIsUnderWay).into());
         };
-        let at = super::teleport::landing(area, x, z).ok_or("No ground to stand on there")?;
+        let at = super::teleport::landing(area, x, z)
+            .ok_or(crate::text::tr(crate::text::Key::InHuntNoGroundToStandOn))?;
         let Some(h) = self.hardcore.as_deref_mut() else {
             return Ok(());
         };
@@ -185,9 +186,9 @@ impl Hunt {
                 let gap = h.rules.extraction.unwrap_or_default().zone_gap as f32;
                 let d = ((at.0 - h.drop_off.0).powi(2) + (at.1 - h.drop_off.1).powi(2)).sqrt();
                 if d < gap * CELL {
-                    return Err(format!(
-                        "Too close to the drop-off: at least {}m away",
-                        (gap * CELL / 64.0) as i32
+                    return Err(crate::text::trf(
+                        crate::text::Key::InHuntTooCloseToTheDrop,
+                        &[&((gap * CELL / 64.0) as i32)],
                     ));
                 }
                 h.zone = Some(at);

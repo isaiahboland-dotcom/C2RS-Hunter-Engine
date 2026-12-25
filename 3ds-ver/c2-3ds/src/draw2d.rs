@@ -189,18 +189,21 @@ impl Canvas {
             return;
         };
         let k = 8.0 * scale;
-        let mut v = Vec::with_capacity(s.len() * 6);
+        let [aw, ah] = font.size();
+        // Cells of 8x8 texels, left to right, top to bottom, from code 32.
+        let (cols, cells) = (aw / 8, (aw / 8) * (ah / 8));
+        let mut v = Vec::with_capacity(s.chars().count() * 6);
         for (i, ch) in s.chars().enumerate() {
             let code = u32::from(ch);
-            if !(33..128).contains(&code) {
+            if code <= 32 || code - 32 >= cells || cols == 0 {
                 continue;
             }
-            let g = (code - 32) as f32;
+            let g = code - 32;
             let (u0, v0) = (
-                (g % 16.0).floor() * 8.0 / 128.0,
-                (g / 16.0).floor() * 8.0 / 64.0,
+                (g % cols) as f32 * 8.0 / aw as f32,
+                (g / cols) as f32 * 8.0 / ah as f32,
             );
-            let (u1, v1) = (u0 + 8.0 / 128.0, v0 + 8.0 / 64.0);
+            let (u1, v1) = (u0 + 8.0 / aw as f32, v0 + 8.0 / ah as f32);
             let x0 = x + i as f32 * k;
             v.extend_from_slice(&[
                 tv([x0, y], [u0, v0]),

@@ -17,7 +17,13 @@ fn list_rect(g: Geom, first: usize, i: usize) -> Option<Rect> {
     (i >= first && i < first + g.list_rows()).then(|| g.list_row(i - first))
 }
 
-pub(super) const TIMES: [&str; 3] = ["DAWN", "DAY", "NIGHT"];
+pub(super) fn times() -> [&'static str; 3] {
+    [
+        c2_core::text::tr(c2_core::text::Key::DhcOsDawn),
+        c2_core::text::tr(c2_core::text::Key::DhcOsDay),
+        c2_core::text::tr(c2_core::text::Key::DhcOsNight),
+    ]
+}
 
 impl Menu {
     /// The terminal's pointer targets on this screen.
@@ -161,70 +167,96 @@ impl Menu {
         // An animal's links are its skins found: picked, the model shows it.
         let skins = links && !t.file_skins().is_empty();
         let hints = match (t.screen, pad) {
-            (TScreen::Boot, _) => "ANY KEY: SKIP",
-            (TScreen::Main, false) => "[ESC] LOG OFF   UP/DOWN  ENTER  1-9",
-            (TScreen::Main, true) => "[B] LOG OFF   D-PAD MOVE   [A] SELECT",
-            (TScreen::Survival, false) => "[ESC] BACK   UP/DOWN  ENTER  1-3",
-            (TScreen::Survival, true) => "[B] BACK   D-PAD MOVE   [A] SELECT",
-            (TScreen::Missions, false) => "[ESC] BACK   L/R EASY-HARD   UP/DOWN  ENTER START",
-            (TScreen::Missions, true) => "[B] BACK   L/R TAB   D-PAD MOVE   [A] START",
-            (TScreen::Setup, false) if files => {
-                "[ESC] BACK  L/R 1-4 TABS  ENTER PICK  V FILE  T TIME  F DEPLOY"
+            (TScreen::Boot, _) => c2_core::text::tr(c2_core::text::Key::DhcOsAnyKeySkip),
+            (TScreen::Main, false) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscLogOffUpDownEnter19)
             }
-            (TScreen::Setup, false) => "[ESC] BACK  L/R 1-4 TABS  ENTER PICK  T TIME  F DEPLOY",
+            (TScreen::Main, true) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsBLogOffDPadMoveASelect)
+            }
+            (TScreen::Survival, false) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscBackUpDownEnter13)
+            }
+            (TScreen::Survival, true) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsBBackDPadMoveASelect)
+            }
+            (TScreen::Missions, false) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscBackLREasyHardUpDownEnter)
+            }
+            (TScreen::Missions, true) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsBBackLRTabDPadMoveAStart)
+            }
+            (TScreen::Setup, false) if files => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscBackLR14TabsEnterPickVF)
+            }
+            (TScreen::Setup, false) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscBackLR14TabsEnterPickTT)
+            }
             (TScreen::Setup, true) if files => {
-                "[B] BACK  [L]/[R] TABS  [A] PICK  [X] FILE  [Y] OBSERVER  [START] DEPLOY"
+                c2_core::text::tr(c2_core::text::Key::DhcOsBBackLRTabsAPickXFileYObse)
             }
             (TScreen::Setup, true) => {
-                "[B] BACK  [L]/[R] TABS  [A] PICK  [X] TIME  [Y] OBSERVER  [START] DEPLOY"
+                c2_core::text::tr(c2_core::text::Key::DhcOsBBackLRTabsAPickXTimeYObse)
             }
-            (TScreen::Manual, false) => "[ESC] BACK   UP/DOWN or wheel  ENTER OPEN FILE",
-            (TScreen::Manual, true) => "[B] BACK   D-PAD MOVE   [A] OPEN FILE",
+            (TScreen::Manual, false) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscBackUpDownOrWheelEnterOpen)
+            }
+            (TScreen::Manual, true) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsBBackDPadMoveAOpenFile)
+            }
             (TScreen::Specimens, false) if t.index_searching() => {
-                "TYPE TO SEARCH   BACKSPACE ERASE   ENTER or ESC DONE"
+                c2_core::text::tr(c2_core::text::Key::DhcOsTypeToSearchBackspaceEraseEnter)
             }
             (TScreen::Specimens, false) => {
-                "[ESC] BACK  L/R 1-3 LISTS  / SEARCH  K KIND  S STATUS  M MAP  X CLEAR  ENTER OPEN"
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscBackLR13ListsSearchKKind)
             }
             (TScreen::Specimens, true) if self.ui.bar.is_some() => {
-                "[B] / DOWN: LIST  D-PAD LEFT/RIGHT MOVE  [A] USE"
+                c2_core::text::tr(c2_core::text::Key::DhcOsBDownListDPadLeftRightMoveA)
             }
             (TScreen::Specimens, true) => {
-                "[B] BACK  [L]/[R] LISTS  [A] OPEN  [LT]/[RT] PAGE  UP AT TOP: FILTERS"
+                c2_core::text::tr(c2_core::text::Key::DhcOsBBackLRListsAOpenLtRtPageU)
             }
             (TScreen::Specimen, _) if t.retrieving() => "ANY KEY: SKIP",
             (TScreen::Specimen, false) if t.skin_picker().is_some() => {
-                "[ESC] CLOSE BOX  ARROWS MOVE  ENTER SHOW SKIN  CLICK A SKIN  V CLOSE"
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscCloseBoxArrowsMoveEnterShow)
             }
             (TScreen::Specimen, true) if t.skin_picker().is_some() => {
-                "[B] CLOSE BOX  D-PAD MOVE  [A] SHOW SKIN  [X] CLOSE"
+                c2_core::text::tr(c2_core::text::Key::DhcOsBCloseBoxDPadMoveAShowSkinX)
             }
             (TScreen::Specimen, false) if !t.file_slots().is_empty() => {
-                "[ESC] CLOSE  L/R NEXT FILE  V VIEW SKINS  UP/DOWN LINKS  ENTER OPEN"
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscCloseLRNextFileVViewSkins)
             }
             (TScreen::Specimen, true) if !t.file_slots().is_empty() => {
-                "[B] CLOSE  D-PAD L/R NEXT FILE  [X] VIEW SKINS  R-STICK TURN"
+                c2_core::text::tr(c2_core::text::Key::DhcOsBCloseDPadLRNextFileXViewS)
             }
             (TScreen::Specimen, false) if skins => {
-                "[ESC] CLOSE  L/R NEXT FILE  UP/DOWN SKINS  ENTER SHOW  wheel SCROLL"
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscCloseLRNextFileUpDownSkin)
             }
             (TScreen::Specimen, true) if skins => {
-                "[B] CLOSE  D-PAD L/R NEXT FILE, UP/DOWN SKINS  [A] SHOW  R-STICK TURN"
+                c2_core::text::tr(c2_core::text::Key::DhcOsBCloseDPadLRNextFileUpDown)
             }
             (TScreen::Specimen, false) if links => {
-                "[ESC] CLOSE  L/R NEXT FILE  UP/DOWN LINKS  ENTER OPEN  wheel SCROLL"
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscCloseLRNextFileUpDownLink)
             }
             (TScreen::Specimen, true) if links => {
-                "[B] CLOSE  D-PAD L/R NEXT FILE, UP/DOWN LINKS  [A] OPEN  R-STICK TURN"
+                c2_core::text::tr(c2_core::text::Key::DhcOsBCloseDPadLRNextFileUpDown2)
             }
             (TScreen::Specimen, false) => {
-                "[ESC] CLOSE FILE   L/R NEXT FILE   UP/DOWN or wheel  SCROLL"
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscCloseFileLRNextFileUpDown)
             }
-            (TScreen::Specimen, true) => "[B] CLOSE FILE   D-PAD L/R NEXT FILE, UP/DOWN SCROLL",
-            (TScreen::Deploy, false) => "ANY KEY: SKIP   [ESC] ABORT",
-            (TScreen::Deploy, true) => "ANY KEY: SKIP   [B] ABORT",
+            (TScreen::Specimen, true) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsBCloseFileDPadLRNextFileUp)
+            }
+            (TScreen::Deploy, false) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsAnyKeySkipEscAbort)
+            }
+            (TScreen::Deploy, true) => c2_core::text::tr(c2_core::text::Key::DhcOsAnyKeySkipBAbort),
         };
-        self.term_status(out, hints, &format!("POINTS LEFT {}", t.remaining()));
+        self.term_status(
+            out,
+            hints,
+            &c2_core::text::trf(c2_core::text::Key::DhcOsPointsLeft, &[&t.remaining()]),
+        );
         let kb = self.ui.keyboard.as_ref();
         if let Some(kb) = kb.filter(|_| t.screen == TScreen::Specimens) {
             self.draw_keyboard(out, kb, &t.index_filter().query);
@@ -241,11 +273,23 @@ impl Menu {
             self.fill(out, g.rule(34.0), LINE());
             return;
         }
-        self.text(out, g.l, 12.0, PX, HI(), "DINOHUNT CORP // DHC-OS");
+        self.text(
+            out,
+            g.l,
+            12.0,
+            PX,
+            HI(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsDinohuntCorpDhcOs),
+        );
         let who = self
             .me()
-            .map(|p| format!("HUNTER: {}", p.player_name().to_uppercase()))
-            .unwrap_or_else(|| "NOT LOGGED IN".into());
+            .map(|p| {
+                c2_core::text::trf(
+                    c2_core::text::Key::DhcOsHunter,
+                    &[&p.player_name().to_uppercase()],
+                )
+            })
+            .unwrap_or_else(|| c2_core::text::tr(c2_core::text::Key::DhcOsNotLoggedIn).into());
         let w = self.text_width(SMALL, &who);
         // The Advanced UI's trail of stages may reach this far on a narrow
         // window: it keeps the room, the hunter's name gives way.
@@ -308,7 +352,13 @@ impl Menu {
         }
         self.text(out, g.right() - w, ty, SMALL, MD(), right);
         if back {
-            self.term_choice(out, self.back_rect(), "BACK", false, false);
+            self.term_choice(
+                out,
+                self.back_rect(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsBack),
+                false,
+                false,
+            );
         }
         // The CRT layers go over everything, after the sprites (`crt.rs`).
         self.crt_frame.set(true);
@@ -361,7 +411,14 @@ impl Menu {
         let g = self.geom();
         let main_x = g.main_x();
         if !g.compact {
-            self.text(out, main_x, 76.0, PX, LO(), "MAIN MENU");
+            self.text(
+                out,
+                main_x,
+                76.0,
+                PX,
+                LO(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsMainMenu),
+            );
         }
         let items = t.main_items();
         for (i, item) in items.iter().enumerate() {
@@ -381,23 +438,51 @@ impl Menu {
         self.term_box(out, panel, PANEL(), LINE());
         let mut lines: Vec<(String, [f32; 4])> = Vec::new();
         if let Some(p) = self.me() {
-            let rank = ["BEGINNER", "ADVANCED", "EXPERT"]
-                .get(p.rank.clamp(0, 2) as usize)
-                .copied()
-                .unwrap_or("");
-            lines.push((format!("HUNTER   {}", p.player_name().to_uppercase()), HI()));
-            lines.push((format!("ACCOUNT  {} PTS", p.score), MD()));
-            lines.push((format!("RANK     {rank}"), MD()));
+            let rank = [
+                c2_core::text::tr(c2_core::text::Key::DhcOsBeginner),
+                c2_core::text::tr(c2_core::text::Key::DhcOsAdvanced),
+                c2_core::text::tr(c2_core::text::Key::DhcOsExpert),
+            ]
+            .get(p.rank.clamp(0, 2) as usize)
+            .copied()
+            .unwrap_or("");
+            lines.push((
+                c2_core::text::trf(
+                    c2_core::text::Key::DhcOsHunter2,
+                    &[&p.player_name().to_uppercase()],
+                ),
+                HI(),
+            ));
+            lines.push((
+                c2_core::text::trf(c2_core::text::Key::DhcOsAccountPts, &[&p.score]),
+                MD(),
+            ));
+            lines.push((
+                c2_core::text::trf(c2_core::text::Key::DhcOsRank, &[&rank]),
+                MD(),
+            ));
         }
         lines.push((String::new(), MD()));
         match &t.rules.dhc {
             Some(d) => {
                 let islands = d.islands.iter().filter(|i| !i.is_open()).count();
-                lines.push(("RULES    RECIPE".into(), AMBER()));
-                lines.push((format!("ISLANDS  {islands} RESTRICTED"), MD()));
-                lines.push((format!("LICENCE  {} PTS", d.licence_cost), MD()));
+                lines.push((
+                    c2_core::text::tr(c2_core::text::Key::DhcOsRulesRecipe).into(),
+                    AMBER(),
+                ));
+                lines.push((
+                    c2_core::text::trf(c2_core::text::Key::DhcOsIslandsRestricted, &[&islands]),
+                    MD(),
+                ));
+                lines.push((
+                    c2_core::text::trf(c2_core::text::Key::DhcOsLicencePts, &[&d.licence_cost]),
+                    MD(),
+                ));
             }
-            None => lines.push(("RULES    STANDARD".into(), MD())),
+            None => lines.push((
+                c2_core::text::tr(c2_core::text::Key::DhcOsRulesStandard).into(),
+                MD(),
+            )),
         }
         let pitch = self.sized(22.0, 28.0);
         for (i, (l, c)) in lines.iter().enumerate() {
@@ -405,20 +490,38 @@ impl Menu {
             self.text(out, panel.0 + 12.0, y, PX, *c, l);
         }
         let about = match items[t.main_row.min(items.len() - 1)] {
-            MainItem::Hunt => "Plan a hunt: area, targets, arms and gear.",
-            MainItem::HardcoreHunt => {
-                "The same setup under the hardcore rules: a leaner loadout, a drop-off and a pickup zone."
+            MainItem::Hunt => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsPlanAHuntAreaTargetsArmsAndGe)
             }
-            MainItem::Survival => "Survive the waves of animals.",
-            MainItem::Multiplayer => "Host or join a multiplayer hunt.",
-            MainItem::Missions => "Fixed challenges with a set loadout: easy, then hard.",
-            MainItem::Manual if t.specimen_db => "The specimen database: every animal's file, with your records.",
-            MainItem::Manual => "How permits, budgets and earnings work.",
-            MainItem::Trophy => "Visit your trophy room.",
-            MainItem::Options => "Game, video and control settings.",
-            MainItem::Hunters => "Sign in as another hunter, register or delete one.",
-            MainItem::Classic => "The original menu, until the game restarts.",
-            MainItem::Quit => "Leave the game.",
+            MainItem::HardcoreHunt => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsTheSameSetupUnderTheHardcoreRu)
+            }
+            MainItem::Survival => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsSurviveTheWavesOfAnimals)
+            }
+            MainItem::Multiplayer => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsHostOrJoinAMultiplayerHunt)
+            }
+            MainItem::Missions => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsFixedChallengesWithASetLoadout)
+            }
+            MainItem::Manual if t.specimen_db => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsTheSpecimenDatabaseEveryAnimalS)
+            }
+            MainItem::Manual => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsHowPermitsBudgetsAndEarningsWor)
+            }
+            MainItem::Trophy => c2_core::text::tr(c2_core::text::Key::DhcOsVisitYourTrophyRoom),
+            MainItem::Options => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsGameVideoAndControlSettings)
+            }
+            MainItem::Hunters => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsSignInAsAnotherHunterRegisterO)
+            }
+            MainItem::Classic => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsTheOriginalMenuUntilTheGameRes)
+            }
+            MainItem::Quit => c2_core::text::tr(c2_core::text::Key::DhcOsLeaveTheGame),
         };
         let below = panel.1 + panel.3 + 12.0;
         let (px, pitch) = (self.text_size(SMALL), self.sized(16.0, 24.0));
@@ -434,7 +537,14 @@ impl Menu {
     fn draw_term_survival(&self, out: &mut Vec<Sprite>, t: &Terminal) {
         let g = self.geom();
         if !g.compact {
-            self.text(out, g.main_x(), 76.0, PX, LO(), "SURVIVAL");
+            self.text(
+                out,
+                g.main_x(),
+                76.0,
+                PX,
+                LO(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsSurvival),
+            );
         }
         for (i, label) in t.survival.iter().enumerate() {
             let r = g.main_row(i);
@@ -467,7 +577,7 @@ impl Menu {
             (bar.0 + 2.0, bar.1 + 2.0, bar.2 - 4.0, bar.3 - 4.0),
             HI(),
         );
-        self.term_status(out, "LOADING...", "");
+        self.term_status(out, c2_core::text::tr(c2_core::text::Key::DhcOsLoading), "");
     }
 
     fn draw_term_deploy(&self, out: &mut Vec<Sprite>, t: &Terminal) {
@@ -506,7 +616,14 @@ impl Menu {
             self.text(out, x, y, PX, if on { INV() } else { MD() }, &label);
         }
         if t.hardcore && !g.compact {
-            self.text(out, g.l + 544.0, 50.0, PX, AMBER(), "HARDCORE HUNT");
+            self.text(
+                out,
+                g.l + 544.0,
+                50.0,
+                PX,
+                AMBER(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsHardcoreHunt),
+            );
         }
         // The list: [x] name ... price, or why it can't be picked.
         self.term_box(out, list_r, PANEL(), LINE());
@@ -529,7 +646,10 @@ impl Menu {
                 (_, false) => "[ ]",
             };
             let (text_c, right) = if !allowed {
-                (FAINT(), "RESTRICTED".to_string())
+                (
+                    FAINT(),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsRestricted).to_string(),
+                )
             } else if !afford {
                 (FAINT(), it.price.to_string())
             } else if picked {
@@ -566,7 +686,7 @@ impl Menu {
                 list_r.1 + 12.0,
                 SMALL,
                 LO(),
-                "NOTHING ON FILE",
+                c2_core::text::tr(c2_core::text::Key::DhcOsNothingOnFile),
             );
         }
         if g.compact {
@@ -594,7 +714,7 @@ impl Menu {
         let it = &t.cat.list(t.tab)[focus];
         let status = item_status(t, focus);
         self.term_text(out, x, y, PX, HI(), &it.name.to_uppercase(), w);
-        let price = format!("{} PTS", it.price);
+        let price = c2_core::text::trf(c2_core::text::Key::DhcOsPts, &[&it.price]);
         let pw = self.text_width(SMALL, &price);
         self.text(out, x + w - pw, y + 2.0, SMALL, MD(), &price);
         self.text(out, x, y + 20.0, SMALL, status.1, status.0);
@@ -618,7 +738,10 @@ impl Menu {
             (g.time(), g.tranq(), g.observer(), g.deploy());
         self.term_box(out, budget, PANEL(), LINE());
         let (score, spent, left) = (t.score, t.spent(), t.remaining());
-        let line = format!("ACCOUNT {score}   PERMITS -{spent}   BALANCE {left}");
+        let line = c2_core::text::trf(
+            c2_core::text::Key::DhcOsAccountPermitsBalance,
+            &[&score, &spent, &left],
+        );
         let c = if left < 0 { RED() } else { MD() };
         self.term_text(out, g.l + 12.0, 486.0, PX, c, &line, g.w - 24.0);
         // The budget meter: the share of the account spent.
@@ -649,13 +772,16 @@ impl Menu {
         );
         let k = t.earnings();
         let earn = if (k - 1.0).abs() < 1e-4 {
-            "EARNINGS x1.00".to_string()
+            c2_core::text::tr(c2_core::text::Key::DhcOsEarningsX100).to_string()
         } else {
-            format!("EARNINGS x{k:.2}")
+            c2_core::text::trf(
+                c2_core::text::Key::DhcOsEarningsX,
+                &[&format_args!("{k:.2}")],
+            )
         };
         let ec = if k < 1.0 { AMBER() } else { MD() };
         self.text(out, meter.0 + meter.2 + 12.0, meter.1, SMALL, ec, &earn);
-        let time = format!("TIME: {}  [T]", TIMES[t.time.min(2)]);
+        let time = c2_core::text::trf(c2_core::text::Key::DhcOsTimeT, &[&times()[t.time.min(2)]]);
         let tc = if inside(self.cursor, time_r) {
             HI()
         } else {
@@ -663,14 +789,29 @@ impl Menu {
         };
         self.text(out, time_r.0 + 4.0, time_r.1 + 3.0, SMALL, tc, &time);
         for (r, label, on) in [
-            (tranq_r, "TRANQ", t.tranq),
-            (observer_r, "OBSERVER", t.observer),
+            (
+                tranq_r,
+                c2_core::text::tr(c2_core::text::Key::DhcOsTranq),
+                t.tranq,
+            ),
+            (
+                observer_r,
+                c2_core::text::tr(c2_core::text::Key::DhcOsObserver),
+                t.observer,
+            ),
         ] {
             let key = &label[..1];
-            let text = format!(
-                "{label}: {}  [{}]",
-                if on { "ON" } else { "OFF" },
-                if key == "T" { "Q" } else { "O" }
+            let text = c2_core::text::trf(
+                c2_core::text::Key::DhcOsText,
+                &[
+                    &label,
+                    &(if on {
+                        c2_core::text::tr(c2_core::text::Key::DhcOsOn)
+                    } else {
+                        c2_core::text::tr(c2_core::text::Key::DhcOsOff)
+                    }),
+                    &(if key == "T" { "Q" } else { "O" }),
+                ],
             );
             let c = if inside(self.cursor, r) {
                 HI()
@@ -699,7 +840,7 @@ impl Menu {
             (false, _) => (PANEL(), LINE(), FAINT()),
         };
         self.term_box(out, deploy_r, fill, line);
-        let label = self.key_label("[F] DEPLOY");
+        let label = self.key_label(c2_core::text::tr(c2_core::text::Key::DhcOsFDeploy));
         let x = deploy_r.0 + (deploy_r.2 - self.text_width(PX, label)) / 2.0;
         self.text(out, x, deploy_r.1 + 20.0, PX, tc, label);
     }
@@ -709,17 +850,17 @@ impl Menu {
 /// it says where that goes, not which keys do.
 pub(super) fn touch_status(hints: &str, back: bool) -> &'static str {
     if hints.starts_with("ANY KEY") {
-        "TAP: SKIP"
+        c2_core::text::tr(c2_core::text::Key::DhcOsTapSkip)
     } else if hints.starts_with("CLICK A KEY") {
-        "TAP A KEY"
+        c2_core::text::tr(c2_core::text::Key::DhcOsTapAKey)
     } else if hints.is_empty() || !back {
         ""
     } else if hints.contains("] LOG OFF") {
-        "< LOG OFF"
+        c2_core::text::tr(c2_core::text::Key::DhcOsLogOff)
     } else if hints.contains("] CLOSE") {
-        "< CLOSE"
+        c2_core::text::tr(c2_core::text::Key::DhcOsClose)
     } else {
-        "< BACK"
+        c2_core::text::tr(c2_core::text::Key::DhcOsBack2)
     }
 }
 
@@ -734,13 +875,19 @@ pub(super) fn without_key(label: &str) -> &str {
 /// What the detail panel says of the focused item of the setup's tab.
 pub(super) fn item_status(t: &Terminal, focus: usize) -> (&'static str, [f32; 4]) {
     if !t.allowed(t.tab, focus) {
-        ("RESTRICTED ON THIS ISLAND", AMBER())
+        (
+            c2_core::text::tr(c2_core::text::Key::DhcOsRestrictedOnThisIsland),
+            AMBER(),
+        )
     } else if t.picked(t.tab, focus) {
-        ("ISSUED", HI())
+        (c2_core::text::tr(c2_core::text::Key::DhcOsIssued), HI())
     } else if !t.affordable(t.tab, focus) {
-        ("INSUFFICIENT FUNDS", RED())
+        (
+            c2_core::text::tr(c2_core::text::Key::DhcOsInsufficientFunds),
+            RED(),
+        )
     } else {
-        ("AVAILABLE", MD())
+        (c2_core::text::tr(c2_core::text::Key::DhcOsAvailable), MD())
     }
 }
 

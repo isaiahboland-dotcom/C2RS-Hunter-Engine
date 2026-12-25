@@ -177,14 +177,27 @@ impl HuntView {
                     let t = &self.hunt.teleport;
                     let status = match (t.pending, t.cooldown, self.teleport_pick) {
                         _ if !self.hunt.can_teleport() => String::new(),
-                        (Some((_, ms)), _, _) => format!("Teleporting in {}s", (ms + 999) / 1000),
-                        (None, ms, _) if ms > 0 => {
-                            format!("Teleport ready in {}s", (ms + 999) / 1000)
+                        (Some((_, ms)), _, _) => c2_core::text::trf(
+                            c2_core::text::Key::InHuntTeleportingInS,
+                            &[&((ms + 999) / 1000)],
+                        ),
+                        (None, ms, _) if ms > 0 => c2_core::text::trf(
+                            c2_core::text::Key::InHuntTeleportReadyInS,
+                            &[&((ms + 999) / 1000)],
+                        ),
+                        (None, _, Some(_)) if touch => {
+                            c2_core::text::tr(c2_core::text::Key::InHuntRelocateGoToTheCircle)
+                                .into()
                         }
-                        (None, _, Some(_)) if touch => "Relocate: go to the circle".into(),
-                        (None, _, Some(_)) => "Enter: teleport to the circle".into(),
-                        _ if touch => "Tap a spot to relocate to".into(),
-                        _ => "Click a spot to teleport to".into(),
+                        (None, _, Some(_)) => {
+                            c2_core::text::tr(c2_core::text::Key::InHuntEnterTeleportToTheCircle)
+                                .into()
+                        }
+                        _ if touch => {
+                            c2_core::text::tr(c2_core::text::Key::InHuntTapASpotToRelocateTo).into()
+                        }
+                        _ => c2_core::text::tr(c2_core::text::Key::InHuntClickASpotToTeleportTo)
+                            .into(),
                     };
                     let px = 8.0 * (screen.1 as f32 / 480.0).max(1.0).round();
                     decorations.extend(self.hud.label(

@@ -23,9 +23,15 @@ pub enum SessionRefusal {
 impl core::fmt::Display for SessionRefusal {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
-            Self::Mods => f.write_str("sessions refuse mods and add-ons"),
-            Self::ScriptMods => f.write_str("sessions refuse script mods"),
-            Self::BalanceFiles => f.write_str("sessions refuse balance files"),
+            Self::Mods => f.write_str(crate::text::tr(
+                crate::text::Key::MultiplayerSessionsRefuseModsAndAdd,
+            )),
+            Self::ScriptMods => f.write_str(crate::text::tr(
+                crate::text::Key::MultiplayerSessionsRefuseScriptMods,
+            )),
+            Self::BalanceFiles => f.write_str(crate::text::tr(
+                crate::text::Key::MultiplayerSessionsRefuseBalanceFiles,
+            )),
         }
     }
 }

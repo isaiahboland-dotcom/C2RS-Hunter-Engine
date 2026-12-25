@@ -120,11 +120,22 @@ impl HuntView {
             _ => ModAction::Ban(player),
         };
         let Some(go) = admin.request(action) else {
-            let press = if self.touch_last { "Tap" } else { "Press" };
+            let press = if self.touch_last {
+                c2_core::text::tr(c2_core::text::Key::MultiplayerTap)
+            } else {
+                c2_core::text::tr(c2_core::text::Key::MultiplayerPress)
+            };
             self.message = Some((
-                format!(
-                    "{press} again to {}",
-                    if kind == 'k' { "kick" } else { "ban" }
+                c2_core::text::trf(
+                    c2_core::text::Key::MultiplayerPressAgainTo,
+                    &[
+                        &press,
+                        &(if kind == 'k' {
+                            c2_core::text::tr(c2_core::text::Key::MultiplayerKick)
+                        } else {
+                            c2_core::text::tr(c2_core::text::Key::MultiplayerBan)
+                        }),
+                    ],
                 ),
                 3.0,
             ));
@@ -132,7 +143,7 @@ impl HuntView {
         };
         let text = match self.observer.as_mut().map(|o| o.moderate(go)) {
             Some(Ok(line)) => line,
-            Some(Err(e)) => format!("Failed: {e}"),
+            Some(Err(e)) => c2_core::text::trf(c2_core::text::Key::MultiplayerFailedE, &[&e]),
             None => return,
         };
         self.message = Some((text, 4.0));
@@ -165,7 +176,7 @@ impl HuntView {
                 button[1] + 4.0 * scale,
                 9.0 * scale,
                 [0.92; 4],
-                "PLAYERS",
+                c2_core::text::tr(c2_core::text::Key::MultiplayerPlayers),
             ));
         }
         if !admin.open {
@@ -181,7 +192,7 @@ impl HuntView {
             top + 5.0 * scale,
             10.0 * scale,
             GOLD_TEXT,
-            "PLAYERS (F6 close, PgUp/PgDn, F7 mute, F8 kick, F9 ban)",
+            c2_core::text::tr(c2_core::text::Key::MultiplayerPlayersF6ClosePgupPgdnF7Mu),
         ));
         if rows.is_empty() {
             out.extend(self.hud.label(
@@ -189,7 +200,7 @@ impl HuntView {
                 top + 30.0 * scale,
                 9.0 * scale,
                 [0.7; 4],
-                "No other players",
+                c2_core::text::tr(c2_core::text::Key::MultiplayerNoOtherPlayers),
             ));
         }
         let sel = admin.row(rows.len());
@@ -213,11 +224,23 @@ impl HuntView {
             for (rect, label, kind) in [
                 (
                     r.mute,
-                    if *muted { "UNMUTE" } else { "MUTE" },
+                    if *muted {
+                        c2_core::text::tr(c2_core::text::Key::MultiplayerUnmute)
+                    } else {
+                        c2_core::text::tr(c2_core::text::Key::MultiplayerMute)
+                    },
                     ModAction::ToggleMute(*player),
                 ),
-                (r.kick, "KICK", ModAction::Kick(*player)),
-                (r.ban, "BAN", ModAction::Ban(*player)),
+                (
+                    r.kick,
+                    c2_core::text::tr(c2_core::text::Key::MultiplayerKick2),
+                    ModAction::Kick(*player),
+                ),
+                (
+                    r.ban,
+                    c2_core::text::tr(c2_core::text::Key::MultiplayerBan2),
+                    ModAction::Ban(*player),
+                ),
             ] {
                 let asked = admin.pending() == Some(kind);
                 let fill = if asked {
@@ -226,7 +249,11 @@ impl HuntView {
                     [0.2, 0.2, 0.2, 0.85]
                 };
                 out.extend(self.hud.rect(rect[0], rect[1], rect[2], rect[3], fill));
-                let text = if asked { "SURE?" } else { label };
+                let text = if asked {
+                    c2_core::text::tr(c2_core::text::Key::MultiplayerSure)
+                } else {
+                    label
+                };
                 let tw = self.hud.label_width(8.0 * scale, text);
                 out.extend(self.hud.label(
                     rect[0] + (rect[2] - tw) * 0.5,

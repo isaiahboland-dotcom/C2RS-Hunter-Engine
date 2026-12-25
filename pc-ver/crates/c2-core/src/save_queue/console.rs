@@ -2,7 +2,6 @@
 //! ([`Disk`]), its retry clock and what to log. The Wii U's menu holds the
 //! hunter's whole files itself and keeps them there instead.
 
-use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
@@ -39,7 +38,8 @@ impl Rescuer<String> for Card<'_> {
         let Some(bytes) = save_file::read(self.0, path)? else {
             return Ok(None);
         };
-        let save = sav::parse(&bytes).map_err(|_| "it is not a readable save")?;
+        let save = sav::parse(&bytes)
+            .map_err(|_| crate::text::tr(crate::text::Key::NoticesItIsNotAReadable))?;
         Ok(Some(save))
     }
 
@@ -119,7 +119,9 @@ impl Saves {
         if self.queue.is_empty() {
             return Vec::new();
         }
-        let mut said = vec!["closing with something not saved".to_string()];
+        let mut said = vec![
+            crate::text::tr(crate::text::Key::NoticesClosingWithSomethingNotSaved).to_string(),
+        ];
         let rescued = self.queue.rescue(&mut Card(disk), dirs);
         said.extend(rescued.iter().map(super::Rescued::line));
         self.log.extend(said.iter().cloned());
@@ -137,9 +139,9 @@ impl Saves {
         if !self.queue.touches(&path) {
             return Ok(());
         }
-        Err(done
-            .err()
-            .unwrap_or_else(|| "an earlier write is still waiting".to_string()))
+        Err(done.err().unwrap_or_else(|| {
+            crate::text::tr(crate::text::Key::NoticesAnEarlierWriteIsStill).to_string()
+        }))
     }
 
     /// `ms` pass: now and then what waits is tried again.
@@ -180,15 +182,18 @@ impl Saves {
         match &done {
             Err(why) => {
                 if self.reported.as_ref() != Some(why) {
-                    self.log.push(format!(
-                        "error: could not save the hunt: {why}; it is kept and will be tried again"
+                    self.log.push(crate::text::trf(
+                        crate::text::Key::NoticesErrorCouldNotSaveThe,
+                        &[&why],
                     ));
                     self.reported = Some(why.clone());
                 }
             }
             Ok(()) => {
                 if self.queue.is_empty() && self.reported.take().is_some() {
-                    self.log.push("the unsaved hunt has been saved".to_string());
+                    self.log.push(
+                        crate::text::tr(crate::text::Key::NoticesTheUnsavedHuntHasBeen).to_string(),
+                    );
                 }
             }
         }

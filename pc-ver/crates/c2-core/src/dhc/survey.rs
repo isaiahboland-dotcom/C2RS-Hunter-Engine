@@ -4,7 +4,6 @@
 //! are links to their own files, in [`links`]'s order, and after them the
 //! unlisted species the hunter found there (`dhc::guide`).
 
-use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
@@ -14,7 +13,13 @@ use super::specimen::{issued_on, Line};
 use super::{Catalog, Rules, Tab};
 use crate::record::Record;
 
-const TIMES: [&str; 3] = ["DAWN", "DAY", "NIGHT"];
+fn times_of_day() -> [&'static str; 3] {
+    [
+        crate::text::tr(crate::text::Key::DhcOsDawn),
+        crate::text::tr(crate::text::Key::DhcOsDay),
+        crate::text::tr(crate::text::Key::DhcOsNight),
+    ]
+}
 
 /// The files area `area`'s survey links to: the animals, then the weapons
 /// its island issues, each only when the island restricts them.
@@ -72,34 +77,47 @@ pub fn lines(
         return Vec::new();
     };
     let mut v = vec![
-        Line::Head("SURVEY"),
-        Line::Fact("PERMIT", format!("{} PTS", it.price)),
+        Line::Head(crate::text::tr(crate::text::Key::DhcOsSurvey)),
+        Line::Fact(
+            crate::text::tr(crate::text::Key::DhcOsPermit),
+            crate::text::trf(crate::text::Key::DhcOsPts, &[&it.price]),
+        ),
     ];
     let times: Vec<&str> = (0..3)
         .filter(|&t| rules.allows_time(cat, area, t))
-        .map(|t| TIMES[t])
+        .map(|t| times_of_day()[t])
         .collect();
-    if times.len() != TIMES.len() {
+    if times.len() != times_of_day().len() {
         let s = if times.is_empty() {
-            "NONE".to_string()
+            crate::text::tr(crate::text::Key::DhcOsNone).to_string()
         } else {
             times.join(", ")
         };
-        v.push(Line::Fact("TIMES", s));
+        v.push(Line::Fact(crate::text::tr(crate::text::Key::DhcOsTimes), s));
     }
     let links = links(cat, rules, area);
     // Links are numbered as the lines list them: the animals, those
     // identified, then the weapons.
     let mut k = 0;
     for (tab, head) in [
-        (Tab::Targets, "LICENSED SPECIMENS"),
-        (Tab::Arms, "AUTHORISED ARMS"),
+        (
+            Tab::Targets,
+            crate::text::tr(crate::text::Key::DhcOsLicensedSpecimens),
+        ),
+        (
+            Tab::Arms,
+            crate::text::tr(crate::text::Key::DhcOsAuthorisedArms),
+        ),
     ] {
         v.push(Line::Blank);
         v.push(Line::Head(head));
         match issued_on(cat, rules, area, tab) {
-            None => v.push(Line::Item("ALL".into())),
-            Some(l) if l.is_empty() => v.push(Line::Item("NONE AUTHORISED".into())),
+            None => v.push(Line::Item(
+                crate::text::tr(crate::text::Key::DhcOsAll).into(),
+            )),
+            Some(l) if l.is_empty() => v.push(Line::Item(
+                crate::text::tr(crate::text::Key::DhcOsNoneAuthorised).into(),
+            )),
             Some(_) => {
                 for &(t, i) in links.iter().filter(|l| l.0 == tab) {
                     let name = cat.list(t).get(i).map_or("", |x| x.name.as_str());
@@ -109,12 +127,17 @@ pub fn lines(
             }
         }
         if tab == Tab::Targets {
-            v.push(Line::Item(format!("TOTAL DINOSAURS UNKNOWN: {unknown}")));
+            v.push(Line::Item(crate::text::trf(
+                crate::text::Key::DhcOsTotalDinosaursUnknown,
+                &[&unknown],
+            )));
             if let Some(l) = aquatic_line(aquatic) {
                 v.push(Line::Item(l));
             }
             if !identified.is_empty() {
-                v.push(Line::Head("IDENTIFIED, NOT LICENSED"));
+                v.push(Line::Head(crate::text::tr(
+                    crate::text::Key::DhcOsIdentifiedNotLicensed,
+                )));
                 for n in identified {
                     v.push(Line::Link(k, n.trim().to_uppercase()));
                     k += 1;
@@ -123,9 +146,13 @@ pub fn lines(
         }
     }
     v.push(Line::Blank);
-    v.push(Line::Head("HUNTER RECORDS"));
+    v.push(Line::Head(crate::text::tr(
+        crate::text::Key::DhcOsHunterRecords,
+    )));
     match rec {
-        None => v.push(Line::Item("NO HUNTER SIGNED IN".into())),
+        None => v.push(Line::Item(
+            crate::text::tr(crate::text::Key::DhcOsNoHunterSignedIn).into(),
+        )),
         Some(r) => v.extend(records(r, &it.stem, &it.name)),
     }
     v
@@ -134,7 +161,12 @@ pub fn lines(
 /// A map's aquatic line, `(found, in all)`: none when no aquatic
 /// dinosaur lives there.
 pub fn aquatic_line((found, all): (usize, usize)) -> Option<String> {
-    (all > 0).then(|| format!("AQUATIC DINOS DISCOVERED: {found} OF {all}"))
+    (all > 0).then(|| {
+        crate::text::trf(
+            crate::text::Key::DhcOsAquaticDinosDiscoveredOf,
+            &[&found, &all],
+        )
+    })
 }
 
 /// The hunter's records on the map with file stem `map` and name `title`:
@@ -142,14 +174,29 @@ pub fn aquatic_line((found, all): (usize, usize)) -> Option<String> {
 fn records(r: &Record, map: &str, title: &str) -> Vec<Line> {
     let (deployed, kills) = (r.deploys_on(map), r.kills_on(map, title));
     let mut v = vec![
-        Line::Fact("DEPLOYED", format!("{deployed} HUNTS")),
-        Line::Fact("HUNTS", format!("{} COMPLETED", r.hunts_on(map))),
-        Line::Fact("DEATHS", r.deaths_on(map).to_string()),
-        Line::Fact("KILLS", kills.to_string()),
+        Line::Fact(
+            crate::text::tr(crate::text::Key::DhcOsDeployed),
+            crate::text::trf(crate::text::Key::DhcOsHunts4, &[&deployed]),
+        ),
+        Line::Fact(
+            crate::text::tr(crate::text::Key::DhcOsHunts),
+            crate::text::trf(crate::text::Key::DhcOsCompleted, &[&r.hunts_on(map)]),
+        ),
+        Line::Fact(
+            crate::text::tr(crate::text::Key::DhcOsDeaths),
+            r.deaths_on(map).to_string(),
+        ),
+        Line::Fact(
+            crate::text::tr(crate::text::Key::DhcOsKills),
+            kills.to_string(),
+        ),
     ];
     if deployed > 0 {
         let avg = kills as f32 / deployed as f32;
-        v.push(Line::Fact("PER HUNT", format!("{avg:.1} KILLS")));
+        v.push(Line::Fact(
+            crate::text::tr(crate::text::Key::DhcOsPerHunt),
+            crate::text::trf(crate::text::Key::DhcOsKills2, &[&format_args!("{avg:.1}")]),
+        ));
     }
     v
 }

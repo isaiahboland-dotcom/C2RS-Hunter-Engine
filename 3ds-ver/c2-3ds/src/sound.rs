@@ -175,7 +175,7 @@ impl Sound {
     pub fn new(vfs: &Vfs, game: &Game) -> Result<Self, String> {
         let rate = game.info.sound_rate;
         if !game.info.sound {
-            return Err("no sound: this pack was cooked without it".into());
+            return Err(c2_core::text::tr(c2_core::text::Key::NoticesNoSound).into());
         }
         if unsafe { sys::ndspInit() } < 0 {
             return Err("no sound: DSP firmware missing (sdmc:/3ds/dspfirm.cdc)".into());

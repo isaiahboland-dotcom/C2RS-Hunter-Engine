@@ -58,17 +58,42 @@ use title_layout::TitleButton;
 /// Accessories (`EQUIPn.TGA`), in `prices.acces` order. The original's
 /// fourth, Double Ammo, isn't offered on the 3DS: the extra ammo gear takes
 /// its place and its picture.
+/// These are also the names the island rules and the score factors match;
+/// [`equipment_label`] has what is shown.
 const EQUIPMENT: [&str; 3] = ["Camouflage", "Radar", "Cover Scent"];
+
+/// The display text of the `i`-th accessory.
+fn equipment_label(i: usize) -> Option<c2_core::text::Key> {
+    use c2_core::text::Key;
+    [
+        Key::MainMenuCamouflage,
+        Key::MainMenuRadar,
+        Key::MainMenuCoverScent,
+    ]
+    .get(i)
+    .copied()
+}
 
 /// At most this many animals and weapons per hunt: each one's model,
 /// textures and sounds are loaded, and an Old 3DS has 64 MiB.
 pub const MAX_PICKS: u32 = 3;
 /// Time-of-day choices as the original lists them (`dtm=`).
-const TIMES: [(TimeOfDay, &str); 3] = [
-    (TimeOfDay::Dusk, "Dawn"),
-    (TimeOfDay::Day, "Day"),
-    (TimeOfDay::Night, "Night"),
-];
+fn times() -> [(TimeOfDay, &'static str); 3] {
+    [
+        (
+            TimeOfDay::Dusk,
+            c2_core::text::tr(c2_core::text::Key::MainMenuDawn),
+        ),
+        (
+            TimeOfDay::Day,
+            c2_core::text::tr(c2_core::text::Key::MainMenuDay),
+        ),
+        (
+            TimeOfDay::Night,
+            c2_core::text::tr(c2_core::text::Key::MainMenuNight),
+        ),
+    ]
+}
 
 /// Extra ammo gear (3DS only, the owner's idea): (price, refills, factor
 /// on kill scores) for x1, x2, x3.
@@ -257,6 +282,8 @@ struct Item {
     /// An animal's place in the game's menu order (the menu's own, then
     /// the roaming add-ons): `dinos` is listed in another.
     place: usize,
+    /// Translated display text, where `name` is also a rules key.
+    label: Option<c2_core::text::Key>,
 }
 
 impl Item {
@@ -268,6 +295,15 @@ impl Item {
             pic_path,
             pic_tried: false,
             place: 0,
+            label: None,
+        }
+    }
+
+    /// The name to show.
+    fn title(&self) -> &str {
+        match self.label {
+            Some(key) => c2_core::text::tr(key),
+            None => &self.name,
         }
     }
 

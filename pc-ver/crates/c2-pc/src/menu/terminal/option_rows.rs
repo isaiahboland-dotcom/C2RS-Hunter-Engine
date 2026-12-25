@@ -20,11 +20,11 @@ pub(in crate::menu) enum OptTab {
 impl OptTab {
     pub(super) fn title(self) -> &'static str {
         match self {
-            OptTab::Hunt => "HUNT",
-            OptTab::Game => "GAME",
-            OptTab::Video => "VIDEO",
-            OptTab::Controls => "CONTROLS",
-            OptTab::Dhc => "DHC OS",
+            OptTab::Hunt => c2_core::text::tr(c2_core::text::Key::SettingsHunt),
+            OptTab::Game => c2_core::text::tr(c2_core::text::Key::SettingsGame),
+            OptTab::Video => c2_core::text::tr(c2_core::text::Key::SettingsVideo),
+            OptTab::Controls => c2_core::text::tr(c2_core::text::Key::SettingsControls2),
+            OptTab::Dhc => c2_core::text::tr(c2_core::text::Key::SettingsDhcOs),
         }
     }
 }

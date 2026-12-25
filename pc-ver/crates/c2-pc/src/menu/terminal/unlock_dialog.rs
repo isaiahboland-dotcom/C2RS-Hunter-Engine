@@ -3,7 +3,7 @@
 //! two answers. Its three targets are rows 0 (pay), 1 (cancel) and 2 (the
 //! box), the same numbers `Terminal::act_unlock_ask` takes.
 
-use c2_core::dhc::terminal::{Terminal, UnlockAsk, UNLOCK_WARNING};
+use c2_core::dhc::terminal::{unlock_warning, Terminal, UnlockAsk};
 
 use super::draw::PX;
 use super::palette::{FAINT, HI, INV, LINE, MD, PANEL};
@@ -51,7 +51,7 @@ impl Menu {
         let (panel, [pay, cancel, hide]) = self.unlock_rects();
         self.fill(out, (0.0, 0.0, 1024.0, 768.0), [0.0, 0.0, 0.0, 0.55]);
         self.term_box(out, panel, PANEL(), LINE());
-        for (i, l) in lines(UNLOCK_WARNING, WRAP).iter().enumerate() {
+        for (i, l) in lines(unlock_warning(), WRAP).iter().enumerate() {
             self.text(
                 out,
                 panel.0 + 20.0,
@@ -61,7 +61,10 @@ impl Menu {
                 l,
             );
         }
-        let price = format!("UNLOCK FOR {} PTS   (ACCOUNT {})", ask.cost, t.score);
+        let price = c2_core::text::trf(
+            c2_core::text::Key::MissionsUnlockForPtsAccount,
+            &[&ask.cost, &t.score],
+        );
         self.text(out, panel.0 + 20.0, panel.1 + 96.0, PX, MD(), &price);
         let mark = if ask.hide { "[X]" } else { "[ ]" };
         self.term_box(out, hide, FAINT(), LINE());
@@ -71,9 +74,15 @@ impl Menu {
             hide.1 + 4.0,
             PX,
             HI(),
-            &format!("{mark} HIDE NEXT TIME"),
+            &c2_core::text::trf(c2_core::text::Key::MissionsHideNextTime, &[&mark]),
         );
-        for (r, label) in [(pay, "UNLOCK"), (cancel, "CANCEL")] {
+        for (r, label) in [
+            (pay, c2_core::text::tr(c2_core::text::Key::MissionsUnlock)),
+            (
+                cancel,
+                c2_core::text::tr(c2_core::text::Key::MissionsCancel),
+            ),
+        ] {
             self.term_box(out, r, MD(), LINE());
             self.text(out, r.0 + 16.0, r.1 + 9.0, PX, INV(), label);
         }
@@ -86,8 +95,8 @@ mod tests {
 
     #[test]
     fn the_warning_wraps_without_losing_words() {
-        let l = lines(UNLOCK_WARNING, WRAP);
+        let l = lines(unlock_warning(), WRAP);
         assert!(l.len() > 1 && l.iter().all(|s| s.len() <= WRAP));
-        assert_eq!(l.join(" "), UNLOCK_WARNING);
+        assert_eq!(l.join(" "), unlock_warning());
     }
 }

@@ -6,7 +6,7 @@
 use c2_core::dhc::Tab;
 
 use super::terminal::{wrap, GearRow, BOOT_LINE_FRAMES, LIST_Y, ROW, ROWS, T_BACK, T_MID, T_NEXT};
-use super::{Menu, Pick, Step, EXTRA_AMMO, MAX_PICKS, TIMES};
+use super::{times, Menu, Pick, Step, EXTRA_AMMO, MAX_PICKS};
 use crate::dhc_look::*;
 use crate::draw2d::{Canvas, Rgba};
 use crate::gpu::{Gpu, TOP_W};
@@ -30,7 +30,11 @@ impl Menu {
         let row = |mark, name: &str, price: i32, picked: bool, allowed: bool, roam: bool| {
             let afford = picked || price <= 0 || left - price >= 0 || self.settings.test_points;
             let (color, right, right_color) = if !allowed {
-                (FAINT(), "RESTRICTED".to_string(), FAINT())
+                (
+                    FAINT(),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsRestricted).to_string(),
+                    FAINT(),
+                )
             } else if picked {
                 (HI(), price.to_string(), HI())
             } else if !afford {
@@ -91,32 +95,41 @@ impl Menu {
                         let it = &self.equip[i];
                         let on = self.picked_equip.has(i);
                         let allowed = on || self.island_allows(Tab::Gear, i);
-                        row(mark(on), &it.name, it.price, on, allowed, false)
+                        row(mark(on), it.title(), it.price, on, allowed, false)
                     }
                     GearRow::Ammo => {
                         let name = match self.extra_ammo {
-                            0 => "Extra ammo: off".to_string(),
-                            n => format!("Extra ammo: x{n}"),
+                            0 => {
+                                c2_core::text::tr(c2_core::text::Key::DhcOsExtraAmmoOff).to_string()
+                            }
+                            n => c2_core::text::trf(c2_core::text::Key::DhcOsExtraAmmoN, &[&n]),
                         };
                         let price = self.extra().map_or(0, |e| e.0);
                         row(mark(self.extra_ammo > 0), &name, price, true, true, false)
                     }
                     GearRow::Tranq => {
                         let on = self.save.options.tranq != 0;
-                        let mut r = row(mark(on), "Tranquilizer", 0, on, true, false);
-                        r.right = "x1.25".into();
+                        let mut r = row(
+                            mark(on),
+                            c2_core::text::tr(c2_core::text::Key::DhcOsGearTranquilizer),
+                            0,
+                            on,
+                            true,
+                            false,
+                        );
+                        r.right = c2_core::text::tr(c2_core::text::Key::DhcOsTranqPriceMult).into();
                         r
                     }
                     GearRow::Observe => {
                         let mut r = row(
                             mark(self.observer),
-                            "Observer",
+                            c2_core::text::tr(c2_core::text::Key::DhcOsGearObserver),
                             0,
                             self.observer,
                             true,
                             false,
                         );
-                        r.right = "FREE".into();
+                        r.right = c2_core::text::tr(c2_core::text::Key::DhcOsFree).into();
                         r
                     }
                 })
@@ -129,13 +142,20 @@ impl Menu {
         c.rect([0.0, 0.0, 320.0, 240.0], BG());
         if self.term.boot.is_some() {
             c.flush(gpu);
-            c.text_c(gpu, 160.0, 112.0, 1.0, LO(), "ANY BUTTON: SKIP");
+            c.text_c(
+                gpu,
+                160.0,
+                112.0,
+                1.0,
+                LO(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsAnyButtonSkip),
+            );
             return;
         }
         let (title, n) = match self.step {
-            Step::Area => ("AREA", 1),
-            Step::Animals => ("TARGETS", 2),
-            _ => ("ARMS & GEAR", 3),
+            Step::Area => (c2_core::text::tr(c2_core::text::Key::DhcOsArea), 1),
+            Step::Animals => (c2_core::text::tr(c2_core::text::Key::DhcOsTargets), 2),
+            _ => (c2_core::text::tr(c2_core::text::Key::DhcOsTabArmsGear), 3),
         };
         c.rect([0.0, 15.0, 320.0, 1.0], LINE());
         let rows = self.term_rows();
@@ -164,7 +184,7 @@ impl Menu {
                 c.text(gpu, 6.0, y, 1.0, col, &text);
                 c.text(
                     gpu,
-                    314.0 - r.right.len() as f32 * 8.0,
+                    314.0 - r.right.chars().count() as f32 * 8.0,
                     y,
                     1.0,
                     rcol,
@@ -172,14 +192,21 @@ impl Menu {
                 );
             }
             if rows.is_empty() {
-                c.text(gpu, 8.0, LIST_Y + 4.0, 1.0, LO(), "NOTHING ON FILE");
+                c.text(
+                    gpu,
+                    8.0,
+                    LIST_Y + 4.0,
+                    1.0,
+                    LO(),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsNothingOnFile),
+                );
             }
             let pages = rows.len().div_ceil(ROWS).max(1);
             if pages > 1 {
                 let p = format!("{}/{pages}", first / ROWS + 1);
                 c.text(
                     gpu,
-                    314.0 - p.len() as f32 * 8.0,
+                    314.0 - p.chars().count() as f32 * 8.0,
                     204.0 - 8.0,
                     1.0,
                     LO(),
@@ -190,20 +217,27 @@ impl Menu {
         // The header: step, page of the steps, balance.
         c.text(gpu, 4.0, 4.0, 1.0, HI(), &format!("{n}/3 {title}"));
         let bal = if self.settings.test_points {
-            "TEST PTS".to_string()
+            c2_core::text::tr(c2_core::text::Key::DhcOsTestPts).to_string()
         } else {
-            format!("BAL {}", self.remaining())
+            c2_core::text::trf(c2_core::text::Key::DhcOsBalance, &[&self.remaining()])
         };
         let bc = if self.remaining() < 0 { RED } else { MD() };
-        c.text(gpu, 316.0 - bal.len() as f32 * 8.0, 4.0, 1.0, bc, &bal);
+        c.text(
+            gpu,
+            316.0 - bal.chars().count() as f32 * 8.0,
+            4.0,
+            1.0,
+            bc,
+            &bal,
+        );
         // The bar: L Back, the middle, R Next.
         c.rect([0.0, 207.0, 320.0, 1.0], LINE());
         frame(c, T_BACK, PANEL(), LINE());
         frame(c, T_NEXT, MD(), HI());
         let mid = match self.step {
-            Step::Area => Some(format!(
-                "X TIME: {}",
-                TIMES[self.time.min(2)].1.to_uppercase()
+            Step::Area => Some(c2_core::text::trf(
+                c2_core::text::Key::DhcOsXTime,
+                &[&times()[self.time.min(2)].1.to_uppercase()],
             )),
             _ => None,
         };
@@ -212,11 +246,32 @@ impl Menu {
         }
         c.flush(gpu);
         let centre = |r: [f32; 4]| r[0] + r[2] / 2.0;
-        c.text_c(gpu, centre(T_BACK), T_BACK[1] + 8.0, 1.0, MD(), "L BACK");
-        c.text_c(gpu, centre(T_NEXT), T_NEXT[1] + 8.0, 1.0, INV(), "R NEXT");
+        c.text_c(
+            gpu,
+            centre(T_BACK),
+            T_BACK[1] + 8.0,
+            1.0,
+            MD(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsLBack),
+        );
+        c.text_c(
+            gpu,
+            centre(T_NEXT),
+            T_NEXT[1] + 8.0,
+            1.0,
+            INV(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsRNext),
+        );
         match mid {
             Some(t) => c.text_c(gpu, centre(T_MID), T_MID[1] + 8.0, 1.0, MD(), &t),
-            None => c.text_c(gpu, centre(T_MID), T_MID[1] + 8.0, 1.0, LO(), "A PICK"),
+            None => c.text_c(
+                gpu,
+                centre(T_MID),
+                T_MID[1] + 8.0,
+                1.0,
+                LO(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsAPick),
+            ),
         }
     }
 
@@ -226,14 +281,21 @@ impl Menu {
         frame(c, Self::TRANQ, MD(), HI());
         frame(c, Self::OBSERVE, PANEL(), HI());
         c.flush(gpu);
-        c.text_c(gpu, 160.0, 60.0, 1.0, HI(), "TRANQUILIZER ROUNDS");
+        c.text_c(
+            gpu,
+            160.0,
+            60.0,
+            1.0,
+            HI(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsTranqRoundsTitle),
+        );
         c.text_c(
             gpu,
             160.0,
             80.0,
             1.0,
             MD(),
-            "Half: lethal and darts, switch",
+            c2_core::text::tr(c2_core::text::Key::DhcOsTranqHalfDesc1),
         );
         c.text_c(
             gpu,
@@ -241,12 +303,26 @@ impl Menu {
             92.0,
             1.0,
             MD(),
-            "in the hunt. Full: darts only.",
+            c2_core::text::tr(c2_core::text::Key::DhcOsTranqHalfDesc2),
         );
         let t = Self::TRANQ;
-        c.text_c(gpu, t[0] + t[2] / 2.0, t[1] + 8.0, 1.0, INV(), "A HALF");
+        c.text_c(
+            gpu,
+            t[0] + t[2] / 2.0,
+            t[1] + 8.0,
+            1.0,
+            INV(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsAHalf),
+        );
         let o = Self::OBSERVE;
-        c.text_c(gpu, o[0] + o[2] / 2.0, o[1] + 8.0, 1.0, MD(), "Y FULL");
+        c.text_c(
+            gpu,
+            o[0] + o[2] / 2.0,
+            o[1] + 8.0,
+            1.0,
+            MD(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsYFull),
+        );
     }
 
     /// The top screen.
@@ -254,12 +330,26 @@ impl Menu {
         c.rect([0.0, 0.0, TOP_W as f32, 240.0], BG());
         c.rect([0.0, 15.0, TOP_W as f32, 1.0], LINE());
         c.flush(gpu);
-        c.text(gpu, 4.0, 4.0, 1.0, HI(), "DINOHUNT CORP // DHC-OS");
+        c.text(
+            gpu,
+            4.0,
+            4.0,
+            1.0,
+            HI(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsDinohuntCorpDhcOs),
+        );
         let name = String::from_utf8_lossy(&self.save.player_name_raw)
             .trim_end_matches('\0')
             .to_uppercase();
         let name = cut(&name, 20);
-        c.text(gpu, 396.0 - name.len() as f32 * 8.0, 4.0, 1.0, LO(), &name);
+        c.text(
+            gpu,
+            396.0 - name.chars().count() as f32 * 8.0,
+            4.0,
+            1.0,
+            LO(),
+            &name,
+        );
         if let Some((lines, f)) = &self.term.boot {
             let shown = (*f / BOOT_LINE_FRAMES + 1) as usize;
             for (i, l) in lines.iter().take(shown).enumerate() {
@@ -302,16 +392,28 @@ impl Menu {
                 }
                 Some(GearRow::Equip(i)) => {
                     let it = &self.equip[*i];
-                    (it.name.clone(), it.price, it.pic.as_ref())
+                    (it.title().to_string(), it.price, it.pic.as_ref())
                 }
                 Some(GearRow::Ammo) => {
                     let p = EXTRA_AMMO
                         .get(self.extra_ammo.saturating_sub(1))
                         .map_or(0, |e| e.0);
-                    ("Extra ammo".into(), p, self.ammo_pic.as_ref())
+                    (
+                        c2_core::text::tr(c2_core::text::Key::DhcOsGearExtraAmmo).into(),
+                        p,
+                        self.ammo_pic.as_ref(),
+                    )
                 }
-                Some(GearRow::Tranq) => ("Tranquilizer".into(), 0, None),
-                Some(GearRow::Observe) => ("Observer".into(), 0, None),
+                Some(GearRow::Tranq) => (
+                    c2_core::text::tr(c2_core::text::Key::DhcOsGearTranquilizer).into(),
+                    0,
+                    None,
+                ),
+                Some(GearRow::Observe) => (
+                    c2_core::text::tr(c2_core::text::Key::DhcOsGearObserver).into(),
+                    0,
+                    None,
+                ),
                 None => (String::new(), 0, None),
             },
         };
@@ -332,7 +434,14 @@ impl Menu {
             // Menu pictures are fitted to the texture's width: their top
             // 0.58 (`draw_hex_item`).
             Some(t) => c.image(gpu, t, pic_r, [0.0, 0.0, 1.0, 0.58], [255; 4]),
-            None => c.text_c(gpu, 104.0, 74.0, 1.0, FAINT(), "NO IMAGE ON FILE"),
+            None => c.text_c(
+                gpu,
+                104.0,
+                74.0,
+                1.0,
+                FAINT(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsNoImageOnFile),
+            ),
         }
         // Right of the picture: name, price, status, the picks so far.
         let x = 210.0;
@@ -348,19 +457,31 @@ impl Menu {
                     _ => self.picked_equip.has(i),
                 };
                 if picked {
-                    ("ISSUED", HI())
+                    (c2_core::text::tr(c2_core::text::Key::DhcOsIssued), HI())
                 } else {
-                    ("RESTRICTED HERE", AMBER)
+                    (
+                        c2_core::text::tr(c2_core::text::Key::DhcOsStatusRestrictedHere),
+                        AMBER,
+                    )
                 }
             }
-            Some((Tab::Area, i)) if i == self.area => ("SELECTED", HI()),
-            Some((Tab::Targets, i)) if self.picked_dinos.has(i) => ("ISSUED", HI()),
-            Some((Tab::Arms, i)) if self.picked_weapons.has(i) => ("ISSUED", HI()),
-            Some((Tab::Gear, i)) if self.picked_equip.has(i) => ("ISSUED", HI()),
-            _ if price > 0 && self.remaining() < price && !self.settings.test_points => {
-                ("INSUFFICIENT FUNDS", RED)
+            Some((Tab::Area, i)) if i == self.area => {
+                (c2_core::text::tr(c2_core::text::Key::DhcOsSelected), HI())
             }
-            _ => ("AVAILABLE", MD()),
+            Some((Tab::Targets, i)) if self.picked_dinos.has(i) => {
+                (c2_core::text::tr(c2_core::text::Key::DhcOsIssued), HI())
+            }
+            Some((Tab::Arms, i)) if self.picked_weapons.has(i) => {
+                (c2_core::text::tr(c2_core::text::Key::DhcOsIssued), HI())
+            }
+            Some((Tab::Gear, i)) if self.picked_equip.has(i) => {
+                (c2_core::text::tr(c2_core::text::Key::DhcOsIssued), HI())
+            }
+            _ if price > 0 && self.remaining() < price && !self.settings.test_points => (
+                c2_core::text::tr(c2_core::text::Key::DhcOsInsufficientFunds),
+                RED,
+            ),
+            _ => (c2_core::text::tr(c2_core::text::Key::DhcOsAvailable), MD()),
         };
         c.text(gpu, x, 46.0, 1.0, status.1, status.0);
         let area = self
@@ -368,10 +489,22 @@ impl Menu {
             .get(self.area)
             .map_or(String::new(), |a| a.1.name.clone());
         let lines = [
-            format!("AREA  {}", cut(&area.to_uppercase(), 17)),
-            format!("TIME  {}", TIMES[self.time.min(2)].1.to_uppercase()),
-            format!("TARGETS {}/{MAX_PICKS}", self.picked_dinos.count()),
-            format!("ARMS    {}/{MAX_PICKS}", self.picked_weapons.count()),
+            c2_core::text::trf(
+                c2_core::text::Key::DhcOsSummaryArea,
+                &[&cut(&area.to_uppercase(), 17)],
+            ),
+            c2_core::text::trf(
+                c2_core::text::Key::DhcOsSummaryTime,
+                &[&times()[self.time.min(2)].1.to_uppercase()],
+            ),
+            c2_core::text::trf(
+                c2_core::text::Key::DhcOsSummaryTargets,
+                &[&self.picked_dinos.count(), &MAX_PICKS],
+            ),
+            c2_core::text::trf(
+                c2_core::text::Key::DhcOsSummaryArms,
+                &[&self.picked_weapons.count(), &MAX_PICKS],
+            ),
         ];
         for (i, l) in lines.iter().enumerate() {
             c.text(gpu, x, 70.0 + i as f32 * 12.0, 1.0, LO(), l);
@@ -424,9 +557,12 @@ impl Menu {
         c.rect([0.0, 191.0, TOP_W as f32, 1.0], LINE());
         c.flush(gpu);
         let line = if self.settings.test_points {
-            "ACCOUNT: TEST (UNLIMITED)".to_string()
+            c2_core::text::tr(c2_core::text::Key::DhcOsAccountTest).to_string()
         } else {
-            format!("ACCOUNT {score}  PERMITS -{spent}  BALANCE {left}")
+            c2_core::text::trf(
+                c2_core::text::Key::DhcOsAccountLine,
+                &[&score, &spent, &left],
+            )
         };
         c.text(
             gpu,
@@ -447,7 +583,10 @@ impl Menu {
         if let Some((_, _, f)) = self.extra() {
             k *= f;
         }
-        let earn = format!("EARNINGS x{k:.2}");
+        let earn = c2_core::text::trf(
+            c2_core::text::Key::DhcOsEarningsX,
+            &[&format_args!("{k:.2}")],
+        );
         c.text(
             gpu,
             8.0,
@@ -478,7 +617,7 @@ impl Menu {
                 218.0,
                 1.0,
                 [120, 180, 255, 255],
-                "NO CALLS +10%",
+                c2_core::text::tr(c2_core::text::Key::DhcOsNoCalls),
             );
         }
     }

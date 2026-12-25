@@ -205,7 +205,9 @@ impl Lists {
                     a.name
                         .clone()
                         .or_else(|| t.first().filter(|l| !l.is_empty()).cloned())
-                        .unwrap_or_else(|| format!("Area {}", i + 1))
+                        .unwrap_or_else(|| {
+                            c2_core::text::trf(c2_core::text::Key::MainMenuArea, &[&(i + 1)])
+                        })
                 })
                 .collect(),
             prices: area_list.iter().map(|(a, _)| a.price).collect(),
@@ -278,28 +280,28 @@ impl Lists {
         });
         for (name, price, help, pic) in [
             (
-                "Night vision",
+                c2_core::text::tr(c2_core::text::Key::MainMenuNightVision),
                 150,
-                "Costs 150 points. N toggles night vision. Using it cancels the 20% night score bonus.",
+                c2_core::text::tr(c2_core::text::Key::MainMenuCosts150PointsNTogglesNightVis),
                 // Some games (the mobile ones) ship its picture.
                 Some("EQUIP_NV.TGA"),
             ),
             (
-                "Flashlight",
+                c2_core::text::tr(c2_core::text::Key::MainMenuFlashlight),
                 15,
-                "Costs 15 points. L toggles the flashlight. Night kills keep the 20% bonus. B switches between the wide beam and a narrow one that reaches farther.",
+                c2_core::text::tr(c2_core::text::Key::MainMenuCosts15PointsLTogglesTheFlashl),
                 None,
             ),
             (
-                "Advanced binoculars",
+                c2_core::text::tr(c2_core::text::Key::MainMenuAdvancedBinoculars),
                 ADVANCED_BINOCULARS_PRICE,
-                "Costs 40 points. Through the binoculars, animals show a green outline, red once they are after you. Kills score 40% less.",
+                c2_core::text::tr(c2_core::text::Key::MainMenuCosts40PointsThroughTheBinocula),
                 None,
             ),
             (
-                "Scuba gear",
+                c2_core::text::tr(c2_core::text::Key::MainMenuScubaGear),
                 SCUBA_PRICE,
-                "Costs 30 points. Dive and swim faster, see twice as far under water, and the oxygen tank makes drowning take twice as long. Kills score 15% less.",
+                c2_core::text::tr(c2_core::text::Key::MainMenuCosts30PointsDiveAndSwimFaster),
                 None,
             ),
         ] {
@@ -347,7 +349,8 @@ impl Lists {
             for (k, sc) in scores.iter().enumerate() {
                 let Some(sc) = sc else { continue };
                 // Whole points, as the hunt adds them.
-                let line = format!("Score when killed: {}", *sc as i32);
+                let line =
+                    c2_core::text::trf(c2_core::text::Key::InHuntScoreWhenKilled, &[&(*sc as i32)]);
                 for t in [c.texts.get_mut(k), c.texts_us.get_mut(k)]
                     .into_iter()
                     .flatten()
@@ -374,10 +377,10 @@ impl Lists {
                     .filter_map(|&a| area_names.get(a).map(String::as_str))
                     .collect();
                 let line = if names.is_empty() {
-                    "Normally unlicensed: on no map's spawn list; appears only when picked."
+                    c2_core::text::tr(c2_core::text::Key::MainMenuNormallyUnlicensedOnNoMapSSpaw)
                         .to_string()
                 } else {
-                    format!("Native to: {}", names.join(", "))
+                    c2_core::text::trf(c2_core::text::Key::MainMenuNativeTo, &[&names.join(", ")])
                 };
                 for t in [c.texts.get_mut(k), c.texts_us.get_mut(k)]
                     .into_iter()
@@ -436,10 +439,9 @@ impl Lists {
             12.0,
             info_w,
             &[
-                "Fog".to_string(),
+                c2_core::text::tr(c2_core::text::Key::MainMenuFog2).to_string(),
                 String::new(),
-                "Regardless of render distance, this option locks the view distance to the original game's range, \
-                 at any time of day."
+                c2_core::text::tr(c2_core::text::Key::MainMenuRegardlessOfRenderDistanceThisO)
                     .to_string(),
             ],
         );

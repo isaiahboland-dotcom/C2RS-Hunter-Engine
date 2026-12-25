@@ -5,7 +5,15 @@
 
 /// The themes' names, in the order of the setting's values; 0 is the
 /// default.
-pub const NAMES: [&str; 5] = ["Green", "Orange", "Red", "Purple", "Blue"];
+pub fn names() -> [&'static str; 5] {
+    [
+        crate::text::tr(crate::text::Key::DhcOsGreen),
+        crate::text::tr(crate::text::Key::DhcOsOrange),
+        crate::text::tr(crate::text::Key::DhcOsRed),
+        crate::text::tr(crate::text::Key::DhcOsPurple),
+        crate::text::tr(crate::text::Key::DhcOsBlue),
+    ]
+}
 
 /// The base palette's hue, and each theme's hue, in degrees.
 const BASE_HUE: f32 = 144.0;
@@ -15,13 +23,13 @@ const HUES: [f32; 5] = [BASE_HUE, 22.0, 356.0, 272.0, 212.0];
 pub fn clamp(index: i32) -> usize {
     usize::try_from(index)
         .ok()
-        .filter(|&i| i < NAMES.len())
+        .filter(|&i| i < HUES.len())
         .unwrap_or(0)
 }
 
 /// The theme after `index`, back to the first after the last.
 pub fn next(index: i32) -> i32 {
-    ((clamp(index) + 1) % NAMES.len()) as i32
+    ((clamp(index) + 1) % HUES.len()) as i32
 }
 
 /// A base-green RGB colour (0..1) in theme `index`.

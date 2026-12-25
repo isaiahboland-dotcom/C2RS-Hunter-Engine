@@ -165,7 +165,9 @@ fn refusal_reason(decision: &JoinDecision) -> (Reason, String) {
         .texts
         .first()
         .map(hnet_mods::text::Text::english)
-        .unwrap_or_else(|| "cannot join session due to mod policy".to_owned());
+        .unwrap_or_else(|| {
+            c2_core::text::tr(c2_core::text::Key::MultiplayerJoinRefusedModPolicy).to_owned()
+        });
     let reason = if decision.reason == Some(hnet_mods::decision::Reason::ModsListInvalid) {
         Reason::ModsListInvalid
     } else if decision

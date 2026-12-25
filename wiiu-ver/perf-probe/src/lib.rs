@@ -28,6 +28,7 @@ use c2_core::{
 };
 use core::alloc::{GlobalAlloc, Layout};
 use core::panic::PanicInfo;
+use core::sync::atomic::{AtomicBool, Ordering};
 use static_scene::{visible_sphere, SceneryCandidates, TerrainCache};
 const CACHE_CHUNK_CELLS: usize = 8;
 const CACHE_CHUNKS_PER_SIDE: usize = 1024 / CACHE_CHUNK_CELLS;
@@ -669,9 +670,13 @@ pub extern "C" fn c2_move_tick(
         if flags & 1024 != 0 && sim.choice.night_vision != 0 {
             sim.night_vision = !sim.night_vision;
             sim.notice.message(
-                alloc::format!(
-                    "Night vision {}",
-                    if sim.night_vision { "On" } else { "Off" }
+                c2_core::text::trf(
+                    c2_core::text::Key::InHuntHudNightVision,
+                    &[&(if sim.night_vision {
+                        c2_core::text::tr(c2_core::text::Key::CommonOn)
+                    } else {
+                        c2_core::text::tr(c2_core::text::Key::CommonOff)
+                    })],
                 ),
                 2000,
             );
@@ -679,7 +684,14 @@ pub extern "C" fn c2_move_tick(
         if flags & 2048 != 0 && sim.choice.flashlight != 0 {
             sim.flashlight = !sim.flashlight;
             sim.notice.message(
-                alloc::format!("Flashlight {}", if sim.flashlight { "On" } else { "Off" }),
+                c2_core::text::trf(
+                    c2_core::text::Key::InHuntHudFlashlight,
+                    &[&(if sim.flashlight {
+                        c2_core::text::tr(c2_core::text::Key::CommonOn)
+                    } else {
+                        c2_core::text::tr(c2_core::text::Key::CommonOff)
+                    })],
+                ),
                 2000,
             );
         }
@@ -688,15 +700,15 @@ pub extern "C" fn c2_move_tick(
         let m = if sim.hunt.free_observer() {
             if flags & AMMO_SWITCH != 0 {
                 Some(if sim.hunt.toggle_fly() {
-                    "Flying"
+                    c2_core::text::tr(c2_core::text::Key::InHuntFlying)
                 } else {
-                    "Walking"
+                    c2_core::text::tr(c2_core::text::Key::InHuntWalking)
                 })
             } else if flags & TIME_STOP != 0 {
                 Some(if sim.hunt.toggle_time_stop() {
-                    "Time stopped"
+                    c2_core::text::tr(c2_core::text::Key::InHuntTimeStopped)
                 } else {
-                    "Time going"
+                    c2_core::text::tr(c2_core::text::Key::InHuntTimeGoing)
                 })
             } else {
                 None
@@ -801,8 +813,12 @@ pub extern "C" fn c2_move_tick(
                     && sim.hunt.trophy_body.is_some()
                     && !sim.hunt.move_current_trophy(&sim.area, dir)
                 {
-                    sim.notice
-                        .message(alloc::string::String::from("No free stand that way"), 2000);
+                    sim.notice.message(
+                        alloc::string::String::from(c2_core::text::tr(
+                            c2_core::text::Key::InHuntNoFreeStand,
+                        )),
+                        2000,
+                    );
                 }
             }
             let locked = sim
@@ -813,7 +829,9 @@ pub extern "C" fn c2_move_tick(
             if flags & TROPHY_REMOVE != 0 && sim.hunt.trophy_body.is_some() {
                 if locked {
                     sim.notice.message(
-                        alloc::string::String::from("Locked: Y to unlock it first"),
+                        alloc::string::String::from(c2_core::text::tr(
+                            c2_core::text::Key::InHuntNoticeLocked,
+                        )),
                         3000,
                     );
                 } else {
@@ -886,9 +904,14 @@ pub extern "C" fn c2_move_tick(
                 sim.notice.night_bonus = Some(*night_bonus);
             }
             GameEvent::Message(m) => sim.notice.message(m.clone(), 2000),
-            GameEvent::Killed { trophy: true, .. } if sim.hunt.survival.is_none() => sim
-                .notice
-                .message(alloc::string::String::from("Trophy!"), 2000),
+            GameEvent::Killed { trophy: true, .. } if sim.hunt.survival.is_none() => {
+                sim.notice.message(
+                    alloc::string::String::from(c2_core::text::tr(
+                        c2_core::text::Key::InHuntTrophy,
+                    )),
+                    2000,
+                )
+            }
             // The save keeps the original's weapon numbers, not the
             // carried slot.
             GameEvent::Trophy { slot, .. } => {
@@ -2545,13 +2568,27 @@ pub extern "C" fn c2_menu_settings(
 pub extern "C" fn c2_menu_logging(ptr: *mut core::ffi::c_void) -> u32 {
     menu_ref(ptr).logging() as u32
 }
-/// The same, from a settings file's text, for before the menu exists.
+/// Set once the run's language can no longer change: a pick in the settings
+/// takes effect at the next start.
+static LANGUAGE_FIXED: AtomicBool = AtomicBool::new(false);
+
+/// Makes a settings file's language the run's, the first time only.
+fn apply_language(text: &[u8]) {
+    if !LANGUAGE_FIXED.swap(true, Ordering::Relaxed) {
+        let text = alloc::string::String::from_utf8_lossy(text);
+        c2_core::text::set_lang(menu::saved_language(&text).unwrap_or(c2_core::text::Lang::En));
+    }
+}
+
+/// The same, from a settings file's text, for before the menu exists. C reads
+/// it before the install opens, so the language is set here too.
 #[no_mangle]
 pub extern "C" fn c2_settings_logging(data: *const u8, len: u32) -> u32 {
     if data.is_null() {
         return 0;
     }
     let text = unsafe { core::slice::from_raw_parts(data, len as usize) };
+    apply_language(text);
     u32::from(
         text.split(|&b| b == b'\n')
             .any(|line| line.trim_ascii() == b"logging=1"),
@@ -2560,6 +2597,8 @@ pub extern "C" fn c2_settings_logging(data: *const u8, len: u32) -> u32 {
 /// Open the title (death = 0) or the death screen with its shots and kills.
 #[no_mangle]
 pub extern "C" fn c2_menu_open(ptr: *mut core::ffi::c_void, death: u32, shots: u32, kills: u32) {
+    // Without a settings file at the start, the run stays in English.
+    LANGUAGE_FIXED.store(true, Ordering::Relaxed);
     let m = menu_ref(ptr);
     if death != 0 {
         m.open_death(shots, kills)

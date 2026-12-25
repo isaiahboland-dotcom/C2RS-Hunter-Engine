@@ -118,7 +118,7 @@ impl Menu {
         let r = self.skin_button();
         let hot = inside(self.cursor, r);
         self.term_box(out, r, if hot { LO() } else { [0.0, 0.0, 0.0, 0.3] }, MD());
-        let label = format!("VIEW SKINS  {found}/{}", slots.len());
+        let label = c2_core::text::trf(c2_core::text::Key::DhcOsViewSkins, &[&found, &slots.len()]);
         let w = self.text_width(SMALL, &label);
         let c = if hot { INV() } else { HI() };
         self.text(
@@ -139,15 +139,22 @@ impl Menu {
         let focus = t.skin_picker();
         self.term_box(out, d, PANEL(), LINE());
         let found = slots.iter().flatten().count();
-        let head = format!("SKINS  {found}/{} FOUND", slots.len());
+        let head = c2_core::text::trf(c2_core::text::Key::DhcOsSkinsFound, &[&found, &slots.len()]);
         self.text(out, d.0 + 10.0, d.1 + 10.0, SMALL, HI(), &head);
         let c = self.skin_close();
         let hot = inside(self.cursor, c);
         self.term_box(out, c, if hot { LO() } else { [0.0; 4] }, MD());
-        let w = self.text_width(SMALL, "CLOSE");
+        let w = self.text_width(SMALL, c2_core::text::tr(c2_core::text::Key::DhcOsClose2));
         let ink = if hot { INV() } else { HI() };
         let y = self.row_text_y(c, SMALL, 6.0);
-        self.text(out, c.0 + (c.2 - w) / 2.0, y, SMALL, ink, "CLOSE");
+        self.text(
+            out,
+            c.0 + (c.2 - w) / 2.0,
+            y,
+            SMALL,
+            ink,
+            c2_core::text::tr(c2_core::text::Key::DhcOsClose2),
+        );
         let (tw, _) = self.skin_tile_size();
         let pic_h = tw * 208.0 / 357.0;
         for (i, slot) in slots.iter().enumerate() {
@@ -243,20 +250,29 @@ impl Menu {
                     .map_or(String::new(), |s| s.name.trim().to_uppercase());
                 if t.file_skin() == Some(*k) {
                     (
-                        format!("{name}  (SHOWN)"),
-                        "BACK TO THE ANIMAL'S OWN MODEL: PICK IT AGAIN",
+                        c2_core::text::trf(c2_core::text::Key::DhcOsShown, &[&name]),
+                        c2_core::text::tr(c2_core::text::Key::DhcOsBackToTheAnimalSOwnModelPick),
                     )
                 } else if self.pad_used {
-                    (name, "[A] SHOW IN THE 3D VIEW   [B] CLOSE")
+                    (
+                        name,
+                        c2_core::text::tr(c2_core::text::Key::DhcOsAShowInThe3dViewBClose),
+                    )
                 } else if self.ui.finger {
-                    (name, "TAP: SHOW IN THE 3D VIEW")
+                    (
+                        name,
+                        c2_core::text::tr(c2_core::text::Key::DhcOsTapShowInThe3dView),
+                    )
                 } else {
-                    (name, "CLICK OR ENTER: SHOW IN THE 3D VIEW   ESC: CLOSE")
+                    (
+                        name,
+                        c2_core::text::tr(c2_core::text::Key::DhcOsClickOrEnterShowInThe3dViewE),
+                    )
                 }
             }
             _ => (
-                "NOT FOUND YET".to_string(),
-                "KILL IT, BE KILLED BY IT OR SCAN IT TO FIND IT",
+                c2_core::text::tr(c2_core::text::Key::DhcOsNotFoundYet).to_string(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsKillItBeKilledByItOrScanItT),
             ),
         };
         let y = d.1 + d.3 - self.skin_detail() + self.sized(4.0, 2.0);

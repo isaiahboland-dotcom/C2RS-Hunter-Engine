@@ -122,61 +122,61 @@ impl Offer {
         if self.kit && self.more {
             // The overlay's MORE page: the PC's column, with Back. The PC's
             // top-bar STATISTICS is its own button, not one of these.
-            add(true, Options, w::OPTIONS);
-            add(true, Credits, w::CREDITS);
-            add(self.multiplayer, Multiplayer, w::MULTIPLAYER);
-            add(true, Quit, w::QUIT);
-            add(true, Back, w::BACK);
+            add(true, Options, w::options());
+            add(true, Credits, w::credits());
+            add(self.multiplayer, Multiplayer, w::multiplayer());
+            add(true, Quit, w::quit());
+            add(true, Back, w::back());
         } else if self.kit && self.overlay {
-            add(true, Hunt, w::HUNT);
-            add(self.survival, Survival, w::SURVIVE);
-            add(true, Trophy, w::TROPHY);
-            add(true, Profile, w::PROFILE);
-            add(true, More, w::MORE);
+            add(true, Hunt, w::hunt());
+            add(self.survival, Survival, w::survive());
+            add(true, Trophy, w::trophy());
+            add(true, Profile, w::profile());
+            add(true, More, w::more());
         } else if self.kit {
-            add(true, Hunt, w::HUNT);
-            add(self.survival, Survival, w::SURVIVE);
-            add(true, Trophy, w::TROPHY);
-            add(true, Stats, w::STATISTICS);
-            add(true, Options, w::OPTIONS);
-            add(true, Credits, w::CREDITS);
-            add(true, Profile, w::PROFILE);
-            add(true, Quit, w::QUIT);
-            add(self.multiplayer, Multiplayer, w::MULTIPLAYER);
+            add(true, Hunt, w::hunt());
+            add(self.survival, Survival, w::survive());
+            add(true, Trophy, w::trophy());
+            add(true, Stats, w::statistics());
+            add(true, Options, w::options());
+            add(true, Credits, w::credits());
+            add(true, Profile, w::profile());
+            add(true, Quit, w::quit());
+            add(self.multiplayer, Multiplayer, w::multiplayer());
         } else if self.more {
             // The classic board's MORE page: the entries of its slots.
             v.extend(self.more_slots().into_iter().flatten());
         } else {
-            add(true, Hunt, w::HUNT);
+            add(true, Hunt, w::hunt());
             // Behind MORE, Survival, Hardcore Hunt and Multiplayer are only
             // on its page.
             add(
                 self.hardcore_entry && self.hardcore_rules && !self.options_is_more,
                 HardcoreHunt,
-                w::HARDCORE_HUNT,
+                w::hardcore_hunt(),
             );
             add(
                 self.survival && !self.options_is_more,
                 Survival,
-                w::SURVIVAL,
+                w::survival(),
             );
-            add(true, Trophy, w::TROPHY);
+            add(true, Trophy, w::trophy());
             add(
                 self.multiplayer && !self.options_is_more,
                 Multiplayer,
-                w::MULTIPLAYER,
+                w::multiplayer(),
             );
             // The patched art says MORE where it said OPTIONS (same region).
-            add(!self.options_is_more, Options, w::OPTIONS);
-            add(self.options_is_more, More, w::MORE);
-            add(true, Stats, w::STATISTICS);
-            add(true, Credits, w::CREDITS);
-            add(true, Quit, w::QUIT);
+            add(!self.options_is_more, Options, w::options());
+            add(self.options_is_more, More, w::more());
+            add(true, Stats, w::statistics());
+            add(true, Credits, w::credits());
+            add(true, Quit, w::quit());
             // Where the art has no MORE, Missions is a button of its own.
             add(
                 self.missions && !self.options_is_more,
                 Missions,
-                w::MISSIONS,
+                w::missions(),
             );
         }
         v
@@ -192,16 +192,16 @@ impl Offer {
         use MainAction::*;
         let slot = |on: bool, a, label| on.then(|| MenuEntry::new(a, label));
         [
-            slot(true, Options, w::OPTIONS),
-            slot(self.survival, Survival, w::SURVIVAL),
+            slot(true, Options, w::options()),
+            slot(self.survival, Survival, w::survival()),
             slot(
                 self.hardcore_entry && self.hardcore_rules,
                 HardcoreHunt,
-                w::HARDCORE_HUNT,
+                w::hardcore_hunt(),
             )
-            .or_else(|| slot(self.multiplayer, Multiplayer, w::MULTIPLAYER)),
-            slot(self.missions, Missions, w::MISSIONS),
-            slot(true, Back, w::GO_BACK),
+            .or_else(|| slot(self.multiplayer, Multiplayer, w::multiplayer())),
+            slot(self.missions, Missions, w::missions()),
+            slot(true, Back, w::go_back()),
         ]
     }
 

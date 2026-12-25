@@ -1,5 +1,6 @@
 //! The options screen: game, video, mouse and key rows.
 
+use super::option_text::row_text;
 use super::*;
 pub(super) use crate::settings_touch::{
     ROW_COLOUR, ROW_FIRE, ROW_LEFTY, ROW_LOOK_INVERT, ROW_LOOK_SPEED, ROW_TAP_JUMP,
@@ -24,11 +25,12 @@ pub(super) enum Opt {
     Header(&'static str),
 }
 
-pub(super) const GAME_OPTS: [Opt; 40] = [
+pub(super) const GAME_OPTS: [Opt; 41] = [
     Opt::Slider("Aggressiveness", |s| &mut s.options.agres),
     Opt::Slider("Density", |s| &mut s.options.dens),
     Opt::Slider("Sensitivity", |s| &mut s.options.sens),
     Opt::Toggle("Measurement", ["Metric", "US"], |s| &mut s.options.sys),
+    Opt::PcToggle(crate::settings::LANGUAGE_ROW, |p| &mut p.language),
     Opt::PcToggle("Blood", |p| &mut p.blood),
     Opt::PcToggle("Death animation", |p| &mut p.death_anim),
     Opt::PcToggle("All dinos huntable", |p| &mut p.all_huntable),
@@ -102,7 +104,9 @@ pub(super) const DHC_TERMINAL: &str = "DHC OS terminal";
 pub(crate) const DHC_THEME: &str = "DHC OS colour theme";
 
 /// The theme words, in the order of `palette::THEMES`.
-pub(crate) const THEME_NAMES: [&str; 5] = c2_core::dhc::theme::NAMES;
+pub(crate) fn theme_names() -> [&'static str; 5] {
+    c2_core::dhc::theme::names()
+}
 
 /// The field manual's 3D specimens (off: the pictures).
 pub(super) const DHC_MODELS: &str = "DHC OS 3D specimens";
@@ -227,7 +231,10 @@ pub(super) fn toggle_next(label: &str, v: i32) -> i32 {
 pub(super) fn toggle_word(label: &str, v: i32) -> &'static str {
     match crate::settings_touch::choices(label) {
         Some(c) => c.get(v.max(0) as usize).copied().unwrap_or(c[0]),
-        None => ["Off", "On"][usize::from(v != 0)],
+        None => [
+            c2_core::text::tr(c2_core::text::Key::SettingsOff),
+            c2_core::text::tr(c2_core::text::Key::SettingsOn),
+        ][usize::from(v != 0)],
     }
 }
 
@@ -296,7 +303,7 @@ pub(super) fn control_label(pc: &PcSettings, i: usize) -> &'static str {
     if pc.pad_controls != 0 {
         c2_pad::Action::ALL[i].name()
     } else {
-        ACTIONS[i].0
+        row_text(ACTIONS[i].0)
     }
 }
 
@@ -679,9 +686,9 @@ impl Menu {
             let hover = inside(self.cursor, r);
             let color = if hover { hover_c } else { label_c };
             match o {
-                Opt::Header(name) => self.text(out, r.0, r.1 + 4.0, 12.0, value_c, name),
+                Opt::Header(name) => self.text(out, r.0, r.1 + 4.0, 12.0, value_c, row_text(name)),
                 Opt::Slider(name, f) => {
-                    self.text(out, r.0, r.1 + 4.0, 12.0, color, name);
+                    self.text(out, r.0, r.1 + 4.0, 12.0, color, row_text(name));
                     let v = *f(&mut copy);
                     let x0 = r.0 + r.2 - 128.0 - 8.0;
                     slider(out, x0, r.1 + 4.0, v);
@@ -694,13 +701,14 @@ impl Menu {
                         r.1 + 4.0,
                         if secret { 10.0 } else { 12.0 },
                         color,
-                        name,
+                        row_text(name),
                     );
                     let v = *f(&mut self.pc.clone());
                     let slider_y = r.1 + if secret { 20.0 } else { 4.0 };
                     if secret {
                         let value = if v == 0 {
-                            "Off (selected dinos only)".into()
+                            c2_core::text::tr(c2_core::text::Key::SettingsOffSelectedDinosOnly)
+                                .into()
                         } else {
                             v.to_string()
                         };
@@ -711,13 +719,20 @@ impl Menu {
                 }
                 Opt::Toggle(name, labels, f) => {
                     let v = labels[usize::from(*f(&mut copy) != 0)];
-                    self.toggle_row(out, r, color, value_c, name, v);
+                    self.toggle_row(out, r, color, value_c, row_text(name), row_text(v));
                 }
                 Opt::PcToggle(name, f) => {
                     let v = toggle_word(name, *f(&mut self.pc.clone()));
-                    self.toggle_row(out, r, color, value_c, name, v);
+                    self.toggle_row(out, r, color, value_c, row_text(name), v);
                 }
-                Opt::GetFromPc => self.text(out, r.0, r.1 + 4.0, 12.0, color, "Get game from PC"),
+                Opt::GetFromPc => self.text(
+                    out,
+                    r.0,
+                    r.1 + 4.0,
+                    12.0,
+                    color,
+                    c2_core::text::tr(c2_core::text::Key::SettingsGetGameFromPc),
+                ),
                 Opt::Benchmark(pass) => {
                     let (t, c) = self.benchmark_row(pass, color);
                     self.text(out, r.0, r.1 + 4.0, 12.0, c, &t);
@@ -729,9 +744,9 @@ impl Menu {
                         .filter(|b| b.ctype != 0 && !b.locked())
                         .count();
                     let t = if self.clear_armed {
-                        format!("Click again: remove {n}")
+                        c2_core::text::trf(c2_core::text::Key::SettingsClickAgainRemove, &[&n])
                     } else {
-                        "Remove unlocked trophies".into()
+                        c2_core::text::tr(c2_core::text::Key::SettingsRemoveUnlockedTrophies).into()
                     };
                     let c = if self.clear_armed { PICKED } else { color };
                     self.text(out, r.0, r.1 + 4.0, 12.0, c, &t);
@@ -747,9 +762,9 @@ impl Menu {
             self.text(out, r.0, y + 4.0, 12.0, color, name);
             let key = if self.binding == Some(i) {
                 if self.pc.pad_controls != 0 {
-                    "press a button...".to_string()
+                    c2_core::text::tr(c2_core::text::Key::SettingsPressAButton).to_string()
                 } else {
-                    "press a key...".to_string()
+                    c2_core::text::tr(c2_core::text::Key::SettingsPressAKey).to_string()
                 }
             } else {
                 self.control_value(i, &mut copy.options.keys)
@@ -812,7 +827,13 @@ impl Menu {
         color: [f32; 4],
     ) -> (String, [f32; 4]) {
         if self.bench_armed == Some(pass) {
-            (format!("Click again to start: {}", pass.label()), PICKED)
+            (
+                c2_core::text::trf(
+                    c2_core::text::Key::SettingsClickAgainToStart,
+                    &[&pass.label()],
+                ),
+                PICKED,
+            )
         } else {
             (pass.label().to_string(), color)
         }

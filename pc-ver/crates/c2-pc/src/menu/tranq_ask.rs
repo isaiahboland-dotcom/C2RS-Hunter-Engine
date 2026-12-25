@@ -130,14 +130,21 @@ impl Menu {
         }
         self.fill(out, (0.0, 0.0, 800.0, 600.0), [0.0, 0.0, 0.0, 0.5]);
         self.fill(out, PANEL, [0.05, 0.07, 0.04, 0.95]);
-        let title = "Tranquilizer ammo";
+        let title = c2_core::text::tr(c2_core::text::Key::InHuntTranquilizerAmmo);
         let x = PANEL.0 + (PANEL.2 - self.text_width(16.0, title)) / 2.0;
         self.text(out, x, PANEL.1 + 18.0, 16.0, SAND, title);
-        let note = "Half: swap lethal / darts in the hunt";
+        let note = c2_core::text::tr(c2_core::text::Key::InHuntHalfSwapLethalDartsInTheHunt);
         let x = PANEL.0 + (PANEL.2 - self.text_width(12.0, note)) / 2.0;
         self.text(out, x, PANEL.1 + 52.0, 12.0, TEXT, note);
         let last = self.pc.half_tranq != 0;
-        for (i, (b, label)) in BUTTONS.iter().zip(["Half tranq", "Full tranq"]).enumerate() {
+        for (i, (b, label)) in BUTTONS
+            .iter()
+            .zip([
+                c2_core::text::tr(c2_core::text::Key::InHuntHalfTranq),
+                c2_core::text::tr(c2_core::text::Key::InHuntFullTranq),
+            ])
+            .enumerate()
+        {
             let hover = inside(self.cursor, *b);
             let border = if hover {
                 HOVER
@@ -152,9 +159,9 @@ impl Menu {
             self.text(out, x, b.1 + b.3 / 2.0 - 7.0, 14.0, border, label);
         }
         let keys = if self.ui.finger {
-            "Tap outside: no tranquilizer"
+            c2_core::text::tr(c2_core::text::Key::InHuntTapOutsideNoTranquilizer)
         } else {
-            "H / F, Esc: no tranquilizer"
+            c2_core::text::tr(c2_core::text::Key::InHuntHFEscNoTranquilizer)
         };
         let x = PANEL.0 + (PANEL.2 - self.text_width(11.0, keys)) / 2.0;
         self.text(out, x, PANEL.1 + PANEL.3 - 20.0, 11.0, DIM, keys);

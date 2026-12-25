@@ -63,13 +63,15 @@ impl HuntView {
         );
         out.extend(self.hud.rect(x, y, w, h, [0.95, 0.86, 0.25, a]));
         let px = (8.0 * (screen.1 as f32 / 480.0).max(1.0).round()).min(h * 0.6);
-        let tw = self.hud.label_width(px, "RELOCATE");
+        let tw = self
+            .hud
+            .label_width(px, c2_core::text::tr(c2_core::text::Key::InHuntRelocate2));
         out.extend(self.hud.label(
             x + (w - tw) / 2.0,
             y + (h - px) / 2.0,
             px,
             [0.1, 0.1, 0.1, 1.0],
-            "RELOCATE",
+            c2_core::text::tr(c2_core::text::Key::InHuntRelocate2),
         ));
     }
 }

@@ -222,8 +222,8 @@ impl Menu {
         self.fill(out, self.cover(), [0.0, 0.0, 0.0, 0.75]);
         self.term_box(out, PANEL, INV(), HI());
         let title = match kb.field {
-            Field::Name => "HUNTER ID",
-            Field::Search => "SEARCH",
+            Field::Name => c2_core::text::tr(c2_core::text::Key::DhcOsHunterId),
+            Field::Search => c2_core::text::tr(c2_core::text::Key::DhcOsSearch),
         };
         self.text(out, PANEL.0 + 20.0, PANEL.1 + 14.0, SMALL, LO(), title);
         let field = (PANEL.0 + 20.0, PANEL.1 + 34.0, PANEL.2 - 40.0, 36.0);
@@ -243,18 +243,20 @@ impl Menu {
             let key = Keyboard::key(at.0, at.1, kb.capital(text));
             let label = match key {
                 Key::Char(c) => c.to_string(),
-                Key::Shift => "SHIFT".into(),
-                Key::Space => "SPACE".into(),
-                Key::Erase => "ERASE".into(),
-                Key::Ok => "OK".into(),
-                Key::Cancel => "CANCEL".into(),
+                Key::Shift => c2_core::text::tr(c2_core::text::Key::DhcOsShift).into(),
+                Key::Space => c2_core::text::tr(c2_core::text::Key::DhcOsSpace).into(),
+                Key::Erase => c2_core::text::tr(c2_core::text::Key::DhcOsErase).into(),
+                Key::Ok => c2_core::text::tr(c2_core::text::Key::DhcOsOk).into(),
+                Key::Cancel => c2_core::text::tr(c2_core::text::Key::DhcOsCancel).into(),
             };
             self.term_choice(out, r, &label, at == (kb.row, kb.col), false);
         }
         let hints = match (self.pad_used, self.ui.compact) {
-            (true, false) => "[A] TYPE  [X] ERASE  [Y] SPACE  [L]/[R] CASE  [START] OK  [B] CANCEL",
-            (true, true) => "[X] ERASE  [Y] SPACE  [L]/[R] CASE  [START] OK  [B] CANCEL",
-            (false, _) => "CLICK A KEY   ENTER PRESSES THE LIT KEY   ESC CANCEL",
+            (true, false) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsATypeXEraseYSpaceLRCaseStar)
+            }
+            (true, true) => c2_core::text::tr(c2_core::text::Key::DhcOsXEraseYSpaceLRCaseStartOkB),
+            (false, _) => c2_core::text::tr(c2_core::text::Key::DhcOsClickAKeyEnterPressesTheLitKe),
         };
         self.term_status(out, hints, "");
     }

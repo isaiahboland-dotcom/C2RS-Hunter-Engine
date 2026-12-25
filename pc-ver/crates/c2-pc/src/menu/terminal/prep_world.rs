@@ -130,7 +130,7 @@ impl Menu {
                 c.2 - 20.0,
             );
             if prep.world == Some(h) {
-                let tag = "YOUR WORLD";
+                let tag = c2_core::text::tr(c2_core::text::Key::DhcOsYourWorld);
                 self.text(
                     out,
                     x - self.text_width(SMALL, tag) / 2.0,
@@ -280,7 +280,14 @@ impl Menu {
         let t = &v.term;
         let p = pg.info;
         let (x, w) = (p.0 + 10.0, p.2 - 20.0);
-        self.text(out, x, p.1 + 8.0, SMALL, LO(), "WORLD SURVEY");
+        self.text(
+            out,
+            x,
+            p.1 + 8.0,
+            SMALL,
+            LO(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsWorldSurvey),
+        );
         let groups = v.prep.groups(t);
         let Some(g) = groups.get(v.prep.highlight(t, Stage::World)) else {
             return;
@@ -291,13 +298,20 @@ impl Menu {
         self.term_text(out, x, y, PX, colour, &g.name.trim().to_uppercase(), w);
         y += 20.0;
         let count = match (g.other, g.areas.len()) {
-            (true, _) => "MAPS IN NO WORLD".to_string(),
-            (false, 1) => "1 MAP".to_string(),
-            (false, n) => format!("{n} MAPS"),
+            (true, _) => c2_core::text::tr(c2_core::text::Key::DhcOsMapsInNoWorld).to_string(),
+            (false, 1) => c2_core::text::tr(c2_core::text::Key::DhcOsN1Map).to_string(),
+            (false, n) => c2_core::text::trf(c2_core::text::Key::DhcOsMaps, &[&n]),
         };
         self.text(out, x, y, SMALL, MD(), &count);
         y += 22.0;
-        self.text(out, x, y, SMALL, LO(), "MAPS IN THIS WORLD");
+        self.text(
+            out,
+            x,
+            y,
+            SMALL,
+            LO(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsMapsInThisWorld),
+        );
         y += 16.0;
         let exclusive = self.world_exclusives(t, g);
         // Room is kept for the exclusives below the maps.
@@ -306,7 +320,14 @@ impl Menu {
         for (n, &a) in g.areas.iter().enumerate() {
             let left = g.areas.len() - n;
             if y + row + keep > limit && left > 1 {
-                self.text(out, x, y, SMALL, LO(), &format!("+{left} MORE"));
+                self.text(
+                    out,
+                    x,
+                    y,
+                    SMALL,
+                    LO(),
+                    &c2_core::text::trf(c2_core::text::Key::DhcOsMore2, &[&left]),
+                );
                 y += 16.0;
                 break;
             }
@@ -331,10 +352,20 @@ impl Menu {
         if y + 30.0 > limit {
             return;
         }
-        self.text(out, x, y, SMALL, LO(), "EXCLUSIVE TO THIS WORLD");
+        self.text(
+            out,
+            x,
+            y,
+            SMALL,
+            LO(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsExclusiveToThisWorld),
+        );
         y += 16.0;
         if exclusive.is_empty() {
-            let note = ["NONE. EVERY OTHER DINOSAUR AND GUN IS ISSUED ON ALL MAPS.".to_string()];
+            let note = [
+                c2_core::text::tr(c2_core::text::Key::DhcOsNoneEveryOtherDinosaurAndGunIs)
+                    .to_string(),
+            ];
             for l in wrap(&self.hud, SMALL, w, &note) {
                 if y + 14.0 > limit {
                     break;

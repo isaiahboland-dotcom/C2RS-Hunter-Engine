@@ -5,6 +5,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use c2_core::text::Lang;
+
 /// The last loaded or stored resolution slider, for the frame loop.
 static RENDER_SCALE: AtomicU32 = AtomicU32::new(255);
 
@@ -39,6 +41,26 @@ pub const DEFAULT_RELOAD_KEY: i32 = 82; // R
 pub const DEFAULT_MAP_KEY: i32 = 9; // Tab
 pub const DEFAULT_SHIP_KEY: i32 = 71; // G
 pub const DEFAULT_DODGE_KEY: i32 = 70; // F
+
+/// The language row's name in the options menu (steps through `Lang::ALL`,
+/// `settings_touch::choices`).
+pub const LANGUAGE_ROW: &str = "Language";
+
+/// The `PcSettings::language` value for the language coded `code`; English
+/// for a code no language has.
+fn language_index(code: &str) -> i32 {
+    let lang = Lang::from_code(code).unwrap_or(Lang::En);
+    Lang::ALL.iter().position(|&l| l == lang).unwrap_or(0) as i32
+}
+
+/// Sets the language text is drawn in from the saved settings. Called once
+/// at startup, before any text is built: a choice made later takes effect at
+/// the next start.
+pub fn apply_language() {
+    let saved = std::fs::read_to_string(path())
+        .map_or_else(|_| PcSettings::default(), |t| PcSettings::parse(&t));
+    c2_core::text::set_lang(saved.lang());
+}
 
 /// `PcSettings::kill_card`: nothing after a kill, the kill notice, or the
 /// trophy plaque.
@@ -273,6 +295,9 @@ pub struct PcSettings {
     /// the underwater fog and tint turn blue (`water_tint::blued`). Screen
     /// drops after surfacing are held back (`render::DROPLETS_ENABLED`).
     pub modern_underwater: i32,
+    /// The language of the game's text, an index into `Lang::ALL` (English
+    /// by default); saved as its code. Read at startup ([`apply_language`]).
+    pub language: i32,
 }
 
 impl Default for PcSettings {
@@ -347,6 +372,7 @@ impl Default for PcSettings {
             pitch_black_night: 1,
             original_underwater_fog: 0,
             modern_underwater: 0,
+            language: language_index(Lang::En.code()),
         }
     }
 }
@@ -443,6 +469,14 @@ impl PcSettings {
         s
     }
 
+    /// The chosen language.
+    pub fn lang(&self) -> Lang {
+        usize::try_from(self.language)
+            .ok()
+            .and_then(|i| Lang::ALL.get(i).copied())
+            .unwrap_or(Lang::En)
+    }
+
     /// Makes the settings the frame loop reads ([`resolution_scale`]) these.
     pub(crate) fn publish(&self) {
         RENDER_SCALE.store(self.render_scale as u32, Ordering::Relaxed);
@@ -477,6 +511,10 @@ impl PcSettings {
             }
             if k.trim() == "touch_theme" {
                 s.touch_theme = crate::touch_theme::ThemeKey::parse(v);
+                continue;
+            }
+            if k.trim() == "language" {
+                s.language = language_index(v.trim());
                 continue;
             }
             let v: i32 = v.trim().parse().unwrap_or(0);
@@ -533,7 +571,7 @@ impl PcSettings {
                 "dhc_crt" => s.dhc_crt = i32::from(v != 0),
                 "dhc_beeps" => s.dhc_beeps = i32::from(v != 0),
                 "dhc_theme" => {
-                    s.dhc_theme = v.clamp(0, c2_core::dhc::theme::NAMES.len() as i32 - 1)
+                    s.dhc_theme = v.clamp(0, c2_core::dhc::theme::names().len() as i32 - 1)
                 }
                 "dhc_models" => s.dhc_models = i32::from(v != 0),
                 "dhc_advanced" => s.dhc_advanced = i32::from(v != 0),
@@ -672,11 +710,12 @@ impl PcSettings {
             s.ship_key,
             s.dodge_key
         ) + &format!(
-            "controls_pad = {}\noverhauled_graphics = {}\nrt_tier = {}\npad_map = {}\n",
+            "controls_pad = {}\noverhauled_graphics = {}\nrt_tier = {}\npad_map = {}\nlanguage = {}\n",
             s.pad_controls,
             s.rt_mode,
             s.rt_tier,
-            s.pad_map.to_text()
+            s.pad_map.to_text(),
+            s.lang().code()
         )
             + &s.touch.to_text()
             + &s.touch_theme.to_text()
@@ -1070,6 +1109,19 @@ mod tests {
         assert_eq!(s.render_cells(74), HIGH_END_RENDER_CELLS);
         s.render = 0;
         assert_eq!(s.render_cells(74), 74);
+    }
+
+    #[test]
+    fn language_is_saved_as_its_code_and_unknown_means_english() {
+        assert_eq!(PcSettings::parse("").lang(), Lang::En);
+        for code in ["language = xx\n", "language = \n", "language = 1\n"] {
+            assert_eq!(PcSettings::parse(code).lang(), Lang::En, "{code}");
+        }
+        for lang in Lang::ALL {
+            let s = PcSettings::parse(&format!("language = {}\n", lang.code()));
+            assert_eq!(s.lang(), lang);
+            assert_eq!(PcSettings::parse(&s.to_text()), s);
+        }
     }
 
     #[test]

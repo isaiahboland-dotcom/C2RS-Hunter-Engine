@@ -172,7 +172,13 @@ fn paint_status(menu: &Menu, c: &mut Canvas, s: &c2_core::game::MissionStatus) {
     }
     c.fill(BACK, t.edge);
     c.fill(BACK.inset(3.0), t.panel);
-    c.text_centered(&menu.font, BACK, SIZE, t.white, "BACK");
+    c.text_centered(
+        &menu.font,
+        BACK,
+        SIZE,
+        t.white,
+        c2_core::text::tr(c2_core::text::Key::MissionsButtonBack),
+    );
 }
 
 /// The texture canvas.

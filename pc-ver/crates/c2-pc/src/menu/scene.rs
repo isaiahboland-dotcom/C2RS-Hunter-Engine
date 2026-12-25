@@ -30,7 +30,7 @@ impl Menu {
 
 impl Scene for Menu {
     fn title(&self) -> String {
-        "C2RS".into()
+        c2_core::text::tr(c2_core::text::Key::OtherC2rs).into()
     }
 
     fn wants_text(&self) -> bool {
@@ -272,7 +272,10 @@ impl Menu {
             Screen::Delete => {
                 self.board(&mut out, &self.delete, &[self.delete.region(p)]);
                 if let Some(name) = self.picked.and_then(|i| self.players.get(i)) {
-                    let t = format!("Delete {}?", name.player_name());
+                    let t = c2_core::text::trf(
+                        c2_core::text::Key::MainMenuDelete,
+                        &[&name.player_name()],
+                    );
                     let x = 400.0 - self.text_width(14.0, &t) / 2.0;
                     self.text(&mut out, x, 388.0, 14.0, BLUE, &t);
                 }

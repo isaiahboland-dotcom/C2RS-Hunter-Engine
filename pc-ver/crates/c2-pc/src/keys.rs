@@ -124,15 +124,58 @@ pub fn vk_of(k: KeyCode) -> Option<i32> {
     TABLE.iter().find(|&&(_, c, _)| c == k).map(|&(v, _, _)| v)
 }
 
+/// A key's name in the active language; letters, digits and symbols are the
+/// same in every one.
+fn key_text(name: &'static str) -> &'static str {
+    use c2_core::text::Key;
+    let key = match name {
+        "Backspace" => Key::CommonBackspace,
+        "Tab" => Key::CommonTab,
+        "Enter" => Key::CommonEnter,
+        "Shift" => Key::CommonShift,
+        "Ctrl" => Key::CommonCtrl,
+        "Alt" => Key::CommonAlt,
+        "Caps Lock" => Key::CommonCapsLock,
+        "Space" => Key::CommonSpace,
+        "Page Up" => Key::CommonPageUp,
+        "Page Down" => Key::CommonPageDown,
+        "End" => Key::CommonEnd,
+        "Home" => Key::CommonHome,
+        "Left" => Key::CommonLeft,
+        "Up" => Key::CommonUp,
+        "Right" => Key::CommonRight,
+        "Down" => Key::CommonDown,
+        "Insert" => Key::CommonInsert,
+        "Delete" => Key::CommonDelete2,
+        "Num 0" => Key::CommonNum0,
+        "Num 1" => Key::CommonNum1,
+        "Num 2" => Key::CommonNum2,
+        "Num 3" => Key::CommonNum3,
+        "Num 4" => Key::CommonNum4,
+        "Num 5" => Key::CommonNum5,
+        "Num 6" => Key::CommonNum6,
+        "Num 7" => Key::CommonNum7,
+        "Num 8" => Key::CommonNum8,
+        "Num 9" => Key::CommonNum9,
+        "Num *" => Key::CommonNum,
+        "Num +" => Key::CommonNum10,
+        "Num -" => Key::CommonNum11,
+        "Num ." => Key::CommonNum12,
+        "Num /" => Key::CommonNum13,
+        _ => return name,
+    };
+    c2_core::text::tr(key)
+}
+
 /// Display name of a binding (`MapVKKey` + `GetKeyNameText`).
 pub fn name(vk: i32) -> String {
     match vk {
-        VK_LBUTTON => "Mouse1".into(),
-        VK_RBUTTON => "Mouse2".into(),
+        VK_LBUTTON => c2_core::text::tr(c2_core::text::Key::CommonMouse1).into(),
+        VK_RBUTTON => c2_core::text::tr(c2_core::text::Key::CommonMouse2).into(),
         _ => TABLE
             .iter()
             .find(|&&(v, _, _)| v == vk)
-            .map_or_else(|| format!("#{vk}"), |&(_, _, n)| n.into()),
+            .map_or_else(|| format!("#{vk}"), |&(_, _, n)| key_text(n).into()),
     }
 }
 

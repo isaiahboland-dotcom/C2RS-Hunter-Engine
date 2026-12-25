@@ -80,7 +80,7 @@ impl Scene for Notice {
             sprites.extend(self.hud.label(margin, y, px, [0.95, 0.9, 0.75, 1.0], &line));
             y += px * 1.5;
         }
-        let close = "Tap to close";
+        let close = c2_core::text::tr(c2_core::text::Key::NoticesTapToClose);
         sprites.extend(
             self.hud
                 .label(margin, h - px * 2.0, px, [0.6, 0.6, 0.6, 1.0], close),

@@ -66,11 +66,11 @@ impl Screenshots {
             Ok(path) => {
                 tracing::info!("screenshot: {}", path.display());
                 let name = path.file_name().unwrap_or_default().to_string_lossy();
-                format!("Screenshot saved: {name}")
+                c2_core::text::trf(c2_core::text::Key::NoticesScreenshotSavedName, &[&name])
             }
             Err(e) => {
                 tracing::warn!("screenshot failed: {e:#}");
-                "Screenshot failed".to_string()
+                c2_core::text::tr(c2_core::text::Key::NoticesScreenshotFailed).to_string()
             }
         };
         self.message = Some((text, SHOWN_S));

@@ -110,9 +110,9 @@ impl Debrief {
         let d = screens.dialog()?;
         let buttons = screens.buttons(&game.hunt);
         let time = match game.setup.time {
-            TimeOfDay::Dusk => "DAWN",
-            TimeOfDay::Day => "DAY",
-            TimeOfDay::Night => "NIGHT",
+            TimeOfDay::Dusk => c2_core::text::tr(c2_core::text::Key::InHuntDawn),
+            TimeOfDay::Day => c2_core::text::tr(c2_core::text::Key::InHuntDay),
+            TimeOfDay::Night => c2_core::text::tr(c2_core::text::Key::InHuntNight),
         };
         Some(scene::scene(&scene::View {
             page: d.page(),
@@ -137,15 +137,21 @@ impl Debrief {
     /// The line for the menu after the hunt.
     pub fn note(&self, game: &Game) -> String {
         if self.console.dropped() {
-            return "The hunt was not saved.".into();
+            return c2_core::text::tr(c2_core::text::Key::InHuntDebriefNotSaved).into();
         }
         match self.console.ending() {
-            Some(Ending::Escaped) => format!("Saved. Score {}", game.hunt.room.score),
-            Some(Ending::Died) if game.hunt.survival.is_some() => {
-                format!("Survived to wave {}", game.hunt.wave())
+            Some(Ending::Escaped) => c2_core::text::trf(
+                c2_core::text::Key::InHuntDebriefSaved,
+                &[&game.hunt.room.score],
+            ),
+            Some(Ending::Died) if game.hunt.survival.is_some() => c2_core::text::trf(
+                c2_core::text::Key::InHuntDebriefSurvived,
+                &[&game.hunt.wave()],
+            ),
+            Some(Ending::Died) => c2_core::text::tr(c2_core::text::Key::InHuntDebriefDied).into(),
+            Some(Ending::Forfeited) => {
+                c2_core::text::tr(c2_core::text::Key::InHuntDebriefForfeited).into()
             }
-            Some(Ending::Died) => "You died. Nothing was saved.".into(),
-            Some(Ending::Forfeited) => "Hunt forfeited. Nothing was saved.".into(),
             Some(Ending::Abandoned) | None => String::new(),
         }
     }

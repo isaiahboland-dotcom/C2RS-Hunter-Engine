@@ -2,6 +2,7 @@
 //! (`key = value` lines), so the save stays in the original's format.
 
 use crate::dir;
+use c2_core::text::Lang;
 
 /// Small ambient animals around the hunter at most, when on: more than a
 /// handful in view costs frames on an Old 3DS. 5 (owner, 2026-11-01), for
@@ -79,6 +80,9 @@ pub struct Settings {
     /// Performance test (`perf_ab.rs`): animals' texture coordinates kept
     /// apart from their per-frame positions. Off by default.
     pub split_animals: bool,
+    /// The language of the game's text, read at startup (a change takes
+    /// effect at the next start).
+    pub lang: Lang,
 }
 
 /// How the hunter crouches.
@@ -95,9 +99,9 @@ pub enum CrouchKey {
 impl CrouchKey {
     pub fn name(self) -> &'static str {
         match self {
-            CrouchKey::Zl => "ZL",
-            CrouchKey::L => "Hold L",
-            CrouchKey::DpadUp => "D-Pad Up",
+            CrouchKey::Zl => c2_core::text::tr(c2_core::text::Key::SettingsCrouchZl),
+            CrouchKey::L => c2_core::text::tr(c2_core::text::Key::SettingsCrouchHoldL),
+            CrouchKey::DpadUp => c2_core::text::tr(c2_core::text::Key::SettingsCrouchDpadUp),
         }
     }
 
@@ -184,6 +188,7 @@ impl Default for Settings {
             shadows: false,
             frame_flush: false,
             split_animals: false,
+            lang: Lang::En,
         }
     }
 }
@@ -199,6 +204,12 @@ impl Settings {
         crate::dhc_look::set_theme(s.dhc_theme);
         crate::perf_ab::set(s.frame_flush, s.split_animals);
         s
+    }
+
+    /// The saved language alone, for startup: [`Settings::load`] needs the
+    /// pack open.
+    pub fn saved_lang() -> Lang {
+        Self::read().lang
     }
 
     /// The settings file as the player left it.
@@ -256,6 +267,7 @@ impl Settings {
                         _ => CrouchKey::L,
                     }
                 }
+                ("language", v) => s.lang = Lang::from_code(v).unwrap_or(Lang::En),
                 _ => {}
             }
         }
@@ -277,7 +289,7 @@ impl Settings {
                  friendly = {}\nstealth_crouch = {}\nrandom_ambients = {}\ncrouch_button = {}\ngyro_aim = {}\n\
                  hunter = {}\nmap_mobile = {}\nteleport = {}\nbutton_hints = {}\nall_huntable = {}\n\
                  test_points = {}\ntree_sprites = {}\nmulti_ammo = {}\nhalf_tranq = {}\nadvanced_observer = {}\nbounded_flee = {}\ndhc_terminal = {}\ndhc_theme = {}\nsecret_dinos = {}\nsecret_radar = {}\nshadows = {}\n\
-                 fast_frame_flush = {}\nsplit_animal_buffers = {}\n",
+                 fast_frame_flush = {}\nsplit_animal_buffers = {}\nlanguage = {}\n",
                 s.run_pct,
                 i32::from(s.ambient),
                 i32::from(s.blood),
@@ -304,7 +316,8 @@ impl Settings {
                 i32::from(s.secret_radar),
                 i32::from(s.shadows),
                 i32::from(s.frame_flush),
-                i32::from(s.split_animals)
+                i32::from(s.split_animals),
+                s.lang.code()
             ),
         )
     }

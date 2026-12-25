@@ -1,6 +1,6 @@
 //! Hunt menu lists from synthetic `_MENU.TXT` / `.c2map` text.
 
-use c2_formats::menu_txt::{parse_c2map, MenuData};
+use c2_formats::menu_txt::{parse_c2map, FallbackLine, MenuData};
 use c2_formats::res_txt::ResTxt;
 
 const MENU: &str = "weapons {\n{\n name = 'Pistol'\n}\n{\n name = 'Bow'\n price = 7\n}\n}\n\
@@ -65,6 +65,23 @@ fn a_blank_description_is_made_from_the_entry() {
     // Genesis Redux's DINOn.TXM is just line breaks.
     assert!(c2_formats::menu_txt::is_blank(&["".into(), "  ".into()]));
     assert!(!c2_formats::menu_txt::is_blank(&["Name : Yeti".into()]));
+    let name = || FallbackLine::Name("Tyrannosaurus".to_string());
+    assert_eq!(
+        m.huntables[0].fallback_lines(false),
+        [
+            name(),
+            FallbackLine::LengthM(12.0),
+            FallbackLine::WeightT(6.0)
+        ]
+    );
+    assert_eq!(
+        m.huntables[0].fallback_lines(true),
+        [
+            name(),
+            FallbackLine::LengthFt(12.0 * 3.281),
+            FallbackLine::WeightLbs(6.0 * 2204.6)
+        ]
+    );
     assert_eq!(
         m.huntables[0].fallback_text(false),
         [
@@ -78,5 +95,9 @@ fn a_blank_description_is_made_from_the_entry() {
         ["Length : about 39 ft", "Weight : about 13228 lbs"]
     );
     // Without mass or length, just the name.
+    assert_eq!(
+        m.huntables[1].fallback_lines(false),
+        [FallbackLine::Name("Yeti".to_string())]
+    );
     assert_eq!(m.huntables[1].fallback_text(false), ["Name   : Yeti"]);
 }

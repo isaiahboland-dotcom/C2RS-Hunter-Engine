@@ -63,6 +63,24 @@ Console builds need separate toolchains. Follow the [3DS guide](docs/3DS.md)
 or the [Wii U build instructions](wiiu-ver/perf-probe/README.md#build-and-install)
 for nightly Rust and devkitPro setup. State which hardware or emulator you tested.
 
+## Translation fixes
+
+All non-English translations (`es`, `fr`, `de`, `pt_br`, `id`, `it`, `tl`, `nl`)
+were created with the assistance of Gemini and may not be 100% accurate or
+natural in every context.
+
+If you spot a bad translation, awkward phrasing, or text that clips off-screen,
+open a quick issue using the **Translation Fix** template—no formal format or
+PR required. Just keep it clear and concise:
+
+- **Language** (e.g., Spanish / `es`)
+- **Current wording** (or where you saw it, and platform if text clips)
+- **Suggested correction**
+
+If you prefer to submit a PR directly, edit the relevant file under
+`locales/<code>.toml` (see `docs/LOCALIZATION.md`) and run
+`cargo test -p c2-core text` from `pc-ver/` to verify placeholders and keys.
+
 ## Files you must not share
 
 Do not commit or attach SDK files, SDK binaries, original game assets, mod files,

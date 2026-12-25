@@ -93,16 +93,27 @@ pub fn confirm() {
 fn install_cia(path: &Path) -> Result<(), String> {
     let mut file = std::fs::File::open(path).map_err(|e| e.to_string())?;
     let mut piece = vec![0; 32 << 10];
-    let failed = |what: &str, rc: ctru_sys::Result| format!("{what}: error 0x{:08X}", rc as u32);
+    let failed = |what: &str, rc: ctru_sys::Result| {
+        c2_core::text::trf(
+            c2_core::text::Key::OtherFailedFormat,
+            &[&what, &format_args!("{:08X}", rc as u32)],
+        )
+    };
     let rc = unsafe { ctru_sys::amInit() };
     if rc < 0 {
-        return Err(failed("no access to installing", rc));
+        return Err(failed(
+            c2_core::text::tr(c2_core::text::Key::OtherErrNoAccess),
+            rc,
+        ));
     }
     let mut install = || {
         let mut title = 0;
         let rc = unsafe { ctru_sys::AM_StartCiaInstall(ctru_sys::MEDIATYPE_SD, &mut title) };
         if rc < 0 {
-            return Err(failed("could not start", rc));
+            return Err(failed(
+                c2_core::text::tr(c2_core::text::Key::OtherErrCouldNotStart),
+                rc,
+            ));
         }
         let mut at = 0u64;
         let sent = loop {
@@ -123,7 +134,10 @@ fn install_cia(path: &Path) -> Result<(), String> {
                 )
             };
             if rc < 0 || wrote as usize != n {
-                break Err(failed("writing", rc));
+                break Err(failed(
+                    c2_core::text::tr(c2_core::text::Key::OtherErrWriting),
+                    rc,
+                ));
             }
             at += n as u64;
         };
@@ -134,7 +148,10 @@ fn install_cia(path: &Path) -> Result<(), String> {
         }
         let rc = unsafe { ctru_sys::AM_FinishCiaInstall(title) };
         if rc < 0 {
-            return Err(failed("could not finish", rc));
+            return Err(failed(
+                c2_core::text::tr(c2_core::text::Key::OtherErrCouldNotFinish),
+                rc,
+            ));
         }
         Ok(())
     };
@@ -159,11 +176,17 @@ fn free_space(_: &Path) -> Option<u64> {
 pub fn recover() {
     let mut card = StdCard::new(SD, free_space);
     if let Err(e) = from_pc::recover(&mut card, &target()) {
-        println!("An unfinished download could not be installed:\n{e}");
+        println!(
+            "{}",
+            c2_core::text::trf(c2_core::text::Key::OtherUnfinishedDownload, &[&e])
+        );
     }
     if let Some(app) = running_app() {
         if let Err(e) = from_pc::recover_app(&mut card, &app) {
-            println!("An unfinished update could not be finished:\n{e}");
+            println!(
+                "{}",
+                c2_core::text::trf(c2_core::text::Key::OtherUnfinishedUpdate, &[&e])
+            );
         }
     }
 }
@@ -342,7 +365,11 @@ impl Console3ds<'_> {
         self.stop.button.set(
             areas
                 .iter()
-                .find(|a| view.items.get(a.item).is_some_and(|i| i.label == "Stop"))
+                .find(|a| {
+                    view.items.get(a.item).is_some_and(|i| {
+                        i.label == c2_core::text::tr(c2_core::text::Key::OtherStop)
+                    })
+                })
                 .copied(),
         );
         self.areas = areas;
@@ -476,7 +503,7 @@ fn tcp(at: Address, stop: &Stop) -> Result<TcpStream, String> {
             _ => return Err(failed()),
         }
         if stop.poll() || crate::ticks() - started > 8 * crate::TICKS_PER_SEC as u64 {
-            return Err("no answer".into());
+            return Err(c2_core::text::tr(c2_core::text::Key::OtherErrNoAnswer).into());
         }
         std::thread::sleep(Duration::from_millis(20));
     }
@@ -493,7 +520,8 @@ pub fn offer(
     hid: &mut Hid,
     gfx: &Gfx,
 ) -> Result<Outcome, String> {
-    let soc = Soc::new().map_err(|e| format!("no network: {e}"))?;
+    let soc =
+        Soc::new().map_err(|e| c2_core::text::trf(c2_core::text::Key::OtherErrNoNetwork, &[&e]))?;
     let config = Config {
         target: target(),
         device: if new_model() { "New 3DS" } else { "3DS" },

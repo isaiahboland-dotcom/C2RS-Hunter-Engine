@@ -257,9 +257,21 @@ impl Menu {
         let k = self.item(v, kind, i);
         let name = t.guide_item(kind, i).map(|a| a.name).unwrap_or_default();
         let (title, model, notes_head) = match kind {
-            Tab::Area => ("SURVEY", "TERRAIN MODEL", "SURVEY NOTES"),
-            Tab::Arms => ("ARMOURY FILE", "3D SCHEMATIC", "ARMOURY NOTES"),
-            _ => ("SPECIMEN FILE", "3D SPECIMEN", "FIELD NOTES"),
+            Tab::Area => (
+                c2_core::text::tr(c2_core::text::Key::DhcOsSurvey),
+                c2_core::text::tr(c2_core::text::Key::DhcOsTerrainModel),
+                c2_core::text::tr(c2_core::text::Key::DhcOsSurveyNotes),
+            ),
+            Tab::Arms => (
+                c2_core::text::tr(c2_core::text::Key::DhcOsArmouryFile),
+                c2_core::text::tr(c2_core::text::Key::DhcOsN3dSchematic),
+                c2_core::text::tr(c2_core::text::Key::DhcOsArmouryNotes),
+            ),
+            _ => (
+                c2_core::text::tr(c2_core::text::Key::DhcOsSpecimenFile),
+                c2_core::text::tr(c2_core::text::Key::DhcOsN3dSpecimen),
+                c2_core::text::tr(c2_core::text::Key::DhcOsFieldNotes),
+            ),
         };
         // The picture panel: the 3D model (drawn after the sprites,
         // `viewer.rs`) or the picture.
@@ -272,10 +284,10 @@ impl Menu {
                 (p.0 + 2.0, p.1 + 2.0, p.2 - 4.0, p.3 - strip),
                 [0.0, 0.0, 0.0, 0.6],
             );
-            let s = format!("{model}  DRAG: TURN  WHEEL: ZOOM");
+            let s = c2_core::text::trf(c2_core::text::Key::DhcOsDragTurnWheelZoom, &[&model]);
             let y = p.1 + p.3 - (strip - 6.0);
             let s = if g.compact || self.ui.finger {
-                format!("{model}  DRAG: TURN  PINCH: ZOOM")
+                c2_core::text::trf(c2_core::text::Key::DhcOsDragTurnPinchZoom, &[&model])
             } else {
                 s
             };
@@ -319,7 +331,10 @@ impl Menu {
         let f = g.file_facts();
         self.term_box(out, f, PANEL(), LINE());
         let (x, w) = (f.0 + 12.0, f.2 - 24.0);
-        let head = format!("{title}: {}", name.to_uppercase());
+        let head = c2_core::text::trf(
+            c2_core::text::Key::DhcOsText5,
+            &[&title, &name.to_uppercase()],
+        );
         self.term_text(out, x, f.1 + 10.0, PX, HI(), &head, w);
         self.fill(out, (x, f.1 + 32.0, w, 1.0), LINE());
         let lines = self.file_lines(v);

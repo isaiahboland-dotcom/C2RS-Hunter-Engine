@@ -60,11 +60,17 @@ impl HuntView {
             return Vec::new();
         }
         if pad {
-            vec![("R stick click".into(), "Hold breath")]
+            vec![(
+                c2_core::text::tr(c2_core::text::Key::InHuntRStickClick).into(),
+                c2_core::text::tr(c2_core::text::Key::InHuntHoldBreath),
+            )]
         } else if k.strafe == VK_CONTROL {
             Vec::new()
         } else {
-            vec![("Left Ctrl".into(), "Hold breath")]
+            vec![(
+                c2_core::text::tr(c2_core::text::Key::InHuntLeftCtrl).into(),
+                c2_core::text::tr(c2_core::text::Key::InHuntHoldBreath),
+            )]
         }
     }
 }

@@ -36,41 +36,93 @@ impl Menu {
         c.rect([0.0, 0.0, TOP_W as f32, 240.0], BG());
         c.rect([0.0, 15.0, TOP_W as f32, 1.0], LINE());
         c.flush(gpu);
-        c.text(gpu, 4.0, 4.0, 1.0, HI(), "DINOHUNT CORP // DHC-OS");
+        c.text(
+            gpu,
+            4.0,
+            4.0,
+            1.0,
+            HI(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsDinohuntCorpDhcOs),
+        );
         let name: String = String::from_utf8_lossy(&self.save.player_name_raw)
             .trim_end_matches('\0')
             .to_uppercase()
             .chars()
             .take(20)
             .collect();
-        c.text(gpu, 396.0 - name.len() as f32 * 8.0, 4.0, 1.0, LO(), &name);
-        let ranks = ["BEGINNER", "ADVANCED", "EXPERT"];
+        c.text(
+            gpu,
+            396.0 - name.chars().count() as f32 * 8.0,
+            4.0,
+            1.0,
+            LO(),
+            &name,
+        );
+        let ranks = [
+            c2_core::text::tr(c2_core::text::Key::DhcOsBeginner),
+            c2_core::text::tr(c2_core::text::Key::DhcOsAdvanced),
+            c2_core::text::tr(c2_core::text::Key::DhcOsExpert),
+        ];
         let rank = ranks[self.save.rank.clamp(0, 2) as usize];
         let trophies = self.save.bodies.iter().filter(|b| b.ctype != 0).count();
         let mut rows = vec![
-            ("RANK", rank.to_string()),
-            ("SCORE", self.save.score.to_string()),
-            ("TROPHIES", trophies.to_string()),
-            ("KILLS", self.save.total.success.to_string()),
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsRecordRank),
+                rank.to_string(),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsRecordScore),
+                self.save.score.to_string(),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsTrophies),
+                trophies.to_string(),
+            ),
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsKills),
+                self.save.total.success.to_string(),
+            ),
         ];
         let r = &self.record;
         if let Some(k) = r.longest() {
-            rows.push(("LONGEST", format!("{:.0} m", k.range)));
+            rows.push((
+                c2_core::text::tr(c2_core::text::Key::DhcOsRecordLongest),
+                c2_core::text::trf(
+                    c2_core::text::Key::DhcOsRecordLongestValue,
+                    &[&format_args!("{:.0}", k.range)],
+                ),
+            ));
         }
         if let Some(k) = r.best() {
             let animal: String = k.animal.to_uppercase().chars().take(12).collect();
-            rows.push(("BEST", format!("{} {animal}", k.score)));
+            rows.push((
+                c2_core::text::tr(c2_core::text::Key::DhcOsRecordBest),
+                c2_core::text::trf(
+                    c2_core::text::Key::DhcOsRecordBestValue,
+                    &[&k.score, &animal],
+                ),
+            ));
         }
         if r.best_wave > 0 {
-            rows.push(("WAVE", r.best_wave.to_string()));
+            rows.push((
+                c2_core::text::tr(c2_core::text::Key::DhcOsRecordWave),
+                r.best_wave.to_string(),
+            ));
         }
-        c.text(gpu, 12.0, 28.0, 1.0, MD(), "HUNTER RECORD");
+        c.text(
+            gpu,
+            12.0,
+            28.0,
+            1.0,
+            MD(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsHunterRecord),
+        );
         for (i, (k, v)) in rows.iter().enumerate() {
             let y = 48.0 + 16.0 * i as f32;
             c.rect([12.0, y + 11.0, 376.0, 1.0], LINE());
             c.flush(gpu);
             c.text(gpu, 12.0, y, 1.0, LO(), k);
-            c.text(gpu, 388.0 - v.len() as f32 * 8.0, y, 1.0, HI(), v);
+            c.text(gpu, 388.0 - v.chars().count() as f32 * 8.0, y, 1.0, HI(), v);
         }
     }
 
@@ -111,17 +163,38 @@ impl Menu {
     }
 
     fn dhc_survival_pick(&mut self, c: &mut Canvas, gpu: &mut Gpu) {
-        c.text(gpu, 4.0, 4.0, 1.0, HI(), "SURVIVAL // SELECT");
+        c.text(
+            gpu,
+            4.0,
+            4.0,
+            1.0,
+            HI(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsSurvivalSelectHeader),
+        );
         c.rect([0.0, 15.0, 320.0, 1.0], LINE());
         for (i, (_, label)) in self.survival_modes().iter().enumerate() {
             let t = format!("> {}", label.to_uppercase());
             Self::dhc_button(c, gpu, pick_rect(i), &t, true, false);
         }
-        c.text_c(gpu, 160.0, 220.0, 1.0, LO(), "TAP ELSEWHERE TO GO BACK");
+        c.text_c(
+            gpu,
+            160.0,
+            220.0,
+            1.0,
+            LO(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsTapElsewhereBack),
+        );
     }
 
     fn dhc_hunters(&mut self, c: &mut Canvas, gpu: &mut Gpu) {
-        c.text(gpu, 4.0, 4.0, 1.0, HI(), "PROFILES");
+        c.text(
+            gpu,
+            4.0,
+            4.0,
+            1.0,
+            HI(),
+            c2_core::text::tr(c2_core::text::Key::DhcOsProfilesHeader),
+        );
         c.rect([0.0, 15.0, 320.0, 1.0], LINE());
         let list = crate::save::hunters();
         let me = crate::save::hunter();
@@ -137,7 +210,14 @@ impl Menu {
             let mark = if *on { "(*)" } else { "( )" };
             Self::dhc_button(c, gpu, hunter_row(i), &format!("{mark} {n}"), true, *on);
         }
-        Self::dhc_button(c, gpu, BACK, "L BACK", true, false);
+        Self::dhc_button(
+            c,
+            gpu,
+            BACK,
+            c2_core::text::tr(c2_core::text::Key::DhcOsLBack),
+            true,
+            false,
+        );
         c.rect([0.0, BAR_Y - 5.0, 320.0, 1.0], LINE());
         if let Some(m) = &self.message {
             let m: String = m.chars().take(38).collect();

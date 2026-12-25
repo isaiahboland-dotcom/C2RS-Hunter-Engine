@@ -66,11 +66,23 @@ pub enum Outcome {
     Updated,
 }
 
-const BACK: &str = "Back";
-const RETRY: &str = "Try again";
-const OTHER: &str = "Play something else";
-const PAIR_AGAIN: &str = "Pair again";
-const NO_RANDOM: &str = "This device could not make a secure random number.";
+fn back() -> &'static str {
+    crate::text::tr(crate::text::Key::OtherBack)
+}
+fn retry() -> &'static str {
+    crate::text::tr(crate::text::Key::OtherTryAgain)
+}
+
+fn other() -> &'static str {
+    crate::text::tr(crate::text::Key::OtherPlaySomethingElse)
+}
+fn pair_again() -> &'static str {
+    crate::text::tr(crate::text::Key::OtherPairAgain)
+}
+
+fn no_random() -> &'static str {
+    crate::text::tr(crate::text::Key::OtherThisDeviceCouldNotMake)
+}
 
 /// Waits for the player to press a button; `None` for Back, or when the app
 /// is closing.
@@ -99,15 +111,21 @@ fn ask<P: Platform>(p: &mut P, title: &str, lines: &[String], buttons: &[&str]) 
 pub fn run<P: Platform>(p: &mut P, config: &Config) -> Outcome {
     // On Android there is nowhere to go back to: leaving closes the app.
     let (connect, leave) = match config.target {
-        Target::Android => ("Get from PC", "Close"),
-        _ => ("Connect to PC", "Go back"),
+        Target::Android => (
+            crate::text::tr(crate::text::Key::OtherGetFromPc),
+            crate::text::tr(crate::text::Key::OtherClose),
+        ),
+        _ => (
+            crate::text::tr(crate::text::Key::OtherConnectToPc),
+            crate::text::tr(crate::text::Key::OtherGoBack),
+        ),
     };
     loop {
         let mut view = View::new(config.heading.as_str());
         view.lines = config.detail.clone();
         view = view.button(connect);
         if !config.others.is_empty() {
-            view = view.button(OTHER);
+            view = view.button(other());
         }
         view = view.button(leave);
         let chosen = choose(p, &mut view).map(|i| view.items[i].label.clone());
@@ -117,12 +135,12 @@ pub fn run<P: Platform>(p: &mut P, config: &Config) -> Outcome {
                     return done;
                 }
             }
-            Some(OTHER) => {
-                let mut view = View::new(OTHER);
+            Some(l) if l == other() => {
+                let mut view = View::new(other());
                 for o in &config.others {
                     view = view.button(o.label.as_str());
                 }
-                view = view.button(BACK);
+                view = view.button(back());
                 if let Some(other) = choose(p, &mut view).and_then(|i| config.others.get(i)) {
                     return Outcome::Other(other.id.clone());
                 }
@@ -146,7 +164,12 @@ pub fn run<P: Platform>(p: &mut P, config: &Config) -> Outcome {
 fn from_pc<P: Platform>(p: &mut P, config: &Config) -> Option<Outcome> {
     let mut random = [0; 16];
     if !p.random(&mut random) {
-        ask(p, "Not connected", &[NO_RANDOM.into()], &[BACK]);
+        ask(
+            p,
+            crate::text::tr(crate::text::Key::OtherNotConnected),
+            &[no_random().into()],
+            &[back()],
+        );
         return None;
     }
     let mut pairing = Pairing::load(p.card(), &config.pairing_file, |id| {
@@ -165,19 +188,23 @@ fn from_pc<P: Platform>(p: &mut P, config: &Config) -> Option<Outcome> {
 
 /// Searches the network, with typing an address as the other way.
 fn pick_pc<P: Platform>(p: &mut P, last: Option<Address>) -> Option<Address> {
-    const AGAIN: &str = "Search again";
-    const TYPE: &str = "Type the address";
+    let again = crate::text::tr(crate::text::Key::OtherSearchAgain);
+    let type_it = crate::text::tr(crate::text::Key::OtherTypeTheAddress);
     loop {
-        p.working(&View::new("Looking for your PC..."));
+        p.working(&View::new(crate::text::tr(
+            crate::text::Key::OtherLookingForYourPc,
+        )));
         let found: Vec<Found> = p.discover();
         if p.closing() {
             return None;
         }
-        let mut view = View::new("Choose your PC");
+        let mut view = View::new(crate::text::tr(crate::text::Key::OtherChooseYourPc));
         if found.is_empty() {
             view = view
-                .line("No PC found.")
-                .line("In the launcher: Settings > Send games to consoles > Share on my network.");
+                .line(crate::text::tr(crate::text::Key::OtherNoPcFound))
+                .line(crate::text::tr(
+                    crate::text::Key::OtherInTheLauncherSettingsSend,
+                ));
         }
         let mut addresses = Vec::new();
         for f in &found {
@@ -185,17 +212,20 @@ fn pick_pc<P: Platform>(p: &mut P, last: Option<Address>) -> Option<Address> {
             addresses.push(f.address);
         }
         if let Some(a) = last.filter(|a| !addresses.contains(a)) {
-            view = view.button(format!("Last used: {}", a.short()));
+            view = view.button(crate::text::trf(
+                crate::text::Key::OtherLastUsed,
+                &[&a.short()],
+            ));
             addresses.push(a);
         }
-        view = view.button(AGAIN).button(TYPE).button(BACK);
+        view = view.button(again).button(type_it).button(back());
         let i = choose(p, &mut view)?;
         if let Some(&a) = addresses.get(i) {
             return Some(a);
         }
         match view.items[i].label.as_str() {
-            AGAIN => {}
-            TYPE => {
+            l if l == again => {}
+            l if l == type_it => {
                 if let Some(a) = type_address(p, last) {
                     return Some(a);
                 }
@@ -205,33 +235,51 @@ fn pick_pc<P: Platform>(p: &mut P, last: Option<Address>) -> Option<Address> {
     }
 }
 
-const DELETE: &str = "Delete";
-const CLEAR: &str = "Clear";
+fn delete() -> &'static str {
+    crate::text::tr(crate::text::Key::OtherDelete)
+}
+
+fn clear() -> &'static str {
+    crate::text::tr(crate::text::Key::OtherClear)
+}
 
 fn type_address<P: Platform>(p: &mut P, last: Option<Address>) -> Option<Address> {
-    const CONNECT_NOW: &str = "Connect";
+    let connect_now = crate::text::tr(crate::text::Key::OtherConnect);
     let mut text = last.map(|a| a.short()).unwrap_or_default();
     let mut focus = 0;
     loop {
-        let mut view = View::new("The PC's address")
-            .line("The launcher shows it under \"Share on my network\".")
+        let mut view = View::new(crate::text::tr(crate::text::Key::OtherThePcSAddress))
+            .line(crate::text::tr(
+                crate::text::Key::OtherTheLauncherShowsItUnder,
+            ))
             .keypad(&[
-                "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", DELETE,
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                ".",
+                "0",
+                delete(),
             ])
-            .item(CONNECT_NOW, Address::parse(&text).is_some())
-            .button(CLEAR)
-            .button(BACK);
+            .item(connect_now, Address::parse(&text).is_some())
+            .button(clear())
+            .button(back());
         view.entry = Some(text.clone());
         view.focus = focus;
         let i = choose(p, &mut view)?;
         focus = i;
         match view.items[i].label.as_str() {
-            CONNECT_NOW => return Address::parse(&text),
-            DELETE => {
+            l if l == connect_now => return Address::parse(&text),
+            l if l == delete() => {
                 text.pop();
             }
-            CLEAR => text.clear(),
-            BACK => return None,
+            l if l == clear() => text.clear(),
+            l if l == back() => return None,
             key => {
                 if text.len() < 21 {
                     text.push_str(key);
@@ -242,32 +290,43 @@ fn type_address<P: Platform>(p: &mut P, last: Option<Address>) -> Option<Address
 }
 
 fn type_code<P: Platform>(p: &mut P, message: &str) -> Option<[u8; CODE_LEN]> {
-    const PAIR: &str = "Pair";
+    let pair = crate::text::tr(crate::text::Key::OtherPair);
     let mut text = String::new();
     let mut focus = 0;
     loop {
-        let mut view = View::new("Enter the code")
-            .line("On the PC, press \"Pair a console\" and type the 4 digits it shows.");
+        let mut view = View::new(crate::text::tr(crate::text::Key::OtherEnterTheCode))
+            .line(crate::text::tr(crate::text::Key::OtherOnThePcPressPair));
         if !message.is_empty() {
             view = view.line(message);
         }
         view = view
             .keypad(&[
-                "1", "2", "3", "4", "5", "6", "7", "8", "9", CLEAR, "0", DELETE,
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                clear(),
+                "0",
+                delete(),
             ])
-            .item(PAIR, text.len() == CODE_LEN)
-            .button(BACK);
+            .item(pair, text.len() == CODE_LEN)
+            .button(back());
         view.entry = Some(format!("{text:_<4}"));
         view.focus = focus;
         let i = choose(p, &mut view)?;
         focus = i;
         match view.items[i].label.as_str() {
-            PAIR => return text.as_bytes().try_into().ok(),
-            DELETE => {
+            l if l == pair => return text.as_bytes().try_into().ok(),
+            l if l == delete() => {
                 text.pop();
             }
-            CLEAR => text.clear(),
-            BACK => return None,
+            l if l == clear() => text.clear(),
+            l if l == back() => return None,
             key => {
                 if text.len() < CODE_LEN {
                     text.push_str(key);
@@ -322,7 +381,7 @@ fn nonce<P: Platform>(p: &mut P) -> Result<Nonce, Fail> {
     if p.random(&mut nonce) {
         Ok(nonce)
     } else {
-        Err(Fail::Unusable(NO_RANDOM.into()))
+        Err(Fail::Unusable(no_random().into()))
     }
 }
 
@@ -340,12 +399,20 @@ fn with_pc<P: Platform>(
             let (client_id, name) = (pairing.client, config.device);
             let mut random = [0; RANDOM_LEN];
             if !p.random(&mut random) {
-                ask(p, "Not paired", &[NO_RANDOM.into()], &[BACK]);
+                ask(
+                    p,
+                    crate::text::tr(crate::text::Key::OtherNotPaired),
+                    &[no_random().into()],
+                    &[back()],
+                );
                 return None;
             }
-            let paired = connected(p, at, "Pairing...", |_, c| {
-                Ok(c.pair(client_id, name, code, &random)?)
-            });
+            let paired = connected(
+                p,
+                at,
+                crate::text::tr(crate::text::Key::OtherPairing),
+                |_, c| Ok(c.pair(client_id, name, code, &random)?),
+            );
             match paired {
                 Ok(key) => {
                     pairing.key = Some(key);
@@ -356,13 +423,31 @@ fn with_pc<P: Platform>(
                 Err(Fail::Refused {
                     code: ErrorCode::WrongCode,
                     attempts_left,
-                }) => note = format!("Wrong code. Tries left: {attempts_left}."),
+                }) => {
+                    note = crate::text::trf(
+                        crate::text::Key::OtherWrongCodeTriesLeft,
+                        &[&attempts_left],
+                    )
+                }
                 Err(e @ Fail::Refused { .. }) => {
-                    ask(p, "Not paired", &[e.text()], &[BACK]);
+                    ask(
+                        p,
+                        crate::text::tr(crate::text::Key::OtherNotPaired),
+                        &[e.text()],
+                        &[back()],
+                    );
                     return None;
                 }
                 Err(e) => {
-                    if ask(p, "Not paired", &[e.text()], &[RETRY, BACK]).as_deref() != Some(RETRY) {
+                    if ask(
+                        p,
+                        crate::text::tr(crate::text::Key::OtherNotPaired),
+                        &[e.text()],
+                        &[retry(), back()],
+                    )
+                    .as_deref()
+                        != Some(retry())
+                    {
                         return None;
                     }
                 }
@@ -376,9 +461,13 @@ fn with_pc<P: Platform>(
         let kind = config.target.kind();
         let wanted =
             |b: &Build| b.kind == kind || config.app.as_ref().is_some_and(|a| a.offered(b));
-        let listed = signed_in(p, at, who, "Asking the PC...", |_, c| {
-            remote::builds(c, &wanted)
-        });
+        let listed = signed_in(
+            p,
+            at,
+            who,
+            crate::text::tr(crate::text::Key::OtherAskingThePc),
+            |_, c| remote::builds(c, &wanted),
+        );
         let builds = match listed {
             Ok(builds) => builds,
             Err(Fail::Refused {
@@ -386,14 +475,20 @@ fn with_pc<P: Platform>(
                 ..
             }) => {
                 pairing.key = None;
-                note = "This device has to pair again.".into();
+                note = crate::text::tr(crate::text::Key::OtherThisDeviceHasToPair).into();
                 continue;
             }
             // Another PC, or this one after the device paired elsewhere. A
             // new pairing needs the code that PC is showing.
             Err(e @ Fail::Unproven) => {
-                if ask(p, "Not your PC?", &[e.text()], &[PAIR_AGAIN, BACK]).as_deref()
-                    != Some(PAIR_AGAIN)
+                if ask(
+                    p,
+                    crate::text::tr(crate::text::Key::OtherNotYourPc),
+                    &[e.text()],
+                    &[pair_again(), back()],
+                )
+                .as_deref()
+                    != Some(pair_again())
                 {
                     return None;
                 }
@@ -402,7 +497,15 @@ fn with_pc<P: Platform>(
                 continue;
             }
             Err(e) => {
-                if ask(p, "No list", &[e.text()], &[RETRY, BACK]).as_deref() != Some(RETRY) {
+                if ask(
+                    p,
+                    crate::text::tr(crate::text::Key::OtherNoList),
+                    &[e.text()],
+                    &[retry(), back()],
+                )
+                .as_deref()
+                    != Some(retry())
+                {
                     return None;
                 }
                 continue;
@@ -437,8 +540,11 @@ fn remember<P: Platform>(p: &mut P, config: &Config, pairing: &Pairing) {
     if let Err(e) = pairing.save(p.card(), &config.pairing_file) {
         ask(
             p,
-            "Pairing not saved",
-            &[e, "You will have to pair again next time.".into()],
+            crate::text::tr(crate::text::Key::OtherPairingNotSaved),
+            &[
+                e,
+                crate::text::tr(crate::text::Key::OtherYouWillHaveToPair).into(),
+            ],
             &["OK"],
         );
     }
@@ -446,16 +552,19 @@ fn remember<P: Platform>(p: &mut P, config: &Config, pairing: &Pairing) {
 
 /// `Some(None)`: list again. `None`: back.
 fn pick_build<P: Platform>(p: &mut P, config: &Config, builds: &[Build]) -> Option<Option<Build>> {
-    const REFRESH: &str = "Refresh";
-    let mut view = View::new("Choose a game");
+    let refresh = crate::text::tr(crate::text::Key::OtherRefresh);
+    let mut view = View::new(crate::text::tr(crate::text::Key::OtherChooseAGame));
     if let Some(running) = &config.app {
-        view = view.line(format!("This app: version {}.", running.version));
+        view = view.line(crate::text::trf(
+            crate::text::Key::OtherThisAppVersion,
+            &[&running.version],
+        ));
         if !builds.iter().any(|b| running.offered(b)) {
-            view = view.line("The PC has no app for this install (build it again to send one).");
+            view = view.line(crate::text::tr(crate::text::Key::OtherThePcHasNoApp));
         }
     }
     if builds.is_empty() {
-        view = view.line("The PC has nothing for this device. Build it in the launcher first.");
+        view = view.line(crate::text::tr(crate::text::Key::OtherThePcHasNothingFor));
     }
     // The app first, then the games.
     let mut listed: Vec<&Build> = builds.iter().collect();
@@ -468,20 +577,23 @@ fn pick_build<P: Platform>(p: &mut P, config: &Config, builds: &[Build]) -> Opti
         let refused = config.target.refuses(b);
         let installed = config.target.installed(p.card(), b);
         let mark = match refused {
-            Some(why) => format!(" - {why}"),
-            None if installed => " - installed".into(),
+            Some(why) => crate::text::trf(crate::text::Key::OtherText, &[&why]),
+            None if installed => crate::text::tr(crate::text::Key::OtherInstalled).into(),
             None => String::new(),
         };
         view = view.item(
-            format!("{} ({}){mark}", b.title, mb(b.bytes)),
+            crate::text::trf(
+                crate::text::Key::OtherText2,
+                &[&b.title, &mb(b.bytes), &mark],
+            ),
             refused.is_none(),
         );
     }
-    view = view.button(REFRESH).button(BACK);
+    view = view.button(refresh).button(back());
     let i = choose(p, &mut view)?;
     match listed.get(i) {
         Some(&b) => Some(Some(b.clone())),
-        None if view.items[i].label == REFRESH => Some(None),
+        None if view.items[i].label == refresh => Some(None),
         None => None,
     }
 }
@@ -490,22 +602,22 @@ fn pick_build<P: Platform>(p: &mut P, config: &Config, builds: &[Build]) -> Opti
 fn stopped<P: Platform>(p: &mut P, e: &Fail) -> bool {
     let mut lines = alloc::vec![e.text()];
     if matches!(e, Fail::Cancelled | Fail::Lost) {
-        lines.push("What arrived is kept; trying again continues from there.".into());
+        lines.push(crate::text::tr(crate::text::Key::OtherWhatArrivedIsKeptTrying).into());
     }
     let title = if *e == Fail::Cancelled {
-        "Stopped"
+        crate::text::tr(crate::text::Key::OtherStopped)
     } else {
-        "Not installed"
+        crate::text::tr(crate::text::Key::OtherNotInstalled)
     };
     // Trying again cannot help when the list itself is stale.
     let again = !matches!(e, Fail::Refused { .. } | Fail::Unproven);
-    let buttons: &[&str] = if again { &[RETRY, BACK] } else { &[BACK] };
-    ask(p, title, &lines, buttons).as_deref() == Some(RETRY)
+    let buttons: &[&str] = if again { &[retry(), back()] } else { &[back()] };
+    ask(p, title, &lines, buttons).as_deref() == Some(retry())
 }
 
 fn place(config: &Config, build: &Build) -> String {
     match &config.target {
-        Target::Android => "the app's game folder".into(),
+        Target::Android => crate::text::tr(crate::text::Key::OtherTheAppSGameFolder).into(),
         t => format!("{}/", t.base(build)),
     }
 }
@@ -518,26 +630,29 @@ fn install<P: Platform>(
     at: Address,
     build: &Build,
 ) -> Option<Installed> {
-    const DOWNLOAD: &str = "Download";
+    let download = crate::text::tr(crate::text::Key::OtherDownload);
     let mut lines = alloc::vec![
-        format!("Size: {}", mb(build.bytes)),
-        format!("To: {}", place(config, build)),
+        crate::text::trf(crate::text::Key::OtherSize, &[&mb(build.bytes)]),
+        crate::text::trf(crate::text::Key::OtherTo, &[&place(config, build)]),
     ];
     if let Some(free) = p.card().free() {
-        lines.push(format!("Free on the card: {}", mb(free)));
+        lines.push(crate::text::trf(
+            crate::text::Key::OtherFreeOnTheCard,
+            &[&mb(free)],
+        ));
     }
     if config.target.installed(p.card(), build) {
-        lines.push("This build is already installed.".into());
+        lines.push(crate::text::tr(crate::text::Key::OtherThisBuildIsAlreadyInstalled).into());
     }
     if build
         .identity
         .is_some_and(|i| i.protocol != PROTOCOL_VERSION)
     {
-        lines.push("Made by another version of the launcher; update both if it fails.".into());
+        lines.push(crate::text::tr(crate::text::Key::OtherMadeByAnotherVersionOf).into());
     }
-    lines.push("An installed copy is replaced only when the whole download is good.".into());
-    lines.push("Saves are kept.".into());
-    if ask(p, &build.title, &lines, &[DOWNLOAD, BACK]).as_deref() != Some(DOWNLOAD) {
+    lines.push(crate::text::tr(crate::text::Key::OtherAnInstalledCopyIsReplaced).into());
+    lines.push(crate::text::tr(crate::text::Key::OtherSavesAreKept).into());
+    if ask(p, &build.title, &lines, &[download, back()]).as_deref() != Some(download) {
         return None;
     }
     loop {
@@ -554,11 +669,19 @@ fn install<P: Platform>(
                     folder,
                     name: build.folder.clone(),
                 };
-                let mut lines = alloc::vec![format!("{} is installed.", done.title)];
+                let mut lines = alloc::vec![crate::text::trf(
+                    crate::text::Key::OtherIsInstalled,
+                    &[&done.title]
+                )];
                 if config.restart_to_play {
-                    lines.push("Open the app again to play.".into());
+                    lines.push(crate::text::tr(crate::text::Key::OtherOpenTheAppAgainTo).into());
                 }
-                ask(p, "Done", &lines, &["Continue"]);
+                ask(
+                    p,
+                    crate::text::tr(crate::text::Key::OtherDone),
+                    &lines,
+                    &[crate::text::tr(crate::text::Key::OtherContinue)],
+                );
                 return Some(done);
             }
             Err(e) => {

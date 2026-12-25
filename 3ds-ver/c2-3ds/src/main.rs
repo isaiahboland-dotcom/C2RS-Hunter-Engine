@@ -208,14 +208,23 @@ fn choose_pack(packs: &[PathBuf], apt: &Apt, hid: &mut Hid, gfx: &Gfx) -> Chosen
         if drawn != Some(at) {
             // Clear and home (the console understands ANSI codes).
             print!("\x1b[2J\x1b[1;1H");
-            println!("c2rs for 3DS\n\nWhich game? (in {}/)\n", dir());
+            println!(
+                "{}",
+                c2_core::text::trf(c2_core::text::Key::OtherPackPickTitle, &[&dir()])
+            );
             for (i, p) in packs.iter().enumerate() {
                 let mark = if i == at { '>' } else { ' ' };
                 println!(" {mark} {}", pack_name(p));
             }
             let mark = if at == packs.len() { '>' } else { ' ' };
-            println!("\n {mark} Get from your PC (packs, updates)...");
-            println!("\nD-Pad to choose, A to play, START to quit.");
+            println!(
+                "{}",
+                c2_core::text::trf(c2_core::text::Key::OtherPackPickPc, &[&mark])
+            );
+            println!(
+                "{}",
+                c2_core::text::tr(c2_core::text::Key::OtherPackPickHelp)
+            );
             let start = std::env::args().next().unwrap_or_else(|| "none".into());
             println!("\n(started as {start})");
             drawn = Some(at);
@@ -237,7 +246,10 @@ fn choose_pack(packs: &[PathBuf], apt: &Apt, hid: &mut Hid, gfx: &Gfx) -> Chosen
 }
 
 fn wait_for_start(apt: &Apt, hid: &mut Hid, gfx: &Gfx) {
-    println!("\nPress START to quit.");
+    println!(
+        "{}",
+        c2_core::text::tr(c2_core::text::Key::OtherPressStartQuit)
+    );
     while apt.main_loop() {
         hid.scan_input();
         if hid.keys_down().contains(KeyPad::START) {
@@ -267,11 +279,13 @@ fn text_console() {
 fn out_of_memory(layout: std::alloc::Layout) {
     // Nothing here may allocate.
     text_console();
-    println!(
-        "\n\nOut of memory ({} bytes wanted).\nPick fewer animals or weapons,\n\
-         or cook the pack with --target o3ds.\n\nPress START to quit.",
-        layout.size()
-    );
+    // `trf` returns a `String`: split the static template around `{0}`
+    // and print the byte count between the halves instead.
+    let text = c2_core::text::tr(c2_core::text::Key::OtherOutOfMemory);
+    match text.split_once("{0}") {
+        Some((before, after)) => println!("{before}{}{after}", layout.size()),
+        None => println!("{text}"),
+    }
     unsafe {
         loop {
             ctru_sys::hidScanInput();
@@ -477,8 +491,8 @@ impl Io<'_> {
             })?;
         let p = format!("{}/shots/{name}.tga", dir());
         Some(match shot::save_top(&p) {
-            Ok(()) => format!("saved {p}"),
-            Err(e) => format!("screenshot failed: {e}"),
+            Ok(()) => c2_core::text::trf(c2_core::text::Key::OtherShotSaved, &[&p]),
+            Err(e) => c2_core::text::trf(c2_core::text::Key::OtherShotFailed, &[&e]),
         })
     }
 }
@@ -492,7 +506,11 @@ fn menu(
     note: Option<String>,
 ) -> Result<Option<Setup>> {
     // A big pack's menu takes a moment to open on an Old 3DS.
-    loading_screen(vfs, gpu, "the menu");
+    loading_screen(
+        vfs,
+        gpu,
+        c2_core::text::tr(c2_core::text::Key::CommonLoadingMenu),
+    );
     let mut m = Menu::new(vfs, info.clone())?;
     if let Some(n) = note {
         m.set_message(n);
@@ -572,7 +590,11 @@ fn menu(
             return Ok(None);
         }
         if std::mem::take(&mut m.reload) {
-            loading_screen(vfs, gpu, "the menu");
+            loading_screen(
+                vfs,
+                gpu,
+                c2_core::text::tr(c2_core::text::Key::CommonLoadingMenu),
+            );
             m = Menu::new(vfs, info.clone())?;
         }
         // A new profile: the name on the system keyboard.
@@ -581,7 +603,9 @@ fn menu(
                 Button, ButtonConfig, Filters, Kind, SoftwareKeyboard, ValidInput,
             };
             let mut kb = SoftwareKeyboard::new(Kind::Normal, ButtonConfig::LeftRight);
-            kb.set_hint_text(Some("Profile name"));
+            kb.set_hint_text(Some(c2_core::text::tr(
+                c2_core::text::Key::MainMenuProfileNameHint,
+            )));
             kb.set_max_text_len(20);
             // `set_max_text_len` also asks for exactly that many letters
             // (OK stayed greyed out): any name, up to 20.
@@ -612,14 +636,14 @@ fn menu(
 /// The low-memory trophy room's notice, shown on entering it until A,
 /// START or a tap.
 fn low_memory_notice(vfs: &Vfs, gpu: &mut Gpu, io: &mut Io) {
-    const LINES: [&str; 7] = [
-        "Sorry, the 3DS has reached a limit",
-        "for the trophy room.",
+    let lines = [
+        c2_core::text::tr(c2_core::text::Key::TrophyRoomLowmemSorry),
+        c2_core::text::tr(c2_core::text::Key::TrophyRoomLowmemFor),
         "",
-        "Don't panic: the low-memory trophy room",
-        "has been enabled. You can still view",
-        "your trophies as 2D pictures instead",
-        "of 3D models.",
+        c2_core::text::tr(c2_core::text::Key::TrophyRoomLowmemPanic),
+        c2_core::text::tr(c2_core::text::Key::TrophyRoomLowmemEnabled),
+        c2_core::text::tr(c2_core::text::Key::TrophyRoomLowmem2d),
+        c2_core::text::tr(c2_core::text::Key::TrophyRoomLowmem3d),
     ];
     let mut c = Canvas::new(ui::load(vfs, "C2RS/FONT.TX"));
     while io.apt.main_loop() {
@@ -633,8 +657,15 @@ fn low_memory_notice(vfs: &Vfs, gpu: &mut Gpu, io: &mut Io) {
         c.new_frame();
         gpu.begin([0, 0, 0]);
         gpu.begin_2d(None);
-        c.text_c(gpu, 200.0, 40.0, 2.0, [240, 200, 70, 255], "Trophy room");
-        for (k, line) in LINES.iter().enumerate() {
+        c.text_c(
+            gpu,
+            200.0,
+            40.0,
+            2.0,
+            [240, 200, 70, 255],
+            c2_core::text::tr(c2_core::text::Key::TrophyRoomTitle),
+        );
+        for (k, line) in lines.iter().enumerate() {
             c.text_c(gpu, 200.0, 84.0 + 14.0 * k as f32, 1.0, WHITE, line);
         }
         c.text_c(
@@ -643,7 +674,7 @@ fn low_memory_notice(vfs: &Vfs, gpu: &mut Gpu, io: &mut Io) {
             200.0,
             1.0,
             [150, 150, 150, 255],
-            "Press A to continue",
+            c2_core::text::tr(c2_core::text::Key::TrophyRoomPressAContinue),
         );
         gpu.begin_2d(Some([0, 0, 0]));
         gpu.end();
@@ -659,7 +690,14 @@ fn loading_screen(vfs: &Vfs, gpu: &mut Gpu, what: &str) {
         c.new_frame();
         gpu.begin([0, 0, 0]);
         gpu.begin_2d(None);
-        c.text_c(gpu, 200.0, 112.0, 2.0, WHITE, "Loading...");
+        c.text_c(
+            gpu,
+            200.0,
+            112.0,
+            2.0,
+            WHITE,
+            c2_core::text::tr(c2_core::text::Key::CommonLoading),
+        );
         c.text_c(gpu, 200.0, 136.0, 1.0, WHITE, what);
         gpu.begin_2d(Some([0, 0, 0]));
         gpu.end();
@@ -713,10 +751,12 @@ fn hunt(
         Err(e) => (None, Some(e)),
     };
     game.trim();
-    let ready = format!(
-        "ready in {:.1} s, {} animals",
-        (ticks() - t0) as f64 / TICKS_PER_SEC,
-        game.hunt.herd.chars.len()
+    let ready = c2_core::text::trf(
+        c2_core::text::Key::InHuntReadyStatus,
+        &[
+            &format_args!("{:.1}", (ticks() - t0) as f64 / TICKS_PER_SEC),
+            &game.hunt.herd.chars.len(),
+        ],
     );
     let mut message: Option<(String, u32)> = Some((sound_err.unwrap_or(ready), io.frame + 300));
     let mut last = ticks();
@@ -793,8 +833,12 @@ fn hunt(
             Some(Tap::TeleportConfirm) => {
                 if let Some((x, z)) = ui.teleport_pick.take() {
                     let m = match game.hunt.request_teleport(&game.area, x, z) {
-                        Ok(()) if game.hunt.free_observer() => "Teleporting".to_string(),
-                        Ok(()) => "Teleporting in 5 seconds".to_string(),
+                        Ok(()) if game.hunt.free_observer() => {
+                            c2_core::text::tr(c2_core::text::Key::InHuntTeleporting2).to_string()
+                        }
+                        Ok(()) => {
+                            c2_core::text::tr(c2_core::text::Key::InHuntTeleporting5s).to_string()
+                        }
                         Err(e) => e,
                     };
                     message = Some((m, frame + 120));
@@ -822,17 +866,17 @@ fn hunt(
             }
             Some(Tap::Fly) => {
                 let m = if game.hunt.toggle_fly() {
-                    "Flying"
+                    c2_core::text::tr(c2_core::text::Key::InHuntFlying)
                 } else {
-                    "Walking"
+                    c2_core::text::tr(c2_core::text::Key::InHuntWalking)
                 };
                 message = Some((m.to_string(), frame + 120));
             }
             Some(Tap::TimeStop) => {
                 let m = if game.hunt.toggle_time_stop() {
-                    "Time stopped"
+                    c2_core::text::tr(c2_core::text::Key::InHuntTimeStopped)
                 } else {
-                    "Time going"
+                    c2_core::text::tr(c2_core::text::Key::InHuntTimeGoing)
                 };
                 message = Some((m.to_string(), frame + 120));
             }
@@ -977,12 +1021,15 @@ fn open_pack(pack: &Path) -> Result<(Vfs, PackInfo)> {
     );
     let info = PackInfo::parse(&String::from_utf8_lossy(
         &vfs.read("C2RS/INFO.TXT")
-            .context("not a c2rs pack (no C2RS/INFO.TXT)")?,
+            .context(c2_core::text::tr(c2_core::text::Key::OtherErrNotPack))?,
     ));
     if !(PACK_OLDEST..=PACK_VERSION).contains(&info.pack) {
         anyhow::bail!(
-            "this pack is version {}, this app reads versions {PACK_OLDEST} to {PACK_VERSION}; cook it again",
-            info.pack
+            "{}",
+            c2_core::text::trf(
+                c2_core::text::Key::OtherErrPackVersion,
+                &[&info.pack, &PACK_OLDEST, &PACK_VERSION],
+            )
         );
     }
     Ok((vfs, info))
@@ -1054,26 +1101,33 @@ fn pick_game(apt: &Apt, hid: &mut Hid, gfx: &Gfx) -> Option<(PathBuf, Vfs, PackI
             Chosen::Pack(pack) => match open_pack(&pack) {
                 Ok((vfs, info)) => return Some((pack, vfs, info)),
                 Err(e) => (
-                    "No compatible pack found",
+                    c2_core::text::tr(c2_core::text::Key::OtherNoPackTitle),
                     vec![format!("{}: {e:#}", pack_name(&pack))],
                     others(&packs, Some(&pack)),
                 ),
             },
             Chosen::FromPc if packs.is_empty() => {
                 // Why, for bug reports.
-                let mut detail = vec![format!("There is no pack in {}/.", dir())];
+                let mut detail = vec![c2_core::text::trf(
+                    c2_core::text::Key::OtherNoPackNone,
+                    &[&dir()],
+                )];
                 if let Err(e) = &found {
                     detail.push(format!(
                         "({e}; {})",
                         DIR_NOTE.get().map_or("", String::as_str)
                     ));
                 }
-                detail.push("Get one from your PC, or copy a .c2pk file there.".into());
-                ("No compatible pack found", detail, Vec::new())
+                detail.push(c2_core::text::tr(c2_core::text::Key::OtherNoPackGetPc).into());
+                (
+                    c2_core::text::tr(c2_core::text::Key::OtherNoPackTitle),
+                    detail,
+                    Vec::new(),
+                )
             }
             Chosen::FromPc => (
-                "Get from your PC",
-                vec!["Download a pack the launcher built, or update this app.".into()],
+                c2_core::text::tr(c2_core::text::Key::OtherGetFromPc2),
+                vec![c2_core::text::tr(c2_core::text::Key::OtherGetFromPcDetail).into()],
                 others(&packs, None),
             ),
         };
@@ -1086,7 +1140,10 @@ fn pick_game(apt: &Apt, hid: &mut Hid, gfx: &Gfx) -> Option<(PathBuf, Vfs, PackI
             Ok(Outcome::Back) if !only_screen => {}
             Ok(Outcome::Back | Outcome::Closed) => return None,
             Err(e) => {
-                println!("{e}\n\nCopy a .c2pk pack to {}/.", dir());
+                println!(
+                    "{}",
+                    c2_core::text::trf(c2_core::text::Key::OtherCopyPackHint, &[&e, &dir()])
+                );
                 wait_for_start(apt, hid, gfx);
                 return None;
             }
@@ -1124,6 +1181,8 @@ fn main() {
     }
     FPSCR_BOOT.store(fpscr(), std::sync::atomic::Ordering::Relaxed);
     run_fast();
+    // Before any text is built: menu lists and HUD labels are made once.
+    c2_core::text::set_lang(settings::Settings::saved_lang());
     println!("c2rs for 3DS (test build)\n");
     get::recover();
     let Some((pack, vfs, info)) = pick_game(&apt, &mut hid, &gfx) else {
@@ -1139,7 +1198,13 @@ fn main() {
     if ran.is_err() || !unsaved.is_empty() {
         text_console();
         if let Err(e) = ran {
-            println!("\nerror: {e:#}");
+            println!(
+                "{}",
+                c2_core::text::trf(
+                    c2_core::text::Key::OtherCrashError,
+                    &[&format_args!("{e:#}")]
+                )
+            );
         }
         for line in &unsaved {
             println!("\n{line}");
@@ -1151,11 +1216,11 @@ fn main() {
     if to_pc {
         text_console();
         let detail = vec![
-            "Update this app, or download a pack.".into(),
-            "Going back closes the app.".into(),
+            c2_core::text::tr(c2_core::text::Key::OtherUpdateOrDownload).into(),
+            c2_core::text::tr(c2_core::text::Key::OtherGoingBackCloses).into(),
         ];
         if let Err(e) = get::offer(
-            "Get from your PC",
+            c2_core::text::tr(c2_core::text::Key::OtherGetFromPc2),
             detail,
             Vec::new(),
             true,

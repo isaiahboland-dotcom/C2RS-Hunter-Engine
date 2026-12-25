@@ -91,8 +91,11 @@ impl HuntView {
             return;
         }
         let text = match &self.mp_hud.watching {
-            Some(name) => format!("Watching {name}   ,  .  or tap left / right: switch"),
-            None => "No one left to watch".to_owned(),
+            Some(name) => c2_core::text::trf(
+                c2_core::text::Key::MultiplayerWatchingNameOrTapLeftRight,
+                &[&name],
+            ),
+            None => c2_core::text::tr(c2_core::text::Key::MultiplayerNoOneLeftToWatch).to_owned(),
         };
         let px = 10.0 * scale;
         let w = self.hud.label_width(px, &text);

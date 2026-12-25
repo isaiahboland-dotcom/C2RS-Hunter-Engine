@@ -1481,7 +1481,12 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
                 .iter()
                 .find(|p| p.player == player)
                 .map(|p| p.name.clone())
-                .unwrap_or_else(|| format!("Hunter {player}"));
+                .unwrap_or_else(|| {
+                    c2_core::text::trf(
+                        c2_core::text::Key::MultiplayerHunterFallbackName,
+                        &[&player],
+                    )
+                });
             self.figures.state(player, stored);
             let figure = crate::rig::holding_weapon(
                 self.figures.pose(player, now, &FIGURE_LENGTHS),
@@ -1566,7 +1571,7 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
     /// Looks up the display name for `player` in the current roster (or `"NOTICE"` for `0xFE`).
     pub fn player_name(&self, player: u8) -> Option<String> {
         if player == 0xFE {
-            return Some("NOTICE".to_owned());
+            return Some(c2_core::text::tr(c2_core::text::Key::MultiplayerSystemSender).to_owned());
         }
         self.host
             .session()

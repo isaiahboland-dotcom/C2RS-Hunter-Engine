@@ -3,92 +3,185 @@
 /// The help for the options row labelled `name` (`options.rs`'s labels).
 pub(super) fn option_help(name: &str) -> &'static str {
     match name {
-        "Controls" => "Keyboard: bind keys. Controller: choose which button does what.",
-        "Aggressiveness" => "How readily the animals attack.",
-        "Density" => "How many animals a hunt puts on the map.",
-        "Sensitivity" => "How fast the view turns in a hunt.",
-        "Measurement" => "Metric or US units for lengths and weights.",
-        "Blood" => "Blood sprays and trails.",
-        "Death animation" => "The camera around a dead hunter; off: a black screen.",
+        "Controls" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsKeyboardBindKeysControllerChoose)
+        }
+        "Aggressiveness" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsHowReadilyTheAnimalsAttack)
+        }
+        "Density" => c2_core::text::tr(c2_core::text::Key::SettingsHowManyAnimalsAHuntPutsOnThe),
+        "Sensitivity" => c2_core::text::tr(c2_core::text::Key::SettingsHowFastTheViewTurnsInAHunt),
+        "Measurement" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsMetricOrUsUnitsForLengthsAndW)
+        }
+        "Language" => c2_core::text::tr(c2_core::text::Key::SettingsLanguageRestart),
+        "Blood" => c2_core::text::tr(c2_core::text::Key::SettingsBloodSpraysAndTrails),
+        "Death animation" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsTheCameraAroundADeadHunterOff)
+        }
         "Allow all dinos to be trophies" => {
-            "A kill of a land ambient with a trophy spot earns a trophy. Kept trophies stay."
+            c2_core::text::tr(c2_core::text::Key::SettingsAKillOfALandAmbientWithATrop)
         }
-        "All dinos huntable" => "Lists roaming add-on animals in the hunt setup.",
-        "Total number of secret dinos on map" => "Unpicked huntable animals on the map; 0: none.",
-        "Dynamic time" => "A day and night cycle in the hunt, with night gear.",
-        "Pitch black night" => "Without night vision the night is nearly black.",
-        "Map puts the gun away" => "Opening the map holsters the weapon first.",
-        "Multi ammo" => "With the tranquilizer, asks for half or full darts.",
-        "Advanced observer mode" => "Observing: teleport, fly and stop time.",
-        "Water animals on radar" => "Fish and Mosasaurus kinds show on the radar.",
+        "All dinos huntable" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsListsRoamingAddOnAnimalsInThe)
+        }
+        "Total number of secret dinos on map" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsUnpickedHuntableAnimalsOnTheMap)
+        }
+        "Dynamic time" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsADayAndNightCycleInTheHuntWi)
+        }
+        "Pitch black night" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsWithoutNightVisionTheNightIsNe)
+        }
+        "Map puts the gun away" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsOpeningTheMapHolstersTheWeapon)
+        }
+        "Multi ammo" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsWithTheTranquilizerAsksForHalf)
+        }
+        "Advanced observer mode" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsObservingTeleportFlyAndStopTime)
+        }
+        "Water animals on radar" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsFishAndMosasaurusKindsShowOnTh)
+        }
         "Show secret dinosaurs on radar" => {
-            "Off (default): the original's radar. On: huntable animals nothing marks show blue."
+            c2_core::text::tr(c2_core::text::Key::SettingsOffDefaultTheOriginalSRadarOn)
         }
-        "Hardcore survival" => "On: the night-time survival this game offers. Off: hidden.",
-        "Fire reloads when empty" => "Fire reloads an empty weapon that needs a reload.",
-        "Rifle sway" => {
-            "The aim drifts, as in the PC game; Ctrl or a stick click holds the breath."
+        "Hardcore survival" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsOnTheNightTimeSurvivalThisGame)
         }
-        "Ammo as count (6/6)" => "Off: bullet pictures; on: a count. Both are top left.",
+        "Fire reloads when empty" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsFireReloadsAnEmptyWeaponThatNe)
+        }
+        "Rifle sway" => c2_core::text::tr(c2_core::text::Key::SettingsTheAimDriftsAsInThePcGameCtr),
+        "Ammo as count (6/6)" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsOffBulletPicturesOnACountBoth)
+        }
         "Hide HUD (menu only)" => {
-            "Hides the radar, ammunition, hints and messages over a hunt. Esc (or the menu tab) still opens the menu."
+            c2_core::text::tr(c2_core::text::Key::SettingsHidesTheRadarAmmunitionHintsAnd)
         }
         "Kill confirmation" => {
-            "What a kill shows in a hunt: nothing, the kill notice (points and range, 6 seconds) or the trophy plaque (20 seconds). C or a tap clears it."
+            c2_core::text::tr(c2_core::text::Key::SettingsWhatAKillShowsInAHuntNothing)
         }
         "Disable tranq notice" => {
-            "Leaves the red Tranquilized stamp off the plaque of a tranquilized kill."
+            c2_core::text::tr(c2_core::text::Key::SettingsLeavesTheRedTranquilizedStampOf)
         }
-        "Crosshair dot" => "A small dot at the middle of the view. Hidden with the HUD.",
-        "Touch: lefty layout" => "Mirrors the touch controls for the left hand.",
+        "Crosshair dot" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsASmallDotAtTheMiddleOfTheVie)
+        }
+        "Touch: lefty layout" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsMirrorsTheTouchControlsForTheL)
+        }
         "Touch: fire button" => {
-            "Left: the button replaces binoculars. Tap lower screen: a quick tap fires. On weapon: the button sits at the weapon."
+            c2_core::text::tr(c2_core::text::Key::SettingsLeftTheButtonReplacesBinoculars)
         }
-        "Touch: tap to jump" => "A quick tap on the look area jumps.",
-        "Touch: look speed" => "How fast a finger drag turns the view; the middle is the default.",
-        "Touch: invert look" => "Inverts the touch look, on top of Reverse mouse.",
+        "Touch: tap to jump" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsAQuickTapOnTheLookAreaJumps)
+        }
+        "Touch: look speed" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsHowFastAFingerDragTurnsTheVie)
+        }
+        "Touch: invert look" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsInvertsTheTouchLookOnTopOfRev)
+        }
         "Touch: button colour" => {
-            "The drawn touch buttons' colour: DHC OS colour follows the terminal's, or pick their own. Applies from the next hunt."
+            c2_core::text::tr(c2_core::text::Key::SettingsTheDrawnTouchButtonsColourDhcO)
         }
-        "Pause weapon / call pickers" => "The hunt waits while a picker is open.",
-        "DHC OS terminal" => "This terminal; off: the original menus.",
-        "DHC OS CRT effects" => "Scanlines, vignette and noise over the terminal.",
-        "DHC OS sounds" => "The terminal's beeps.",
-        "DHC OS colour theme" => "The terminal's colour: green, orange, red, purple or blue.",
-        "DHC OS 3D specimens" => "Field Guide files show a turning 3D model.",
+        "Pause weapon / call pickers" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsTheHuntWaitsWhileAPickerIsOpe)
+        }
+        "DHC OS terminal" => {
+            c2_core::text::tr(c2_core::text::Key::DhcOsThisTerminalOffTheOriginalMenus)
+        }
+        "DHC OS CRT effects" => {
+            c2_core::text::tr(c2_core::text::Key::DhcOsScanlinesVignetteAndNoiseOverTh)
+        }
+        "DHC OS sounds" => c2_core::text::tr(c2_core::text::Key::DhcOsTheTerminalSBeeps),
+        "DHC OS colour theme" => {
+            c2_core::text::tr(c2_core::text::Key::DhcOsTheTerminalSColourGreenOrangeR)
+        }
+        "DHC OS 3D specimens" => {
+            c2_core::text::tr(c2_core::text::Key::DhcOsFieldGuideFilesShowATurning3d)
+        }
         "DHC OS large menu text" => {
-            "Larger text and buttons, for small screens (always on for a phone)."
+            c2_core::text::tr(c2_core::text::Key::DhcOsLargerTextAndButtonsForSmallSc)
         }
-        crate::instance_rules::ADVANCED_DHC_UI => "The hunt setup as a carousel preparation.",
-        "Remember last hunt" => "The hunt setup starts from the last hunt's picks.",
-        "View range" => "How far the hunt's view reaches before fog.",
-        "Render distance" => "Extends drawing past the original view range.",
-        "Brightness" => "The hunt's brightness.",
-        "Foliage distance" => "How far trees and rocks are drawn as models.",
-        "Mobile radar" => "The map in the mobile game's style.",
-        "Map: where you look" => "The map shows which way you face.",
-        "Map zoom / pan" => "Zoom the map with the wheel, drag to pan.",
-        "Teleport (map)" => "Travel to a marker on the map, with a cooldown.",
+        crate::instance_rules::ADVANCED_DHC_UI => {
+            c2_core::text::tr(c2_core::text::Key::DhcOsTheHuntSetupAsACarouselPrepara)
+        }
+        "Remember last hunt" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsTheHuntSetupStartsFromTheLast)
+        }
+        "View range" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsHowFarTheHuntSViewReachesBefo)
+        }
+        "Render distance" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsExtendsDrawingPastTheOriginalVi)
+        }
+        "Brightness" => c2_core::text::tr(c2_core::text::Key::SettingsTheHuntSBrightness),
+        "Foliage distance" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsHowFarTreesAndRocksAreDrawnAs)
+        }
+        "Mobile radar" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsTheMapInTheMobileGameSStyle)
+        }
+        "Map: where you look" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsTheMapShowsWhichWayYouFace)
+        }
+        "Map zoom / pan" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsZoomTheMapWithTheWheelDragTo)
+        }
+        "Teleport (map)" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsTravelToAMarkerOnTheMapWithA)
+        }
         "High-end view" | "High-end view (experimental)" => {
-            "The whole map in view; for faster machines."
+            c2_core::text::tr(c2_core::text::Key::SettingsTheWholeMapInViewForFasterMac)
         }
-        "Pretty underwater view" => "Fog and tint in the water's colour under water.",
-        "Original underwater fog" => "Underwater fog thickens with depth, as the original.",
-        "Classic texture filter" => "Sharp, unfiltered textures, as software rendering.",
-        "3D shadows" => "Animals cast shadows on the ground.",
-        "Bounded fleeing" => "Scared animals stay inside the map and stop in time.",
-        "Resolution" => "Lower draws fewer pixels and runs faster.",
-        "Modern graphics" => "Optional looks, each off by default.",
-        "Animated waves" => "A swell on open water.",
-        "Water depth tint" => "Under water, colours darken with depth.",
-        "Sun and moon glow" => "Halos around the sun and moon.",
-        "Pretty water" => "The water mirrors the world; costs frame rate.",
-        "Sun through fog" => "Fog glows towards the sun.",
-        "Desaturated night" => "A greyer, darker night without night vision.",
-        "Underwater effects" => "A blue underwater view.",
-        "Mouse sensitivity" => "How fast the mouse turns the view.",
-        "Reverse mouse" => "Inverts the mouse's up and down.",
-        "Button hints" => "Shows the buttons in the hunt and the preparation.",
+        "Pretty underwater view" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsFogAndTintInTheWaterSColourU)
+        }
+        "Original underwater fog" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsUnderwaterFogThickensWithDepthA)
+        }
+        "Classic texture filter" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsSharpUnfilteredTexturesAsSoftwar)
+        }
+        "3D shadows" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsAnimalsCastShadowsOnTheGround)
+        }
+        "Bounded fleeing" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsScaredAnimalsStayInsideTheMapA)
+        }
+        "Resolution" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsLowerDrawsFewerPixelsAndRunsFa)
+        }
+        "Modern graphics" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsOptionalLooksEachOffByDefault)
+        }
+        "Animated waves" => c2_core::text::tr(c2_core::text::Key::SettingsASwellOnOpenWater),
+        "Water depth tint" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsUnderWaterColoursDarkenWithDept)
+        }
+        "Sun and moon glow" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsHalosAroundTheSunAndMoon)
+        }
+        "Pretty water" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsTheWaterMirrorsTheWorldCostsFr)
+        }
+        "Sun through fog" => c2_core::text::tr(c2_core::text::Key::SettingsFogGlowsTowardsTheSun),
+        "Desaturated night" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsAGreyerDarkerNightWithoutNight)
+        }
+        "Underwater effects" => c2_core::text::tr(c2_core::text::Key::SettingsABlueUnderwaterView),
+        "Mouse sensitivity" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsHowFastTheMouseTurnsTheView)
+        }
+        "Reverse mouse" => c2_core::text::tr(c2_core::text::Key::SettingsInvertsTheMouseSUpAndDown),
+        "Button hints" => {
+            c2_core::text::tr(c2_core::text::Key::SettingsShowsTheButtonsInTheHuntAndTh)
+        }
         _ => "",
     }
 }
@@ -96,9 +189,12 @@ pub(super) fn option_help(name: &str) -> &'static str {
 /// The help for the trophies row.
 pub(super) fn clear_help(unlocked: usize) -> String {
     match unlocked {
-        0 => "No unlocked trophies in the room.".into(),
-        1 => "Removes the 1 unlocked trophy, after asking.".into(),
-        n => format!("Removes the {n} unlocked trophies, after asking."),
+        0 => c2_core::text::tr(c2_core::text::Key::SettingsNoUnlockedTrophiesInTheRoom).into(),
+        1 => c2_core::text::tr(c2_core::text::Key::SettingsRemovesThe1UnlockedTrophyAfter).into(),
+        n => c2_core::text::trf(
+            c2_core::text::Key::SettingsRemovesTheUnlockedTrophiesAfter,
+            &[&n],
+        ),
     }
 }
 
@@ -106,10 +202,10 @@ pub(super) fn clear_help(unlocked: usize) -> String {
 pub(super) fn benchmark_help(pass: crate::benchmark::Pass) -> &'static str {
     match pass {
         crate::benchmark::Pass::Fast => {
-            "One map at day, dawn and night, about a minute. Press twice to start."
+            c2_core::text::tr(c2_core::text::Key::SettingsOneMapAtDayDawnAndNightAbout)
         }
         crate::benchmark::Pass::Full => {
-            "Three maps at day, dawn and night, about five minutes. Press twice to start."
+            c2_core::text::tr(c2_core::text::Key::SettingsThreeMapsAtDayDawnAndNightAbo)
         }
     }
 }
@@ -117,9 +213,15 @@ pub(super) fn benchmark_help(pass: crate::benchmark::Pass) -> &'static str {
 /// The help for a key binding row.
 pub(super) fn key_help(action: &str, pad: bool) -> String {
     if pad {
-        format!("{action}: select, then press the controller button to use.")
+        c2_core::text::trf(
+            c2_core::text::Key::SettingsSelectThenPressTheControllerBut,
+            &[&action],
+        )
     } else {
-        format!("{action}: select, then press the new key or mouse button.")
+        c2_core::text::trf(
+            c2_core::text::Key::SettingsSelectThenPressTheNewKeyOrMou,
+            &[&action],
+        )
     }
 }
 

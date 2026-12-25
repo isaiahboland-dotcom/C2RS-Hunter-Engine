@@ -1,0 +1,4689 @@
+# Tagalog (tl).
+#
+# Copy every key from en.toml and translate the text between the quotes; keep the
+# {0}, {1}, ... placeholders and the rules in en.toml. A key left out, or with an empty
+# value, shows the English text.
+
+[main_menu]
+# Shown on: PC, Android, 3DS
+hunt = "PANGANGASO"
+# Shown on: PC, Android
+hardcore_hunt = "HARDCORE NA PANGANGASO"
+# Shown on: PC, Android, 3DS
+survival = "SURVIVAL"
+# Shown on: PC, Android
+trophy = "TROPEO"
+# Shown on: PC, Android
+multiplayer = "MULTIPLAYER"
+# Shown on: PC, Android
+options = "OPSYON"
+# Shown on: PC, Android
+statistics = "ISTATISTIKA"
+# Shown on: PC, Android
+credits = "MGA KREDITO"
+# Shown on: PC, Android, 3DS
+quit = "UMALIS"
+# Shown on: PC, Android, 3DS
+missions = "MGA MISYON"
+# Shown on: PC, Android
+incompatible = "HINDI TUGMA"
+# Shown on: PC, Android
+last_hunt = "HULING PANGANGASO"
+# Shown on: PC, Android
+overall = "KABUUAN"
+# Shown on: PC, Android
+records = "MGA REKORD"
+# Shown on: PC, Android, 3DS
+profile = "PROFILE"
+# Shown on: PC, Android
+please_register = "IREHISTRO ANG MANGANGASO"
+# Shown on: PC, Android
+waiver = "WAIVER"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.0}
+ft = "{0} ft"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {m:.0}
+m = "{0} m"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+longest = "Pinakamalayo: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+best_kill = "Pinakamahusay na tropeo: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+kills_hunt = "Mga tropeo sa pangangaso: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+survival_2 = "Mga patay sa survival: {0}"
+# Shown on: PC, Android
+records_2 = "Mga Rekord"
+# Shown on: PC, Android
+beginner = "Baguhan"
+# Shown on: PC, Android
+advanced = "Sanay"
+# Shown on: PC, Android
+expert = "Eksperto"
+# Shown on: PC, Android
+# Arguments: {0} = {:.2}
+mi = "{0} mi"
+# Shown on: PC, Android
+# Arguments: {0} = {:.2}
+km = "{0} km"
+# Shown on: PC, Android
+# Arguments: {0} = {path:}
+path = "Daan: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:02}, {2} = {:02}
+time = "Oras: {0}:{1}:{2}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+shots = "Mga putok: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+success = "Tagumpay: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+rank = "Ranggo: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+delete = "Burahin ang {0}?"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+not_allowed_on = "Hindi pinapayagan sa {0}"
+# Shown on: PC, Android
+this_area = "lugar na ito"
+# Shown on: PC, Android
+fog = "HAMOG"
+# Shown on: PC, Android
+# Arguments: {0} = {cap:}, {1} = {cap:}
+at_most_animals_and_weapons = "Hanggang {0} hayop at {1} armas lang"
+# Shown on: PC, Android
+choose_dinosaurs_to_hunt = "Pumili ng dinosaur na huhulihin"
+# Shown on: PC, Android
+choose_a_weapon = "Pumili ng armas"
+# Shown on: PC, Android, 3DS
+animals = "hayop"
+# Shown on: PC, Android, 3DS
+weapons = "armas"
+# Shown on: PC, Android
+# Arguments: {0} = {cap:}, {1} = {what:}
+limit_reached_per_hunt = "Limitado na: {0} {1} bawat pangangaso"
+# Shown on: PC, Android
+quit_game = "UMALIS SA LARO?"
+# Shown on: PC, Android
+delete_this_hunter = "BURAHIN ANG MANGANGASONG ITO?"
+# Shown on: PC, Android
+loading = "NAGLO-LOAD..."
+# Shown on: PC, Android
+maps = "MGA MAPA"
+# Shown on: PC, Android
+animals_2 = "MGA HAYOP"
+# Shown on: PC, Android
+# width limit
+weapons_gear = "ARMAS AT GAMIT"
+# Shown on: PC, Android, 3DS
+dawn = "Madaling-araw"
+# Shown on: PC, Android, 3DS
+day = "Araw"
+# Shown on: PC, Android, 3DS
+night = "Gabi"
+# Shown on: PC, Android
+observer = "Tagamasid"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {:}
+text = "{0} {1}"
+# Shown on: PC, Android, 3DS
+tranquilizer = "Tranquilizer"
+# Shown on: PC, Android, 3DS
+camouflage = "Camouflage"
+# Shown on: PC, Android, 3DS
+radar = "Radar"
+# Shown on: PC, Android, 3DS
+cover_scent = "Panakip ng Amoy"
+# Shown on: PC, Android
+night_vision = "Night vision"
+# Shown on: PC, Android
+flash_light = "Flashlight"
+# Shown on: PC, Android
+binoculars = "Binoculars+"
+# Shown on: PC, Android
+scuba_gear = "Gamit pang-scuba"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {score:}
+text_2 = "{0} / {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}, {1} = {:}
+pts = "{0}  {1} pts"
+# Shown on: PC, Android
+tranquilizer_2 = "TRANQUILIZER"
+# Shown on: PC, Android
+tranquilize_instead_of_collecting_tr = "Patulugin sa halip na kumuha ng tropeo. Dagdag 25% sa puntos."
+# Shown on: PC, Android
+camouflage_reduces_the_score_by_15 = "Binabawasan ng camouflage ang puntos ng 15%."
+# Shown on: PC, Android
+radar_reduces_the_score_by_30 = "Binabawasan ng radar ang puntos ng 30%."
+# Shown on: PC, Android
+cover_scent_reduces_the_score_by_20 = "Binabawasan ng panakip ng amoy ang puntos ng 20%."
+# Shown on: PC, Android
+please_select = "PUMILI NG"
+# Shown on: PC, Android
+a_dinosaur = "DINOSAUR"
+# Shown on: PC, Android
+to_start_exploring_you_need_to = "Para magsimula ng pangangaso, pumili ng"
+# Shown on: PC, Android
+select_at_least_one_dinosaur = "hindi bababa sa isang dinosaur."
+# Shown on: PC, Android
+# Arguments: {0} = {p:}
+cost = "gastos: {0}"
+# Shown on: PC, Android
+next = "SUNOD"
+# Shown on: PC, Android
+# Arguments: {0} = {total:}
+hunter_points = "Puntos ng mangangaso: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+available = "Magagamit: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+your_account = "Iyong Account: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+area = "Lugar {0}"
+# Shown on: PC, Android
+costs_150_points_n_toggles_night_vis = "150 pts. N para sa night vision. Walang 20% bonus sa gabi."
+# Shown on: PC, Android
+flashlight = "Flashlight"
+# Shown on: PC, Android
+costs_15_points_l_toggles_the_flashl = "15 pts. L para sa flashlight. May 20% bonus sa gabi. B para sa lapad/layo ng ilaw."
+# Shown on: PC, Android
+advanced_binoculars = "Advanced na binoculars"
+# Shown on: PC, Android
+costs_40_points_through_the_binocula = "40 pts. Nililinaw ang hayop sa binoculars (berde, pula kapag sumusugod). -40% sa puntos ng tropeo."
+# Shown on: PC, Android
+costs_30_points_dive_and_swim_faster = "30 pts. Mas mabilis lumangoy, 2x linaw sa tubig at hangin. -15% sa puntos ng tropeo."
+# Shown on: PC, Android
+normally_unlicensed_on_no_map_s_spaw = "Walang lisensya/sikreto: wala sa talaan ng mapa; lalabas lang kapag pinili."
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+native_to = "Likas sa: {0}"
+# Shown on: PC, Android
+fog_2 = "Hamog"
+# Shown on: PC, Android
+regardless_of_render_distance_this_o = "Itinatakda ang layo ng tanaw sa orihinal na saklaw ng laro, hindi pinapansin ang render distance."
+# Shown on: PC, Android
+the_mobile_game = "ang larong pang-mobile"
+# Shown on: Android
+get_from_pc = "Kunin sa PC"
+# Shown on: Android
+download_a_game_from_the_pc_laun = "Mag-download ng laro mula sa PC launcher sa iyong network."
+# Shown on: Android
+no_game_yet = "Wala pang laro"
+# Shown on: 3DS
+profile_name_hint = "Pangalan ng profile"
+# Shown on: 3DS
+play = "MAGLARO"
+# Shown on: 3DS
+trophies = "MGA TROPEO"
+# Shown on: 3DS
+settings = "MGA SETTING"
+# Shown on: 3DS
+field_guide = "GABAY SA LARANGAN"
+# Shown on: 3DS
+tranq_half = "Kalahating tranq"
+# Shown on: 3DS
+tranq_full = "Buong tranq"
+# Shown on: 3DS
+# width limit
+tranq_half_short = "Tranq 1/2"
+# Shown on: 3DS
+tranq = "Tranq"
+# Shown on: 3DS
+observe = "Magmasid"
+# Shown on: 3DS
+enter = "Pumasok"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+ammo_x = "x{0}"
+# Shown on: 3DS
+ammo_plus = "Bala+"
+# Shown on: 3DS
+ambient_animals = "Mga hayop sa paligid"
+# Shown on: 3DS
+random_ambients = "Random na paligid (4)"
+# Shown on: 3DS
+stealth = "Palihim"
+# Shown on: 3DS
+sprites = "Sprites"
+# Shown on: 3DS
+bounded_fleeing = "Limitadong pagtakbo (exp)"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+run_speed = "Bilis ng takbo {0}%"
+# Shown on: 3DS
+value_auto = "AUTO"
+# Shown on: 3DS
+value_on = "BUKAS"
+# Shown on: 3DS
+value_off = "SARADO"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+record_score = "Puntos  {0}"
+# Shown on: 3DS
+# Arguments: {0} = {trophies:}
+record_trophies = "Tropeo  {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+record_kills = "Patay   {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:.0}
+record_longest = "Pinakamalayo {0} m"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:}
+record_best = "Pinakamahusay {0} {1}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+record_wave = "Wave    {0}"
+# Shown on: 3DS
+points_test = "Puntos: pagsubok (walang limit)"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:}
+points_left = "Puntos: {0} / {1}"
+# Shown on: 3DS
+no_calls_1 = "Walang tawag na dala,"
+# Shown on: 3DS
+no_calls_2 = "mag-ingat sa paggalaw"
+# Shown on: 3DS
+observer_list = "Tagamasid: manood lang"
+# Shown on: 3DS
+list_animals = "Mga Hayop"
+# Shown on: 3DS
+random_dangerous = "Random, mapanganib"
+# Shown on: 3DS
+list_weapons = "Mga Armas"
+# Shown on: 3DS
+# Arguments: {0} = {n:}, {1} = {pen:}
+gear_ammo = "Bala x{0}{1}"
+# Shown on: 3DS
+list_gear = "Gamit"
+# Shown on: 3DS
+hint_area = "Pumili ng lugar at oras ng araw"
+# Shown on: 3DS
+hint_animals = "Pumili ng hayop na huhulihin"
+# Shown on: 3DS
+hint_gear = "Pumili ng armas at gamit"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+area_default = "Lugar {0}"
+# Shown on: 3DS
+err_pick_weapon = "Pumili ng armas"
+# Shown on: 3DS
+err_pick_animal_weapon = "Pumili ng hayop at armas"
+# Shown on: 3DS
+err_not_enough_points = "Kulang ang puntos"
+# Shown on: 3DS
+err_island = "Hindi pwede sa islang ito"
+# Shown on: 3DS
+err_memory = "Masyadong mabigat para sa console"
+# Shown on: 3DS
+profiles_full = "Anim na profile na"
+# Shown on: 3DS
+extra_ammo_off = "Dagdag na bala: sarado"
+# Shown on: 3DS
+roam_hint = "gumagala; lalapit kapag pinili"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+native_to_2 = "likas sa {0}"
+# Shown on: 3DS
+# Arguments: {0} = {name:}, {1} = {price:}
+item_price = "{0}  {1} pts"
+# Shown on: 3DS
+# Arguments: {0} = {MAX_PICKS:}, {1} = {what:}
+pick_limit = "Hanggang {0} {1} lang"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}
+plan_ready_memory = "Handa. Mem {0}/{1} + {2}/{3} MiB"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:.1}
+plan_ready_dinos = "Handa. Dino {0}, paligid {1}, sobra {2} MiB"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+plan_also = "Pati {0}"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+err_memory_drop = "Sobrang bigat: alisin ang {0}"
+# Shown on: 3DS
+plan_no_secret = "Walang walang lisensya/sikretong hayop"
+# Shown on: 3DS
+# Arguments: {0} = {next:}
+plan_secret_up_to = "Hanggang {0}: kaunti kapag kulang memory"
+# Shown on: 3DS
+plan_secret_none = "Wala lis./sikreto: 0"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+plan_secret_n = "Wala lis./sikreto: <={0}"
+# Shown on: 3DS
+tranq_half_hint = "Tranq 1/2: palitan ang bala sa laro"
+# Shown on: 3DS
+tranq_full_hint = "Buong tranq: dart lang"
+# Shown on: Wii U
+game_name_default = "Carnivores 2"
+# Shown on: Wii U
+subtitle = "Klasiko, ginawang muli para sa Wii U"
+# Shown on: Wii U
+item_play = "> MAGLARO"
+# Shown on: Wii U
+item_survival = "> SURVIVAL"
+# Shown on: Wii U
+item_trophy_room = "> SILID NG TROPEO"
+# Shown on: Wii U
+item_settings = "> MGA SETTING"
+# Shown on: Wii U
+item_profile = "> PROFILE"
+# Shown on: Wii U
+item_field_guide = "> GABAY SA LARANGAN"
+# Shown on: Wii U
+item_missions = "> MGA MISYON"
+# Shown on: Wii U
+item_quit = "> UMALIS"
+# Shown on: Wii U
+button_hunt = "Pangangaso"
+# Shown on: Wii U
+button_survival = "Survival"
+# Shown on: Wii U
+button_trophy_room = "Silid ng tropeo"
+# Shown on: Wii U
+button_hunter_record = "Rekord ng mangangaso"
+# Shown on: Wii U
+button_missions = "Mga misyon"
+# Shown on: Wii U
+button_settings = "Mga setting"
+# Shown on: Wii U
+button_exit = "Umalis"
+# Shown on: Wii U
+# width limit
+hint = "A: pili   D-pad: galaw   o tapikin ang GamePad"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}
+longest_value = "{0} ({1}, {2})"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+best_value = "{0} puntos ({1})"
+# Shown on: Wii U
+record_score_2 = "Puntos"
+# Shown on: Wii U
+record_trophies_2 = "Mga Tropeo"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+record_trophies_value = "{0} sa 24"
+# Shown on: Wii U
+record_kills_hunt = "Mga tropeo sa pangangaso"
+# Shown on: Wii U
+record_kills_survival = "Mga patay sa survival"
+# Shown on: Wii U
+record_best_wave = "Pinakamataas na wave"
+# Shown on: Wii U
+record_longest_2 = "Pinakamalayong tama"
+# Shown on: Wii U
+record_best_kill = "Pinakamahusay na tropeo"
+# Shown on: Wii U
+last_kills = "Mga huling tropeo"
+# Shown on: Wii U
+# width limit
+none_yet = "Wala pa. Umalis sa laro gamit + para itago ang tropeo."
+# Shown on: Wii U
+mode_survival = "survival"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+kill_points = "{0} pts"
+# Shown on: Wii U
+pc_ask = "X ulit: umalis sa laro papuntang PC"
+# Shown on: Wii U
+pc_hint = "X: i-update ang app mula sa iyong PC"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+fallback_name = "Pangalan: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+fallback_length_ft = "Haba   : mga {0} ft"
+# Shown on: PC, Android
+# Arguments: {0} = {:.1}
+fallback_length_m = "Haba   : mga {0} m"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+fallback_weight_lbs = "Timbang: mga {0} lbs"
+# Shown on: PC, Android
+# Arguments: {0} = {:.1}
+fallback_weight_t = "Timbang: mga {0} t"
+# Shown on: PC, Android
+hunting_time = "Oras ng pangangaso"
+# Shown on: PC, Android
+accessory = "Kagamitan"
+
+[in_hunt]
+# Shown on: PC, Android
+tranquilizer_ammo = "Balang pampatulog"
+# Shown on: PC, Android
+half_swap_lethal_darts_in_the_hunt = "Kalahati: palitan ang bala / dart sa pangangaso"
+# Shown on: PC, Android, Wii U
+half_tranq = "Kalahating tranq"
+# Shown on: PC, Android, Wii U
+full_tranq = "Buong tranq"
+# Shown on: PC, Android
+tap_outside_no_tranquilizer = "Pindutin sa labas: walang pampatulog"
+# Shown on: PC, Android
+h_f_esc_no_tranquilizer = "H / F, Esc: walang pampatulog"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+score_when_killed = "Halaga ng tropeo: {0}"
+# Shown on: PC, Android
+tranquilizer_ammo_2 = "BALANG PAMPATULOG"
+# Shown on: PC, Android
+half_lethal_rounds_and_darts_swapped = "KALAHATI: NAKAMAMATAY NA BALA AT DART, PINAPALIT SA PANGANGASO"
+# Shown on: PC, Android
+full_darts_only_as_the_original = "BUO: DART LAMANG (KLASIKO)"
+# Shown on: PC, Android
+half_tranq_2 = "KALAHATING TRANQ"
+# Shown on: PC, Android
+full_tranq_2 = "BUONG TRANQ"
+# Shown on: PC, Android
+left_right_choose_a_answer_b_no_tran = "KALIWA/KANAN PILIIN   [A] SAGOT   [B] WALANG PAMPATULOG"
+# Shown on: PC, Android
+a_answer_b_no_tranquilizer = "[A] SAGOT   [B] WALANG PAMPATULOG"
+# Shown on: PC, Android
+left_right_enter_or_h_f_answer_esc_n = "KALIWA/KANAN, ENTER O H / F SAGOT   ESC WALANG PAMPATULOG"
+# Shown on: PC, Android
+tap_outside_no_tranquilizer_2 = "PINDUTIN SA LABAS: WALANG PAMPATULOG"
+# Shown on: PC, Android
+paused = "Naka-pause"
+# Shown on: PC, Android
+options = "MGA OPSYON"
+# Shown on: PC, Android
+# width limit
+tap = "Pindot"
+# Shown on: PC, Android
+# width limit
+mark = "Marka"
+# Shown on: PC, Android
+# width limit
+relocate = "Lumipat"
+# Shown on: PC, Android, 3DS
+# width limit
+go = "Sige"
+# Shown on: PC, Android
+# width limit
+map = "MAPA"
+# Shown on: PC, Android
+# width limit
+close = "Isara"
+# Shown on: PC, Android
+# width limit
+r_stick = "R-stick"
+# Shown on: PC, Android
+# width limit
+pointer = "Pointer"
+# Shown on: PC, Android
+# width limit
+d_pad_r_stick = "D-pad / R-stick"
+# Shown on: PC, Android
+# width limit
+move = "Galaw"
+# Shown on: PC, Android
+# width limit
+mouse = "Mouse"
+# Shown on: PC, Android
+# width limit
+click = "Click"
+# Shown on: PC, Android
+# width limit
+enter = "Enter"
+# Shown on: PC, Android
+# width limit
+tab = "Tab"
+# Shown on: PC, Android
+# width limit
+wheel = "Wheel"
+# Shown on: PC, Android
+# width limit
+zoom = "Zoom"
+# Shown on: PC, Android
+# width limit
+right_drag = "Right-drag"
+# Shown on: PC, Android
+# width limit
+pan = "Pan"
+# Shown on: PC, Android
+# width limit
+home = "Home"
+# Shown on: PC, Android
+# width limit
+full_map = "Buong mapa"
+# Shown on: PC, Android
+# width limit
+map_2 = "Mapa"
+# Shown on: PC, Android, 3DS
+# width limit
+binoculars = "Binokular"
+# Shown on: PC, Android
+# width limit
+next_gun_hold_choose = "Sunod na baril (hold: pili)"
+# Shown on: PC, Android
+# width limit
+next_call_hold_choose = "Sunod na tawag (hold: pili)"
+# Shown on: PC, Android, 3DS
+# width limit
+jump = "Talon"
+# Shown on: PC, Android, 3DS
+# width limit
+crouch = "Yuko"
+# Shown on: PC, Android
+# width limit
+weapon_hold_choose = "Sandata (hold: pili)"
+# Shown on: PC, Android
+# width limit
+call_hold_choose = "Tawag (hold: pili)"
+# Shown on: PC, Android
+# width limit
+l_stick_click = "L stick click"
+# Shown on: PC, Android
+# width limit
+sprint = "Takbo"
+# Shown on: PC, Android
+# width limit
+d_pad_down = "D-pad baba"
+# Shown on: PC, Android
+# width limit
+next_call = "Sunod na tawag"
+# Shown on: PC, Android
+# width limit
+d_pad_up = "D-pad taas"
+# Shown on: PC, Android
+exit_menu = "Menu ng paglabas"
+# Shown on: PC, Android
+resume = "Ipagpatuloy"
+# Shown on: PC, Android
+back = "Bumalik"
+# Shown on: PC, Android
+start = "Start"
+# Shown on: PC, Android
+select = "Select"
+# Shown on: PC, Android
+start_select = "Start / Select"
+# Shown on: PC, Android
+esc = "Esc"
+# Shown on: PC, Android
+p_esc = "P / Esc"
+# Shown on: PC, Android, 3DS
+pause = "Pause"
+# Shown on: PC, Android
+pause_esc = "Pause / Esc"
+# Shown on: PC, Android, 3DS
+leave = "Umalis"
+# Shown on: PC, Android
+restart = "Ulitin"
+# Shown on: PC, Android
+main_menu = "Pangunahing menu"
+# Shown on: PC, Android
+new_hunt = "Bagong pangangaso"
+# Shown on: PC, Android
+restart_2 = "ULITIN"
+# Shown on: PC, Android
+escape = "TUMAKAS!"
+# Shown on: PC, Android
+resume_2 = "IPAGPATULOY"
+# Shown on: PC, Android
+# width limit
+menu = "MENU"
+# Shown on: PC, Android
+again = "ULI"
+# Shown on: PC, Android
+settings = "MGA SETTING"
+flying = "Lumilipad"
+walking = "Naglalakad"
+time_stopped = "Huminto ang oras"
+time_going = "Tumatakbo ang oras"
+# Shown on: PC, Android
+a_twice = "A nang dalawang beses"
+# Shown on: PC, Android, 3DS
+fly = "Lipad"
+# Shown on: PC, Android
+stop_resume_time = "Ihinto / ituloy ang oras"
+# Shown on: PC, Android
+firing_mode = "Paraan ng pagputok"
+# Shown on: PC, Android
+beam = "Sinag"
+# Shown on: PC, Android
+stop_time = "Ihinto ang oras"
+# Shown on: PC, Android
+lethal_tranq = "Nakamamatay / tranq"
+# Shown on: PC, Android
+r_stick_click = "R stick click"
+# Shown on: PC, Android
+hold_breath = "Pigil-hininga"
+# Shown on: PC, Android
+left_ctrl = "Left Ctrl"
+# Shown on: PC, Android
+r_stick_tap = "R stick tap"
+# Shown on: PC, Android
+lights = "Mga ilaw"
+# Shown on: PC, Android, Wii U
+night_vision = "Night vision"
+# Shown on: PC, Android, Wii U
+flashlight = "Flashlight"
+# Shown on: PC, Android
+nv = "nv"
+# Shown on: PC, Android
+light = "ilaw"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+n_night_vision = "N: Night vision {0}"
+# Shown on: PC, Android
+on = "Bukas"
+# Shown on: PC, Android
+off = "Patay"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+teleporting_in_s = "Magte-teleport sa {0}s"
+# Arguments: {0} = {:}
+teleport_ready_in_s = "Handa na ang teleport sa {0}s"
+# Shown on: PC, Android
+relocate_go_to_the_circle = "Lumipat: pumunta sa bilog"
+# Shown on: PC, Android
+enter_teleport_to_the_circle = "Enter: mag-teleport sa bilog"
+# Shown on: PC, Android
+tap_a_spot_to_relocate_to = "Pumindot ng lugar na lilipatan"
+# Shown on: PC, Android
+click_a_spot_to_teleport_to = "I-click ang lugar na pagte-teleportan"
+# Shown on: PC, Android
+# width limit
+relocate_2 = "LUMIPAT"
+# Shown on: PC, Android
+# width limit
+fire = "PUTOK"
+# Shown on: PC, Android
+# width limit
+bino = "BINO"
+# Shown on: PC, Android
+# width limit
+call = "TAWAG"
+# Shown on: PC, Android
+# width limit
+exit = "LABAS"
+# Shown on: PC, Android
+map_3 = "mapa"
+# Shown on: PC, Android
+empty = "wala"
+# Shown on: PC, Android
+choose_a_call = "Pumili ng tawag"
+# Shown on: PC, Android
+choose_a_weapon = "Pumili ng sandata"
+# Shown on: PC, Android
+stick_d_pad_choose_a_release_tak = "Stick / D-pad: pumili, A / bitawan: kunin"
+# Shown on: PC, Android
+up_down_or_1_9_enter_or_let_go_t = "Taas/Baba o 1-9, Enter (o bitawan) para kunin, Esc"
+# Shown on: PC, Android
+swap_lethal_tranq = "Palitan ang bala / tranq"
+# Shown on: PC, Android
+change_flashlight_beam = "Palitan ang sinag ng flashlight"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+call_2 = "Tawag {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {name:}
+name = "{0}. {1}"
+# Shown on: PC, Android
+the_hunt_begins_at_a_green_ring = "Nagsisimula ang pangangaso. Sa berdeng bilog, pindutin ang MENU"
+# Shown on: PC, Android
+# Arguments: {0} = {key:}
+the_hunt_begins_key_calls_the_sh = "Nagsisimula ang pangangaso. {0} ang tumatawag sa barko"
+# Shown on: PC, Android
+hardcore_hunt_click_where_to_be = "Hardcore na pangangaso: i-click ang babaan"
+# Shown on: PC, Android
+tap_menu_to_escape = "Pindutin ang MENU para tumakas"
+# Shown on: PC, Android
+# Arguments: {0} = {key:}
+press_key_to_escape = "Pindutin ang {0} para tumakas"
+# Shown on: PC, Android
+# Arguments: {0} = {gap:.0}
+click_the_pickup_zone_at_least_g = "I-click ang sunduan (hindi bababa sa {0}m mula sa babaan)"
+# Shown on: PC, Android
+leaving_this_way_forfeits_the_hu = "Ang pag-alis nang ganito ay nagwawakas ng pangangaso: mawawala ang mga tropeo at puntos"
+# Shown on: PC, Android
+extract_through_the_green_ring_t = "Lumikas sa berdeng bilog para mapanatili ang mga ito"
+# Shown on: PC, Android
+# Arguments: {0} = {key:}
+extract_through_the_green_ring_k = "Lumikas sa berdeng bilog ({0}) para mapanatili ang mga ito"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+ship_arrives_in_s = "Darating ang barko sa {0}s"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+ship_at_the_pickup_zone_leaves_i = "Nasa sunduan ang barko: aalis sa {0}s"
+# Arguments: {0} = {:}
+ship_ready_in_s = "Handa ang barko sa {0}s"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+ammo_0_m = "BALA {0}m"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+dodge_in_s = "Umilag sa {0}s"
+# Shown on: PC, Android
+# Arguments: {0} = {d:}
+knife_d = "KUTSILYO   {0}"
+# Shown on: PC, Android
+knife = "KUTSILYO"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+dodge = "{0}: umilag"
+# Shown on: PC, Android, Wii U
+trophy = "Tropeo!"
+# Shown on: PC, Android
+teleporting = "Nagte-teleport..."
+# Shown on: PC, Android
+tap_the_map_to_choose_a_spot = "Pindutin ang mapa para pumili ng lugar"
+# Shown on: PC, Android
+eaten = "nakain"
+# Shown on: PC, Android
+drowned = "nalunod"
+# Shown on: PC, Android
+fell = "nahulog"
+# Shown on: PC, Android
+killed = "napatay"
+# Shown on: PC, Android
+# Arguments: {0} = {how:}, {1} = {name:}
+you_were_how_by_name = "Ikaw ay {0} ni {1}."
+# Shown on: PC, Android
+# Arguments: {0} = {how:}
+you_were_how = "Ikaw ay {0}."
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+seconds_left = "{0} segundo na lang"
+# Shown on: PC, Android, 3DS
+dawn = "BUKANG-LIWAYWAY"
+# Shown on: PC, Android, 3DS
+day = "ARAW"
+# Shown on: PC, Android, 3DS
+night = "GABI"
+# Shown on: PC, Android
+# width limit
+animal = "HAYOP"
+# Shown on: PC, Android
+# width limit
+weapon = "SANDATA"
+# Shown on: PC, Android
+# width limit
+range = "LAYO"
+# Shown on: PC, Android
+# width limit
+trophy_2 = "TROPEO"
+# Shown on: PC, Android
+# width limit
+points = "PUNTOS"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {n:}
+of_n = "{0}-{1} SA {2}"
+# Shown on: PC, Android
+tap_a_button_drag_the_list_to_sc = "PUMINDOT NG BUTTON   I-DRAG ANG LISTAHAN PARA MAG-SCROLL"
+# Shown on: PC, Android
+tap_a_button = "PUMINDOT NG BUTTON"
+# Shown on: PC, Android
+pause_2 = "PAUSE"
+# Shown on: PC, Android
+a_select_b_resume_start_pause = "[A] PILIIN   [B] IPAGPATULOY   [START] PAUSE"
+# Shown on: PC, Android
+# Arguments: {0} = {pause:}
+enter_select_esc_resume_pause_pa = "ENTER PILIIN   ESC IPAGPATULOY   {0} PAUSE   Y UMALIS   R ULITIN"
+# Shown on: PC, Android
+# Arguments: {0} = {again:}
+a_select_y_again_b_exit_d_pad_up = "[A] PILIIN   [Y] {0}   [B] LABAS   D-PAD TAAS/BABA SCROLL"
+# Shown on: PC, Android
+# Arguments: {0} = {again:}
+enter_select_r_again_esc_exit_up = "ENTER PILIIN   R {0}   ESC LABAS   TAAS/BABA SCROLL"
+# Shown on: PC, Android
+a_select_b_back = "[A] PILIIN   [B] BUMALIK"
+# Shown on: PC, Android
+enter_select_esc_back = "ENTER PILIIN   ESC BUMALIK"
+# Shown on: PC, Android
+retry = "ULITIN"
+# Shown on: PC, Android
+try_again = "SUBUKAN MULI"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.0}
+range_0_ft = "Layo: {0} ft"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {range:.0}
+range_range_0_m = "Layo: {0} m"
+# Arguments: {0} = {:}
+teleporting_in = "Magte-teleport sa {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:.2}
+weight_2_t = "Timbang: {0}t"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+distance_ft = "Layo: {0}ft"
+# Shown on: PC, Android, 3DS
+# Arguments: {0} = {:.2}
+weight_2_t_2 = "Timbang: {0}T"
+# Shown on: PC, Android, 3DS
+# Arguments: {0} = {:}
+distance_m = "Layo: {0}m"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+call_n = "Tawag: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {score:}, {1} = {night_bonus:}
+score_points_night_night_bonus = "+{0} puntos (gabi +{1}%)"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {score:}
+score_points = "+{0} puntos"
+# Shown on: PC, Android, Wii U
+tranquilized_25_no_trophy = "Pinatulog (+25%, walang tropeo)"
+# Shown on: PC, Android, Wii U
+killed_2 = "Napatay"
+# Shown on: PC, Android
+# width limit
+area_map = "MAPA NG LUGAR"
+# Shown on: PC, Android
+tranquilized = "PINATULOG"
+tranquilizer_darts_loaded = "Nakakarga na ang mga dart na pampatulog"
+lethal_rounds_loaded = "Nakakarga na ang nakamamatay na bala"
+no_lethal_rounds_left = "Walang natirang nakamamatay na bala"
+no_darts_left = "Walang natirang dart"
+transportation_cancelled = "Nakansela ang transportasyon."
+the_hunt_is_under_way = "Nagsimula na ang pangangaso"
+no_ground_to_stand_on = "Walang matatayuang lupa roon"
+# Arguments: {0} = {:}
+too_close_to_the_drop = "Masyadong malapit sa babaan: hindi bababa sa {0}m ang layo"
+ammunition_collected = "Nakuha ang bala"
+no_ship_to_call = "Walang barkong matatawagan"
+the_ship_is_on_its = "Papunta na ang barko"
+the_ship_is_at_the = "Nasa sunduan na ang barko"
+the_ship_is_busy = "Abala ang barko"
+# Arguments: {0} = {:}
+ship_called_at_the_pickup = "Tinawag ang barko: nasa sunduan sa {0}s"
+# Arguments: {0} = {:}
+the_ship_is_at_the_2 = "Nasa sunduan ang barko nang {0}s"
+extracted = "Nakalikas"
+# Arguments: {0} = {:}
+the_ship_left_ready_again = "Umalis na ang barko. Handa muli sa {0}s"
+the_ship_left = "Umalis na ang barko"
+no_teleporting_here = "Bawal mag-teleport dito"
+already_teleporting = "Nagte-teleport na"
+teleported = "Nakapag-teleport na"
+no_weapon = "Walang sandata"
+# Shown on: 3DS
+# Arguments: {0} = {:.1}, {1} = {:}
+ready_status = "handa sa {0} s, {1} hayop"
+# Shown on: 3DS
+teleporting_2 = "Nagte-teleport"
+# Shown on: 3DS
+teleporting_5s = "Magte-teleport sa 5 segundo"
+# Shown on: 3DS
+leave_start = "UMALIS (START)"
+# Shown on: 3DS
+switch = "Palit"
+# Shown on: 3DS
+ammo_kind_tranq = "tranq"
+# Shown on: 3DS
+ammo_kind_lethal = "bala"
+# Shown on: 3DS
+mode = "Mode"
+# Shown on: 3DS
+mode_full = "buo"
+# Shown on: 3DS
+mode_semi = "semi"
+# Shown on: 3DS
+walk = "Lakad"
+# Shown on: 3DS
+time_stop = "Ihinto"
+# Shown on: 3DS
+time_label = "oras"
+# Shown on: 3DS
+confirm = "Kumpirma"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+teleport_in = "Teleport sa {0}s"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+teleport_cooldown = "Teleport: {0}s"
+# Shown on: 3DS
+confirm_or_tap = "Kumpirma, o pumindot sa iba"
+# Shown on: 3DS
+tap_map_teleport = "Pindutin ang mapa: teleport"
+# Shown on: 3DS
+dead = "Patay ka na..."
+# Shown on: 3DS
+underwater = "Sa ilalim ng tubig"
+# Shown on: 3DS
+running = "Tumatakbo"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+get_ready_kills = "Humanda  Mga napatay: {0}"
+# Shown on: 3DS
+# Arguments: {0} = {n:}, {1} = {:}
+wave_kills = "Wave {0}  Mga napatay: {1}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+bagged = "Mga tropeo: {0}"
+# Shown on: 3DS
+ammo = "Bala"
+# Shown on: 3DS
+bino_short = "Bino"
+# Shown on: 3DS
+wait = "Hintay"
+# Shown on: 3DS
+binocs = "Binokular"
+# Shown on: 3DS
+leave_prompt = "Aalis? A oo, B hindi"
+# Shown on: 3DS
+start_leave = "START: umalis"
+# Shown on: 3DS
+paused_2 = "NAKA-PAUSE"
+# Shown on: 3DS
+select_resume = "SELECT para ituloy"
+# Shown on: 3DS
+hint_fire = "Putok"
+# Shown on: 3DS
+hint_holster = "Isukbit"
+# Shown on: 3DS
+hint_next_gun = "Sunod na baril"
+# Shown on: 3DS
+hint_call = "Tawag"
+# Shown on: 3DS
+hint_jump_hold_crouch = "Talon, hold: Yuko"
+# Shown on: 3DS
+hint_run_crouch = "Takbo/Yuko"
+# Shown on: 3DS, Wii U
+hint_menu = "Menu"
+# Shown on: 3DS, Wii U
+no_free_stand = "Walang puwesto doon"
+# Shown on: 3DS
+trophy_locked = "Naka-lock: D-Pad Kanan para buksan"
+# Shown on: 3DS
+ammo_refilled = "Napuno na ang bala"
+# Shown on: 3DS
+debrief_not_saved = "Hindi na-save ang pangangaso."
+# Shown on: 3DS
+# Arguments: {0} = {:}
+debrief_saved = "Na-save. Iskor {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+debrief_survived = "Nakaligtas hanggang wave {0}"
+# Shown on: 3DS
+debrief_died = "Namatay ka. Walang na-save."
+# Shown on: 3DS
+debrief_forfeited = "Sumuko sa pangangaso. Walang na-save."
+# Shown on: 3DS
+exit_hint_menu = "A = oo   B = pangunahing menu"
+# Shown on: 3DS
+exit_hint_no = "A = oo   B = hindi"
+# Shown on: 3DS
+leave_title = "Aalis sa pangangaso?"
+# Shown on: 3DS
+restart_hint = "Y = ulitin (hindi na-save ito)"
+# Shown on: 3DS
+status_menu_restart = "A/B: menu  Y: ulitin"
+# Shown on: 3DS
+status_leave = "Aalis? A oo, B hindi, Y ulitin"
+# Shown on: 3DS
+# Arguments: {0} = {score:}
+saved_score = "Na-save. Iskor {0}"
+# Shown on: 3DS
+# Arguments: {0} = {score:}
+not_saved_score = "Hindi pa na-save. Iskor {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:}
+survived_kills = "Nakaligtas hanggang wave {0}, {1} napatay"
+# Shown on: Wii U
+gear_camouflage = "Kamuplahe"
+# Shown on: Wii U
+gear_radar = "Radar"
+# Shown on: Wii U
+gear_cover_scent = "Pantakip ng amoy"
+# Shown on: Wii U
+gear_double_ammo = "Dobleng bala"
+# Shown on: Wii U
+gear_night_vision = "Night vision (150)"
+# Shown on: Wii U
+gear_flashlight = "Flashlight (15)"
+# Shown on: Wii U
+gear_key_cover_scent = "Pantakip ng Amoy"
+# Shown on: Wii U
+gear_key_double_ammo = "Dobleng Bala"
+# Shown on: Wii U
+time_dawn = "Bukang-liwayway"
+# Shown on: Wii U
+time_day = "Araw"
+# Shown on: Wii U
+time_night = "Gabi"
+# Shown on: Wii U
+err_night_points = "Kulang ang puntos para sa gamit sa gabi"
+# Shown on: Wii U
+err_pick_weapon = "Pumili ng sandata"
+# Shown on: Wii U
+err_pick_animal = "Pumili ng kahit isang hayop na hahabulin"
+# Shown on: Wii U
+err_island = "Hindi pinapayagan sa islang ito"
+# Shown on: Wii U
+err_pick_weapon_observer = "Pumili ng sandata, o Observer mode"
+# Shown on: Wii U
+err_too_many = "Masyadong maraming hayop para sa isang pangangaso: bawasan ang napili"
+# Shown on: Wii U
+loading = "Nilo-load ang pangangaso..."
+# Shown on: Wii U
+setup_title = "Paghahanda"
+# Shown on: Wii U
+setup_area = "PAGHAHANDA // LUGAR"
+# Shown on: Wii U
+setup_targets = "PAGHAHANDA // TARGET"
+# Shown on: Wii U
+setup_gear = "PAGHAHANDA // GAMIT"
+# Shown on: Wii U
+tab_animals = "Mga hayop"
+# Shown on: Wii U
+tab_area_caps = "LUGAR"
+# Shown on: Wii U
+tab_targets_caps = "TARGET"
+# Shown on: Wii U
+# width limit
+tab_gear_caps = "MGA GAMIT"
+# Shown on: Wii U
+tab_area = "Lugar"
+# Shown on: Wii U
+tab_gear = "Sandata at gamit"
+# Shown on: Wii U
+tranq_half = "Pampatulog (kalahati)"
+# Shown on: Wii U
+tranq = "Pampatulog"
+# Shown on: Wii U
+observer = "Observer mode"
+# Shown on: Wii U
+button_hunt = "Mangaso!"
+# Shown on: Wii U
+summary_observer = "tagamasid"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+summary_weapons = "{0} sandata{1}"
+# Shown on: Wii U
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}, {4} = {:}
+summary_line = "{0} - {1} - {2} hayop{3} - {4}"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {k:.2}
+earnings = "{0}  //  KITA x{1}"
+# Shown on: Wii U
+# width limit
+hint_setup = "A: pili  B: balik  L/R: pahina  +: simulan"
+# Shown on: Wii U
+# width limit
+hint_setup_caps = "A: PILI  B: BALIK  L/R: PAHINA  +: SIMULAN"
+# Shown on: Wii U
+help_night_vision = "Gamit sa gabi. Right stick ang nagbubukas ng night vision. Gastos: 150 pts."
+# Shown on: Wii U
+help_flashlight = "Gamit sa gabi. Left stick ang nagbubukas ng flashlight. Gastos: 15 pts."
+# Shown on: Wii U
+death_title = "Napatay ka"
+# Shown on: Wii U
+death_subtitle = "Natapos na ang iyong pangangaso"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+death_stats = "Putok {0}   Mga tropeo {1}"
+# Shown on: Wii U
+button_restart = "Ulitin ang pangangaso"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+hud_night_vision = "Night vision {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+hud_flashlight = "Flashlight {0}"
+# Shown on: Wii U
+notice_locked = "Naka-lock: Y para buksan muna"
+# Shown on: Wii U
+tv_tab_areas = "MGA LUGAR"
+# Shown on: Wii U
+# Arguments: {0} = {number:}
+area_fallback = "Lugar {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+weapon_fallback = "Sandata {0}"
+# Shown on: Wii U
+# Arguments: {0} = {score:}, {1} = {bonus:}
+kill_points_night = "+{0} puntos (gabi +{1}%)"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+evacuation = "{0}   {1} segundo na lang"
+# Shown on: Wii U
+leaving = "Umaalis sa pangangaso..."
+# Shown on: Wii U
+# width limit
+exit_prompt = "Aalis sa pangangaso?  A: oo  B: hindi  Y: ulitin"
+# Shown on: Wii U
+# width limit
+paused_3 = "Naka-pause  D-pad Kanan: ituloy  +: umalis"
+# Shown on: Wii U
+hint_zr = "ZR "
+# Shown on: Wii U
+hint_fire_2 = "Putok   "
+# Shown on: Wii U
+hint_zl = "ZL "
+# Shown on: Wii U
+hint_holster_2 = "Isukbit   "
+# Shown on: Wii U
+hint_y = "Y "
+# Shown on: Wii U
+hint_next_gun_2 = "Sunod na baril   "
+# Shown on: Wii U
+hint_x = "X "
+# Shown on: Wii U
+hint_call_2 = "Tawag   "
+# Shown on: Wii U
+hint_down = "Baba "
+# Shown on: Wii U
+hint_animal = "Hayop   "
+# Shown on: Wii U
+hint_a = "A "
+# Shown on: Wii U
+hint_jump = "Talon   "
+# Shown on: Wii U
+hint_b = "B "
+# Shown on: Wii U
+hint_sprint = "Takbo   "
+# Shown on: Wii U
+hint_up = "Taas "
+# Shown on: Wii U
+hint_crouch = "Yuko   "
+# Shown on: Wii U
+hint_r = "R "
+# Shown on: Wii U
+hint_map = "Mapa   "
+# Shown on: Wii U
+hint_plus = "+ "
+
+[survival]
+# Shown on: PC, Android
+survive = "SURVIVAL"
+# Shown on: PC, Android, 3DS
+classic = "KLASIKO"
+# Shown on: PC, Android, 3DS
+modded = "MODDED"
+# Shown on: PC, Android
+hardcore = "HARDCORE"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+best_wave = "Pinakamahusay na wave: {0}"
+# Shown on: PC, Android
+mount_ravan = "Mount Ravan"
+# Shown on: PC, Android
+wave_animals = "Mga hayop sa wave"
+# Shown on: PC, Android
+shotgun_only = "Shotgun lang"
+# Shown on: PC, Android
+random_dangerous = "Random, mapanganib"
+# Shown on: PC, Android
+classic_survival = "KLASIKONG SURVIVAL"
+# Shown on: PC, Android
+modded_survival = "MODDED SURVIVAL"
+# Shown on: PC, Android
+hardcore_survival = "HARDCORE SURVIVAL"
+# Shown on: PC, Android
+survival_click_to_change_the_kind = "Survival (i-click para magpalit ng mode)."
+# Shown on: PC, Android
+waves_of_dangerous_animals_picked = "Mga wave ng mapanganib na hayop na"
+# Shown on: PC, Android
+at_random_come_for_you_more_each = "random na darating, mas marami bawat"
+# Shown on: PC, Android
+wave_in_mount_ravan_s_ravine_health = "wave, sa bangin ng Mount Ravan. Babalik"
+# Shown on: PC, Android
+ammunition_come_back_between_waves = "ang buhay at bala sa pagitan ng mga wave."
+# Shown on: PC, Android
+free_no_trophies_or_score = "Libre; walang puntos, kills lang."
+# Shown on: PC, Android
+budget_twice_cheapest_attacker_10_pe = "Badyet: doble ng pinakamurang umaatake; +10% bawat round."
+# Shown on: PC, Android
+classic_base_game_animals_only = "Klasiko: base-game na hayop lang."
+# Shown on: PC, Android
+modded_all_eligible_installed_animal = "Modded: lahat ng puwedeng naka-install na hayop."
+# Shown on: PC, Android
+flight_plan_filed_survival_zone = "> FLIGHT PLAN NAISUMITE: SURVIVAL ZONE"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+protocol = "> PROTOKOL: {0}"
+# Shown on: PC, Android
+no_extraction_scheduled = "> WALANG NAKATAKDANG SUNDO"
+# Shown on: PC, Android
+dropship_departing = "> PAALIS NA ANG DROPSHIP..."
+# Shown on: PC, Android, Wii U
+get_ready = "Humanda"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:}
+wave = "Wave {0}"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:}
+kills = "Mga patay: {0}"
+# Shown on: PC, Android
+survival_needs_a_loaded_animal_t = "Kailangan ng survival ng hayop na kayang umatake"
+# Shown on: PC, Android, 3DS
+survival_needs_a_weapon = "Kailangan ng survival ng sandata"
+classic_survival_2 = "Klasikong survival"
+modded_survival_2 = "Modded survival"
+hardcore_survival_2 = "Hardcore survival"
+no_eligible_animal_fits_this = "Walang angkop na hayop sa badyet ng wave na ito"
+no_scripted_wave_has_an = "Walang scripted na wave na may hayop sa larong ito"
+survival_spawn_blocked_retrying = "Naharangan ang spawn sa survival; sinusubukan muli"
+# Arguments: {0} = {n:}, {1} = {:}
+wave_points = "Wave {0} ({1} puntos)"
+# Arguments: {0} = {n:}
+wave_2 = "Wave {0}"
+# Shown on: 3DS
+pick_title = "Aling survival?"
+# Shown on: 3DS
+tap_elsewhere = "I-tap sa iba para bumalik"
+# Shown on: 3DS
+default_summary = "Survival: Mount Ravan, araw, shotgun"
+# Shown on: 3DS
+err_attacker = "Kailangan ng survival ng umaatakeng hayop"
+# Shown on: 3DS
+err_no_dangerous = "Walang angkop na mapanganib na hayop"
+# Shown on: 3DS
+focus_classic = "Base na hayop; presyo sa menu, +10% bawat wave"
+# Shown on: 3DS
+focus_modded = "Lahat ng puwedeng hayop; presyo sa menu, +10% bawat wave"
+# Shown on: 3DS
+err_area = "Kailangan ng survival ng lugar"
+# Shown on: Wii U
+kind_classic = "Klasiko"
+# Shown on: Wii U
+kind_modded = "Modded"
+# Shown on: Wii U
+help_classic = "Base na hayop. Badyet: doble ng pinakamurang umaatake; +10% bawat round."
+# Shown on: Wii U
+help_modded = "Lahat ng puwedeng hayop. Badyet: doble ng pinakamurang umaatake; +10% bawat round."
+# Shown on: Wii U
+err_no_dangerous_2 = "Walang mapanganib na hayop para sa survival"
+# Shown on: Wii U
+err_too_many = "Masyadong maraming hayop sa larong ito para sa survival"
+# Shown on: Wii U
+err_needs_area = "Kailangan ng survival ng lugar at sandata"
+# Shown on: Wii U
+loading = "Nilo-load ang survival..."
+# Shown on: Wii U
+setup_title = "Pumili ng survival mode"
+# Shown on: Wii U
+setup_select = "SURVIVAL // PUMILI"
+# Shown on: Wii U
+tab_waves = "Mga Wave"
+# Shown on: Wii U
+# width limit
+summary_fixed = "Bangin ng Mount Ravan - araw - shotgun lang"
+# Shown on: Wii U
+# width limit
+hint_select = "A: simulan ang mode   B: bumalik"
+# Shown on: Wii U
+# width limit
+hint_select_caps = "A: SIMULAN ANG MODE   B: BUMALIK"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+kind_title = "{0} survival"
+# Shown on: Wii U
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}
+death_stats = "Nakayanan: wave {0}   Putok {1}   Patay {2}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+ended_wave = "Natapos ang survival sa wave {0}"
+# Shown on: Wii U
+# Arguments: {0} = {wave:}, {1} = {kills:}, {2} = {:}
+ended_notice = "Natapos ang survival sa wave {0}, {1} kill{2}"
+# Shown on: Wii U
+# width limit
+exit_prompt = "Tapusin ang survival?   A: oo   B: hindi   Y: ulitin"
+
+[missions]
+# Shown on: PC, Android
+no_gear = "WALANG GAMIT"
+# Shown on: PC, Android
+locked_clear_every_easy_mission = "NAKA-LOCK: TAPUSIN LAHAT NG MADALING MISYON"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+locked_complete_first = "NAKA-LOCK: TAPUSIN MUNA ANG {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+unlock_pts = "BUKSAN {0} PTS"
+# Shown on: PC, Android
+free = "LIBRE"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:02}
+best = "BEST {0}:{1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+pts = "{0} PTS"
+# Shown on: PC, Android
+# Arguments: {0} = {:.1}
+m = "{0} M"
+done = "TAPOS"
+# Shown on: PC, Android, 3DS
+easy = "MADALI"
+# Shown on: PC, Android, 3DS
+hard = "MAHIRAP"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+unlock_for_pts_account = "BUKSAN SA {0} PTS   (ACCOUNT {1})"
+# Shown on: PC, Android
+# Arguments: {0} = {mark:}
+hide_next_time = "{0} ITAGO SA SUSUNOD"
+# Shown on: PC, Android
+unlock = "BUKSAN"
+# Shown on: PC, Android
+cancel = "KANSELAHIN"
+# Shown on: PC, Android
+no_kills_to_make = "Walang kailangang tropeo"
+# Shown on: PC, Android
+no_time_limit = "Walang limitasyon sa oras"
+# Shown on: PC, Android
+no_exit_the_kills_end_it = "Walang labasan: tapos pagkatapos ng tropeo"
+exit_open = "Labasan: bukas"
+# Shown on: PC, Android
+exit_once_the_kills_are_met = "Labasan: magbubukas pagkatapos ng tropeo"
+any_of_its_animals = "alinman sa mga hayop nito"
+# Arguments: {0} = {who:}, {1} = {:}, {2} = {:}
+kill_who = "Mangaso ng {0}: {1}/{2}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+time_of = "Oras {0} sa {1}"
+# Arguments: {0} = {:}
+gear = "Gamit: {0}"
+mission_complete = "Tapos na ang misyon"
+time_is_up = "Ubos na ang oras"
+kills_none_needed = "Tropeo: wala"
+# Arguments: {0} = {:}, {1} = {:}
+time_of_2 = "Oras: {0} sa {1}"
+time_no_limit = "Oras: walang limitasyon"
+# Arguments: {0} = {:}, {1} = {:}
+entries_exits = "Pasukan {0}  Labasan {1}"
+any = "kahit ano"
+# Arguments: {0} = {:}
+guns = "Baril: {0}"
+exit_shut_until_the_kills = "Labasan: sarado hanggang makumpleto ang tropeo"
+# Shown on: 3DS
+lock_easy_first = "TAPUSIN MUNA ANG MADALI"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+lock_requires = "KAILANGAN: {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+need_points = "KAILANGAN NG {0} PUNTOS"
+# Shown on: 3DS
+# Arguments: {0} = {f:}
+keep_points = "MAGTIRA NG {0} PUNTOS"
+# Shown on: 3DS
+not_saved = "DI PA NA-SAVE, SUSUBUKAN MULI"
+# Shown on: 3DS
+cannot_start = "DI MASIMULAN DITO"
+# Shown on: 3DS
+too_much = "SOBRA PARA SA CONSOLE NA ITO"
+# Shown on: 3DS
+header = "DHC-OS // MGA MISYON"
+# Shown on: 3DS
+none_here = "WALANG MISYON DITO"
+# Shown on: 3DS
+no_image = "WALANG LARAWAN"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:02}
+done_time = "TAPOS {0}:{1}"
+# Shown on: 3DS
+status_failed = "BIGO"
+# Shown on: 3DS
+status_not_done = "DI PA TAPOS"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:02}
+limit_time = "LIMIT {0}:{1}"
+# Shown on: 3DS
+no_time_limit_2 = "WALANG LIMIT SA ORAS"
+# Shown on: 3DS
+any_2 = "KAHIT ANO"
+# Shown on: 3DS
+kill_label = "HULIHIN"
+# Shown on: 3DS
+carry_label = "DALA"
+# Shown on: 3DS
+title = "MGA MISYON"
+# Shown on: 3DS
+none_on_tab = "WALA SA TAB NA ITO"
+# Shown on: 3DS
+l_back = "L BALIK"
+# Shown on: 3DS
+up = "TAAS"
+# Shown on: 3DS
+down = "BABA"
+# Shown on: 3DS
+locked = "NAKA-LOCK"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}
+unlock_for = "BUKSAN SA {0} PTS"
+# Shown on: 3DS
+a_unlock = "A  BUKSAN"
+# Shown on: 3DS
+b_cancel = "B  KANSELA"
+# Shown on: 3DS
+button_mission = "Misyon"
+# Shown on: Wii U
+button_back = "BALIK"
+# Shown on: Wii U
+err_too_many = "Masyadong maraming hayop sa misyong ito para sa isang pangangaso"
+# Shown on: Wii U
+header_2 = "Mga Misyon"
+# Shown on: Wii U
+tab_easy = "Madali"
+# Shown on: Wii U
+tab_hard = "Mahirap"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+points = "Puntos: {0}"
+# Shown on: Wii U
+none = "wala"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+done_time_2 = "TAPOS  {0}"
+# Shown on: Wii U
+lock_easy_first_2 = "Tapusin muna lahat ng madaling misyon"
+# Shown on: Wii U
+# Arguments: {0} = {id:}
+lock_requires_2 = "Kailangan ang misyon {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+unlock_cost = "Buksan sa {0} pts"
+# Shown on: Wii U
+failed = "BIGO: subukan muli"
+# Shown on: Wii U
+open = "Bukas"
+# Shown on: Wii U
+back = "Balik"
+# Shown on: Wii U
+# width limit
+hint = "A: laruin/buksan   B: balik   Kaliwa/Kanan o L/R: madali at mahirap   Taas/Baba: hanay"
+# Shown on: Wii U
+unlock_title = "Buksan ang misyong ito"
+# Shown on: Wii U
+# Arguments: {0} = {cost:}, {1} = {score:}
+unlock_cost_line = "Halaga: {0} puntos mula sa iyong {1}"
+# Shown on: Wii U
+hide_next = "Itago sa susunod   (X)"
+# Shown on: Wii U
+button_unlock = "Buksan (A)"
+# Shown on: Wii U
+button_cancel = "Kanselahin (B)"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+complete = "Tapos ang misyon sa {0}"
+# Shown on: Wii U
+# width limit
+failed_notice = "Bigo ang misyon: subukan muli sa pahina ng Mga Misyon"
+
+[multiplayer]
+# Shown on: PC, Android
+c2rs_hunt = "Pangangaso sa C2RS"
+# Shown on: PC, Android
+pick_a_lan_host_or_enter_an_address = "Pumili ng LAN host o maglagay ng address."
+# Shown on: PC, Android
+# Arguments: {0} = {why:}
+multiplayer_unavailable = "Hindi available ang multiplayer: {0}."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+lan_discovery_unavailable = "Hindi available ang paghahanap sa LAN: {0}"
+# Shown on: PC, Android
+hunter = "Mangangaso"
+# Shown on: PC, Android
+# Arguments: {0} = {port:}
+hosting_on_port = "Nagho-host sa port {0}."
+# Shown on: PC, Android
+connecting_as_hunter = "Kumokonekta bilang mangangaso..."
+# Shown on: PC, Android
+connecting_as_observer = "Kumokonekta bilang tagamasid..."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+host_error = "Error sa host: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+lobby_remote_hunters = "Lobby ({0} malayong mangangaso)"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+hunter_error = "Error sa mangangaso: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {msg:}
+session_ended = "Natapos ang sesyon: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}, {1} = {:.0}, {2} = {:.1}
+hunter_rtt_ms_loss = "Mangangaso: {0} - RTT {1}ms, loss {2}%"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}
+hunter_2 = "Mangangaso: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+observer_error = "Error sa tagamasid: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}, {1} = {:.0}, {2} = {:.1}
+observer_rtt_ms_loss = "Tagamasid: {0} - RTT {1}ms, loss {2}%"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}
+observer = "Tagamasid: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+chat_failed = "Nabigo ang chat: {0}"
+# Shown on: PC, Android
+refreshing_lan_hosts = "Nire-refresh ang mga LAN host..."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+connect_failed = "Nabigo ang pagkonekta: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+host_failed = "Nabigo ang pag-host: {0}"
+# Shown on: PC, Android
+left_session = "Umalis sa sesyon."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+start_hunt_failed = "Nabigo ang pagsisimula ng pangangaso: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+hunter_is_ready = "handa na ang mangangaso na si {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+hunter_is_not_ready = "hindi pa handa ang mangangaso na si {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+ready_failed = "Nabigo ang paghanda: {0}"
+# Shown on: PC, Android
+multiplayer = "MULTIPLAYER"
+# Shown on: PC, Android
+join_lan = "SUMALI / LAN"
+# Shown on: PC, Android
+host = "HOST"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:.0}, {2} = {:.0}
+ms = "{0} ({1}ms {2}%)"
+# Shown on: PC, Android
+invalid_address_expected_ip_or_ip_po = "Di-wastong address (inaasahan ay IP o IP:PORT)."
+# Shown on: PC, Android
+lan_sessions = "MGA SESYON SA LAN"
+# Shown on: PC, Android
+refresh = "I-REFRESH"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}, {4} = {:}
+text = "{0}  |  {1}  |  {2}/{3}  |  {4}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+incompatible_host_protocol = "Hindi tugmang host (protocol {0})"
+# Shown on: PC, Android
+no_lan_hosts_found_yet = "Wala pang nahanap na LAN host."
+# Shown on: PC, Android
+address = "ADDRESS"
+# Shown on: PC, Android
+password = "PASSWORD"
+# Shown on: PC, Android
+join_hunt = "SUMALI"
+# Shown on: PC, Android
+observe = "MAGMASID"
+# Shown on: PC, Android
+session_name = "PANGALAN NG SESYON"
+# Shown on: PC, Android
+udp_port = "UDP PORT"
+# Shown on: PC, Android
+start_host = "SIMULAN ANG HOST"
+# Shown on: PC, Android
+session_lobby = "LOBBY NG SESYON"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+hunters = "MGA MANGANGASO ({0})"
+# Shown on: PC, Android
+ready = "[HANDA]"
+# Shown on: PC, Android
+text_2 = "[...]"
+# Shown on: PC, Android
+chat = "CHAT"
+# Shown on: PC, Android
+start_hunt = "SIMULAN"
+# Shown on: PC, Android
+ready_on = "HANDA (ON)"
+# Shown on: PC, Android
+ready_2 = "HANDA"
+# Shown on: PC, Android
+waiting = "NAGHIHINTAY"
+# Shown on: PC, Android
+leave = "UMALIS"
+# Shown on: PC, Android
+tap = "I-tap"
+# Shown on: PC, Android
+press = "Pindutin"
+# Shown on: PC, Android
+# Arguments: {0} = {press:}, {1} = {:}
+press_again_to = "{0} ulit upang {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+failed_e = "Nabigo: {0}"
+# Shown on: PC, Android
+kick = "ipaalis"
+# Shown on: PC, Android
+ban = "i-ban"
+# Shown on: PC, Android
+players = "MGA MANGANGASO"
+# Shown on: PC, Android
+players_f6_close_pgup_pgdn_f7_mu = "MGA MANGANGASO (F6 isara, PgUp/PgDn, F7 mute, F8 ipaalis, F9 i-ban)"
+# Shown on: PC, Android
+no_other_players = "Walang ibang mangangaso"
+# Shown on: PC, Android
+unmute = "I-UNMUTE"
+# Shown on: PC, Android
+mute = "I-MUTE"
+# Shown on: PC, Android
+kick_2 = "IPAALIS"
+# Shown on: PC, Android
+ban_2 = "I-BAN"
+# Shown on: PC, Android
+sure = "SIGURADO?"
+# Shown on: PC, Android
+supply_bag_collected_ammunition = "Nakuha ang supply bag: napunan ang bala"
+# Shown on: PC, Android
+supply_drop_called_walk_to_the_b = "Tinawag ang supply drop: maglakad papunta sa bag"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+no_supply_drop_e = "Walang supply drop: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {cells:}
+evacuation_only_at_an_extraction = "Sa extraction point lang pwedeng lumikas ({0} cell ang layo)"
+# Shown on: PC, Android
+a_creature = "isang nilalang"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+supply_bag_0_cells = "Supply bag: {0} cell"
+# Shown on: PC, Android
+evacuated_waiting_for_the_others = "NALIKAS - naghihintay sa iba (i-tap: umalis)"
+# Shown on: PC, Android
+evacuated_waiting_for_the_others_2 = "NALIKAS - naghihintay sa iba (Enter: umalis)"
+# Shown on: PC, Android
+scoreboard_f2_close = "SCOREBOARD (F2: isara)"
+# Shown on: PC, Android
+tap_2 = "i-tap"
+# Shown on: PC, Android
+enter = "Enter"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {leave:}
+hunt_over_leave_leave = "TAPOS NA - {0} ({1}) - {2}: umalis"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+winner = "Nanalo: {0}"
+# Shown on: PC, Android
+# width limit
+player = "MNGNGSO"
+# Shown on: PC, Android
+# width limit
+score = "ISKOR"
+# Shown on: PC, Android
+# width limit
+trophies = "TROPEO"
+# Shown on: PC, Android
+# width limit
+ping = "PING"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+watching_name_or_tap_left_right = "Pinapanood si {0}   ,  .  o i-tap kaliwa / kanan: lumipat"
+# Shown on: PC, Android
+no_one_left_to_watch = "Wala nang natitirang mapanood"
+# Shown on: PC, Android
+net = "NET!"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+the_helicopter_is_not_back_yet_s = "hindi pa bumabalik ang helicopter ({0} s)"
+# Shown on: PC, Android
+observers_cannot_call_supplies = "hindi makatawag ng supply ang tagamasid"
+# Shown on: PC, Android
+only_the_host_moderates = "host lamang ang nagmo-moderate"
+# Shown on: PC, Android
+host_session_closed = "Isinara ang sesyon ng host"
+sessions_refuse_mods_and_add = "tinatanggihan ng sesyon ang mga mod at add-on"
+sessions_refuse_script_mods = "tinatanggihan ng sesyon ang mga script mod"
+sessions_refuse_balance_files = "tinatanggihan ng sesyon ang mga balance file"
+# Shown on: PC, Android
+you = "Ikaw"
+# Shown on: PC, Android
+verb_darted = "nag-dart"
+# Shown on: PC, Android
+verb_killed = "pumatay"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {verb:}, {2} = {:}, {3} = {:}
+kill_line = "{0} {1} {2} (+{3})"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+killed_by_creature = "Napatay si {0} ng isang nilalang"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+evacuating = "Lumilikas si {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+evacuated = "Nalikasan na si {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+died = "Namatay si {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+called_call = "Tumawag si {0} ng {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+called_supply_drop = "Tumawag si {0} ng supply drop"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+supply_picked_up = "Nakuha ni {0} ang supply bag"
+# Shown on: PC, Android
+body_collected = "Kinukuha ang isang katawan"
+# Shown on: PC, Android
+reason_host_ended = "Tinapos ng host ang pangangaso"
+# Shown on: PC, Android
+reason_time_up = "Tapos na ang oras"
+# Shown on: PC, Android
+reason_no_hunter = "Walang natirang mangangaso"
+# Shown on: PC, Android
+# Arguments: {0} = {id:}
+mismatch_dinosaur = "dinosaur {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {id:}, {1} = {mine:}
+mismatch_weapon_yours = "sandata {0} (sa iyo: {1})"
+# Shown on: PC, Android
+# Arguments: {0} = {id:}
+mismatch_weapon = "sandata {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {more:}
+mismatch_more = " at {0} pa"
+# Shown on: PC, Android
+# Arguments: {0} = {shown:}, {1} = {more:}
+recipe_mismatch = "Iba ang recipe sa host: {0}{1}. Gamitin ang recipe ng host para makasali."
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_muted = "Naka-mute si {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_unmuted = "Naka-unmute si {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_kicked = "Pinaalis si {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_banned = "Na-ban si {0}"
+# Shown on: PC, Android
+join_refused_mod_policy = "hindi makasali sa sesyon dahil sa patakaran sa mod"
+# Shown on: PC, Android
+# Arguments: {0} = {player:}
+hunter_fallback_name = "Mangangaso {0}"
+# Shown on: PC, Android
+system_sender = "PAUNAWA"
+# Shown on: PC, Android
+observer_mode = "Mode"
+
+[settings]
+# Shown on: PC, Android, 3DS, Wii U
+language = "Wika"
+# Shown on: PC, Android, 3DS, Wii U. Under the language row; the row applies at the next start.
+language_restart = "Gagana sa susunod na pagbukas ng laro."
+# Shown on: PC, Android
+aggressiveness = "Pagka-agresibo"
+# Shown on: PC, Android, 3DS
+density = "Dami"
+# Shown on: PC, Android, 3DS
+sensitivity = "Sensitibidad"
+# Shown on: PC, Android
+measurement = "Sukat"
+# Shown on: PC, Android, Wii U
+metric = "Metriko"
+# Shown on: PC, Android
+us = "US"
+blood = "Dugo"
+# Shown on: PC, Android
+death_animation = "Animasyon ng pagkamatay"
+# Shown on: PC, Android, Wii U
+all_dinos_huntable = "Lahat ng dino mahuhuli"
+# Shown on: PC, Android
+allow_all_dinos_to_be_trophies = "Lahat ng dino gawing tropeo"
+# Shown on: PC, Android
+total_number_of_secret_dinos_on_map = "Walang lisensya/sikreto sa mapa"
+# Shown on: PC, Android
+dynamic_time = "Nagbabagong oras"
+# Shown on: PC, Android
+pitch_black_night = "Sobrang dilim na gabi"
+# Shown on: PC, Android
+map_puts_the_gun_away = "Mapa: itago ang baril"
+multi_ammo = "Multi bala"
+# Shown on: PC, Android, Wii U
+advanced_observer_mode = "Advanced na observer mode"
+# Shown on: PC, Android
+water_animals_on_radar = "Hayop sa tubig sa radar"
+# Shown on: PC, Android, Wii U
+show_secret_dinosaurs_on_radar = "Walang lisensya/sikreto sa radar"
+# Shown on: PC, Android
+fire_reloads_when_empty = "Putok: mag-reload kung walang laman"
+# Shown on: PC, Android
+pause_weapon_call_pickers = "I-pause sa pagpili ng armas/tawag"
+# Shown on: PC, Android
+remember_last_hunt = "Tandaan ang huling pangangaso"
+# Shown on: PC, Android
+hide_hud_menu_only = "Itago ang HUD (menu lang)"
+# Shown on: PC, Android
+crosshair_dot = "Tuldok ng crosshair"
+# Shown on: PC, Android
+kill_confirmation = "Pagpakita ng tropeo"
+# Shown on: PC, Android
+disable_tranq_notice = "Itago ang tatak ng tranq"
+# Shown on: Android
+high_end_view_experimental = "High-end na tanaw (eksperimental)"
+# Shown on: PC
+high_end_view = "High-end na tanaw"
+# Shown on: PC, Android
+modern_graphics = "Modernong grapiko"
+# Shown on: PC, Android
+benchmark = "Benchmark"
+# Shown on: PC, Android
+n_3d_shadows = "Mga anino na 3D"
+# Shown on: Android
+resolution = "Resolusyon"
+# Shown on: PC, Android
+view_range = "Layo ng tanaw"
+# Shown on: PC, Android
+render_distance = "Layo ng render"
+# Shown on: PC, Android
+brightness = "Liwanag"
+# Shown on: PC, Android
+foliage_distance = "Layo ng dahon"
+# Shown on: PC, Android
+mobile_radar = "Mobile radar"
+# Shown on: PC, Android
+map_where_you_look = "Mapa: direksyon ng tingin"
+# Shown on: PC, Android
+map_zoom_pan = "Mapa: zoom / pan"
+# Shown on: PC, Android
+teleport_map = "Teleport (mapa)"
+# Shown on: PC, Android
+pretty_underwater_view = "Magandang tanaw sa ilalim ng tubig"
+# Shown on: PC, Android
+original_underwater_fog = "Orihinal na hamog sa tubig"
+# Shown on: PC, Android
+classic_texture_filter = "Klasikong texture filter"
+# Shown on: PC, Android
+off = "Patay"
+# Shown on: PC, Android
+on = "Bukas"
+# Shown on: PC, Android
+bounded_fleeing = "Limitadong pagtakbo"
+# Shown on: PC, Android
+animated_waves = "Gumagalaw na alon"
+# Shown on: PC, Android
+water_depth_tint = "Kulay ng lalim ng tubig"
+# Shown on: PC, Android
+sun_and_moon_glow = "Ningning ng araw at buwan"
+# Shown on: PC, Android
+pretty_water = "Magandang tubig"
+# Shown on: PC, Android
+sun_through_fog = "Araw sa hamog"
+# Shown on: PC, Android
+desaturated_night = "Maputlang gabi"
+# Shown on: PC, Android
+underwater_effects = "Epekto sa ilalim ng tubig"
+# Shown on: PC, Android
+mouse_sensitivity = "Sensitibidad ng mouse"
+# Shown on: PC, Android
+reverse_mouse = "Baliktarin ang mouse"
+# Shown on: PC, Android, Wii U
+button_hints = "Mga pahiwatig ng pindutan"
+# Shown on: PC, Android
+controls = "Mga kontrol"
+# Shown on: PC, Android
+forward = "Abante"
+# Shown on: PC, Android
+backward = "Atras"
+# Shown on: PC, Android
+look_up = "Tingin sa taas"
+# Shown on: PC, Android
+look_down = "Tingin sa baba"
+# Shown on: PC, Android
+turn_left = "Liko pakaliwa"
+# Shown on: PC, Android
+turn_right = "Liko pakanan"
+# Shown on: PC, Android
+fire = "Putok"
+# Shown on: PC, Android
+get_weapon = "Kunin ang armas"
+# Shown on: PC, Android
+step_left = "Hakbang pakaliwa"
+# Shown on: PC, Android
+step_right = "Hakbang pakanan"
+# Shown on: PC, Android
+strafe = "Strafe"
+# Shown on: PC, Android
+jump = "Talon"
+# Shown on: PC, Android
+run = "Takbo"
+# Shown on: PC, Android
+crouch = "Yuko"
+# Shown on: PC, Android
+call = "Tawag"
+# Shown on: PC, Android
+change_call = "Palit tawag"
+# Shown on: PC, Android
+binoculars = "Binokular"
+# Shown on: PC
+hide_hud = "Itago ang HUD"
+# Shown on: PC
+dismiss_kill_card = "Alisin ang card ng tropeo"
+# Shown on: PC
+flashlight_beam = "Sinag ng flashlight"
+# Shown on: PC
+swap_ammo_stop_time = "Palit bala / ihinto ang oras"
+# Shown on: PC
+fly_observer = "Lipad (observer)"
+# Shown on: PC
+reload_rack = "Reload / Kasa"
+# Shown on: PC
+map = "Mapa"
+# Shown on: PC
+call_ship_escape = "Tawagin ang barko / Takas"
+# Shown on: PC
+dodge_knife = "Iwas (kutsilyo)"
+# Shown on: PC, Android
+off_selected_dinos_only = "Patay (napiling dino lang)"
+# Shown on: Android
+get_game_from_pc = "Kunin ang laro sa PC"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+click_again_remove = "I-click muli: alisin ang {0}"
+# Shown on: PC, Android
+remove_unlocked_trophies = "Alisin ang bukas na tropeo"
+# Shown on: PC, Android
+press_a_button = "pumindot ng pindutan..."
+# Shown on: PC, Android
+press_a_key = "pumindot ng key..."
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+click_again_to_start = "I-click muli para simulan: {0}"
+# Shown on: PC, Android
+game = "LARO"
+# Shown on: PC, Android
+controls_2 = "MGA KONTROL"
+# Shown on: PC, Android
+video = "VIDEO"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {count:}
+text = "{0}: {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {pct:}
+text_2 = "{0}: {1}%"
+# Shown on: PC, Android
+click_again_to_start_2 = "I-click muli para simulan"
+# Shown on: PC, Android
+press_a_button_2 = "Pumindot ng pindutan..."
+# Shown on: PC, Android
+press_a_key_2 = "Pumindot ng key..."
+# Shown on: PC, Android
+reset_to_defaults = "[IBALIK SA DEFAULT]"
+# Shown on: PC, Android
+keyboard_bind_keys_controller_choose = "Keyboard: itakda ang keys. Controller: piliin ang gamit ng bawat pindutan."
+# Shown on: PC, Android
+how_readily_the_animals_attack = "Gaano kabilis umatake ang mga hayop."
+# Shown on: PC, Android
+how_many_animals_a_hunt_puts_on_the = "Gaano karaming hayop ang ilalagay sa mapa."
+# Shown on: PC, Android
+how_fast_the_view_turns_in_a_hunt = "Gaano kabilis umikot ang tanaw sa pangangaso."
+# Shown on: PC, Android
+metric_or_us_units_for_lengths_and_w = "Metriko o US na yunit para sa haba at bigat."
+# Shown on: PC, Android
+blood_sprays_and_trails = "Talsik at bakas ng dugo."
+# Shown on: PC, Android
+the_camera_around_a_dead_hunter_off = "Kamera sa paligid ng patay na mangangaso; patay: itim na screen."
+# Shown on: PC, Android
+a_kill_of_a_land_ambient_with_a_trop = "Ang hayop sa lupa na may puwesto ng tropeo ay ituturing na tropeo. Mananatili ang naitago."
+# Shown on: PC, Android
+lists_roaming_add_on_animals_in_the = "Inililista ang mga add-on na hayop sa paghahanda ng pangangaso."
+# Shown on: PC, Android
+unpicked_huntable_animals_on_the_map = "Walang lisensya/sikretong dino sa mapa; 0: wala."
+# Shown on: PC, Android
+a_day_and_night_cycle_in_the_hunt_wi = "Siklo ng araw at gabi sa pangangaso, may gamit pang-gabi."
+# Shown on: PC, Android
+without_night_vision_the_night_is_ne = "Kung walang night vision, halos itim ang gabi."
+# Shown on: PC, Android
+opening_the_map_holsters_the_weapon = "Ang pagbukas ng mapa ay itinatago muna ang armas."
+# Shown on: PC, Android
+with_the_tranquilizer_asks_for_half = "Sa tranquilizer, tinatanong kung kalahati o buong dart."
+# Shown on: PC, Android
+observing_teleport_fly_and_stop_time = "Pagmamasid: teleport, lipad at paghinto ng oras."
+# Shown on: PC, Android
+fish_and_mosasaurus_kinds_show_on_th = "Makikita sa radar ang mga isda at uri ng Mosasaurus."
+# Shown on: PC, Android
+off_default_the_original_s_radar_on = "Patay (default): orihinal na radar. Bukas: asul ang hindi minarkahang mahuhuling hayop."
+# Shown on: PC, Android
+on_the_night_time_survival_this_game = "Bukas: survival sa gabi ng larong ito. Patay: nakatago."
+# Shown on: PC, Android
+fire_reloads_an_empty_weapon_that_ne = "Nagre-reload ang putok ng walang lamang armas na kailangan i-reload."
+# Shown on: PC, Android
+the_aim_drifts_as_in_the_pc_game_ctr = "Gumagalaw ang asinta tulad sa PC; Ctrl o stick click para pigilan ang hininga."
+# Shown on: PC, Android
+off_bullet_pictures_on_a_count_both = "Patay: larawan ng bala; bukas: bilang. Pareho sa itaas kaliwa."
+# Shown on: PC, Android
+hides_the_radar_ammunition_hints_and = "Itinatago ang radar, bala, pahiwatig at mensahe. Esc (o menu tab) ay nagbubukas pa rin ng menu."
+# Shown on: PC, Android
+what_a_kill_shows_in_a_hunt_nothing = "Pagpakita ng tropeo: wala, abiso (puntos/layo, 6s), o plake (20s). C o tap para alisin."
+# Shown on: PC, Android
+leaves_the_red_tranquilized_stamp_of = "Itinatago ang pulang tatak na Tranquilized sa plake ng tropeo."
+# Shown on: PC, Android
+a_small_dot_at_the_middle_of_the_vie = "Maliit na tuldok sa gitna ng tanaw. Itinatago kasama ng HUD."
+# Shown on: PC, Android
+mirrors_the_touch_controls_for_the_l = "Binabaliktad ang touch controls para sa kaliwang kamay."
+# Shown on: PC, Android
+left_the_button_replaces_binoculars = "Kaliwa: pinapalitan ang binokular. Tap ibaba: mabilis na tap ay pumuputok. Sa armas: nasa tabi ng armas."
+# Shown on: PC, Android
+a_quick_tap_on_the_look_area_jumps = "Mabilis na tap sa lugar ng tingin para tumalon."
+# Shown on: PC, Android
+how_fast_a_finger_drag_turns_the_vie = "Gaano kabilis umikot ang tanaw sa pag-drag ng daliri; gitna ang default."
+# Shown on: PC, Android
+inverts_the_touch_look_on_top_of_rev = "Binabaliktad ang touch look, bukod pa sa Baliktarin ang mouse."
+# Shown on: PC, Android
+the_drawn_touch_buttons_colour_dhc_o = "Kulay ng touch buttons: sundin ang DHC OS, o pumili ng sarili. Gagana sa susunod na pangangaso."
+# Shown on: PC, Android
+the_hunt_waits_while_a_picker_is_ope = "Naghihintay ang pangangaso habang bukas ang pipilian."
+# Shown on: PC, Android
+the_hunt_setup_starts_from_the_last = "Nagsisimula ang pangangaso mula sa huling mga pinili."
+# Shown on: PC, Android
+how_far_the_hunt_s_view_reaches_befo = "Gaano kalayo ang tanaw bago ang hamog."
+# Shown on: PC, Android
+extends_drawing_past_the_original_vi = "Pinapalayo ang pagguhit lagpas sa orihinal na layo ng tanaw."
+# Shown on: PC, Android
+the_hunt_s_brightness = "Liwanag ng pangangaso."
+# Shown on: PC, Android
+how_far_trees_and_rocks_are_drawn_as = "Gaano kalayo iginuguhit ang mga puno at bato bilang modelo."
+# Shown on: PC, Android
+the_map_in_the_mobile_game_s_style = "Ang mapa sa istilo ng larong mobile."
+# Shown on: PC, Android
+the_map_shows_which_way_you_face = "Ipinapakita ng mapa kung saan ka nakaharap."
+# Shown on: PC, Android
+zoom_the_map_with_the_wheel_drag_to = "I-zoom ang mapa gamit ang wheel, i-drag para igalaw."
+# Shown on: PC, Android
+travel_to_a_marker_on_the_map_with_a = "Maglakbay sa marka sa mapa, may cooldown."
+# Shown on: PC, Android
+the_whole_map_in_view_for_faster_mac = "Buong mapa ang kita; para sa mas mabilis na device."
+# Shown on: PC, Android
+fog_and_tint_in_the_water_s_colour_u = "Hamog at kulay ng tubig kapag nasa ilalim."
+# Shown on: PC, Android
+underwater_fog_thickens_with_depth_a = "Kumakapal ang hamog sa ilalim ng tubig habang lumalalim, tulad ng orihinal."
+# Shown on: PC, Android
+sharp_unfiltered_textures_as_softwar = "Matalas at hindi na-filter na texture, tulad ng software rendering."
+# Shown on: PC, Android
+animals_cast_shadows_on_the_ground = "Naglalagay ng anino ang mga hayop sa lupa."
+# Shown on: PC, Android
+scared_animals_stay_inside_the_map_a = "Nananatili sa loob ng mapa ang takot na hayop at hihinto agad."
+# Shown on: Android
+lower_draws_fewer_pixels_and_runs_fa = "Mas mababa: mas kaunting pixel at mas mabilis."
+# Shown on: PC, Android
+optional_looks_each_off_by_default = "Opsyonal na itsura, nakapatay lahat bilang default."
+# Shown on: PC, Android
+a_swell_on_open_water = "Pag-alon sa malawak na tubig."
+# Shown on: PC, Android
+under_water_colours_darken_with_dept = "Dumidilim ang mga kulay sa ilalim ng tubig habang lumalalim."
+# Shown on: PC, Android
+halos_around_the_sun_and_moon = "Sinag sa paligid ng araw at buwan."
+# Shown on: PC, Android
+the_water_mirrors_the_world_costs_fr = "Sinasalamin ng tubig ang mundo; nakakababa ng frame rate."
+# Shown on: PC, Android
+fog_glows_towards_the_sun = "Nagliliwanag ang hamog patungo sa araw."
+# Shown on: PC, Android
+a_greyer_darker_night_without_night = "Mas abo at madilim na gabi nang walang night vision."
+# Shown on: PC, Android
+a_blue_underwater_view = "Asul na tanaw sa ilalim ng tubig."
+# Shown on: PC, Android
+how_fast_the_mouse_turns_the_view = "Gaano kabilis umikot ang tanaw gamit ang mouse."
+# Shown on: PC, Android
+inverts_the_mouse_s_up_and_down = "Binabaliktad ang taas at baba ng mouse."
+# Shown on: PC, Android
+shows_the_buttons_in_the_hunt_and_th = "Ipinapakita ang mga pindutan sa pangangaso at paghahanda."
+# Shown on: PC, Android
+no_unlocked_trophies_in_the_room = "Walang bukas na tropeo sa kuwarto."
+# Shown on: PC, Android
+removes_the_1_unlocked_trophy_after = "Aalisin ang 1 bukas na tropeo (kailangan muna ng kumpirmasyon)."
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+removes_the_unlocked_trophies_after = "Aalisin ang {0} bukas na tropeo (kailangan muna ng kumpirmasyon)."
+# Shown on: PC, Android
+one_map_at_day_dawn_and_night_about = "Isang mapa sa araw, bukang-liwayway at gabi, mga 1 minuto. Pindutin nang dalawang beses."
+# Shown on: PC, Android
+three_maps_at_day_dawn_and_night_abo = "Tatlong mapa sa araw, bukang-liwayway at gabi, mga 5 minuto. Pindutin nang dalawang beses."
+# Shown on: PC, Android
+# Arguments: {0} = {action:}
+select_then_press_the_controller_but = "{0}: piliin, tapos pindutin ang gagamiting button sa controller."
+# Shown on: PC, Android
+# Arguments: {0} = {action:}
+select_then_press_the_new_key_or_mou = "{0}: piliin, tapos pindutin ang bagong key o button ng mouse."
+# Shown on: PC, Android
+system_options = "MGA OPSYON NG SISTEMA"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tabs_d_pad_move_left_righ = "[B] BALIK  [L]/[R] TABS  D-PAD GALAW, KALIWA/KANAN PALIT  [A] PILI"
+# Shown on: PC, Android
+# width limit
+esc_back_1_4_tab_tabs_arrows_move_an = "[ESC] BALIK  1-4 / TAB: TABS  ARROWS GALAW AT PALIT  ENTER PILI"
+# Shown on: PC, Android
+remove_unlocked_trophies_2 = "ALISIN ANG BUKAS NA TROPEO"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+trophies_to_remove = "MGA TROPEONG AALISIN: {0}"
+# Shown on: PC, Android
+locked_trophies_stay_this_cannot_be = "Mananatili ang naka-lock na tropeo. Hindi na ito mababawi."
+# Shown on: PC, Android
+y_remove = "[Y] ALISIN"
+# Shown on: PC, Android
+n_keep = "[N] ITAGO"
+# Shown on: PC, Android
+tap_again = "I-tap muli"
+# Shown on: PC, Android
+press_again = "Pindutin muli"
+# Shown on: Android
+download_a_game_from_the_pc_launcher = "Mag-download ng laro mula sa PC launcher sa iyong network."
+# Shown on: PC, Android
+press_a_button_3 = "PUMINDOT NG PINDUTAN"
+# Shown on: PC, Android
+press_a_key_3 = "PUMINDOT NG KEY"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+for = "PARA SA: {0}"
+# Shown on: PC, Android
+on_the_controller = "Sa controller."
+# Shown on: PC, Android
+a_mouse_button_works_too = "Puwede rin ang button ng mouse."
+# Shown on: PC, Android
+cancel = "KANSELAHIN"
+# Shown on: PC, Android
+tap_cancel = "I-TAP PARA KANSELAHIN"
+# Shown on: PC, Android
+b_cancels = "[B] KANSELA"
+# Shown on: PC, Android
+esc_cancels = "ESC KANSELA"
+# Shown on: PC, Android
+hunt = "PANGANGASO"
+# Shown on: PC, Android
+dhc_os = "DHC OS"
+# Shown on: PC, Android
+the_settings_could_not_open = "Hindi mabuksan ang mga setting."
+# Shown on: PC, Android
+touch_lefty_layout = "Touch: pang-kaliwa"
+# Shown on: PC, Android
+touch_fire_button = "Touch: pindutan ng putok"
+# Shown on: PC, Android
+touch_tap_to_jump = "Touch: tap para tumalon"
+# Shown on: PC, Android
+touch_look_speed = "Touch: bilis ng tingin"
+# Shown on: PC, Android
+touch_invert_look = "Touch: baliktarin ang tingin"
+# Shown on: PC, Android
+touch_button_colour = "Touch: kulay ng pindutan"
+# Shown on: PC, Android, Wii U
+dhc_os_colour = "Kulay ng DHC OS"
+# Shown on: PC, Android
+green = "Berde"
+# Shown on: PC, Android
+orange = "Kahel"
+# Shown on: PC, Android
+red = "Pula"
+# Shown on: PC, Android
+purple = "Lila"
+# Shown on: PC, Android
+blue = "Asul"
+# Shown on: PC, Android
+left = "Kaliwa"
+# Shown on: PC, Android
+tap_lower_screen = "Tap sa ibabang screen"
+# Shown on: PC, Android
+on_weapon = "Sa armas"
+# Shown on: PC, Android
+up_and_down = "Taas at baba"
+# Shown on: PC, Android
+left_and_right = "Kaliwa at kanan"
+# Shown on: PC, Android
+both = "Pareho"
+# Shown on: PC, Android
+keyboard = "Keyboard"
+# Shown on: PC, Android
+controller = "Controller"
+# Shown on: PC, Android
+none = "Wala"
+# Shown on: PC, Android
+kill_notice = "Abiso ng tropeo"
+# Shown on: PC, Android
+trophy_plaque = "Plake ng tropeo"
+# Shown on: PC, Android
+low = "Mababa"
+# Shown on: PC, Android
+standard = "Karaniwan"
+# Shown on: PC, Android
+high = "Mataas"
+# Shown on: PC, Android, 3DS
+shadows = "Mga anino"
+# Shown on: PC, Android
+resolution_scale = "Laki ng resolusyon"
+# Shown on: PC, Android
+high_end_view_2 = "High end na tanaw"
+# Shown on: PC, Android
+overhauled_graphics = "Pinagandang grapiko"
+# Shown on: 3DS
+tab_game = "Laro"
+# Shown on: 3DS
+tab_hunt = "Huli"
+# Shown on: 3DS
+tab_system = "Sistema"
+# Shown on: 3DS
+game_aggressive = "Agresibo"
+# Shown on: 3DS
+toggle_death_anim = "Anim. pagkamatay"
+# Shown on: 3DS
+toggle_mobile_map = "Mobile mapa"
+# Shown on: 3DS, Wii U
+toggle_teleport = "Teleport"
+# Shown on: 3DS
+toggle_hints = "Pahiwatig"
+# Shown on: 3DS
+toggle_dhc_terminal = "DHC terminal"
+# Shown on: 3DS
+toggle_all_dinos = "Lahat ng dino"
+# Shown on: 3DS
+# width limit
+toggle_secret_radar = "W. lis./sikreto"
+# Shown on: 3DS
+toggle_test_points = "Test points"
+# Shown on: 3DS
+toggle_adv_observer = "Adv observer"
+# Shown on: 3DS
+focus_stealth_crouch = "Tahimik na yuko: galaw ng 3DS pang-asinta"
+# Shown on: 3DS
+focus_shadows_on = "Simpleng anino sa ilalim ng hayop"
+# Shown on: 3DS
+focus_shadows_off = "Walang anino sa ilalim ng hayop"
+# Shown on: 3DS, Wii U
+shadows_ask_title = "Ipakita ang anino"
+# Shown on: 3DS
+shadows_ask_warn_1 = "Maaaring magpabagal"
+# Shown on: 3DS
+shadows_ask_warn_2 = "sa malalaking modded na laro."
+# Shown on: 3DS
+shadows_ask_continue = "Ituloy?"
+# Shown on: 3DS
+ask_yes = "A: Oo"
+# Shown on: 3DS
+ask_no = "B: Hindi"
+# Shown on: 3DS
+focus_teleport = "I-tap ang mapa; 5 s, tapos 1 minuto"
+# Shown on: 3DS
+focus_dhc_terminal = "DHC OS terminal: L/R pahina, A pili"
+# Shown on: 3DS
+focus_dhc_hexagon = "Ang hexagon na menu"
+# Shown on: 3DS
+focus_tranq = "Tanong ng tranq: kalahati o puro dart"
+# Shown on: 3DS
+focus_observe = "Observer: teleport, lipad, hinto ng oras"
+# Shown on: 3DS
+# width limit
+focus_test_points = "Test: unli puntos (ligtas ang save)"
+# Shown on: 3DS
+focus_points = "Puntos: iskor ng mangangaso"
+# Shown on: 3DS
+focus_secret_radar = "W. lis./sikreto sa radar: asul"
+# Shown on: 3DS
+# width limit
+focus_radar_original = "Orihinal na radar: markadong hayop lang"
+# Shown on: 3DS
+focus_all_dinos = "Nasa listahan ang add-on na hayop"
+# Shown on: 3DS
+focus_all_dinos_maps = "Add-on na hayop: sa sariling mapa"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+crouch_value = "Yuko: {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+gyro_value = "Gyro aim: {0}%"
+# Shown on: 3DS
+# Arguments: {0} = {name:}
+colour_value = "Kulay: {0}"
+# Shown on: 3DS
+value_on = "BUKAS"
+# Shown on: 3DS
+value_off = "PATAY"
+# Shown on: 3DS
+# Arguments: {0} = {unlocked:}
+clear_again = "Muli: alisin {0}"
+# Shown on: 3DS
+clear_trophies = "Alisin tropeo"
+# Shown on: 3DS
+dpad_tabs = "D-Pad: tabs"
+# Shown on: 3DS
+help_game_opts = "Agresibo / Dami / Sensitibidad: tulad sa"
+# Shown on: 3DS
+help_crouch = "Yuko: ZL (New 3DS); Diin L (tap L talon);"
+# Shown on: 3DS
+help_gyro = "Gyro aim: layo ng asinta sa ikot ng 3DS"
+# Shown on: 3DS
+help_blood = "Dugo / Animasyon ng pagkamatay"
+# Shown on: 3DS
+help_mobile_map = "Mobile mapa: istilo ng mapa sa phone"
+# Shown on: 3DS
+help_teleport = "Teleport: i-tap ang mapa sa pangangaso"
+# Shown on: 3DS
+help_multi_ammo = "Multi bala: bala at tranquilizer darts"
+# Shown on: 3DS
+help_adv_observer = "Adv observer: teleport, lipad, hinto oras"
+# Shown on: 3DS
+help_hints = "Pahiwatig: mga kontrol sa pangangaso"
+# Shown on: 3DS
+help_all_dinos = "Lahat ng dino: nakalista ang mga add-on"
+# Shown on: 3DS
+help_run_speed = "Bilis ng takbo, ambient, 3DS friendly,"
+# Shown on: 3DS
+help_stealth = "stealth at pagtakbo ay itinatakda bago"
+# Shown on: 3DS
+help_hunt_page = "ang pangangaso, sa pahina ng opsyon."
+# Shown on: 3DS
+help_dhc = "DHC: itsura ng DinoHunt Corp terminal"
+# Shown on: 3DS
+help_shadows = "Anino: simpleng anino sa ilalim ng hayop;"
+# Shown on: 3DS
+help_test_points = "Test points: unli puntos; sariling save"
+# Shown on: 3DS
+help_clear_trophies = "Alisin tropeo: i-tap nang 2x para alisin"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+focus_ambient_max = "Kaya ng memory, hanggang {0}"
+# Shown on: 3DS
+focus_ambient_off = "Walang ambient na hayop"
+# Shown on: 3DS
+focus_notice_near = "Mas malapit ka mapansin ng hayop"
+# Shown on: 3DS
+focus_see_full = "Kita ka ng hayop hanggang 76 cells"
+# Shown on: 3DS
+focus_sprites_on = "Puno bilang flat sprite: mas mabilis"
+# Shown on: 3DS
+focus_sprites_off = "Puno bilang modelo sa malapit"
+# Shown on: 3DS
+# width limit
+focus_flee_map = "Manatili sa mapa ang takot (eksp.)"
+# Shown on: 3DS
+focus_flee_original = "Tumatakbo ang hayop tulad sa orihinal"
+# Shown on: 3DS
+focus_crouch_toggle = "Toggle yuko; ikot ng 3DS pang-asinta"
+# Shown on: 3DS
+focus_crouch_held = "Yuko habang nakadiin"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+not_saved = "hindi na-save ang setting: {0}"
+# Shown on: 3DS
+crouch_zl = "ZL"
+# Shown on: 3DS
+crouch_hold_l = "Diin L"
+# Shown on: 3DS
+crouch_dpad_up = "D-Pad Taas"
+# Shown on: Wii U
+header = "Mga Setting"
+# Shown on: Wii U
+run_speed = "Bilis ng takbo ng dino"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+run_speed_value = "<  {0}%  >"
+# Shown on: Wii U
+# width limit
+run_speed_desc = "Pinapabagal ang lahat ng uri nang pantay. 100% ang orihinal."
+# Shown on: Wii U
+ambient = "Mga ambient na hayop"
+# Shown on: Wii U
+ambient_desc = "Maliliit na hayop na walang puntos."
+# Shown on: Wii U
+dynamic_time_2 = "Nagbabagong oras (eksp.)"
+# Shown on: Wii U
+# width limit
+dynamic_time_desc = "Araw sa gabi: 30 min; gabi sa araw: 30 min. Tinatayang ilaw."
+# Shown on: Wii U
+blood_desc = "Talsik ng dugo at bakas ng sugatang hayop."
+# Shown on: Wii U
+death_camera = "Kamera sa pagkamatay"
+# Shown on: Wii U
+death_camera_desc = "Patay: diretso sa restart screen kapag namatay ka."
+# Shown on: Wii U
+units = "Paglalarawan ng hayop"
+# Shown on: Wii U
+units_us = "US yunit"
+# Shown on: Wii U
+units_desc = "Laki at bigat sa paglalarawan ng mga hayop."
+# Shown on: Wii U
+map_look = "Itsura ng mapa"
+# Shown on: Wii U
+map_mobile = "Mobile"
+# Shown on: Wii U
+map_original = "Orihinal"
+# Shown on: Wii U
+# width limit
+map_look_desc = "Mobile: dilaw na frame, bilog at view cone. Orihinal: tuldok-tuldok na bilog ng PC."
+# Shown on: Wii U
+# width limit
+teleport_desc = "Tap ang mapa sa GamePad, tapos Teleport: 5 s doon, 1 min hintay. Wala sa survival."
+# Shown on: Wii U
+hints_desc = "Mga kontrol ng pangangaso sa ibaba ng TV."
+# Shown on: Wii U
+# width limit
+multi_ammo_desc = "Sa tranquilizer: kalahating bala at darts (D-pad Kaliwa pangpalit), o puro darts."
+# Shown on: Wii U
+# width limit
+advanced_observer_desc = "Observer mode na may unli teleport, lipad (D-pad Kaliwa) at hinto oras (Y)."
+# Shown on: Wii U
+bounded_flee = "Limitadong pagtakbo (eksp.)"
+# Shown on: Wii U
+# width limit
+bounded_flee_desc = "Nasa mapa ang takot na hayop at hihinto pagkatapos ng 24 cells o 20 s. Patay: orihinal."
+# Shown on: Wii U
+dhc_look = "Itsura ng DHC OS"
+# Shown on: Wii U
+# width limit
+dhc_look_desc = "Berdeng kulay ng DinoHunt Corp terminal. Patay: orihinal na kulay ng menu."
+# Shown on: Wii U
+dhc_colour_desc = "Kulay ng DHC OS: berde, kahel, pula, lila o asul."
+# Shown on: Wii U
+logging = "Buksan ang logging"
+# Shown on: Wii U
+# width limit
+logging_desc = "Para sa developer: nagsusulat ng log sa SD card, maaaring magdulot ng stutter."
+# Shown on: Wii U
+# width limit
+shadows_desc = "Anino sa ilalim ng hayop, tulad sa PC. Maaaring magpabagal sa malaking modded na laro."
+# Shown on: Wii U
+# width limit
+secret_radar_desc = "Bukas: asul ang hindi minarkahan at nakatagong hayop. Patay: orihinal na radar."
+# Shown on: Wii U
+all_huntable_desc = "Kasama rin sa listahan ang add-on na nasa sariling mapa lang."
+# Shown on: Wii U
+# width limit
+hint = "A: palit   Kaliwa/Kanan: bilis ng takbo   B: balik (na-save na)"
+# Shown on: Wii U
+shadows_dialog_body = "Maaaring magpabagal sa malalaking modded na laro."
+# Shown on: Wii U
+logging_dialog_title = "Sigurado ka ba?"
+# Shown on: Wii U
+logging_dialog_body = "Para sa mga developer lang."
+# Shown on: Wii U
+logging_dialog_detail = "Nagsusulat ito ng file sa SD card habang naglalaro at maaaring magdulot ng stutter."
+
+[trophy_room]
+weight_tonnes_us = "{0}t"
+weight_tonnes = "{0}T"
+# Shown on: PC, Android
+locked_unlock_it_first = "Naka-lock: i-unlock muna ito"
+# Shown on: PC, Android
+no_free_stand_that_way = "Walang bakanteng puwesto roon"
+# Shown on: PC, Android
+yes = "Oo"
+# Shown on: PC, Android
+no = "Hindi"
+# Shown on: PC, Android
+move = "< Ilipat"
+# Shown on: PC, Android
+move_2 = "Ilipat >"
+# Shown on: PC, Android
+remove = "Alisin"
+# Shown on: PC, Android
+lock = "I-lock"
+# Shown on: PC, Android
+a_yes = "A  Oo"
+# Shown on: PC, Android
+b_no = "B  Hindi"
+# Shown on: PC, Android
+y_yes = "Y  Oo"
+# Shown on: PC, Android
+n_no = "N  Hindi"
+# Shown on: PC, Android
+left_move = "Kaliwa  Ilipat"
+# Shown on: PC, Android
+right_move = "Kanan  Ilipat"
+# Shown on: PC, Android
+x_remove = "X  Alisin"
+# Shown on: PC, Android
+y_lock = "Y  I-lock"
+# Shown on: PC, Android
+move_3 = "[  Ilipat"
+# Shown on: PC, Android
+move_4 = "]  Ilipat"
+# Shown on: PC, Android
+r_remove = "R  Alisin"
+# Shown on: PC, Android
+l_lock = "L  I-lock"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.2}
+n_2_ft = "{0}ft"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.1}
+n_1_ft = "{0}ft"
+# Shown on: PC, Android, Wii U
+locked = "  (naka-lock)"
+# Shown on: PC, Android
+name = "Pangalan: "
+# Shown on: PC, Android
+weight = "Timbang: "
+# Shown on: PC, Android
+length = "Haba: "
+# Shown on: PC, Android
+weapon = "Sandata: "
+# Shown on: PC, Android
+score = "Puntos: "
+# Shown on: PC, Android
+range = "Layo: "
+# Shown on: PC, Android
+area = "Lugar: "
+# Shown on: PC, Android
+date = "Petsa: "
+# Shown on: PC, Android
+time = "Oras: "
+# Shown on: PC, Android
+remove_this_trophy = "Alisin ang tropeong ito?"
+# Shown on: PC, Android
+unlock_this_trophy = "I-unlock ang tropeong ito?"
+# Shown on: PC, Android
+lock_this_trophy_it_can_t_be_rem = "I-lock ang tropeong ito (hindi na maaalis)?"
+# Arguments: {0} = {:.1}, {1} = {:.0}
+t_ft = "{0}t {1}ft"
+# Arguments: {0} = {:}
+score_2 = "Puntos {0}"
+# Shown on: 3DS
+lowmem_sorry = "Umabot sa limitasyon ng"
+# Shown on: 3DS
+lowmem_for = "memory ng 3DS ang silid."
+# Shown on: 3DS
+lowmem_panic = "Aktibo ang low-memory mode."
+# Shown on: 3DS
+lowmem_enabled = "Makikita mo pa rin ang"
+# Shown on: 3DS
+lowmem_2d = "mga tropeo bilang 2D na larawan"
+# Shown on: 3DS
+lowmem_3d = "sa halip na 3D na modelo."
+# Shown on: 3DS
+title = "Silid ng tropeo"
+# Shown on: 3DS
+press_a_continue = "Pindutin ang A para magpatuloy"
+# Shown on: 3DS
+list_title = "Mga tropeo mo"
+# Shown on: 3DS
+locked_2 = "Naka-lock"
+# Shown on: 3DS
+# Arguments: {0} = {weight:}, {1} = {length:}
+weight_length = "Timbang {0}   Haba {1}"
+# Shown on: 3DS
+# Arguments: {0} = {weapon:}
+weapon_2 = "Sandata {0}"
+# Shown on: 3DS
+# Arguments: {0} = {range:}, {1} = {:}
+range_score = "Layo {0}   Puntos {1}"
+# Shown on: 3DS
+# Arguments: {0} = {area:}
+area_2 = "Lugar {0}"
+# Shown on: 3DS
+# Arguments: {0} = {d:}, {1} = {m:}, {2} = {yr:}
+date_2 = "Petsa {0}.{1}.{2}"
+# Shown on: 3DS
+walk_up = "Lumapit sa tropeo para basahin."
+# Shown on: 3DS
+ask_remove = "Alisin ang tropeo?  A oo, B hindi"
+# Shown on: 3DS
+ask_unlock = "I-unlock ang tropeo?  A oo, B hindi"
+# Shown on: 3DS
+ask_lock = "I-lock (di maaalis)?  A / B"
+# Shown on: 3DS
+controls = "L/R ilipat  Baba alisin  Kanan lock"
+# Shown on: Wii U
+err_no_room = "Walang silid ng tropeo ang larong ito"
+# Shown on: Wii U
+loading = "Binubuksan ang silid ng tropeo..."
+# Shown on: Wii U
+# Arguments: {0} = {:.2}
+unit_t_us = "{0}t"
+# Shown on: Wii U
+# Arguments: {0} = {:.2}
+unit_t_metric = "{0}T"
+# Shown on: Wii U
+# Arguments: {0} = {:.2}
+unit_m_len = "{0}m"
+# Shown on: Wii U
+# Arguments: {0} = {:.1}
+unit_m_range = "{0}m"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {lock:}
+plaque_name = "Pangalan: \u0001{0}{1}"
+# Shown on: Wii U
+# Arguments: {0} = {weight:}, {1} = {len:}
+plaque_weight = "Timbang: \u0001{0}  \u0001Haba: \u0001{1}"
+# Shown on: Wii U
+# Arguments: {0} = {weapon:}, {1} = {:}
+plaque_weapon = "Sandata: \u0001{0}  \u0001Puntos: \u0001{1}"
+# Shown on: Wii U
+# Arguments: {0} = {range:}, {1} = {area:}
+plaque_range = "Layo: \u0001{0}  \u0001Lugar: \u0001{1}"
+# Shown on: Wii U
+# Arguments: {0} = {date:}, {1} = {time:}
+plaque_date = "Petsa: \u0001{0}  \u0001Oras: \u0001{1}"
+# Shown on: Wii U
+ask_remove_2 = "Alisin ang tropeong ito?   A: oo   B: hindi"
+# Shown on: Wii U
+ask_unlock_2 = "I-unlock ang tropeong ito?   A: oo   B: hindi"
+# Shown on: Wii U
+# width limit
+ask_lock_2 = "I-lock ang tropeong ito (di maaalis)?   A: oo   B: hindi"
+# Shown on: Wii U
+# width limit
+controls_2 = "ZL / ZR: ilipat   X: alisin   Y: lock   +: umalis"
+# Shown on: Wii U
+leave = "+: umalis sa silid ng tropeo"
+# Shown on: Wii U
+hint_lstick = "L stick "
+# Shown on: Wii U
+hint_walk = "Lakad   "
+# Shown on: Wii U
+hint_rstick = "R stick "
+# Shown on: Wii U
+hint_look = "Tingin   "
+# Shown on: Wii U
+hint_plus = "+ "
+# Shown on: Wii U
+hint_leave = "Umalis"
+
+[notices]
+# Shown on: PC, Android
+hunting_dinosaurs_is_dangerous_i_hun = "Mapanganib ang pangangaso ng dinosaur. Sarili kong"
+# Shown on: PC, Android
+risk_and_i_accept_the_reserve_s_rule = "panganib ito, at tanggap ko ang mga patakaran."
+# Shown on: PC, Android
+built_from_your_own_copy_of = "Binuo mula sa sarili mong kopya ng"
+# Shown on: PC, Android
+carnivores_tatem_games_action_forms = "Carnivores: Tatem Games, Action Forms"
+# Shown on: PC, Android
+this_port_c2rs = "Ang port na ito: c2rs"
+# Shown on: PC, Android
+click_to_go_back = "I-click para bumalik"
+# Shown on: PC, Android
+dinohunt_corp_hunting_licence_and_li = "DINOHUNT CORP // LISENSYA SA PANGANGASO AT WAIVER"
+# Shown on: PC, Android
+the_bearer_is_licensed_to_hunt_on_di = "Ang may hawak ay may lisensyang mangaso sa mga isla"
+# Shown on: PC, Android
+under_the_terms_of_the_permits_issue = "ng DinoHunt Corp ayon sa mga permit sa bawat pangangaso."
+# Shown on: PC, Android
+the_animals_on_these_islands_are_wil = "Mailap at mapanganib ang mga hayop sa mga islang ito."
+# Shown on: PC, Android
+dinohunt_corp_accepts_no_liability_f = "Walang pananagutan ang DinoHunt Corp sa anumang pinsala"
+# Shown on: PC, Android
+of_the_bearer_howsoever_caused_on_or = "o kamatayan ng may hawak sa loob o labas ng mga isla."
+# Shown on: PC, Android
+accept_these_terms_to_open_a_hunter = "Tanggapin ang mga ito para magbukas ng rekord."
+# Shown on: PC, Android
+tap_to_close = "I-tap para isara"
+# Shown on: PC
+ok = "OK"
+# Shown on: PC
+don_t_show_again = "Huwag nang ipakita"
+# Shown on: PC
+some_users_may_find_the_pc_menu = "Para sa mouse at keyboard ang menu ng PC. Para sa touch, lumipat sa Android menu o DHC OS. Suportado rin ang controller."
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+screenshot_saved_name = "Na-save ang screenshot: {0}"
+# Shown on: PC, Android
+screenshot_failed = "Bigo ang screenshot"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}, {1} = {:}
+could_not_write_name = "Hindi maisulat ang {0}: {1}"
+# Arguments: {0} = {name:}, {1} = {why:}
+could_not_write = "Hindi maisulat ang {0}: {1}"
+it_is_there_but_is = "naroon ito pero hindi mabasa ang save"
+it_is_there_but_is_2 = "naroon ito pero hindi teksto"
+the_save_is_not_damaged = "hindi sira ang save"
+save_file_damaged = "Sira ang save file"
+# Arguments: {0} = {name:}
+cannot_be_read = "Hindi mabasa ang {0}."
+nothing_will_be_saved_over = "Walang mase-save sa ibabaw nito."
+delete_it_to_start_a = "Burahin para magsimula ng bagong mangangaso,"
+or_exit_and_back_it = "o lumabas at i-back up ito mula sa card."
+delete_the_damaged_save = "Burahin ang sirang save?"
+# Arguments: {0} = {name:}
+will_be_erased = "Mabubura ang {0}."
+this_cannot_be_undone = "Hindi na ito mababawi."
+could_not_delete_the_save = "Hindi mabura ang save"
+# Arguments: {0} = {name:}, {1} = {why:}
+text = "{0}: {1}"
+a_delete = "A: Burahin"
+b_exit = "B: Lumabas"
+a_yes_delete = "A: Oo, burahin"
+b_keep_it = "B: Itago"
+save_failed_still_trying = "Bigo ang save - sinusubukan pa rin"
+# Arguments: {0} = {sav:}, {1} = {at:}
+a_recovery_copy_of_what = "ang recovery copy ng hindi na-save sa {0} ay nasa {1}"
+# Arguments: {0} = {sav:}, {1} = {why:}
+no_recovery_copy_of_what = "walang maisulat na recovery copy para sa {0}: {1}"
+nothing_waits = "walang naghihintay"
+# Arguments: {0} = {why:}
+the_save_there_could_not = "Hindi mabasa ang save doon ({0}); suriin ang puntos ng kopyang ito bago gamitin."
+# Arguments: {0} = {why:}
+the_record_there_could_not = "Hindi mabasa ang rekord doon ({0})."
+it_is_not_a_readable = "hindi ito mabasang save"
+closing_with_something_not_saved = "nagsasara nang may hindi pa na-save"
+an_earlier_write_is_still = "may naunang pagsusulat pang naghihintay"
+# Arguments: {0} = {why:}
+error_could_not_save_the = "error: hindi na-save ang pangangaso: {0}; itinago ito at susubukan muli"
+the_unsaved_hunt_has_been = "na-save na ang hindi na-save na pangangaso"
+# Arguments: {0} = {:}
+only_the_lines_that_were = ": mga linyang hindi na-save lang; huwag kopyahin sa ibabaw ng {0}"
+there_is_nothing_to_copy = "walang kokopyahin"
+# Arguments: {0} = {dir:}, {1} = {e:}
+text_2 = "{0}: {1}"
+there_is_nowhere_to_put = "walang mapaglalagyan nito"
+# Arguments: {0} = {at:}
+a_recovery_copy_was_moved = "inilipat ang recovery copy sa {0}"
+# Arguments: {0} = {name:}
+is_gone = "wala na ang {0}"
+no_files = "walang mga file"
+c2rs_recovery_copy_progress_that = "c2rs recovery copy: progreso na hindi na-save.\n"
+# Arguments: {0} = {:}, {1} = {:}
+hunter_score = "Mangangaso: {0}\nPuntos: {1}\n"
+hunter_unknown_the_save_could = "Mangangaso: hindi alam (hindi mabasa ang save)\n"
+# Arguments: {0} = {:}, {1} = {:}
+record_hunts_deployed_kills = "Rekord: {0} pangangaso, {1} patay\n"
+the_save_itself_had_nothing = "Walang bagong isusulat sa save mismo.\n"
+files_and_where_each_belongs = "Mga file, at kung saan nabibilang ang bawat isa:\n"
+nothing_is_restored_automatically_read = "Walang awtomatikong ibinabalik: basahin ang \"Recovery copies\" sa docs/PLAYING.md\n"
+first_so_an_old_copy = "muna, para hindi mapalitan ng lumang kopya ang mas bagong progreso.\n"
+no_free_number = "walang bakanteng numero"
+# Arguments: {0} = {name:}, {1} = {e:}
+could_not_write_2 = "hindi maisulat ang {0}: {1}"
+# Arguments: {0} = {why:}, {1} = {:}
+written = "{0} (naisulat: {1})"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+save_failed = "bigo ang save: {0}"
+# Shown on: 3DS
+no_sound = "walang tunog: ginawa ang pack na ito nang wala ito"
+# Shown on: Wii U
+no_game = "Walang nakitang laro sa SD card"
+# Shown on: Wii U
+# width limit
+save_hint = "Nase-save ang tropeo at puntos pag-alis sa hunt (+, saka A)"
+# Shown on: Wii U
+hunt_not_saved = "Hindi na-save ang pangangaso"
+# Shown on: Wii U
+trophy_room_saved = "Na-save ang silid ng tropeo"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+hunt_saved = "Na-save ang pangangaso: puntos {0}"
+# Shown on: Wii U
+# Arguments: {0} = {saved:}
+trophy_room_saved_fmt = "Silid ng tropeo {0}"
+# Shown on: Wii U
+# Arguments: {0} = {saved:}, {1} = {kills:}, {2} = {:}, {3} = {:}
+hunt_saved_fmt = "Pangangaso {0}: {1} kill{2}, puntos {3}"
+# Shown on: Wii U
+word_saved = "na-save"
+# Shown on: Wii U
+word_not_saved_yet = "hindi pa na-save"
+# Shown on: Wii U
+# width limit
+save_unreadable = "Hindi mabasa ang save pagbukas ng laro: suriin ang puntos ng kopyang ito bago gamitin."
+# Shown on: Wii U
+# Arguments: {0} = {path:}
+sd_card_place = "SD card {0}"
+# Shown on: Wii U
+# Arguments: {0} = {at:}
+recovery_copy = "Di pa na-save. Recovery copy: {0}"
+# Shown on: Wii U
+recovery_failed = "Di na-save, at walang maisulat na recovery copy"
+# Shown on: Wii U
+load_no_game = "walang naka-install na laro"
+# Shown on: Wii U
+load_no_map = "hindi ma-load ang mapa"
+# Shown on: Wii U
+load_no_animal = "walang ma-load na hayop na hahabulin"
+# Shown on: Wii U
+load_no_landing = "walang lapagan ang mapa"
+# Shown on: Wii U
+load_no_room = "walang espasyo para ilagay ang mga hayop"
+# Shown on: Wii U
+load_no_weapon = "walang ma-load na sandata"
+# Shown on: Wii U
+load_no_attacker = "walang hayop na kayang umatake sa survival"
+# Shown on: Wii U
+load_too_many = "sobrang daming hayop para sa isang hunt, pumili ng mas kaunti"
+# Shown on: Wii U
+load_data = "hindi ma-load ang data ng laro"
+# Shown on: Wii U
+# Arguments: {0} = {why:}, {1} = {status:}
+load_failed = "Hindi masimulan ang pangangaso: {0} ({1})"
+
+[common]
+# Shown on: PC, Android
+more = "HIGIT PA"
+# Shown on: PC, Android
+back = "BALIK"
+# Shown on: PC, Android
+go_back = "BUMALIK"
+# Shown on: PC, Android
+delete = "BURAHIN"
+# Shown on: PC, Android
+cancel = "KANSELAHIN"
+# Shown on: PC, Android
+accept = "TANGGAPIN"
+# Shown on: PC, Android
+decline = "TANGGIHAN"
+# Shown on: PC, Android
+yes = "OO"
+# Shown on: PC, Android
+no = "HINDI"
+# Shown on: PC, Android
+ok = "OK"
+back_2 = "Balik"
+next = "Sunod"
+# Shown on: PC, Android
+select = "Piliin"
+# Shown on: PC, Android
+backspace = "Backspace"
+# Shown on: PC, Android
+tab = "Tab"
+# Shown on: PC, Android
+enter = "Enter"
+# Shown on: PC, Android
+shift = "Shift"
+# Shown on: PC, Android
+ctrl = "Ctrl"
+# Shown on: PC, Android
+alt = "Alt"
+# Shown on: PC, Android
+caps_lock = "Caps Lock"
+# Shown on: PC, Android
+space = "Space"
+# Shown on: PC, Android
+page_up = "Page Up"
+# Shown on: PC, Android
+page_down = "Page Down"
+# Shown on: PC, Android
+end = "End"
+# Shown on: PC, Android
+home = "Home"
+# Shown on: PC, Android
+left = "Kaliwa"
+# Shown on: PC, Android
+up = "Taas"
+# Shown on: PC, Android
+right = "Kanan"
+# Shown on: PC, Android
+down = "Baba"
+# Shown on: PC, Android
+insert = "Insert"
+# Shown on: PC, Android
+delete_2 = "Delete"
+# Shown on: PC, Android
+num_0 = "Num 0"
+# Shown on: PC, Android
+num_1 = "Num 1"
+# Shown on: PC, Android
+num_2 = "Num 2"
+# Shown on: PC, Android
+num_3 = "Num 3"
+# Shown on: PC, Android
+num_4 = "Num 4"
+# Shown on: PC, Android
+num_5 = "Num 5"
+# Shown on: PC, Android
+num_6 = "Num 6"
+# Shown on: PC, Android
+num_7 = "Num 7"
+# Shown on: PC, Android
+num_8 = "Num 8"
+# Shown on: PC, Android
+num_9 = "Num 9"
+# Shown on: PC, Android
+num = "Num *"
+# Shown on: PC, Android
+num_10 = "Num +"
+# Shown on: PC, Android
+num_11 = "Num -"
+# Shown on: PC, Android
+num_12 = "Num ."
+# Shown on: PC, Android
+num_13 = "Num /"
+# Shown on: PC
+mouse1 = "Mouse1"
+# Shown on: PC
+mouse2 = "Mouse2"
+# Shown on: 3DS
+loading_menu = "ang menu"
+# Shown on: 3DS
+loading = "Naglo-load..."
+# Shown on: 3DS
+rank_beginner = "Baguhan"
+# Shown on: 3DS
+rank_advanced = "Sanay"
+# Shown on: 3DS
+rank_expert = "Eksperto"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+loading_area = "lugar {0}"
+# Shown on: 3DS
+loading_rules = "mga patakaran (_RES.TXT)"
+# Shown on: 3DS
+loading_animals = "mga hayop"
+# Shown on: 3DS
+loading_weapons = "mga armas"
+# Shown on: Wii U
+on = "Bukas"
+# Shown on: Wii U
+off = "Sarado"
+# Shown on: Wii U
+skip_hint = "Anumang pindutan o tapik: laktawan"
+# Shown on: Wii U
+continue = "Magpatuloy?"
+# Shown on: Wii U
+yes_2 = "Oo"
+# Shown on: Wii U
+no_2 = "Hindi"
+# Shown on: Wii U
+enable = "I-enable"
+# Shown on: Wii U
+cancel_2 = "Kanselahin"
+# Shown on: Wii U
+main_menu = "Pangunahing menu"
+
+[dhc_os]
+# Shown on: PC, Android
+dhc_os_terminal = "Terminal ng DHC OS"
+# Shown on: PC, Android
+dhc_os_colour_theme = "Tema ng kulay ng DHC OS"
+# Shown on: PC, Android
+dhc_os_3d_specimens = "Mga 3D specimen ng DHC OS"
+# Shown on: PC, Android
+dhc_os_crt_effects = "Mga CRT effect ng DHC OS"
+# Shown on: PC, Android
+dhc_os_sounds = "Mga tunog ng DHC OS"
+# Shown on: PC, Android
+dhc_os_large_menu_text = "Malaking teksto ng menu ng DHC OS"
+# Shown on: PC, Android
+this_terminal_off_the_original_menus = "Ang terminal na ito; off: orihinal na menu."
+# Shown on: PC, Android
+scanlines_vignette_and_noise_over_th = "Scanlines, vignette at noise sa terminal."
+# Shown on: PC, Android
+the_terminal_s_beeps = "Mga beep ng terminal."
+# Shown on: PC, Android
+the_terminal_s_colour_green_orange_r = "Kulay ng terminal: berde, kahel, pula, lila o asul."
+# Shown on: PC, Android
+field_guide_files_show_a_turning_3d = "Umiikot na 3D model sa mga file ng Field Guide."
+# Shown on: PC, Android
+larger_text_and_buttons_for_small_sc = "Mas malaking teksto at pindutan para sa maliit na screen (laging naka-on sa telepono)."
+# Shown on: PC, Android
+the_hunt_setup_as_a_carousel_prepara = "Setup ng pangangaso bilang carousel."
+dawn = "MADALING-ARAW"
+day = "ARAW"
+night = "GABI"
+# Shown on: PC, Android
+any_key_skip = "KAHIT ANONG KEY: LAKTAWAN"
+# Shown on: PC, Android
+# width limit
+esc_log_off_up_down_enter_1_9 = "[ESC] LOG OFF   TAAS/BABA  ENTER  1-9"
+# Shown on: PC, Android
+# width limit
+b_log_off_d_pad_move_a_select = "[B] LOG OFF   D-PAD GALAW   [A] PILIIN"
+# Shown on: PC, Android
+# width limit
+esc_back_up_down_enter_1_3 = "[ESC] BALIK   TAAS/BABA  ENTER  1-3"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_move_a_select = "[B] BALIK   D-PAD GALAW   [A] PILIIN"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_easy_hard_up_down_enter = "[ESC] BALIK   L/R MADALI-MAHIRAP   TAAS/BABA  ENTER SIMULA"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tab_d_pad_move_a_start = "[B] BALIK   L/R TAB   D-PAD GALAW   [A] SIMULA"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_1_4_tabs_enter_pick_v_f = "[ESC] BALIK  L/R 1-4 TAB  ENTER PILI  V FILE  T ORAS  F DEPLOY"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_1_4_tabs_enter_pick_t_t = "[ESC] BALIK  L/R 1-4 TAB  ENTER PILI  T ORAS  F DEPLOY"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tabs_a_pick_x_file_y_obse = "[B] BALIK  [L]/[R] TAB  [A] PILI  [X] FILE  [Y] TAGAMASID  [START] DEPLOY"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tabs_a_pick_x_time_y_obse = "[B] BALIK  [L]/[R] TAB  [A] PILI  [X] ORAS  [Y] TAGAMASID  [START] DEPLOY"
+# Shown on: PC, Android
+esc_back_up_down_or_wheel_enter_open = "[ESC] BALIK   TAAS/BABA o wheel  ENTER BUKSAN ANG FILE"
+# Shown on: PC, Android
+b_back_d_pad_move_a_open_file = "[B] BALIK   D-PAD GALAW   [A] BUKSAN ANG FILE"
+# Shown on: PC, Android
+# width limit
+type_to_search_backspace_erase_enter = "MAG-TYPE PARA HANAPIN   BACKSPACE BURA   ENTER o ESC TAPOS"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_1_3_lists_search_k_kind = "[ESC] BALIK  L/R 1-3 LIST  / HANAP  K URI  S ESTADO  M MAPA  X BURA  ENTER BUKAS"
+# Shown on: PC, Android
+# width limit
+b_down_list_d_pad_left_right_move_a = "[B] / BABA: LIST  D-PAD KALIWA/KANAN GALAW  [A] GAMIT"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_lists_a_open_lt_rt_page_u = "[B] BALIK  [L]/[R] LIST  [A] BUKAS  [LT]/[RT] PAHINA  TAAS SA DULO: FILTER"
+# Shown on: PC, Android
+# width limit
+esc_close_box_arrows_move_enter_show = "[ESC] ISARA  ARROWS GALAW  ENTER IPAKITA  PINDOT SKIN  V ISARA"
+# Shown on: PC, Android
+b_close_box_d_pad_move_a_show_skin_x = "[B] ISARA  D-PAD GALAW  [A] IPAKITA ANG SKIN  [X] ISARA"
+# Shown on: PC, Android
+# width limit
+esc_close_l_r_next_file_v_view_skins = "[ESC] ISARA  L/R SUNOD NA FILE  V MGA SKIN  TAAS/BABA LINK  ENTER BUKAS"
+# Shown on: PC, Android
+# width limit
+b_close_d_pad_l_r_next_file_x_view_s = "[B] ISARA  D-PAD L/R SUNOD NA FILE  [X] MGA SKIN  R-STICK IKOT"
+# Shown on: PC, Android
+# width limit
+esc_close_l_r_next_file_up_down_skin = "[ESC] ISARA  L/R SUNOD NA FILE  TAAS/BABA SKIN  ENTER IPAKITA  wheel SCROLL"
+# Shown on: PC, Android
+# width limit
+b_close_d_pad_l_r_next_file_up_down = "[B] ISARA  D-PAD L/R SUNOD, TAAS/BABA SKIN  [A] IPAKITA  R-STICK IKOT"
+# Shown on: PC, Android
+# width limit
+esc_close_l_r_next_file_up_down_link = "[ESC] ISARA  L/R SUNOD NA FILE  TAAS/BABA LINK  ENTER BUKAS  wheel SCROLL"
+# Shown on: PC, Android
+# width limit
+b_close_d_pad_l_r_next_file_up_down_2 = "[B] ISARA  D-PAD L/R SUNOD, TAAS/BABA LINK  [A] BUKAS  R-STICK IKOT"
+# Shown on: PC, Android
+# width limit
+esc_close_file_l_r_next_file_up_down = "[ESC] ISARA FILE   L/R SUNOD NA FILE   TAAS/BABA o wheel  SCROLL"
+# Shown on: PC, Android
+# width limit
+b_close_file_d_pad_l_r_next_file_up = "[B] ISARA FILE   D-PAD L/R SUNOD NA FILE, TAAS/BABA SCROLL"
+# Shown on: PC, Android
+any_key_skip_esc_abort = "KAHIT ANONG KEY: LAKTAWAN   [ESC] ITIGIL"
+# Shown on: PC, Android
+any_key_skip_b_abort = "KAHIT ANONG KEY: LAKTAWAN   [B] ITIGIL"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+points_left = "PUNTOS NA NATIRA {0}"
+dinohunt_corp_dhc_os = "DINOHUNT CORP // DHC-OS"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+hunter = "MANGANGASO: {0}"
+# Shown on: PC, Android
+not_logged_in = "HINDI NAKA-LOG IN"
+# Shown on: PC, Android
+back = "BALIK"
+# Shown on: PC, Android
+main_menu = "PANGUNAHING MENU"
+beginner = "BAGUHAN"
+advanced = "BIHASA"
+expert = "EKSPERTO"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+hunter_2 = "MANGANGASO {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+account_pts = "ACCOUNT    {0} PTS"
+# Shown on: PC, Android
+# Arguments: {0} = {rank:}
+rank = "RANGGO     {0}"
+# Shown on: PC, Android
+rules_recipe = "TUNTUNIN   RECIPE"
+# Shown on: PC, Android
+# Arguments: {0} = {islands:}
+islands_restricted = "ISLA       {0} RESTRICTED"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+licence_pts = "LISENSYA   {0} PTS"
+# Shown on: PC, Android
+rules_standard = "TUNTUNIN   KARANIWAN"
+# Shown on: PC, Android
+plan_a_hunt_area_targets_arms_and_ge = "Magplano ng pangangaso: lugar, target, armas at gamit."
+# Shown on: PC, Android
+the_same_setup_under_the_hardcore_ru = "Parehong setup sa hardcore na tuntunin: mas kaunting gamit, drop-off at pickup zone."
+# Shown on: PC, Android
+survive_the_waves_of_animals = "Mabuhay sa mga alon ng hayop."
+# Shown on: PC, Android
+host_or_join_a_multiplayer_hunt = "Mag-host o sumali sa multiplayer na pangangaso."
+# Shown on: PC, Android
+fixed_challenges_with_a_set_loadout = "Mga nakatakdang hamon na may piling loadout: madali, tapos mahirap."
+# Shown on: PC, Android
+the_specimen_database_every_animal_s = "Database ng mga specimen: file ng bawat hayop at ang iyong mga tala."
+# Shown on: PC, Android
+how_permits_budgets_and_earnings_wor = "Paano gumagana ang mga permit, badyet at kita."
+# Shown on: PC, Android
+visit_your_trophy_room = "Bisitahin ang iyong silid ng tropeo."
+# Shown on: PC, Android
+game_video_and_control_settings = "Mga setting ng laro, video at kontrol."
+# Shown on: PC, Android
+sign_in_as_another_hunter_register_o = "Mag-sign in bilang ibang mangangaso, magrehistro o magbura."
+# Shown on: PC, Android
+the_original_menu_until_the_game_res = "Orihinal na menu hanggang sa mag-restart ang laro."
+# Shown on: PC, Android
+leave_the_game = "Umalis sa laro."
+survival = "SURVIVAL"
+# Shown on: PC, Android
+loading = "NAGLO-LOAD..."
+hardcore_hunt = "HARDCORE NA PANGANGASO"
+# Shown on: PC, Android, 3DS
+restricted = "RESTRICTED"
+nothing_on_file = "WALANG TALA"
+# Arguments: {0} = {:}
+pts = "{0} PTS"
+# Shown on: PC, Android
+# Arguments: {0} = {score:}, {1} = {spent:}, {2} = {left:}
+account_permits_balance = "ACCOUNT {0}   PERMIT -{1}   BALANSE {2}"
+# Shown on: PC, Android
+earnings_x1_00 = "KITA x1.00"
+# Shown on: PC, Android, 3DS
+# Arguments: {0} = {k:.2}
+earnings_x = "KITA x{0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+time_t = "ORAS: {0}  [T]"
+tranq = "TRANQ"
+# width limit
+observer = "TAGAMASID"
+# Shown on: PC, Android
+# Arguments: {0} = {label:}, {1} = {:}, {2} = {:}
+text = "{0}: {1}  [{2}]"
+# Shown on: PC, Android
+on = "ON"
+# Shown on: PC, Android
+off = "OFF"
+# Shown on: PC, Android
+f_deploy = "[F] DEPLOY"
+# Shown on: PC, Android
+tap_skip = "TAP: LAKTAWAN"
+# Shown on: PC, Android
+tap_a_key = "PUMINDOT NG KEY"
+# Shown on: PC, Android
+log_off = "< LOG OFF"
+# Shown on: PC, Android
+close = "< ISARA"
+# Shown on: PC, Android
+back_2 = "< BALIK"
+# Shown on: PC, Android
+restricted_on_this_island = "RESTRICTED SA ISLANG ITO"
+# Shown on: PC, Android, 3DS
+issued = "INISYU"
+insufficient_funds = "KULANG ANG PONDO"
+# Shown on: PC, Android, 3DS
+available = "AVAILABLE"
+log_off_2 = "LOG OFF"
+# Shown on: PC, Android
+close_the_dinohunt_corp_terminal_and = "Isara ang terminal ng DinoHunt Corp at umalis sa laro?"
+# Shown on: PC, Android
+your_account_and_trophies_are_saved = "Naka-save ang iyong account at mga tropeo."
+# Shown on: PC, Android
+y_log_off = "[Y] LOG OFF"
+# Shown on: PC, Android
+n_stay = "[N] MANATILI"
+# Shown on: PC, Android
+y_accept = "[Y] TANGGAPIN"
+# Shown on: PC, Android
+n_decline = "[N] TANGGIHAN"
+# Shown on: PC, Android
+delete_hunter_record = "BURAHIN ANG TALA NG MANGANGASO"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+hunter_3 = "MANGANGASO: {0}"
+# Shown on: PC, Android
+the_record_its_account_and_its_troph = "Mabubura ang tala, account at mga tropeo nito."
+# Shown on: PC, Android
+this_cannot_be_undone = "Hindi na ito mababawi."
+# Shown on: PC, Android
+y_delete = "[Y] BURAHIN"
+# Shown on: PC, Android
+n_cancel = "[N] KANSELAHIN"
+# Shown on: PC, Android
+esc_back = "[ESC] BALIK"
+# Shown on: PC, Android
+b_back = "[B] BALIK"
+# Shown on: PC, Android
+# width limit
+a_log_in_d_pad_select_x_delete_y_new = "[A] LOG IN   D-PAD PILI   [X] BURA   [Y] BAGONG MANGANGASO"
+# Shown on: PC, Android
+# width limit
+type_a_name_up_down_select_enter_log = "MAG-TYPE NG PANGALAN   TAAS/BABA PILI   ENTER LOG IN   DEL BURA"
+# Shown on: PC, Android
+hunter_authentication = "BERIPIKASYON NG MANGANGASO"
+hunter_records = "MGA TALA NG MANGANGASO"
+# Shown on: PC, Android
+new_hunter = "> + BAGONG MANGANGASO"
+# Shown on: PC, Android
+new_hunter_2 = "  + BAGONG MANGANGASO"
+# Shown on: PC, Android
+no_records_on_file = "WALANG TALA SA FILE"
+# Shown on: PC, Android
+hunter_id = "ID NG MANGANGASO"
+# Shown on: PC, Android
+record_found = "MAY NAHANAP NA TALA"
+# Shown on: PC, Android
+logged_in_now = "NAKA-LOG IN NGAYON"
+# Shown on: PC, Android
+pick_new_hunter_to_type_a = "Piliin ang BAGONG MANGANGASO para mag-type ng"
+# Shown on: PC, Android
+hunter_id_2 = "ID ng mangangaso."
+# Shown on: PC, Android
+type_a_new_hunter_id_or_pick = "Mag-type ng bagong ID ng mangangaso, o pumili"
+# Shown on: PC, Android
+a_record_on_the_left = "ng tala sa kaliwa."
+# Shown on: PC, Android
+all_hunter_records_in_use = "PUNO NA ANG MGA TALA"
+# Shown on: PC, Android
+delete_one_to_register = "Magbura ng isa para magrehistro."
+# Shown on: PC, Android
+new_hunter_3 = "BAGONG MANGANGASO"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+opening_account_pts = "Panimulang account: {0} PTS"
+# Shown on: PC, Android
+a_liability_waiver_follows = "May kasunod na waiver ng pananagutan."
+# Shown on: PC, Android
+# Arguments: {0} = {enter:}
+log_in = "[{0}] LOG IN"
+# Shown on: PC, Android
+# Arguments: {0} = {enter:}
+register = "[{0}] MAGREHISTRO"
+# Shown on: PC, Android
+# Arguments: {0} = {del:}
+delete = "[{0}] BURAHIN"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_browse_a_r_use_this_wor = "[B] BALIK   D-PAD TINGNAN   [A]/[R] GAMITIN ANG MUNDONG ITO"
+# Shown on: PC, Android
+# width limit
+esc_back_left_right_or_wheel_browse = "[ESC] BALIK   KALIWA/KANAN o wheel TINGNAN   ENTER GAMITIN ITO"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_browse_a_r_use_this_map = "[B] BALIK   D-PAD TINGNAN   [A]/[R] GAMITIN ANG MAPANG ITO"
+# Shown on: PC, Android
+# width limit
+esc_back_left_right_or_wheel_browse_2 = "[ESC] BALIK   KALIWA/KANAN o wheel TINGNAN   ENTER GAMITIN ITO"
+# Shown on: PC, Android
+# width limit
+b_back_a_pick_x_time_start_hunt_y_ob = "[B] BALIK  [A] PILI  [X] ORAS  [START] MANGASO  [Y] MASDAN"
+# Shown on: PC, Android
+# width limit
+esc_back_up_down_enter_pick_t_time_q = "[ESC] BALIK  TAAS/BABA  ENTER PILI  T ORAS  Q TRANQ  F MANGASO  O MASDAN"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_browse_a_add_r_next = "[B] BALIK   D-PAD TINGNAN   [A] DAGDAG   [R] SUNOD"
+# Shown on: PC, Android
+# width limit
+esc_back_left_right_browse_space_add = "[ESC] BALIK   KALIWA/KANAN TINGNAN   SPACE DAGDAG   ENTER SUNOD"
+# Shown on: PC, Android
+world = "MUNDO"
+# Shown on: PC, Android
+map = "MAPA"
+dinosaurs = "MGA DINOSAURO"
+# Shown on: PC, Android
+guns = "MGA BARIL"
+# Shown on: PC, Android
+equipment = "KAGAMITAN"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+total_points = "KABUUANG PUNTOS: {0}"
+# Shown on: PC, Android
+not_enough_points = "KULANG ANG PUNTOS"
+# Shown on: PC, Android
+in_your_loadout = "NASA IYONG LOADOUT"
+# Shown on: PC, Android
+added_to_your_hunt = "IDINAGDAG SA PANGANGASO"
+# Shown on: PC, Android
+added_to_your_loadout = "IDINAGDAG SA LOADOUT"
+# Shown on: PC, Android
+rendering_survey = "GINAGAWA ANG SURVEY..."
+# Shown on: PC, Android
+hold_x_remove = "HAWAKAN x: ALISIN"
+# Shown on: PC, Android
+loadout_record = "TALA NG LOADOUT"
+# Shown on: PC, Android
+pending = "Nakabinbin"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+more = "+{0} PA"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+equipment_2 = "KAGAMITAN  {0}/{1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+time = "ORAS: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+tranquilizer = "TRANQUILIZER: {0}"
+# Shown on: PC, Android
+total_score_multiplier = "KABUUANG MULTIPLIER NG ISKOR"
+# Shown on: PC, Android
+bonus_score = "BONUS NA ISKOR"
+# Shown on: PC, Android
+reduced_score = "BINAWASANG ISKOR"
+# Shown on: PC, Android
+normal_score = "NORMAL NA ISKOR"
+area_survey = "SURVEY NG LUGAR"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+permit_pts = "PERMIT {0} PTS"
+# Shown on: PC, Android
+all_regular_species = "LAHAT NG REGULAR NA SPECIES"
+# Shown on: PC, Android
+weapons = "MGA ARMAS"
+# Shown on: PC, Android
+all_weapons = "LAHAT NG ARMAS"
+none_authorised = "WALANG AWTORISADO"
+# Shown on: PC, Android
+# Arguments: {0} = {unknown:}
+undiscovered_dinosaurs_on_this_map = "Mga hindi pa natuklasang dinosauro sa mapang ito: {0}"
+# Shown on: PC, Android
+specimen_sheet = "PAPEL NG SPECIMEN"
+# Shown on: PC, Android
+armoury_file = "FILE NG ARMAS"
+# Shown on: PC, Android
+equipment_file = "FILE NG KAGAMITAN"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+price_pts = "PRESYO {0} PTS"
+# Shown on: PC, Android
+senses = "PANDAMA"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+points_remaining = "PUNTOS NA NATIRA: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {k:.2}
+permits_earnings_x = "PERMIT -{0}   KITA x{1}"
+# Shown on: PC, Android
+use_this_world = "GAMITIN ANG MUNDONG ITO"
+# Shown on: PC, Android
+use_this_map = "GAMITIN ANG MAPANG ITO"
+# Shown on: PC, Android
+add_to_hunt = "IDAGDAG SA PANGANGASO"
+# Shown on: PC, Android
+add_to_loadout = "IDAGDAG SA LOADOUT"
+# Shown on: PC, Android
+remove = "ALISIN"
+# Shown on: PC, Android
+next = "SUNOD"
+# Shown on: PC, Android
+begin_hunt = "SIMULAN ANG PANGANGASO"
+# Shown on: PC, Android
+deploy_observation_probe = "I-DEPLOY ANG OBSERVATION PROBE"
+# Shown on: PC, Android
+begin_observer_mode = "SIMULAN ANG OBSERVER MODE"
+# Shown on: PC, Android
+your_world = "IYONG MUNDO"
+# Shown on: PC, Android
+world_survey = "SURVEY NG MUNDO"
+# Shown on: PC, Android
+maps_in_no_world = "MGA MAPANG WALANG MUNDO"
+# Shown on: PC, Android
+n_1_map = "1 MAPA"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+maps = "{0} MAPA"
+# Shown on: PC, Android
+maps_in_this_world = "MGA MAPA SA MUNDONG ITO"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+more_2 = "+{0} PA"
+# Shown on: PC, Android
+exclusive_to_this_world = "EKSKLUSIBO SA MUNDONG ITO"
+# Shown on: PC, Android
+none_every_other_dinosaur_and_gun_is = "WALA. LAHAT NG IBANG DINOSAURO AT BARIL AY INIISYU SA LAHAT NG MAPA."
+no_image_on_file = "WALANG LARAWAN SA FILE"
+kills = "MGA NAPATAY"
+hunts = "MGA PANGANGASO"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {what:}
+text_2 = "{0} {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {class:}
+text_3 = " *  {0} ({1})"
+# Shown on: PC, Android
+nothing_matches = "WALANG TUGMA"
+price = "PRESYO"
+permit = "PERMIT"
+unidentified = "HINDI KILALA"
+not_issued = "HINDI INISYU"
+bounty = "GANTIMPALA"
+# Shown on: PC, Android
+# Arguments: {0} = {s:}
+pts_2 = "{0} PTS"
+# Shown on: PC, Android
+a_open_file = "[A] BUKSAN ANG FILE"
+# Shown on: PC, Android
+tap_a_row_open_file = "PINDUTIN: BUKSAN ANG FILE"
+# Shown on: PC, Android
+enter_open_file = "[ENTER] BUKSAN ANG FILE"
+# Shown on: PC, Android
+search = "HANAPIN"
+# Shown on: PC, Android
+search_2 = "HANAPIN  [/]"
+all = "LAHAT"
+# Shown on: PC, Android
+kind = "URI"
+# Shown on: PC, Android
+# Arguments: {0} = {label:}, {1} = {value:}
+text_4 = "{0}: {1}"
+survey = "SURVEY"
+# Shown on: PC, Android
+terrain_model = "MODEL NG LUPA"
+survey_notes = "MGA TALA NG SURVEY"
+# Shown on: PC, Android
+n_3d_schematic = "3D SCHEMATIC"
+# Shown on: PC, Android
+armoury_notes = "MGA TALA NG ARMAS"
+# Shown on: PC, Android
+specimen_file = "FILE NG SPECIMEN"
+# Shown on: PC, Android
+n_3d_specimen = "3D SPECIMEN"
+field_notes = "MGA TALA SA FIELD"
+# Shown on: PC, Android
+# Arguments: {0} = {model:}
+drag_turn_wheel_zoom = "{0}  HILA: IKOT  WHEEL: ZOOM"
+# Shown on: PC, Android
+# Arguments: {0} = {model:}
+drag_turn_pinch_zoom = "{0}  HILA: IKOT  PINCH: ZOOM"
+# Shown on: PC, Android
+# Arguments: {0} = {title:}, {1} = {:}
+text_5 = "{0}: {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {found:}, {1} = {:}
+view_skins = "TINGNAN ANG MGA SKIN  {0}/{1}"
+# Shown on: PC, Android
+# Arguments: {0} = {found:}, {1} = {:}
+skins_found = "MGA SKIN  {0}/{1} NAHANAP"
+# Shown on: PC, Android
+close_2 = "ISARA"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+shown = "{0}  (IPINAPAKITA)"
+# Shown on: PC, Android
+back_to_the_animal_s_own_model_pick = "BALIK SA SARILING MODEL NG HAYOP: PILIIN MULI"
+# Shown on: PC, Android
+a_show_in_the_3d_view_b_close = "[A] IPAKITA SA 3D VIEW   [B] ISARA"
+# Shown on: PC, Android
+tap_show_in_the_3d_view = "TAP: IPAKITA SA 3D VIEW"
+# Shown on: PC, Android
+click_or_enter_show_in_the_3d_view_e = "CLICK O ENTER: IPAKITA SA 3D VIEW   ESC: ISARA"
+not_found_yet = "HINDI PA NAHAHANAP"
+# Shown on: PC, Android
+kill_it_be_killed_by_it_or_scan_it_t = "PATAYIN, MAPATAY NITO O I-SCAN PARA MAHANAP"
+# Shown on: PC, Android
+shift = "SHIFT"
+# Shown on: PC, Android
+space = "SPACE"
+# Shown on: PC, Android
+erase = "BURA"
+# Shown on: PC, Android
+ok = "OK"
+# Shown on: PC, Android
+cancel = "KANSELAHIN"
+# Shown on: PC, Android
+# width limit
+a_type_x_erase_y_space_l_r_case_star = "[A] TYPE  [X] BURA  [Y] SPACE  [L]/[R] CASE  [START] OK  [B] KANSELA"
+# Shown on: PC, Android
+# width limit
+x_erase_y_space_l_r_case_start_ok_b = "[X] BURA  [Y] SPACE  [L]/[R] CASE  [START] OK  [B] KANSELA"
+# Shown on: PC, Android
+# width limit
+click_a_key_enter_presses_the_lit_ke = "PINDOT NG KEY   ENTER PIPINDUTIN   ESC KANSELA"
+# Shown on: PC, Android
+time_2 = "ORAS"
+# Shown on: PC, Android
+start_deploy = "[START] DEPLOY"
+# Shown on: PC, Android
+deploy = "DEPLOY"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}, {1} = {:}
+balance_of = "BALANSE {0} SA {1}"
+# Shown on: PC, Android
+hardcore = "HARDCORE  "
+# Shown on: PC, Android
+# Arguments: {0} = {hard:}, {1} = {k:.2}
+earnings_x_2 = "{0}KITA x{1}"
+# Shown on: PC, Android
+a_answer_d_pad_left_right_choose_b_b = "[A] SAGOT   D-PAD KALIWA/KANAN PILI   [B] BALIK"
+# Shown on: PC, Android
+left_right_choose_enter_answer_y_n_e = "KALIWA/KANAN PILI   ENTER SAGOT   Y / N   ESC BALIK"
+# Shown on: PC, Android
+trophy_record = "TALA NG TROPEO"
+specifications = "ESPESIPIKASYON"
+rounds = "BALA"
+magazine = "MAGAZINE"
+pellets = "PELLETS"
+# Arguments: {0} = {:}
+per_shot = "{0} BAWAT PUTOK"
+optics = "OPTICS"
+telescopic_sight = "TELESCOPIC SIGHT"
+water = "TUBIG"
+fires_below_the_surface = "PUMUPUTOK SA ILALIM NG TUBIG"
+licensing = "PAGLISENSYA"
+restrictions = "MGA RESTRIKSYON"
+darts_not_permitted = "BAWAL ANG DART"
+trophies = "MGA TROPEO"
+kills_are_not_kept = "WALANG TROPEONG ITINATAGO"
+authorised_areas = "AWTORISADONG LUGAR"
+no_authorised_area = "WALANG AWTORISADONG LUGAR"
+no_hunter_signed_in = "WALANG MANGANGASONG NAKA-SIGN IN"
+brought = "DALA"
+# Arguments: {0} = {brought:}
+hunts_2 = "{0} PANGANGASO"
+fired = "IPINUTOK"
+# Arguments: {0} = {fired:}
+rounds_2 = "{0} BALA"
+missed = "MINTIS"
+accuracy = "KATUMPAKAN"
+no_kills_on_file = "WALANG NAPATAY SA FILE"
+long_shot = "MALAYONG PUTOK"
+aquatic = "PANTUBIG"
+ambient = "AMBIENT"
+found = "NAHANAP"
+not_found = "HINDI NAHANAP"
+ambient_wildlife = "LIGAW NA HAYOP"
+connection_failed_vitals_offline = "nabigo ang koneksyon, offline ang vitals"
+forfeiting_the_hunt = "ISINUSUKO ANG PANGANGASO"
+# width limit
+stay_alive_this_cannot_be = "Manatiling buhay. Hindi ito makakansela."
+preparing_for_evacuation = "NAGHAHANDA SA EBAKWASYON"
+# width limit
+stay_alive_evacuation_cannot_be = "Manatiling buhay. Hindi makakansela ito."
+# width limit
+# Arguments: {0} = {n:}, {1} = {:}
+kill = "{0} kill{1}"
+# width limit
+resume_hunt = "IPAGPATULOY ANG PANGANGASO"
+# width limit
+pause = "PAHINGA"
+# width limit
+freezes_the_hunt = "ipinapahinga ang pangangaso"
+# width limit
+settings = "MGA SETTING"
+# width limit
+leave_trophy_room = "UMALIS SA TROPHY ROOM"
+# width limit
+saves_the_room = "sine-save ang silid"
+# width limit
+forfeit_hunt = "ISUKO ANG PANGANGASO"
+# width limit
+trophies_and_points_are_lost = "mawawala ang tropeo at puntos"
+# width limit
+end_survival = "TAPUSIN ANG SURVIVAL"
+# width limit
+ends_it_at_once = "tatapusin agad ito"
+# width limit
+leave = "UMALIS"
+# width limit
+evacuation_takes_4_s = "4 s ang ebakwasyon"
+# width limit
+leave_hunt = "UMALIS SA PANGANGASO"
+# width limit
+evacuation_takes_4_s_then = "4 s na ebakwasyon, tapos save"
+# width limit
+restart_hunt = "ULITIN ANG PANGANGASO"
+# width limit
+discards_this_hunt = "ibabasura ito"
+# width limit
+keep_hunting = "IPAGPATULOY"
+# width limit
+restart = "ULITIN"
+# width limit
+forfeit = "ISUKO"
+# width limit
+retry = "SUBUKAN MULI"
+# width limit
+try_again = "SUBUKAN ULIT"
+# width limit
+exit_game = "UMALIS SA LARO"
+# width limit
+exit_to_menu = "BALIK SA MENU"
+# width limit
+save_again = "I-SAVE MULI"
+# width limit
+restart_without_saving = "ULITIN NANG WALANG SAVE"
+# width limit
+leave_without_saving = "UMALIS NANG WALANG SAVE"
+# width limit
+keep_trying = "SUBUKAN MULI"
+# width limit
+discard_hunt = "ITAPON ANG PANGANGASO"
+# width limit
+dhc_os_field_link = "DHC-OS // FIELD LINK"
+# width limit
+paused = "NAKA-PAUSE"
+# width limit
+link_live_animals_are_still = "AKTIBO ANG LINK: GUMAGALAW PA ANG MGA HAYOP"
+# width limit
+trophy_room = "SILID NG TROPEO"
+# width limit
+# Arguments: {0} = {:}, {1} = {:}
+survival_wave = "SURVIVAL  alon {0}  {1}"
+# width limit
+saved_only_by_the_ship = "na-save lang ng barko"
+# width limit
+saved_on_leaving = "na-save pag-alis"
+# width limit
+# Arguments: {0} = {:}, {1} = {points:}, {2} = {saved:}
+this_hunt_pts = "PANGANGASO  {0}  {1} pts  ({2})"
+# Arguments: {0} = {:}, {1} = {:}
+seconds_left = "{0}: {1} segundo na lang"
+discard_this_hunt = "ITAPON ANG PANGANGASONG ITO?"
+# width limit
+# Arguments: {0} = {points:}
+points_and_their_trophies_are = "{0} puntos at mga tropeo ay di ma-save."
+# width limit
+a_new_one_starts = "Magsisimula ng bago."
+forfeit_this_hunt = "SUKUAN ANG PANGANGASONG ITO?"
+# width limit
+# Arguments: {0} = {points:}
+leaving_without_the_ship_loses = "Pag-alis nang walang barko: mawawala ang {0} pts at tropeo."
+# width limit
+kills_stay_in_the_field = "Mananatili sa Gabay ang mga napatay."
+# width limit
+link_live = "AKTIBO ANG LINK"
+dhc_os_debrief = "DHC-OS // DEBRIEF"
+hunt_not_saved = "DI NA-SAVE ANG PANGANGASO"
+discard_the_unsaved_hunt = "ITAPON ANG DI NA-SAVE NA PANGANGASO?"
+# width limit
+what_could_not_be_saved = "Mawawala ang di na-save."
+# Arguments: {0} = {:}
+stand = "stand {0}"
+# Arguments: {0} = {:}
+stand_replaced = "stand {0} (pinalitan)"
+no_free_stand = "walang bakanteng stand"
+replaced_later = "pinalitan kalaunan"
+you_died = "Namatay Ka!"
+hunt_forfeited = "Sinukuan ang Pangangaso"
+survival_ended = "Tapos na ang Survival"
+hunt_successful = "Tagumpay ang Pangangaso!"
+# Arguments: {0} = {how:}
+you_were = "Ikaw ay {0}."
+# Arguments: {0} = {how:}, {1} = {:}
+you_were_by = "Ikaw ay {0} ni {1}."
+not_target = "DI TARGET"
+# Arguments: {0} = {:.0}
+ft = "{0} ft"
+# Arguments: {0} = {:02}, {1} = {:02}
+in_the_field = "{0}:{1} sa larangan"
+# Arguments: {0} = {time:}, {1} = {:}, {2} = {:}
+wave = "{0}   alon {1}   {2}"
+# Arguments: {0} = {time:}, {1} = {:}, {2} = {n:}
+shots_kills = "{0}  putok {1}, tropeo {2}"
+# Arguments: {0} = {:}, {1} = {:}
+wave_2 = "ALON {0}   {1}"
+# Arguments: {0} = {:}
+final_score = "HULING ISKOR {0}"
+new_high_score = "BAGONG PINAKAMATAAS NA ISKOR"
+# Arguments: {0} = {:}
+highest_score = "PINAKAMATAAS NA ISKOR {0}"
+saved = "NA-SAVE"
+record_only_no_save = "TALA LANG: WALANG SAVE"
+# Arguments: {0} = {:}, {1} = {:}
+total_pts = "KABUUAN {0}   +{1} PTS"
+# Arguments: {0} = {:}, {1} = {:}
+account_saved = "ACCOUNT {0} -> {1}   NA-SAVE"
+no_points_banked_trophies_off = "WALANG PUNTOS NA NA-SAVE (NAKA-OFF ANG TROPEO SA MISYON)"
+no_points_banked_left_the = "WALANG PUNTOS NA NA-SAVE (MAAGANG UMALIS SA MISYON)"
+# Arguments: {0} = {:}
+pts_and_its_trophies_lost = "{0} PTS AT MGA TROPEO AY NAWALA."
+nothing_banked = "WALANG NA-SAVE."
+kills_this_hunt_not_banked = "MGA TROPEO NGAYON: DI NA-SAVE"
+no_kills_recorded_this_hunt = "Walang tropeo sa pangangasong ito."
+# width limit
+area = "LUGAR"
+targets = "TARGET"
+arms = "ARMAS"
+gear = "GAMIT"
+other_maps = "Ibang mapa"
+sight = "PANINGIN"
+scent = "PANG-AMOY"
+hearing = "PANDINIG"
+classification = "KLASIPIKASYON"
+status = "ESTADO"
+no_positive_identification_on_file = "WALANG TIYAK NA PAGKAKAKILANLAN SA TALA."
+kill_one_or_identify_one = "PUMATAY O KILALANIN GAMIT ANG BINOKULAR PARA MABUKSAN ANG FILE."
+reported_on = "NAIULAT SA"
+# Arguments: {0} = {:}
+area_2 = "LUGAR {0}"
+dhc_survey_archive = "ARKIBO NG SURBEY NG DHC"
+dhc_armoury = "ARMORYO NG DHC"
+dhc_specimen_database = "DATABASE NG ISPESIMEN NG DHC"
+rendering_terrain_model = "BINUBUO ANG MODELO NG LUPA"
+retrieving_aerial_photograph = "KINUKUHA ANG LARAWANG HIMPAPAWID"
+armoury_licences = "MGA LISENSYA NG ARMORYO"
+rendering_3d_schematic = "BINUBUO ANG 3D SKEMATIKO"
+retrieving_photograph = "KINUKUHA ANG LARAWAN"
+reconstructing_3d_specimen = "BINUBUO ANG 3D ISPESIMEN"
+# Arguments: {0} = {:}
+querying = "> SINUSURI ANG {0}..."
+# Arguments: {0} = {:}
+file_located = "> NAHANAP ANG FILE: {0}"
+# Arguments: {0} = {notes:}
+decrypting = "> DINE-DECRYPT ANG {0}..."
+# Arguments: {0} = {model:}
+text_6 = "> {0}..."
+cross_checking_hunter_records = "> SINUSURI ANG TALA NG MANGANGASO..."
+access_granted = "> PINAYAGAN ANG AKSES"
+# Arguments: {0} = {:.1}
+ft_2 = "{0} ft"
+carnivore = "KARNIBORO"
+herbivore = "HERBIBORO"
+unclassified = "DI URI"
+diet = "DIYETA"
+length = "HABA"
+height = "TAAS"
+# Arguments: {0} = {h:}
+est = "{0} (TANTIYA)"
+weight = "TIMBANG"
+class = "KLASE"
+# Arguments: {0} = {s:}, {1} = {tranq:}
+pts_tranq = "{0} PTS (TRANQ {1})"
+native_to = "KATUTUBO SA"
+may_appear_on = "MAAARING LUMITAW SA"
+permit_hunts_only = "MAY PERMIT LANG"
+every_area = "LAHAT NG LUGAR"
+herding = "PANGKAT"
+own_kind = "SARILING URI"
+herds_with = "KASAMA SA PANGKAT"
+young = "ANAK"
+friendly_from_the_start = "MAAMO SA SIMULA"
+trusted_from_the_start = "NAGTIWALA SA SIMULA"
+when_quiet = "KAPAG TAHIMIK"
+accepts_hunter = "TINATANGGAP ANG MANGANGASO"
+selected = "NAPILI"
+# Arguments: {0} = {selected:}
+hunts_2_2 = "{0} PANGANGASO"
+skins_found_2 = "MGA BALAT NA NAHANAP"
+shown_2 = "  (IPINAKITA)"
+archived_kept_after_a_trophy = "NAKA-ARKIBO: TINATAGO PAG-ALIS NG TROPEO SA SILID"
+fatalities = "MGA NASAWI"
+# Arguments: {0} = {:}
+hunters = "{0} MANGANGASO"
+sighted = "NAMATAAN"
+# Arguments: {0} = {:}
+hunts_3 = "{0} PANGANGASO"
+# Arguments: {0} = {:}
+sedated = "{0} PINATULOG"
+largest = "PINAKAMALAKI"
+size_not_recorded = "DI NATALA ANG SUKAT"
+top_score = "PINAKAMATAAS"
+none = "WALA"
+times = "BESES"
+licensed_specimens = "MAY LISENSYANG ISPESIMEN"
+authorised_arms = "PINAPAYAGANG ARMAS"
+# Arguments: {0} = {unknown:}
+total_dinosaurs_unknown = "DI KILALANG DINOSAURO: {0}"
+identified_not_licensed = "KILALA, WALANG LISENSYA"
+# Arguments: {0} = {found:}, {1} = {all:}
+aquatic_dinos_discovered_of = "DINONG TUBIG NA NATUKLASAN: {0} SA {1}"
+deployed = "IPINADALA"
+# Arguments: {0} = {deployed:}
+hunts_4 = "{0} PANGANGASO"
+# Arguments: {0} = {:}
+completed = "{0} NATAPOS"
+deaths = "MGA PAGKAMATAY"
+per_hunt = "BAWAT PANGANGASO"
+# Arguments: {0} = {avg:.1}
+kills_2 = "{0} NAPATAY"
+not_authorised_on_this_island = "DI PINAPAYAGAN SA ISLANG ITO"
+# Arguments: {0} = {n:}
+limit_reached_targets_per_hunt = "MAX NA: {0} TARGET BAWAT PANGANGASO"
+# Arguments: {0} = {n:}
+limit_reached_weapons_per_hunt = "MAX NA: {0} SANDATA BAWAT PANGANGASO"
+select_at_least_one_target = "PUMILI NG KAHIT ISANG TARGET"
+select_at_least_one_weapon = "PUMILI NG KAHIT ISANG SANDATA"
+no_time_of_day_available = "WALANG ORAS NG ARAW SA ISLANG ITO"
+mission_locked = "NAKA-LOCK ANG MISYON"
+# Arguments: {0} = {n:}
+keep_pts_in_reserve_for = "MAGTIRA NG {0} PTS PARA SA PANGANGASO"
+# width limit
+dinohunt_corp_field_manual = "DINOHUNT CORP // MANWAL SA LARANGAN"
+# width limit
+area_choose_the_island_you = "LUGAR    piliin ang islang pupuntahan."
+# width limit
+targets_animals_you_hold_a = "TARGET   may permit na hayop. Di nakalistang"
+# width limit
+unlisted_animals_earn_half = "         tropeo ay kalahating puntos lang."
+# width limit
+arms_weapons_issued_for_the = "ARMAS    sandatang ibibigay sa pangangaso."
+# width limit
+gear_accessories_radar_x0_70 = "GAMIT    kagamitan. Radar x0.70, amoy x0.80"
+# width limit
+x0_80_and_camouflage_x0 = "         at kamuplahe x0.85 sa kita."
+# width limit
+the_budget_meter_shows_your = "Makikita sa badyet ang account mo matapos"
+# width limit
+permits_islands_may_restrict_what = "ang permit. Baka magbawal ang ilang isla."
+# width limit
+unlisted_items_are_marked_restricted = "Ang bawal ay may markang RESTRIKTADO."
+# width limit
+dhc_os_field_terminal_dinohunt = "DHC-OS FIELD TERMINAL // DINOHUNT CORP"
+# width limit
+secure_link_ok = "LIGTAS NA LINK ........ OK"
+# width limit
+# Arguments: {0} = {:}
+area_surveys = "SURBEY NG LUGAR ....... {0}"
+# width limit
+# Arguments: {0} = {:}
+specimen_index = "TALAAN NG ISPESIMEN ... {0}"
+# width limit
+# Arguments: {0} = {:}
+armoury = "ARMORYO ............... {0}"
+# width limit
+# Arguments: {0} = {:}
+field_equipment = "GAMIT SA LARANGAN ..... {0}"
+# width limit
+# Arguments: {0} = {restricted:}
+restricted_islands = "RESTRIKTADONG ISLA .... {0}"
+# width limit
+# Arguments: {0} = {:}
+licence_fee_pts = "BAYAD SA LISENSYA ..... {0} PTS"
+# width limit
+corporate_rules_standard = "PATAKARAN ............. KARANIWAN"
+# width limit
+ready = "HANDA."
+# Arguments: {0} = {area:}, {1} = {time:}
+flight_plan_filed = "> PLANO NG LIPAD: {0} / {1}"
+# Arguments: {0} = {:}
+permits_issued = "> PERMIT NA IBINIGAY: {0}"
+# Arguments: {0} = {:}
+arms_crated = "> ARMAS NA INIHANDA: {0}"
+# Arguments: {0} = {:}
+permits_filed_pts = "> HALAGA NG PERMIT: {0} PTS"
+dropship_departing = "> AALIS NA ANG DROPSHIP..."
+ruleset_hardcore = "> PATAKARAN: HARDCORE"
+hunt_setup = "AYOS NG PANGANGASO"
+multiplayer = "MULTIPLAYER"
+missions = "MGA MISYON"
+field_manual = "MANWAL SA LARANGAN"
+system_options = "OPSYON NG SISTEMA"
+change_hunter = "PALITAN ANG MANGANGASO"
+classic_menu = "KLASIKONG MENU"
+field_guide = "GABAY SA LARANGAN"
+warning_spending_points_will_be = "Babala: permanente ang bawas ng puntos sa pagbubukas ng misyon."
+green = "Berde"
+orange = "Kahel"
+red = "Pula"
+purple = "Lila"
+blue = "Asul"
+# Shown on: 3DS
+extra_ammo_off = "Sobrang bala: off"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+extra_ammo_n = "Sobrang bala: x{0}"
+# Shown on: 3DS
+gear_tranquilizer = "Trankilayser"
+# Shown on: 3DS
+tranq_price_mult = "x1.25"
+# Shown on: 3DS
+gear_observer = "Tagamasid"
+# Shown on: 3DS
+free = "LIBRE"
+# Shown on: 3DS
+any_button_skip = "ANUMANG PINDOT: LAKTAWAN"
+# Shown on: 3DS
+tab_arms_gear = "ARMAS AT GAMIT"
+# Shown on: 3DS
+test_pts = "TEST PTS"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}
+balance = "BAL {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+x_time = "X ORAS: {0}"
+# Shown on: 3DS
+l_back = "L BALIK"
+# Shown on: 3DS
+r_next = "R SUNOD"
+# Shown on: 3DS
+a_pick = "A PILI"
+# Shown on: 3DS
+tranq_rounds_title = "BALANG TRANKILAYSER"
+# Shown on: 3DS
+tranq_half_desc_1 = "Kalahati: bala at dart, palit"
+# Shown on: 3DS
+tranq_half_desc_2 = "sa laro. Puno: dart lang."
+# Shown on: 3DS
+a_half = "A KALAHATI"
+# Shown on: 3DS
+y_full = "Y PUNO"
+# Shown on: 3DS
+gear_extra_ammo = "Sobrang bala"
+# Shown on: 3DS
+status_restricted_here = "RESTRIKTADO DITO"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+summary_area = "LUGAR {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+summary_time = "ORAS  {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {MAX_PICKS:}
+summary_targets = "TARGET  {0}/{1}"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {MAX_PICKS:}
+summary_arms = "ARMAS   {0}/{1}"
+# Shown on: 3DS
+account_test = "ACCOUNT: TEST (WALANG LIMIT)"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {score:}, {1} = {spent:}, {2} = {left:}
+account_line = "ACC {0}  PERMIT -{1}  BALANSE {2}"
+# Shown on: 3DS
+no_calls = "WALANG TAWAG +10%"
+# Shown on: 3DS
+# width limit
+extra_ammo_info = "Sobrang bala (3DS): dagdag na reload sa lahat ng sandata."
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {n:}, {2} = {p:}, {3} = {pen:}
+extra_ammo_row = "x{0}: {1} reload, {2} pts{3}"
+# Shown on: 3DS, Wii U
+record_rank = "RANGGO"
+# Shown on: 3DS, Wii U
+record_score = "ISKOR"
+# Shown on: 3DS, Wii U
+record_longest = "PINAKAMALAYO"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = {:.0}
+record_longest_value = "{0} m"
+# Shown on: 3DS, Wii U
+record_best = "PINAKAMABUTI"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {animal:}
+record_best_value = "{0} {1}"
+# Shown on: 3DS, Wii U
+record_wave = "ALON"
+# Shown on: 3DS, Wii U
+hunter_record = "TALA NG MANGANGASO"
+# Shown on: 3DS
+survival_select_header = "SURVIVAL // PILI"
+# Shown on: 3DS
+tap_elsewhere_back = "PINDUTIN SA LABAS PARA BUMALIK"
+# Shown on: 3DS
+profiles_header = "MGA PROFILE"
+# Shown on: 3DS
+filter_dinos = "DINO"
+# Shown on: 3DS
+guide_header = "DHC-OS // GABAY SA LARANGAN"
+# Shown on: 3DS
+opening_archive = "BINUBUKSAN ANG ARKIBO..."
+# Shown on: 3DS
+# Arguments: {0} = {:}
+kind_button = "X {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+status_button = "Y {0}"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}
+sel_button = "SEL {0}"
+# Shown on: 3DS, Wii U
+tab_animals = "HAYOP"
+# Shown on: 3DS, Wii U
+tab_areas = "LUGAR"
+# Shown on: 3DS, Wii U
+no_files_match = "WALANG FILE NA TUGMA SA FILTER"
+# Shown on: 3DS, Wii U
+b_list = "B TALAAN"
+# Shown on: 3DS, Wii U
+a_read_file = "A BASAHIN"
+# Shown on: 3DS, Wii U
+x_next_skin = "X SUNOD BALAT"
+# Shown on: 3DS, Wii U
+next_file = "SUNOD FILE"
+# Shown on: 3DS, Wii U
+r_areas = "R LUGAR"
+# Shown on: 3DS, Wii U
+r_animals = "R HAYOP"
+# Shown on: 3DS, Wii U
+default_label_dinosaur = "DINOSAURO"
+# Shown on: 3DS, Wii U
+own = "SARILI"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = {at:}, {1} = {:}, {2} = {which:}
+skin_progress = "BALAT {0}/{1}: {2}"
+# Shown on: 3DS
+keys_scroll = "TAAS/BABA  I-SCROLL"
+# Shown on: 3DS
+keys_browse = "KALIWA/KANAN  TUMINGIN"
+# Shown on: 3DS
+keys_skins = "X/Y  BALAT"
+# Shown on: 3DS, Wii U
+# width limit
+keys_read = "A  BASAHIN ANG FILE"
+# Shown on: 3DS
+hint_menu = "A PILI  B/START TULOY  SELECT PAUSE"
+# Shown on: 3DS
+hint_confirm = "A PILI  B BALIK  SELECT PAUSE"
+# Shown on: 3DS
+hint_default = "A PILI  B BALIK"
+# Shown on: 3DS
+# Arguments: {0} = {again:}
+hint_ending = "A PILI  Y {0}  B LABAS  TAAS/BABA"
+# Shown on: 3DS, Wii U
+points_label = "PUNTOS"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {n:}
+kills_range = "NAPATAY {0}-{1} SA {2}"
+# Shown on: Wii U
+# Arguments: {0} = {vitals:}
+vitals = "[!] {0}"
+# Shown on: Wii U
+# width limit
+hint_menu_2 = "A pili  B / + tuloy  Kanan pause  o tap"
+# Shown on: Wii U
+# width limit
+hint_confirm_2 = "A pili  B balik  Kanan pause  o tap"
+# Shown on: Wii U
+# width limit
+hint_retry = "A pili  Y ulit  B labas  Taas / Baba scroll"
+# Shown on: Wii U
+# width limit
+hint_recap = "A pili  Y subok muli  B labas  Taas / Baba scroll"
+# Shown on: Wii U
+hint_default_2 = "A pili  B balik  o tap"
+# Shown on: Wii U
+col_animal = "HAYOP"
+# Shown on: Wii U
+col_weapon = "SANDATA"
+# Shown on: Wii U
+col_range = "LAYO"
+# Shown on: Wii U
+col_trophy = "TROPEO"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+filter_kind = "X URI: {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+filter_status = "Y ESTADO: {0}"
+# Shown on: Wii U
+# Arguments: {0} = {map:}
+filter_map = "L MAPA: {0}"
+# Shown on: Wii U
+button_back = "B BALIK"
+# Shown on: Wii U
+guide_header_2 = "DINOHUNT CORP // DHC-OS // GABAY SA LARANGAN"
+# Shown on: Wii U
+unknown = "???"
+# Shown on: Wii U
+hint_filters = "X / Y / L  FILTER"
+# Shown on: Wii U
+hint_tabs = "R  HAYOP / LUGAR"
+# Shown on: Wii U
+hint_scroll = "TAAS / BABA  I-SCROLL"
+# Shown on: Wii U
+hint_browse = "KALIWA / KANAN  TUMINGIN"
+# Shown on: Wii U
+hint_back_list = "B  BALIK SA TALAAN"
+# Shown on: Wii U
+hint_skins = "X / Y  BALAT"
+# Shown on: PC, Android
+group_base = "Screen at teksto"
+# Shown on: PC, Android
+group_language = "Pangalan, puntos at babala"
+# Shown on: PC, Android
+group_controls = "Pindutan at bar"
+# Shown on: PC, Android
+slot_bg = "Background"
+# Shown on: PC, Android
+slot_bg_desc = "Ang buong screen"
+# Shown on: PC, Android
+slot_panel = "Panel"
+# Shown on: PC, Android
+slot_panel_desc = "Mga kahon at panel ng carousel"
+# Shown on: PC, Android
+slot_line = "Mga linya"
+# Shown on: PC, Android
+slot_line_desc = "Mga guhit, frame at gilid ng bar"
+# Shown on: PC, Android
+slot_hi = "Maliwanag na teksto"
+# Shown on: PC, Android
+slot_hi_desc = "Pamagat, aktibong yugto, mangangaso"
+# Shown on: PC, Android
+slot_md = "Teksto"
+# Shown on: PC, Android
+slot_md_desc = "Mga linya ng menu at karaniwang teksto"
+# Shown on: PC, Android
+slot_lo = "Madilim na teksto"
+# Shown on: PC, Android
+slot_lo_desc = "Kapsyon, pahiwatig at bilang"
+# Shown on: PC, Android
+slot_faint = "Malabong teksto"
+# Shown on: PC, Android
+slot_faint_desc = "Yugtong di pa kita, bakanteng slot"
+# Shown on: PC, Android
+slot_inv = "Teksto sa napili"
+# Shown on: PC, Android
+slot_inv_desc = "Teksto ng naka-highlight na linya ng menu"
+# Shown on: PC, Android
+slot_amber = "Paalala"
+# Shown on: PC, Android
+slot_amber_desc = "Patakarang aktibo at babala"
+# Shown on: PC, Android
+slot_red = "Babala"
+# Shown on: PC, Android
+slot_red_desc = "Kulang ang puntos, tanggalin ang marka"
+# Shown on: PC, Android
+slot_blue = "Pangalan ng dinosauro"
+# Shown on: PC, Android
+slot_blue_desc = "Mga dinosauro sa carousel at tala"
+# Shown on: PC, Android
+slot_white = "Pangalan ng bagay"
+# Shown on: PC, Android
+slot_white_desc = "Mga mapa at baril sa carousel at tala"
+# Shown on: PC, Android
+slot_yellow = "Kabuuang puntos"
+# Shown on: PC, Android
+slot_yellow_desc = "Ang account, sa kanang itaas"
+# Shown on: PC, Android
+slot_orange = "Natitirang puntos"
+# Shown on: PC, Android
+slot_orange_desc = "Natitirang puntos habang buo ang balanse"
+# Shown on: PC, Android
+slot_ok = "Kumpirmado"
+# Shown on: PC, Android
+slot_ok_desc = "Maayos na basa sa tala ng kagamitan"
+# Shown on: PC, Android
+slot_button = "Pindutan"
+# Shown on: PC, Android
+slot_button_desc = "Sunod, Simulan ang pangangaso"
+# Shown on: PC, Android
+slot_button_hi = "Pindutan, tinutukan"
+# Shown on: PC, Android
+slot_button_hi_desc = "Pindutan sa ilalim ng pointer"
+# Shown on: PC, Android
+slot_probe = "Probe bar"
+# Shown on: PC, Android
+slot_probe_desc = "Ang probe bar"
+# Shown on: PC, Android
+slot_probe_hi = "Probe bar, tinutukan"
+# Shown on: PC, Android
+slot_probe_hi_desc = "Ang probe bar sa ilalim ng pointer"
+
+[other]
+# Shown on: PC, Android
+c2rs = "C2RS"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+area_n = "Lugar {0}"
+# Shown on: PC, Android
+share = "Ibahagi"
+done = "Tapos"
+# Shown on: PC, Android
+tap_to_go_back_the_results_are_s = "I-tap para bumalik. Naka-save ang resulta sa folder ng app."
+# Shown on: PC
+any_key_goes_back_o_opens_the_fo = "Pindutin ang anumang key para bumalik.  O upang buksan ang folder."
+# Shown on: PC
+any_key_goes_back = "Pindutin ang anumang key para bumalik."
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}, {4} = {:.0}
+benchmark_area_0 = "Benchmark {0}/{1}  Lugar {2}  {3}  {4}%"
+benchmark = "Benchmark"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+the_benchmark_could_not_run_n_e = "Hindi matakbo ang benchmark:\n{0}"
+# Shown on: Android, 3DS, Wii U
+back = "Bumalik"
+# Shown on: Android, 3DS, Wii U
+try_again = "Subukan ulit"
+# Shown on: Android, 3DS, Wii U
+play_something_else = "Maglaro ng iba"
+# Shown on: Android, 3DS, Wii U
+pair_again = "Ipares ulit"
+# Shown on: Android, 3DS, Wii U
+this_device_could_not_make = "Hindi makagawa ng ligtas na random number ang device na ito."
+# Shown on: Android, 3DS, Wii U
+get_from_pc = "Kunin sa PC"
+# Shown on: Android, 3DS, Wii U
+close = "Isara"
+# Shown on: Android, 3DS, Wii U
+connect_to_pc = "Kumonekta sa PC"
+# Shown on: Android, 3DS, Wii U
+go_back = "Bumalik"
+# Shown on: Android, 3DS, Wii U
+not_connected = "Hindi konektado"
+# Shown on: Android, 3DS, Wii U
+search_again = "Maghanap ulit"
+# Shown on: Android, 3DS, Wii U
+type_the_address = "I-type ang address"
+# Shown on: Android, 3DS, Wii U
+looking_for_your_pc = "Hinahanap ang iyong PC..."
+# Shown on: Android, 3DS, Wii U
+choose_your_pc = "Piliin ang iyong PC"
+# Shown on: Android, 3DS, Wii U
+no_pc_found = "Walang nahanap na PC."
+# Shown on: Android, 3DS, Wii U
+in_the_launcher_settings_send = "Sa launcher: Settings > Ipadala sa console > Ibahagi sa aking network."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+last_used = "Huling ginamit: {0}"
+# Shown on: Android, 3DS, Wii U
+delete = "Burahin"
+# Shown on: Android, 3DS, Wii U
+clear = "Linisin"
+# Shown on: Android, 3DS, Wii U
+connect = "Kumonekta"
+# Shown on: Android, 3DS, Wii U
+the_pc_s_address = "Address ng PC"
+# Shown on: Android, 3DS, Wii U
+the_launcher_shows_it_under = "Ipinapakita ito ng launcher sa \"Ibahagi sa aking network\"."
+# Shown on: Android, 3DS, Wii U
+pair = "Ipares"
+# Shown on: Android, 3DS, Wii U
+enter_the_code = "Ilagay ang code"
+# Shown on: Android, 3DS, Wii U
+on_the_pc_press_pair = "Sa PC, pindutin ang \"Ipares ang console\" at i-type ang 4 na digit."
+# Shown on: Android, 3DS, Wii U
+not_paired = "Hindi nakapares"
+# Shown on: Android, 3DS, Wii U
+pairing = "Ipinapares..."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {attempts_left:}
+wrong_code_tries_left = "Maling code. Natitirang subok: {0}."
+# Shown on: Android, 3DS, Wii U
+asking_the_pc = "Nagtatanong sa PC..."
+# Shown on: Android, 3DS, Wii U
+this_device_has_to_pair = "Kailangang ipares ulit ang device na ito."
+# Shown on: Android, 3DS, Wii U
+not_your_pc = "Hindi iyong PC?"
+# Shown on: Android, 3DS, Wii U
+no_list = "Walang listahan"
+# Shown on: Android, 3DS, Wii U
+pairing_not_saved = "Hindi na-save ang pagpapares"
+# Shown on: Android, 3DS, Wii U
+you_will_have_to_pair = "Kailangan mong ipares ulit sa susunod."
+# Shown on: Android, 3DS, Wii U
+refresh = "I-refresh"
+# Shown on: Android, 3DS, Wii U
+choose_a_game = "Pumili ng laro"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+this_app_version = "App na ito: bersyon {0}."
+# Shown on: Android, 3DS, Wii U
+the_pc_has_no_app = "Walang app ang PC para dito (i-build ulit para magpadala)."
+# Shown on: Android, 3DS, Wii U
+the_pc_has_nothing_for = "Walang laman ang PC para sa device na ito. I-build muna sa launcher."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {why:}
+text = " - {0}"
+# Shown on: Android, 3DS, Wii U
+installed = " - naka-install"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {mark:}
+text_2 = "{0} ({1}){2}"
+# Shown on: Android, 3DS, Wii U
+what_arrived_is_kept_trying = "Mananatili ang dumating; magpapatuloy ito kapag sinubukan ulit."
+# Shown on: Android, 3DS, Wii U
+stopped = "Huminto"
+# Shown on: Android, 3DS, Wii U
+not_installed = "Hindi naka-install"
+# Shown on: Android, 3DS, Wii U
+the_app_s_game_folder = "folder ng laro ng app"
+# Shown on: Android, 3DS, Wii U
+download = "I-download"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+size = "Laki: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+to = "Sa: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+free_on_the_card = "Bakante sa card: {0}"
+# Shown on: Android, 3DS, Wii U
+this_build_is_already_installed = "Naka-install na ang build na ito."
+# Shown on: Android, 3DS, Wii U
+made_by_another_version_of = "Gawa ng ibang bersyon ng launcher; i-update pareho kung mabigo."
+# Shown on: Android, 3DS, Wii U
+an_installed_copy_is_replaced = "Papalitan lang ang naka-install kapag kumpleto at maayos ang download."
+# Shown on: Android, 3DS, Wii U
+saves_are_kept = "Pinapanatili ang mga save."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+is_installed = "Naka-install na ang {0}."
+# Shown on: Android, 3DS, Wii U
+open_the_app_again_to = "Buksan ulit ang app para maglaro."
+# Shown on: Android, 3DS, Wii U
+continue = "Magpatuloy"
+# Shown on: Android, 3DS, Wii U
+update = "I-update"
+# Shown on: Android, 3DS, Wii U
+update_this_app_to = "I-update ang app na ito sa"
+# Shown on: Android, 3DS, Wii U
+install_this_app_again = "I-install ulit ang app na ito:"
+# Shown on: Android, 3DS, Wii U
+go_back_to_the_older = "Bumalik sa lumang app"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {what:}, {1} = {:}, {2} = {:}
+text_3 = "{0} {1} ({2})"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+this_app = "App na ito: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}
+on_the_pc = "Sa PC: {0} ({1})"
+# Shown on: Android, 3DS, Wii U
+the_pc_s_app_is = "Mas luma ang app sa PC kaysa dito."
+# Shown on: Android, 3DS, Wii U
+games_packs_and_saves_are = "Hindi gagalawin ang mga laro, pack at save."
+# Shown on: Android, 3DS, Wii U
+app_update = "Update ng app"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+this_app_s_file_is = "Wala sa {0} ang file ng app na ito."
+# Shown on: Android, 3DS, Wii U
+not_updated = "Hindi na-update"
+# Shown on: Android, 3DS, Wii U
+installing_the_new_app = "Ini-install ang bagong app..."
+# Shown on: Android, 3DS, Wii U
+do_not_turn_the_console = "Huwag patayin ang console."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+version_is_installed = "Naka-install na ang bersyon {0}."
+# Shown on: Android, 3DS, Wii U
+start_the_app_again_to = "Buksan ulit ang app para magamit."
+# Shown on: Android, 3DS, Wii U
+updated = "Na-update na"
+# Shown on: Android, 3DS, Wii U
+not_replaced = "Hindi napalitan"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {why:}
+the_console_did_not_take = "Hindi tinanggap ng console ang bagong app: {0}"
+# Shown on: Android, 3DS, Wii U
+the_app_you_have_is = "Hindi nabago ang kasalukuyan mong app."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+to_finish_install_with_fbi = "Para matapos, i-install ang {0} gamit ang FBI."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+your_app_is_now = "Ang app mo ay {0} na."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+the_new_one_is = "Ang bago ay {0}."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+to_finish_put_the_sd = "Para matapos, ilagay ang SD card sa PC at kopyahin sa {0}."
+# Shown on: Android, 3DS, Wii U
+stop = "Ihinto"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}
+of = "{0} sa {1}"
+# Shown on: Android, 3DS, Wii U
+the_pc_is_checking_the = "Sinusuri ng PC ang mga file..."
+# Shown on: Android, 3DS, Wii U
+installing = "Ini-install..."
+# Shown on: Android, 3DS, Wii U
+checking_what_already_arrived = "Sinusuri ang mga dumating na"
+# Shown on: Android, 3DS, Wii U
+connecting_again = "Kumokonekta ulit..."
+# Shown on: Android, 3DS, Wii U
+connection_lost_trying_again = "Naputol ang koneksyon; sinusubukan ulit..."
+# Shown on: Android, 3DS, Wii U
+downloading = "Nagda-download"
+# Shown on: Android, 3DS, Wii U
+an_impossible_file_list = "imposibleng listahan ng file"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+it_names_a_file_it = "may file na hindi pwedeng isulat: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+is_too_large_for_the = "masyadong malaki ang {0} para sa card"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+is_listed_twice = "dalawang beses nakalista ang {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}
+is_both_a_file_and = "ang {0} ay parehong file at folder"
+# Shown on: Android, 3DS, Wii U
+the_build_is_incomplete = "hindi kumpleto ang build"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {top:}
+too_many_files_in = "masyadong maraming file sa {0}"
+# Shown on: Android, 3DS, Wii U
+comparing_with_what_is_installed = "Ikinukumpara sa naka-install"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {dest:}
+is_a_folder = "isang folder ang {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {full:}
+is_a_file = "isang file ang {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+did_not_arrive = "hindi dumating ang {0}"
+# Shown on: Android, 3DS, Wii U
+it_is_not_the_build = "hindi ito ang build na nakalista"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}
+cannot_be_read = "hindi mabasa ang {0}"
+# Shown on: Android, 3DS, Wii U
+no_pack = "walang pack"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {oldest:}, {1} = {newest:}
+this_app_reads_pack_versions = "nagbabasa ito ng pack bersyon {0} hanggang {1}"
+# Shown on: 3DS
+the_pack_is_for_the = "para sa New 3DS lang ang pack"
+# Shown on: Wii U
+it_is_not_a_wii = "hindi ito Wii U install"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {missing:}
+is_missing = "nawawala ang {0}"
+# Shown on: Android, 3DS, Wii U
+no_app = "walang app"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {journal:}
+cannot_be_read_2 = "hindi mabasa ang {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {journal:}
+is_damaged = "sira ang {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {dest:}
+was_lost_download_the_build = "nawala ang {0}; i-download ulit ang build"
+# Shown on: Android, 3DS, Wii U
+this_device_cannot_install_apps = "hindi makapag-install ng app ang device na ito"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}
+is_shorter_than_expected = "mas maikli ang {0} kaysa inaasahan"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+mb = "{0} MB"
+# Shown on: Android, 3DS, Wii U
+stopped_2 = "Huminto."
+# Shown on: Android, 3DS, Wii U
+no_connection_to_the_pc = "Walang koneksyon sa PC. Siguraduhing naka-on pa ang pagbabahagi."
+# Shown on: Android, 3DS, Wii U
+this_app_and_the_pc = "Hindi tugma ang app at PC launcher. I-update pareho."
+# Shown on: Android, 3DS, Wii U
+the_pc_no_longer_knows = "Hindi na kilala ng PC ang device na ito. Ipares ulit."
+# Shown on: Android, 3DS, Wii U
+this_device_is_blocked_after = "Naka-block ang device matapos ang 5 maling code. I-unblock sa PC."
+# Shown on: Android, 3DS, Wii U
+the_pc_is_not_showing = "Walang code sa PC. Pindutin ang \"Ipares ang console\" sa PC."
+# Shown on: Android, 3DS, Wii U
+wrong_code = "Maling code."
+# Shown on: Android, 3DS, Wii U
+the_build_changed_on_the = "Nagbago ang build sa PC. Piliin ulit."
+# Shown on: Android, 3DS, Wii U
+the_pc_could_not_read = "Hindi mabasa ng PC ang file."
+# Shown on: Android, 3DS, Wii U
+the_pc_refused_the_request = "Tinanggihan ng PC ang kahilingan."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}
+not_enough_free_space_needed = "Kulang ang espasyo: kailangan ng {0}, {1} ang bakante."
+# Shown on: Android, 3DS, Wii U
+this_pc_could_not_prove = "Hindi mapatunayan ng PC na ito ang ipinares mo."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+card_error = "Error sa card: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+cannot_use_what_the_pc = "Hindi magamit ang ipinadala ng PC: {0}"
+# Shown on: Android, 3DS, Wii U
+an_unreadable_reply = "hindi mabasang sagot"
+# Shown on: Android, 3DS, Wii U
+a_damaged_file = "sirang file"
+# Shown on: Android, 3DS, Wii U
+too_many_files = "masyadong maraming file"
+# Shown on: Android, 3DS, Wii U
+the_file_list_is_incomplete = "hindi kumpleto ang listahan ng file"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}, {1} = {e:}
+text_4 = "{0}: {1}"
+# Shown on: Android, 3DS, Wii U
+no_file_is_open = "walang bukas na file"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+writing = "nagsusulat: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+saving = "nagse-save: {0}"
+# Shown on: Android, 3DS, Wii U
+not_a_whole_pack = "hindi buong pack"
+# Shown on: 3DS
+new_3ds_only = "New 3DS lang"
+# Shown on: Android, 3DS, Wii U
+no_areas = "walang lugar"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {base:}
+belongs_to_another_app = "pag-aari ng ibang app ang {0}"
+# Shown on: Android, 3DS, Wii U
+it_is_not_this_install = "hindi ito ang app ng install na ito"
+# Shown on: Android, 3DS, Wii U
+it_is_not_an_app = "hindi ito app na magagamit ng console"
+# Shown on: Android, 3DS, Wii U
+it_is_another_title_s = "app ito ng ibang pamagat; i-build ito sa pangalan ng install na ito"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+pack_pick_title = "c2rs para sa 3DS\n\nAling laro? (sa {0}/)\n"
+# Shown on: 3DS
+# Arguments: {0} = {mark:}
+pack_pick_pc = "\n {0} Kunin sa PC (mga pack, update)..."
+# Shown on: 3DS
+pack_pick_help = "\nD-Pad pumili, A maglaro, START umalis."
+# Shown on: 3DS
+press_start_quit = "\nPindutin ang START para umalis."
+# Shown on: 3DS
+# Arguments: {0} = {:}
+out_of_memory = "\n\nKulang sa memory ({0} byte).\nPumili ng mas kaunting hayop o sandata,\no i-cook na may --target o3ds.\n\nPindutin ang START para umalis."
+# Shown on: 3DS
+# Arguments: {0} = {p:}
+shot_saved = "na-save ang {0}"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+shot_failed = "nabigo ang screenshot: {0}"
+# Shown on: 3DS
+err_not_pack = "hindi c2rs pack (walang C2RS/INFO.TXT)"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {PACK_OLDEST:}, {2} = {PACK_VERSION:}
+err_pack_version = "bersyon {0} ang pack, {1} hanggang {2} ang binabasa ng app; i-cook ulit"
+# Shown on: 3DS, Wii U
+no_pack_title = "Walang tugmang pack"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+no_pack_none = "Walang pack sa {0}/."
+# Shown on: 3DS
+no_pack_get_pc = "Kumuha sa PC, o kumopya ng .c2pk doon."
+# Shown on: 3DS, Wii U
+get_from_pc_2 = "Kunin sa PC"
+# Shown on: 3DS
+get_from_pc_detail = "Mag-download ng pack o i-update ang app."
+# Shown on: 3DS
+# Arguments: {0} = {e:}, {1} = {:}
+copy_pack_hint = "{0}\n\nKumopya ng .c2pk pack sa {1}/."
+# Shown on: 3DS
+# Arguments: {0} = {e:#}
+crash_error = "\nerror: {0}"
+# Shown on: 3DS
+update_or_download = "I-update ang app, o mag-download ng pack."
+# Shown on: 3DS, Wii U
+going_back_closes = "Isasara ang app sa pagbalik."
+# Shown on: 3DS
+pc_entry_ask = "X ulit: umalis patungo sa PC"
+# Shown on: 3DS
+pc_entry_update = "X: i-update mula sa PC"
+# Shown on: 3DS
+bench_no_survival = "walang survival sa pack na ito"
+# Shown on: 3DS
+# Arguments: {0} = {what:}, {1} = {:08X}
+failed_format = "{0}: error 0x{1}"
+# Shown on: 3DS
+err_no_access = "walang pahintulot mag-install"
+# Shown on: 3DS
+err_could_not_start = "hindi masimulan"
+# Shown on: 3DS
+err_writing = "nagsusulat"
+# Shown on: 3DS
+err_could_not_finish = "hindi matapos"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+unfinished_download = "Hindi ma-install ang di-tapos na download:\n{0}"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+unfinished_update = "Hindi matapos ang di-tapos na update:\n{0}"
+# Shown on: 3DS
+err_no_answer = "walang sagot"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+err_no_network = "walang network: {0}"
+# Shown on: 3DS
+bench_intro_1 = "Mga eksenang tagamasid, survival at pangangaso,"
+# Shown on: 3DS
+bench_intro_2 = "tig-dadalawang beses, may at walang pampabilis."
+# Shown on: 3DS
+bench_intro_3 = "Survival at pangangaso: di namamatay mangangaso."
+# Shown on: 3DS
+bench_intro_4 = "Hayaan lang ang console habang tumatakbo,"
+# Shown on: 3DS
+bench_intro_5 = "nakasaksak at nakabukas ang takip."
+# Shown on: 3DS
+bench_run_all = "A: patakbuhin lahat (mga 17 min)"
+# Shown on: 3DS
+# width limit
+bench_keys_1 = "X: tagamasid lang  Y: survival at hunt"
+# Shown on: 3DS
+bench_keys_2 = "B: maglaro    START: umalis"
+# Shown on: 3DS
+model_new3ds = "New 3DS"
+# Shown on: 3DS
+model_old3ds = "Old 3DS"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = {:}
+bench_saved = "Na-save ang {0}"
+# Shown on: 3DS
+bench_start_quit = "START: umalis"
+# Shown on: Wii U
+pc_detail_update = "I-update ang app, o mag-download ng laro."
+# Shown on: Wii U
+# Arguments: {0} = {running:}
+no_game = "Walang laro sa wiiu/apps/{0}."
+# Shown on: Wii U
+# Arguments: {0} = {running:}
+incomplete = "Hindi kumpleto ang laro sa wiiu/apps/{0}."
+# Shown on: Wii U
+device_name = "Wii U"
+# Shown on: Wii U
+# Arguments: {0} = {:<14}
+bench_skipped = "{0} nilaktawan"
+# Shown on: Wii U
+# Arguments: {0} = {name:<14}, {1} = {:5.1}, {2} = {:5.1}
+bench_result = "{0} {1} fps  p95 {2} ms"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+bench_offer = "{0} nakapirming eksena, ilang minuto."
+# Shown on: Wii U
+bench_leave = "Hayaan lang ang console habang tumatakbo."
+# Shown on: Wii U
+bench_keys = "A: simulan   B: maglaro   +: umalis"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}
+bench_scene = "Eksena {0} sa {1}: {2}"
+# Shown on: Wii U
+bench_loading = "Naglo-load... (+ para ihinto)"
+# Shown on: Wii U
+bench_quit = "+: umalis"
+# Shown on: Android
+get_game_hint_1 = "Sa PC launcher, i-build ang laro para sa Android at i-on ang \"Ibahagi sa aking network\". Tapos pindutin ang Kunin sa PC."
+# Shown on: Android
+# Arguments: {0} = {:}
+get_game_hint_2 = "O kopyahin ang PC Carnivores 2 install, o larong gawa sa mobile APK, sa {0}."
+# Shown on: Android
+share_chooser_title = "Ibahagi ang resulta ng benchmark"

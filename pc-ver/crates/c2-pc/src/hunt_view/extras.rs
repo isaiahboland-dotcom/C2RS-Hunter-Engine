@@ -41,12 +41,28 @@ impl HuntView {
             }
             if self.tap_vk(input, self.setup.pc.fly_key) || double_jump {
                 let on = self.hunt.toggle_fly();
-                self.message = Some((if on { "Flying" } else { "Walking" }.into(), 2.0));
+                self.message = Some((
+                    if on {
+                        c2_core::text::tr(c2_core::text::Key::InHuntFlying)
+                    } else {
+                        c2_core::text::tr(c2_core::text::Key::InHuntWalking)
+                    }
+                    .into(),
+                    2.0,
+                ));
             }
             if self.tap_vk(input, self.setup.pc.swap_key) || input.pad.pressed(c2_pad::Action::Call)
             {
                 let on = self.hunt.toggle_time_stop();
-                self.message = Some((if on { "Time stopped" } else { "Time going" }.into(), 2.0));
+                self.message = Some((
+                    if on {
+                        c2_core::text::tr(c2_core::text::Key::InHuntTimeStopped)
+                    } else {
+                        c2_core::text::tr(c2_core::text::Key::InHuntTimeGoing)
+                    }
+                    .into(),
+                    2.0,
+                ));
             }
         } else if self.hunt.weapons.multi_ammo() && self.tap_vk(input, self.setup.pc.swap_key) {
             if let Some(m) = self.hunt.swap_ammo() {
@@ -74,8 +90,14 @@ impl HuntView {
         if pad {
             let mut hints = Vec::new();
             if self.hunt.free_observer() {
-                hints.push(("A twice".into(), "Fly"));
-                hints.push(("X".into(), "Stop / resume time"));
+                hints.push((
+                    c2_core::text::tr(c2_core::text::Key::InHuntATwice).into(),
+                    c2_core::text::tr(c2_core::text::Key::InHuntFly),
+                ));
+                hints.push((
+                    "X".into(),
+                    c2_core::text::tr(c2_core::text::Key::InHuntStopResumeTime),
+                ));
             } else if self
                 .hunt
                 .weapons
@@ -83,19 +105,31 @@ impl HuntView {
                 .is_some_and(|m| m.semi_auto && m.full_auto)
                 && self.hunt.weapons.cur_anims().ms[c2_core::game::weapon_anim::MODE] > 0
             {
-                hints.push(("B".into(), "Firing mode"));
+                hints.push((
+                    "B".into(),
+                    c2_core::text::tr(c2_core::text::Key::InHuntFiringMode),
+                ));
             }
             return hints;
         }
         let mut v = Vec::new();
         if self.setup.flashlight && self.view.area.cycle.is_some() {
-            v.push(("K".into(), "Beam"));
+            v.push((
+                "K".into(),
+                c2_core::text::tr(c2_core::text::Key::InHuntBeam),
+            ));
         }
         if self.hunt.free_observer() {
-            v.push(("F".into(), "Fly"));
-            v.push(("T".into(), "Stop time"));
+            v.push(("F".into(), c2_core::text::tr(c2_core::text::Key::InHuntFly)));
+            v.push((
+                "T".into(),
+                c2_core::text::tr(c2_core::text::Key::InHuntStopTime),
+            ));
         } else if self.hunt.weapons.multi_ammo() {
-            v.push(("T".into(), "Lethal / tranq"));
+            v.push((
+                "T".into(),
+                c2_core::text::tr(c2_core::text::Key::InHuntLethalTranq),
+            ));
         }
         v
     }

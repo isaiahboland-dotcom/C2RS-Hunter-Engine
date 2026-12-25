@@ -22,7 +22,9 @@ impl Hunt {
         if let Some(w) = input.select_weapon {
             if self.weapons.ftime == 0 {
                 if self.weapons.rounds(w) == 0 {
-                    out.push(GameEvent::Message("No weapon".into()));
+                    out.push(GameEvent::Message(
+                        crate::text::tr(crate::text::Key::InHuntNoWeapon).into(),
+                    ));
                 } else if !self.weapon_change(area, w) {
                     self.weapons.target = w;
                     if self.weapons.state == WeaponState::Hidden {

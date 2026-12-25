@@ -46,7 +46,14 @@ pub(super) fn button(c: &mut Canvas, gpu: &mut Gpu, h: &Hunt) {
         return;
     }
     look::frame(c, BUTTON, look::BG(), look::HI());
-    c.text_c(gpu, BUTTON[0] + BUTTON[2] / 2.0, BUTTON[1] + 6.0, 1.0, look::HI(), "Mission");
+    c.text_c(
+        gpu,
+        BUTTON[0] + BUTTON[2] / 2.0,
+        BUTTON[1] + 6.0,
+        1.0,
+        look::HI(),
+        c2_core::text::tr(c2_core::text::Key::MissionsButtonMission),
+    );
 }
 
 /// `text` broken into lines of at most `WIDTH` characters, at spaces.
@@ -97,5 +104,12 @@ pub(super) fn draw(c: &mut Canvas, gpu: &mut Gpu, h: &Hunt) {
         c.text(gpu, 6.0, y, 1.0, col, &text);
         y += LINE_H;
     }
-    c.text_c(gpu, BACK[0] + BACK[2] / 2.0, BACK[1] + 8.0, 1.0, look::HI(), "Back");
+    c.text_c(
+        gpu,
+        BACK[0] + BACK[2] / 2.0,
+        BACK[1] + 8.0,
+        1.0,
+        look::HI(),
+        c2_core::text::tr(c2_core::text::Key::CommonBack2),
+    );
 }

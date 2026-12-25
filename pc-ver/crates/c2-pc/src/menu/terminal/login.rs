@@ -12,18 +12,20 @@ use super::prompt;
 use super::*;
 
 /// The waiver, ours (the original's is a picture).
-const WAIVER: [&str; 10] = [
-    "DINOHUNT CORP // HUNTING LICENCE AND LIABILITY WAIVER",
-    "",
-    "The bearer is licensed to hunt on DinoHunt Corp islands",
-    "under the terms of the permits issued for each hunt.",
-    "",
-    "The animals on these islands are wild and dangerous.",
-    "DinoHunt Corp accepts no liability for injury or death",
-    "of the bearer, howsoever caused, on or off the islands.",
-    "",
-    "Accept these terms to open a hunter record.",
-];
+fn waiver() -> [&'static str; 10] {
+    [
+        c2_core::text::tr(c2_core::text::Key::NoticesDinohuntCorpHuntingLicenceAndLi),
+        "",
+        c2_core::text::tr(c2_core::text::Key::NoticesTheBearerIsLicensedToHuntOnDi),
+        c2_core::text::tr(c2_core::text::Key::NoticesUnderTheTermsOfThePermitsIssue),
+        "",
+        c2_core::text::tr(c2_core::text::Key::NoticesTheAnimalsOnTheseIslandsAreWil),
+        c2_core::text::tr(c2_core::text::Key::NoticesDinohuntCorpAcceptsNoLiabilityF),
+        c2_core::text::tr(c2_core::text::Key::NoticesOfTheBearerHowsoeverCausedOnOr),
+        "",
+        c2_core::text::tr(c2_core::text::Key::NoticesAcceptTheseTermsToOpenAHunter),
+    ]
+}
 
 /// The pad's focus on the hunter list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -71,13 +73,20 @@ impl Menu {
     pub(in crate::menu) fn draw_term_quit(&self, out: &mut Vec<Sprite>) {
         self.term_frame(out);
         let lines = [
-            "LOG OFF",
+            c2_core::text::tr(c2_core::text::Key::DhcOsLogOff2),
             "",
-            "Close the DinoHunt Corp terminal and leave the game?",
-            "Your account and trophies are saved.",
+            c2_core::text::tr(c2_core::text::Key::DhcOsCloseTheDinohuntCorpTerminalAnd),
+            c2_core::text::tr(c2_core::text::Key::DhcOsYourAccountAndTrophiesAreSaved),
         ];
         let focus = self.screen_prompt_focus();
-        self.draw_term_prompt(out, &lines, "[Y] LOG OFF", "[N] STAY", false, focus);
+        self.draw_term_prompt(
+            out,
+            &lines,
+            c2_core::text::tr(c2_core::text::Key::DhcOsYLogOff),
+            c2_core::text::tr(c2_core::text::Key::DhcOsNStay),
+            false,
+            focus,
+        );
         self.term_status(out, prompt::hints(self.pad_used), "");
     }
 
@@ -299,13 +308,24 @@ impl Menu {
             .filter(|v| v.term.screen == TScreen::Boot)
         {
             self.draw_term_boot(out, &v.term);
-            self.term_status(out, "ANY KEY: SKIP", "");
+            self.term_status(
+                out,
+                c2_core::text::tr(c2_core::text::Key::DhcOsAnyKeySkip),
+                "",
+            );
             return;
         }
         let focus = self.screen_prompt_focus();
         let (hints, right) = match self.screen {
             Screen::Waiver => {
-                self.draw_term_prompt(out, &WAIVER, "[Y] ACCEPT", "[N] DECLINE", false, focus);
+                self.draw_term_prompt(
+                    out,
+                    &waiver(),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsYAccept),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsNDecline),
+                    false,
+                    focus,
+                );
                 (prompt::hints(self.pad_used), String::new())
             }
             Screen::Delete => {
@@ -315,14 +335,22 @@ impl Menu {
                     .map(|p| p.player_name().to_uppercase())
                     .unwrap_or_default();
                 let lines = [
-                    "DELETE HUNTER RECORD".to_string(),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsDeleteHunterRecord).to_string(),
                     String::new(),
-                    format!("HUNTER: {name}"),
+                    c2_core::text::trf(c2_core::text::Key::DhcOsHunter3, &[&name]),
                     String::new(),
-                    "The record, its account and its trophies are erased.".into(),
-                    "This cannot be undone.".into(),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsTheRecordItsAccountAndItsTroph)
+                        .into(),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsThisCannotBeUndone).into(),
                 ];
-                self.draw_term_prompt(out, &lines, "[Y] DELETE", "[N] CANCEL", true, focus);
+                self.draw_term_prompt(
+                    out,
+                    &lines,
+                    c2_core::text::tr(c2_core::text::Key::DhcOsYDelete),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsNCancel),
+                    true,
+                    focus,
+                );
                 (prompt::hints(self.pad_used), String::new())
             }
             _ => {
@@ -333,13 +361,13 @@ impl Menu {
                 }
                 let back = match (self.player.is_some(), self.pad_used) {
                     (false, _) => "",
-                    (true, false) => "[ESC] BACK",
-                    (true, true) => "[B] BACK",
+                    (true, false) => c2_core::text::tr(c2_core::text::Key::DhcOsEscBack),
+                    (true, true) => c2_core::text::tr(c2_core::text::Key::DhcOsBBack),
                 };
                 let hints = if self.pad_used {
-                    "[A] LOG IN   D-PAD SELECT   [X] DELETE   [Y] NEW HUNTER"
+                    c2_core::text::tr(c2_core::text::Key::DhcOsALogInDPadSelectXDeleteYNew)
                 } else {
-                    "TYPE A NAME   UP/DOWN SELECT   ENTER LOG IN   DEL DELETE"
+                    c2_core::text::tr(c2_core::text::Key::DhcOsTypeANameUpDownSelectEnterLog)
                 };
                 (hints, back.to_string())
             }
@@ -359,13 +387,14 @@ impl Menu {
         // canvas on a wide one.
         self.fill(out, self.cover(), [0.0, 0.0, 0.0, 0.6]);
         self.term_box(out, panel, INV(), HI());
-        let title = "TRANQUILIZER AMMO";
+        let title = c2_core::text::tr(c2_core::text::Key::InHuntTranquilizerAmmo2);
         let x = panel.0 + (panel.2 - self.text_width(PX, title)) / 2.0;
         self.text(out, x, panel.1 + 16.0, PX, HI(), title);
         // The notes, wrapped to the panel.
         let notes = [
-            "HALF: LETHAL ROUNDS AND DARTS, SWAPPED IN THE HUNT".to_string(),
-            "FULL: DARTS ONLY, AS THE ORIGINAL".to_string(),
+            c2_core::text::tr(c2_core::text::Key::InHuntHalfLethalRoundsAndDartsSwapped)
+                .to_string(),
+            c2_core::text::tr(c2_core::text::Key::InHuntFullDartsOnlyAsTheOriginal).to_string(),
         ];
         let (px, pitch) = (self.text_size(SMALL), self.sized(18.0, 24.0));
         let mut y = panel.1 + self.sized(46.0, 50.0);
@@ -376,17 +405,28 @@ impl Menu {
                 y += pitch;
             }
         }
-        for (i, (b, label)) in buttons.iter().zip(["HALF TRANQ", "FULL TRANQ"]).enumerate() {
+        for (i, (b, label)) in buttons
+            .iter()
+            .zip([
+                c2_core::text::tr(c2_core::text::Key::InHuntHalfTranq2),
+                c2_core::text::tr(c2_core::text::Key::InHuntFullTranq2),
+            ])
+            .enumerate()
+        {
             self.term_choice(out, *b, label, i == self.ui.tranq_focus, false);
         }
         let keys = match (self.pad_used, self.ui.compact) {
-            (true, false) => "LEFT/RIGHT CHOOSE   [A] ANSWER   [B] NO TRANQUILIZER",
-            (true, true) => "[A] ANSWER   [B] NO TRANQUILIZER",
-            (false, false) => "LEFT/RIGHT, ENTER OR H / F ANSWER   ESC NO TRANQUILIZER",
-            (false, true) => "TAP OUTSIDE: NO TRANQUILIZER",
+            (true, false) => {
+                c2_core::text::tr(c2_core::text::Key::InHuntLeftRightChooseAAnswerBNoTran)
+            }
+            (true, true) => c2_core::text::tr(c2_core::text::Key::InHuntAAnswerBNoTranquilizer),
+            (false, false) => {
+                c2_core::text::tr(c2_core::text::Key::InHuntLeftRightEnterOrHFAnswerEscN)
+            }
+            (false, true) => c2_core::text::tr(c2_core::text::Key::InHuntTapOutsideNoTranquilizer2),
         };
         let keys = if self.ui.finger {
-            "TAP OUTSIDE: NO TRANQUILIZER"
+            c2_core::text::tr(c2_core::text::Key::InHuntTapOutsideNoTranquilizer2)
         } else {
             keys
         };
@@ -422,7 +462,14 @@ impl Menu {
         let (records, id_panel, field) = (g.records(), g.id_panel(), g.id_field());
         // Compact, the records start where the title is.
         if !g.compact {
-            self.text(out, g.l, 50.0, PX, HI(), "HUNTER AUTHENTICATION");
+            self.text(
+                out,
+                g.l,
+                50.0,
+                PX,
+                HI(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsHunterAuthentication),
+            );
         }
         self.term_box(out, records, PANEL(), LINE());
         self.text(
@@ -431,7 +478,7 @@ impl Menu {
             records.1 + 10.0,
             SMALL,
             LO(),
-            "HUNTER RECORDS",
+            c2_core::text::tr(c2_core::text::Key::DhcOsHunterRecords),
         );
         let focus = self.pad_used.then(|| self.login_focus());
         for (i, p) in self.players.iter().enumerate() {
@@ -451,7 +498,7 @@ impl Menu {
             } else {
                 MD()
             };
-            let score = format!("{} PTS", p.score);
+            let score = c2_core::text::trf(c2_core::text::Key::DhcOsPts, &[&p.score]);
             let w = self.text_width(SMALL, &score);
             let mark = if picked { ">" } else { " " };
             let name = format!("{:>2}  {}", i + 1, p.player_name().to_uppercase());
@@ -471,15 +518,15 @@ impl Menu {
             }
             let c = if on { INV() } else { MD() };
             let t = if on {
-                "> + NEW HUNTER"
+                c2_core::text::tr(c2_core::text::Key::DhcOsNewHunter)
             } else {
-                "  + NEW HUNTER"
+                c2_core::text::tr(c2_core::text::Key::DhcOsNewHunter2)
             };
             let y = self.row_text_y(r, PX, 6.0);
             self.text(out, r.0 + 4.0, y, PX, c, t);
         }
         if self.players.is_empty() && focus.is_none() {
-            let t = "NO RECORDS ON FILE";
+            let t = c2_core::text::tr(c2_core::text::Key::DhcOsNoRecordsOnFile);
             self.text(out, records.0 + 10.0, records.1 + 40.0, SMALL, FAINT(), t);
         }
         // The ID field and what it will do.
@@ -490,7 +537,7 @@ impl Menu {
             id_panel.1 + 14.0,
             SMALL,
             LO(),
-            "HUNTER ID",
+            c2_core::text::tr(c2_core::text::Key::DhcOsHunterId),
         );
         self.term_box(out, field, [0.0, 0.0, 0.0, 0.5], HI());
         let caret = if (self.frame_time() * 2.0) as i32 % 2 == 0 {
@@ -511,33 +558,76 @@ impl Menu {
         };
         match known.and_then(|i| self.players.get(i)) {
             Some(p) => {
-                let rank = ["BEGINNER", "ADVANCED", "EXPERT"]
-                    .get(p.rank.clamp(0, 2) as usize)
-                    .copied()
-                    .unwrap_or("");
-                line("RECORD FOUND", HI());
-                line(&format!("ACCOUNT  {} PTS", p.score), MD());
-                line(&format!("RANK     {rank}"), MD());
+                let rank = [
+                    c2_core::text::tr(c2_core::text::Key::DhcOsBeginner),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsAdvanced),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsExpert),
+                ]
+                .get(p.rank.clamp(0, 2) as usize)
+                .copied()
+                .unwrap_or("");
+                line(
+                    c2_core::text::tr(c2_core::text::Key::DhcOsRecordFound),
+                    HI(),
+                );
+                line(
+                    &c2_core::text::trf(c2_core::text::Key::DhcOsAccountPts, &[&p.score]),
+                    MD(),
+                );
+                line(
+                    &c2_core::text::trf(c2_core::text::Key::DhcOsRank, &[&rank]),
+                    MD(),
+                );
                 if self.player == known {
-                    line("LOGGED IN NOW", LO());
+                    line(
+                        c2_core::text::tr(c2_core::text::Key::DhcOsLoggedInNow),
+                        LO(),
+                    );
                 }
             }
             None if name.is_empty() && self.pad_used => {
-                line("Pick NEW HUNTER to type a", LO());
-                line("hunter ID.", LO());
+                line(
+                    c2_core::text::tr(c2_core::text::Key::DhcOsPickNewHunterToTypeA),
+                    LO(),
+                );
+                line(c2_core::text::tr(c2_core::text::Key::DhcOsHunterId2), LO());
             }
             None if name.is_empty() => {
-                line("Type a new hunter ID, or pick", LO());
-                line("a record on the left.", LO());
+                line(
+                    c2_core::text::tr(c2_core::text::Key::DhcOsTypeANewHunterIdOrPick),
+                    LO(),
+                );
+                line(
+                    c2_core::text::tr(c2_core::text::Key::DhcOsARecordOnTheLeft),
+                    LO(),
+                );
             }
             None if self.players.len() as i32 >= save::MAX_PLAYERS => {
-                line("ALL HUNTER RECORDS IN USE", AMBER());
-                line("Delete one to register.", LO());
+                line(
+                    c2_core::text::tr(c2_core::text::Key::DhcOsAllHunterRecordsInUse),
+                    AMBER(),
+                );
+                line(
+                    c2_core::text::tr(c2_core::text::Key::DhcOsDeleteOneToRegister),
+                    LO(),
+                );
             }
             None => {
-                line("NEW HUNTER", AMBER());
-                line(&format!("Opening account: {} PTS", self.start_score), MD());
-                line("A liability waiver follows.", LO());
+                line(
+                    c2_core::text::tr(c2_core::text::Key::DhcOsNewHunter3),
+                    AMBER(),
+                );
+                line(
+                    &c2_core::text::trf(
+                        c2_core::text::Key::DhcOsOpeningAccountPts,
+                        &[&self.start_score],
+                    ),
+                    MD(),
+                );
+                line(
+                    c2_core::text::tr(c2_core::text::Key::DhcOsALiabilityWaiverFollows),
+                    LO(),
+                );
             }
         }
         let (enter, del) = if self.pad_used {
@@ -546,13 +636,13 @@ impl Menu {
             ("ENTER", "DEL")
         };
         let label = if known.is_some() || name.is_empty() {
-            format!("[{enter}] LOG IN")
+            c2_core::text::trf(c2_core::text::Key::DhcOsLogIn, &[&enter])
         } else {
-            format!("[{enter}] REGISTER")
+            c2_core::text::trf(c2_core::text::Key::DhcOsRegister, &[&enter])
         };
         let label = self.key_label(&label);
         self.term_button(out, g.login(), label, !name.is_empty(), false);
-        let del = format!("[{del}] DELETE");
+        let del = c2_core::text::trf(c2_core::text::Key::DhcOsDelete, &[&del]);
         let del = self.key_label(&del);
         self.term_button(out, g.delete(), del, self.picked.is_some(), true);
     }

@@ -594,10 +594,10 @@ mod tests {
     #[test]
     fn the_plain_setup_bar_texts_do_not_overlap() {
         use crate::hud::measure;
-        use crate::menu::terminal::draw::{PX, SMALL, TIMES};
+        use crate::menu::terminal::draw::{times, PX, SMALL};
         for win in [CW, 1330.0] {
             let g = Geom::for_width(win);
-            let widest_time = TIMES
+            let widest_time = times()
                 .iter()
                 .map(|t| measure(SMALL, &format!("TIME: {t}  [T]")))
                 .fold(0.0, f32::max);

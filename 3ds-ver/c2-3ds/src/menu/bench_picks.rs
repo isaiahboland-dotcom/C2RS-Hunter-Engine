@@ -88,9 +88,9 @@ impl Menu {
     pub fn bench_survival(&mut self, seed: u32) -> Result<Setup, String> {
         self.fixed_seed = Some(seed);
         self.start_survival(SurvivalKind::Modded).ok_or_else(|| {
-            self.message
-                .clone()
-                .unwrap_or_else(|| "no survival in this pack".into())
+            self.message.clone().unwrap_or_else(|| {
+                c2_core::text::tr(c2_core::text::Key::OtherBenchNoSurvival).into()
+            })
         })
     }
 }

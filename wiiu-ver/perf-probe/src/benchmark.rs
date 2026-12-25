@@ -198,7 +198,10 @@ pub extern "C" fn c2_bench_load(
             Err(e) => {
                 b.result(&format!("# {} skipped: load error {e}\n", scene.name));
                 b.note(&format!("skipped, load error {e}"));
-                b.summary.push(format!("{:<14} skipped", scene.name));
+                b.summary.push(c2_core::text::trf(
+                    c2_core::text::Key::OtherBenchSkipped,
+                    &[&format_args!("{:<14}", scene.name)],
+                ));
                 b.index += 1;
             }
         }
@@ -266,10 +269,13 @@ pub extern "C" fn c2_bench_frame(
         ));
         b.note("done, results saved");
         let t = plan::stats(b.samples.first().map_or(&[], Vec::as_slice));
-        b.summary.push(format!(
-            "{name:<14} {:5.1} fps  p95 {:5.1} ms",
-            1000.0 / t.mean.max(1e-3),
-            t.p95
+        b.summary.push(c2_core::text::trf(
+            c2_core::text::Key::OtherBenchResult,
+            &[
+                &format_args!("{name:<14}"),
+                &format_args!("{:5.1}", 1000.0 / t.mean.max(1e-3)),
+                &format_args!("{:5.1}", t.p95),
+            ],
         ));
         b.index += 1;
         return SCENE_DONE;
@@ -321,23 +327,29 @@ pub extern "C" fn c2_bench_page(
     let m = menu_ref(ui);
     let lines: Vec<String> = match page {
         OFFER => [
-            &*format!("{} fixed scenes, a few minutes.", b.order.len()),
-            "Leave the console alone while it runs.",
+            &*c2_core::text::trf(c2_core::text::Key::OtherBenchOffer, &[&b.order.len()]),
+            c2_core::text::tr(c2_core::text::Key::OtherBenchLeave),
             "",
-            "A: run     B: play normally     +: quit",
+            c2_core::text::tr(c2_core::text::Key::OtherBenchKeys),
         ]
         .map(String::from)
         .into(),
         LOADING => [
-            format!("Scene {} of {}: {}", b.index + 1, b.order.len(), b.name()),
-            "Loading... (+ stops the run)".into(),
+            c2_core::text::trf(
+                c2_core::text::Key::OtherBenchScene,
+                &[&(b.index + 1), &b.order.len(), &b.name()],
+            ),
+            c2_core::text::tr(c2_core::text::Key::OtherBenchLoading).into(),
         ]
         .into(),
         _ => {
             let mut lines = b.summary.clone();
             lines.push(String::new());
-            lines.push(format!("Saved {}", b.results));
-            lines.push("+: quit".into());
+            lines.push(c2_core::text::trf(
+                c2_core::text::Key::OtherBenchSaved,
+                &[&b.results],
+            ));
+            lines.push(c2_core::text::tr(c2_core::text::Key::OtherBenchQuit).into());
             lines
         }
     };
@@ -350,7 +362,7 @@ pub extern "C" fn c2_bench_page(
         rect(0.0, 80.0, ui::WIDTH, 60.0),
         56.0,
         [240, 200, 70, 255],
-        "Benchmark",
+        c2_core::text::tr(c2_core::text::Key::OtherBenchmark),
     );
     for (k, line) in lines.iter().enumerate() {
         c.text_centered(

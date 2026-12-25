@@ -122,18 +122,21 @@ pub enum Line {
 /// is the `k`th of `areas`). `names`: the area names by catalog index.
 pub fn unknown_lines(names: &[String], areas: &[usize]) -> Vec<Line> {
     let mut v = vec![
-        Line::Head("CLASSIFICATION"),
-        Line::Fact("STATUS", "UNIDENTIFIED".into()),
-        Line::Item("NO POSITIVE IDENTIFICATION ON FILE.".into()),
-        Line::Item("KILL ONE OR IDENTIFY ONE THROUGH THE BINOCULARS TO OPEN ITS FILE.".into()),
+        Line::Head(crate::text::tr(crate::text::Key::DhcOsClassification)),
+        Line::Fact(
+            crate::text::tr(crate::text::Key::DhcOsStatus),
+            crate::text::tr(crate::text::Key::DhcOsUnidentified).into(),
+        ),
+        Line::Item(crate::text::tr(crate::text::Key::DhcOsNoPositiveIdentificationOnFile).into()),
+        Line::Item(crate::text::tr(crate::text::Key::DhcOsKillOneOrIdentifyOne).into()),
         Line::Blank,
-        Line::Head("REPORTED ON"),
+        Line::Head(crate::text::tr(crate::text::Key::DhcOsReportedOn)),
     ];
     for (k, &a) in areas.iter().enumerate() {
         let name = names
             .get(a)
             .cloned()
-            .unwrap_or_else(|| format!("AREA {}", a + 1));
+            .unwrap_or_else(|| crate::text::trf(crate::text::Key::DhcOsArea2, &[&(a + 1)]));
         v.push(Line::Link(k, name));
     }
     v
@@ -232,9 +235,9 @@ pub fn height_ratio(points: &[[f32; 3]]) -> Option<f32> {
 /// animal's specimen file, a weapon's armoury file).
 pub fn archive(kind: Tab) -> &'static str {
     match kind {
-        Tab::Area => "DHC SURVEY ARCHIVE",
-        Tab::Arms => "DHC ARMOURY",
-        _ => "DHC SPECIMEN DATABASE",
+        Tab::Area => crate::text::tr(crate::text::Key::DhcOsDhcSurveyArchive),
+        Tab::Arms => crate::text::tr(crate::text::Key::DhcOsDhcArmoury),
+        _ => crate::text::tr(crate::text::Key::DhcOsDhcSpecimenDatabase),
     }
 }
 
@@ -242,20 +245,41 @@ pub fn archive(kind: Tab) -> &'static str {
 /// `model`: a 3D model is made (else the photograph is retrieved).
 pub fn retrieve_log(kind: Tab, name: &str, model: bool) -> Vec<String> {
     let (notes, model) = match (kind, model) {
-        (Tab::Area, true) => ("SURVEY NOTES", "RENDERING TERRAIN MODEL"),
-        (Tab::Area, false) => ("SURVEY NOTES", "RETRIEVING AERIAL PHOTOGRAPH"),
-        (Tab::Arms, true) => ("ARMOURY LICENCES", "RENDERING 3D SCHEMATIC"),
-        (Tab::Arms, false) => ("ARMOURY LICENCES", "RETRIEVING PHOTOGRAPH"),
-        (_, true) => ("FIELD NOTES", "RECONSTRUCTING 3D SPECIMEN"),
-        (_, false) => ("FIELD NOTES", "RETRIEVING PHOTOGRAPH"),
+        (Tab::Area, true) => (
+            crate::text::tr(crate::text::Key::DhcOsSurveyNotes),
+            crate::text::tr(crate::text::Key::DhcOsRenderingTerrainModel),
+        ),
+        (Tab::Area, false) => (
+            crate::text::tr(crate::text::Key::DhcOsSurveyNotes),
+            crate::text::tr(crate::text::Key::DhcOsRetrievingAerialPhotograph),
+        ),
+        (Tab::Arms, true) => (
+            crate::text::tr(crate::text::Key::DhcOsArmouryLicences),
+            crate::text::tr(crate::text::Key::DhcOsRendering3dSchematic),
+        ),
+        (Tab::Arms, false) => (
+            crate::text::tr(crate::text::Key::DhcOsArmouryLicences),
+            crate::text::tr(crate::text::Key::DhcOsRetrievingPhotograph),
+        ),
+        (_, true) => (
+            crate::text::tr(crate::text::Key::DhcOsFieldNotes),
+            crate::text::tr(crate::text::Key::DhcOsReconstructing3dSpecimen),
+        ),
+        (_, false) => (
+            crate::text::tr(crate::text::Key::DhcOsFieldNotes),
+            crate::text::tr(crate::text::Key::DhcOsRetrievingPhotograph),
+        ),
     };
     vec![
-        format!("> QUERYING {}...", archive(kind)),
-        format!("> FILE LOCATED: {}", name.trim().to_uppercase()),
-        format!("> DECRYPTING {notes}..."),
-        format!("> {model}..."),
-        "> CROSS-CHECKING HUNTER RECORDS...".into(),
-        "> ACCESS GRANTED".into(),
+        crate::text::trf(crate::text::Key::DhcOsQuerying, &[&archive(kind)]),
+        crate::text::trf(
+            crate::text::Key::DhcOsFileLocated,
+            &[&name.trim().to_uppercase()],
+        ),
+        crate::text::trf(crate::text::Key::DhcOsDecrypting, &[&notes]),
+        crate::text::trf(crate::text::Key::DhcOsText6, &[&model]),
+        crate::text::tr(crate::text::Key::DhcOsCrossCheckingHunterRecords).into(),
+        crate::text::tr(crate::text::Key::DhcOsAccessGranted).into(),
     ]
 }
 
@@ -268,7 +292,10 @@ pub fn retrieve_shown(log_len: usize, t: f32) -> usize {
 /// A length in metres, or feet for `us` (the trophy plaque's units).
 pub(super) fn length(m: f32, us: bool) -> String {
     if us {
-        format!("{:.1} ft", m * 3.281)
+        crate::text::trf(
+            crate::text::Key::DhcOsFt2,
+            &[&format_args!("{:.1}", m * 3.281)],
+        )
     } else {
         format!("{m:.1} m")
     }
@@ -319,78 +346,108 @@ impl Specimen {
         rec: Option<&Record>,
         us: bool,
     ) -> Vec<Line> {
-        let mut v = vec![Line::Head("CLASSIFICATION")];
+        let mut v = vec![Line::Head(crate::text::tr(
+            crate::text::Key::DhcOsClassification,
+        ))];
         let diet = match self.diet {
-            Some(Diet::Carnivore) => "CARNIVORE",
-            Some(Diet::Herbivore) => "HERBIVORE",
-            None => "UNCLASSIFIED",
+            Some(Diet::Carnivore) => crate::text::tr(crate::text::Key::DhcOsCarnivore),
+            Some(Diet::Herbivore) => crate::text::tr(crate::text::Key::DhcOsHerbivore),
+            None => crate::text::tr(crate::text::Key::DhcOsUnclassified),
         };
-        v.push(Line::Fact("DIET", diet.into()));
+        v.push(Line::Fact(
+            crate::text::tr(crate::text::Key::DhcOsDiet),
+            diet.into(),
+        ));
         let (lo, hi) = self.scales;
         if self.length > 0.0 {
             let l = self.length;
             v.push(Line::Fact(
-                "LENGTH",
+                crate::text::tr(crate::text::Key::DhcOsLength),
                 range(l * lo, l * hi, |x| length(x, us)),
             ));
             if let Some(r) = self.height_ratio.filter(|r| *r > 0.0) {
                 let h = range(l * r * lo, l * r * hi, |x| length(x, us));
-                v.push(Line::Fact("HEIGHT", format!("{h} (EST.)")));
+                v.push(Line::Fact(
+                    crate::text::tr(crate::text::Key::DhcOsHeight),
+                    crate::text::trf(crate::text::Key::DhcOsEst, &[&h]),
+                ));
             }
         }
         if self.mass > 0.0 {
             v.push(Line::Fact(
-                "WEIGHT",
+                crate::text::tr(crate::text::Key::DhcOsWeight),
                 range(self.weight_at(lo), self.weight_at(hi), |x| weight(x, us)),
             ));
         }
         v.push(Line::Blank);
-        v.push(Line::Head("LICENSING"));
+        v.push(Line::Head(crate::text::tr(
+            crate::text::Key::DhcOsLicensing,
+        )));
         if let Some(class) = self.find.label() {
-            v.push(Line::Fact("CLASS", class.into()));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsClass),
+                class.into(),
+            ));
         }
         if self.unlisted {
-            v.push(Line::Fact("PERMIT", "NOT ISSUED".into()));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsPermit),
+                crate::text::tr(crate::text::Key::DhcOsNotIssued).into(),
+            ));
         } else {
-            v.push(Line::Fact("PERMIT", format!("{} PTS", self.permit)));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsPermit),
+                crate::text::trf(crate::text::Key::DhcOsPts, &[&self.permit]),
+            ));
         }
         if let Some(s) = self.score {
             // Whole points, as the hunt adds them (tranquilized x1.25).
             let tranq = (s as f32 * 1.25) as i32;
-            v.push(Line::Fact("BOUNTY", format!("{s} PTS (TRANQ {tranq})")));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsBounty),
+                crate::text::trf(crate::text::Key::DhcOsPtsTranq, &[&s, &tranq]),
+            ));
         }
         let name = |a: &usize| {
             areas
                 .get(*a)
                 .cloned()
-                .unwrap_or_else(|| format!("AREA {}", a + 1))
+                .unwrap_or_else(|| crate::text::trf(crate::text::Key::DhcOsArea2, &[&(a + 1)]))
         };
         if let Some(n) = native {
             v.push(Line::Blank);
-            v.push(Line::Head("NATIVE TO"));
+            v.push(Line::Head(crate::text::tr(crate::text::Key::DhcOsNativeTo)));
             if n.is_empty() {
-                v.push(Line::Item("NO AUTHORISED AREA".into()));
+                v.push(Line::Item(
+                    crate::text::tr(crate::text::Key::DhcOsNoAuthorisedArea).into(),
+                ));
             }
             v.extend(n.iter().map(|a| Line::Item(name(a))));
         }
         v.push(Line::Blank);
-        v.push(Line::Head("MAY APPEAR ON"));
+        v.push(Line::Head(crate::text::tr(
+            crate::text::Key::DhcOsMayAppearOn,
+        )));
         if self.appears.is_empty() {
-            v.push(Line::Item("PERMIT HUNTS ONLY".into()));
+            v.push(Line::Item(
+                crate::text::tr(crate::text::Key::DhcOsPermitHuntsOnly).into(),
+            ));
         } else if self.appears.len() == areas.len() && !areas.is_empty() {
-            v.push(Line::Item("EVERY AREA".into()));
+            v.push(Line::Item(
+                crate::text::tr(crate::text::Key::DhcOsEveryArea).into(),
+            ));
         } else {
             v.extend(self.appears.iter().map(|a| Line::Item(name(a))));
         }
         if let Some(h) = &self.herding {
             v.push(Line::Blank);
-            v.push(Line::Head("HERDING"));
+            v.push(Line::Head(crate::text::tr(crate::text::Key::DhcOsHerding)));
             let own = self.name.trim();
             let names = |list: &[String]| {
                 list.iter()
                     .map(|n| {
                         if n.trim().eq_ignore_ascii_case(own) {
-                            "OWN KIND".to_string()
+                            crate::text::tr(crate::text::Key::DhcOsOwnKind).to_string()
                         } else {
                             n.trim().to_uppercase()
                         }
@@ -399,40 +456,64 @@ impl Specimen {
                     .join(", ")
             };
             if !h.mates.is_empty() {
-                v.push(Line::Fact("HERDS WITH", names(&h.mates)));
+                v.push(Line::Fact(
+                    crate::text::tr(crate::text::Key::DhcOsHerdsWith),
+                    names(&h.mates),
+                ));
             }
             if !h.young.is_empty() {
-                v.push(Line::Fact("YOUNG", names(&h.young)));
+                v.push(Line::Fact(
+                    crate::text::tr(crate::text::Key::DhcOsYoung),
+                    names(&h.young),
+                ));
             }
             let accepts = match (h.accepts, h.coexists) {
-                (Some(Level::Friendly), _) => Some("FRIENDLY FROM THE START"),
-                (Some(Level::Trusted), _) => Some("TRUSTED FROM THE START"),
-                (Some(Level::Wary), true) => Some("WHEN QUIET"),
+                (Some(Level::Friendly), _) => {
+                    Some(crate::text::tr(crate::text::Key::DhcOsFriendlyFromTheStart))
+                }
+                (Some(Level::Trusted), _) => {
+                    Some(crate::text::tr(crate::text::Key::DhcOsTrustedFromTheStart))
+                }
+                (Some(Level::Wary), true) => {
+                    Some(crate::text::tr(crate::text::Key::DhcOsWhenQuiet))
+                }
                 _ => None,
             };
             if let Some(a) = accepts {
-                v.push(Line::Fact("ACCEPTS HUNTER", a.into()));
+                v.push(Line::Fact(
+                    crate::text::tr(crate::text::Key::DhcOsAcceptsHunter),
+                    a.into(),
+                ));
             }
         }
         v.push(Line::Blank);
-        v.push(Line::Head("HUNTER RECORDS"));
+        v.push(Line::Head(crate::text::tr(
+            crate::text::Key::DhcOsHunterRecords,
+        )));
         let Some(rec) = rec else {
-            v.push(Line::Item("NO HUNTER SIGNED IN".into()));
+            v.push(Line::Item(
+                crate::text::tr(crate::text::Key::DhcOsNoHunterSignedIn).into(),
+            ));
             return v;
         };
         let selected = rec.selected(&self.name);
         if selected > 0 {
-            v.push(Line::Fact("SELECTED", format!("{selected} HUNTS")));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsSelected),
+                crate::text::trf(crate::text::Key::DhcOsHunts22, &[&selected]),
+            ));
         }
         let all = rec.figures(&self.name, None);
         v.extend(self.figure_lines(&all, us));
         if !self.skins.is_empty() {
             v.push(Line::Blank);
-            v.push(Line::Head("SKINS FOUND"));
+            v.push(Line::Head(crate::text::tr(
+                crate::text::Key::DhcOsSkinsFound2,
+            )));
             for (k, skin) in self.skins.iter().enumerate() {
                 let mut name = skin.name.trim().to_uppercase();
                 if self.skin_shown == Some(k) {
-                    name.push_str("  (SHOWN)");
+                    name.push_str(crate::text::tr(crate::text::Key::DhcOsShown2));
                 }
                 v.push(Line::Link(k, name));
                 let f = rec.figures(&self.name, Some(&skin.id));
@@ -444,7 +525,7 @@ impl Specimen {
         }
         if all.kills > 0 {
             v.push(Line::Item(
-                "ARCHIVED: KEPT AFTER A TROPHY LEAVES THE ROOM".into(),
+                crate::text::tr(crate::text::Key::DhcOsArchivedKeptAfterATrophy).into(),
             ));
         }
         v
@@ -456,18 +537,32 @@ impl Specimen {
     fn figure_lines(&self, f: &SkinFigures, us: bool) -> Vec<Line> {
         let mut v = Vec::new();
         if f.killed_by > 0 {
-            v.push(Line::Fact("FATALITIES", format!("{} HUNTERS", f.killed_by)));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsFatalities),
+                crate::text::trf(crate::text::Key::DhcOsHunters, &[&f.killed_by]),
+            ));
         }
         if f.scans > 0 {
-            v.push(Line::Fact("SIGHTED", format!("{} HUNTS", f.scans)));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsSighted),
+                crate::text::trf(crate::text::Key::DhcOsHunts3, &[&f.scans]),
+            ));
         }
         if f.kills == 0 {
-            v.push(Line::Item("NO KILLS ON FILE".into()));
+            v.push(Line::Item(
+                crate::text::tr(crate::text::Key::DhcOsNoKillsOnFile).into(),
+            ));
             return v;
         }
-        v.push(Line::Fact("KILLS", (f.kills - f.tranq).to_string()));
+        v.push(Line::Fact(
+            crate::text::tr(crate::text::Key::DhcOsKills),
+            (f.kills - f.tranq).to_string(),
+        ));
         if f.tranq > 0 {
-            v.push(Line::Fact("TRANQ", format!("{} SEDATED", f.tranq)));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsTranq),
+                crate::text::trf(crate::text::Key::DhcOsSedated, &[&f.tranq]),
+            ));
         }
         match f.biggest {
             Some(k) => {
@@ -475,14 +570,23 @@ impl Specimen {
                 if self.length > 0.0 {
                     s = format!("{s} / {}", length(self.length * k.scale, us));
                 }
-                v.push(Line::Fact("LARGEST", s));
+                v.push(Line::Fact(
+                    crate::text::tr(crate::text::Key::DhcOsLargest),
+                    s,
+                ));
                 v.push(Line::Item(self.kill_note(k, us)));
             }
             // Kills recorded before sizes were kept.
-            None => v.push(Line::Fact("LARGEST", "SIZE NOT RECORDED".into())),
+            None => v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsLargest),
+                crate::text::tr(crate::text::Key::DhcOsSizeNotRecorded).into(),
+            )),
         }
         if let Some(k) = f.best {
-            v.push(Line::Fact("TOP SCORE", format!("{} PTS", k.score)));
+            v.push(Line::Fact(
+                crate::text::tr(crate::text::Key::DhcOsTopScore),
+                crate::text::trf(crate::text::Key::DhcOsPts, &[&k.score]),
+            ));
             v.push(Line::Item(self.kill_note(k, us)));
         }
         v
@@ -497,7 +601,7 @@ impl Specimen {
             }
         }
         if k.mode == Mode::Survival {
-            parts.push("SURVIVAL".into());
+            parts.push(crate::text::tr(crate::text::Key::DhcOsSurvival).into());
         }
         if k.date != 0 {
             parts.push(date(k.date, us));

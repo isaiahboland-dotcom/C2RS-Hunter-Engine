@@ -38,16 +38,16 @@ fn apk_grid(survive: bool, multiplayer: bool) -> Vec<(u8, Rect, &'static str)> {
     const RIGHT: f32 = 408.0;
     let at = |x: f32, row: usize| (x, 254.0 + row as f32 * 73.0, 234.0, 58.0);
     [
-        (1, at(LEFT, 0), w::HUNT),
-        (7, at(RIGHT, 0), w::SURVIVE),
-        (3, at(LEFT, 1), w::TROPHY),
-        (6, at(RIGHT, 1), w::STATISTICS),
-        (2, at(LEFT, 2), w::OPTIONS),
-        (4, at(RIGHT, 2), w::CREDITS),
-        (10, at(LEFT, 3), w::PROFILE),
-        (5, at(RIGHT, 3), w::QUIT),
+        (1, at(LEFT, 0), w::hunt()),
+        (7, at(RIGHT, 0), w::survive()),
+        (3, at(LEFT, 1), w::trophy()),
+        (6, at(RIGHT, 1), w::statistics()),
+        (2, at(LEFT, 2), w::options()),
+        (4, at(RIGHT, 2), w::credits()),
+        (10, at(LEFT, 3), w::profile()),
+        (5, at(RIGHT, 3), w::quit()),
         // Shorter than the rows above, to stay on the canvas.
-        (11, (283.0, 546.0, 234.0, 50.0), w::MULTIPLAYER),
+        (11, (283.0, 546.0, 234.0, 50.0), w::multiplayer()),
     ]
     .into_iter()
     .filter(|&(id, ..)| (survive || id != 7) && (multiplayer || id != 11))
@@ -96,11 +96,11 @@ pub(super) fn main_menu_parts(
         Some(o) => pc_column_parts(
             o,
             &[
-                Some((1, w::HUNT)),
-                survive.then_some((7, w::SURVIVE)),
-                Some((3, w::TROPHY)),
-                Some((10, w::PROFILE)),
-                Some((8, w::MORE)),
+                Some((1, w::hunt())),
+                survive.then_some((7, w::survive())),
+                Some((3, w::trophy())),
+                Some((10, w::profile())),
+                Some((8, w::more())),
             ],
         ),
         None => phone_main_parts(survive, multiplayer),
@@ -112,11 +112,11 @@ pub(super) fn main_menu_parts(
 /// top-bar button, as on the main page.
 pub(super) fn more_parts(o: &Overlay, multiplayer: bool) -> Vec<Part<'_>> {
     let words: Vec<_> = [
-        (2, w::OPTIONS),
-        (4, w::CREDITS),
-        (11, w::MULTIPLAYER),
-        (5, w::QUIT),
-        (9, w::BACK),
+        (2, w::options()),
+        (4, w::credits()),
+        (11, w::multiplayer()),
+        (5, w::quit()),
+        (9, w::back()),
     ]
     .into_iter()
     .filter(|&(id, _)| multiplayer || id != 11)
@@ -133,11 +133,11 @@ pub(super) fn stats_popup_tail() -> Vec<Part<'static>> {
     vec![
         Panel(FULL),
         Art("base_popup_background", (150.0, 30.0, 500.0, 540.0)),
-        Words(176.0, 52.0, w::STATISTICS, true),
-        Words(176.0, 96.0, w::LAST_HUNT, true),
-        Words(176.0, 236.0, w::OVERALL, true),
-        Words(340.0, 96.0, w::RECORDS, true),
-        Button(1, (283.0, 486.0, 234.0, 52.0), "button_med_01", w::BACK),
+        Words(176.0, 52.0, w::statistics(), true),
+        Words(176.0, 96.0, w::last_hunt(), true),
+        Words(176.0, 236.0, w::overall(), true),
+        Words(340.0, 96.0, w::records(), true),
+        Button(1, (283.0, 486.0, 234.0, 52.0), "button_med_01", w::back()),
     ]
 }
 

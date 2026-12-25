@@ -145,7 +145,12 @@ pub(crate) fn read_exact(
     let mut at = 0;
     while at < out.len() {
         match card.read_at(path, offset + at as u64, &mut out[at..])? {
-            0 => return Err(format!("{path} is shorter than expected")),
+            0 => {
+                return Err(crate::text::trf(
+                    crate::text::Key::OtherIsShorterThanExpected,
+                    &[&path],
+                ))
+            }
             n => at += n.min(out.len() - at),
         }
     }

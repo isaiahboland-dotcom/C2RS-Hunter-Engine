@@ -3,10 +3,10 @@
 //! the hunt options).
 
 use super::{
-    hunter_row, pick_rect, terminal_look, terminal_pal, Cell, Item, Menu, Pick, Step, TitleButton,
-    BACK, BAR_Y, BG, CLASSIC_LOOK, CLASSIC_PAL, DIM, DIMMED, EXTRA_AMMO, GOLD, NEXT, O_AMBIENT,
-    O_FLEE, O_FRIENDLY, O_RANDOM, O_SECRET, O_SPEED_BAR, O_SPEED_DOWN, O_SPEED_UP, O_SPRITES,
-    O_STEALTH, PAGE_NEXT, PAGE_PREV, PANEL, TEXT, TIMES,
+    hunter_row, pick_rect, terminal_look, terminal_pal, times, Cell, Item, Menu, Pick, Step,
+    TitleButton, BACK, BAR_Y, BG, CLASSIC_LOOK, CLASSIC_PAL, DIM, DIMMED, EXTRA_AMMO, GOLD, NEXT,
+    O_AMBIENT, O_FLEE, O_FRIENDLY, O_RANDOM, O_SECRET, O_SPEED_BAR, O_SPEED_DOWN, O_SPEED_UP,
+    O_SPRITES, O_STEALTH, PAGE_NEXT, PAGE_PREV, PANEL, TEXT,
 };
 use crate::draw2d::{Canvas, Rgba, WHITE};
 use crate::gpu::{Gpu, TOP_W};
@@ -81,12 +81,12 @@ impl Menu {
             // 0.58 of the canvas; show the middle 2/3 of their width.
             c.hex_image(gpu, t, cell, [0.17, 0.0, 0.83, 0.58], tint);
         } else {
-            let short: String = it.name.chars().take(8).collect();
+            let short: String = it.title().chars().take(8).collect();
             c.text_c(gpu, cx, cy - 4.0, 1.0, tint, &short);
         }
         if it.price > 0 {
             let p = format!("{}", it.price);
-            let w = p.len() as f32 * 8.0 + 4.0;
+            let w = p.chars().count() as f32 * 8.0 + 4.0;
             c.rect(
                 [cx - w / 2.0, cy + r * 0.866 - 11.0, w, 10.0],
                 [0, 0, 0, 170],
@@ -148,12 +148,26 @@ impl Menu {
                     c.rect(r, PANEL);
                 }
                 c.flush(gpu);
-                c.text_c(gpu, 160.0, 18.0, 1.0, TEXT, "Which survival?");
+                c.text_c(
+                    gpu,
+                    160.0,
+                    18.0,
+                    1.0,
+                    TEXT,
+                    c2_core::text::tr(c2_core::text::Key::SurvivalPickTitle),
+                );
                 for (i, (_, label)) in modes.iter().enumerate() {
                     let r = pick_rect(i);
                     c.text_c(gpu, r[0] + r[2] / 2.0, r[1] + 11.0, 1.0, WHITE, label);
                 }
-                c.text_c(gpu, 160.0, 220.0, 1.0, DIMMED, "Tap elsewhere to go back");
+                c.text_c(
+                    gpu,
+                    160.0,
+                    220.0,
+                    1.0,
+                    DIMMED,
+                    c2_core::text::tr(c2_core::text::Key::SurvivalTapElsewhere),
+                );
             }
             Step::Title => {
                 let buttons: Vec<_> = self
@@ -161,14 +175,30 @@ impl Menu {
                     .into_iter()
                     .map(|(b, r)| {
                         let label = match b {
-                            TitleButton::Play => "PLAY",
-                            TitleButton::Survival => "SURVIVAL",
-                            TitleButton::Trophies => "TROPHIES",
-                            TitleButton::Settings => "SETTINGS",
-                            TitleButton::Quit => "QUIT",
-                            TitleButton::Profile => "PROFILE",
-                            TitleButton::FieldGuide => "FIELD GUIDE",
-                            TitleButton::Missions => "MISSIONS",
+                            TitleButton::Play => {
+                                c2_core::text::tr(c2_core::text::Key::MainMenuPlay)
+                            }
+                            TitleButton::Survival => {
+                                c2_core::text::tr(c2_core::text::Key::MainMenuSurvival)
+                            }
+                            TitleButton::Trophies => {
+                                c2_core::text::tr(c2_core::text::Key::MainMenuTrophies)
+                            }
+                            TitleButton::Settings => {
+                                c2_core::text::tr(c2_core::text::Key::MainMenuSettings)
+                            }
+                            TitleButton::Quit => {
+                                c2_core::text::tr(c2_core::text::Key::MainMenuQuit)
+                            }
+                            TitleButton::Profile => {
+                                c2_core::text::tr(c2_core::text::Key::MainMenuProfile)
+                            }
+                            TitleButton::FieldGuide => {
+                                c2_core::text::tr(c2_core::text::Key::MainMenuFieldGuide)
+                            }
+                            TitleButton::Missions => {
+                                c2_core::text::tr(c2_core::text::Key::MainMenuMissions)
+                            }
                         };
                         (r, label, self.title_enabled(b))
                     })
@@ -244,7 +274,7 @@ impl Menu {
                     BAR_Y + 8.0,
                     1.0,
                     WHITE,
-                    "Back",
+                    c2_core::text::tr(c2_core::text::Key::CommonBack2),
                 );
                 if let Some(m) = self.message.clone() {
                     let m: String = m.chars().take(38).collect();
@@ -320,20 +350,32 @@ impl Menu {
                         k.name(),
                     )],
                     None if self.tranq_ask => vec![
-                        (Self::TRANQ, self.settings.half_tranq, "Half tranq"),
-                        (Self::OBSERVE, !self.settings.half_tranq, "Full tranq"),
+                        (
+                            Self::TRANQ,
+                            self.settings.half_tranq,
+                            c2_core::text::tr(c2_core::text::Key::MainMenuTranqHalf),
+                        ),
+                        (
+                            Self::OBSERVE,
+                            !self.settings.half_tranq,
+                            c2_core::text::tr(c2_core::text::Key::MainMenuTranqFull),
+                        ),
                     ],
                     None => vec![
                         (
                             Self::TRANQ,
                             tranq,
                             if tranq && self.half_tranq() {
-                                "Tranq 1/2"
+                                c2_core::text::tr(c2_core::text::Key::MainMenuTranqHalfShort)
                             } else {
-                                "Tranq"
+                                c2_core::text::tr(c2_core::text::Key::MainMenuTranq)
                             },
                         ),
-                        (Self::OBSERVE, self.observer, "Observe"),
+                        (
+                            Self::OBSERVE,
+                            self.observer,
+                            c2_core::text::tr(c2_core::text::Key::MainMenuObserve),
+                        ),
                     ],
                 };
                 for (r, on, label) in toggles {
@@ -363,9 +405,9 @@ impl Menu {
             c.text_c(gpu, 160.0, y, 1.0, col, &l);
         }
         let next = match step {
-            Step::Area if self.trophy() => "Enter",
-            Step::Options => "HUNT",
-            _ => "Next",
+            Step::Area if self.trophy() => c2_core::text::tr(c2_core::text::Key::MainMenuEnter),
+            Step::Options => c2_core::text::tr(c2_core::text::Key::MainMenuHunt),
+            _ => c2_core::text::tr(c2_core::text::Key::CommonNext),
         };
         if step != Step::Area {
             c.rect(BACK, pal.panel);
@@ -380,7 +422,7 @@ impl Menu {
                 BAR_Y + 8.0,
                 1.0,
                 pal.white,
-                "Back",
+                c2_core::text::tr(c2_core::text::Key::CommonBack2),
             );
         }
         c.text_c(
@@ -435,9 +477,23 @@ impl Menu {
             c.flush(gpu);
         }
         if let Some((_, n, _)) = self.extra() {
-            c.text_c(gpu, cx, cy - 1.0, 2.0, WHITE, &format!("x{n}"));
+            c.text_c(
+                gpu,
+                cx,
+                cy - 1.0,
+                2.0,
+                WHITE,
+                &c2_core::text::trf(c2_core::text::Key::MainMenuAmmoX, &[&n]),
+            );
         } else {
-            c.text_c(gpu, cx, cy, 1.0, WHITE, "Ammo+");
+            c.text_c(
+                gpu,
+                cx,
+                cy,
+                1.0,
+                WHITE,
+                c2_core::text::tr(c2_core::text::Key::MainMenuAmmoPlus),
+            );
             let next = EXTRA_AMMO[0].0;
             let col = if next <= left { GOLD } else { DIM };
             c.text_c(gpu, cx, cy + r * 0.866 - 10.0, 1.0, col, &next.to_string());
@@ -477,14 +533,34 @@ impl Menu {
         for r in [O_SPEED_DOWN, O_SPEED_UP] {
             boxed(c, r, pal.panel);
         }
-        let mut toggles = vec![(O_AMBIENT, s.ambient, "Ambient animals")];
+        let mut toggles = vec![(
+            O_AMBIENT,
+            s.ambient,
+            c2_core::text::tr(c2_core::text::Key::MainMenuAmbientAnimals),
+        )];
         if self.random_ambients_offered() {
-            toggles.push((O_RANDOM, s.random_ambients, "Random ambients (4)"));
+            toggles.push((
+                O_RANDOM,
+                s.random_ambients,
+                c2_core::text::tr(c2_core::text::Key::MainMenuRandomAmbients),
+            ));
         }
         toggles.push((O_FRIENDLY, s.friendly, "3DS friendly"));
-        toggles.push((O_STEALTH, s.stealth, "Stealth"));
-        toggles.push((O_SPRITES, s.tree_sprites, "Sprites"));
-        toggles.push((O_FLEE, s.bounded_flee, "Bounded fleeing (exp)"));
+        toggles.push((
+            O_STEALTH,
+            s.stealth,
+            c2_core::text::tr(c2_core::text::Key::MainMenuStealth),
+        ));
+        toggles.push((
+            O_SPRITES,
+            s.tree_sprites,
+            c2_core::text::tr(c2_core::text::Key::MainMenuSprites),
+        ));
+        toggles.push((
+            O_FLEE,
+            s.bounded_flee,
+            c2_core::text::tr(c2_core::text::Key::MainMenuBoundedFleeing),
+        ));
         for (r, on, _) in &toggles {
             boxed(c, *r, if *on { on_fill } else { pal.panel });
         }
@@ -505,7 +581,7 @@ impl Menu {
             6.0,
             1.0,
             pal.text,
-            &format!("Animal run speed {}%", s.run_pct),
+            &c2_core::text::trf(c2_core::text::Key::MainMenuRunSpeed, &[&s.run_pct]),
         );
         for (r, t) in [(O_SPEED_DOWN, "-"), (O_SPEED_UP, "+")] {
             c.text_c(gpu, r[0] + 18.0, r[1] + 6.0, 2.0, pal.white, t);
@@ -513,9 +589,9 @@ impl Menu {
         for (r, on, name) in toggles {
             // Ambient animals on: as many as the memory plan leaves.
             let state = match (on, r == O_AMBIENT) {
-                (true, true) => "AUTO",
-                (true, false) => "ON",
-                (false, _) => "OFF",
+                (true, true) => c2_core::text::tr(c2_core::text::Key::MainMenuValueAuto),
+                (true, false) => c2_core::text::tr(c2_core::text::Key::MainMenuValueOn),
+                (false, _) => c2_core::text::tr(c2_core::text::Key::MainMenuValueOff),
             };
             let t = format!("{name}: {state}");
             c.text_c(gpu, r[0] + r[2] / 2.0, mid(r), 1.0, pal.white, &t);
@@ -540,7 +616,11 @@ impl Menu {
         let name = String::from_utf8_lossy(&self.save.player_name_raw)
             .trim_end_matches('\0')
             .to_string();
-        let ranks = ["Beginner", "Advanced", "Expert"];
+        let ranks = [
+            c2_core::text::tr(c2_core::text::Key::CommonRankBeginner),
+            c2_core::text::tr(c2_core::text::Key::CommonRankAdvanced),
+            c2_core::text::tr(c2_core::text::Key::CommonRankExpert),
+        ];
         let rank = ranks
             .get(self.save.rank.clamp(0, 2) as usize)
             .unwrap_or(&"");
@@ -548,20 +628,47 @@ impl Menu {
         let lines = [
             (name, WHITE),
             (rank.to_string(), TEXT),
-            (format!("Score   {}", self.save.score), GOLD),
-            (format!("Trophies {trophies}"), WHITE),
-            (format!("Kills   {}", self.save.total.success), WHITE),
+            (
+                c2_core::text::trf(c2_core::text::Key::MainMenuRecordScore, &[&self.save.score]),
+                GOLD,
+            ),
+            (
+                c2_core::text::trf(c2_core::text::Key::MainMenuRecordTrophies, &[&trophies]),
+                WHITE,
+            ),
+            (
+                c2_core::text::trf(
+                    c2_core::text::Key::MainMenuRecordKills,
+                    &[&self.save.total.success],
+                ),
+                WHITE,
+            ),
         ];
         let r = &self.record;
         let mut lines = lines.to_vec();
         if let Some(k) = r.longest() {
-            lines.push((format!("Longest {:.0} m", k.range), TEXT));
+            lines.push((
+                c2_core::text::trf(
+                    c2_core::text::Key::MainMenuRecordLongest,
+                    &[&format_args!("{:.0}", k.range)],
+                ),
+                TEXT,
+            ));
         }
         if let Some(k) = r.best() {
-            lines.push((format!("Best    {} {}", k.score, k.animal), TEXT));
+            lines.push((
+                c2_core::text::trf(
+                    c2_core::text::Key::MainMenuRecordBest,
+                    &[&k.score, &k.animal],
+                ),
+                TEXT,
+            ));
         }
         if r.best_wave > 0 {
-            lines.push((format!("Wave    {}", r.best_wave), TEXT));
+            lines.push((
+                c2_core::text::trf(c2_core::text::Key::MainMenuRecordWave, &[&r.best_wave]),
+                TEXT,
+            ));
         }
         for (i, (l, col)) in lines.iter().enumerate() {
             let l: String = l.chars().take(18).collect();
@@ -592,19 +699,26 @@ impl Menu {
         let name = String::from_utf8_lossy(&self.save.player_name_raw)
             .trim_end_matches('\0')
             .to_string();
-        let ranks = ["Beginner", "Advanced", "Expert"];
+        let ranks = [
+            c2_core::text::tr(c2_core::text::Key::CommonRankBeginner),
+            c2_core::text::tr(c2_core::text::Key::CommonRankAdvanced),
+            c2_core::text::tr(c2_core::text::Key::CommonRankExpert),
+        ];
         let rank = ranks
             .get(self.save.rank.clamp(0, 2) as usize)
             .unwrap_or(&"");
         c.text(gpu, 8.0, 6.0, 1.0, pal.text, &format!("{name} ({rank})"));
         let pts = if self.settings.test_points {
-            "Points: test (unlimited)".to_string()
+            c2_core::text::tr(c2_core::text::Key::MainMenuPointsTest).to_string()
         } else {
-            format!("Points: {} / {}", self.remaining(), self.save.score)
+            c2_core::text::trf(
+                c2_core::text::Key::MainMenuPointsLeft,
+                &[&self.remaining(), &self.save.score],
+            )
         };
         c.text(
             gpu,
-            TOP_W as f32 - 8.0 - pts.len() as f32 * 8.0,
+            TOP_W as f32 - 8.0 - pts.chars().count() as f32 * 8.0,
             6.0,
             1.0,
             pal.gold,
@@ -616,7 +730,7 @@ impl Menu {
         if survival {
             c.rect([8.0, 22.0, 192.0, 112.0], pal.panel);
             c.flush(gpu);
-            let t = "Survival: Mount Ravan, daylight, shotgun";
+            let t = c2_core::text::tr(c2_core::text::Key::SurvivalDefaultSummary);
             c.text(gpu, 8.0, 140.0, 1.0, pal.white, t);
         } else if let Some((_, a)) = self.areas.get(self.area) {
             if let Some(t) = &a.pic {
@@ -636,11 +750,25 @@ impl Menu {
         if !self.trophy() && !survival {
             Self::time_icon(&mut c, (24.0, 168.0, 16.0), self.time);
             c.flush(gpu);
-            c.text(gpu, 46.0, 164.0, 1.0, pal.white, TIMES[self.time].1);
+            c.text(gpu, 46.0, 164.0, 1.0, pal.white, times()[self.time].1);
             // A roaming add-on picked (blue in the list): it has no call.
             if !self.observer && self.roamer_picked() {
-                c.text(gpu, 8.0, 192.0, 1.0, pal.gold, "No calls supplied,");
-                c.text(gpu, 8.0, 202.0, 1.0, pal.gold, "proceed with caution");
+                c.text(
+                    gpu,
+                    8.0,
+                    192.0,
+                    1.0,
+                    pal.gold,
+                    c2_core::text::tr(c2_core::text::Key::MainMenuNoCalls1),
+                );
+                c.text(
+                    gpu,
+                    8.0,
+                    202.0,
+                    1.0,
+                    pal.gold,
+                    c2_core::text::tr(c2_core::text::Key::MainMenuNoCalls2),
+                );
                 c.text(gpu, 8.0, 212.0, 1.0, pal.blue, "(+10% score)");
             }
         }
@@ -666,14 +794,26 @@ impl Menu {
                     c.text(gpu, 220.0, y, 1.0, col, &n);
                     if p > 0 {
                         let ps = p.to_string();
-                        c.text(gpu, 392.0 - ps.len() as f32 * 8.0, y, 1.0, pal.gold, &ps);
+                        c.text(
+                            gpu,
+                            392.0 - ps.chars().count() as f32 * 8.0,
+                            y,
+                            1.0,
+                            pal.gold,
+                            &ps,
+                        );
                     }
                     y += 9.0;
                 }
                 y += 4.0;
             };
         if self.trophy() {
-            list(&mut c, gpu, "Your trophies", Vec::new());
+            list(
+                &mut c,
+                gpu,
+                c2_core::text::tr(c2_core::text::Key::TrophyRoomListTitle),
+                Vec::new(),
+            );
         } else if self.observer {
             // The picked animals are placed (no prices: observing is free).
             let dinos = self
@@ -683,14 +823,19 @@ impl Menu {
                 .filter(|(i, _)| self.picked_dinos.has(*i))
                 .map(|(_, d)| (d.1.name.clone(), 0, pal.white))
                 .collect();
-            list(&mut c, gpu, "Observer: just watch", dinos);
+            list(
+                &mut c,
+                gpu,
+                c2_core::text::tr(c2_core::text::Key::MainMenuObserverList),
+                dinos,
+            );
         } else {
             let pick = |items: &[Item], mask: Bits| -> Vec<(String, i32, Rgba)> {
                 items
                     .iter()
                     .enumerate()
                     .filter(|(i, _)| mask.has(*i))
-                    .map(|(_, it)| (it.name.clone(), it.price, pal.white))
+                    .map(|(_, it)| (it.title().to_string(), it.price, pal.white))
                     .collect()
             };
             // Roaming add-ons in blue, as in the grid and on the map.
@@ -704,9 +849,16 @@ impl Menu {
                     Pick::Slot(_) => (d.1.name.clone(), d.1.price, pal.white),
                 })
                 .collect();
-            let head = self.survival.map_or("Animals", |k| k.name());
+            let head = self.survival.map_or(
+                c2_core::text::tr(c2_core::text::Key::MainMenuListAnimals),
+                |k| k.name(),
+            );
             let dinos = if survival {
-                vec![("Random, dangerous".to_string(), 0, pal.white)]
+                vec![(
+                    c2_core::text::tr(c2_core::text::Key::MainMenuRandomDangerous).to_string(),
+                    0,
+                    pal.white,
+                )]
             } else {
                 dinos
             };
@@ -714,20 +866,33 @@ impl Menu {
             list(
                 &mut c,
                 gpu,
-                "Weapons",
+                c2_core::text::tr(c2_core::text::Key::MainMenuListWeapons),
                 pick(&self.weapons, self.picked_weapons),
             );
             let mut gear = pick(&self.equip, self.picked_equip);
             if self.save.options.tranq != 0 {
-                gear.push(("Tranquilizer".into(), 0, pal.white));
+                gear.push((
+                    c2_core::text::tr(c2_core::text::Key::MainMenuTranquilizer).into(),
+                    0,
+                    pal.white,
+                ));
             }
             if let Some((price, n, f)) = self.extra() {
                 let pen = if f < 1.0 { " -5%" } else { "" };
-                gear.push((format!("Ammo x{n}{pen}"), price, pal.white));
+                gear.push((
+                    c2_core::text::trf(c2_core::text::Key::MainMenuGearAmmo, &[&n, &pen]),
+                    price,
+                    pal.white,
+                ));
             }
             // A survival brings no gear (unlimited ammunition).
             if !survival {
-                list(&mut c, gpu, "Gear", gear);
+                list(
+                    &mut c,
+                    gpu,
+                    c2_core::text::tr(c2_core::text::Key::MainMenuListGear),
+                    gear,
+                );
             }
         }
 
@@ -744,9 +909,18 @@ impl Menu {
             (Step::Options, Err(e)) => (e.to_string(), pal.dim),
             // Taken by the arm above.
             (Step::Options, Ok(())) => (String::new(), pal.dim),
-            (Step::Area, _) => ("Pick a place and the time of day".into(), pal.dim),
-            (Step::Animals, _) => ("Pick the animals to hunt".into(), pal.dim),
-            (Step::Gear, _) => ("Pick weapons and gear".into(), pal.dim),
+            (Step::Area, _) => (
+                c2_core::text::tr(c2_core::text::Key::MainMenuHintArea).into(),
+                pal.dim,
+            ),
+            (Step::Animals, _) => (
+                c2_core::text::tr(c2_core::text::Key::MainMenuHintAnimals).into(),
+                pal.dim,
+            ),
+            (Step::Gear, _) => (
+                c2_core::text::tr(c2_core::text::Key::MainMenuHintGear).into(),
+                pal.dim,
+            ),
             (Step::Title | Step::Settings | Step::Hunters | Step::Guide | Step::Missions, _) => {
                 (String::new(), pal.dim)
             }

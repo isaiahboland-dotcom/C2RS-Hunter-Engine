@@ -183,11 +183,22 @@ pub(crate) fn fit(
 }
 
 /// The 8x8 font (ASCII 32..=127, 16 per row) as white-on-clear, 128x64.
+/// The 128x128 font atlas: codes 32..=255 (ASCII and Latin-1) in 16 x 16
+/// cells of 8x8 texels, code 32 in the first cell. ASCII comes from
+/// `BASIC_FONTS`; Latin-1 from `LATIN_LEGACY`, by position (the Unicode
+/// table mislabels U+00B3 and U+00B4). The 3DS canvas reads the atlas size,
+/// so packs cooked before this atlas (128x64, ASCII only) still draw.
 pub(crate) fn font() -> Vec<u8> {
+    use font8x8::legacy::LATIN_LEGACY;
     use font8x8::{UnicodeFonts, BASIC_FONTS};
-    let mut px = vec![0u8; 128 * 64 * 4];
-    for code in 32u32..128 {
-        let Some(glyph) = char::from_u32(code).and_then(|c| BASIC_FONTS.get(c)) else {
+    let mut px = vec![0u8; 128 * 128 * 4];
+    for code in 32u32..=255 {
+        let glyph = match code {
+            32..=127 => char::from_u32(code).and_then(|c| BASIC_FONTS.get(c)),
+            160..=255 => LATIN_LEGACY.get((code - 160) as usize).copied(),
+            _ => None,
+        };
+        let Some(glyph) = glyph else {
             continue;
         };
         let (cx, cy) = ((code - 32) as usize % 16 * 8, (code - 32) as usize / 16 * 8);

@@ -3,6 +3,7 @@
 //! tapped, or turned with the D-Pad. A locked setting (the pack's instance
 //! rules) is left out and the rest close up.
 
+use c2_core::text::Lang;
 use c2_formats::rules::Lock;
 
 use super::{Look, Menu, BACK, BAR_Y};
@@ -10,11 +11,23 @@ use crate::draw2d::{inside, Canvas};
 use crate::gpu::Gpu;
 
 /// The tabs, left to right.
-pub(super) const TABS: [&str; 3] = ["Game", "Hunt", "System"];
+pub(super) fn tabs() -> [&'static str; 3] {
+    [
+        c2_core::text::tr(c2_core::text::Key::SettingsTabGame),
+        c2_core::text::tr(c2_core::text::Key::SettingsTabHunt),
+        c2_core::text::tr(c2_core::text::Key::SettingsTabSystem),
+    ]
+}
 
 /// The original's game options (`Options > Game`), 0..=255, kept in the
 /// save: bars for aggressiveness, density and sensitivity.
-const GAME_OPTS: [&str; 3] = ["Aggressive", "Density", "Sensitivity"];
+fn game_opts() -> [&'static str; 3] {
+    [
+        c2_core::text::tr(c2_core::text::Key::SettingsGameAggressive),
+        c2_core::text::tr(c2_core::text::Key::SettingsDensity),
+        c2_core::text::tr(c2_core::text::Key::SettingsSensitivity),
+    ]
+}
 const BAR_X: f32 = 120.0;
 const BAR_W: f32 = 180.0;
 const BAR_H: f32 = 18.0;
@@ -33,6 +46,31 @@ const ASK_NO: [f32; 4] = [172.0, 154.0, 108.0, 30.0];
 /// A tab's rectangle.
 fn tab_rect(i: usize) -> [f32; 4] {
     [8.0 + 104.0 * i as f32, 4.0, 100.0, 24.0]
+}
+
+/// The language after `lang`, round [`Lang::ALL`].
+fn next_lang(lang: Lang) -> Lang {
+    let i = Lang::ALL.iter().position(|&l| l == lang).unwrap_or(0);
+    Lang::ALL[(i + 1) % Lang::ALL.len()]
+}
+
+/// The most 8x8 characters in a line of a note.
+const NOTE_CHARS: usize = 38;
+
+/// `text` broken between words into lines of at most `max` characters (a
+/// longer word has a line of its own).
+fn wrap(text: &str, max: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        match lines.last_mut() {
+            Some(l) if l.chars().count() + 1 + word.chars().count() <= max => {
+                l.push(' ');
+                l.push_str(word);
+            }
+            _ => lines.push(word.to_string()),
+        }
+    }
+    lines
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -69,25 +107,25 @@ impl Tog {
 
     fn name(self) -> &'static str {
         match self {
-            Tog::Blood => "Blood",
-            Tog::DeathAnim => "Death anim",
-            Tog::MapStyle => "Mobile map",
-            Tog::Teleport => "Teleport",
-            Tog::Hints => "Hints",
-            Tog::Dhc => "DHC terminal",
-            Tog::AllHuntable => "All dinos",
-            Tog::SecretRadar => "Secret dinos on radar",
-            Tog::Test => "Test points",
-            Tog::MultiAmmo => "Multi ammo",
-            Tog::FreeObserver => "Adv observer",
-            Tog::Shadows => "Shadows",
+            Tog::Blood => c2_core::text::tr(c2_core::text::Key::SettingsBlood),
+            Tog::DeathAnim => c2_core::text::tr(c2_core::text::Key::SettingsToggleDeathAnim),
+            Tog::MapStyle => c2_core::text::tr(c2_core::text::Key::SettingsToggleMobileMap),
+            Tog::Teleport => c2_core::text::tr(c2_core::text::Key::SettingsToggleTeleport),
+            Tog::Hints => c2_core::text::tr(c2_core::text::Key::SettingsToggleHints),
+            Tog::Dhc => c2_core::text::tr(c2_core::text::Key::SettingsToggleDhcTerminal),
+            Tog::AllHuntable => c2_core::text::tr(c2_core::text::Key::SettingsToggleAllDinos),
+            Tog::SecretRadar => c2_core::text::tr(c2_core::text::Key::SettingsToggleSecretRadar),
+            Tog::Test => c2_core::text::tr(c2_core::text::Key::SettingsToggleTestPoints),
+            Tog::MultiAmmo => c2_core::text::tr(c2_core::text::Key::SettingsMultiAmmo),
+            Tog::FreeObserver => c2_core::text::tr(c2_core::text::Key::SettingsToggleAdvObserver),
+            Tog::Shadows => c2_core::text::tr(c2_core::text::Key::SettingsShadows),
         }
     }
 }
 
 #[derive(Clone, Copy, PartialEq)]
 enum Item {
-    /// A game option bar (index in `GAME_OPTS`), a full row.
+    /// A game option bar (index in [`game_opts`]), a full row.
     Bar(usize),
     Crouch,
     Gyro,
@@ -95,6 +133,9 @@ enum Item {
     Theme,
     Toggle(Tog),
     Clear,
+    /// The language of the game's text (from the next start), a full row
+    /// with a note under it.
+    Language,
 }
 
 /// What each tab holds, in order.
@@ -120,7 +161,14 @@ fn tab_items(tab: usize) -> Vec<Item> {
             Toggle(AllHuntable),
             Toggle(SecretRadar),
         ],
-        _ => vec![Toggle(Dhc), Theme, Toggle(Shadows), Toggle(Test), Clear],
+        _ => vec![
+            Toggle(Dhc),
+            Theme,
+            Toggle(Shadows),
+            Toggle(Test),
+            Clear,
+            Language,
+        ],
     }
 }
 
@@ -138,8 +186,8 @@ fn layout(tab: usize) -> Vec<(Item, [f32; 4])> {
             }
             out.push((it, [BAR_X, y + 3.0, BAR_W, BAR_H]));
             y += PITCH;
-        } else if matches!(it, Item::Toggle(Tog::SecretRadar)) {
-            // Its name is too long for half a row.
+        } else if matches!(it, Item::Toggle(Tog::SecretRadar) | Item::Language) {
+            // Their text is too long for half a row.
             if col != 0 {
                 (col, y) = (0, y + PITCH);
             }
@@ -167,7 +215,7 @@ impl Menu {
             }
             return;
         }
-        if let Some(t) = (0..TABS.len()).find(|&t| inside(tab_rect(t), x, y)) {
+        if let Some(t) = (0..tabs().len()).find(|&t| inside(tab_rect(t), x, y)) {
             self.settings_tab = t;
             self.clear_armed = false;
             return;
@@ -206,7 +254,8 @@ impl Menu {
             Item::Crouch => self.settings.crouch_key = self.settings.crouch_key.next(),
             Item::Gyro => {
                 self.settings.gyro_pct = crate::settings::next_gyro(self.settings.gyro_pct);
-                self.focus = Some("Stealth crouch: turning the 3DS aims".into());
+                self.focus =
+                    Some(c2_core::text::tr(c2_core::text::Key::SettingsFocusStealthCrouch).into());
             }
             Item::Theme => {
                 let s = &mut self.settings;
@@ -214,6 +263,7 @@ impl Menu {
                 crate::dhc_look::set_theme(s.dhc_theme);
             }
             Item::Toggle(t) => self.toggle_setting(t),
+            Item::Language => self.settings.lang = next_lang(self.settings.lang),
         }
     }
 
@@ -223,9 +273,9 @@ impl Menu {
         self.settings.shadows = yes;
         self.focus = Some(
             if yes {
-                "Basic shadows under the animals"
+                c2_core::text::tr(c2_core::text::Key::SettingsFocusShadowsOn)
             } else {
-                "No shadows under the animals"
+                c2_core::text::tr(c2_core::text::Key::SettingsFocusShadowsOff)
             }
             .into(),
         );
@@ -239,18 +289,45 @@ impl Menu {
         c.rect(ASK_NO, look.panel);
         c.flush(gpu);
         let mid = ASK_PANEL[0] + ASK_PANEL[2] / 2.0;
-        c.text_c(gpu, mid, 72.0, 1.0, look.title, "Show shadows");
+        c.text_c(
+            gpu,
+            mid,
+            72.0,
+            1.0,
+            look.title,
+            c2_core::text::tr(c2_core::text::Key::SettingsShadowsAskTitle),
+        );
         c.text_c(
             gpu,
             mid,
             98.0,
             1.0,
             look.value,
-            "Can cause performance issues",
+            c2_core::text::tr(c2_core::text::Key::SettingsShadowsAskWarn1),
         );
-        c.text_c(gpu, mid, 112.0, 1.0, look.value, "in larger modded games.");
-        c.text_c(gpu, mid, 132.0, 1.0, look.label, "Continue?");
-        for (r, t) in [(ASK_YES, "A: Yes"), (ASK_NO, "B: No")] {
+        c.text_c(
+            gpu,
+            mid,
+            112.0,
+            1.0,
+            look.value,
+            c2_core::text::tr(c2_core::text::Key::SettingsShadowsAskWarn2),
+        );
+        c.text_c(
+            gpu,
+            mid,
+            132.0,
+            1.0,
+            look.label,
+            c2_core::text::tr(c2_core::text::Key::SettingsShadowsAskContinue),
+        );
+        for (r, t) in [
+            (
+                ASK_YES,
+                c2_core::text::tr(c2_core::text::Key::SettingsAskYes),
+            ),
+            (ASK_NO, c2_core::text::tr(c2_core::text::Key::SettingsAskNo)),
+        ] {
             c.text_c(gpu, r[0] + r[2] / 2.0, r[1] + 9.0, 1.0, look.value, t);
         }
     }
@@ -264,53 +341,56 @@ impl Menu {
             Tog::MapStyle => s.map_mobile = !s.map_mobile,
             Tog::Teleport => {
                 s.teleport = !s.teleport;
-                self.focus = Some("Tap the map in a hunt; 5 s, then a minute".into());
+                self.focus =
+                    Some(c2_core::text::tr(c2_core::text::Key::SettingsFocusTeleport).into());
             }
             Tog::Hints => s.hints = !s.hints,
             Tog::Dhc => {
                 s.dhc_terminal = !s.dhc_terminal;
                 self.focus = note(
                     s.dhc_terminal,
-                    "DHC OS terminal: L/R pages, A picks",
-                    "The hexagon menu",
+                    c2_core::text::tr(c2_core::text::Key::SettingsFocusDhcTerminal),
+                    c2_core::text::tr(c2_core::text::Key::SettingsFocusDhcHexagon),
                 );
             }
             Tog::MultiAmmo => {
                 s.multi_ammo = !s.multi_ammo;
-                self.focus = Some("Tranq asks: half lethal/half darts, or all".into());
+                self.focus = Some(c2_core::text::tr(c2_core::text::Key::SettingsFocusTranq).into());
             }
             Tog::FreeObserver => {
                 s.free_observer = !s.free_observer;
-                self.focus = Some("Observe: teleport, fly, stop time".into());
+                self.focus =
+                    Some(c2_core::text::tr(c2_core::text::Key::SettingsFocusObserve).into());
             }
             // Turning shadows on asks first (`shadow_tap`).
             Tog::Shadows if !s.shadows => self.shadow_ask = true,
             Tog::Shadows => {
                 s.shadows = false;
-                self.focus = Some("No shadows under the animals".into());
+                self.focus =
+                    Some(c2_core::text::tr(c2_core::text::Key::SettingsFocusShadowsOff).into());
             }
             Tog::Test => {
                 s.test_points = !s.test_points;
                 self.focus = note(
                     s.test_points,
-                    "Test: unlimited points (save keeps its own)",
-                    "Points: the hunter's score",
+                    c2_core::text::tr(c2_core::text::Key::SettingsFocusTestPoints),
+                    c2_core::text::tr(c2_core::text::Key::SettingsFocusPoints),
                 );
             }
             Tog::SecretRadar => {
                 s.secret_radar = !s.secret_radar;
                 self.focus = note(
                     s.secret_radar,
-                    "Secret dinos on radar: blue dots",
-                    "Radar as the original: marked animals only",
+                    c2_core::text::tr(c2_core::text::Key::SettingsFocusSecretRadar),
+                    c2_core::text::tr(c2_core::text::Key::SettingsFocusRadarOriginal),
                 );
             }
             Tog::AllHuntable => {
                 s.all_huntable = !s.all_huntable;
                 self.focus = note(
                     s.all_huntable,
-                    "Add-ons that roam are in the list",
-                    "Add-ons that roam: on their maps",
+                    c2_core::text::tr(c2_core::text::Key::SettingsFocusAllDinos),
+                    c2_core::text::tr(c2_core::text::Key::SettingsFocusAllDinosMaps),
                 );
             }
         }
@@ -345,7 +425,7 @@ impl Menu {
         let o = self.save.options;
         let values = [o.agres, o.dens, o.sens];
         c.rect(BACK, look.panel);
-        for i in 0..TABS.len() {
+        for i in 0..tabs().len() {
             c.rect(tab_rect(i), if i == tab { look.on } else { look.panel });
         }
         for &(it, r) in &items {
@@ -377,7 +457,7 @@ impl Menu {
             }
         }
         c.flush(gpu);
-        for (i, name) in TABS.iter().enumerate() {
+        for (i, name) in tabs().iter().enumerate() {
             let r = tab_rect(i);
             c.text_c(gpu, r[0] + r[2] / 2.0, r[1] + 8.0, 1.0, look.value, name);
         }
@@ -391,34 +471,61 @@ impl Menu {
             let (cx, cy) = (r[0] + r[2] / 2.0, r[1] + r[3] / 2.0 - 4.0);
             match it {
                 Item::Bar(i) => {
-                    c.text(gpu, 16.0, r[1] + 5.0, 1.0, look.label, GAME_OPTS[i]);
+                    c.text(gpu, 16.0, r[1] + 5.0, 1.0, look.label, game_opts()[i]);
                     let pct = format!("{}%", values[i].clamp(0, 255) * 100 / 255);
                     c.text_c(gpu, cx, r[1] + 5.0, 1.0, look.value, &pct);
                 }
                 Item::Crouch => {
-                    let t = format!("Crouch: {}", self.settings.crouch_key.name());
+                    let t = c2_core::text::trf(
+                        c2_core::text::Key::SettingsCrouchValue,
+                        &[&self.settings.crouch_key.name()],
+                    );
                     c.text_c(gpu, cx, cy, 1.0, look.value, &t);
                 }
                 Item::Gyro => {
-                    let t = format!("Gyro aim: {}%", self.settings.gyro_pct);
+                    let t = c2_core::text::trf(
+                        c2_core::text::Key::SettingsGyroValue,
+                        &[&self.settings.gyro_pct],
+                    );
                     c.text_c(gpu, cx, cy, 1.0, look.value, &t);
                 }
                 Item::Theme => {
-                    let name = c2_core::dhc::theme::NAMES
+                    let name = c2_core::dhc::theme::names()
                         [c2_core::dhc::theme::clamp(self.settings.dhc_theme)];
-                    c.text_c(gpu, cx, cy, 1.0, look.value, &format!("Colour: {name}"));
+                    c.text_c(
+                        gpu,
+                        cx,
+                        cy,
+                        1.0,
+                        look.value,
+                        &c2_core::text::trf(c2_core::text::Key::SettingsColourValue, &[&name]),
+                    );
                 }
                 Item::Toggle(t) => {
-                    let on = if self.setting_on(t) { "ON" } else { "OFF" };
+                    let on = if self.setting_on(t) {
+                        c2_core::text::tr(c2_core::text::Key::SettingsValueOn)
+                    } else {
+                        c2_core::text::tr(c2_core::text::Key::SettingsValueOff)
+                    };
                     c.text_c(gpu, cx, cy, 1.0, look.value, &format!("{}: {on}", t.name()));
                 }
                 Item::Clear => {
                     let t = if self.clear_armed {
-                        format!("Again: remove {unlocked}")
+                        c2_core::text::trf(c2_core::text::Key::SettingsClearAgain, &[&unlocked])
                     } else {
-                        "Clear trophies".into()
+                        c2_core::text::tr(c2_core::text::Key::SettingsClearTrophies).into()
                     };
                     c.text_c(gpu, cx, cy, 1.0, look.value, &t);
+                }
+                Item::Language => {
+                    let label = c2_core::text::tr(c2_core::text::Key::SettingsLanguage);
+                    let t = format!("{label}: {}", self.settings.lang.name());
+                    c.text_c(gpu, cx, cy, 1.0, look.value, &t);
+                    let note = c2_core::text::tr(c2_core::text::Key::SettingsLanguageRestart);
+                    for (i, line) in wrap(note, NOTE_CHARS).iter().enumerate() {
+                        let y = r[1] + r[3] + 6.0 + 12.0 * i as f32;
+                        c.text_c(gpu, cx, y, 1.0, look.label, line);
+                    }
                 }
             }
         }
@@ -428,50 +535,108 @@ impl Menu {
             BAR_Y + 8.0,
             1.0,
             look.value,
-            "Back",
+            c2_core::text::tr(c2_core::text::Key::CommonBack2),
         );
-        c.text_c(gpu, 190.0, BAR_Y + 8.0, 1.0, look.label, "D-Pad: tabs");
+        c.text_c(
+            gpu,
+            190.0,
+            BAR_Y + 8.0,
+            1.0,
+            look.label,
+            c2_core::text::tr(c2_core::text::Key::SettingsDpadTabs),
+        );
     }
 
     /// What the tab's settings do (top).
     pub(super) fn draw_settings_top(&self, c: &mut Canvas, gpu: &mut Gpu, look: &Look) {
         let lines: &[(&str, bool)] = match self.settings_tab {
             0 => &[
-                ("Game", true),
-                ("Aggressive / Density / Sensitivity: as the", true),
+                (c2_core::text::tr(c2_core::text::Key::SettingsTabGame), true),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpGameOpts),
+                    true,
+                ),
                 ("  original's game options (tap the bars)", false),
                 ("", false),
-                ("Crouch: ZL (New 3DS); Hold L (tap L jumps);", true),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpCrouch),
+                    true,
+                ),
                 ("  D-Pad Up (walk, run, crouch in turn)", false),
-                ("Gyro aim: how far turning the 3DS aims", true),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpGyro),
+                    true,
+                ),
                 ("  while crouched (stealth).", false),
                 ("", false),
-                ("Blood / Death animation", true),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpBlood),
+                    true,
+                ),
                 ("  Off: no blood sprays or trails; when", false),
                 ("  you die, a black screen and the prompt.", false),
             ],
             1 => &[
-                ("Hunt", true),
-                ("Mobile map: the phone game's map look", true),
-                ("Teleport: tap the map in a hunt", true),
-                ("Multi ammo: lethal and tranquilizer rounds", true),
-                ("Adv observer: teleport, fly, stop time", true),
-                ("Hints: the controls shown in a hunt", true),
-                ("All dinos: add-ons that roam are listed", true),
+                (c2_core::text::tr(c2_core::text::Key::SettingsTabHunt), true),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpMobileMap),
+                    true,
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpTeleport),
+                    true,
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpMultiAmmo),
+                    true,
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpAdvObserver),
+                    true,
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpHints),
+                    true,
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpAllDinos),
+                    true,
+                ),
                 ("", false),
-                ("Run speed, ambient animals, 3DS friendly,", false),
-                ("stealth and fleeing are set before each", false),
-                ("hunt, on its options page.", false),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpRunSpeed),
+                    false,
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpStealth),
+                    false,
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpHuntPage),
+                    false,
+                ),
             ],
             _ => &[
-                ("System", true),
-                ("DHC: the DinoHunt Corp terminal look", true),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsTabSystem),
+                    true,
+                ),
+                (c2_core::text::tr(c2_core::text::Key::SettingsHelpDhc), true),
                 ("  for the hunt setup.", false),
-                ("Shadows: a basic shadow under each animal;", true),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpShadows),
+                    true,
+                ),
                 ("  can slow big modded games.", false),
-                ("Test points: unlimited points; the save", true),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpTestPoints),
+                    true,
+                ),
                 ("  keeps its own score.", false),
-                ("Clear trophies: tap twice to remove every", true),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpClearTrophies),
+                    true,
+                ),
                 ("  unlocked trophy.", false),
             ],
         };

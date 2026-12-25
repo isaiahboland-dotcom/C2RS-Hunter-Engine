@@ -75,7 +75,7 @@ impl HuntView {
             y + 5.0 * scale,
             px,
             FAINT(),
-            "TROPHY RECORD",
+            c2_core::text::tr(c2_core::text::Key::DhcOsTrophyRecord),
         ));
         out.extend(self.hud.rect(
             x + 8.0 * scale,

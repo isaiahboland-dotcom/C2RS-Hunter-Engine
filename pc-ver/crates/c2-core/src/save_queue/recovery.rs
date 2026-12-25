@@ -87,27 +87,30 @@ pub fn keep(disk: &mut dyn Disk, dirs: &[String], unsaved: &Unsaved) -> Result<S
             add(
                 format!("{name}.lines-only"),
                 text.as_bytes().to_vec(),
-                format!(
-                    ": only the lines that were not saved; don't copy it over {}",
-                    unsaved.rec
+                crate::text::trf(
+                    crate::text::Key::NoticesOnlyTheLinesThatWere,
+                    &[&unsaved.rec],
                 ),
             );
         }
         None => {}
     }
     if files.is_empty() {
-        return Err("there is nothing to copy".to_string());
+        return Err(crate::text::tr(crate::text::Key::NoticesThereIsNothingToCopy).to_string());
     }
     let about = |n: u32| about(n, unsaved, &belongs);
     let mut why = Vec::new();
     for dir in dirs {
         match put(disk, dir, &files, &about) {
             Ok(at) => return Ok(at),
-            Err(e) => why.push(format!("{dir}: {e}")),
+            Err(e) => why.push(crate::text::trf(
+                crate::text::Key::NoticesText2,
+                &[&dir, &e],
+            )),
         }
     }
     if why.is_empty() {
-        why.push("there is nowhere to put one".to_string());
+        why.push(crate::text::tr(crate::text::Key::NoticesThereIsNowhereToPut).to_string());
     }
     Err(why.join("; "))
 }
@@ -125,7 +128,10 @@ pub fn adopt(disk: &mut dyn Disk, from: &str, to: &str) -> Vec<String> {
     for (n, names) in parse_index(&bytes) {
         match adopt_one(disk, (from, to), n, &names) {
             Ok(at) => {
-                moved.push(format!("a recovery copy was moved to {at}"));
+                moved.push(crate::text::trf(
+                    crate::text::Key::NoticesARecoveryCopyWasMoved,
+                    &[&at],
+                ));
                 for name in &names {
                     let _ = disk.remove(&format!("{from}{name}"));
                 }
@@ -151,7 +157,7 @@ fn adopt_one(
     let mut text = String::new();
     for name in names {
         let bytes = save_file::read(disk, &format!("{from}{name}"))?
-            .ok_or_else(|| format!("{name} is gone"))?;
+            .ok_or_else(|| crate::text::trf(crate::text::Key::NoticesIsGone, &[&name]))?;
         if *name == about_name {
             text = String::from_utf8_lossy(&bytes).into_owned();
         } else if let Some(rest) = name.strip_prefix(&prefix) {
@@ -159,7 +165,7 @@ fn adopt_one(
         }
     }
     if files.is_empty() {
-        return Err("no files".to_string());
+        return Err(crate::text::tr(crate::text::Key::NoticesNoFiles).to_string());
     }
     put(disk, to, &files, &|m| {
         text.replace(&prefix, &format!("{m:04}-"))
@@ -173,38 +179,44 @@ fn file_name(path: &str) -> &str {
 
 /// A copy's text.
 fn about(n: u32, unsaved: &Unsaved, belongs: &[(String, String)]) -> String {
-    let mut s = String::from("c2rs recovery copy: progress that could not be saved.\n");
+    let mut s = String::from(crate::text::tr(
+        crate::text::Key::NoticesC2rsRecoveryCopyProgressThat,
+    ));
     match unsaved.hunter {
         Some(h) => {
-            s.push_str(&format!(
-                "Hunter: {}\nScore: {}\n",
-                h.player_name(),
-                h.score
+            s.push_str(&crate::text::trf(
+                crate::text::Key::NoticesHunterScore,
+                &[&h.player_name(), &h.score],
             ));
         }
-        None => s.push_str("Hunter: unknown (the save could not be read)\n"),
+        None => s.push_str(crate::text::tr(
+            crate::text::Key::NoticesHunterUnknownTheSaveCould,
+        )),
     }
     if let Some(RecordCopy::Whole(r)) = unsaved.record {
-        s.push_str(&format!(
-            "Record: {} hunts deployed, {} kills\n",
-            r.deploys.len(),
-            r.kills.len()
+        s.push_str(&crate::text::trf(
+            crate::text::Key::NoticesRecordHuntsDeployedKills,
+            &[&r.deploys.len(), &r.kills.len()],
         ));
     }
     if unsaved.room.is_none() {
-        s.push_str("The save itself had nothing new to write.\n");
+        s.push_str(crate::text::tr(
+            crate::text::Key::NoticesTheSaveItselfHadNothing,
+        ));
     }
     if let Some(note) = unsaved.note {
         s.push_str(&format!("{note}\n"));
     }
-    s.push_str("Files, and where each belongs:\n");
+    s.push_str(crate::text::tr(
+        crate::text::Key::NoticesFilesAndWhereEachBelongs,
+    ));
     for (name, said) in belongs {
         s.push_str(&format!("  {n:04}-{name}{said}\n"));
     }
-    s.push_str(
-        "Nothing is restored automatically: read \"Recovery copies\" in docs/PLAYING.md\n\
-         first, so an old copy does not replace newer progress.\n",
-    );
+    s.push_str(crate::text::tr(
+        crate::text::Key::NoticesNothingIsRestoredAutomaticallyRead,
+    ));
+    s.push_str(crate::text::tr(crate::text::Key::NoticesFirstSoAnOldCopy));
     s
 }
 
@@ -277,7 +289,7 @@ fn put(
         n += 1;
     }
     if n > LAST {
-        return Err("no free number".to_string());
+        return Err(crate::text::tr(crate::text::Key::NoticesNoFreeNumber).to_string());
     }
     let about_name = format!("{n:04}.txt");
     let all = files
@@ -290,7 +302,10 @@ fn put(
         match save_file::replace(disk, &format!("{dir}{name}"), &bytes) {
             Ok(()) => written.push(name),
             Err(e) => {
-                failed.get_or_insert(format!("could not write {name}: {e}"));
+                failed.get_or_insert(crate::text::trf(
+                    crate::text::Key::NoticesCouldNotWrite2,
+                    &[&name, &e],
+                ));
             }
         }
     }
@@ -312,7 +327,10 @@ fn put(
     match failed {
         None => Ok(format!("{dir}{about_name}")),
         Some(why) if written.is_empty() => Err(why),
-        Some(why) => Err(format!("{why} (written: {})", written.join(", "))),
+        Some(why) => Err(crate::text::trf(
+            crate::text::Key::NoticesWritten,
+            &[&why, &written.join(", ")],
+        )),
     }
 }
 

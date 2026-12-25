@@ -330,23 +330,74 @@ fn settings_lines(
     let on = |v: i32| if v != 0 { "on" } else { "off" }.to_string();
     let n = |v: i32| v.to_string();
     vec![
-        ("View range".into(), n(o.view_r)),
-        ("Render distance".into(), n(p.render)),
-        ("Foliage distance".into(), n(p.model_distance)),
-        ("Brightness".into(), n(o.brightness)),
-        ("Shadows".into(), on(o.shadows)),
-        ("Resolution scale".into(), n(p.render_scale)),
-        ("High end view".into(), on(p.high_end_view)),
-        ("Pretty underwater view".into(), on(p.pretty_underwater)),
-        ("Classic texture filter".into(), on(p.classic_filter)),
-        ("Animated waves".into(), on(p.modern_waves)),
-        ("Water depth tint".into(), on(p.modern_water_tint)),
-        ("Sun and moon glow".into(), on(p.modern_sky_glow)),
-        ("Pretty water".into(), on(p.modern_reflections)),
-        ("Sun through fog".into(), on(p.modern_fog_glow)),
-        ("Desaturated night".into(), on(p.desaturated_night)),
-        ("Underwater effects".into(), on(p.modern_underwater)),
-        ("Overhauled graphics".into(), rt_line(p, rt_tier)),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsViewRange).into(),
+            n(o.view_r),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsRenderDistance).into(),
+            n(p.render),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsFoliageDistance).into(),
+            n(p.model_distance),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsBrightness).into(),
+            n(o.brightness),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsShadows).into(),
+            on(o.shadows),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsResolutionScale).into(),
+            n(p.render_scale),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsHighEndView2).into(),
+            on(p.high_end_view),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsPrettyUnderwaterView).into(),
+            on(p.pretty_underwater),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsClassicTextureFilter).into(),
+            on(p.classic_filter),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsAnimatedWaves).into(),
+            on(p.modern_waves),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsWaterDepthTint).into(),
+            on(p.modern_water_tint),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsSunAndMoonGlow).into(),
+            on(p.modern_sky_glow),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsPrettyWater).into(),
+            on(p.modern_reflections),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsSunThroughFog).into(),
+            on(p.modern_fog_glow),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsDesaturatedNight).into(),
+            on(p.desaturated_night),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsUnderwaterEffects).into(),
+            on(p.modern_underwater),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::SettingsOverhauledGraphics).into(),
+            rt_line(p, rt_tier),
+        ),
     ]
 }
 
@@ -430,15 +481,17 @@ impl Scene for BenchScene {
         // A thin progress line, under the picture in the corner.
         let seg = self.segs.get(self.idx).copied();
         let text = match seg {
-            Some(s) => format!(
-                "Benchmark {}/{}  Area {}  {}  {:.0}%",
-                self.idx + 1,
-                self.segs.len(),
-                s.area,
-                s.time_name,
-                self.progress() * 100.0
+            Some(s) => c2_core::text::trf(
+                c2_core::text::Key::OtherBenchmarkArea0,
+                &[
+                    &(self.idx + 1),
+                    &self.segs.len(),
+                    &s.area,
+                    &s.time_name,
+                    &format_args!("{:.0}", self.progress() * 100.0),
+                ],
             ),
-            None => "Benchmark".to_string(),
+            None => c2_core::text::tr(c2_core::text::Key::OtherBenchmark).to_string(),
         };
         let scale = (screen.1 as f32 / 480.0).floor().max(1.0);
         let px = 8.0 * scale;
@@ -473,7 +526,10 @@ impl Scene for BenchScene {
             }));
         }
         let (text, folder) = match (&self.error, self.text.take()) {
-            (Some(e), _) => (format!("The benchmark could not run:\n{e}"), None),
+            (Some(e), _) => (
+                c2_core::text::trf(c2_core::text::Key::OtherTheBenchmarkCouldNotRunNE, &[&e]),
+                None,
+            ),
             (None, t) => (t.unwrap_or_default(), Some(self.cfg.out_dir.clone())),
         };
         Some(Box::new(move |gpu| {

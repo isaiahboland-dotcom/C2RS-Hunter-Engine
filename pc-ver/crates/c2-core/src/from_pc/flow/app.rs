@@ -1,7 +1,7 @@
 //! Updating the app that is running: confirm, download, put it in place, or
 //! say where the new one is if the console will not.
 
-use alloc::{format, string::String, vec::Vec};
+use alloc::{string::String, vec::Vec};
 
 use c2_net::app::{parse_version, AppForm};
 
@@ -11,21 +11,26 @@ use super::super::target::Target;
 use super::super::update::{self, RunningApp};
 use super::super::view::View;
 use super::super::{Kind, Platform};
-use super::{ask, stopped, transfer, BACK};
+use super::{ask, back, stopped, transfer};
 
-const UPDATE: &str = "Update";
+fn update_button() -> &'static str {
+    crate::text::tr(crate::text::Key::OtherUpdate)
+}
 
 /// The app's line in the list of what the PC has.
 pub(super) fn label(app: &RunningApp, build: &Build) -> String {
     let (mine, theirs) = (parse_version(&app.version), parse_version(&build.version));
     let what = if theirs > mine {
-        "Update this app to"
+        crate::text::tr(crate::text::Key::OtherUpdateThisAppTo)
     } else if theirs == mine {
-        "Install this app again:"
+        crate::text::tr(crate::text::Key::OtherInstallThisAppAgain)
     } else {
-        "Go back to the older app"
+        crate::text::tr(crate::text::Key::OtherGoBackToTheOlder)
     };
-    format!("{what} {} ({})", build.version, mb(build.bytes))
+    crate::text::trf(
+        crate::text::Key::OtherText3,
+        &[&what, &build.version, &mb(build.bytes)],
+    )
 }
 
 /// `true`: the app was replaced and has to be closed.
@@ -37,19 +42,38 @@ pub(super) fn update<P: Platform>(
     build: &Build,
 ) -> bool {
     let mut lines = alloc::vec![
-        format!("This app: {}", app.version),
-        format!("On the PC: {} ({})", build.version, mb(build.bytes)),
+        crate::text::trf(crate::text::Key::OtherThisApp, &[&app.version]),
+        crate::text::trf(
+            crate::text::Key::OtherOnThePc,
+            &[&build.version, &mb(build.bytes)]
+        ),
     ];
     if parse_version(&build.version) < parse_version(&app.version) {
-        lines.push("The PC's app is older than this one.".into());
+        lines.push(crate::text::tr(crate::text::Key::OtherThePcSAppIs).into());
     }
-    lines.push("Games, packs and saves are not touched.".into());
-    if ask(p, "App update", &lines, &[UPDATE, BACK]).as_deref() != Some(UPDATE) {
+    lines.push(crate::text::tr(crate::text::Key::OtherGamesPacksAndSavesAre).into());
+    if ask(
+        p,
+        crate::text::tr(crate::text::Key::OtherAppUpdate),
+        &lines,
+        &[update_button(), back()],
+    )
+    .as_deref()
+        != Some(update_button())
+    {
         return false;
     }
     if !app.found(p.card()) {
-        let lines = [format!("This app's file is not at {}.", app.path())];
-        ask(p, "Not updated", &lines, &[BACK]);
+        let lines = [crate::text::trf(
+            crate::text::Key::OtherThisAppSFileIs,
+            &[&app.path()],
+        )];
+        ask(
+            p,
+            crate::text::tr(crate::text::Key::OtherNotUpdated),
+            &lines,
+            &[back()],
+        );
         return false;
     }
     let target = Target::App(app.clone());
@@ -63,9 +87,9 @@ pub(super) fn update<P: Platform>(
             }
         }
     }
-    let view = View::new("App update")
-        .line("Installing the new app...")
-        .line("Do not turn the console off.");
+    let view = View::new(crate::text::tr(crate::text::Key::OtherAppUpdate))
+        .line(crate::text::tr(crate::text::Key::OtherInstallingTheNewApp))
+        .line(crate::text::tr(crate::text::Key::OtherDoNotTurnTheConsole));
     p.working(&view);
     let done = match app.form {
         AppForm::Cia => {
@@ -80,15 +104,25 @@ pub(super) fn update<P: Platform>(
     match done {
         Ok(()) => {
             let lines = [
-                format!("Version {} is installed.", build.version),
-                "Start the app again to use it.".into(),
+                crate::text::trf(crate::text::Key::OtherVersionIsInstalled, &[&build.version]),
+                crate::text::tr(crate::text::Key::OtherStartTheAppAgainTo).into(),
             ];
-            ask(p, "Updated", &lines, &["Close"]);
+            ask(
+                p,
+                crate::text::tr(crate::text::Key::OtherUpdated),
+                &lines,
+                &[crate::text::tr(crate::text::Key::OtherClose)],
+            );
             true
         }
         Err(why) => {
             let lines = by_hand(p, app, why);
-            ask(p, "Not replaced", &lines, &[BACK]);
+            ask(
+                p,
+                crate::text::tr(crate::text::Key::OtherNotReplaced),
+                &lines,
+                &[back()],
+            );
             false
         }
     }
@@ -96,21 +130,33 @@ pub(super) fn update<P: Platform>(
 
 /// What to tell the player when the console would not take the new app.
 fn by_hand<P: Platform>(p: &mut P, app: &RunningApp, why: String) -> Vec<String> {
-    let mut lines = alloc::vec![format!("The console did not take the new app: {why}")];
+    let mut lines = alloc::vec![crate::text::trf(
+        crate::text::Key::OtherTheConsoleDidNotTake,
+        &[&why]
+    )];
     if app.form == AppForm::Cia {
-        lines.push("The app you have is unchanged.".into());
-        lines.push(format!("To finish, install {} with FBI.", app.staged()));
+        lines.push(crate::text::tr(crate::text::Key::OtherTheAppYouHaveIs).into());
+        lines.push(crate::text::trf(
+            crate::text::Key::OtherToFinishInstallWithFbi,
+            &[&app.staged()],
+        ));
         return lines;
     }
     if matches!(p.card().kind(&app.path()), Ok(Kind::File(_))) {
-        lines.push("The app you have is unchanged.".into());
+        lines.push(crate::text::tr(crate::text::Key::OtherTheAppYouHaveIs).into());
     } else {
-        lines.push(format!("Your app is now {}.", app.previous_path()));
+        lines.push(crate::text::trf(
+            crate::text::Key::OtherYourAppIsNow,
+            &[&app.previous_path()],
+        ));
     }
-    lines.push(format!("The new one is {}.", app.staged()));
-    lines.push(format!(
-        "To finish, put the SD card in a PC and copy it over {}.",
-        app.path()
+    lines.push(crate::text::trf(
+        crate::text::Key::OtherTheNewOneIs,
+        &[&app.staged()],
+    ));
+    lines.push(crate::text::trf(
+        crate::text::Key::OtherToFinishPutTheSd,
+        &[&app.path()],
     ));
     lines
 }

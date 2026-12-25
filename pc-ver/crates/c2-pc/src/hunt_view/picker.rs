@@ -238,10 +238,13 @@ impl HuntView {
         let (x, y) = ((sw - bw) / 2.0, (sh - bh) / 2.0);
         out.extend(self.hud.rect(x, y, bw, bh, [0.05, 0.05, 0.05, 0.85]));
         let white = [0.9, 0.9, 0.9, 1.0];
-        out.extend(
-            self.hud
-                .label(x + 8.0 * scale, y + 6.0 * scale, px, white, "Choose a call"),
-        );
+        out.extend(self.hud.label(
+            x + 8.0 * scale,
+            y + 6.0 * scale,
+            px,
+            white,
+            c2_core::text::tr(c2_core::text::Key::InHuntChooseACall),
+        ));
         let first = row.saturating_sub(11);
         for (k, &c) in list.iter().enumerate().skip(first).take(12) {
             let ry = y + 6.0 * scale + (k - first + 1) as f32 * lh + 4.0 * scale;
@@ -255,10 +258,10 @@ impl HuntView {
                     hl,
                 ));
             }
-            let name = self
-                .call_name_of(c)
-                .unwrap_or_else(|| format!("Call {}", c - 9));
-            let t = format!("{}. {name}", k + 1);
+            let name = self.call_name_of(c).unwrap_or_else(|| {
+                c2_core::text::trf(c2_core::text::Key::InHuntCall2, &[&(c - 9)])
+            });
+            let t = c2_core::text::trf(c2_core::text::Key::InHuntName, &[&(k + 1), &name]);
             out.extend(self.hud.label(x + 10.0 * scale, ry, px, white, &t));
         }
         out
@@ -293,7 +296,7 @@ impl HuntView {
             y + 6.0 * scale,
             px,
             white,
-            "Choose a weapon",
+            c2_core::text::tr(c2_core::text::Key::InHuntChooseAWeapon),
         ));
         for (k, &i) in list.iter().enumerate().skip(first).take(ROWS) {
             let ry = y + 6.0 * scale + (k - first + 1) as f32 * lh + 4.0 * scale;
@@ -323,7 +326,7 @@ impl HuntView {
             let ammo = if shots > 0 {
                 format!("{shots}")
             } else {
-                "empty".into()
+                c2_core::text::tr(c2_core::text::Key::InHuntEmpty).into()
             };
             let aw = self.hud.label_width(px, &ammo);
             out.extend(
@@ -332,9 +335,9 @@ impl HuntView {
             );
         }
         let hint = if self.pad_last {
-            "Stick / D-pad: choose, A / release: take"
+            c2_core::text::tr(c2_core::text::Key::InHuntStickDPadChooseAReleaseTak)
         } else {
-            "Up/Down or 1-9, Enter (or let go) to take, Esc"
+            c2_core::text::tr(c2_core::text::Key::InHuntUpDownOr19EnterOrLetGoT)
         };
         let hy = y + bh - lh;
         out.extend(self.hud.label(x + 8.0 * scale, hy, px, grey, hint));
@@ -376,12 +379,14 @@ impl HuntView {
         }
         if self.setup.pc.hints != 0 && self.pad_last {
             let hint = match self.picker_kind {
-                Pick::Weapon if self.hunt.weapons.multi_ammo() => {
-                    Some(("B", "Swap lethal / tranq"))
-                }
-                Pick::Call if self.setup.flashlight && self.view.area.cycle.is_some() => {
-                    Some(("R stick click", "Change flashlight beam"))
-                }
+                Pick::Weapon if self.hunt.weapons.multi_ammo() => Some((
+                    "B",
+                    c2_core::text::tr(c2_core::text::Key::InHuntSwapLethalTranq),
+                )),
+                Pick::Call if self.setup.flashlight && self.view.area.cycle.is_some() => Some((
+                    c2_core::text::tr(c2_core::text::Key::InHuntRStickClick),
+                    c2_core::text::tr(c2_core::text::Key::InHuntChangeFlashlightBeam),
+                )),
                 _ => None,
             };
             if let Some(hint) = hint {

@@ -244,7 +244,7 @@ pub(super) fn dino_texts(
         .map(|(k, d)| {
             let t = read_text(txt, &format!("DINO{}.{ext}", k + 1));
             if c2_formats::menu_txt::is_blank(&t) {
-                d.fallback_text(us)
+                c2_core::fallback_text::lines(d, us)
             } else {
                 t
             }
@@ -260,13 +260,41 @@ pub(super) fn game_title(huntdat: &Path) -> String {
         .and_then(|p| std::fs::read_to_string(p).ok())
         .map(|t| t.trim().to_string())
         .filter(|t| !t.is_empty())
-        .unwrap_or_else(|| "the mobile game".into())
+        .unwrap_or_else(|| c2_core::text::tr(c2_core::text::Key::MainMenuTheMobileGame).into())
 }
 
 #[cfg(test)]
 mod roster_tests {
     use super::{animal_order, spawn_homes};
     use c2_formats::res_txt::ResTxt;
+
+    #[test]
+    fn a_made_description_keeps_its_english_wording() {
+        let d = c2_formats::menu_txt::MenuItem {
+            name: "Tyrannosaurus".to_string(),
+            price: 0,
+            ai: 18,
+            pic: None,
+            mass: 6.0,
+            length: 12.0,
+        };
+        assert_eq!(
+            c2_core::fallback_text::lines(&d, false),
+            [
+                "Name   : Tyrannosaurus",
+                "Length : about 12.0 m",
+                "Weight : about 6.0 t"
+            ]
+        );
+        assert_eq!(
+            c2_core::fallback_text::lines(&d, true),
+            [
+                "Name   : Tyrannosaurus",
+                "Length : about 39 ft",
+                "Weight : about 13228 lbs"
+            ]
+        );
+    }
 
     #[test]
     #[allow(clippy::expect_used)]

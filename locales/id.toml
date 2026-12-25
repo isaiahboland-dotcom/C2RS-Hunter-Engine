@@ -1,0 +1,4689 @@
+# Indonesian (id).
+#
+# Copy every key from en.toml and translate the text between the quotes; keep the
+# {0}, {1}, ... placeholders and the rules in en.toml. A key left out, or with an empty
+# value, shows the English text.
+
+[main_menu]
+# Shown on: PC, Android, 3DS
+hunt = "BERBURU"
+# Shown on: PC, Android
+hardcore_hunt = "PERBURUAN HARDCORE"
+# Shown on: PC, Android, 3DS
+survival = "SURVIVAL"
+# Shown on: PC, Android
+trophy = "TROFI"
+# Shown on: PC, Android
+multiplayer = "MULTIPEMAIN"
+# Shown on: PC, Android
+options = "OPSI"
+# Shown on: PC, Android
+statistics = "STATISTIK"
+# Shown on: PC, Android
+credits = "KREDIT"
+# Shown on: PC, Android, 3DS
+quit = "KELUAR"
+# Shown on: PC, Android, 3DS
+missions = "MISI"
+# Shown on: PC, Android
+incompatible = "TIDAK KOMPATIBEL"
+# Shown on: PC, Android
+last_hunt = "PERBURUAN TERAKHIR"
+# Shown on: PC, Android
+overall = "KESELURUHAN"
+# Shown on: PC, Android
+records = "REKOR"
+# Shown on: PC, Android, 3DS
+profile = "PROFIL"
+# Shown on: PC, Android
+please_register = "DAFTAR PEMBURU"
+# Shown on: PC, Android
+waiver = "PERSETUJUAN"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.0}
+ft = "{0} ft"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {m:.0}
+m = "{0} m"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+longest = "Terjauh: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+best_kill = "Trofi terbaik: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+kills_hunt = "Trofi perburuan: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+survival_2 = "Eliminasi survival: {0}"
+# Shown on: PC, Android
+records_2 = "Rekor"
+# Shown on: PC, Android
+beginner = "Pemula"
+# Shown on: PC, Android
+advanced = "Menengah"
+# Shown on: PC, Android
+expert = "Ahli"
+# Shown on: PC, Android
+# Arguments: {0} = {:.2}
+mi = "{0} mi"
+# Shown on: PC, Android
+# Arguments: {0} = {:.2}
+km = "{0} km"
+# Shown on: PC, Android
+# Arguments: {0} = {path:}
+path = "Jalur: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:02}, {2} = {:02}
+time = "Waktu: {0}:{1}:{2}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+shots = "Tembakan: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+success = "Berhasil: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+rank = "Peringkat: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+delete = "Hapus {0}?"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+not_allowed_on = "Tidak diizinkan di {0}"
+# Shown on: PC, Android
+this_area = "area ini"
+# Shown on: PC, Android
+fog = "KABUT"
+# Shown on: PC, Android
+# Arguments: {0} = {cap:}, {1} = {cap:}
+at_most_animals_and_weapons = "Maksimal {0} hewan dan {1} senjata"
+# Shown on: PC, Android
+choose_dinosaurs_to_hunt = "Pilih dinosaurus buruan"
+# Shown on: PC, Android
+choose_a_weapon = "Pilih senjata"
+# Shown on: PC, Android, 3DS
+animals = "hewan"
+# Shown on: PC, Android, 3DS
+weapons = "senjata"
+# Shown on: PC, Android
+# Arguments: {0} = {cap:}, {1} = {what:}
+limit_reached_per_hunt = "Batas tercapai: {0} {1} per buruan"
+# Shown on: PC, Android
+quit_game = "KELUAR GAME?"
+# Shown on: PC, Android
+delete_this_hunter = "HAPUS PEMBURU INI?"
+# Shown on: PC, Android
+loading = "MEMUAT..."
+# Shown on: PC, Android
+maps = "PETA"
+# Shown on: PC, Android
+animals_2 = "HEWAN"
+# Shown on: PC, Android
+# width limit
+weapons_gear = "SENJATA & ALAT"
+# Shown on: PC, Android, 3DS
+dawn = "Fajar"
+# Shown on: PC, Android, 3DS
+day = "Siang"
+# Shown on: PC, Android, 3DS
+night = "Malam"
+# Shown on: PC, Android
+observer = "Pengamat"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {:}
+text = "{0} {1}"
+# Shown on: PC, Android, 3DS
+tranquilizer = "Obat bius"
+# Shown on: PC, Android, 3DS
+camouflage = "Kamuflase"
+# Shown on: PC, Android, 3DS
+radar = "Radar"
+# Shown on: PC, Android, 3DS
+cover_scent = "Penyamaran Bau"
+# Shown on: PC, Android
+night_vision = "Penglihatan malam"
+# Shown on: PC, Android
+flash_light = "Senter"
+# Shown on: PC, Android
+binoculars = "Teropong+"
+# Shown on: PC, Android
+scuba_gear = "Peralatan selam"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {score:}
+text_2 = "{0} / {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}, {1} = {:}
+pts = "{0}  {1} poin"
+# Shown on: PC, Android
+tranquilizer_2 = "OBAT BIUS"
+# Shown on: PC, Android
+tranquilize_instead_of_collecting_tr = "Bius alih-alih mengambil trofi. Menambah 25% skor."
+# Shown on: PC, Android
+camouflage_reduces_the_score_by_15 = "Kamuflase mengurangi skor 15%."
+# Shown on: PC, Android
+radar_reduces_the_score_by_30 = "Radar mengurangi skor 30%."
+# Shown on: PC, Android
+cover_scent_reduces_the_score_by_20 = "Penyamaran bau mengurangi skor 20%."
+# Shown on: PC, Android
+please_select = "PILIH"
+# Shown on: PC, Android
+a_dinosaur = "DINOSAURUS"
+# Shown on: PC, Android
+to_start_exploring_you_need_to = "Untuk mulai berburu, pilih"
+# Shown on: PC, Android
+select_at_least_one_dinosaur = "minimal satu dinosaurus."
+# Shown on: PC, Android
+# Arguments: {0} = {p:}
+cost = "biaya: {0}"
+# Shown on: PC, Android
+next = "LANJUT"
+# Shown on: PC, Android
+# Arguments: {0} = {total:}
+hunter_points = "Poin pemburu: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+available = "Tersedia: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+your_account = "Akun Anda: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+area = "Area {0}"
+# Shown on: PC, Android
+costs_150_points_n_toggles_night_vis = "150 poin. N untuk penglihatan malam. Membatalkan bonus malam 20%."
+# Shown on: PC, Android
+flashlight = "Senter"
+# Shown on: PC, Android
+costs_15_points_l_toggles_the_flashl = "15 poin. L untuk senter. Trofi malam tetap dapat bonus 20%. B ganti sorot lebar/jauh."
+# Shown on: PC, Android
+advanced_binoculars = "Teropong canggih"
+# Shown on: PC, Android
+costs_40_points_through_the_binocula = "40 poin. Menandai hewan di teropong (hijau, merah saat menyerang). Skor trofi -40%."
+# Shown on: PC, Android
+costs_30_points_dive_and_swim_faster = "30 poin. Berenang lebih cepat, jarak pandang & udara 2x di air. Skor trofi -15%."
+# Shown on: PC, Android
+normally_unlicensed_on_no_map_s_spaw = "Tanpa izin/rahasia: tidak ada di tabel peta mana pun; muncul hanya saat dipilih."
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+native_to = "Asal: {0}"
+# Shown on: PC, Android
+fog_2 = "Kabut"
+# Shown on: PC, Android
+regardless_of_render_distance_this_o = "Kunci jarak pandang ke bawaan asli, abaikan jarak render."
+# Shown on: PC, Android
+the_mobile_game = "game seluler"
+# Shown on: Android
+get_from_pc = "Ambil dari PC"
+# Shown on: Android
+download_a_game_from_the_pc_laun = "Unduh game dari launcher PC di jaringan Anda."
+# Shown on: Android
+no_game_yet = "Belum ada game"
+# Shown on: 3DS
+profile_name_hint = "Nama profil"
+# Shown on: 3DS
+play = "MAIN"
+# Shown on: 3DS
+trophies = "TROFI"
+# Shown on: 3DS
+settings = "SETELAN"
+# Shown on: 3DS
+field_guide = "PANDUAN"
+# Shown on: 3DS
+tranq_half = "Bius setengah"
+# Shown on: 3DS
+tranq_full = "Bius penuh"
+# Shown on: 3DS
+# width limit
+tranq_half_short = "Bius 1/2"
+# Shown on: 3DS
+tranq = "Bius"
+# Shown on: 3DS
+observe = "Amati"
+# Shown on: 3DS
+enter = "Masuk"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+ammo_x = "x{0}"
+# Shown on: 3DS
+ammo_plus = "Amunisi+"
+# Shown on: 3DS
+ambient_animals = "Hewan latar"
+# Shown on: 3DS
+random_ambients = "Latar acak (4)"
+# Shown on: 3DS
+stealth = "Senyap"
+# Shown on: 3DS
+sprites = "Sprite"
+# Shown on: 3DS
+bounded_fleeing = "Kabur terbatas (eks)"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+run_speed = "Laju lari hewan {0}%"
+# Shown on: 3DS
+value_auto = "AUTO"
+# Shown on: 3DS
+value_on = "NYALA"
+# Shown on: 3DS
+value_off = "MATI"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+record_score = "Skor    {0}"
+# Shown on: 3DS
+# Arguments: {0} = {trophies:}
+record_trophies = "Trofi   {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+record_kills = "Elim    {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:.0}
+record_longest = "Terjauh {0} m"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:}
+record_best = "Terbaik {0} {1}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+record_wave = "Gel.    {0}"
+# Shown on: 3DS
+points_test = "Poin: tes (tak terbatas)"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:}
+points_left = "Poin: {0} / {1}"
+# Shown on: 3DS
+no_calls_1 = "Tanpa pemanggil,"
+# Shown on: 3DS
+no_calls_2 = "lanjutkan dengan hati-hati"
+# Shown on: 3DS
+observer_list = "Pengamat: hanya tonton"
+# Shown on: 3DS
+list_animals = "Hewan"
+# Shown on: 3DS
+random_dangerous = "Acak, berbahaya"
+# Shown on: 3DS
+list_weapons = "Senjata"
+# Shown on: 3DS
+# Arguments: {0} = {n:}, {1} = {pen:}
+gear_ammo = "Amunisi x{0}{1}"
+# Shown on: 3DS
+list_gear = "Alat"
+# Shown on: 3DS
+hint_area = "Pilih lokasi dan waktu"
+# Shown on: 3DS
+hint_animals = "Pilih hewan buruan"
+# Shown on: 3DS
+hint_gear = "Pilih senjata dan alat"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+area_default = "Area {0}"
+# Shown on: 3DS
+err_pick_weapon = "Pilih senjata"
+# Shown on: 3DS
+err_pick_animal_weapon = "Pilih hewan dan senjata"
+# Shown on: 3DS
+err_not_enough_points = "Poin tidak cukup"
+# Shown on: 3DS
+err_island = "Dilarang di pulau ini"
+# Shown on: 3DS
+err_memory = "Terlalu berat untuk konsol ini"
+# Shown on: 3DS
+profiles_full = "Sudah enam profil"
+# Shown on: 3DS
+extra_ammo_off = "Amunisi ekstra: mati"
+# Shown on: 3DS
+roam_hint = "berkeliaran; datang jika dipilih"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+native_to_2 = "asal {0}"
+# Shown on: 3DS
+# Arguments: {0} = {name:}, {1} = {price:}
+item_price = "{0}  {1} poin"
+# Shown on: 3DS
+# Arguments: {0} = {MAX_PICKS:}, {1} = {what:}
+pick_limit = "Maks {0} {1}"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}
+plan_ready_memory = "Siap. Memori {0}/{1} + {2}/{3} MiB"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:.1}
+plan_ready_dinos = "Siap. Dino maks {0}, latar {1}, sisa {2} MiB"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+plan_also = "Juga {0}"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+err_memory_drop = "Terlalu berat: kurangi {0}"
+# Shown on: 3DS
+plan_no_secret = "Tanpa hewan tanpa izin/rahasia dari peta"
+# Shown on: 3DS
+# Arguments: {0} = {next:}
+plan_secret_up_to = "Maks {0}: lebih sedikit jika memori kurang"
+# Shown on: 3DS
+plan_secret_none = "Tanpa izin/rahasia: 0"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+plan_secret_n = "Tanpa izin/rahasia: <={0}"
+# Shown on: 3DS
+tranq_half_hint = "Bius setengah: ganti amunisi saat berburu"
+# Shown on: 3DS
+tranq_full_hint = "Bius penuh: panah bius saja"
+# Shown on: Wii U
+game_name_default = "Carnivores 2"
+# Shown on: Wii U
+subtitle = "Klasik, dibuat ulang untuk Wii U"
+# Shown on: Wii U
+item_play = "> MAIN"
+# Shown on: Wii U
+item_survival = "> SURVIVAL"
+# Shown on: Wii U
+item_trophy_room = "> RUANG TROFI"
+# Shown on: Wii U
+item_settings = "> SETELAN"
+# Shown on: Wii U
+item_profile = "> PROFIL"
+# Shown on: Wii U
+item_field_guide = "> PANDUAN"
+# Shown on: Wii U
+item_missions = "> MISI"
+# Shown on: Wii U
+item_quit = "> KELUAR"
+# Shown on: Wii U
+button_hunt = "Berburu"
+# Shown on: Wii U
+button_survival = "Survival"
+# Shown on: Wii U
+button_trophy_room = "Ruang trofi"
+# Shown on: Wii U
+button_hunter_record = "Catatan pemburu"
+# Shown on: Wii U
+button_missions = "Misi"
+# Shown on: Wii U
+button_settings = "Setelan"
+# Shown on: Wii U
+button_exit = "Keluar"
+# Shown on: Wii U
+# width limit
+hint = "A: pilih   D-pad: gerak   atau ketuk GamePad"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}
+longest_value = "{0} ({1}, {2})"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+best_value = "{0} poin ({1})"
+# Shown on: Wii U
+record_score_2 = "Skor"
+# Shown on: Wii U
+record_trophies_2 = "Trofi"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+record_trophies_value = "{0} dari 24"
+# Shown on: Wii U
+record_kills_hunt = "Trofi perburuan"
+# Shown on: Wii U
+record_kills_survival = "Eliminasi survival"
+# Shown on: Wii U
+record_best_wave = "Gelombang survival terbaik"
+# Shown on: Wii U
+record_longest_2 = "Tembakan terjauh"
+# Shown on: Wii U
+record_best_kill = "Trofi terbaik"
+# Shown on: Wii U
+last_kills = "Trofi terakhir"
+# Shown on: Wii U
+# width limit
+none_yet = "Belum ada. Keluar berburu dengan + untuk simpan trofi."
+# Shown on: Wii U
+mode_survival = "bertahan hidup"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+kill_points = "{0} poin"
+# Shown on: Wii U
+pc_ask = "X lagi: keluar ke PC"
+# Shown on: Wii U
+pc_hint = "X: perbarui aplikasi ini dari PC"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+fallback_name = "Nama   : {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+fallback_length_ft = "Panjang: sekitar {0} ft"
+# Shown on: PC, Android
+# Arguments: {0} = {:.1}
+fallback_length_m = "Panjang: sekitar {0} m"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+fallback_weight_lbs = "Berat  : sekitar {0} lbs"
+# Shown on: PC, Android
+# Arguments: {0} = {:.1}
+fallback_weight_t = "Berat  : sekitar {0} t"
+# Shown on: PC, Android
+hunting_time = "Waktu berburu"
+# Shown on: PC, Android
+accessory = "Aksesori"
+
+[in_hunt]
+# Shown on: PC, Android
+tranquilizer_ammo = "Amunisi bius"
+# Shown on: PC, Android
+half_swap_lethal_darts_in_the_hunt = "Setengah: ganti peluru / bius saat berburu"
+# Shown on: PC, Android, Wii U
+half_tranq = "Setengah bius"
+# Shown on: PC, Android, Wii U
+full_tranq = "Penuh bius"
+# Shown on: PC, Android
+tap_outside_no_tranquilizer = "Ketuk luar: tanpa bius"
+# Shown on: PC, Android
+h_f_esc_no_tranquilizer = "H / F, Esc: tanpa bius"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+score_when_killed = "Nilai trofi: {0}"
+# Shown on: PC, Android
+tranquilizer_ammo_2 = "AMUNISI BIUS"
+# Shown on: PC, Android
+half_lethal_rounds_and_darts_swapped = "SETENGAH: PELURU DAN BIUS, GANTI SAAT BERBURU"
+# Shown on: PC, Android
+full_darts_only_as_the_original = "PENUH: HANYA BIUS (KLASIK)"
+# Shown on: PC, Android
+half_tranq_2 = "SETENGAH BIUS"
+# Shown on: PC, Android
+full_tranq_2 = "PENUH BIUS"
+# Shown on: PC, Android
+left_right_choose_a_answer_b_no_tran = "KIRI/KANAN PILIH   [A] JAWAB   [B] TANPA BIUS"
+# Shown on: PC, Android
+a_answer_b_no_tranquilizer = "[A] JAWAB   [B] TANPA BIUS"
+# Shown on: PC, Android
+left_right_enter_or_h_f_answer_esc_n = "KIRI/KANAN, ENTER ATAU H / F JAWAB   ESC TANPA BIUS"
+# Shown on: PC, Android
+tap_outside_no_tranquilizer_2 = "KETUK LUAR: TANPA BIUS"
+# Shown on: PC, Android
+paused = "Dijeda"
+# Shown on: PC, Android
+options = "OPSI"
+# Shown on: PC, Android
+# width limit
+tap = "Ketuk"
+# Shown on: PC, Android
+# width limit
+mark = "Tandai"
+# Shown on: PC, Android
+# width limit
+relocate = "Pindah"
+# Shown on: PC, Android, 3DS
+# width limit
+go = "Jalan"
+# Shown on: PC, Android
+# width limit
+map = "PETA"
+# Shown on: PC, Android
+# width limit
+close = "Tutup"
+# Shown on: PC, Android
+# width limit
+r_stick = "Stik-R"
+# Shown on: PC, Android
+# width limit
+pointer = "Penunjuk"
+# Shown on: PC, Android
+# width limit
+d_pad_r_stick = "D-pad / Stik-R"
+# Shown on: PC, Android
+# width limit
+move = "Gerak"
+# Shown on: PC, Android
+# width limit
+mouse = "Mouse"
+# Shown on: PC, Android
+# width limit
+click = "Klik"
+# Shown on: PC, Android
+# width limit
+enter = "Enter"
+# Shown on: PC, Android
+# width limit
+tab = "Tab"
+# Shown on: PC, Android
+# width limit
+wheel = "Roda"
+# Shown on: PC, Android
+# width limit
+zoom = "Zoom"
+# Shown on: PC, Android
+# width limit
+right_drag = "Seret-kanan"
+# Shown on: PC, Android
+# width limit
+pan = "Geser"
+# Shown on: PC, Android
+# width limit
+home = "Home"
+# Shown on: PC, Android
+# width limit
+full_map = "Peta penuh"
+# Shown on: PC, Android
+# width limit
+map_2 = "Peta"
+# Shown on: PC, Android, 3DS
+# width limit
+binoculars = "Teropong"
+# Shown on: PC, Android
+# width limit
+next_gun_hold_choose = "Senjata berikut (tahan: pilih)"
+# Shown on: PC, Android
+# width limit
+next_call_hold_choose = "Pemanggil berikut (tahan: pilih)"
+# Shown on: PC, Android, 3DS
+# width limit
+jump = "Lompat"
+# Shown on: PC, Android, 3DS
+# width limit
+crouch = "Jongkok"
+# Shown on: PC, Android
+# width limit
+weapon_hold_choose = "Senjata (tahan: pilih)"
+# Shown on: PC, Android
+# width limit
+call_hold_choose = "Pemanggil (tahan: pilih)"
+# Shown on: PC, Android
+# width limit
+l_stick_click = "Klik stik L"
+# Shown on: PC, Android
+# width limit
+sprint = "Lari"
+# Shown on: PC, Android
+# width limit
+d_pad_down = "D-pad bawah"
+# Shown on: PC, Android
+# width limit
+next_call = "Pemanggil berikut"
+# Shown on: PC, Android
+# width limit
+d_pad_up = "D-pad atas"
+# Shown on: PC, Android
+exit_menu = "Menu keluar"
+# Shown on: PC, Android
+resume = "Lanjut"
+# Shown on: PC, Android
+back = "Kembali"
+# Shown on: PC, Android
+start = "Start"
+# Shown on: PC, Android
+select = "Select"
+# Shown on: PC, Android
+start_select = "Start / Select"
+# Shown on: PC, Android
+esc = "Esc"
+# Shown on: PC, Android
+p_esc = "P / Esc"
+# Shown on: PC, Android, 3DS
+pause = "Jeda"
+# Shown on: PC, Android
+pause_esc = "Jeda / Esc"
+# Shown on: PC, Android, 3DS
+leave = "Keluar"
+# Shown on: PC, Android
+restart = "Ulang"
+# Shown on: PC, Android
+main_menu = "Menu utama"
+# Shown on: PC, Android
+new_hunt = "Berburu baru"
+# Shown on: PC, Android
+restart_2 = "ULANG"
+# Shown on: PC, Android
+escape = "KABUR!"
+# Shown on: PC, Android
+resume_2 = "LANJUT"
+# Shown on: PC, Android
+# width limit
+menu = "MENU"
+# Shown on: PC, Android
+again = "LAGI"
+# Shown on: PC, Android
+settings = "SETELAN"
+flying = "Terbang"
+walking = "Jalan kaki"
+time_stopped = "Waktu berhenti"
+time_going = "Waktu jalan"
+# Shown on: PC, Android
+a_twice = "A dua kali"
+# Shown on: PC, Android, 3DS
+fly = "Terbang"
+# Shown on: PC, Android
+stop_resume_time = "Henti / lanjut waktu"
+# Shown on: PC, Android
+firing_mode = "Mode tembak"
+# Shown on: PC, Android
+beam = "Sinar"
+# Shown on: PC, Android
+stop_time = "Hentikan waktu"
+# Shown on: PC, Android
+lethal_tranq = "Peluru / bius"
+# Shown on: PC, Android
+r_stick_click = "Klik stik R"
+# Shown on: PC, Android
+hold_breath = "Tahan napas"
+# Shown on: PC, Android
+left_ctrl = "Ctrl Kiri"
+# Shown on: PC, Android
+r_stick_tap = "Ketuk stik R"
+# Shown on: PC, Android
+lights = "Lampu"
+# Shown on: PC, Android, Wii U
+night_vision = "Penglihatan malam"
+# Shown on: PC, Android, Wii U
+flashlight = "Senter"
+# Shown on: PC, Android
+nv = "nv"
+# Shown on: PC, Android
+light = "lampu"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+n_night_vision = "N: Penglihatan malam {0}"
+# Shown on: PC, Android
+on = "Nyala"
+# Shown on: PC, Android
+off = "Mati"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+teleporting_in_s = "Teleportasi dlm {0} dtk"
+# Arguments: {0} = {:}
+teleport_ready_in_s = "Teleportasi siap dlm {0} dtk"
+# Shown on: PC, Android
+relocate_go_to_the_circle = "Pindah: ke lingkaran"
+# Shown on: PC, Android
+enter_teleport_to_the_circle = "Enter: teleportasi ke lingkaran"
+# Shown on: PC, Android
+tap_a_spot_to_relocate_to = "Ketuk titik tujuan pindah"
+# Shown on: PC, Android
+click_a_spot_to_teleport_to = "Klik titik tujuan teleportasi"
+# Shown on: PC, Android
+# width limit
+relocate_2 = "PINDAH"
+# Shown on: PC, Android
+# width limit
+fire = "TEMBAK"
+# Shown on: PC, Android
+# width limit
+bino = "TEROPONG"
+# Shown on: PC, Android
+# width limit
+call = "PANGGIL"
+# Shown on: PC, Android
+# width limit
+exit = "KELUAR"
+# Shown on: PC, Android
+map_3 = "peta"
+# Shown on: PC, Android
+empty = "kosong"
+# Shown on: PC, Android
+choose_a_call = "Pilih pemanggil"
+# Shown on: PC, Android
+choose_a_weapon = "Pilih senjata"
+# Shown on: PC, Android
+stick_d_pad_choose_a_release_tak = "Stik / D-pad: pilih, A / lepas: ambil"
+# Shown on: PC, Android
+up_down_or_1_9_enter_or_let_go_t = "Atas/Bawah atau 1-9, Enter (atau lepas) ambil, Esc"
+# Shown on: PC, Android
+swap_lethal_tranq = "Ganti peluru / bius"
+# Shown on: PC, Android
+change_flashlight_beam = "Ubah sinar senter"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+call_2 = "Pemanggil {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {name:}
+name = "{0}. {1}"
+# Shown on: PC, Android
+the_hunt_begins_at_a_green_ring = "Perburuan dimulai. Di cincin hijau, ketuk MENU"
+# Shown on: PC, Android
+# Arguments: {0} = {key:}
+the_hunt_begins_key_calls_the_sh = "Perburuan dimulai. {0} memanggil kapal"
+# Shown on: PC, Android
+hardcore_hunt_click_where_to_be = "Perburuan hardcore: klik zona turun"
+# Shown on: PC, Android
+tap_menu_to_escape = "Ketuk MENU untuk kabur"
+# Shown on: PC, Android
+# Arguments: {0} = {key:}
+press_key_to_escape = "Tekan {0} untuk kabur"
+# Shown on: PC, Android
+# Arguments: {0} = {gap:.0}
+click_the_pickup_zone_at_least_g = "Klik zona jemput (min. {0}m dari zona turun)"
+# Shown on: PC, Android
+leaving_this_way_forfeits_the_hu = "Keluar begini membatalkan buruan: trofi dan poin hilang"
+# Shown on: PC, Android
+extract_through_the_green_ring_t = "Ekstrak lewat cincin hijau agar tersimpan"
+# Shown on: PC, Android
+# Arguments: {0} = {key:}
+extract_through_the_green_ring_k = "Ekstrak lewat cincin hijau ({0}) agar tersimpan"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+ship_arrives_in_s = "Kapal tiba dlm {0} dtk"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+ship_at_the_pickup_zone_leaves_i = "Kapal di zona jemput: berangkat dlm {0} dtk"
+# Arguments: {0} = {:}
+ship_ready_in_s = "Kapal siap dlm {0} dtk"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+ammo_0_m = "AMUNISI {0}m"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+dodge_in_s = "Hindar dlm {0} dtk"
+# Shown on: PC, Android
+# Arguments: {0} = {d:}
+knife_d = "PISAU   {0}"
+# Shown on: PC, Android
+knife = "PISAU"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+dodge = "{0}: hindar"
+# Shown on: PC, Android, Wii U
+trophy = "Trofi!"
+# Shown on: PC, Android
+teleporting = "Teleportasi..."
+# Shown on: PC, Android
+tap_the_map_to_choose_a_spot = "Ketuk peta untuk pilih titik"
+# Shown on: PC, Android
+eaten = "dimakan"
+# Shown on: PC, Android
+drowned = "tenggelam"
+# Shown on: PC, Android
+fell = "jatuh"
+# Shown on: PC, Android
+killed = "dibunuh"
+# Shown on: PC, Android
+# Arguments: {0} = {how:}, {1} = {name:}
+you_were_how_by_name = "Kamu {0} oleh {1}."
+# Shown on: PC, Android
+# Arguments: {0} = {how:}
+you_were_how = "Kamu {0}."
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+seconds_left = "{0} detik tersisa"
+# Shown on: PC, Android, 3DS
+dawn = "FAJAR"
+# Shown on: PC, Android, 3DS
+day = "SIANG"
+# Shown on: PC, Android, 3DS
+night = "MALAM"
+# Shown on: PC, Android
+# width limit
+animal = "HEWAN"
+# Shown on: PC, Android
+# width limit
+weapon = "SENJATA"
+# Shown on: PC, Android
+# width limit
+range = "JARAK"
+# Shown on: PC, Android
+# width limit
+trophy_2 = "TROFI"
+# Shown on: PC, Android
+# width limit
+points = "POIN"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {n:}
+of_n = "{0}-{1} DARI {2}"
+# Shown on: PC, Android
+tap_a_button_drag_the_list_to_sc = "KETUK TOMBOL   SERET DAFTAR UNTUK GULIR"
+# Shown on: PC, Android
+tap_a_button = "KETUK TOMBOL"
+# Shown on: PC, Android
+pause_2 = "JEDA"
+# Shown on: PC, Android
+a_select_b_resume_start_pause = "[A] PILIH   [B] LANJUT   [START] JEDA"
+# Shown on: PC, Android
+# Arguments: {0} = {pause:}
+enter_select_esc_resume_pause_pa = "ENTER PILIH   ESC LANJUT   {0} JEDA   Y KELUAR   R ULANG"
+# Shown on: PC, Android
+# Arguments: {0} = {again:}
+a_select_y_again_b_exit_d_pad_up = "[A] PILIH   [Y] {0}   [B] KELUAR   D-PAD ATAS/BAWAH GULIR"
+# Shown on: PC, Android
+# Arguments: {0} = {again:}
+enter_select_r_again_esc_exit_up = "ENTER PILIH   R {0}   ESC KELUAR   ATAS/BAWAH GULIR"
+# Shown on: PC, Android
+a_select_b_back = "[A] PILIH   [B] KEMBALI"
+# Shown on: PC, Android
+enter_select_esc_back = "ENTER PILIH   ESC KEMBALI"
+# Shown on: PC, Android
+retry = "COBA LAGI"
+# Shown on: PC, Android
+try_again = "COBA LAGI"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.0}
+range_0_ft = "Jarak: {0} ft"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {range:.0}
+range_range_0_m = "Jarak: {0} m"
+# Arguments: {0} = {:}
+teleporting_in = "Teleportasi dlm {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:.2}
+weight_2_t = "Berat: {0}t"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+distance_ft = "Jarak: {0}ft"
+# Shown on: PC, Android, 3DS
+# Arguments: {0} = {:.2}
+weight_2_t_2 = "Berat: {0}T"
+# Shown on: PC, Android, 3DS
+# Arguments: {0} = {:}
+distance_m = "Jarak: {0}m"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+call_n = "Pemanggil: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {score:}, {1} = {night_bonus:}
+score_points_night_night_bonus = "+{0} poin (malam +{1}%)"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {score:}
+score_points = "+{0} poin"
+# Shown on: PC, Android, Wii U
+tranquilized_25_no_trophy = "Dibius (+25%, tanpa trofi)"
+# Shown on: PC, Android, Wii U
+killed_2 = "Tewas"
+# Shown on: PC, Android
+# width limit
+area_map = "PETA AREA"
+# Shown on: PC, Android
+tranquilized = "DIBIUS"
+tranquilizer_darts_loaded = "Panah bius terisi"
+lethal_rounds_loaded = "Peluru tajam terisi"
+no_lethal_rounds_left = "Peluru tajam habis"
+no_darts_left = "Panah bius habis"
+transportation_cancelled = "Transportasi dibatalkan."
+the_hunt_is_under_way = "Perburuan sedang berlangsung"
+no_ground_to_stand_on = "Tidak ada pijakan di sana"
+# Arguments: {0} = {:}
+too_close_to_the_drop = "Terlalu dekat titik turun: minimal {0}m"
+ammunition_collected = "Amunisi diambil"
+no_ship_to_call = "Tidak ada kapal untuk dipanggil"
+the_ship_is_on_its = "Kapal sedang menuju ke sini"
+the_ship_is_at_the = "Kapal berada di zona jemput"
+the_ship_is_busy = "Kapal sedang sibuk"
+# Arguments: {0} = {:}
+ship_called_at_the_pickup = "Kapal dipanggil: tiba di zona jemput dalam {0}d"
+# Arguments: {0} = {:}
+the_ship_is_at_the_2 = "Kapal di zona jemput selama {0}d"
+extracted = "Dievakuasi"
+# Arguments: {0} = {:}
+the_ship_left_ready_again = "Kapal pergi. Siap lagi dalam {0}d"
+the_ship_left = "Kapal telah pergi"
+no_teleporting_here = "Tidak bisa teleportasi di sini"
+already_teleporting = "Sedang berteleportasi"
+teleported = "Beteleportasi"
+no_weapon = "Tanpa senjata"
+# Shown on: 3DS
+# Arguments: {0} = {:.1}, {1} = {:}
+ready_status = "siap dalam {0} d, {1} hewan"
+# Shown on: 3DS
+teleporting_2 = "Teleportasi"
+# Shown on: 3DS
+teleporting_5s = "Teleportasi dalam 5 detik"
+# Shown on: 3DS
+leave_start = "KELUAR (START)"
+# Shown on: 3DS
+switch = "Ganti"
+# Shown on: 3DS
+ammo_kind_tranq = "bius"
+# Shown on: 3DS
+ammo_kind_lethal = "tajam"
+# Shown on: 3DS
+mode = "Mode"
+# Shown on: 3DS
+mode_full = "otomatis"
+# Shown on: 3DS
+mode_semi = "semi"
+# Shown on: 3DS
+walk = "Jalan"
+# Shown on: 3DS
+time_stop = "Henti"
+# Shown on: 3DS
+time_label = "waktu"
+# Shown on: 3DS
+confirm = "Konfirmasi"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+teleport_in = "Teleportasi dalam {0}d"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+teleport_cooldown = "Teleportasi: {0}d"
+# Shown on: 3DS
+confirm_or_tap = "Konfirmasi, atau ketuk lain"
+# Shown on: 3DS
+tap_map_teleport = "Ketuk peta: teleportasi"
+# Shown on: 3DS
+dead = "Anda tewas..."
+# Shown on: 3DS
+underwater = "Di bawah air"
+# Shown on: 3DS
+running = "Berlari"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+get_ready_kills = "Bersiap  Eliminasi: {0}"
+# Shown on: 3DS
+# Arguments: {0} = {n:}, {1} = {:}
+wave_kills = "Gelombang {0}  Eliminasi: {1}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+bagged = "Trofi: {0}"
+# Shown on: 3DS
+ammo = "Amunisi"
+# Shown on: 3DS
+bino_short = "Terop."
+# Shown on: 3DS
+wait = "Tunggu"
+# Shown on: 3DS
+binocs = "Teropong"
+# Shown on: 3DS
+leave_prompt = "Keluar? A ya, B tidak"
+# Shown on: 3DS
+start_leave = "START: keluar"
+# Shown on: 3DS
+paused_2 = "JEDA"
+# Shown on: 3DS
+select_resume = "SELECT untuk lanjut"
+# Shown on: 3DS
+hint_fire = "Tembak"
+# Shown on: 3DS
+hint_holster = "Simpan"
+# Shown on: 3DS
+hint_next_gun = "Senjata berikut"
+# Shown on: 3DS
+hint_call = "Panggil"
+# Shown on: 3DS
+hint_jump_hold_crouch = "Lompat, tahan: Jongkok"
+# Shown on: 3DS
+hint_run_crouch = "Lari/Jongkok"
+# Shown on: 3DS, Wii U
+hint_menu = "Menu"
+# Shown on: 3DS, Wii U
+no_free_stand = "Tidak ada ruang di arah itu"
+# Shown on: 3DS
+trophy_locked = "Terkunci: D-Pad Kanan utk buka"
+# Shown on: 3DS
+ammo_refilled = "Amunisi terisi penuh"
+# Shown on: 3DS
+debrief_not_saved = "Perburuan tidak disimpan."
+# Shown on: 3DS
+# Arguments: {0} = {:}
+debrief_saved = "Tersimpan. Skor {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+debrief_survived = "Bertahan hingga gelombang {0}"
+# Shown on: 3DS
+debrief_died = "Anda tewas. Tidak ada yg disimpan."
+# Shown on: 3DS
+debrief_forfeited = "Perburuan batal. Tidak ada yg disimpan."
+# Shown on: 3DS
+exit_hint_menu = "A = ya   B = menu utama"
+# Shown on: 3DS
+exit_hint_no = "A = ya   B = tidak"
+# Shown on: 3DS
+leave_title = "Tinggalkan perburuan?"
+# Shown on: 3DS
+restart_hint = "Y = ulang (perburuan tak disimpan)"
+# Shown on: 3DS
+status_menu_restart = "A/B: menu  Y: ulang"
+# Shown on: 3DS
+status_leave = "Keluar? A ya, B tidak, Y ulang"
+# Shown on: 3DS
+# Arguments: {0} = {score:}
+saved_score = "Tersimpan. Skor {0}"
+# Shown on: 3DS
+# Arguments: {0} = {score:}
+not_saved_score = "Belum disimpan. Skor {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:}
+survived_kills = "Bertahan gelombang {0}, {1} eliminasi"
+# Shown on: Wii U
+gear_camouflage = "Kamuflase"
+# Shown on: Wii U
+gear_radar = "Radar"
+# Shown on: Wii U
+gear_cover_scent = "Penyamaran bau"
+# Shown on: Wii U
+gear_double_ammo = "Amunisi ganda"
+# Shown on: Wii U
+gear_night_vision = "Penglihatan malam (150)"
+# Shown on: Wii U
+gear_flashlight = "Senter (15)"
+# Shown on: Wii U
+gear_key_cover_scent = "Penyamaran Bau"
+# Shown on: Wii U
+gear_key_double_ammo = "Amunisi Ganda"
+# Shown on: Wii U
+time_dawn = "Fajar"
+# Shown on: Wii U
+time_day = "Siang"
+# Shown on: Wii U
+time_night = "Malam"
+# Shown on: Wii U
+err_night_points = "Poin kurang untuk perlengkapan malam"
+# Shown on: Wii U
+err_pick_weapon = "Pilih senjata"
+# Shown on: Wii U
+err_pick_animal = "Pilih minimal satu hewan buruan"
+# Shown on: Wii U
+err_island = "Tidak diizinkan di pulau ini"
+# Shown on: Wii U
+err_pick_weapon_observer = "Pilih senjata, atau mode Pengamat"
+# Shown on: Wii U
+err_too_many = "Terlalu banyak hewan: pilih lebih sedikit"
+# Shown on: Wii U
+loading = "Memuat perburuan..."
+# Shown on: Wii U
+setup_title = "Persiapan buru"
+# Shown on: Wii U
+setup_area = "PERSIAPAN // AREA"
+# Shown on: Wii U
+setup_targets = "PERSIAPAN // TARGET"
+# Shown on: Wii U
+setup_gear = "PERSIAPAN // SENJATA & ALAT"
+# Shown on: Wii U
+tab_animals = "Hewan"
+# Shown on: Wii U
+tab_area_caps = "AREA"
+# Shown on: Wii U
+tab_targets_caps = "TARGET"
+# Shown on: Wii U
+# width limit
+tab_gear_caps = "SENJATA & ALAT"
+# Shown on: Wii U
+tab_area = "Area"
+# Shown on: Wii U
+tab_gear = "Senjata & alat"
+# Shown on: Wii U
+tranq_half = "Obat bius (setengah)"
+# Shown on: Wii U
+tranq = "Obat bius"
+# Shown on: Wii U
+observer = "Mode pengamat"
+# Shown on: Wii U
+button_hunt = "Berburu!"
+# Shown on: Wii U
+summary_observer = "pengamat"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+summary_weapons = "{0} senjata{1}"
+# Shown on: Wii U
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}, {4} = {:}
+summary_line = "{0} - {1} - {2} hewan{3} - {4}"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {k:.2}
+earnings = "{0}  //  HASIL x{1}"
+# Shown on: Wii U
+# width limit
+hint_setup = "A: pilih   B: kembali   L/R: hal   +: mulai"
+# Shown on: Wii U
+# width limit
+hint_setup_caps = "A: PILIH   B: KEMBALI   L/R: HAL   +: TERJUN"
+# Shown on: Wii U
+help_night_vision = "Alat malam. Stik kanan utk penglihatan malam. Biaya 150 poin."
+# Shown on: Wii U
+help_flashlight = "Alat malam. Stik kiri utk senter. Biaya 15 poin."
+# Shown on: Wii U
+death_title = "Anda tewas"
+# Shown on: Wii U
+death_subtitle = "Perburuan Anda berakhir"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+death_stats = "Tembakan {0}   Trofi {1}"
+# Shown on: Wii U
+button_restart = "Ulangi perburuan"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+hud_night_vision = "Penglihatan malam {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+hud_flashlight = "Senter {0}"
+# Shown on: Wii U
+notice_locked = "Terkunci: Y untuk membuka dulu"
+# Shown on: Wii U
+tv_tab_areas = "AREA"
+# Shown on: Wii U
+# Arguments: {0} = {number:}
+area_fallback = "Area {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+weapon_fallback = "Senjata {0}"
+# Shown on: Wii U
+# Arguments: {0} = {score:}, {1} = {bonus:}
+kill_points_night = "+{0} poin (malam +{1}%)"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}
+evacuation = "{0}   sisa {1} detik"
+# Shown on: Wii U
+leaving = "Meninggalkan perburuan..."
+# Shown on: Wii U
+# width limit
+exit_prompt = "Keluar berburu?   A: ya   B: tidak   Y: ulang"
+# Shown on: Wii U
+# width limit
+paused_3 = "Jeda   D-pad Kanan: lanjut   +: keluar"
+# Shown on: Wii U
+hint_zr = "ZR "
+# Shown on: Wii U
+hint_fire_2 = "Tembak   "
+# Shown on: Wii U
+hint_zl = "ZL "
+# Shown on: Wii U
+hint_holster_2 = "Simpan   "
+# Shown on: Wii U
+hint_y = "Y "
+# Shown on: Wii U
+hint_next_gun_2 = "Ganti   "
+# Shown on: Wii U
+hint_x = "X "
+# Shown on: Wii U
+hint_call_2 = "Panggil   "
+# Shown on: Wii U
+hint_down = "Bawah "
+# Shown on: Wii U
+hint_animal = "Hewan   "
+# Shown on: Wii U
+hint_a = "A "
+# Shown on: Wii U
+hint_jump = "Lompat   "
+# Shown on: Wii U
+hint_b = "B "
+# Shown on: Wii U
+hint_sprint = "Lari   "
+# Shown on: Wii U
+hint_up = "Atas "
+# Shown on: Wii U
+hint_crouch = "Jongkok   "
+# Shown on: Wii U
+hint_r = "R "
+# Shown on: Wii U
+hint_map = "Peta   "
+# Shown on: Wii U
+hint_plus = "+ "
+
+[survival]
+# Shown on: PC, Android
+survive = "BERTAHAN"
+# Shown on: PC, Android, 3DS
+classic = "KLASIK"
+# Shown on: PC, Android, 3DS
+modded = "MODIFIKASI"
+# Shown on: PC, Android
+hardcore = "HARDCORE"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+best_wave = "Gelombang terbaik: {0}"
+# Shown on: PC, Android
+mount_ravan = "Mount Ravan"
+# Shown on: PC, Android
+wave_animals = "Hewan gelombang"
+# Shown on: PC, Android
+shotgun_only = "Hanya shotgun"
+# Shown on: PC, Android
+random_dangerous = "Acak, berbahaya"
+# Shown on: PC, Android
+classic_survival = "SURVIVAL KLASIK"
+# Shown on: PC, Android
+modded_survival = "SURVIVAL MODIFIKASI"
+# Shown on: PC, Android
+hardcore_survival = "SURVIVAL HARDCORE"
+# Shown on: PC, Android
+survival_click_to_change_the_kind = "Survival (klik untuk ganti mode)."
+# Shown on: PC, Android
+waves_of_dangerous_animals_picked = "Gelombang hewan berbahaya, dipilih"
+# Shown on: PC, Android
+at_random_come_for_you_more_each = "acak, menyerangmu, makin banyak tiap"
+# Shown on: PC, Android
+wave_in_mount_ravan_s_ravine_health = "gelombang, di jurang Mount Ravan. Nyawa &"
+# Shown on: PC, Android
+ammunition_come_back_between_waves = "amunisi pulih di antara gelombang."
+# Shown on: PC, Android
+free_no_trophies_or_score = "Gratis; tanpa skor, hanya eliminasi."
+# Shown on: PC, Android
+budget_twice_cheapest_attacker_10_pe = "Anggaran: 2x penyerang termurah; +10% tiap ronde."
+# Shown on: PC, Android
+classic_base_game_animals_only = "Klasik: hanya hewan gim dasar."
+# Shown on: PC, Android
+modded_all_eligible_installed_animal = "Modifikasi: semua hewan terpasang yang memenuhi syarat."
+# Shown on: PC, Android
+flight_plan_filed_survival_zone = "> RENCANA TERBANG: ZONA SURVIVAL"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+protocol = "> PROTOKOL: {0}"
+# Shown on: PC, Android
+no_extraction_scheduled = "> TIDAK ADA JADWAL EVAKUASI"
+# Shown on: PC, Android
+dropship_departing = "> KAPAL ANGKUT BERANGKAT..."
+# Shown on: PC, Android, Wii U
+get_ready = "Bersiap"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:}
+wave = "Gelombang {0}"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:}
+kills = "Eliminasi: {0}"
+# Shown on: PC, Android
+survival_needs_a_loaded_animal_t = "Survival butuh hewan termuat yang bisa menyerang"
+# Shown on: PC, Android, 3DS
+survival_needs_a_weapon = "Survival butuh senjata"
+classic_survival_2 = "Survival klasik"
+modded_survival_2 = "Survival mod"
+hardcore_survival_2 = "Survival hardcore"
+no_eligible_animal_fits_this = "Tidak ada hewan sesuai anggaran gelombang ini"
+no_scripted_wave_has_an = "Tidak ada gelombang skrip berisi hewan di game ini"
+survival_spawn_blocked_retrying = "Spawn survival terhalang; mencoba lagi"
+# Arguments: {0} = {n:}, {1} = {:}
+wave_points = "Gelombang {0} ({1} poin)"
+# Arguments: {0} = {n:}
+wave_2 = "Gelombang {0}"
+# Shown on: 3DS
+pick_title = "Pilih survival?"
+# Shown on: 3DS
+tap_elsewhere = "Ketuk di luar untuk kembali"
+# Shown on: 3DS
+default_summary = "Survival: Mount Ravan, siang, shotgun"
+# Shown on: 3DS
+err_attacker = "Survival butuh hewan penyerang"
+# Shown on: 3DS
+err_no_dangerous = "Tidak ada hewan berbahaya sesuai"
+# Shown on: 3DS
+focus_classic = "Hewan bawaan; harga menu, +10%/gel."
+# Shown on: 3DS
+focus_modded = "Semua hewan layak; harga menu, +10%/gel."
+# Shown on: 3DS
+err_area = "Survival butuh area"
+# Shown on: Wii U
+kind_classic = "Klasik"
+# Shown on: Wii U
+kind_modded = "Mod"
+# Shown on: Wii U
+help_classic = "Hewan bawaan. Anggaran mulai 2x penyerang termurah; +10% per ronde."
+# Shown on: Wii U
+help_modded = "Semua hewan layak. Anggaran mulai 2x penyerang termurah; +10% per ronde."
+# Shown on: Wii U
+err_no_dangerous_2 = "Tidak ada hewan berbahaya untuk survival"
+# Shown on: Wii U
+err_too_many = "Terlalu banyak hewan di game ini untuk survival"
+# Shown on: Wii U
+err_needs_area = "Survival butuh area dan senjata"
+# Shown on: Wii U
+loading = "Memuat survival..."
+# Shown on: Wii U
+setup_title = "Pilih mode survival"
+# Shown on: Wii U
+setup_select = "SURVIVAL // PILIH"
+# Shown on: Wii U
+tab_waves = "Gelombang"
+# Shown on: Wii U
+# width limit
+summary_fixed = "Jurang Mount Ravan - siang - hanya shotgun"
+# Shown on: Wii U
+# width limit
+hint_select = "A: mulai mode   B: kembali"
+# Shown on: Wii U
+# width limit
+hint_select_caps = "A: MULAI MODE   B: KEMBALI"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+kind_title = "Survival {0}"
+# Shown on: Wii U
+# width limit
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}
+death_stats = "Bertahan ke gel. {0}   Tembakan {1}   Eliminasi {2}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+ended_wave = "Survival berakhir di gelombang {0}"
+# Shown on: Wii U
+# Arguments: {0} = {wave:}, {1} = {kills:}, {2} = {:}
+ended_notice = "Survival berakhir di gel. {0}, {1} eliminasi{2}"
+# Shown on: Wii U
+# width limit
+exit_prompt = "Akhiri survival?   A: ya   B: tidak   Y: ulang"
+
+[missions]
+# Shown on: PC, Android
+no_gear = "TANPA ALAT"
+# Shown on: PC, Android
+locked_clear_every_easy_mission = "TERKUNCI: SELESAIKAN SEMUA MISI MUDAH"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+locked_complete_first = "TERKUNCI: SELESAIKAN {0} DULU"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+unlock_pts = "BUKA {0} POIN"
+# Shown on: PC, Android
+free = "GRATIS"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:02}
+best = "TERBAIK {0}:{1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+pts = "{0} POIN"
+# Shown on: PC, Android
+# Arguments: {0} = {:.1}
+m = "{0} M"
+done = "SELESAI"
+# Shown on: PC, Android, 3DS
+easy = "MUDAH"
+# Shown on: PC, Android, 3DS
+hard = "SULIT"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+unlock_for_pts_account = "BUKA {0} POIN   (AKUN {1})"
+# Shown on: PC, Android
+# Arguments: {0} = {mark:}
+hide_next_time = "{0} SEMBUNYIKAN LAIN KALI"
+# Shown on: PC, Android
+unlock = "BUKA"
+# Shown on: PC, Android
+cancel = "BATAL"
+# Shown on: PC, Android
+no_kills_to_make = "Tanpa trofi wajib"
+# Shown on: PC, Android
+no_time_limit = "Tanpa batas waktu"
+# Shown on: PC, Android
+no_exit_the_kills_end_it = "Tanpa keluar: trofi mengakhiri"
+exit_open = "Keluar: terbuka"
+# Shown on: PC, Android
+exit_once_the_kills_are_met = "Keluar: buka setelah trofi"
+any_of_its_animals = "hewan apa saja di sana"
+# Arguments: {0} = {who:}, {1} = {:}, {2} = {:}
+kill_who = "Buru {0}: {1}/{2}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+time_of = "Waktu {0} dari {1}"
+# Arguments: {0} = {:}
+gear = "Alat: {0}"
+mission_complete = "Misi selesai"
+time_is_up = "Waktu habis"
+kills_none_needed = "Trofi: tidak ada"
+# Arguments: {0} = {:}, {1} = {:}
+time_of_2 = "Waktu: {0} dari {1}"
+time_no_limit = "Waktu: tanpa batas"
+# Arguments: {0} = {:}, {1} = {:}
+entries_exits = "Masuk {0}  Keluar {1}"
+any = "apa saja"
+# Arguments: {0} = {:}
+guns = "Senjata: {0}"
+exit_shut_until_the_kills = "Keluar: terkunci hingga trofi terpenuhi"
+# Shown on: 3DS
+lock_easy_first = "SELESAIKAN YANG MUDAH"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+lock_requires = "BUTUH {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+need_points = "BUTUH {0} POIN"
+# Shown on: 3DS
+# Arguments: {0} = {f:}
+keep_points = "SIMPAN {0} POIN UTK BERBURU"
+# Shown on: 3DS
+not_saved = "BELUM TERSIMPAN, COBA LAGI"
+# Shown on: 3DS
+cannot_start = "TAK BISA MULAI DI SINI"
+# Shown on: 3DS
+too_much = "TERLALU BERAT UTK KONSOL INI"
+# Shown on: 3DS
+header = "DHC-OS // MISI"
+# Shown on: 3DS
+none_here = "TIDAK ADA MISI"
+# Shown on: 3DS
+no_image = "GAMBAR TIDAK ADA"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:02}
+done_time = "SELESAI {0}:{1}"
+# Shown on: 3DS
+status_failed = "GAGAL"
+# Shown on: 3DS
+status_not_done = "BELUM"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {:02}
+limit_time = "BATAS {0}:{1}"
+# Shown on: 3DS
+no_time_limit_2 = "TANPA BATAS WAKTU"
+# Shown on: 3DS
+any_2 = "BEBAS"
+# Shown on: 3DS
+kill_label = "BURU"
+# Shown on: 3DS
+carry_label = "BAWA"
+# Shown on: 3DS
+title = "MISI"
+# Shown on: 3DS
+none_on_tab = "KOSONG DI TAB INI"
+# Shown on: 3DS
+l_back = "L KEMBALI"
+# Shown on: 3DS
+up = "ATAS"
+# Shown on: 3DS
+down = "BAWAH"
+# Shown on: 3DS
+locked = "TERKUNCI"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}
+unlock_for = "BUKA {0} POIN"
+# Shown on: 3DS
+a_unlock = "A  BUKA"
+# Shown on: 3DS
+b_cancel = "B  BATAL"
+# Shown on: 3DS
+button_mission = "Misi"
+# Shown on: Wii U
+button_back = "KEMBALI"
+# Shown on: Wii U
+err_too_many = "Terlalu banyak hewan di misi ini untuk sekali buru"
+# Shown on: Wii U
+header_2 = "Misi"
+# Shown on: Wii U
+tab_easy = "Mudah"
+# Shown on: Wii U
+tab_hard = "Sulit"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+points = "Poin: {0}"
+# Shown on: Wii U
+none = "tidak ada"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+done_time_2 = "SELESAI  {0}"
+# Shown on: Wii U
+lock_easy_first_2 = "Selesaikan semua misi mudah dulu"
+# Shown on: Wii U
+# Arguments: {0} = {id:}
+lock_requires_2 = "Butuh misi {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+unlock_cost = "Buka dengan {0} poin"
+# Shown on: Wii U
+failed = "GAGAL: coba lagi"
+# Shown on: Wii U
+open = "Buka"
+# Shown on: Wii U
+back = "Kembali"
+# Shown on: Wii U
+# width limit
+hint = "A: main/buka   B: kembali   Kiri/Kanan atau L/R: mudah/sulit   Atas/Bawah: baris"
+# Shown on: Wii U
+unlock_title = "Buka misi ini"
+# Shown on: Wii U
+# Arguments: {0} = {cost:}, {1} = {score:}
+unlock_cost_line = "Biaya {0} poin dari {1} milikmu"
+# Shown on: Wii U
+hide_next = "Sembunyikan lain kali   (X)"
+# Shown on: Wii U
+button_unlock = "Buka (A)"
+# Shown on: Wii U
+button_cancel = "Batal (B)"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+complete = "Misi selesai dalam {0}"
+# Shown on: Wii U
+# width limit
+failed_notice = "Misi gagal: coba lagi dari halaman Misi"
+
+[multiplayer]
+# Shown on: PC, Android
+c2rs_hunt = "Perburuan C2RS"
+# Shown on: PC, Android
+pick_a_lan_host_or_enter_an_address = "Pilih host LAN atau masukkan alamat."
+# Shown on: PC, Android
+# Arguments: {0} = {why:}
+multiplayer_unavailable = "Multipemain tidak tersedia: {0}."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+lan_discovery_unavailable = "Pencarian LAN tidak tersedia: {0}"
+# Shown on: PC, Android
+hunter = "Pemburu"
+# Shown on: PC, Android
+# Arguments: {0} = {port:}
+hosting_on_port = "Menjadi host di port {0}."
+# Shown on: PC, Android
+connecting_as_hunter = "Menghubungkan sebagai pemburu..."
+# Shown on: PC, Android
+connecting_as_observer = "Menghubungkan sebagai pengamat..."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+host_error = "Galat host: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+lobby_remote_hunters = "Lobi ({0} pemburu jarak jauh)"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+hunter_error = "Galat pemburu: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {msg:}
+session_ended = "Sesi berakhir: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}, {1} = {:.0}, {2} = {:.1}
+hunter_rtt_ms_loss = "Pemburu: {0} - RTT {1}ms, loss {2}%"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}
+hunter_2 = "Pemburu: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+observer_error = "Galat pengamat: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}, {1} = {:.0}, {2} = {:.1}
+observer_rtt_ms_loss = "Pengamat: {0} - RTT {1}ms, loss {2}%"
+# Shown on: PC, Android
+# Arguments: {0} = {state:?}
+observer = "Pengamat: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+chat_failed = "Obrolan gagal: {0}"
+# Shown on: PC, Android
+refreshing_lan_hosts = "Menyegarkan host LAN..."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+connect_failed = "Koneksi gagal: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+host_failed = "Host gagal: {0}"
+# Shown on: PC, Android
+left_session = "Keluar dari sesi."
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+start_hunt_failed = "Gagal mulai berburu: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+hunter_is_ready = "pemburu {0} siap"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+hunter_is_not_ready = "pemburu {0} belum siap"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+ready_failed = "Gagal siap: {0}"
+# Shown on: PC, Android
+multiplayer = "MULTIPEMAIN"
+# Shown on: PC, Android
+join_lan = "GABUNG / LAN"
+# Shown on: PC, Android
+host = "HOST"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:.0}, {2} = {:.0}
+ms = "{0} ({1}ms {2}%)"
+# Shown on: PC, Android
+invalid_address_expected_ip_or_ip_po = "Alamat tidak valid (harus IP atau IP:PORT)."
+# Shown on: PC, Android
+lan_sessions = "SESI LAN"
+# Shown on: PC, Android
+refresh = "SEGAR"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}, {4} = {:}
+text = "{0}  |  {1}  |  {2}/{3}  |  {4}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+incompatible_host_protocol = "Host tidak cocok (protokol {0})"
+# Shown on: PC, Android
+no_lan_hosts_found_yet = "Belum ada host LAN ditemukan."
+# Shown on: PC, Android
+address = "ALAMAT"
+# Shown on: PC, Android
+password = "SANDI"
+# Shown on: PC, Android
+join_hunt = "GABUNG BERBURU"
+# Shown on: PC, Android
+observe = "AMATI"
+# Shown on: PC, Android
+session_name = "NAMA SESI"
+# Shown on: PC, Android
+udp_port = "PORT UDP"
+# Shown on: PC, Android
+start_host = "MULAI HOST"
+# Shown on: PC, Android
+session_lobby = "LOBI SESI"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+hunters = "PEMBURU ({0})"
+# Shown on: PC, Android
+ready = "[SIAP]"
+# Shown on: PC, Android
+text_2 = "[...]"
+# Shown on: PC, Android
+chat = "OBROLAN"
+# Shown on: PC, Android
+start_hunt = "MULAI BERBURU"
+# Shown on: PC, Android
+ready_on = "SIAP (AKTIF)"
+# Shown on: PC, Android
+ready_2 = "SIAP"
+# Shown on: PC, Android
+waiting = "MENUNGGU"
+# Shown on: PC, Android
+leave = "KELUAR"
+# Shown on: PC, Android
+tap = "Ketuk"
+# Shown on: PC, Android
+press = "Tekan"
+# Shown on: PC, Android
+# Arguments: {0} = {press:}, {1} = {:}
+press_again_to = "{0} lagi untuk {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+failed_e = "Gagal: {0}"
+# Shown on: PC, Android
+kick = "keluarkan"
+# Shown on: PC, Android
+ban = "blokir"
+# Shown on: PC, Android
+players = "PEMBURU"
+# Shown on: PC, Android
+players_f6_close_pgup_pgdn_f7_mu = "PEMBURU (F6 tutup, PgUp/PgDn, F7 bisu, F8 keluarkan, F9 blokir)"
+# Shown on: PC, Android
+no_other_players = "Tidak ada pemburu lain"
+# Shown on: PC, Android
+unmute = "SUARAKAN"
+# Shown on: PC, Android
+mute = "BISU"
+# Shown on: PC, Android
+kick_2 = "KELUARKAN"
+# Shown on: PC, Android
+ban_2 = "BLOKIR"
+# Shown on: PC, Android
+sure = "YAKIN?"
+# Shown on: PC, Android
+supply_bag_collected_ammunition = "Tas suplai diambil: amunisi terisi ulang"
+# Shown on: PC, Android
+supply_drop_called_walk_to_the_b = "Suplai udara dipanggil: menuju ke tas"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+no_supply_drop_e = "Tanpa suplai udara: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {cells:}
+evacuation_only_at_an_extraction = "Evakuasi hanya di titik ekstraksi ({0} sel lagi)"
+# Shown on: PC, Android
+a_creature = "seekor makhluk"
+# Shown on: PC, Android
+# Arguments: {0} = {:.0}
+supply_bag_0_cells = "Tas suplai: {0} sel"
+# Shown on: PC, Android
+evacuated_waiting_for_the_others = "DIEVAKUASI - menunggu lainnya (ketuk: keluar)"
+# Shown on: PC, Android
+evacuated_waiting_for_the_others_2 = "DIEVAKUASI - menunggu lainnya (Enter: keluar)"
+# Shown on: PC, Android
+scoreboard_f2_close = "PAPAN SKOR (F2: tutup)"
+# Shown on: PC, Android
+tap_2 = "ketuk"
+# Shown on: PC, Android
+enter = "Enter"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {leave:}
+hunt_over_leave_leave = "PERBURUAN SELESAI - {0} ({1}) - {2}: keluar"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+winner = "Pemenang: {0}"
+# Shown on: PC, Android
+# width limit
+player = "PEMBURU"
+# Shown on: PC, Android
+# width limit
+score = "SKOR"
+# Shown on: PC, Android
+# width limit
+trophies = "TROFI"
+# Shown on: PC, Android
+# width limit
+ping = "PING"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+watching_name_or_tap_left_right = "Mengamati {0}   ,  .  atau ketuk kiri / kanan: ganti"
+# Shown on: PC, Android
+no_one_left_to_watch = "Tidak ada lagi yang bisa diamati"
+# Shown on: PC, Android
+net = "NET!"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+the_helicopter_is_not_back_yet_s = "helikopter belum kembali ({0} d)"
+# Shown on: PC, Android
+observers_cannot_call_supplies = "pengamat tidak dapat memanggil suplai"
+# Shown on: PC, Android
+only_the_host_moderates = "hanya host yang bisa memoderasi"
+# Shown on: PC, Android
+host_session_closed = "Sesi host ditutup"
+sessions_refuse_mods_and_add = "sesi menolak mod dan add-on"
+sessions_refuse_script_mods = "sesi menolak mod skrip"
+sessions_refuse_balance_files = "sesi menolak file keseimbangan"
+# Shown on: PC, Android
+you = "Anda"
+# Shown on: PC, Android
+verb_darted = "membius"
+# Shown on: PC, Android
+verb_killed = "membunuh"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {verb:}, {2} = {:}, {3} = {:}
+kill_line = "{0} {1} {2} (+{3})"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+killed_by_creature = "{0} dibunuh oleh seekor makhluk"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+evacuating = "{0} sedang dievakuasi"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+evacuated = "{0} telah dievakuasi"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+died = "{0} tewas"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+called_call = "{0} membunyikan {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+called_supply_drop = "{0} memanggil suplai udara"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+supply_picked_up = "{0} mengambil tas suplai"
+# Shown on: PC, Android
+body_collected = "Jasad sedang diangkut"
+# Shown on: PC, Android
+reason_host_ended = "Host mengakhiri perburuan"
+# Shown on: PC, Android
+reason_time_up = "Waktu habis"
+# Shown on: PC, Android
+reason_no_hunter = "Tidak ada pemburu tersisa"
+# Shown on: PC, Android
+# Arguments: {0} = {id:}
+mismatch_dinosaur = "dinosaurus {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {id:}, {1} = {mine:}
+mismatch_weapon_yours = "senjata {0} (milikmu: {1})"
+# Shown on: PC, Android
+# Arguments: {0} = {id:}
+mismatch_weapon = "senjata {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {more:}
+mismatch_more = " dan {0} lainnya"
+# Shown on: PC, Android
+# Arguments: {0} = {shown:}, {1} = {more:}
+recipe_mismatch = "Resep berbeda dari host: {0}{1}. Gunakan resep host untuk bergabung."
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_muted = "{0} dibisukan"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_unmuted = "{0} batal dibisukan"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_kicked = "{0} dikeluarkan"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+mod_banned = "{0} diblokir"
+# Shown on: PC, Android
+join_refused_mod_policy = "tidak dapat bergabung ke sesi karena kebijakan mod"
+# Shown on: PC, Android
+# Arguments: {0} = {player:}
+hunter_fallback_name = "Pemburu {0}"
+# Shown on: PC, Android
+system_sender = "PEMBERITAHUAN"
+# Shown on: PC, Android
+observer_mode = "Mode"
+
+[settings]
+# Shown on: PC, Android, 3DS, Wii U
+language = "Bahasa"
+# Shown on: PC, Android, 3DS, Wii U. Under the language row; the row applies at the next start.
+language_restart = "Berlaku saat game dimulai ulang."
+# Shown on: PC, Android
+aggressiveness = "Agresivitas"
+# Shown on: PC, Android, 3DS
+density = "Kepadatan"
+# Shown on: PC, Android, 3DS
+sensitivity = "Sensitivitas"
+# Shown on: PC, Android
+measurement = "Satuan"
+# Shown on: PC, Android, Wii U
+metric = "Metrik"
+# Shown on: PC, Android
+us = "AS"
+blood = "Darah"
+# Shown on: PC, Android
+death_animation = "Animasi kematian"
+# Shown on: PC, Android, Wii U
+all_dinos_huntable = "Semua dino bisa diburu"
+# Shown on: PC, Android
+allow_all_dinos_to_be_trophies = "Semua dino jadi trofi"
+# Shown on: PC, Android
+total_number_of_secret_dinos_on_map = "Dino tanpa izin/rahasia di peta"
+# Shown on: PC, Android
+dynamic_time = "Waktu dinamis"
+# Shown on: PC, Android
+pitch_black_night = "Malam gelap gulita"
+# Shown on: PC, Android
+map_puts_the_gun_away = "Peta menyimpan senjata"
+multi_ammo = "Multi amunisi"
+# Shown on: PC, Android, Wii U
+advanced_observer_mode = "Mode pengamat lanjutan"
+# Shown on: PC, Android
+water_animals_on_radar = "Hewan air di radar"
+# Shown on: PC, Android, Wii U
+show_secret_dinosaurs_on_radar = "Tanpa izin/rahasia di radar"
+# Shown on: PC, Android
+fire_reloads_when_empty = "Tembak isi ulang saat kosong"
+# Shown on: PC, Android
+pause_weapon_call_pickers = "Jeda pemilih senjata / pemanggil"
+# Shown on: PC, Android
+remember_last_hunt = "Ingat perburuan terakhir"
+# Shown on: PC, Android
+hide_hud_menu_only = "Sembunyikan HUD (menu saja)"
+# Shown on: PC, Android
+crosshair_dot = "Titik bidik"
+# Shown on: PC, Android
+kill_confirmation = "Tampilan trofi"
+# Shown on: PC, Android
+disable_tranq_notice = "Nonaktifkan info bius"
+# Shown on: Android
+high_end_view_experimental = "Tampilan tinggi (eksperimental)"
+# Shown on: PC
+high_end_view = "Tampilan tinggi"
+# Shown on: PC, Android
+modern_graphics = "Grafis modern"
+# Shown on: PC, Android
+benchmark = "Benchmark"
+# Shown on: PC, Android
+n_3d_shadows = "Bayangan 3D"
+# Shown on: Android
+resolution = "Resolusi"
+# Shown on: PC, Android
+view_range = "Jarak pandang"
+# Shown on: PC, Android
+render_distance = "Jarak render"
+# Shown on: PC, Android
+brightness = "Kecerahan"
+# Shown on: PC, Android
+foliage_distance = "Jarak dedaunan"
+# Shown on: PC, Android
+mobile_radar = "Radar seluler"
+# Shown on: PC, Android
+map_where_you_look = "Peta: arah pandang"
+# Shown on: PC, Android
+map_zoom_pan = "Zoom / geser peta"
+# Shown on: PC, Android
+teleport_map = "Teleportasi (peta)"
+# Shown on: PC, Android
+pretty_underwater_view = "Visual bawah air indah"
+# Shown on: PC, Android
+original_underwater_fog = "Kabut bawah air asli"
+# Shown on: PC, Android
+classic_texture_filter = "Filter tekstur klasik"
+# Shown on: PC, Android
+off = "Mati"
+# Shown on: PC, Android
+on = "Nyala"
+# Shown on: PC, Android
+bounded_fleeing = "Kabur terbatas"
+# Shown on: PC, Android
+animated_waves = "Ombak animasi"
+# Shown on: PC, Android
+water_depth_tint = "Warna kedalaman air"
+# Shown on: PC, Android
+sun_and_moon_glow = "Pendar matahari & bulan"
+# Shown on: PC, Android
+pretty_water = "Air indah"
+# Shown on: PC, Android
+sun_through_fog = "Matahari menembus kabut"
+# Shown on: PC, Android
+desaturated_night = "Malam desaturasi"
+# Shown on: PC, Android
+underwater_effects = "Efek bawah air"
+# Shown on: PC, Android
+mouse_sensitivity = "Sensitivitas mouse"
+# Shown on: PC, Android
+reverse_mouse = "Balik sumbu mouse"
+# Shown on: PC, Android, Wii U
+button_hints = "Petunjuk tombol"
+# Shown on: PC, Android
+controls = "Kontrol"
+# Shown on: PC, Android
+forward = "Maju"
+# Shown on: PC, Android
+backward = "Mundur"
+# Shown on: PC, Android
+look_up = "Lihat atas"
+# Shown on: PC, Android
+look_down = "Lihat bawah"
+# Shown on: PC, Android
+turn_left = "Belok kiri"
+# Shown on: PC, Android
+turn_right = "Belok kanan"
+# Shown on: PC, Android
+fire = "Tembak"
+# Shown on: PC, Android
+get_weapon = "Ambil senjata"
+# Shown on: PC, Android
+step_left = "Geser kiri"
+# Shown on: PC, Android
+step_right = "Geser kanan"
+# Shown on: PC, Android
+strafe = "Gerak samping"
+# Shown on: PC, Android
+jump = "Lompat"
+# Shown on: PC, Android
+run = "Lari"
+# Shown on: PC, Android
+crouch = "Menunduk"
+# Shown on: PC, Android
+call = "Panggil"
+# Shown on: PC, Android
+change_call = "Ganti pemanggil"
+# Shown on: PC, Android
+binoculars = "Teropong"
+# Shown on: PC
+hide_hud = "Sembunyikan HUD"
+# Shown on: PC
+dismiss_kill_card = "Tutup kartu trofi"
+# Shown on: PC
+flashlight_beam = "Sinar senter"
+# Shown on: PC
+swap_ammo_stop_time = "Ganti amunisi / henti waktu"
+# Shown on: PC
+fly_observer = "Terbang (pengamat)"
+# Shown on: PC
+reload_rack = "Isi ulang / Kokang"
+# Shown on: PC
+map = "Peta"
+# Shown on: PC
+call_ship_escape = "Panggil kapal / Kabur"
+# Shown on: PC
+dodge_knife = "Hindar (pisau)"
+# Shown on: PC, Android
+off_selected_dinos_only = "Mati (hanya dino terpilih)"
+# Shown on: Android
+get_game_from_pc = "Ambil game dari PC"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+click_again_remove = "Klik lagi: hapus {0}"
+# Shown on: PC, Android
+remove_unlocked_trophies = "Hapus trofi terbuka"
+# Shown on: PC, Android
+press_a_button = "tekan tombol..."
+# Shown on: PC, Android
+press_a_key = "tekan tuts..."
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+click_again_to_start = "Klik lagi untuk mulai: {0}"
+# Shown on: PC, Android
+game = "GAME"
+# Shown on: PC, Android
+controls_2 = "KONTROL"
+# Shown on: PC, Android
+video = "VIDEO"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {count:}
+text = "{0}: {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {pct:}
+text_2 = "{0}: {1}%"
+# Shown on: PC, Android
+click_again_to_start_2 = "Klik lagi untuk mulai"
+# Shown on: PC, Android
+press_a_button_2 = "Tekan tombol..."
+# Shown on: PC, Android
+press_a_key_2 = "Tekan tuts..."
+# Shown on: PC, Android
+reset_to_defaults = "[ATUR ULANG KE DEFAULT]"
+# Shown on: PC, Android
+keyboard_bind_keys_controller_choose = "Keyboard: atur tombol. Kontroler: pilih fungsi tiap tombol."
+# Shown on: PC, Android
+how_readily_the_animals_attack = "Seberapa cepat hewan menyerang."
+# Shown on: PC, Android
+how_many_animals_a_hunt_puts_on_the = "Jumlah hewan yang ditempatkan di peta."
+# Shown on: PC, Android
+how_fast_the_view_turns_in_a_hunt = "Seberapa cepat pandangan berputar saat berburu."
+# Shown on: PC, Android
+metric_or_us_units_for_lengths_and_w = "Satuan metrik atau AS untuk panjang dan berat."
+# Shown on: PC, Android
+blood_sprays_and_trails = "Percikan dan jejak darah."
+# Shown on: PC, Android
+the_camera_around_a_dead_hunter_off = "Kamera di sekitar pemburu tewas; mati: layar hitam."
+# Shown on: PC, Android
+a_kill_of_a_land_ambient_with_a_trop = "Hewan darat ambien dengan titik trofi dihitung sebagai trofi. Trofi tersimpan tetap ada."
+# Shown on: PC, Android
+lists_roaming_add_on_animals_in_the = "Menampilkan hewan add-on berkeliaran di pengaturan perburuan."
+# Shown on: PC, Android
+unpicked_huntable_animals_on_the_map = "Dino tanpa izin/rahasia di peta; 0: tidak ada."
+# Shown on: PC, Android
+a_day_and_night_cycle_in_the_hunt_wi = "Siklus siang dan malam saat berburu, dengan perlengkapan malam."
+# Shown on: PC, Android
+without_night_vision_the_night_is_ne = "Tanpa penglihatan malam, malam hampir gelap total."
+# Shown on: PC, Android
+opening_the_map_holsters_the_weapon = "Membuka peta menyarungkan senjata terlebih dahulu."
+# Shown on: PC, Android
+with_the_tranquilizer_asks_for_half = "Dengan senjata bius, meminta pilihan panah setengah atau penuh."
+# Shown on: PC, Android
+observing_teleport_fly_and_stop_time = "Pengamatan: teleportasi, terbang, dan hentikan waktu."
+# Shown on: PC, Android
+fish_and_mosasaurus_kinds_show_on_th = "Ikan dan jenis Mosasaurus muncul di radar."
+# Shown on: PC, Android
+off_default_the_original_s_radar_on = "Mati (default): radar asli. Nyala: hewan buruan tanpa tanda tampil biru."
+# Shown on: PC, Android
+on_the_night_time_survival_this_game = "Nyala: mode bertahan hidup malam tersedia. Mati: disembunyikan."
+# Shown on: PC, Android
+fire_reloads_an_empty_weapon_that_ne = "Tembak mengisi ulang senjata kosong yang perlu diisi ulang."
+# Shown on: PC, Android
+the_aim_drifts_as_in_the_pc_game_ctr = "Bidik bergeser seperti versi PC; Ctrl atau klik stik menahan napas."
+# Shown on: PC, Android
+off_bullet_pictures_on_a_count_both = "Mati: gambar peluru; nyala: angka. Keduanya di kiri atas."
+# Shown on: PC, Android
+hides_the_radar_ammunition_hints_and = "Sembunyikan radar, amunisi, petunjuk, dan pesan saat berburu. Esc (atau tab menu) tetap membuka menu."
+# Shown on: PC, Android
+what_a_kill_shows_in_a_hunt_nothing = "Tampilan trofi: tidak ada, info (poin/jarak, 6d), atau plakat (20d). C atau ketuk menutupnya."
+# Shown on: PC, Android
+leaves_the_red_tranquilized_stamp_of = "Sembunyikan cap merah Dibius pada plakat trofi hasil bius."
+# Shown on: PC, Android
+a_small_dot_at_the_middle_of_the_vie = "Titik kecil di tengah pandangan. Disembunyikan bersama HUD."
+# Shown on: PC, Android
+mirrors_the_touch_controls_for_the_l = "Cerminkan kontrol sentuh untuk tangan kiri."
+# Shown on: PC, Android
+left_the_button_replaces_binoculars = "Kiri: tombol menggantikan teropong. Ketuk layar bawah: ketuk cepat menembak. Di senjata: tombol ada di senjata."
+# Shown on: PC, Android
+a_quick_tap_on_the_look_area_jumps = "Ketuk cepat di area pandang untuk melompat."
+# Shown on: PC, Android
+how_fast_a_finger_drag_turns_the_vie = "Seberapa cepat geseran jari memutar pandangan; posisi tengah adalah default."
+# Shown on: PC, Android
+inverts_the_touch_look_on_top_of_rev = "Membalik pandangan sentuh, selain Balik mouse."
+# Shown on: PC, Android
+the_drawn_touch_buttons_colour_dhc_o = "Warna tombol sentuh: warna DHC OS mengikuti terminal, atau pilih sendiri. Berlaku mulai perburuan berikutnya."
+# Shown on: PC, Android
+the_hunt_waits_while_a_picker_is_ope = "Perburuan menunggu saat pemilih terbuka."
+# Shown on: PC, Android
+the_hunt_setup_starts_from_the_last = "Pengaturan perburuan dimulai dari pilihan terakhir."
+# Shown on: PC, Android
+how_far_the_hunt_s_view_reaches_befo = "Seberapa jauh pandangan perburuan sebelum kabut."
+# Shown on: PC, Android
+extends_drawing_past_the_original_vi = "Memperluas jarak gambar melewati batas asli."
+# Shown on: PC, Android
+the_hunt_s_brightness = "Kecerahan perburuan."
+# Shown on: PC, Android
+how_far_trees_and_rocks_are_drawn_as = "Seberapa jauh pohon dan batu digambar sebagai model."
+# Shown on: PC, Android
+the_map_in_the_mobile_game_s_style = "Peta bergaya game seluler."
+# Shown on: PC, Android
+the_map_shows_which_way_you_face = "Peta menunjukkan arah hadap Anda."
+# Shown on: PC, Android
+zoom_the_map_with_the_wheel_drag_to = "Zoom peta dengan roda mouse, seret untuk geser."
+# Shown on: PC, Android
+travel_to_a_marker_on_the_map_with_a = "Pindah ke penanda di peta dengan jeda waktu."
+# Shown on: PC, Android
+the_whole_map_in_view_for_faster_mac = "Seluruh peta terlihat; untuk perangkat cepat."
+# Shown on: PC, Android
+fog_and_tint_in_the_water_s_colour_u = "Kabut dan rona warna air saat di bawah air."
+# Shown on: PC, Android
+underwater_fog_thickens_with_depth_a = "Kabut bawah air menebal sesuai kedalaman, seperti aslinya."
+# Shown on: PC, Android
+sharp_unfiltered_textures_as_softwar = "Tekstur tajam tanpa filter, seperti render perangkat lunak."
+# Shown on: PC, Android
+animals_cast_shadows_on_the_ground = "Hewan membuang bayangan di tanah."
+# Shown on: PC, Android
+scared_animals_stay_inside_the_map_a = "Hewan yang takut tetap di dalam peta dan berhenti tepat waktu."
+# Shown on: Android
+lower_draws_fewer_pixels_and_runs_fa = "Lebih rendah menggambar lebih sedikit piksel dan lebih cepat."
+# Shown on: PC, Android
+optional_looks_each_off_by_default = "Tampilan opsional, mati secara bawaan."
+# Shown on: PC, Android
+a_swell_on_open_water = "Alunan ombak di perairan terbuka."
+# Shown on: PC, Android
+under_water_colours_darken_with_dept = "Di bawah air, warna menggelap sesuai kedalaman."
+# Shown on: PC, Android
+halos_around_the_sun_and_moon = "Lingkaran cahaya di sekitar matahari dan bulan."
+# Shown on: PC, Android
+the_water_mirrors_the_world_costs_fr = "Air memantulkan dunia; mengurangi laju bingkai."
+# Shown on: PC, Android
+fog_glows_towards_the_sun = "Kabut bersinar ke arah matahari."
+# Shown on: PC, Android
+a_greyer_darker_night_without_night = "Malam lebih kelabu dan gelap tanpa penglihatan malam."
+# Shown on: PC, Android
+a_blue_underwater_view = "Tampilan bawah air berwarna biru."
+# Shown on: PC, Android
+how_fast_the_mouse_turns_the_view = "Seberapa cepat mouse memutar pandangan."
+# Shown on: PC, Android
+inverts_the_mouse_s_up_and_down = "Membalik arah atas dan bawah mouse."
+# Shown on: PC, Android
+shows_the_buttons_in_the_hunt_and_th = "Menampilkan tombol saat berburu dan persiapan."
+# Shown on: PC, Android
+no_unlocked_trophies_in_the_room = "Tidak ada trofi terbuka di ruangan."
+# Shown on: PC, Android
+removes_the_1_unlocked_trophy_after = "Hapus 1 trofi terbuka (konfirmasi dulu)."
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+removes_the_unlocked_trophies_after = "Hapus {0} trofi terbuka (konfirmasi dulu)."
+# Shown on: PC, Android
+one_map_at_day_dawn_and_night_about = "Satu peta saat siang, fajar, dan malam, sekitar satu menit. Tekan dua kali untuk mulai."
+# Shown on: PC, Android
+three_maps_at_day_dawn_and_night_abo = "Tiga peta saat siang, fajar, dan malam, sekitar lima menit. Tekan dua kali untuk mulai."
+# Shown on: PC, Android
+# Arguments: {0} = {action:}
+select_then_press_the_controller_but = "{0}: pilih, lalu tekan tombol kontroler yang ingin dipakai."
+# Shown on: PC, Android
+# Arguments: {0} = {action:}
+select_then_press_the_new_key_or_mou = "{0}: pilih, lalu tekan tombol atau tombol mouse baru."
+# Shown on: PC, Android
+system_options = "OPSI SISTEM"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tabs_d_pad_move_left_righ = "[B] KEMBALI  [L]/[R] TAB  D-PAD PINDAH, KIRI/KANAN UBAH  [A] PILIH"
+# Shown on: PC, Android
+# width limit
+esc_back_1_4_tab_tabs_arrows_move_an = "[ESC] KEMBALI  1-4/TAB: TAB  PANAH PINDAH & UBAH  ENTER PILIH"
+# Shown on: PC, Android
+remove_unlocked_trophies_2 = "HAPUS TROFI TERBUKA"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+trophies_to_remove = "TROFI DIHAPUS: {0}"
+# Shown on: PC, Android
+locked_trophies_stay_this_cannot_be = "Trofi terkunci tetap ada. Ini tidak bisa dibatalkan."
+# Shown on: PC, Android
+y_remove = "[Y] HAPUS"
+# Shown on: PC, Android
+n_keep = "[N] SIMPAN"
+# Shown on: PC, Android
+tap_again = "Ketuk lagi"
+# Shown on: PC, Android
+press_again = "Tekan lagi"
+# Shown on: Android
+download_a_game_from_the_pc_launcher = "Unduh game dari launcher PC di jaringan Anda."
+# Shown on: PC, Android
+press_a_button_3 = "TEKAN TOMBOL"
+# Shown on: PC, Android
+press_a_key_3 = "TEKAN TOMBOL KEYBOARD"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+for = "UNTUK: {0}"
+# Shown on: PC, Android
+on_the_controller = "Di kontroler."
+# Shown on: PC, Android
+a_mouse_button_works_too = "Tombol mouse juga bisa."
+# Shown on: PC, Android
+cancel = "BATAL"
+# Shown on: PC, Android
+tap_cancel = "KETUK BATAL"
+# Shown on: PC, Android
+b_cancels = "[B] BATAL"
+# Shown on: PC, Android
+esc_cancels = "ESC BATAL"
+# Shown on: PC, Android
+hunt = "PERBURUAN"
+# Shown on: PC, Android
+dhc_os = "DHC OS"
+# Shown on: PC, Android
+the_settings_could_not_open = "Pengaturan tidak dapat dibuka."
+# Shown on: PC, Android
+touch_lefty_layout = "Sentuh: tata letak kidal"
+# Shown on: PC, Android
+touch_fire_button = "Sentuh: tombol tembak"
+# Shown on: PC, Android
+touch_tap_to_jump = "Sentuh: ketuk untuk lompat"
+# Shown on: PC, Android
+touch_look_speed = "Sentuh: kecepatan pandang"
+# Shown on: PC, Android
+touch_invert_look = "Sentuh: balik pandang"
+# Shown on: PC, Android
+touch_button_colour = "Sentuh: warna tombol"
+# Shown on: PC, Android, Wii U
+dhc_os_colour = "Warna DHC OS"
+# Shown on: PC, Android
+green = "Hijau"
+# Shown on: PC, Android
+orange = "Oranye"
+# Shown on: PC, Android
+red = "Merah"
+# Shown on: PC, Android
+purple = "Ungu"
+# Shown on: PC, Android
+blue = "Biru"
+# Shown on: PC, Android
+left = "Kiri"
+# Shown on: PC, Android
+tap_lower_screen = "Ketuk layar bawah"
+# Shown on: PC, Android
+on_weapon = "Di senjata"
+# Shown on: PC, Android
+up_and_down = "Atas dan bawah"
+# Shown on: PC, Android
+left_and_right = "Kiri dan kanan"
+# Shown on: PC, Android
+both = "Keduanya"
+# Shown on: PC, Android
+keyboard = "Keyboard"
+# Shown on: PC, Android
+controller = "Kontroler"
+# Shown on: PC, Android
+none = "Tidak ada"
+# Shown on: PC, Android
+kill_notice = "Notifikasi trofi"
+# Shown on: PC, Android
+trophy_plaque = "Plakat trofi"
+# Shown on: PC, Android
+low = "Rendah"
+# Shown on: PC, Android
+standard = "Standar"
+# Shown on: PC, Android
+high = "Tinggi"
+# Shown on: PC, Android, 3DS
+shadows = "Bayangan"
+# Shown on: PC, Android
+resolution_scale = "Skala resolusi"
+# Shown on: PC, Android
+high_end_view_2 = "Tampilan tinggi"
+# Shown on: PC, Android
+overhauled_graphics = "Grafis ditingkatkan"
+# Shown on: 3DS
+tab_game = "Game"
+# Shown on: 3DS
+tab_hunt = "Buru"
+# Shown on: 3DS
+tab_system = "Sistem"
+# Shown on: 3DS
+game_aggressive = "Agresif"
+# Shown on: 3DS
+toggle_death_anim = "Anim mati"
+# Shown on: 3DS
+toggle_mobile_map = "Peta seluler"
+# Shown on: 3DS, Wii U
+toggle_teleport = "Teleport"
+# Shown on: 3DS
+toggle_hints = "Petunjuk"
+# Shown on: 3DS
+toggle_dhc_terminal = "Terminal DHC"
+# Shown on: 3DS
+toggle_all_dinos = "Semua dino"
+# Shown on: 3DS
+# width limit
+toggle_secret_radar = "Tanpa izin/rahasia"
+# Shown on: 3DS
+toggle_test_points = "Poin uji"
+# Shown on: 3DS
+toggle_adv_observer = "Pengamat ljt"
+# Shown on: 3DS
+focus_stealth_crouch = "Jongkok diam: putar 3DS utk bidik"
+# Shown on: 3DS
+focus_shadows_on = "Bayangan dasar di bawah hewan"
+# Shown on: 3DS
+focus_shadows_off = "Tanpa bayangan di bawah hewan"
+# Shown on: 3DS, Wii U
+shadows_ask_title = "Tampilkan bayangan"
+# Shown on: 3DS
+shadows_ask_warn_1 = "Dapat menurunkan performa"
+# Shown on: 3DS
+shadows_ask_warn_2 = "pada game mod berukuran besar."
+# Shown on: 3DS
+shadows_ask_continue = "Lanjut?"
+# Shown on: 3DS
+ask_yes = "A: Ya"
+# Shown on: 3DS
+ask_no = "B: Tidak"
+# Shown on: 3DS
+focus_teleport = "Ketuk peta saat buru; 5 dtk, lalu 1 mnt"
+# Shown on: 3DS
+focus_dhc_terminal = "Terminal DHC OS: hal L/R, A pilih"
+# Shown on: 3DS
+focus_dhc_hexagon = "Menu heksagon"
+# Shown on: 3DS
+focus_tranq = "Bius: setengah mematikan/bius, atau semua"
+# Shown on: 3DS
+focus_observe = "Amati: teleport, terbang, henti waktu"
+# Shown on: 3DS
+# width limit
+focus_test_points = "Uji: poin tak terbatas (save tetap aman)"
+# Shown on: 3DS
+focus_points = "Poin: skor pemburu"
+# Shown on: 3DS
+focus_secret_radar = "Tanpa izin/rahasia di radar: biru"
+# Shown on: 3DS
+# width limit
+focus_radar_original = "Radar asli: hanya hewan bertanda"
+# Shown on: 3DS
+focus_all_dinos = "Add-on berkeliaran ada di daftar"
+# Shown on: 3DS
+focus_all_dinos_maps = "Add-on berkeliaran: di petanya"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+crouch_value = "Jongkok: {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+gyro_value = "Bidik giro: {0}%"
+# Shown on: 3DS
+# Arguments: {0} = {name:}
+colour_value = "Warna: {0}"
+# Shown on: 3DS
+value_on = "ON"
+# Shown on: 3DS
+value_off = "OFF"
+# Shown on: 3DS
+# Arguments: {0} = {unlocked:}
+clear_again = "Lagi: hapus {0}"
+# Shown on: 3DS
+clear_trophies = "Hapus trofi"
+# Shown on: 3DS
+dpad_tabs = "D-Pad: tab"
+# Shown on: 3DS
+help_game_opts = "Agresif / Kepadatan / Sensitivitas: seperti"
+# Shown on: 3DS
+help_crouch = "Jongkok: ZL (New 3DS); Tahan L (ketuk L lompat);"
+# Shown on: 3DS
+help_gyro = "Bidik giro: seberapa jauh putar 3DS membidik"
+# Shown on: 3DS
+help_blood = "Darah / Animasi mati"
+# Shown on: 3DS
+help_mobile_map = "Peta seluler: tampilan peta game ponsel"
+# Shown on: 3DS
+help_teleport = "Teleport: ketuk peta saat berburu"
+# Shown on: 3DS
+help_multi_ammo = "Multi amunisi: peluru mematikan dan bius"
+# Shown on: 3DS
+help_adv_observer = "Pengamat ljt: teleport, terbang, henti waktu"
+# Shown on: 3DS
+help_hints = "Petunjuk: kontrol yang tampil saat berburu"
+# Shown on: 3DS
+help_all_dinos = "Semua dino: add-on berkeliaran terdaftar"
+# Shown on: 3DS
+help_run_speed = "Kecepatan lari, hewan ambien, ramah 3DS,"
+# Shown on: 3DS
+help_stealth = "diam-diam dan kabur diatur sebelum tiap"
+# Shown on: 3DS
+help_hunt_page = "perburuan, di halaman opsinya."
+# Shown on: 3DS
+help_dhc = "DHC: tampilan terminal DinoHunt Corp"
+# Shown on: 3DS
+help_shadows = "Bayangan: bayangan dasar di bawah hewan;"
+# Shown on: 3DS
+help_test_points = "Poin uji: poin tak terbatas; data simpan"
+# Shown on: 3DS
+help_clear_trophies = "Hapus trofi: ketuk dua kali utk hapus semua"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+focus_ambient_max = "Sebanyak memori cukup, maks {0}"
+# Shown on: 3DS
+focus_ambient_off = "Tanpa hewan ambien"
+# Shown on: 3DS
+focus_notice_near = "Hewan menyadari Anda dari lebih dekat"
+# Shown on: 3DS
+focus_see_full = "Hewan melihat Anda dari 76 sel penuh"
+# Shown on: 3DS
+focus_sprites_on = "Pohon sprite datar: hutan lebih cepat"
+# Shown on: 3DS
+focus_sprites_off = "Pohon sebagai model di dekat Anda"
+# Shown on: 3DS
+# width limit
+focus_flee_map = "Hewan takut tetap di peta (eksperimen)"
+# Shown on: 3DS
+focus_flee_original = "Hewan takut kabur seperti aslinya"
+# Shown on: 3DS
+focus_crouch_toggle = "Jongkok toggle; putar 3DS utk bidik"
+# Shown on: 3DS
+focus_crouch_held = "Jongkok saat ditahan"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+not_saved = "pengaturan gagal disimpan: {0}"
+# Shown on: 3DS
+crouch_zl = "ZL"
+# Shown on: 3DS
+crouch_hold_l = "Tahan L"
+# Shown on: 3DS
+crouch_dpad_up = "D-Pad Atas"
+# Shown on: Wii U
+header = "Pengaturan"
+# Shown on: Wii U
+run_speed = "Kecepatan lari dino"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+run_speed_value = "<  {0}%  >"
+# Shown on: Wii U
+# width limit
+run_speed_desc = "Memperlambat semua spesies sama rata. 100% adalah asli."
+# Shown on: Wii U
+ambient = "Hewan ambien"
+# Shown on: Wii U
+ambient_desc = "Hewan kecil yang tidak memberi skor."
+# Shown on: Wii U
+dynamic_time_2 = "Waktu dinamis (eksperimen)"
+# Shown on: Wii U
+# width limit
+dynamic_time_desc = "Siang ke malam: 30 mnt; malam ke siang: 30 mnt. Pencahayaan perkiraan."
+# Shown on: Wii U
+blood_desc = "Percikan darah dan jejak hewan terluka."
+# Shown on: Wii U
+death_camera = "Kamera mati"
+# Shown on: Wii U
+death_camera_desc = "Mati: langsung ke layar ulang saat Anda tewas."
+# Shown on: Wii U
+units = "Deskripsi hewan"
+# Shown on: Wii U
+units_us = "Satuan AS"
+# Shown on: Wii U
+units_desc = "Ukuran dan berat di deskripsi hewan."
+# Shown on: Wii U
+map_look = "Tampilan peta"
+# Shown on: Wii U
+map_mobile = "Seluler"
+# Shown on: Wii U
+map_original = "Asli"
+# Shown on: Wii U
+# width limit
+map_look_desc = "Seluler: bingkai kuning, cincin & kerucut pandang. Asli: cincin titik PC."
+# Shown on: Wii U
+# width limit
+teleport_desc = "Ketuk titik di peta GamePad, lalu Teleport: tiba 5 dtk, jeda 1 mnt. Tidak di survival."
+# Shown on: Wii U
+hints_desc = "Kontrol perburuan di bagian bawah TV."
+# Shown on: Wii U
+# width limit
+multi_ammo_desc = "Dengan bius: setengah peluru mematikan & setengah panah (D-pad Kiri ganti), atau panah saja."
+# Shown on: Wii U
+# width limit
+advanced_observer_desc = "Mode pengamat: teleport instan tak terbatas, terbang (D-pad Kiri), henti waktu (Y)."
+# Shown on: Wii U
+bounded_flee = "Kabur terbatas (eksperimen)"
+# Shown on: Wii U
+# width limit
+bounded_flee_desc = "Hewan ketakutan tetap di peta dan berhenti sekitar 24 sel atau 20 detik. Mati: asli."
+# Shown on: Wii U
+dhc_look = "Tampilan DHC OS"
+# Shown on: Wii U
+# width limit
+dhc_look_desc = "Warna fosfor hijau terminal DinoHunt Corp. Mati: warna menu asli."
+# Shown on: Wii U
+dhc_colour_desc = "Warna tampilan DHC OS: hijau, jingga, merah, ungu, atau biru."
+# Shown on: Wii U
+logging = "Aktifkan log"
+# Shown on: Wii U
+# width limit
+logging_desc = "Untuk pengembang: menulis file log dan waktu ke kartu SD, dapat memicu lag."
+# Shown on: Wii U
+# width limit
+shadows_desc = "Bayangan di bawah tiap hewan seperti di PC. Bisa memengaruhi performa pada mod besar."
+# Shown on: Wii U
+# width limit
+secret_radar_desc = "Aktif: hewan buruan tak bertanda dan yang disembunyikan mod tampil biru. Mati: radar asli."
+# Shown on: Wii U
+all_huntable_desc = "Hewan tambahan yang hanya berkeliaran di petanya sendiri juga muncul di daftar."
+# Shown on: Wii U
+# width limit
+hint = "A: ubah   Kiri/Kanan: kec. lari   B: kembali (setelan disimpan)"
+# Shown on: Wii U
+shadows_dialog_body = "Dapat menyebabkan masalah performa pada game mod besar."
+# Shown on: Wii U
+logging_dialog_title = "Yakin?"
+# Shown on: Wii U
+logging_dialog_body = "Khusus pengembang."
+# Shown on: Wii U
+logging_dialog_detail = "Menulis file ke kartu SD saat bermain dan dapat menyebabkan lag."
+
+[trophy_room]
+weight_tonnes_us = "{0}t"
+weight_tonnes = "{0}T"
+# Shown on: PC, Android
+locked_unlock_it_first = "Terkunci: buka kunci dulu"
+# Shown on: PC, Android
+no_free_stand_that_way = "Tidak ada dudukan kosong di arah itu"
+# Shown on: PC, Android
+yes = "Ya"
+# Shown on: PC, Android
+no = "Tidak"
+# Shown on: PC, Android
+move = "< Geser"
+# Shown on: PC, Android
+move_2 = "Geser >"
+# Shown on: PC, Android
+remove = "Hapus"
+# Shown on: PC, Android
+lock = "Kunci"
+# Shown on: PC, Android
+a_yes = "A  Ya"
+# Shown on: PC, Android
+b_no = "B  Tidak"
+# Shown on: PC, Android
+y_yes = "Y  Ya"
+# Shown on: PC, Android
+n_no = "N  Tidak"
+# Shown on: PC, Android
+left_move = "Kiri  Geser"
+# Shown on: PC, Android
+right_move = "Kanan  Geser"
+# Shown on: PC, Android
+x_remove = "X  Hapus"
+# Shown on: PC, Android
+y_lock = "Y  Kunci"
+# Shown on: PC, Android
+move_3 = "[  Geser"
+# Shown on: PC, Android
+move_4 = "]  Geser"
+# Shown on: PC, Android
+r_remove = "R  Hapus"
+# Shown on: PC, Android
+l_lock = "L  Kunci"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.2}
+n_2_ft = "{0}ft"
+# Shown on: PC, Android, Wii U
+# Arguments: {0} = {:.1}
+n_1_ft = "{0}ft"
+# Shown on: PC, Android, Wii U
+locked = "  (terkunci)"
+# Shown on: PC, Android
+name = "Nama: "
+# Shown on: PC, Android
+weight = "Berat: "
+# Shown on: PC, Android
+length = "Panjang: "
+# Shown on: PC, Android
+weapon = "Senjata: "
+# Shown on: PC, Android
+score = "Skor: "
+# Shown on: PC, Android
+range = "Jarak: "
+# Shown on: PC, Android
+area = "Area: "
+# Shown on: PC, Android
+date = "Tanggal: "
+# Shown on: PC, Android
+time = "Waktu: "
+# Shown on: PC, Android
+remove_this_trophy = "Hapus trofi ini?"
+# Shown on: PC, Android
+unlock_this_trophy = "Buka kunci trofi ini?"
+# Shown on: PC, Android
+lock_this_trophy_it_can_t_be_rem = "Kunci trofi ini (tidak bisa dihapus)?"
+# Arguments: {0} = {:.1}, {1} = {:.0}
+t_ft = "{0}t {1}ft"
+# Arguments: {0} = {:}
+score_2 = "Skor {0}"
+# Shown on: 3DS
+lowmem_sorry = "Batas memori 3DS tercapai"
+# Shown on: 3DS
+lowmem_for = "untuk ruang trofi."
+# Shown on: 3DS
+lowmem_panic = "Mode memori rendah kini aktif."
+# Shown on: 3DS
+lowmem_enabled = "Anda tetap bisa melihat"
+# Shown on: 3DS
+lowmem_2d = "trofi sebagai gambar 2D"
+# Shown on: 3DS
+lowmem_3d = "sebagai ganti model 3D."
+# Shown on: 3DS
+title = "Ruang trofi"
+# Shown on: 3DS
+press_a_continue = "Tekan A untuk lanjut"
+# Shown on: 3DS
+list_title = "Trofi Anda"
+# Shown on: 3DS
+locked_2 = "Terkunci"
+# Shown on: 3DS
+# Arguments: {0} = {weight:}, {1} = {length:}
+weight_length = "Berat {0}   Panjang {1}"
+# Shown on: 3DS
+# Arguments: {0} = {weapon:}
+weapon_2 = "Senjata {0}"
+# Shown on: 3DS
+# Arguments: {0} = {range:}, {1} = {:}
+range_score = "Jarak {0}   Skor {1}"
+# Shown on: 3DS
+# Arguments: {0} = {area:}
+area_2 = "Area {0}"
+# Shown on: 3DS
+# Arguments: {0} = {d:}, {1} = {m:}, {2} = {yr:}
+date_2 = "Tgl {0}.{1}.{2}"
+# Shown on: 3DS
+walk_up = "Dekati trofi untuk membacanya."
+# Shown on: 3DS
+ask_remove = "Hapus trofi ini?  A ya, B tidak"
+# Shown on: 3DS
+ask_unlock = "Buka kunci trofi?  A ya, B tidak"
+# Shown on: 3DS
+ask_lock = "Kunci (tak bisa hapus)?  A / B"
+# Shown on: 3DS
+controls = "L/R geser  Bawah hapus  Kanan kunci"
+# Shown on: Wii U
+err_no_room = "Game ini tidak punya ruang trofi"
+# Shown on: Wii U
+loading = "Membuka ruang trofi..."
+# Shown on: Wii U
+# Arguments: {0} = {:.2}
+unit_t_us = "{0}t"
+# Shown on: Wii U
+# Arguments: {0} = {:.2}
+unit_t_metric = "{0}T"
+# Shown on: Wii U
+# Arguments: {0} = {:.2}
+unit_m_len = "{0}m"
+# Shown on: Wii U
+# Arguments: {0} = {:.1}
+unit_m_range = "{0}m"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {lock:}
+plaque_name = "Nama: \u0001{0}{1}"
+# Shown on: Wii U
+# Arguments: {0} = {weight:}, {1} = {len:}
+plaque_weight = "Berat: \u0001{0}  \u0001Panjang: \u0001{1}"
+# Shown on: Wii U
+# Arguments: {0} = {weapon:}, {1} = {:}
+plaque_weapon = "Senjata: \u0001{0}  \u0001Skor: \u0001{1}"
+# Shown on: Wii U
+# Arguments: {0} = {range:}, {1} = {area:}
+plaque_range = "Jarak: \u0001{0}  \u0001Area: \u0001{1}"
+# Shown on: Wii U
+# Arguments: {0} = {date:}, {1} = {time:}
+plaque_date = "Tanggal: \u0001{0}  \u0001Waktu: \u0001{1}"
+# Shown on: Wii U
+ask_remove_2 = "Hapus trofi ini?   A: ya   B: tidak"
+# Shown on: Wii U
+ask_unlock_2 = "Buka kunci trofi ini?   A: ya   B: tidak"
+# Shown on: Wii U
+# width limit
+ask_lock_2 = "Kunci trofi ini (tak bisa dihapus)?   A: ya   B: tidak"
+# Shown on: Wii U
+# width limit
+controls_2 = "ZL / ZR: geser   X: hapus   Y: kunci   +: keluar"
+# Shown on: Wii U
+leave = "+: keluar dari ruang trofi"
+# Shown on: Wii U
+hint_lstick = "Stik L "
+# Shown on: Wii U
+hint_walk = "Jalan   "
+# Shown on: Wii U
+hint_rstick = "Stik R "
+# Shown on: Wii U
+hint_look = "Lihat   "
+# Shown on: Wii U
+hint_plus = "+ "
+# Shown on: Wii U
+hint_leave = "Keluar"
+
+[notices]
+# Shown on: PC, Android
+hunting_dinosaurs_is_dangerous_i_hun = "Berburu dinosaurus itu berbahaya. Saya berburu dengan risiko"
+# Shown on: PC, Android
+risk_and_i_accept_the_reserve_s_rule = "sendiri dan menerima aturan cagar alam."
+# Shown on: PC, Android
+built_from_your_own_copy_of = "Dibangun dari salinan milik Anda:"
+# Shown on: PC, Android
+carnivores_tatem_games_action_forms = "Carnivores: Tatem Games, Action Forms"
+# Shown on: PC, Android
+this_port_c2rs = "Port ini: c2rs"
+# Shown on: PC, Android
+click_to_go_back = "Klik untuk kembali"
+# Shown on: PC, Android
+dinohunt_corp_hunting_licence_and_li = "DINOHUNT CORP // IZIN BERBURU DAN PELEPASAN TANGGUNG JAWAB"
+# Shown on: PC, Android
+the_bearer_is_licensed_to_hunt_on_di = "Pemegang izin berhak berburu di pulau-pulau DinoHunt Corp"
+# Shown on: PC, Android
+under_the_terms_of_the_permits_issue = "sesuai ketentuan izin yang diterbitkan untuk tiap perburuan."
+# Shown on: PC, Android
+the_animals_on_these_islands_are_wil = "Hewan-hewan di pulau ini liar dan berbahaya."
+# Shown on: PC, Android
+dinohunt_corp_accepts_no_liability_f = "DinoHunt Corp tidak bertanggung jawab atas cedera atau kematian"
+# Shown on: PC, Android
+of_the_bearer_howsoever_caused_on_or = "pemegang izin, apa pun sebabnya, di dalam atau luar pulau."
+# Shown on: PC, Android
+accept_these_terms_to_open_a_hunter = "Setujui ketentuan ini untuk membuka catatan pemburu."
+# Shown on: PC, Android
+tap_to_close = "Ketuk untuk menutup"
+# Shown on: PC
+ok = "OK"
+# Shown on: PC
+don_t_show_again = "Jangan tampilkan lagi"
+# Shown on: PC
+some_users_may_find_the_pc_menu = "Menu PC dirancang untuk mouse dan keyboard. Untuk sentuh, beralih ke menu Android atau DHC OS. Kontroler juga didukung."
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+screenshot_saved_name = "Tangkapan layar disimpan: {0}"
+# Shown on: PC, Android
+screenshot_failed = "Tangkapan layar gagal"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}, {1} = {:}
+could_not_write_name = "Gagal menulis {0}: {1}"
+# Arguments: {0} = {name:}, {1} = {why:}
+could_not_write = "Gagal menulis {0}: {1}"
+it_is_there_but_is = "file ada tapi bukan simpanan yang bisa dibaca"
+it_is_there_but_is_2 = "file ada tapi bukan teks"
+the_save_is_not_damaged = "simpanan tidak rusak"
+save_file_damaged = "File simpanan rusak"
+# Arguments: {0} = {name:}
+cannot_be_read = "{0} tidak dapat dibaca."
+nothing_will_be_saved_over = "Tidak ada data yang akan menimpanya."
+delete_it_to_start_a = "Hapus untuk memulai pemburu baru,"
+or_exit_and_back_it = "atau keluar dan cadangkan dari kartu."
+delete_the_damaged_save = "Hapus simpanan yang rusak?"
+# Arguments: {0} = {name:}
+will_be_erased = "{0} akan dihapus."
+this_cannot_be_undone = "Tindakan ini tidak dapat dibatalkan."
+could_not_delete_the_save = "Gagal menghapus simpanan"
+# Arguments: {0} = {name:}, {1} = {why:}
+text = "{0}: {1}"
+a_delete = "A: Hapus"
+b_exit = "B: Keluar"
+a_yes_delete = "A: Ya, hapus"
+b_keep_it = "B: Simpan"
+save_failed_still_trying = "Simpan gagal - masih mencoba"
+# Arguments: {0} = {sav:}, {1} = {at:}
+a_recovery_copy_of_what = "salinan pemulihan yang gagal disimpan ke {0} ada di {1}"
+# Arguments: {0} = {sav:}, {1} = {why:}
+no_recovery_copy_of_what = "salinan pemulihan yang gagal disimpan ke {0} tidak dapat ditulis: {1}"
+nothing_waits = "tidak ada yang menunggu"
+# Arguments: {0} = {why:}
+the_save_there_could_not = "Simpanan di sana tidak dapat dibaca ({0}); periksa skor salinan ini sebelum digunakan."
+# Arguments: {0} = {why:}
+the_record_there_could_not = "Catatan di sana tidak dapat dibaca ({0})."
+it_is_not_a_readable = "bukan simpanan yang bisa dibaca"
+closing_with_something_not_saved = "menutup dengan data yang belum disimpan"
+an_earlier_write_is_still = "penulisan sebelumnya masih menunggu"
+# Arguments: {0} = {why:}
+error_could_not_save_the = "galat: gagal menyimpan perburuan: {0}; data dipertahankan dan akan dicoba lagi"
+the_unsaved_hunt_has_been = "perburuan yang belum disimpan telah disimpan"
+# Arguments: {0} = {:}
+only_the_lines_that_were = ": hanya baris yang belum disimpan; jangan salin menimpa {0}"
+there_is_nothing_to_copy = "tidak ada yang perlu disalin"
+# Arguments: {0} = {dir:}, {1} = {e:}
+text_2 = "{0}: {1}"
+there_is_nowhere_to_put = "tidak ada tempat untuk menyimpannya"
+# Arguments: {0} = {at:}
+a_recovery_copy_was_moved = "salinan pemulihan dipindahkan ke {0}"
+# Arguments: {0} = {name:}
+is_gone = "{0} hilang"
+no_files = "tidak ada file"
+c2rs_recovery_copy_progress_that = "salinan pemulihan c2rs: progres yang gagal disimpan.\n"
+# Arguments: {0} = {:}, {1} = {:}
+hunter_score = "Pemburu: {0}\nSkor: {1}\n"
+hunter_unknown_the_save_could = "Pemburu: tidak diketahui (simpanan tidak dapat dibaca)\n"
+# Arguments: {0} = {:}, {1} = {:}
+record_hunts_deployed_kills = "Rekor: {0} perburuan dijalankan, {1} kill\n"
+the_save_itself_had_nothing = "Simpanan itu sendiri tidak punya data baru untuk ditulis.\n"
+files_and_where_each_belongs = "File dan lokasi tujuannya masing-masing:\n"
+nothing_is_restored_automatically_read = "Tidak ada yang dipulihkan otomatis: baca \"Recovery copies\" di docs/PLAYING.md\n"
+first_so_an_old_copy = "terlebih dahulu agar salinan lama tidak menimpa progres terbaru.\n"
+no_free_number = "tidak ada nomor kosong"
+# Arguments: {0} = {name:}, {1} = {e:}
+could_not_write_2 = "gagal menulis {0}: {1}"
+# Arguments: {0} = {why:}, {1} = {:}
+written = "{0} (ditulis: {1})"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+save_failed = "simpan gagal: {0}"
+# Shown on: 3DS
+no_sound = "tanpa suara: paket ini dibuat tanpa audio"
+# Shown on: Wii U
+no_game = "Game tidak ditemukan di kartu SD"
+# Shown on: Wii U
+# width limit
+save_hint = "Trofi dan skor disimpan saat keluar berburu (+, lalu A)"
+# Shown on: Wii U
+hunt_not_saved = "Perburuan tidak disimpan"
+# Shown on: Wii U
+trophy_room_saved = "Ruang trofi disimpan"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+hunt_saved = "Perburuan disimpan: skor {0}"
+# Shown on: Wii U
+# Arguments: {0} = {saved:}
+trophy_room_saved_fmt = "Ruang trofi {0}"
+# Shown on: Wii U
+# Arguments: {0} = {saved:}, {1} = {kills:}, {2} = {:}, {3} = {:}
+hunt_saved_fmt = "Perburuan {0}: {1} kill{2}, skor {3}"
+# Shown on: Wii U
+word_saved = "disimpan"
+# Shown on: Wii U
+word_not_saved_yet = "belum disimpan"
+# Shown on: Wii U
+# width limit
+save_unreadable = "Simpanan tak dapat dibaca saat game dimulai: periksa skor salinan ini dulu."
+# Shown on: Wii U
+# Arguments: {0} = {path:}
+sd_card_place = "Kartu SD {0}"
+# Shown on: Wii U
+# Arguments: {0} = {at:}
+recovery_copy = "Belum disimpan. Salinan pemulihan: {0}"
+# Shown on: Wii U
+recovery_failed = "Belum disimpan, dan salinan pemulihan gagal ditulis"
+# Shown on: Wii U
+load_no_game = "game belum terpasang"
+# Shown on: Wii U
+load_no_map = "peta tidak dapat dimuat"
+# Shown on: Wii U
+load_no_animal = "hewan buruan tidak dapat dimuat"
+# Shown on: Wii U
+load_no_landing = "peta tidak punya lokasi pendaratan"
+# Shown on: Wii U
+load_no_room = "tidak ada ruang untuk menempatkan hewan"
+# Shown on: Wii U
+load_no_weapon = "senjata tidak dapat dimuat"
+# Shown on: Wii U
+load_no_attacker = "mode bertahan hidup tak punya hewan penyerang"
+# Shown on: Wii U
+load_too_many = "terlalu banyak hewan untuk satu perburuan, kurangi"
+# Shown on: Wii U
+load_data = "data game gagal dimuat"
+# Shown on: Wii U
+# Arguments: {0} = {why:}, {1} = {status:}
+load_failed = "Perburuan gagal dimulai: {0} ({1})"
+
+[common]
+# Shown on: PC, Android
+more = "LAINNYA"
+# Shown on: PC, Android
+back = "KEMBALI"
+# Shown on: PC, Android
+go_back = "KEMBALI"
+# Shown on: PC, Android
+delete = "HAPUS"
+# Shown on: PC, Android
+cancel = "BATAL"
+# Shown on: PC, Android
+accept = "TERIMA"
+# Shown on: PC, Android
+decline = "TOLAK"
+# Shown on: PC, Android
+yes = "YA"
+# Shown on: PC, Android
+no = "TIDAK"
+# Shown on: PC, Android
+ok = "OK"
+back_2 = "Kembali"
+next = "Lanjut"
+# Shown on: PC, Android
+select = "Pilih"
+# Shown on: PC, Android
+backspace = "Backspace"
+# Shown on: PC, Android
+tab = "Tab"
+# Shown on: PC, Android
+enter = "Enter"
+# Shown on: PC, Android
+shift = "Shift"
+# Shown on: PC, Android
+ctrl = "Ctrl"
+# Shown on: PC, Android
+alt = "Alt"
+# Shown on: PC, Android
+caps_lock = "Caps Lock"
+# Shown on: PC, Android
+space = "Spasi"
+# Shown on: PC, Android
+page_up = "Page Up"
+# Shown on: PC, Android
+page_down = "Page Down"
+# Shown on: PC, Android
+end = "End"
+# Shown on: PC, Android
+home = "Home"
+# Shown on: PC, Android
+left = "Kiri"
+# Shown on: PC, Android
+up = "Atas"
+# Shown on: PC, Android
+right = "Kanan"
+# Shown on: PC, Android
+down = "Bawah"
+# Shown on: PC, Android
+insert = "Insert"
+# Shown on: PC, Android
+delete_2 = "Delete"
+# Shown on: PC, Android
+num_0 = "Num 0"
+# Shown on: PC, Android
+num_1 = "Num 1"
+# Shown on: PC, Android
+num_2 = "Num 2"
+# Shown on: PC, Android
+num_3 = "Num 3"
+# Shown on: PC, Android
+num_4 = "Num 4"
+# Shown on: PC, Android
+num_5 = "Num 5"
+# Shown on: PC, Android
+num_6 = "Num 6"
+# Shown on: PC, Android
+num_7 = "Num 7"
+# Shown on: PC, Android
+num_8 = "Num 8"
+# Shown on: PC, Android
+num_9 = "Num 9"
+# Shown on: PC, Android
+num = "Num *"
+# Shown on: PC, Android
+num_10 = "Num +"
+# Shown on: PC, Android
+num_11 = "Num -"
+# Shown on: PC, Android
+num_12 = "Num ."
+# Shown on: PC, Android
+num_13 = "Num /"
+# Shown on: PC
+mouse1 = "Mouse1"
+# Shown on: PC
+mouse2 = "Mouse2"
+# Shown on: 3DS
+loading_menu = "menu"
+# Shown on: 3DS
+loading = "Memuat..."
+# Shown on: 3DS
+rank_beginner = "Pemula"
+# Shown on: 3DS
+rank_advanced = "Mahir"
+# Shown on: 3DS
+rank_expert = "Ahli"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+loading_area = "area {0}"
+# Shown on: 3DS
+loading_rules = "aturan (_RES.TXT)"
+# Shown on: 3DS
+loading_animals = "hewan"
+# Shown on: 3DS
+loading_weapons = "senjata"
+# Shown on: Wii U
+on = "Aktif"
+# Shown on: Wii U
+off = "Mati"
+# Shown on: Wii U
+skip_hint = "Tombol apa saja/sentuh: lewati"
+# Shown on: Wii U
+continue = "Lanjut?"
+# Shown on: Wii U
+yes_2 = "Ya"
+# Shown on: Wii U
+no_2 = "Tidak"
+# Shown on: Wii U
+enable = "Aktifkan"
+# Shown on: Wii U
+cancel_2 = "Batal"
+# Shown on: Wii U
+main_menu = "Menu utama"
+
+[dhc_os]
+# Shown on: PC, Android
+dhc_os_terminal = "Terminal DHC OS"
+# Shown on: PC, Android
+dhc_os_colour_theme = "Tema warna DHC OS"
+# Shown on: PC, Android
+dhc_os_3d_specimens = "Spesimen 3D DHC OS"
+# Shown on: PC, Android
+dhc_os_crt_effects = "Efek CRT DHC OS"
+# Shown on: PC, Android
+dhc_os_sounds = "Suara DHC OS"
+# Shown on: PC, Android
+dhc_os_large_menu_text = "Teks menu besar DHC OS"
+# Shown on: PC, Android
+this_terminal_off_the_original_menus = "Terminal ini; mati: menu asli."
+# Shown on: PC, Android
+scanlines_vignette_and_noise_over_th = "Scanline, vignette, dan noise di terminal."
+# Shown on: PC, Android
+the_terminal_s_beeps = "Bunyi bip terminal."
+# Shown on: PC, Android
+the_terminal_s_colour_green_orange_r = "Warna terminal: hijau, oranye, merah, ungu, atau biru."
+# Shown on: PC, Android
+field_guide_files_show_a_turning_3d = "Berkas Panduan Lapangan menampilkan model 3D berputar."
+# Shown on: PC, Android
+larger_text_and_buttons_for_small_sc = "Teks dan tombol lebih besar untuk layar kecil (selalu aktif di ponsel)."
+# Shown on: PC, Android
+the_hunt_setup_as_a_carousel_prepara = "Persiapan perburuan bergaya karusel."
+dawn = "FAJAR"
+day = "SIANG"
+night = "MALAM"
+# Shown on: PC, Android
+any_key_skip = "TEKAN TOMBOL: LEWATI"
+# Shown on: PC, Android
+# width limit
+esc_log_off_up_down_enter_1_9 = "[ESC] KELUAR   ATAS/BAWAH  ENTER  1-9"
+# Shown on: PC, Android
+# width limit
+b_log_off_d_pad_move_a_select = "[B] KELUAR   D-PAD GESER   [A] PILIH"
+# Shown on: PC, Android
+# width limit
+esc_back_up_down_enter_1_3 = "[ESC] KEMBALI   ATAS/BAWAH  ENTER  1-3"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_move_a_select = "[B] KEMBALI   D-PAD GESER   [A] PILIH"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_easy_hard_up_down_enter = "[ESC] KEMBALI   L/R MUDAH-SULIT   ATAS/BAWAH  ENTER MULAI"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tab_d_pad_move_a_start = "[B] KEMBALI   L/R TAB   D-PAD GESER   [A] MULAI"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_1_4_tabs_enter_pick_v_f = "[ESC] KEMBALI  L/R 1-4 TAB  ENTER PILIH  V BERKAS  T WAKTU  F TERJUN"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_1_4_tabs_enter_pick_t_t = "[ESC] KEMBALI  L/R 1-4 TAB  ENTER PILIH  T WAKTU  F TERJUN"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tabs_a_pick_x_file_y_obse = "[B] KEMBALI  [L]/[R] TAB  [A] PILIH  [X] BERKAS  [Y] PENGAMAT  [START] TERJUN"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_tabs_a_pick_x_time_y_obse = "[B] KEMBALI  [L]/[R] TAB  [A] PILIH  [X] WAKTU  [Y] PENGAMAT  [START] TERJUN"
+# Shown on: PC, Android
+esc_back_up_down_or_wheel_enter_open = "[ESC] KEMBALI   ATAS/BAWAH atau roda  ENTER BUKA BERKAS"
+# Shown on: PC, Android
+b_back_d_pad_move_a_open_file = "[B] KEMBALI   D-PAD GESER   [A] BUKA BERKAS"
+# Shown on: PC, Android
+# width limit
+type_to_search_backspace_erase_enter = "KETIK UNTUK CARI   BACKSPACE HAPUS   ENTER atau ESC SELESAI"
+# Shown on: PC, Android
+# width limit
+esc_back_l_r_1_3_lists_search_k_kind = "[ESC] KEMBALI  L/R 1-3 DAFTAR  / CARI  K JENIS  S STATUS  M PETA  X RESET  ENTER BUKA"
+# Shown on: PC, Android
+# width limit
+b_down_list_d_pad_left_right_move_a = "[B] / BAWAH: DAFTAR  D-PAD KIRI/KANAN GESER  [A] PAKAI"
+# Shown on: PC, Android
+# width limit
+b_back_l_r_lists_a_open_lt_rt_page_u = "[B] KEMBALI  [L]/[R] DAFTAR  [A] BUKA  [LT]/[RT] HAL  ATAS: FILTER"
+# Shown on: PC, Android
+# width limit
+esc_close_box_arrows_move_enter_show = "[ESC] TUTUP  PANAH GESER  ENTER LIHAT SKIN  KLIK SKIN  V TUTUP"
+# Shown on: PC, Android
+b_close_box_d_pad_move_a_show_skin_x = "[B] TUTUP KOTAK  D-PAD GESER  [A] LIHAT SKIN  [X] TUTUP"
+# Shown on: PC, Android
+# width limit
+esc_close_l_r_next_file_v_view_skins = "[ESC] TUTUP  L/R BERKAS BERIKUT  V SKIN  ATAS/BAWAH TAUTAN  ENTER BUKA"
+# Shown on: PC, Android
+# width limit
+b_close_d_pad_l_r_next_file_x_view_s = "[B] TUTUP  D-PAD L/R BERKAS  [X] SKIN  R-STICK PUTAR"
+# Shown on: PC, Android
+# width limit
+esc_close_l_r_next_file_up_down_skin = "[ESC] TUTUP  L/R BERKAS  ATAS/BAWAH SKIN  ENTER LIHAT  roda GULIR"
+# Shown on: PC, Android
+# width limit
+b_close_d_pad_l_r_next_file_up_down = "[B] TUTUP  D-PAD L/R BERKAS, ATAS/BAWAH SKIN  [A] LIHAT  R-STICK PUTAR"
+# Shown on: PC, Android
+# width limit
+esc_close_l_r_next_file_up_down_link = "[ESC] TUTUP  L/R BERKAS  ATAS/BAWAH TAUTAN  ENTER BUKA  roda GULIR"
+# Shown on: PC, Android
+# width limit
+b_close_d_pad_l_r_next_file_up_down_2 = "[B] TUTUP  D-PAD L/R BERKAS, ATAS/BAWAH TAUTAN  [A] BUKA  R-STICK PUTAR"
+# Shown on: PC, Android
+# width limit
+esc_close_file_l_r_next_file_up_down = "[ESC] TUTUP BERKAS   L/R BERKAS BERIKUT   ATAS/BAWAH atau roda  GULIR"
+# Shown on: PC, Android
+# width limit
+b_close_file_d_pad_l_r_next_file_up = "[B] TUTUP BERKAS   D-PAD L/R BERKAS BERIKUT, ATAS/BAWAH GULIR"
+# Shown on: PC, Android
+any_key_skip_esc_abort = "TEKAN TOMBOL: LEWATI   [ESC] BATALKAN"
+# Shown on: PC, Android
+any_key_skip_b_abort = "TEKAN TOMBOL: LEWATI   [B] BATALKAN"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+points_left = "SISA POIN {0}"
+dinohunt_corp_dhc_os = "DINOHUNT CORP // DHC-OS"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+hunter = "PEMBURU: {0}"
+# Shown on: PC, Android
+not_logged_in = "BELUM MASUK"
+# Shown on: PC, Android
+back = "KEMBALI"
+# Shown on: PC, Android
+main_menu = "MENU UTAMA"
+beginner = "PEMULA"
+advanced = "MAHIR"
+expert = "AHLI"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+hunter_2 = "PEMBURU  {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+account_pts = "AKUN     {0} POIN"
+# Shown on: PC, Android
+# Arguments: {0} = {rank:}
+rank = "PERINGKAT {0}"
+# Shown on: PC, Android
+rules_recipe = "ATURAN   RESEP"
+# Shown on: PC, Android
+# Arguments: {0} = {islands:}
+islands_restricted = "PULAU    {0} DIBATASI"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+licence_pts = "LISENSI  {0} POIN"
+# Shown on: PC, Android
+rules_standard = "ATURAN   STANDAR"
+# Shown on: PC, Android
+plan_a_hunt_area_targets_arms_and_ge = "Rencanakan perburuan: area, target, senjata, dan perlengkapan."
+# Shown on: PC, Android
+the_same_setup_under_the_hardcore_ru = "Pengaturan sama dengan aturan hardcore: bawaan lebih ringkas, titik turun, dan zona jemput."
+# Shown on: PC, Android
+survive_the_waves_of_animals = "Bertahan dari gelombang hewan."
+# Shown on: PC, Android
+host_or_join_a_multiplayer_hunt = "Buat atau gabung perburuan multipemain."
+# Shown on: PC, Android
+fixed_challenges_with_a_set_loadout = "Tantangan tetap dengan perlengkapan baku: mudah, lalu sulit."
+# Shown on: PC, Android
+the_specimen_database_every_animal_s = "Basis data spesimen: berkas tiap hewan beserta rekormu."
+# Shown on: PC, Android
+how_permits_budgets_and_earnings_wor = "Cara kerja izin, anggaran, dan penghasilan."
+# Shown on: PC, Android
+visit_your_trophy_room = "Kunjungi ruang trofimu."
+# Shown on: PC, Android
+game_video_and_control_settings = "Pengaturan game, video, dan kontrol."
+# Shown on: PC, Android
+sign_in_as_another_hunter_register_o = "Masuk sebagai pemburu lain, daftar, atau hapus."
+# Shown on: PC, Android
+the_original_menu_until_the_game_res = "Menu asli, sampai game dimulai ulang."
+# Shown on: PC, Android
+leave_the_game = "Keluar dari game."
+survival = "SURVIVAL"
+# Shown on: PC, Android
+loading = "MEMUAT..."
+hardcore_hunt = "PERBURUAN HARDCORE"
+# Shown on: PC, Android, 3DS
+restricted = "DIBATASI"
+nothing_on_file = "TIDAK ADA DATA"
+# Arguments: {0} = {:}
+pts = "{0} POIN"
+# Shown on: PC, Android
+# Arguments: {0} = {score:}, {1} = {spent:}, {2} = {left:}
+account_permits_balance = "AKUN {0}   IZIN -{1}   SALDO {2}"
+# Shown on: PC, Android
+earnings_x1_00 = "HASIL x1.00"
+# Shown on: PC, Android, 3DS
+# Arguments: {0} = {k:.2}
+earnings_x = "HASIL x{0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+time_t = "WAKTU: {0}  [T]"
+tranq = "BIUS"
+# width limit
+observer = "PENGAMAT"
+# Shown on: PC, Android
+# Arguments: {0} = {label:}, {1} = {:}, {2} = {:}
+text = "{0}: {1}  [{2}]"
+# Shown on: PC, Android
+on = "AKTIF"
+# Shown on: PC, Android
+off = "MATI"
+# Shown on: PC, Android
+f_deploy = "[F] TERJUN"
+# Shown on: PC, Android
+tap_skip = "KETUK: LEWATI"
+# Shown on: PC, Android
+tap_a_key = "TEKAN TOMBOL"
+# Shown on: PC, Android
+log_off = "< KELUAR"
+# Shown on: PC, Android
+close = "< TUTUP"
+# Shown on: PC, Android
+back_2 = "< KEMBALI"
+# Shown on: PC, Android
+restricted_on_this_island = "DIBATASI DI PULAU INI"
+# Shown on: PC, Android, 3DS
+issued = "TERBIT"
+insufficient_funds = "DANA TIDAK CUKUP"
+# Shown on: PC, Android, 3DS
+available = "TERSEDIA"
+log_off_2 = "KELUAR"
+# Shown on: PC, Android
+close_the_dinohunt_corp_terminal_and = "Tutup terminal DinoHunt Corp dan keluar dari game?"
+# Shown on: PC, Android
+your_account_and_trophies_are_saved = "Akun dan trofimu tersimpan."
+# Shown on: PC, Android
+y_log_off = "[Y] KELUAR"
+# Shown on: PC, Android
+n_stay = "[N] TETAP"
+# Shown on: PC, Android
+y_accept = "[Y] TERIMA"
+# Shown on: PC, Android
+n_decline = "[N] TOLAK"
+# Shown on: PC, Android
+delete_hunter_record = "HAPUS DATA PEMBURU"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+hunter_3 = "PEMBURU: {0}"
+# Shown on: PC, Android
+the_record_its_account_and_its_troph = "Data, akun, dan trofinya akan dihapus."
+# Shown on: PC, Android
+this_cannot_be_undone = "Ini tidak bisa dibatalkan."
+# Shown on: PC, Android
+y_delete = "[Y] HAPUS"
+# Shown on: PC, Android
+n_cancel = "[N] BATAL"
+# Shown on: PC, Android
+esc_back = "[ESC] KEMBALI"
+# Shown on: PC, Android
+b_back = "[B] KEMBALI"
+# Shown on: PC, Android
+# width limit
+a_log_in_d_pad_select_x_delete_y_new = "[A] MASUK   D-PAD PILIH   [X] HAPUS   [Y] PEMBURU BARU"
+# Shown on: PC, Android
+# width limit
+type_a_name_up_down_select_enter_log = "KETIK NAMA   ATAS/BAWAH PILIH   ENTER MASUK   DEL HAPUS"
+# Shown on: PC, Android
+hunter_authentication = "AUTENTIKASI PEMBURU"
+hunter_records = "DATA PEMBURU"
+# Shown on: PC, Android
+new_hunter = "> + PEMBURU BARU"
+# Shown on: PC, Android
+new_hunter_2 = "  + PEMBURU BARU"
+# Shown on: PC, Android
+no_records_on_file = "TIDAK ADA ARSIP DATA"
+# Shown on: PC, Android
+hunter_id = "ID PEMBURU"
+# Shown on: PC, Android
+record_found = "DATA DITEMUKAN"
+# Shown on: PC, Android
+logged_in_now = "SEDANG MASUK"
+# Shown on: PC, Android
+pick_new_hunter_to_type_a = "Pilih PEMBURU BARU untuk ketik"
+# Shown on: PC, Android
+hunter_id_2 = "ID pemburu."
+# Shown on: PC, Android
+type_a_new_hunter_id_or_pick = "Ketik ID pemburu baru, atau pilih"
+# Shown on: PC, Android
+a_record_on_the_left = "data di sebelah kiri."
+# Shown on: PC, Android
+all_hunter_records_in_use = "SEMUA SLOT PEMBURU TERPAKAI"
+# Shown on: PC, Android
+delete_one_to_register = "Hapus satu untuk mendaftar."
+# Shown on: PC, Android
+new_hunter_3 = "PEMBURU BARU"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+opening_account_pts = "Akun awal: {0} PTS"
+# Shown on: PC, Android
+a_liability_waiver_follows = "Surat pelepasan tanggung jawab menyusul."
+# Shown on: PC, Android
+# Arguments: {0} = {enter:}
+log_in = "[{0}] MASUK"
+# Shown on: PC, Android
+# Arguments: {0} = {enter:}
+register = "[{0}] DAFTAR"
+# Shown on: PC, Android
+# Arguments: {0} = {del:}
+delete = "[{0}] HAPUS"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_browse_a_r_use_this_wor = "[B] KEMBALI   D-PAD PILIH   [A]/[R] PAKAI DUNIA INI"
+# Shown on: PC, Android
+# width limit
+esc_back_left_right_or_wheel_browse = "[ESC] KEMBALI   KIRI/KANAN/roda PILIH   ENTER PAKAI DUNIA INI"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_browse_a_r_use_this_map = "[B] KEMBALI   D-PAD PILIH   [A]/[R] PAKAI PETA INI"
+# Shown on: PC, Android
+# width limit
+esc_back_left_right_or_wheel_browse_2 = "[ESC] KEMBALI   KIRI/KANAN/roda PILIH   ENTER PAKAI PETA INI"
+# Shown on: PC, Android
+# width limit
+b_back_a_pick_x_time_start_hunt_y_ob = "[B] KEMBALI  [A] PILIH  [X] WAKTU  [START] BURU  [Y] AMATI"
+# Shown on: PC, Android
+# width limit
+esc_back_up_down_enter_pick_t_time_q = "[ESC] KEMBALI  ATAS/BAWAH  ENTER PILIH  T WAKTU  Q BIUS  F BURU  O AMATI"
+# Shown on: PC, Android
+# width limit
+b_back_d_pad_browse_a_add_r_next = "[B] KEMBALI   D-PAD PILIH   [A] TAMBAH   [R] LANJUT"
+# Shown on: PC, Android
+# width limit
+esc_back_left_right_browse_space_add = "[ESC] KEMBALI   KIRI/KANAN PILIH   SPASI TAMBAH   ENTER LANJUT"
+# Shown on: PC, Android
+world = "DUNIA"
+# Shown on: PC, Android
+map = "PETA"
+dinosaurs = "DINOSAURUS"
+# Shown on: PC, Android
+guns = "SENJATA"
+# Shown on: PC, Android
+equipment = "PERLENGKAPAN"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+total_points = "TOTAL POIN: {0}"
+# Shown on: PC, Android
+not_enough_points = "POIN TIDAK CUKUP"
+# Shown on: PC, Android
+in_your_loadout = "SUDAH DIBAWA"
+# Shown on: PC, Android
+added_to_your_hunt = "DITAMBAHKAN KE PERBURUAN"
+# Shown on: PC, Android
+added_to_your_loadout = "DITAMBAHKAN KE BAWAAN"
+# Shown on: PC, Android
+rendering_survey = "MEMUAT SURVEI..."
+# Shown on: PC, Android
+hold_x_remove = "TAHAN x: HAPUS"
+# Shown on: PC, Android
+loadout_record = "CATATAN BAWAAN"
+# Shown on: PC, Android
+pending = "Tertunda"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+more = "+{0} LAINNYA"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}
+equipment_2 = "PERLENGKAPAN  {0}/{1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+time = "WAKTU: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+tranquilizer = "OBAT BIUS: {0}"
+# Shown on: PC, Android
+total_score_multiplier = "PENGALI SKOR TOTAL"
+# Shown on: PC, Android
+bonus_score = "SKOR BONUS"
+# Shown on: PC, Android
+reduced_score = "SKOR BERKURANG"
+# Shown on: PC, Android
+normal_score = "SKOR NORMAL"
+area_survey = "SURVEI AREA"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+permit_pts = "IZIN {0} PTS"
+# Shown on: PC, Android
+all_regular_species = "SEMUA SPESIES REGULER"
+# Shown on: PC, Android
+weapons = "SENJATA"
+# Shown on: PC, Android
+all_weapons = "SEMUA SENJATA"
+none_authorised = "TIDAK ADA YANG DIIZINKAN"
+# Shown on: PC, Android
+# Arguments: {0} = {unknown:}
+undiscovered_dinosaurs_on_this_map = "Dinosaurus belum ditemukan di peta ini: {0}"
+# Shown on: PC, Android
+specimen_sheet = "LEMBAR SPESIMEN"
+# Shown on: PC, Android
+armoury_file = "BERKAS SENJATA"
+# Shown on: PC, Android
+equipment_file = "BERKAS PERLENGKAPAN"
+# Shown on: PC, Android
+# Arguments: {0} = {:}
+price_pts = "HARGA {0} PTS"
+# Shown on: PC, Android
+senses = "INDERA"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+points_remaining = "SISA POIN: {0}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {k:.2}
+permits_earnings_x = "IZIN -{0}   PENDAPATAN x{1}"
+# Shown on: PC, Android
+use_this_world = "PAKAI DUNIA INI"
+# Shown on: PC, Android
+use_this_map = "PAKAI PETA INI"
+# Shown on: PC, Android
+add_to_hunt = "TAMBAH KE PERBURUAN"
+# Shown on: PC, Android
+add_to_loadout = "TAMBAH KE BAWAAN"
+# Shown on: PC, Android
+remove = "HAPUS"
+# Shown on: PC, Android
+next = "LANJUT"
+# Shown on: PC, Android
+begin_hunt = "MULAI BURU"
+# Shown on: PC, Android
+deploy_observation_probe = "LUNCURKAN PROBE PENGAMATAN"
+# Shown on: PC, Android
+begin_observer_mode = "MULAI MODE PENGAMAT"
+# Shown on: PC, Android
+your_world = "DUNIAMU"
+# Shown on: PC, Android
+world_survey = "SURVEI DUNIA"
+# Shown on: PC, Android
+maps_in_no_world = "PETA TANPA DUNIA"
+# Shown on: PC, Android
+n_1_map = "1 PETA"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+maps = "{0} PETA"
+# Shown on: PC, Android
+maps_in_this_world = "PETA DI DUNIA INI"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}
+more_2 = "+{0} LAINNYA"
+# Shown on: PC, Android
+exclusive_to_this_world = "EKSKLUSIF DI DUNIA INI"
+# Shown on: PC, Android
+none_every_other_dinosaur_and_gun_is = "NIHIL. SEMUA DINOSAURUS DAN SENJATA LAIN TERSEDIA DI SEMUA PETA."
+no_image_on_file = "TIDAK ADA GAMBAR"
+kills = "ELIMINASI"
+hunts = "PERBURUAN"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}, {1} = {what:}
+text_2 = "{0} {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {class:}
+text_3 = " *  {0} ({1})"
+# Shown on: PC, Android
+nothing_matches = "TIDAK ADA HASIL COCOK"
+price = "HARGA"
+permit = "IZIN"
+unidentified = "TAK DIKENAL"
+not_issued = "TIDAK DIBERIKAN"
+bounty = "HADIAH"
+# Shown on: PC, Android
+# Arguments: {0} = {s:}
+pts_2 = "{0} PTS"
+# Shown on: PC, Android
+a_open_file = "[A] BUKA BERKAS"
+# Shown on: PC, Android
+tap_a_row_open_file = "KETUK BARIS: BUKA BERKAS"
+# Shown on: PC, Android
+enter_open_file = "[ENTER] BUKA BERKAS"
+# Shown on: PC, Android
+search = "CARI"
+# Shown on: PC, Android
+search_2 = "CARI  [/]"
+all = "SEMUA"
+# Shown on: PC, Android
+kind = "JENIS"
+# Shown on: PC, Android
+# Arguments: {0} = {label:}, {1} = {value:}
+text_4 = "{0}: {1}"
+survey = "SURVEI"
+# Shown on: PC, Android
+terrain_model = "MODEL MEDAN"
+survey_notes = "CATATAN SURVEI"
+# Shown on: PC, Android
+n_3d_schematic = "SKEMA 3D"
+# Shown on: PC, Android
+armoury_notes = "CATATAN SENJATA"
+# Shown on: PC, Android
+specimen_file = "BERKAS SPESIMEN"
+# Shown on: PC, Android
+n_3d_specimen = "SPESIMEN 3D"
+field_notes = "CATATAN LAPANGAN"
+# Shown on: PC, Android
+# Arguments: {0} = {model:}
+drag_turn_wheel_zoom = "{0}  SERET: PUTAR  RODA: ZOM"
+# Shown on: PC, Android
+# Arguments: {0} = {model:}
+drag_turn_pinch_zoom = "{0}  SERET: PUTAR  CUBIT: ZOM"
+# Shown on: PC, Android
+# Arguments: {0} = {title:}, {1} = {:}
+text_5 = "{0}: {1}"
+# Shown on: PC, Android
+# Arguments: {0} = {found:}, {1} = {:}
+view_skins = "LIHAT SKIN  {0}/{1}"
+# Shown on: PC, Android
+# Arguments: {0} = {found:}, {1} = {:}
+skins_found = "SKIN  {0}/{1} DITEMUKAN"
+# Shown on: PC, Android
+close_2 = "TUTUP"
+# Shown on: PC, Android
+# Arguments: {0} = {name:}
+shown = "{0}  (TAMPIL)"
+# Shown on: PC, Android
+back_to_the_animal_s_own_model_pick = "KEMBALI KE MODEL ASLI HEWAN: PILIH LAGI"
+# Shown on: PC, Android
+a_show_in_the_3d_view_b_close = "[A] TAMPILKAN DI 3D   [B] TUTUP"
+# Shown on: PC, Android
+tap_show_in_the_3d_view = "KETUK: TAMPILKAN DI 3D"
+# Shown on: PC, Android
+click_or_enter_show_in_the_3d_view_e = "KLIK ATAU ENTER: TAMPILKAN DI 3D   ESC: TUTUP"
+not_found_yet = "BELUM DITEMUKAN"
+# Shown on: PC, Android
+kill_it_be_killed_by_it_or_scan_it_t = "BUNUH, DIBUNUH OLEHNYA, ATAU PINDAI UNTUK MENEMUKANNYA"
+# Shown on: PC, Android
+shift = "SHIFT"
+# Shown on: PC, Android
+space = "SPASI"
+# Shown on: PC, Android
+erase = "HAPUS"
+# Shown on: PC, Android
+ok = "OK"
+# Shown on: PC, Android
+cancel = "BATAL"
+# Shown on: PC, Android
+# width limit
+a_type_x_erase_y_space_l_r_case_star = "[A] KETIK  [X] HAPUS  [Y] SPASI  [L]/[R] HURUF  [START] OK  [B] BATAL"
+# Shown on: PC, Android
+# width limit
+x_erase_y_space_l_r_case_start_ok_b = "[X] HAPUS  [Y] SPASI  [L]/[R] HURUF  [START] OK  [B] BATAL"
+# Shown on: PC, Android
+# width limit
+click_a_key_enter_presses_the_lit_ke = "KLIK TOMBOL   ENTER TEKAN TOMBOL AKTIF   ESC BATAL"
+# Shown on: PC, Android
+time_2 = "WAKTU"
+# Shown on: PC, Android
+start_deploy = "[START] TURUN"
+# Shown on: PC, Android
+deploy = "TURUN"
+# Shown on: PC, Android
+# Arguments: {0} = {left:}, {1} = {:}
+balance_of = "SALDO {0} DARI {1}"
+# Shown on: PC, Android
+hardcore = "HARDCORE  "
+# Shown on: PC, Android
+# Arguments: {0} = {hard:}, {1} = {k:.2}
+earnings_x_2 = "{0}PENDAPATAN x{1}"
+# Shown on: PC, Android
+a_answer_d_pad_left_right_choose_b_b = "[A] JAWAB   D-PAD KIRI/KANAN PILIH   [B] KEMBALI"
+# Shown on: PC, Android
+left_right_choose_enter_answer_y_n_e = "KIRI/KANAN PILIH   ENTER JAWAB   Y / N   ESC KEMBALI"
+# Shown on: PC, Android
+trophy_record = "REKOR TROFI"
+specifications = "SPESIFIKASI"
+rounds = "PELURU"
+magazine = "MAGASIN"
+pellets = "PELET"
+# Arguments: {0} = {:}
+per_shot = "{0} PER TEMBAKAN"
+optics = "OPTIK"
+telescopic_sight = "TEROPONG BIDIK"
+water = "AIR"
+fires_below_the_surface = "BERFUNGSI DI BAWAH AIR"
+licensing = "PERIZINAN"
+restrictions = "BATASAN"
+darts_not_permitted = "PANAH BIUS DILARANG"
+trophies = "TROFI"
+kills_are_not_kept = "TROFI TIDAK DISIMPAN"
+authorised_areas = "AREA BERIZIN"
+no_authorised_area = "TIDAK ADA AREA BERIZIN"
+no_hunter_signed_in = "BELUM ADA PEMBURU MASUK"
+brought = "DIBAWA"
+# Arguments: {0} = {brought:}
+hunts_2 = "{0} PERBURUAN"
+fired = "DITEMBAKKAN"
+# Arguments: {0} = {fired:}
+rounds_2 = "{0} PELURU"
+missed = "MELESET"
+accuracy = "AKURASI"
+no_kills_on_file = "BELUM ADA ELIMINASI"
+long_shot = "TEMBAKAN JAUH"
+aquatic = "AKUATIK"
+ambient = "SATWA LIAR"
+found = "DITEMUKAN"
+not_found = "BELUM DITEMUKAN"
+ambient_wildlife = "SATWA LIAR SEKITAR"
+connection_failed_vitals_offline = "koneksi gagal, vital luring"
+forfeiting_the_hunt = "MENYERAH DARI PERBURUAN"
+# width limit
+stay_alive_this_cannot_be = "Bertahanlah. Tak dapat dibatalkan."
+preparing_for_evacuation = "BERSIAP UNTUK EVAKUASI"
+# width limit
+stay_alive_evacuation_cannot_be = "Bertahanlah. Evakuasi tak dapat dibatalkan."
+# width limit
+# Arguments: {0} = {n:}, {1} = {:}
+kill = "{0} eliminasi{1}"
+# width limit
+resume_hunt = "LANJUT BURU"
+# width limit
+pause = "JEDA"
+# width limit
+freezes_the_hunt = "hentikan sementara buruan"
+# width limit
+settings = "PENGATURAN"
+# width limit
+leave_trophy_room = "KELUAR RUANG TROFI"
+# width limit
+saves_the_room = "menyimpan ruangan"
+# width limit
+forfeit_hunt = "MENYERAH"
+# width limit
+trophies_and_points_are_lost = "trofi dan poin hilang"
+# width limit
+end_survival = "AKHIRI SURVIVAL"
+# width limit
+ends_it_at_once = "selesaikan sekarang"
+# width limit
+leave = "KELUAR"
+# width limit
+evacuation_takes_4_s = "evakuasi perlu 4 dtk"
+# width limit
+leave_hunt = "TINGGALKAN BURUAN"
+# width limit
+evacuation_takes_4_s_then = "evakuasi 4 dtk, lalu disimpan"
+# width limit
+restart_hunt = "ULANGI BURUAN"
+# width limit
+discards_this_hunt = "membuang buruan ini"
+# width limit
+keep_hunting = "LANJUT BERBURU"
+# width limit
+restart = "ULANGI"
+# width limit
+forfeit = "MENYERAH"
+# width limit
+retry = "COBA LAGI"
+# width limit
+try_again = "COBA LAGI"
+# width limit
+exit_game = "KELUAR GIM"
+# width limit
+exit_to_menu = "KE MENU"
+# width limit
+save_again = "SIMPAN LAGI"
+# width limit
+restart_without_saving = "ULANGI TANPA SIMPAN"
+# width limit
+leave_without_saving = "KELUAR TANPA SIMPAN"
+# width limit
+keep_trying = "TERUS COBA"
+# width limit
+discard_hunt = "BUANG BURUAN"
+# width limit
+dhc_os_field_link = "DHC-OS // TAUTAN LAPANGAN"
+# width limit
+paused = "JEDA"
+# width limit
+link_live_animals_are_still = "TAUTAN AKTIF: HEWAN MASIH BERGERAK"
+# width limit
+trophy_room = "RUANG TROFI"
+# width limit
+# Arguments: {0} = {:}, {1} = {:}
+survival_wave = "BERTAHAN  gelombang {0}  {1}"
+# width limit
+saved_only_by_the_ship = "disimpan hanya di kapal"
+# width limit
+saved_on_leaving = "disimpan saat keluar"
+# width limit
+# Arguments: {0} = {:}, {1} = {points:}, {2} = {saved:}
+this_hunt_pts = "BURUAN INI  {0}  {1} poin  ({2})"
+# Arguments: {0} = {:}, {1} = {:}
+seconds_left = "{0}: sisa {1} detik"
+discard_this_hunt = "BUANG BURUAN INI?"
+# width limit
+# Arguments: {0} = {points:}
+points_and_their_trophies_are = "{0} poin dan trofinya tidak disimpan."
+# width limit
+a_new_one_starts = "Buruan baru dimulai."
+forfeit_this_hunt = "MENYERAH DARI BURUAN?"
+# width limit
+# Arguments: {0} = {points:}
+leaving_without_the_ship_loses = "Keluar tanpa kapal menghilangkan {0} poin dan trofinya."
+# width limit
+kills_stay_in_the_field = "Catatan tetap ada di Panduan."
+# width limit
+link_live = "TAUTAN AKTIF"
+dhc_os_debrief = "DHC-OS // EVALUASI"
+hunt_not_saved = "BURUAN TIDAK DISIMPAN"
+discard_the_unsaved_hunt = "BUANG BURUAN TAK TERSIMPAN?"
+# width limit
+what_could_not_be_saved = "Data yang gagal disimpan akan hilang."
+# Arguments: {0} = {:}
+stand = "alas {0}"
+# Arguments: {0} = {:}
+stand_replaced = "alas {0} (diganti)"
+no_free_stand = "tidak ada alas kosong"
+replaced_later = "diganti nanti"
+you_died = "Anda Tewas!"
+hunt_forfeited = "Buruan Dibatalkan"
+survival_ended = "Bertahan Hidup Berakhir"
+hunt_successful = "Buruan Berhasil!"
+# Arguments: {0} = {how:}
+you_were = "Anda {0}."
+# Arguments: {0} = {how:}, {1} = {:}
+you_were_by = "Anda {0} oleh {1}."
+not_target = "BUKAN TARGET"
+# Arguments: {0} = {:.0}
+ft = "{0} kaki"
+# Arguments: {0} = {:02}, {1} = {:02}
+in_the_field = "{0}:{1} di lapangan"
+# Arguments: {0} = {time:}, {1} = {:}, {2} = {:}
+wave = "{0}   gelombang {1}   {2}"
+# Arguments: {0} = {time:}, {1} = {:}, {2} = {n:}
+shots_kills = "{0}  tembakan {1}, trofi {2}"
+# Arguments: {0} = {:}, {1} = {:}
+wave_2 = "GELOMBANG {0}   {1}"
+# Arguments: {0} = {:}
+final_score = "SKOR AKHIR {0}"
+new_high_score = "REKOR SKOR BARU"
+# Arguments: {0} = {:}
+highest_score = "SKOR TERTINGGI {0}"
+saved = "DISIMPAN"
+record_only_no_save = "HANYA CATATAN: TIDAK DISIMPAN"
+# Arguments: {0} = {:}, {1} = {:}
+total_pts = "TOTAL {0}   +{1} POIN"
+# Arguments: {0} = {:}, {1} = {:}
+account_saved = "AKUN {0} -> {1}   DISIMPAN"
+no_points_banked_trophies_off = "TANPA POIN (TROFI NONAKTIF UNTUK MISI INI)"
+no_points_banked_left_the = "TANPA POIN (KELUAR MISI LEBIH AWAL)"
+# Arguments: {0} = {:}
+pts_and_its_trophies_lost = "{0} POIN DAN TROFINYA HILANG."
+nothing_banked = "TIDAK ADA YANG DISIMPAN."
+kills_this_hunt_not_banked = "TROFI BURUAN: TIDAK DISIMPAN"
+no_kills_recorded_this_hunt = "Tidak ada trofi buruan ini."
+# width limit
+area = "AREA"
+targets = "TARGET"
+arms = "SENJATA"
+gear = "ALAT"
+other_maps = "Peta lain"
+sight = "PENGLIHATAN"
+scent = "PENCIUMAN"
+hearing = "PENDENGARAN"
+classification = "KLASIFIKASI"
+status = "STATUS"
+no_positive_identification_on_file = "BELUM ADA IDENTIFIKASI POSITIF."
+kill_one_or_identify_one = "BURU ATAU IDENTIFIKASI LEWAT TEROPONG UNTUK MEMBUKA BERKAS."
+reported_on = "DILAPORKAN DI"
+# Arguments: {0} = {:}
+area_2 = "AREA {0}"
+dhc_survey_archive = "ARSIP SURVEI DHC"
+dhc_armoury = "GUDANG SENJATA DHC"
+dhc_specimen_database = "BASIS DATA SPESIMEN DHC"
+rendering_terrain_model = "MERENDER MODEL MEDAN"
+retrieving_aerial_photograph = "MENGAMBIL FOTO UDARA"
+armoury_licences = "IZIN GUDANG SENJATA"
+rendering_3d_schematic = "MERENDER SKEMATIK 3D"
+retrieving_photograph = "MENGAMBIL FOTO"
+reconstructing_3d_specimen = "MEREKONSTRUKSI SPESIMEN 3D"
+# Arguments: {0} = {:}
+querying = "> MEMINDAI {0}..."
+# Arguments: {0} = {:}
+file_located = "> BERKAS DITEMUKAN: {0}"
+# Arguments: {0} = {notes:}
+decrypting = "> MENDEKRIPSI {0}..."
+# Arguments: {0} = {model:}
+text_6 = "> {0}..."
+cross_checking_hunter_records = "> MEMERIKSA CATATAN PEMBURU..."
+access_granted = "> AKSES DIBERIKAN"
+# Arguments: {0} = {:.1}
+ft_2 = "{0} kaki"
+carnivore = "KARNIVORA"
+herbivore = "HERBIVORA"
+unclassified = "BELUM DIKLASIFIKASI"
+diet = "POLA MAKAN"
+length = "PANJANG"
+height = "TINGGI"
+# Arguments: {0} = {h:}
+est = "{0} (PERK.)"
+weight = "BERAT"
+class = "KELAS"
+# Arguments: {0} = {s:}, {1} = {tranq:}
+pts_tranq = "{0} POIN (BIUS {1})"
+native_to = "ASLI DARI"
+may_appear_on = "MUNGKIN MUNCUL DI"
+permit_hunts_only = "HANYA BURUAN BERIZIN"
+every_area = "SETIAP AREA"
+herding = "BERKELOMPOK"
+own_kind = "SEJENIS"
+herds_with = "BERKELOMPOK DENGAN"
+young = "ANAKAN"
+friendly_from_the_start = "RAMAH SEJAK AWAL"
+trusted_from_the_start = "PERCAYA SEJAK AWAL"
+when_quiet = "SAAT TENANG"
+accepts_hunter = "MENERIMA PEMBURU"
+selected = "DIPILIH"
+# Arguments: {0} = {selected:}
+hunts_2_2 = "{0} BURUAN"
+skins_found_2 = "KULIT DITEMUKAN"
+shown_2 = "  (TAMPIL)"
+archived_kept_after_a_trophy = "DIARSIPKAN: DISIMPAN SETELAH TROFI KELUAR DARI RUANG"
+fatalities = "KORBAN JIWA"
+# Arguments: {0} = {:}
+hunters = "{0} PEMBURU"
+sighted = "TERLIHAT"
+# Arguments: {0} = {:}
+hunts_3 = "{0} BURUAN"
+# Arguments: {0} = {:}
+sedated = "{0} DIBIUS"
+largest = "TERBESAR"
+size_not_recorded = "UKURAN TIDAK TERCATAT"
+top_score = "SKOR TERTINGGI"
+none = "TIDAK ADA"
+times = "KALI"
+licensed_specimens = "SPESIMEN BERIZIN"
+authorised_arms = "SENJATA RESMI"
+# Arguments: {0} = {unknown:}
+total_dinosaurs_unknown = "TOTAL DINOSAURUS TAK DIKETAHUI: {0}"
+identified_not_licensed = "TERIDENTIFIKASI, TANPA IZIN"
+# Arguments: {0} = {found:}, {1} = {all:}
+aquatic_dinos_discovered_of = "DINO AIR DITEMUKAN: {0} DARI {1}"
+deployed = "DITURUNKAN"
+# Arguments: {0} = {deployed:}
+hunts_4 = "{0} BURUAN"
+# Arguments: {0} = {:}
+completed = "{0} SELESAI"
+deaths = "KEMATIAN"
+per_hunt = "PER BURUAN"
+# Arguments: {0} = {avg:.1}
+kills_2 = "{0} BURUAN"
+not_authorised_on_this_island = "TIDAK DIIZINKAN DI PULAU INI"
+# Arguments: {0} = {n:}
+limit_reached_targets_per_hunt = "BATAS TERCAPAI: {0} TARGET PER BURUAN"
+# Arguments: {0} = {n:}
+limit_reached_weapons_per_hunt = "BATAS TERCAPAI: {0} SENJATA PER BURUAN"
+select_at_least_one_target = "PILIH MINIMAL SATU TARGET"
+select_at_least_one_weapon = "PILIH MINIMAL SATU SENJATA"
+no_time_of_day_available = "TIDAK ADA WAKTU TERSEDIA DI PULAU INI"
+mission_locked = "MISI TERKUNCI"
+# Arguments: {0} = {n:}
+keep_pts_in_reserve_for = "SISAKAN {0} POIN UNTUK CADANGAN BURUAN"
+# width limit
+dinohunt_corp_field_manual = "DINOHUNT CORP // PANDUAN LAPANGAN"
+# width limit
+area_choose_the_island_you = "AREA     pilih pulau tujuan penerbangan."
+# width limit
+targets_animals_you_hold_a = "TARGET   hewan berizin. Trofi tak terdaftar"
+# width limit
+unlisted_animals_earn_half = "         memberi setengah poin."
+# width limit
+arms_weapons_issued_for_the = "SENJATA  senjata untuk berburu."
+# width limit
+gear_accessories_radar_x0_70 = "ALAT     aksesori. Radar x0.70, penetral bau"
+# width limit
+x0_80_and_camouflage_x0 = "         x0.80 dan kamuflase x0.85 poin."
+# width limit
+the_budget_meter_shows_your = "Meter anggaran menampilkan saldo setelah"
+# width limit
+permits_islands_may_restrict_what = "izin. Pulau dapat membatasi peralatan."
+# width limit
+unlisted_items_are_marked_restricted = "Item tak terdaftar ditandai TERBATAS."
+# width limit
+dhc_os_field_terminal_dinohunt = "TERMINAL DHC-OS // DINOHUNT CORP"
+# width limit
+secure_link_ok = "TAUTAN AMAN ........... OK"
+# width limit
+# Arguments: {0} = {:}
+area_surveys = "SURVEI AREA ........... {0}"
+# width limit
+# Arguments: {0} = {:}
+specimen_index = "INDEKS SPESIMEN ....... {0}"
+# width limit
+# Arguments: {0} = {:}
+armoury = "GUDANG SENJATA ........ {0}"
+# width limit
+# Arguments: {0} = {:}
+field_equipment = "ALAT LAPANGAN ......... {0}"
+# width limit
+# Arguments: {0} = {restricted:}
+restricted_islands = "PULAU TERBATAS ........ {0}"
+# width limit
+# Arguments: {0} = {:}
+licence_fee_pts = "BIAYA IZIN ............ {0} POIN"
+# width limit
+corporate_rules_standard = "ATURAN KORPORAT ....... STANDAR"
+# width limit
+ready = "SIAP."
+# Arguments: {0} = {area:}, {1} = {time:}
+flight_plan_filed = "> RENCANA TERBANG: {0} / {1}"
+# Arguments: {0} = {:}
+permits_issued = "> IZIN TERBIT: {0}"
+# Arguments: {0} = {:}
+arms_crated = "> SENJATA DIKEMAS: {0}"
+# Arguments: {0} = {:}
+permits_filed_pts = "> BIAYA IZIN: {0} POIN"
+dropship_departing = "> KAPAL ANGKUT BERANGKAT..."
+ruleset_hardcore = "> ATURAN: HARDCORE"
+hunt_setup = "SIAPKAN BURUAN"
+multiplayer = "MULTIPEMAIN"
+missions = "MISI"
+field_manual = "PANDUAN LAPANGAN"
+system_options = "OPSI SISTEM"
+change_hunter = "GANTI PEMBURU"
+classic_menu = "MENU KLASIK"
+field_guide = "PANDUAN LAPANGAN"
+warning_spending_points_will_be = "Peringatan: poin untuk membuka misi akan dipotong permanen."
+green = "Hijau"
+orange = "Oranye"
+red = "Merah"
+purple = "Ungu"
+blue = "Biru"
+# Shown on: 3DS
+extra_ammo_off = "Amunisi ekstra: mati"
+# Shown on: 3DS
+# Arguments: {0} = {n:}
+extra_ammo_n = "Amunisi ekstra: x{0}"
+# Shown on: 3DS
+gear_tranquilizer = "Obat bius"
+# Shown on: 3DS
+tranq_price_mult = "x1.25"
+# Shown on: 3DS
+gear_observer = "Pengamat"
+# Shown on: 3DS
+free = "GRATIS"
+# Shown on: 3DS
+any_button_skip = "TEKAN TOMBOL: LEWATI"
+# Shown on: 3DS
+tab_arms_gear = "SENJATA & ALAT"
+# Shown on: 3DS
+test_pts = "POIN UJI"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}
+balance = "SALDO {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+x_time = "X WAKTU: {0}"
+# Shown on: 3DS
+l_back = "L KEMBALI"
+# Shown on: 3DS
+r_next = "R LANJUT"
+# Shown on: 3DS
+a_pick = "A PILIH"
+# Shown on: 3DS
+tranq_rounds_title = "PELURU BIUS"
+# Shown on: 3DS
+tranq_half_desc_1 = "Setengah: mematikan & bius, ganti"
+# Shown on: 3DS
+tranq_half_desc_2 = "saat berburu. Penuh: bius saja."
+# Shown on: 3DS
+a_half = "A SETENGAH"
+# Shown on: 3DS
+y_full = "Y PENUH"
+# Shown on: 3DS
+gear_extra_ammo = "Amunisi ekstra"
+# Shown on: 3DS
+status_restricted_here = "TERBATAS DI SINI"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+summary_area = "AREA  {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+summary_time = "WAKTU  {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {MAX_PICKS:}
+summary_targets = "TARGET  {0}/{1}"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {MAX_PICKS:}
+summary_arms = "SENJATA {0}/{1}"
+# Shown on: 3DS
+account_test = "AKUN: UJI (TAK TERBATAS)"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {score:}, {1} = {spent:}, {2} = {left:}
+account_line = "AKUN {0}  IZIN -{1}  SALDO {2}"
+# Shown on: 3DS
+no_calls = "TANPA PANGGIL +10%"
+# Shown on: 3DS
+# width limit
+extra_ammo_info = "Amunisi ekstra (3DS): tambah isi ulang tiap senjata."
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {n:}, {2} = {p:}, {3} = {pen:}
+extra_ammo_row = "x{0}: {1} isi ulang, {2} poin{3}"
+# Shown on: 3DS, Wii U
+record_rank = "PERINGKAT"
+# Shown on: 3DS, Wii U
+record_score = "SKOR"
+# Shown on: 3DS, Wii U
+record_longest = "TERJAUH"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = {:.0}
+record_longest_value = "{0} m"
+# Shown on: 3DS, Wii U
+record_best = "TERBAIK"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {animal:}
+record_best_value = "{0} {1}"
+# Shown on: 3DS, Wii U
+record_wave = "GELOMBANG"
+# Shown on: 3DS, Wii U
+hunter_record = "CATATAN PEMBURU"
+# Shown on: 3DS
+survival_select_header = "SURVIVAL // PILIH"
+# Shown on: 3DS
+tap_elsewhere_back = "KETUK DI LUAR UNTUK KEMBALI"
+# Shown on: 3DS
+profiles_header = "PROFIL"
+# Shown on: 3DS
+filter_dinos = "DINO"
+# Shown on: 3DS
+guide_header = "DHC-OS // PANDUAN LAPANGAN"
+# Shown on: 3DS
+opening_archive = "MEMBUKA ARSIP..."
+# Shown on: 3DS
+# Arguments: {0} = {:}
+kind_button = "X {0}"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+status_button = "Y {0}"
+# Shown on: 3DS
+# width limit
+# Arguments: {0} = {:}
+sel_button = "SEL {0}"
+# Shown on: 3DS, Wii U
+tab_animals = "HEWAN"
+# Shown on: 3DS, Wii U
+tab_areas = "AREA"
+# Shown on: 3DS, Wii U
+no_files_match = "TIDAK ADA BERKAS COCOK FILTER"
+# Shown on: 3DS, Wii U
+b_list = "B DAFTAR"
+# Shown on: 3DS, Wii U
+a_read_file = "A BACA BERKAS"
+# Shown on: 3DS, Wii U
+x_next_skin = "X KULIT BERIKUT"
+# Shown on: 3DS, Wii U
+next_file = "BERKAS BERIKUT"
+# Shown on: 3DS, Wii U
+r_areas = "R AREA"
+# Shown on: 3DS, Wii U
+r_animals = "R HEWAN"
+# Shown on: 3DS, Wii U
+default_label_dinosaur = "DINOSAURUS"
+# Shown on: 3DS, Wii U
+own = "SENDIRI"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = {at:}, {1} = {:}, {2} = {which:}
+skin_progress = "KULIT {0}/{1}: {2}"
+# Shown on: 3DS
+keys_scroll = "ATAS/BAWAH  GULIR"
+# Shown on: 3DS
+keys_browse = "KIRI/KANAN  JELAJAHI"
+# Shown on: 3DS
+keys_skins = "X/Y  KULIT"
+# Shown on: 3DS, Wii U
+# width limit
+keys_read = "A  BACA BERKAS"
+# Shown on: 3DS
+hint_menu = "A PILIH  B/START LANJUT  SELECT JEDA"
+# Shown on: 3DS
+hint_confirm = "A PILIH  B KEMBALI  SELECT JEDA"
+# Shown on: 3DS
+hint_default = "A PILIH  B KEMBALI"
+# Shown on: 3DS
+# Arguments: {0} = {again:}
+hint_ending = "A PILIH  Y {0}  B KELUAR  ATAS/BAWAH"
+# Shown on: 3DS, Wii U
+points_label = "POIN"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {n:}
+kills_range = "ELIMINASI {0}-{1} DARI {2}"
+# Shown on: Wii U
+# Arguments: {0} = {vitals:}
+vitals = "[!] {0}"
+# Shown on: Wii U
+# width limit
+hint_menu_2 = "A pilih  B / + lanjut  Kanan jeda  atau ketuk"
+# Shown on: Wii U
+# width limit
+hint_confirm_2 = "A pilih  B kembali  Kanan jeda  atau ketuk"
+# Shown on: Wii U
+# width limit
+hint_retry = "A pilih  Y ulang  B keluar  Atas / Bawah gulir"
+# Shown on: Wii U
+# width limit
+hint_recap = "A pilih  Y coba lagi  B keluar  Atas / Bawah gulir"
+# Shown on: Wii U
+hint_default_2 = "A pilih  B kembali  atau ketuk"
+# Shown on: Wii U
+col_animal = "HEWAN"
+# Shown on: Wii U
+col_weapon = "SENJATA"
+# Shown on: Wii U
+col_range = "JARAK"
+# Shown on: Wii U
+col_trophy = "TROFI"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+filter_kind = "X JENIS: {0}"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+filter_status = "Y STATUS: {0}"
+# Shown on: Wii U
+# Arguments: {0} = {map:}
+filter_map = "L PETA: {0}"
+# Shown on: Wii U
+button_back = "B KEMBALI"
+# Shown on: Wii U
+guide_header_2 = "DINOHUNT CORP // DHC-OS // PANDUAN LAPANGAN"
+# Shown on: Wii U
+unknown = "???"
+# Shown on: Wii U
+hint_filters = "X / Y / L  FILTER"
+# Shown on: Wii U
+hint_tabs = "R  HEWAN / AREA"
+# Shown on: Wii U
+hint_scroll = "ATAS / BAWAH  GULIR"
+# Shown on: Wii U
+hint_browse = "KIRI / KANAN  JELAJAHI"
+# Shown on: Wii U
+hint_back_list = "B  KEMBALI KE DAFTAR"
+# Shown on: Wii U
+hint_skins = "X / Y  KULIT"
+# Shown on: PC, Android
+group_base = "Layar dan teks"
+# Shown on: PC, Android
+group_language = "Nama, poin, dan peringatan"
+# Shown on: PC, Android
+group_controls = "Tombol dan bilah"
+# Shown on: PC, Android
+slot_bg = "Latar"
+# Shown on: PC, Android
+slot_bg_desc = "Seluruh layar"
+# Shown on: PC, Android
+slot_panel = "Panel"
+# Shown on: PC, Android
+slot_panel_desc = "Kotak dan panel karusel"
+# Shown on: PC, Android
+slot_line = "Garis"
+# Shown on: PC, Android
+slot_line_desc = "Garis, bingkai, dan tepi bilah"
+# Shown on: PC, Android
+slot_hi = "Teks terang"
+# Shown on: PC, Android
+slot_hi_desc = "Judul, tahap aktif, pemburu"
+# Shown on: PC, Android
+slot_md = "Teks"
+# Shown on: PC, Android
+slot_md_desc = "Baris menu dan sebagian besar teks"
+# Shown on: PC, Android
+slot_lo = "Teks redup"
+# Shown on: PC, Android
+slot_lo_desc = "Keterangan, petunjuk, dan penghitung"
+# Shown on: PC, Android
+slot_faint = "Teks samar"
+# Shown on: PC, Android
+slot_faint_desc = "Tahap belum tampil, slot kosong"
+# Shown on: PC, Android
+slot_inv = "Teks pilihan"
+# Shown on: PC, Android
+slot_inv_desc = "Teks pada baris menu terpilih"
+# Shown on: PC, Android
+slot_amber = "Info"
+# Shown on: PC, Android
+slot_amber_desc = "Aturan aktif dan kehati-hatian"
+# Shown on: PC, Android
+slot_red = "Peringatan"
+# Shown on: PC, Android
+slot_red_desc = "Poin kurang, tanda hapus"
+# Shown on: PC, Android
+slot_blue = "Nama dinosaurus"
+# Shown on: PC, Android
+slot_blue_desc = "Dinosaurus di karusel dan catatan"
+# Shown on: PC, Android
+slot_white = "Nama item"
+# Shown on: PC, Android
+slot_white_desc = "Peta dan senjata di karusel dan catatan"
+# Shown on: PC, Android
+slot_yellow = "Total poin"
+# Shown on: PC, Android
+slot_yellow_desc = "Akun, kanan atas"
+# Shown on: PC, Android
+slot_orange = "Sisa poin"
+# Shown on: PC, Android
+slot_orange_desc = "Poin tersisa selama saldo utuh"
+# Shown on: PC, Android
+slot_ok = "Terkonfirmasi"
+# Shown on: PC, Android
+slot_ok_desc = "Bacaan baik di lembar peralatan"
+# Shown on: PC, Android
+slot_button = "Tombol"
+# Shown on: PC, Android
+slot_button_desc = "Lanjut, Mulai buruan"
+# Shown on: PC, Android
+slot_button_hi = "Tombol, disorot"
+# Shown on: PC, Android
+slot_button_hi_desc = "Tombol di bawah kursor"
+# Shown on: PC, Android
+slot_probe = "Bilah probe"
+# Shown on: PC, Android
+slot_probe_desc = "Bilah probe"
+# Shown on: PC, Android
+slot_probe_hi = "Bilah probe, disorot"
+# Shown on: PC, Android
+slot_probe_hi_desc = "Bilah probe di bawah kursor"
+
+[other]
+# Shown on: PC, Android
+c2rs = "C2RS"
+# Shown on: PC, Android
+# Arguments: {0} = {n:}
+area_n = "Area {0}"
+# Shown on: PC, Android
+share = "Bagikan"
+done = "Selesai"
+# Shown on: PC, Android
+tap_to_go_back_the_results_are_s = "Ketuk untuk kembali. Hasil disimpan di folder aplikasi."
+# Shown on: PC
+any_key_goes_back_o_opens_the_fo = "Tombol apa saja untuk kembali.  O membuka folder."
+# Shown on: PC
+any_key_goes_back = "Tombol apa saja untuk kembali."
+# Shown on: PC, Android
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}, {3} = {:}, {4} = {:.0}
+benchmark_area_0 = "Benchmark {0}/{1}  Area {2}  {3}  {4}%"
+benchmark = "Benchmark"
+# Shown on: PC, Android
+# Arguments: {0} = {e:}
+the_benchmark_could_not_run_n_e = "Benchmark gagal berjalan:\n{0}"
+# Shown on: Android, 3DS, Wii U
+back = "Kembali"
+# Shown on: Android, 3DS, Wii U
+try_again = "Coba lagi"
+# Shown on: Android, 3DS, Wii U
+play_something_else = "Main yang lain"
+# Shown on: Android, 3DS, Wii U
+pair_again = "Pasangkan ulang"
+# Shown on: Android, 3DS, Wii U
+this_device_could_not_make = "Perangkat ini gagal membuat angka acak aman."
+# Shown on: Android, 3DS, Wii U
+get_from_pc = "Ambil dari PC"
+# Shown on: Android, 3DS, Wii U
+close = "Tutup"
+# Shown on: Android, 3DS, Wii U
+connect_to_pc = "Hubungkan ke PC"
+# Shown on: Android, 3DS, Wii U
+go_back = "Kembali"
+# Shown on: Android, 3DS, Wii U
+not_connected = "Tidak terhubung"
+# Shown on: Android, 3DS, Wii U
+search_again = "Cari lagi"
+# Shown on: Android, 3DS, Wii U
+type_the_address = "Ketik alamat"
+# Shown on: Android, 3DS, Wii U
+looking_for_your_pc = "Mencari PC..."
+# Shown on: Android, 3DS, Wii U
+choose_your_pc = "Pilih PC"
+# Shown on: Android, 3DS, Wii U
+no_pc_found = "PC tidak ditemukan."
+# Shown on: Android, 3DS, Wii U
+in_the_launcher_settings_send = "Di launcher: Pengaturan > Kirim game ke konsol > Bagikan di jaringan saya."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+last_used = "Terakhir dipakai: {0}"
+# Shown on: Android, 3DS, Wii U
+delete = "Hapus"
+# Shown on: Android, 3DS, Wii U
+clear = "Bersihkan"
+# Shown on: Android, 3DS, Wii U
+connect = "Hubungkan"
+# Shown on: Android, 3DS, Wii U
+the_pc_s_address = "Alamat PC"
+# Shown on: Android, 3DS, Wii U
+the_launcher_shows_it_under = "Launcher menampilkannya di bawah \"Bagikan di jaringan saya\"."
+# Shown on: Android, 3DS, Wii U
+pair = "Pasangkan"
+# Shown on: Android, 3DS, Wii U
+enter_the_code = "Masukkan kode"
+# Shown on: Android, 3DS, Wii U
+on_the_pc_press_pair = "Di PC, tekan \"Pasangkan konsol\" lalu ketik 4 digit yang tampil."
+# Shown on: Android, 3DS, Wii U
+not_paired = "Belum dipasangkan"
+# Shown on: Android, 3DS, Wii U
+pairing = "Memasangkan..."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {attempts_left:}
+wrong_code_tries_left = "Kode salah. Sisa percobaan: {0}."
+# Shown on: Android, 3DS, Wii U
+asking_the_pc = "Meminta ke PC..."
+# Shown on: Android, 3DS, Wii U
+this_device_has_to_pair = "Perangkat ini harus dipasangkan ulang."
+# Shown on: Android, 3DS, Wii U
+not_your_pc = "Bukan PC Anda?"
+# Shown on: Android, 3DS, Wii U
+no_list = "Tidak ada daftar"
+# Shown on: Android, 3DS, Wii U
+pairing_not_saved = "Pemasangan tidak tersimpan"
+# Shown on: Android, 3DS, Wii U
+you_will_have_to_pair = "Anda harus memasangkan ulang nanti."
+# Shown on: Android, 3DS, Wii U
+refresh = "Segarkan"
+# Shown on: Android, 3DS, Wii U
+choose_a_game = "Pilih game"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+this_app_version = "Aplikasi ini: versi {0}."
+# Shown on: Android, 3DS, Wii U
+the_pc_has_no_app = "PC tidak punya aplikasi untuk instalasi ini (build ulang untuk mengirim)."
+# Shown on: Android, 3DS, Wii U
+the_pc_has_nothing_for = "PC belum punya data untuk perangkat ini. Build di launcher dulu."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {why:}
+text = " - {0}"
+# Shown on: Android, 3DS, Wii U
+installed = " - terpasang"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {mark:}
+text_2 = "{0} ({1}){2}"
+# Shown on: Android, 3DS, Wii U
+what_arrived_is_kept_trying = "Yang sudah masuk disimpan; coba lagi akan melanjutkan dari sana."
+# Shown on: Android, 3DS, Wii U
+stopped = "Dihentikan"
+# Shown on: Android, 3DS, Wii U
+not_installed = "Belum terpasang"
+# Shown on: Android, 3DS, Wii U
+the_app_s_game_folder = "folder game aplikasi"
+# Shown on: Android, 3DS, Wii U
+download = "Unduh"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+size = "Ukuran: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+to = "Ke: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+free_on_the_card = "Sisa ruang kartu: {0}"
+# Shown on: Android, 3DS, Wii U
+this_build_is_already_installed = "Build ini sudah terpasang."
+# Shown on: Android, 3DS, Wii U
+made_by_another_version_of = "Dibuat oleh versi launcher lain; perbarui keduanya jika gagal."
+# Shown on: Android, 3DS, Wii U
+an_installed_copy_is_replaced = "Salinan terpasang hanya diganti jika seluruh unduhan valid."
+# Shown on: Android, 3DS, Wii U
+saves_are_kept = "Data simpanan dipertahankan."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+is_installed = "{0} sudah terpasang."
+# Shown on: Android, 3DS, Wii U
+open_the_app_again_to = "Buka lagi aplikasi untuk bermain."
+# Shown on: Android, 3DS, Wii U
+continue = "Lanjut"
+# Shown on: Android, 3DS, Wii U
+update = "Perbarui"
+# Shown on: Android, 3DS, Wii U
+update_this_app_to = "Perbarui aplikasi ini ke"
+# Shown on: Android, 3DS, Wii U
+install_this_app_again = "Pasang ulang aplikasi ini:"
+# Shown on: Android, 3DS, Wii U
+go_back_to_the_older = "Kembali ke aplikasi lama"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {what:}, {1} = {:}, {2} = {:}
+text_3 = "{0} {1} ({2})"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+this_app = "Aplikasi ini: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}
+on_the_pc = "Di PC: {0} ({1})"
+# Shown on: Android, 3DS, Wii U
+the_pc_s_app_is = "Aplikasi di PC lebih lama dari yang ini."
+# Shown on: Android, 3DS, Wii U
+games_packs_and_saves_are = "Game, paket, dan simpanan tidak diubah."
+# Shown on: Android, 3DS, Wii U
+app_update = "Pembaruan aplikasi"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+this_app_s_file_is = "File aplikasi ini tidak ada di {0}."
+# Shown on: Android, 3DS, Wii U
+not_updated = "Belum diperbarui"
+# Shown on: Android, 3DS, Wii U
+installing_the_new_app = "Memasang aplikasi baru..."
+# Shown on: Android, 3DS, Wii U
+do_not_turn_the_console = "Jangan matikan konsol."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+version_is_installed = "Versi {0} sudah terpasang."
+# Shown on: Android, 3DS, Wii U
+start_the_app_again_to = "Jalankan ulang aplikasi untuk memakainya."
+# Shown on: Android, 3DS, Wii U
+updated = "Diperbarui"
+# Shown on: Android, 3DS, Wii U
+not_replaced = "Tidak diganti"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {why:}
+the_console_did_not_take = "Konsol menolak aplikasi baru: {0}"
+# Shown on: Android, 3DS, Wii U
+the_app_you_have_is = "Aplikasi yang ada tidak berubah."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+to_finish_install_with_fbi = "Untuk selesai, pasang {0} dengan FBI."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+your_app_is_now = "Aplikasi Anda sekarang {0}."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+the_new_one_is = "Yang baru adalah {0}."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+to_finish_put_the_sd = "Untuk selesai, masukkan kartu SD ke PC dan salin menimpa {0}."
+# Shown on: Android, 3DS, Wii U
+stop = "Berhenti"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}
+of = "{0} dari {1}"
+# Shown on: Android, 3DS, Wii U
+the_pc_is_checking_the = "PC sedang memeriksa file..."
+# Shown on: Android, 3DS, Wii U
+installing = "Memasang..."
+# Shown on: Android, 3DS, Wii U
+checking_what_already_arrived = "Memeriksa yang sudah masuk"
+# Shown on: Android, 3DS, Wii U
+connecting_again = "Menyambung ulang..."
+# Shown on: Android, 3DS, Wii U
+connection_lost_trying_again = "Koneksi terputus; mencoba lagi..."
+# Shown on: Android, 3DS, Wii U
+downloading = "Mengunduh"
+# Shown on: Android, 3DS, Wii U
+an_impossible_file_list = "daftar file tidak masuk akal"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+it_names_a_file_it = "menyebut file yang tidak boleh ditulis: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+is_too_large_for_the = "{0} terlalu besar untuk kartu"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+is_listed_twice = "{0} tercatat dua kali"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}
+is_both_a_file_and = "{0} berupa file sekaligus folder"
+# Shown on: Android, 3DS, Wii U
+the_build_is_incomplete = "build tidak lengkap"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {top:}
+too_many_files_in = "terlalu banyak file di {0}"
+# Shown on: Android, 3DS, Wii U
+comparing_with_what_is_installed = "Membandingkan dengan yang terpasang"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {dest:}
+is_a_folder = "{0} adalah folder"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {full:}
+is_a_file = "{0} adalah file"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+did_not_arrive = "{0} tidak masuk"
+# Shown on: Android, 3DS, Wii U
+it_is_not_the_build = "bukan build yang terdaftar"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}
+cannot_be_read = "{0} tidak bisa dibaca"
+# Shown on: Android, 3DS, Wii U
+no_pack = "tidak ada paket"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {oldest:}, {1} = {newest:}
+this_app_reads_pack_versions = "aplikasi ini membaca versi paket {0} sampai {1}"
+# Shown on: 3DS
+the_pack_is_for_the = "paket hanya untuk New 3DS"
+# Shown on: Wii U
+it_is_not_a_wii = "bukan instalasi Wii U"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {missing:}
+is_missing = "{0} tidak ada"
+# Shown on: Android, 3DS, Wii U
+no_app = "tidak ada aplikasi"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {journal:}
+cannot_be_read_2 = "{0} tidak bisa dibaca"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {journal:}
+is_damaged = "{0} rusak"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {dest:}
+was_lost_download_the_build = "{0} hilang; unduh ulang build"
+# Shown on: Android, 3DS, Wii U
+this_device_cannot_install_apps = "perangkat ini tidak bisa memasang aplikasi"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}
+is_shorter_than_expected = "{0} lebih pendek dari seharusnya"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}
+mb = "{0} MB"
+# Shown on: Android, 3DS, Wii U
+stopped_2 = "Dihentikan."
+# Shown on: Android, 3DS, Wii U
+no_connection_to_the_pc = "Tidak ada koneksi ke PC. Pastikan berbagi masih aktif."
+# Shown on: Android, 3DS, Wii U
+this_app_and_the_pc = "Aplikasi ini dan launcher PC tidak cocok. Perbarui keduanya."
+# Shown on: Android, 3DS, Wii U
+the_pc_no_longer_knows = "PC tidak lagi mengenali perangkat ini. Pasangkan ulang."
+# Shown on: Android, 3DS, Wii U
+this_device_is_blocked_after = "Perangkat diblokir setelah 5 kode salah. Buka blokir di PC."
+# Shown on: Android, 3DS, Wii U
+the_pc_is_not_showing = "PC tidak menampilkan kode. Di PC, tekan \"Pair a console\"."
+# Shown on: Android, 3DS, Wii U
+wrong_code = "Kode salah."
+# Shown on: Android, 3DS, Wii U
+the_build_changed_on_the = "Build berubah di PC. Pilih lagi."
+# Shown on: Android, 3DS, Wii U
+the_pc_could_not_read = "PC tidak bisa membaca file."
+# Shown on: Android, 3DS, Wii U
+the_pc_refused_the_request = "PC menolak permintaan."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {:}, {1} = {:}
+not_enough_free_space_needed = "Ruang kosong tidak cukup: perlu {0}, tersedia {1}."
+# Shown on: Android, 3DS, Wii U
+this_pc_could_not_prove = "PC ini tidak bisa membuktikan bahwa ini PC pasangan Anda."
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+card_error = "Kesalahan kartu: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+cannot_use_what_the_pc = "Tidak bisa memakai kiriman PC: {0}"
+# Shown on: Android, 3DS, Wii U
+an_unreadable_reply = "balasan tidak terbaca"
+# Shown on: Android, 3DS, Wii U
+a_damaged_file = "file rusak"
+# Shown on: Android, 3DS, Wii U
+too_many_files = "terlalu banyak file"
+# Shown on: Android, 3DS, Wii U
+the_file_list_is_incomplete = "daftar file tidak lengkap"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {path:}, {1} = {e:}
+text_4 = "{0}: {1}"
+# Shown on: Android, 3DS, Wii U
+no_file_is_open = "tidak ada file yang terbuka"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+writing = "menulis: {0}"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {e:}
+saving = "menyimpan: {0}"
+# Shown on: Android, 3DS, Wii U
+not_a_whole_pack = "bukan paket utuh"
+# Shown on: 3DS
+new_3ds_only = "Khusus New 3DS"
+# Shown on: Android, 3DS, Wii U
+no_areas = "tidak ada area"
+# Shown on: Android, 3DS, Wii U
+# Arguments: {0} = {base:}
+belongs_to_another_app = "{0} milik aplikasi lain"
+# Shown on: Android, 3DS, Wii U
+it_is_not_this_install = "bukan aplikasi untuk instalasi ini"
+# Shown on: Android, 3DS, Wii U
+it_is_not_an_app = "bukan aplikasi yang bisa dipakai konsol ini"
+# Shown on: Android, 3DS, Wii U
+it_is_another_title_s = "aplikasi untuk judul lain; build dengan nama instalasi ini"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+pack_pick_title = "c2rs untuk 3DS\n\nGame mana? (di {0}/)\n"
+# Shown on: 3DS
+# Arguments: {0} = {mark:}
+pack_pick_pc = "\n {0} Ambil dari PC (paket, pembaruan)..."
+# Shown on: 3DS
+pack_pick_help = "\nD-Pad: pilih, A: main, START: keluar."
+# Shown on: 3DS
+press_start_quit = "\nTekan START untuk keluar."
+# Shown on: 3DS
+# Arguments: {0} = {:}
+out_of_memory = "\n\nMemori habis (perlu {0} byte).\nPilih hewan atau senjata lebih sedikit,\natau cook paket dengan --target o3ds.\n\nTekan START untuk keluar."
+# Shown on: 3DS
+# Arguments: {0} = {p:}
+shot_saved = "tersimpan {0}"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+shot_failed = "tangkapan layar gagal: {0}"
+# Shown on: 3DS
+err_not_pack = "bukan paket c2rs (tanpa C2RS/INFO.TXT)"
+# Shown on: 3DS
+# Arguments: {0} = {:}, {1} = {PACK_OLDEST:}, {2} = {PACK_VERSION:}
+err_pack_version = "paket ini versi {0}, aplikasi membaca versi {1} s/d {2}; cook ulang"
+# Shown on: 3DS, Wii U
+no_pack_title = "Paket kompatibel tidak ditemukan"
+# Shown on: 3DS
+# Arguments: {0} = {:}
+no_pack_none = "Tidak ada paket di {0}/."
+# Shown on: 3DS
+no_pack_get_pc = "Ambil dari PC, atau salin file .c2pk ke sana."
+# Shown on: 3DS, Wii U
+get_from_pc_2 = "Ambil dari PC"
+# Shown on: 3DS
+get_from_pc_detail = "Unduh paket dari launcher, atau perbarui aplikasi ini."
+# Shown on: 3DS
+# Arguments: {0} = {e:}, {1} = {:}
+copy_pack_hint = "{0}\n\nSalin paket .c2pk ke {1}/."
+# Shown on: 3DS
+# Arguments: {0} = {e:#}
+crash_error = "\nkesalahan: {0}"
+# Shown on: 3DS
+update_or_download = "Perbarui aplikasi ini, atau unduh paket."
+# Shown on: 3DS, Wii U
+going_back_closes = "Kembali akan menutup aplikasi."
+# Shown on: 3DS
+pc_entry_ask = "X lagi: keluar dari game ke PC"
+# Shown on: 3DS
+pc_entry_update = "X: perbarui dari PC"
+# Shown on: 3DS
+bench_no_survival = "tidak ada survival di paket ini"
+# Shown on: 3DS
+# Arguments: {0} = {what:}, {1} = {:08X}
+failed_format = "{0}: kesalahan 0x{1}"
+# Shown on: 3DS
+err_no_access = "tidak ada akses memasang"
+# Shown on: 3DS
+err_could_not_start = "tidak bisa mulai"
+# Shown on: 3DS
+err_writing = "menulis"
+# Shown on: 3DS
+err_could_not_finish = "tidak bisa selesai"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+unfinished_download = "Unduhan belum selesai gagal dipasang:\n{0}"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+unfinished_update = "Pembaruan belum selesai gagal diselesaikan:\n{0}"
+# Shown on: 3DS
+err_no_answer = "tidak ada balasan"
+# Shown on: 3DS
+# Arguments: {0} = {e:}
+err_no_network = "tidak ada jaringan: {0}"
+# Shown on: 3DS
+bench_intro_1 = "Adegan pengamat, survival, dan perburuan,"
+# Shown on: 3DS
+bench_intro_2 = "masing-masing 2x, tanpa dan dengan percepatan."
+# Shown on: 3DS
+bench_intro_3 = "Survival dan buruan: pemburu tidak bisa mati."
+# Shown on: 3DS
+bench_intro_4 = "Biarkan konsol saat berjalan,"
+# Shown on: 3DS
+bench_intro_5 = "tercolok daya dan penutup terbuka."
+# Shown on: 3DS
+bench_run_all = "A: jalankan semua (sekitar 17 menit)"
+# Shown on: 3DS
+# width limit
+bench_keys_1 = "X: pengamat saja   Y: survival dan buruan"
+# Shown on: 3DS
+bench_keys_2 = "B: main normal    START: keluar"
+# Shown on: 3DS
+model_new3ds = "New 3DS"
+# Shown on: 3DS
+model_old3ds = "Old 3DS"
+# Shown on: 3DS, Wii U
+# Arguments: {0} = {:}
+bench_saved = "Tersimpan {0}"
+# Shown on: 3DS
+bench_start_quit = "START: keluar"
+# Shown on: Wii U
+pc_detail_update = "Perbarui aplikasi ini, atau unduh game."
+# Shown on: Wii U
+# Arguments: {0} = {running:}
+no_game = "Tidak ada game di wiiu/apps/{0}."
+# Shown on: Wii U
+# Arguments: {0} = {running:}
+incomplete = "Game di wiiu/apps/{0} tidak lengkap."
+# Shown on: Wii U
+device_name = "Wii U"
+# Shown on: Wii U
+# Arguments: {0} = {:<14}
+bench_skipped = "{0} dilewati"
+# Shown on: Wii U
+# Arguments: {0} = {name:<14}, {1} = {:5.1}, {2} = {:5.1}
+bench_result = "{0} {1} fps  p95 {2} ms"
+# Shown on: Wii U
+# Arguments: {0} = {:}
+bench_offer = "{0} adegan tetap, beberapa menit."
+# Shown on: Wii U
+bench_leave = "Biarkan konsol saat berjalan."
+# Shown on: Wii U
+bench_keys = "A: mulai     B: main normal     +: keluar"
+# Shown on: Wii U
+# Arguments: {0} = {:}, {1} = {:}, {2} = {:}
+bench_scene = "Adegan {0} dari {1}: {2}"
+# Shown on: Wii U
+bench_loading = "Memuat... (+ hentikan)"
+# Shown on: Wii U
+bench_quit = "+: keluar"
+# Shown on: Android
+get_game_hint_1 = "Di launcher PC, build game untuk Android dan aktifkan \"Share on my network\". Lalu tekan Ambil dari PC."
+# Shown on: Android
+# Arguments: {0} = {:}
+get_game_hint_2 = "Atau salin instalasi Carnivores 2 PC, atau game hasil build dari APK ponsel Anda, ke {0}."
+# Shown on: Android
+share_chooser_title = "Bagikan hasil benchmark"

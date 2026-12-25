@@ -5,6 +5,7 @@
 //! scent and camouflage with the weapons). A quick first version: the art
 //! is drawn here (no mobile artwork), on the menus' dark olive.
 
+use super::option_text::row_text;
 use super::*;
 
 mod comb;
@@ -24,7 +25,13 @@ const SIDE_W: f32 = 176.0;
 const BTN_H: f32 = 44.0;
 const BACK_BTN: Rect = (16.0, 548.0, 150.0, BTN_H);
 const NEXT_BTN: Rect = (634.0, 548.0, 150.0, BTN_H);
-const PAGES: [&str; 3] = ["MAPS", "ANIMALS", "WEAPONS & GEAR"];
+fn pages() -> [&'static str; 3] {
+    [
+        c2_core::text::tr(c2_core::text::Key::MainMenuMaps),
+        c2_core::text::tr(c2_core::text::Key::MainMenuAnimals2),
+        c2_core::text::tr(c2_core::text::Key::MainMenuWeaponsGear),
+    ]
+}
 
 pub(super) struct Art {
     /// The olive outside a hexagon (its inside clear): drawn over a picture.
@@ -305,9 +312,22 @@ impl Menu {
                 // The times of day the instance offers, then Observer.
                 let mut v: Vec<(String, bool)> = offered_times()
                     .into_iter()
-                    .map(|t| (["Dawn", "Day", "Night"][t].into(), c.time == t))
+                    .map(|t| {
+                        (
+                            [
+                                c2_core::text::tr(c2_core::text::Key::MainMenuDawn),
+                                c2_core::text::tr(c2_core::text::Key::MainMenuDay),
+                                c2_core::text::tr(c2_core::text::Key::MainMenuNight),
+                            ][t]
+                                .into(),
+                            c.time == t,
+                        )
+                    })
                     .collect();
-                v.push(("Observer".into(), c.observer));
+                v.push((
+                    c2_core::text::tr(c2_core::text::Key::MainMenuObserver).into(),
+                    c.observer,
+                ));
                 v
             }
             2 => {
@@ -315,7 +335,7 @@ impl Menu {
                 let price = |i: usize| eq.prices.get(i).copied().unwrap_or(0);
                 let named = |i: usize, n: &str| {
                     if price(i) > 0 {
-                        format!("{n} {}", price(i))
+                        c2_core::text::trf(c2_core::text::Key::MainMenuText, &[&n, &price(i)])
                     } else {
                         n.to_string()
                     }
@@ -324,14 +344,38 @@ impl Menu {
                 self.gear_buttons()
                     .into_iter()
                     .map(|i| match i {
-                        TRANQ_BUTTON => ("Tranquilizer".into(), self.tranq()),
-                        0 => (named(0, "Camouflage"), on(0)),
-                        1 => (named(1, "Radar"), on(1)),
-                        2 => (named(2, "Cover Scent"), on(2)),
-                        4 => ("Night vision".into(), on(4)),
-                        5 => ("Flash light".into(), on(5)),
-                        6 => ("Binoculars+".into(), on(6)),
-                        _ => ("Scuba gear".into(), on(i)),
+                        TRANQ_BUTTON => (
+                            c2_core::text::tr(c2_core::text::Key::MainMenuTranquilizer).into(),
+                            self.tranq(),
+                        ),
+                        0 => (
+                            named(0, c2_core::text::tr(c2_core::text::Key::MainMenuCamouflage)),
+                            on(0),
+                        ),
+                        1 => (
+                            named(1, c2_core::text::tr(c2_core::text::Key::MainMenuRadar)),
+                            on(1),
+                        ),
+                        2 => (
+                            named(2, c2_core::text::tr(c2_core::text::Key::MainMenuCoverScent)),
+                            on(2),
+                        ),
+                        4 => (
+                            c2_core::text::tr(c2_core::text::Key::MainMenuNightVision).into(),
+                            on(4),
+                        ),
+                        5 => (
+                            c2_core::text::tr(c2_core::text::Key::MainMenuFlashLight).into(),
+                            on(5),
+                        ),
+                        6 => (
+                            c2_core::text::tr(c2_core::text::Key::MainMenuBinoculars).into(),
+                            on(6),
+                        ),
+                        _ => (
+                            c2_core::text::tr(c2_core::text::Key::MainMenuScubaGear).into(),
+                            on(i),
+                        ),
                     })
                     .collect()
             }
@@ -481,9 +525,12 @@ impl Menu {
         self.fill(out, (0.0, 0.0, CW, CH), BG_F);
         // The page and the account.
         let page = self.mobile_page.min(2);
-        self.text(out, 20.0, 18.0, 18.0, PICKED, PAGES[page]);
+        self.text(out, 20.0, 18.0, 18.0, PICKED, pages()[page]);
         let score = self.me().map_or(0, |s| s.score);
-        let acc = format!("{} / {score}", self.remaining());
+        let acc = c2_core::text::trf(
+            c2_core::text::Key::MainMenuText2,
+            &[&self.remaining(), &score],
+        );
         let w = self.text_width(16.0, &acc);
         self.text(
             out,
@@ -566,13 +613,25 @@ impl Menu {
         } else if let Some((fc, fi)) = self.choice.focus.filter(|f| f.0 == col) {
             let c = &self.columns[fc];
             if let Some(name) = c.names.get(fi) {
-                let t = format!("{name}  {} pts", c.prices.get(fi).copied().unwrap_or(0));
+                let t = c2_core::text::trf(
+                    c2_core::text::Key::MainMenuPts,
+                    &[&name, &c.prices.get(fi).copied().unwrap_or(0)],
+                );
                 let tw = self.text_width(16.0, &t);
                 self.text(out, CW / 2.0 - tw / 2.0, 560.0, 16.0, TEXT, &t);
             }
         }
-        self.mobile_button(out, BACK_BTN, "Back", None);
-        let next = if page < 2 { "Next" } else { "HUNT" };
+        self.mobile_button(
+            out,
+            BACK_BTN,
+            c2_core::text::tr(c2_core::text::Key::CommonBack2),
+            None,
+        );
+        let next = if page < 2 {
+            c2_core::text::tr(c2_core::text::Key::CommonNext)
+        } else {
+            c2_core::text::tr(c2_core::text::Key::MainMenuHunt)
+        };
         let ready = page < 2 || self.can_hunt();
         self.mobile_button(out, NEXT_BTN, next, (page == 2).then_some(ready));
     }
@@ -740,9 +799,12 @@ impl Menu {
         let us = self.me().is_some_and(|s| s.options.sys != 0);
         let (heading, cost, words): (Vec<String>, Option<i32>, Vec<String>) = match shown {
             Some(3) if gear == Some(3) => (
-                vec!["TRANQUILIZER".into()],
+                vec![c2_core::text::tr(c2_core::text::Key::MainMenuTranquilizer2).into()],
                 None,
-                vec!["Tranquilize instead of collecting trophies. Adds 25% to the score.".into()],
+                vec![c2_core::text::tr(
+                    c2_core::text::Key::MainMenuTranquilizeInsteadOfCollectingTr,
+                )
+                .into()],
             ),
             Some(i) => {
                 let t = if us { &c.texts_us } else { &c.texts };
@@ -756,9 +818,15 @@ impl Menu {
                 });
                 if gear.is_some() {
                     let impact = match i {
-                        0 => Some("Camouflage reduces the score by 15%."),
-                        1 => Some("Radar reduces the score by 30%."),
-                        2 => Some("Cover scent reduces the score by 20%."),
+                        0 => Some(c2_core::text::tr(
+                            c2_core::text::Key::MainMenuCamouflageReducesTheScoreBy15,
+                        )),
+                        1 => Some(c2_core::text::tr(
+                            c2_core::text::Key::MainMenuRadarReducesTheScoreBy30,
+                        )),
+                        2 => Some(c2_core::text::tr(
+                            c2_core::text::Key::MainMenuCoverScentReducesTheScoreBy20,
+                        )),
                         _ => None,
                     };
                     if let Some(impact) = impact {
@@ -769,11 +837,14 @@ impl Menu {
                 (vec![c.names[i].to_uppercase()], cost, words)
             }
             None if page == 1 => (
-                vec!["PLEASE SELECT".into(), "A DINOSAUR".into()],
+                vec![
+                    c2_core::text::tr(c2_core::text::Key::MainMenuPleaseSelect).into(),
+                    c2_core::text::tr(c2_core::text::Key::MainMenuADinosaur).into(),
+                ],
                 None,
                 vec![
-                    "To start exploring you need to".into(),
-                    "select at least one dinosaur.".into(),
+                    c2_core::text::tr(c2_core::text::Key::MainMenuToStartExploringYouNeedTo).into(),
+                    c2_core::text::tr(c2_core::text::Key::MainMenuSelectAtLeastOneDinosaur).into(),
                 ],
             ),
             None => (Vec::new(), None, Vec::new()),
@@ -798,7 +869,7 @@ impl Menu {
                 (KIT_RIGHT, y - 4.0),
                 24.0,
                 PALE,
-                &format!("cost: {p}"),
+                &c2_core::text::trf(c2_core::text::Key::MainMenuCost, &[&p]),
                 1.0,
             );
         }
@@ -1001,8 +1072,19 @@ impl Menu {
         // Back, the account, next (dim until it can be pressed).
         let (back, next) = self.bottom_rects();
         let ready = self.next_ready();
-        let word = if page < 2 { "NEXT" } else { "HUNT" };
-        for (r, w, live) in [(back, "BACK", true), (next, word, ready)] {
+        let word = if page < 2 {
+            c2_core::text::tr(c2_core::text::Key::MainMenuNext)
+        } else {
+            c2_core::text::tr(c2_core::text::Key::MainMenuHunt)
+        };
+        for (r, w, live) in [
+            (
+                back,
+                c2_core::text::tr(c2_core::text::Key::CommonBack),
+                true,
+            ),
+            (next, word, ready),
+        ] {
             let tint = match (live, inside(self.cursor, r)) {
                 (false, _) => [0.6, 0.6, 0.6, 0.7],
                 (true, true) => [1.3, 1.3, 1.25, 1.0],
@@ -1031,7 +1113,7 @@ impl Menu {
                 (CW / 2.0, 504.0),
                 20.0,
                 PALE,
-                &format!("Hunter points: {total}"),
+                &c2_core::text::trf(c2_core::text::Key::MainMenuHunterPoints, &[&total]),
                 0.5,
             );
             self.kit_line(
@@ -1040,13 +1122,13 @@ impl Menu {
                 (CW / 2.0, 527.0),
                 16.0,
                 PALE,
-                &format!("Available: {left}"),
+                &c2_core::text::trf(c2_core::text::Key::MainMenuAvailable, &[&left]),
                 0.5,
             );
             self.draw_comb_arrows(out, k);
             return;
         }
-        let acc = format!("Your Account: {left}");
+        let acc = c2_core::text::trf(c2_core::text::Key::MainMenuYourAccount, &[&left]);
         let color = if left < 0 { RED } else { PALE };
         self.kit_line(out, Face::Body, (CW / 2.0, 517.0), 26.0, color, &acc, 0.5);
         self.draw_comb_arrows(out, k);
@@ -1056,7 +1138,13 @@ impl Menu {
 /// The phone's options list: labels at the left, values centred at the
 /// right, the dotted sliders between brackets; ours in three tabs (the
 /// phone's has 11 rows, ours some 30).
-const OPT_TABS: [&str; 3] = ["GAME", "CONTROLS", "VIDEO"];
+fn opt_tabs() -> [&'static str; 3] {
+    [
+        c2_core::text::tr(c2_core::text::Key::SettingsGame),
+        c2_core::text::tr(c2_core::text::Key::SettingsControls2),
+        c2_core::text::tr(c2_core::text::Key::SettingsVideo),
+    ]
+}
 const OPT_LABEL_X: f32 = 76.0;
 const OPT_VALUE_X: f32 = 574.0;
 /// The slider's brackets, outer edges.
@@ -1307,7 +1395,7 @@ impl Menu {
         let mut copy = s.clone();
         let mut pc = self.pc;
         let dim = [0.55, 0.55, 0.53, 1.0];
-        for (i, (r, name)) in Self::kit_tabs().iter().zip(OPT_TABS).enumerate() {
+        for (i, (r, name)) in Self::kit_tabs().iter().zip(opt_tabs()).enumerate() {
             let on = i == self.opt_tab;
             let c = if on || inside(self.cursor, *r) {
                 PALE
@@ -1394,60 +1482,90 @@ impl Menu {
             };
             match row {
                 KitRow::Opt(Opt::Slider(n, f)) => {
-                    label(out, n);
+                    label(out, row_text(n));
                     slider(out, *f(&mut copy));
                 }
                 KitRow::Opt(Opt::PcSlider(n, f)) => {
                     let v = *f(&mut pc);
                     if n == "Total number of secret dinos on map" {
                         let count = if v == 0 {
-                            "Off (selected dinos only)".into()
+                            c2_core::text::tr(c2_core::text::Key::SettingsOffSelectedDinosOnly)
+                                .into()
                         } else {
                             v.to_string()
                         };
-                        label(out, &format!("{n}: {count}"));
+                        label(
+                            out,
+                            &c2_core::text::trf(
+                                c2_core::text::Key::SettingsText,
+                                &[&row_text(n), &count],
+                            ),
+                        );
                     } else if n == super::RESOLUTION {
                         let pct = (pc.resolution_scale() * 100.0).round();
-                        label(out, &format!("{n}: {pct}%"));
+                        label(
+                            out,
+                            &c2_core::text::trf(
+                                c2_core::text::Key::SettingsText2,
+                                &[&row_text(n), &pct],
+                            ),
+                        );
                     } else {
-                        label(out, n);
+                        label(out, row_text(n));
                     }
                     slider(out, v);
                 }
                 KitRow::Opt(Opt::Toggle(n, labels, f)) => {
-                    label(out, n);
-                    value(out, labels[usize::from(*f(&mut copy) != 0)], PALE);
+                    label(out, row_text(n));
+                    value(out, row_text(labels[usize::from(*f(&mut copy) != 0)]), PALE);
                 }
                 KitRow::Opt(Opt::PcToggle(n, f)) => {
-                    label(out, n);
+                    label(out, row_text(n));
                     value(out, toggle_word(n, *f(&mut pc)), PALE);
                 }
-                KitRow::Opt(Opt::Header(n)) => label(out, n),
-                KitRow::Opt(Opt::GetFromPc) => label(out, "Get game from PC"),
+                KitRow::Opt(Opt::Header(n)) => label(out, row_text(n)),
+                KitRow::Opt(Opt::GetFromPc) => label(
+                    out,
+                    c2_core::text::tr(c2_core::text::Key::SettingsGetGameFromPc),
+                ),
                 KitRow::Opt(Opt::Benchmark(pass)) => {
                     label(out, pass.label());
                     if self.bench_armed == Some(pass) {
-                        value(out, "Click again to start", RED);
+                        value(
+                            out,
+                            c2_core::text::tr(c2_core::text::Key::SettingsClickAgainToStart2),
+                            RED,
+                        );
                     }
                 }
                 KitRow::Opt(Opt::ClearTrophies) => {
-                    label(out, "Remove unlocked trophies");
+                    label(
+                        out,
+                        c2_core::text::tr(c2_core::text::Key::SettingsRemoveUnlockedTrophies),
+                    );
                     if self.clear_armed {
                         let n = copy
                             .bodies
                             .iter()
                             .filter(|b| b.ctype != 0 && !b.locked())
                             .count();
-                        value(out, &format!("Click again: remove {n}"), RED);
+                        value(
+                            out,
+                            &c2_core::text::trf(
+                                c2_core::text::Key::SettingsClickAgainRemove,
+                                &[&n],
+                            ),
+                            RED,
+                        );
                     }
                 }
                 KitRow::Key(i) => {
                     label(out, control_label(&self.pc, i));
                     if self.binding == Some(i) {
                         let ask = if self.pc.pad_controls != 0 {
-                            "Press a button..."
+                            c2_core::text::tr(c2_core::text::Key::SettingsPressAButton2)
                         } else {
-                            "Press a key..."
+                            c2_core::text::tr(c2_core::text::Key::SettingsPressAKey2)
                         };
                         value(out, ask, RED);
                     } else {
@@ -1478,7 +1596,7 @@ impl Menu {
             (r.0 + r.2 / 2.0, r.1 + (r.3 - 28.0) / 2.0),
             28.0,
             STONE,
-            "BACK",
+            c2_core::text::tr(c2_core::text::Key::CommonBack),
             0.5,
         );
         let c = if inside(self.cursor, OPT_RESET) {
@@ -1492,7 +1610,7 @@ impl Menu {
             (KIT_RIGHT, OPT_RESET.1 + 6.0),
             26.0,
             c,
-            "[RESET TO DEFAULTS]",
+            c2_core::text::tr(c2_core::text::Key::SettingsResetToDefaults),
             1.0,
         );
     }

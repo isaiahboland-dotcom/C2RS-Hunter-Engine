@@ -22,7 +22,7 @@ pub fn is_damaged(disk: &mut dyn Disk, path: &str) -> Result<bool, String> {
 /// left as it is.
 pub fn discard(disk: &mut dyn Disk, path: &str) -> Result<(), String> {
     if !is_damaged(disk, path)? {
-        return Err("the save is not damaged".into());
+        return Err(crate::text::tr(crate::text::Key::NoticesTheSaveIsNotDamaged).into());
     }
     disk.remove(path)?;
     // A write of the last session cut short leaves its copies beside it.
@@ -96,31 +96,43 @@ impl Prompt {
         let name = &self.name;
         match &self.stage {
             Stage::Warn => (
-                "Save file damaged",
+                crate::text::tr(crate::text::Key::NoticesSaveFileDamaged),
                 vec![
-                    format!("{name} cannot be read."),
-                    "Nothing will be saved over it.".into(),
-                    "Delete it to start a new hunter,".into(),
-                    "or exit and back it up from the card.".into(),
+                    crate::text::trf(crate::text::Key::NoticesCannotBeRead, &[&name]),
+                    crate::text::tr(crate::text::Key::NoticesNothingWillBeSavedOver).into(),
+                    crate::text::tr(crate::text::Key::NoticesDeleteItToStartA).into(),
+                    crate::text::tr(crate::text::Key::NoticesOrExitAndBackIt).into(),
                 ],
             ),
             Stage::Confirm => (
-                "Delete the damaged save?",
+                crate::text::tr(crate::text::Key::NoticesDeleteTheDamagedSave),
                 vec![
-                    format!("{name} will be erased."),
-                    "This cannot be undone.".into(),
+                    crate::text::trf(crate::text::Key::NoticesWillBeErased, &[&name]),
+                    crate::text::tr(crate::text::Key::NoticesThisCannotBeUndone).into(),
                 ],
             ),
-            Stage::Failed(why) => ("Could not delete the save", vec![format!("{name}: {why}")]),
+            Stage::Failed(why) => (
+                crate::text::tr(crate::text::Key::NoticesCouldNotDeleteTheSave),
+                vec![crate::text::trf(
+                    crate::text::Key::NoticesText,
+                    &[&name, &why],
+                )],
+            ),
         }
     }
 
     /// The button hints: (A, B).
     pub fn hints(&self) -> (&'static str, &'static str) {
         match self.stage {
-            Stage::Warn => ("A: Delete", "B: Exit"),
-            Stage::Confirm => ("A: Yes, delete", "B: Keep it"),
-            Stage::Failed(_) => ("", "B: Exit"),
+            Stage::Warn => (
+                crate::text::tr(crate::text::Key::NoticesADelete),
+                crate::text::tr(crate::text::Key::NoticesBExit),
+            ),
+            Stage::Confirm => (
+                crate::text::tr(crate::text::Key::NoticesAYesDelete),
+                crate::text::tr(crate::text::Key::NoticesBKeepIt),
+            ),
+            Stage::Failed(_) => ("", crate::text::tr(crate::text::Key::NoticesBExit)),
         }
     }
 }

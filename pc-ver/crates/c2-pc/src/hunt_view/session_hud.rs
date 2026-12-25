@@ -92,7 +92,11 @@ impl HuntView {
         let p = &self.hunt.player;
         if self.hunt.death.is_none() && obs.pick_up_bag([p.x, p.y, p.z]) {
             self.hunt.weapons.resupply();
-            self.message = Some(("Supply bag collected: ammunition restocked".to_owned(), 4.0));
+            self.message = Some((
+                c2_core::text::tr(c2_core::text::Key::MultiplayerSupplyBagCollectedAmmunition)
+                    .to_owned(),
+                4.0,
+            ));
         }
         let events = obs.drain_session_events();
         if events.is_empty() {
@@ -105,7 +109,10 @@ impl HuntView {
         let species = |r| {
             obs.species_ctype(r)
                 .and_then(|c| herd.species.get(c))
-                .map_or_else(|| "a creature".to_owned(), |s| s.info.name.clone())
+                .map_or_else(
+                    || c2_core::text::tr(c2_core::text::Key::MultiplayerACreature).to_owned(),
+                    |s| s.info.name.clone(),
+                )
         };
         let names = Names {
             local,
@@ -160,8 +167,9 @@ impl HuntView {
             return;
         };
         let text = match obs.request_supply(at) {
-            Ok(()) => "Supply drop called: walk to the bag".to_owned(),
-            Err(e) => format!("No supply drop: {e}"),
+            Ok(()) => c2_core::text::tr(c2_core::text::Key::MultiplayerSupplyDropCalledWalkToTheB)
+                .to_owned(),
+            Err(e) => c2_core::text::trf(c2_core::text::Key::MultiplayerNoSupplyDropE, &[&e]),
         };
         self.message = Some((text, 4.0));
     }
@@ -242,7 +250,10 @@ impl HuntView {
         self.hunt.cancel_exit();
         self.mp_hud.evac_judged = false;
         self.message = Some((
-            format!("Evacuation only at an extraction point ({cells} cells away)"),
+            c2_core::text::trf(
+                c2_core::text::Key::MultiplayerEvacuationOnlyAtAnExtraction,
+                &[&cells],
+            ),
             4.0,
         ));
     }
@@ -271,7 +282,10 @@ impl HuntView {
         if let Some(bag) = obs.own_bag() {
             let p = &self.hunt.player;
             let cells = (bag[0] - p.x).hypot(bag[2] - p.z) / c2_core::CELL;
-            let text = format!("Supply bag: {:.0} cells", cells);
+            let text = c2_core::text::trf(
+                c2_core::text::Key::MultiplayerSupplyBag0Cells,
+                &[&format_args!("{:.0}", cells)],
+            );
             let w = self.hud.label_width(9.0 * scale, &text);
             out.extend(self.hud.label(
                 right - w,
@@ -291,9 +305,9 @@ impl HuntView {
                 screen,
                 scale,
                 if self.touch_last {
-                    "EVACUATED - waiting for the others (tap: leave)"
+                    c2_core::text::tr(c2_core::text::Key::MultiplayerEvacuatedWaitingForTheOthers)
                 } else {
-                    "EVACUATED - waiting for the others (Enter: leave)"
+                    c2_core::text::tr(c2_core::text::Key::MultiplayerEvacuatedWaitingForTheOthers2)
                 },
                 &rows,
                 out,
@@ -302,7 +316,7 @@ impl HuntView {
             self.draw_table(
                 screen,
                 scale,
-                "SCOREBOARD (F2: close)",
+                c2_core::text::tr(c2_core::text::Key::MultiplayerScoreboardF2Close),
                 &obs.scoreboard(),
                 out,
             );
@@ -310,18 +324,21 @@ impl HuntView {
     }
 
     fn draw_results(&self, screen: (u32, u32), scale: f32, r: &HuntResults, out: &mut Vec<Sprite>) {
-        let leave = if self.touch_last { "tap" } else { "Enter" };
-        let title = format!(
-            "HUNT OVER - {} ({}) - {leave}: leave",
-            r.reason_text(),
-            r.time_text()
+        let leave = if self.touch_last {
+            c2_core::text::tr(c2_core::text::Key::MultiplayerTap2)
+        } else {
+            c2_core::text::tr(c2_core::text::Key::MultiplayerEnter)
+        };
+        let title = c2_core::text::trf(
+            c2_core::text::Key::MultiplayerHuntOverLeaveLeave,
+            &[&r.reason_text(), &r.time_text(), &leave],
         );
         self.draw_table(screen, scale, &title, &r.rows, out);
         if let Some(w) = r
             .winner()
             .and_then(|p| r.rows.iter().find(|x| x.player == p))
         {
-            let text = format!("Winner: {}", w.name);
+            let text = c2_core::text::trf(c2_core::text::Key::MultiplayerWinner, &[&w.name]);
             let tw = self.hud.label_width(12.0 * scale, &text);
             out.extend(self.hud.label(
                 (screen.0 as f32 - tw) * 0.5,
@@ -356,11 +373,24 @@ impl HuntView {
         ));
         let px = 9.0 * scale;
         let top = y + 2.0 * line_h;
-        out.extend(
-            self.hud
-                .label(x + 8.0 * scale, top - 2.0, px, [0.7; 4], "PLAYER"),
-        );
-        for (col, head) in [(0.62, "SCORE"), (0.8, "TROPHIES"), (0.93, "PING")] {
+        out.extend(self.hud.label(
+            x + 8.0 * scale,
+            top - 2.0,
+            px,
+            [0.7; 4],
+            c2_core::text::tr(c2_core::text::Key::MultiplayerPlayer),
+        ));
+        for (col, head) in [
+            (
+                0.62,
+                c2_core::text::tr(c2_core::text::Key::MultiplayerScore),
+            ),
+            (
+                0.8,
+                c2_core::text::tr(c2_core::text::Key::MultiplayerTrophies),
+            ),
+            (0.93, c2_core::text::tr(c2_core::text::Key::MultiplayerPing)),
+        ] {
             out.extend(self.hud.label(x + w * col, top - 2.0, px, [0.7; 4], head));
         }
         for (i, row) in rows.iter().enumerate() {

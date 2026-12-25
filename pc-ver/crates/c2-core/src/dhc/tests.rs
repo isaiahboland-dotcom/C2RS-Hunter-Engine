@@ -239,7 +239,7 @@ fn map_groups_list_their_areas_then_other_maps() {
     let got: Vec<(&str, &[usize])> = g.iter().map(|g| (g.name.as_str(), &g.areas[..])).collect();
     assert_eq!(
         got,
-        [("Lost World", &[1usize, 2][..]), (OTHER_MAPS, &[0][..])],
+        [("Lost World", &[1usize, 2][..]), (other_maps(), &[0][..])],
         "a group with no area in the catalog is left out"
     );
     assert_eq!(g[0].color, [0x46, 0xd9, 0xff]);

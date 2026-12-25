@@ -103,13 +103,18 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
             ModAction::ToggleMute(p) => {
                 let muted = !self.is_muted(p);
                 self.mute(p, muted)?;
-                Ok(format!(
-                    "{name} {}",
-                    if muted { "muted" } else { "unmuted" }
-                ))
+                Ok(if muted {
+                    c2_core::text::trf(c2_core::text::Key::MultiplayerModMuted, &[&name])
+                } else {
+                    c2_core::text::trf(c2_core::text::Key::MultiplayerModUnmuted, &[&name])
+                })
             }
-            ModAction::Kick(p) => self.kick(p, false).map(|()| format!("{name} kicked")),
-            ModAction::Ban(p) => self.kick(p, true).map(|()| format!("{name} banned")),
+            ModAction::Kick(p) => self
+                .kick(p, false)
+                .map(|()| c2_core::text::trf(c2_core::text::Key::MultiplayerModKicked, &[&name])),
+            ModAction::Ban(p) => self
+                .kick(p, true)
+                .map(|()| c2_core::text::trf(c2_core::text::Key::MultiplayerModBanned, &[&name])),
         }
     }
 }

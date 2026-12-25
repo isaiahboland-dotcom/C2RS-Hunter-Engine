@@ -9,9 +9,9 @@ use super::*;
 /// The prompts' key line.
 pub(super) fn hints(pad: bool) -> &'static str {
     if pad {
-        "[A] ANSWER   D-PAD LEFT/RIGHT CHOOSE   [B] BACK"
+        c2_core::text::tr(c2_core::text::Key::DhcOsAAnswerDPadLeftRightChooseBB)
     } else {
-        "LEFT/RIGHT CHOOSE   ENTER ANSWER   Y / N   ESC BACK"
+        c2_core::text::tr(c2_core::text::Key::DhcOsLeftRightChooseEnterAnswerYNE)
     }
 }
 

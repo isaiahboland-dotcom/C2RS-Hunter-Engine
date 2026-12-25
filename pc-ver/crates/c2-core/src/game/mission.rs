@@ -235,11 +235,15 @@ impl Hunt {
         }
         match result {
             Some(MissionResult::Complete(_)) => {
-                out.push(GameEvent::Message("Mission complete".into()));
+                out.push(GameEvent::Message(
+                    crate::text::tr(crate::text::Key::MissionsMissionComplete).into(),
+                ));
                 self.leave_alive();
             }
             Some(MissionResult::Failed(Fail::TimeUp)) => {
-                out.push(GameEvent::Message("Time is up".into()));
+                out.push(GameEvent::Message(
+                    crate::text::tr(crate::text::Key::MissionsTimeIsUp).into(),
+                ));
                 self.outcome = Some(super::Outcome::Died);
             }
             _ => {}

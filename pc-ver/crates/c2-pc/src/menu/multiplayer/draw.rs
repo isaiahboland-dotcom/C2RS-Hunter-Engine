@@ -12,9 +12,14 @@ impl Menu {
             130.0,
             14.0,
             if dhc { palette::HI() } else { SAND },
-            "LAN SESSIONS",
+            c2_core::text::tr(c2_core::text::Key::MultiplayerLanSessions),
         );
-        self.mp_button(out, MP_REFRESH_RECT, "REFRESH", false);
+        self.mp_button(
+            out,
+            MP_REFRESH_RECT,
+            c2_core::text::tr(c2_core::text::Key::MultiplayerRefresh),
+            false,
+        );
         for (i, entry) in self.mp.discovered.iter().take(6).enumerate() {
             let r = (60.0, 160.0 + i as f32 * 34.0, 680.0, 30.0);
             let selected = self.mp.selected_lan == Some(i) || inside(self.cursor, r);
@@ -45,11 +50,20 @@ impl Menu {
                 );
             }
             let label = match &entry.info {
-                Some(info) => format!(
-                    "{}  |  {}  |  {}/{}  |  {}",
-                    info.session_name, info.map_id, info.players, info.max_players, info.game_id
+                Some(info) => c2_core::text::trf(
+                    c2_core::text::Key::MultiplayerText,
+                    &[
+                        &info.session_name,
+                        &info.map_id,
+                        &info.players,
+                        &info.max_players,
+                        &info.game_id,
+                    ],
                 ),
-                None => format!("Incompatible host (protocol {})", entry.protocol),
+                None => c2_core::text::trf(
+                    c2_core::text::Key::MultiplayerIncompatibleHostProtocol,
+                    &[&entry.protocol],
+                ),
             };
             let text_col = if dhc {
                 if selected {
@@ -69,50 +83,65 @@ impl Menu {
                 176.0,
                 14.0,
                 if dhc { palette::LO() } else { DIM },
-                "No LAN hosts found yet.",
+                c2_core::text::tr(c2_core::text::Key::MultiplayerNoLanHostsFoundYet),
             );
         }
         self.mp_field(
             out,
             MP_ADDR_RECT,
-            "ADDRESS",
+            c2_core::text::tr(c2_core::text::Key::MultiplayerAddress),
             &self.mp.join_addr,
             self.mp.field == Some(MpField::JoinAddr),
         );
         self.mp_field(
             out,
             MP_PASS_RECT,
-            "PASSWORD",
+            c2_core::text::tr(c2_core::text::Key::MultiplayerPassword),
             &self.mp.password,
             self.mp.field == Some(MpField::Password),
         );
-        self.mp_button(out, MP_JOIN_BTN, "JOIN HUNT", false);
-        self.mp_button(out, MP_OBSERVE_BTN, "OBSERVE", false);
+        self.mp_button(
+            out,
+            MP_JOIN_BTN,
+            c2_core::text::tr(c2_core::text::Key::MultiplayerJoinHunt),
+            false,
+        );
+        self.mp_button(
+            out,
+            MP_OBSERVE_BTN,
+            c2_core::text::tr(c2_core::text::Key::MultiplayerObserve),
+            false,
+        );
     }
 
     pub(super) fn draw_mp_host(&self, out: &mut Vec<Sprite>) {
         self.mp_field(
             out,
             MP_SESSION_RECT,
-            "SESSION NAME",
+            c2_core::text::tr(c2_core::text::Key::MultiplayerSessionName),
             &self.mp.session_name,
             self.mp.field == Some(MpField::SessionName),
         );
         self.mp_field(
             out,
             MP_PORT_RECT,
-            "UDP PORT",
+            c2_core::text::tr(c2_core::text::Key::MultiplayerUdpPort),
             &self.mp.port_text,
             self.mp.field == Some(MpField::Port),
         );
         self.mp_field(
             out,
             MP_PASS_RECT,
-            "PASSWORD",
+            c2_core::text::tr(c2_core::text::Key::MultiplayerPassword),
             &self.mp.password,
             self.mp.field == Some(MpField::Password),
         );
-        self.mp_button(out, MP_START_HOST_BTN, "START HOST", false);
+        self.mp_button(
+            out,
+            MP_START_HOST_BTN,
+            c2_core::text::tr(c2_core::text::Key::MultiplayerStartHost),
+            false,
+        );
     }
 
     pub(super) fn draw_mp_lobby(&self, out: &mut Vec<Sprite>) {
@@ -124,7 +153,7 @@ impl Menu {
             124.0,
             16.0,
             if dhc { palette::HI() } else { SAND },
-            "SESSION LOBBY",
+            c2_core::text::tr(c2_core::text::Key::MultiplayerSessionLobby),
         );
 
         let roster = self.lobby_roster();
@@ -140,7 +169,7 @@ impl Menu {
             MP_ROSTER_RECT.1 + 10.0,
             12.0,
             header_col,
-            &format!("HUNTERS ({})", roster.len()),
+            &c2_core::text::trf(c2_core::text::Key::MultiplayerHunters, &[&roster.len()]),
         );
         let max_scroll = roster.len().saturating_sub(MP_ROSTER_VISIBLE_ROWS);
         if max_scroll > 0 {
@@ -207,7 +236,11 @@ impl Menu {
             .enumerate()
         {
             let y = MP_ROSTER_RECT.1 + 36.0 + i as f32 * MP_ROSTER_ROW_H;
-            let badge = if *is_ready { "[READY]" } else { "[...]" };
+            let badge = if *is_ready {
+                c2_core::text::tr(c2_core::text::Key::MultiplayerReady)
+            } else {
+                c2_core::text::tr(c2_core::text::Key::MultiplayerText2)
+            };
             let badge_w = self.text_width(12.0, badge);
             let badge_x = MP_ROSTER_RECT.0 + MP_ROSTER_RECT.2 - 14.0 - badge_w;
             let badge_col = if *is_ready {
@@ -268,23 +301,30 @@ impl Menu {
         self.mp_field(
             out,
             MP_CHAT_INPUT_RECT,
-            "CHAT",
+            c2_core::text::tr(c2_core::text::Key::MultiplayerChat),
             &self.mp.chat_input,
             self.mp.field == Some(MpField::Chat),
         );
         let action_label = match &self.mp.session {
-            Some(LobbySession::Host(_)) => "START HUNT",
+            Some(LobbySession::Host(_)) => {
+                c2_core::text::tr(c2_core::text::Key::MultiplayerStartHunt)
+            }
             Some(LobbySession::Hunter(_)) => {
                 if self.mp.ready {
-                    "READY (ON)"
+                    c2_core::text::tr(c2_core::text::Key::MultiplayerReadyOn)
                 } else {
-                    "READY"
+                    c2_core::text::tr(c2_core::text::Key::MultiplayerReady2)
                 }
             }
-            _ => "WAITING",
+            _ => c2_core::text::tr(c2_core::text::Key::MultiplayerWaiting),
         };
         self.mp_button(out, MP_ACTION_BTN, action_label, self.mp.ready);
-        self.mp_button(out, MP_LEAVE_BTN, "LEAVE", false);
+        self.mp_button(
+            out,
+            MP_LEAVE_BTN,
+            c2_core::text::tr(c2_core::text::Key::MultiplayerLeave),
+            false,
+        );
     }
 
     pub(super) fn mp_button(&self, out: &mut Vec<Sprite>, r: Rect, label: &str, active: bool) {

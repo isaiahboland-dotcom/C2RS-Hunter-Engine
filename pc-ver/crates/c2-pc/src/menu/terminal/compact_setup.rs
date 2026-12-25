@@ -5,7 +5,7 @@
 
 use c2_core::dhc::terminal::Terminal;
 
-use super::draw::{item_status, PX, TIMES};
+use super::draw::{item_status, times, PX};
 use super::palette::*;
 use super::*;
 
@@ -26,7 +26,7 @@ impl Menu {
             let pic = self.columns[ti].pics.get(ci).copied().flatten();
             self.term_picture(out, pic, (x, d.1 + 8.0, w, 148.0));
             let it = &t.cat.list(t.tab)[focus];
-            let price = format!("{} PTS", it.price);
+            let price = c2_core::text::trf(c2_core::text::Key::DhcOsPts, &[&it.price]);
             let pw = self.text_width(PX, &price);
             let name = it.name.to_uppercase();
             self.term_text(out, x, d.1 + 164.0, PX, HI(), &name, w - pw - 12.0);
@@ -36,9 +36,24 @@ impl Menu {
         }
         self.draw_compact_account(out, t, d);
         for (r, label, value, on) in [
-            (g.time(), "TIME", TIMES[t.time.min(2)], false),
-            (g.tranq(), "TRANQ", on_off(t.tranq), t.tranq),
-            (g.observer(), "OBSERVER", on_off(t.observer), t.observer),
+            (
+                g.time(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsTime2),
+                times()[t.time.min(2)],
+                false,
+            ),
+            (
+                g.tranq(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsTranq),
+                on_off(t.tranq),
+                t.tranq,
+            ),
+            (
+                g.observer(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsObserver),
+                on_off(t.observer),
+                t.observer,
+            ),
         ] {
             let hover = inside(self.cursor, r);
             self.term_box(out, r, PANEL(), if hover { HI() } else { LINE() });
@@ -58,9 +73,9 @@ impl Menu {
         };
         self.term_box(out, r, fill, line);
         let label = if self.pad_used {
-            "[START] DEPLOY"
+            c2_core::text::tr(c2_core::text::Key::DhcOsStartDeploy)
         } else {
-            "DEPLOY"
+            c2_core::text::tr(c2_core::text::Key::DhcOsDeploy)
         };
         let w = self.text_width(PX, label);
         self.text(
@@ -79,16 +94,26 @@ impl Menu {
         let (x, w) = (d.0, d.2);
         let y = d.1 + d.3 + 8.0;
         let left = t.remaining();
-        let line = format!("BALANCE {left} OF {}", t.score);
+        let line = c2_core::text::trf(c2_core::text::Key::DhcOsBalanceOf, &[&left, &t.score]);
         let c = if left < 0 { RED() } else { MD() };
         self.term_text(out, x, y, PX, c, &line, w);
         let (line, c) = match t.notice {
             Some(n) => (format!("! {}", n.text()), AMBER()),
             None => {
                 let k = t.earnings();
-                let hard = if t.hardcore { "HARDCORE  " } else { "" };
+                let hard = if t.hardcore {
+                    c2_core::text::tr(c2_core::text::Key::DhcOsHardcore)
+                } else {
+                    ""
+                };
                 let c = if k < 1.0 || t.hardcore { AMBER() } else { MD() };
-                (format!("{hard}EARNINGS x{k:.2}"), c)
+                (
+                    c2_core::text::trf(
+                        c2_core::text::Key::DhcOsEarningsX2,
+                        &[&hard, &format_args!("{k:.2}")],
+                    ),
+                    c,
+                )
             }
         };
         self.term_text(out, x, y + 26.0, PX, c, &line, w);
@@ -97,8 +122,8 @@ impl Menu {
 
 fn on_off(on: bool) -> &'static str {
     if on {
-        "ON"
+        c2_core::text::tr(c2_core::text::Key::DhcOsOn)
     } else {
-        "OFF"
+        c2_core::text::tr(c2_core::text::Key::DhcOsOff)
     }
 }

@@ -30,9 +30,15 @@ impl Menu {
             return v;
         }
         if self.classic_survival {
-            v.push((SurvivalKind::Classic, "CLASSIC"));
+            v.push((
+                SurvivalKind::Classic,
+                c2_core::text::tr(c2_core::text::Key::SurvivalClassic),
+            ));
         }
-        v.push((SurvivalKind::Modded, "MODDED"));
+        v.push((
+            SurvivalKind::Modded,
+            c2_core::text::tr(c2_core::text::Key::SurvivalModded),
+        ));
         v
     }
 
@@ -42,12 +48,13 @@ impl Menu {
     pub(super) fn start_survival(&mut self, kind: SurvivalKind) -> Option<Setup> {
         let stems: Vec<&str> = self.areas.iter().map(|a| a.0.as_str()).collect();
         let Some(area) = c2_core::game::survival_area(&stems, self.classic_survival) else {
-            self.message = Some("Survival needs an area".into());
+            self.message = Some(c2_core::text::tr(c2_core::text::Key::SurvivalErrArea).into());
             return None;
         };
         let named: Vec<(&str, &str)> = self.weapons.iter().map(|w| (w.name.as_str(), "")).collect();
         let Some(shotgun) = c2_core::game::survival_weapon(&named) else {
-            self.message = Some("Survival needs a weapon".into());
+            self.message =
+                Some(c2_core::text::tr(c2_core::text::Key::SurvivalSurvivalNeedsAWeapon).into());
             return None;
         };
         self.area = area;

@@ -397,24 +397,38 @@ impl Menu {
         // key and the status bar keeps only Back.
         let pad = self.pad_used;
         let hints = match (self.pc.hints != 0, prep.stage, pad) {
-            (true, _, true) => "[B] BACK",
-            (true, _, false) => "[ESC] BACK",
-            (false, Stage::World, true) => "[B] BACK   D-PAD BROWSE   [A]/[R] USE THIS WORLD",
+            (true, _, true) => c2_core::text::tr(c2_core::text::Key::DhcOsBBack),
+            (true, _, false) => c2_core::text::tr(c2_core::text::Key::DhcOsEscBack),
+            (false, Stage::World, true) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsBBackDPadBrowseARUseThisWor)
+            }
             (false, Stage::World, false) => {
-                "[ESC] BACK   LEFT/RIGHT or wheel BROWSE   ENTER USE THIS WORLD"
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscBackLeftRightOrWheelBrowse)
             }
-            (false, Stage::Map, true) => "[B] BACK   D-PAD BROWSE   [A]/[R] USE THIS MAP",
+            (false, Stage::Map, true) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsBBackDPadBrowseARUseThisMap)
+            }
             (false, Stage::Map, false) => {
-                "[ESC] BACK   LEFT/RIGHT or wheel BROWSE   ENTER USE THIS MAP"
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscBackLeftRightOrWheelBrowse2)
             }
-            (false, Stage::Gear, true) => "[B] BACK  [A] PICK  [X] TIME  [START] HUNT  [Y] OBSERVE",
+            (false, Stage::Gear, true) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsBBackAPickXTimeStartHuntYOb)
+            }
             (false, Stage::Gear, false) => {
-                "[ESC] BACK  UP/DOWN  ENTER PICK  T TIME  Q TRANQ  F HUNT  O OBSERVE"
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscBackUpDownEnterPickTTimeQ)
             }
-            (false, _, true) => "[B] BACK   D-PAD BROWSE   [A] ADD   [R] NEXT",
-            (false, _, false) => "[ESC] BACK   LEFT/RIGHT BROWSE   SPACE ADD   ENTER NEXT",
+            (false, _, true) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsBBackDPadBrowseAAddRNext)
+            }
+            (false, _, false) => {
+                c2_core::text::tr(c2_core::text::Key::DhcOsEscBackLeftRightBrowseSpaceAdd)
+            }
         };
-        self.term_status(out, hints, &format!("POINTS LEFT {}", t.remaining()));
+        self.term_status(
+            out,
+            hints,
+            &c2_core::text::trf(c2_core::text::Key::DhcOsPointsLeft, &[&t.remaining()]),
+        );
     }
 
     /// Where each stage's name sits in the trail along the top, beside the
@@ -425,7 +439,7 @@ impl Menu {
         prep: &Prep,
         g: Geom,
     ) -> Vec<(Stage, &'static str, f32, f32)> {
-        let corp = "DINOHUNT CORP // DHC-OS";
+        let corp = c2_core::text::tr(c2_core::text::Key::DhcOsDinohuntCorpDhcOs);
         // Compact: past the Back button at the top left (`term_frame`).
         let mut x = g.l + self.sized(self.text_width(PX, corp) + 24.0, 144.0);
         let worlds = !prep.groups(t).is_empty();
@@ -435,11 +449,11 @@ impl Menu {
                 continue;
             }
             let label = match s {
-                Stage::World => "WORLD",
-                Stage::Map => "MAP",
-                Stage::Dinos => "DINOSAURS",
-                Stage::Guns => "GUNS",
-                Stage::Gear => "EQUIPMENT",
+                Stage::World => c2_core::text::tr(c2_core::text::Key::DhcOsWorld),
+                Stage::Map => c2_core::text::tr(c2_core::text::Key::DhcOsMap),
+                Stage::Dinos => c2_core::text::tr(c2_core::text::Key::DhcOsDinosaurs),
+                Stage::Guns => c2_core::text::tr(c2_core::text::Key::DhcOsGuns),
+                Stage::Gear => c2_core::text::tr(c2_core::text::Key::DhcOsEquipment),
             };
             let w = self.text_width(SMALL, label);
             out.push((s, label, x, w));
@@ -488,7 +502,7 @@ impl Menu {
                 self.text(out, ax, 14.0, SMALL, FAINT(), ">");
             }
         }
-        let total = format!("TOTAL POINTS: {}", t.score);
+        let total = c2_core::text::trf(c2_core::text::Key::DhcOsTotalPoints, &[&t.score]);
         let w = self.text_width(PX, &total);
         self.text(out, g.right() - w, 46.0, PX, YELLOW(), &total);
     }
@@ -559,7 +573,7 @@ impl Menu {
             &head,
         );
         if n == 0 {
-            let s = "NOTHING ON FILE";
+            let s = c2_core::text::tr(c2_core::text::Key::DhcOsNothingOnFile);
             self.text(
                 out,
                 x - self.text_width(SMALL, s) / 2.0,
@@ -595,18 +609,24 @@ impl Menu {
             c.2 - 20.0,
         );
         let tag = if !t.affordable(tab, h) && tab != Tab::Gear {
-            ("NOT ENOUGH POINTS", RED())
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsNotEnoughPoints),
+                RED(),
+            )
         } else if t.picked(tab, h) {
             (
                 match stage {
-                    Stage::Map => "IN YOUR LOADOUT",
-                    Stage::Dinos => "ADDED TO YOUR HUNT",
-                    _ => "ADDED TO YOUR LOADOUT",
+                    Stage::Map => c2_core::text::tr(c2_core::text::Key::DhcOsInYourLoadout),
+                    Stage::Dinos => c2_core::text::tr(c2_core::text::Key::DhcOsAddedToYourHunt),
+                    _ => c2_core::text::tr(c2_core::text::Key::DhcOsAddedToYourLoadout),
                 },
                 HI(),
             )
         } else if v.previews_building(stage, h) {
-            ("RENDERING SURVEY...", LO())
+            (
+                c2_core::text::tr(c2_core::text::Key::DhcOsRenderingSurvey),
+                LO(),
+            )
         } else {
             ("", LO())
         };
@@ -672,9 +692,9 @@ impl Menu {
         self.term_panel(out, r);
         let (x, w) = (r.0 + 10.0, r.2 - 20.0);
         let head = if self.ui.finger {
-            "HOLD x: REMOVE"
+            c2_core::text::tr(c2_core::text::Key::DhcOsHoldXRemove)
         } else {
-            "LOADOUT RECORD"
+            c2_core::text::tr(c2_core::text::Key::DhcOsLoadoutRecord)
         };
         self.text(out, x, r.1 + 8.0, SMALL, LO(), head);
         let world = record_world(v);
@@ -687,8 +707,22 @@ impl Menu {
                 }
                 Line::Rule => self.fill(out, (x, line.y, w, 1.0), LINE()),
                 Line::Head(h) => self.text(out, x, line.y, SMALL, LO(), h),
-                Line::Pending => self.text(out, x, line.y, SMALL, FAINT(), "Pending"),
-                Line::More(n) => self.text(out, x, line.y, SMALL, LO(), &format!("+{n} MORE")),
+                Line::Pending => self.text(
+                    out,
+                    x,
+                    line.y,
+                    SMALL,
+                    FAINT(),
+                    c2_core::text::tr(c2_core::text::Key::DhcOsPending),
+                ),
+                Line::More(n) => self.text(
+                    out,
+                    x,
+                    line.y,
+                    SMALL,
+                    LO(),
+                    &c2_core::text::trf(c2_core::text::Key::DhcOsMore, &[&n]),
+                ),
                 Line::Name(tab, i, colour) => {
                     let (mut tx, mut tw) = (x, w);
                     if removable(tab) {
@@ -757,7 +791,10 @@ fn record_world(v: &TermView) -> Option<(String, [f32; 4])> {
     }
     Some(match v.prep.world.and_then(|w| groups.get(w)) {
         Some(g) => (g.name.clone(), world_colour(g.color, 1.0)),
-        None => ("Pending".into(), FAINT()),
+        None => (
+            c2_core::text::tr(c2_core::text::Key::DhcOsPending).into(),
+            FAINT(),
+        ),
     })
 }
 
@@ -774,7 +811,7 @@ fn record_lines(t: &Terminal, r: Rect, world: Option<&(String, [f32; 4])>) -> Ve
     if world.is_some() {
         lines.push(RecordLine {
             y,
-            kind: Line::Head("WORLD"),
+            kind: Line::Head(c2_core::text::tr(c2_core::text::Key::DhcOsWorld)),
         });
         y += ROW;
         lines.push(RecordLine {
@@ -789,10 +826,26 @@ fn record_lines(t: &Terminal, r: Rect, world: Option<&(String, [f32; 4])>) -> Ve
         y += 8.0;
     }
     let sections: [(&'static str, Tab, [f32; 4]); 4] = [
-        ("MAP", Tab::Area, WHITE()),
-        ("DINOSAURS", Tab::Targets, DINO()),
-        ("GUNS", Tab::Arms, WHITE()),
-        ("EQUIPMENT", Tab::Gear, MD()),
+        (
+            c2_core::text::tr(c2_core::text::Key::DhcOsMap),
+            Tab::Area,
+            WHITE(),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::DhcOsDinosaurs),
+            Tab::Targets,
+            DINO(),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::DhcOsGuns),
+            Tab::Arms,
+            WHITE(),
+        ),
+        (
+            c2_core::text::tr(c2_core::text::Key::DhcOsEquipment),
+            Tab::Gear,
+            MD(),
+        ),
     ];
     let bottom = r.1 + r.3 - 8.0;
     for (k, (head, tab, colour)) in sections.into_iter().enumerate() {

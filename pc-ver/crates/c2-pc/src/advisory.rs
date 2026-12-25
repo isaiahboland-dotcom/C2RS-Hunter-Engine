@@ -15,12 +15,17 @@ use crate::input::Input;
 use crate::scene::{MakeScene, Scene};
 
 /// What the advisory says.
-pub const TEXT: &str = "Some users may find the PC menu awkward on touch screens. \
-For a smoother touch experience, use the Android menu or DHC OS. \
-Controller support is enabled and can make the game easier to play.";
+pub fn text() -> &'static str {
+    c2_core::text::tr(c2_core::text::Key::NoticesSomeUsersMayFindThePcMenu)
+}
 
-const OK: &str = "OK";
-const HIDE: &str = "Don't show again";
+fn ok_label() -> &'static str {
+    c2_core::text::tr(c2_core::text::Key::NoticesOk)
+}
+
+fn hide_label() -> &'static str {
+    c2_core::text::tr(c2_core::text::Key::NoticesDonTShowAgain)
+}
 
 /// What a frame's input decided.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -162,11 +167,15 @@ impl Scene for Advisory {
         let margin = w * 0.08;
         let mut sprites: Vec<Sprite> = Vec::new();
         let mut y = h * 0.1;
-        for line in crate::notice::wrap(&self.hud, TEXT, px, w - 2.0 * margin) {
+        for line in crate::notice::wrap(&self.hud, text(), px, w - 2.0 * margin) {
             sprites.extend(self.hud.label(margin, y, px, [0.95, 0.9, 0.75, 1.0], &line));
             y += px * 1.5;
         }
-        for (i, (r, name)) in buttons(w, h, px).iter().zip([OK, HIDE]).enumerate() {
+        for (i, (r, name)) in buttons(w, h, px)
+            .iter()
+            .zip([ok_label(), hide_label()])
+            .enumerate()
+        {
             let on = i == self.focus;
             let fill = if on {
                 [0.35, 0.3, 0.1, 0.95]
@@ -256,7 +265,7 @@ mod tests {
 
     #[test]
     fn the_text_is_the_agreed_wording() {
-        assert!(TEXT.starts_with("Some users may find the PC menu awkward on touch screens."));
-        assert!(TEXT.ends_with("easier to play."));
+        assert!(text().starts_with("The PC menu is built for mouse and keyboard."));
+        assert!(text().ends_with("Controllers are also supported."));
     }
 }

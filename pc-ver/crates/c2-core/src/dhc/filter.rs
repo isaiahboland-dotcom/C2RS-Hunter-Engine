@@ -31,10 +31,10 @@ impl Kind {
 
     pub fn label(self) -> &'static str {
         match self {
-            Kind::All => "ALL",
-            Kind::Dinosaurs => "DINOSAURS",
-            Kind::Aquatic => "AQUATIC",
-            Kind::Ambient => "AMBIENT",
+            Kind::All => crate::text::tr(crate::text::Key::DhcOsAll),
+            Kind::Dinosaurs => crate::text::tr(crate::text::Key::DhcOsDinosaurs),
+            Kind::Aquatic => crate::text::tr(crate::text::Key::DhcOsAquatic),
+            Kind::Ambient => crate::text::tr(crate::text::Key::DhcOsAmbient),
         }
     }
 }
@@ -59,9 +59,9 @@ impl Status {
 
     pub fn label(self) -> &'static str {
         match self {
-            Status::All => "ALL",
-            Status::Found => "FOUND",
-            Status::NotFound => "NOT FOUND",
+            Status::All => crate::text::tr(crate::text::Key::DhcOsAll),
+            Status::Found => crate::text::tr(crate::text::Key::DhcOsFound),
+            Status::NotFound => crate::text::tr(crate::text::Key::DhcOsNotFound),
         }
     }
 }

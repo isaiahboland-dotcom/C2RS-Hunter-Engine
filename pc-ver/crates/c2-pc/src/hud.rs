@@ -36,7 +36,7 @@ pub struct Hud {
     /// The same atlas, linearly filtered (text at non-integer scales).
     font_smooth: Option<usize>,
     white: Option<usize>,
-    /// Per glyph (ASCII 32..128): first lit column and advance, for
+    /// Per glyph (codes 32..=255, see [`glyph_code`]): first lit column and advance, for
     /// proportional text.
     metrics: Vec<(u8, u8)>,
     /// Images added while on keep their pixels (`pixels`) until
@@ -74,17 +74,46 @@ impl Sprite {
     }
 }
 
-/// ASCII 32..=127 in a 16 x 6 grid of 8 x 8 cells.
+/// Character codes 32..=255 (ASCII and Latin-1) in a 16 x 14 grid of 8 x 8 cells.
 const FONT_COLS: u32 = 16;
-const FONT_ROWS: u32 = 6;
+const FONT_ROWS: u32 = 14;
+const FIRST_CODE: u32 = 32;
+const LAST_CODE: u32 = 255;
+
+/// The 8x8 bitmap of a character code (ASCII from `BASIC_LEGACY`, Latin-1 from
+/// `LATIN_LEGACY` by position, which the font8x8 Unicode table mislabels for
+/// U+00B3 and U+00B4), or `None` for a code the atlas leaves empty.
+pub(crate) fn glyph(code: u32) -> Option<[u8; 8]> {
+    use font8x8::legacy::{BASIC_LEGACY, LATIN_LEGACY};
+    match code {
+        32..=127 => BASIC_LEGACY.get(code as usize).copied(),
+        160..=255 => LATIN_LEGACY.get((code - 160) as usize).copied(),
+        _ => None,
+    }
+}
+
+/// The atlas code drawn for `c`: Latin-1 as it is, the usual typographic
+/// punctuation folded to ASCII, and anything else as `?`.
+pub(crate) fn glyph_code(c: char) -> u32 {
+    let folded = match c {
+        '\u{2013}' | '\u{2014}' => '-',
+        '\u{2018}' | '\u{2019}' => '\'',
+        '\u{201C}' | '\u{201D}' => '"',
+        '\u{2026}' => '.',
+        _ => c,
+    };
+    let code = folded as u32;
+    if (FIRST_CODE..=LAST_CODE).contains(&code) && glyph(code).is_some() {
+        code
+    } else {
+        u32::from(b'?')
+    }
+}
 
 fn font_metrics() -> Vec<(u8, u8)> {
-    use font8x8::{UnicodeFonts, BASIC_FONTS};
-    (32u32..128)
+    (FIRST_CODE..=LAST_CODE)
         .map(|code| {
-            let bits = char::from_u32(code)
-                .and_then(|c| BASIC_FONTS.get(c))
-                .map_or(0u8, |g| g.iter().fold(0, |m, b| m | b));
+            let bits = glyph(code).map_or(0u8, |g| g.iter().fold(0, |m, b| m | b));
             if bits == 0 {
                 return (0, 4);
             }
@@ -101,22 +130,24 @@ fn font_metrics() -> Vec<(u8, u8)> {
 pub(crate) fn measure(px: f32, text: &str) -> f32 {
     let metrics = font_metrics();
     text.chars()
-        .map(|c| f32::from(metrics[((c as u32).clamp(32, 127) - 32) as usize].1))
+        .map(|c| f32::from(metrics[(glyph_code(c) - FIRST_CODE) as usize].1))
         .sum::<f32>()
         * px
         / 8.0
 }
 
 fn font_atlas() -> Vec<u8> {
-    use font8x8::{UnicodeFonts, BASIC_FONTS};
     let (w, h) = (FONT_COLS * 8, FONT_ROWS * 8);
     let mut px = vec![0u8; (w * h * 4) as usize];
-    for code in 32u32..128 {
-        let Some(glyph) = char::from_u32(code).and_then(|c| BASIC_FONTS.get(c)) else {
+    for code in FIRST_CODE..=LAST_CODE {
+        let Some(bitmap) = glyph(code) else {
             continue;
         };
-        let (cx, cy) = ((code - 32) % FONT_COLS * 8, (code - 32) / FONT_COLS * 8);
-        for (row, bits) in glyph.iter().enumerate() {
+        let (cx, cy) = (
+            (code - FIRST_CODE) % FONT_COLS * 8,
+            (code - FIRST_CODE) / FONT_COLS * 8,
+        );
+        for (row, bits) in bitmap.iter().enumerate() {
             for col in 0..8 {
                 if bits & (1 << col) != 0 {
                     let i = (((cy + row as u32) * w + cx + col) * 4) as usize;
@@ -346,11 +377,14 @@ impl Hud {
         text.chars()
             .enumerate()
             .filter_map(|(i, c)| {
-                let code = c as u32;
-                if !(33..128).contains(&code) {
+                let code = glyph_code(c);
+                if code == FIRST_CODE {
                     return None;
                 }
-                let (col, row) = ((code - 32) % FONT_COLS, (code - 32) / FONT_COLS);
+                let (col, row) = (
+                    (code - FIRST_CODE) % FONT_COLS,
+                    (code - FIRST_CODE) / FONT_COLS,
+                );
                 let (u, v) = (col as f32 * cw, row as f32 * ch);
                 Some(Sprite {
                     uv: [u, v, u + cw, v + ch],
@@ -376,10 +410,13 @@ impl Hud {
         let mut out = Vec::new();
         let mut cx = x;
         for c in text.chars() {
-            let code = (c as u32).clamp(32, 127);
-            let (first, adv) = self.metrics[(code - 32) as usize];
-            if code > 32 {
-                let (col, row) = ((code - 32) % FONT_COLS, (code - 32) / FONT_COLS);
+            let code = glyph_code(c);
+            let (first, adv) = self.metrics[(code - FIRST_CODE) as usize];
+            if code > FIRST_CODE {
+                let (col, row) = (
+                    (code - FIRST_CODE) % FONT_COLS,
+                    (code - FIRST_CODE) / FONT_COLS,
+                );
                 let u = (col as f32 + f32::from(first) / 8.0) * cw;
                 let w = f32::from(adv - 1) / 8.0 * cw;
                 let v = row as f32 * ch;
@@ -398,7 +435,7 @@ impl Hud {
     /// Width of [`Hud::label`] text.
     pub fn label_width(&self, px: f32, text: &str) -> f32 {
         text.chars()
-            .map(|c| f32::from(self.metrics[((c as u32).clamp(32, 127) - 32) as usize].1))
+            .map(|c| f32::from(self.metrics[(glyph_code(c) - FIRST_CODE) as usize].1))
             .sum::<f32>()
             * px
             / 8.0
