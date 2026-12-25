@@ -11,17 +11,13 @@
 use crate::portable_math::FloatMath;
 
 use c2_formats::bits::Bits;
-use c2_formats::mission::{DinoPin, RosterFilter, WeaponLimit};
+use c2_formats::mission::{DinoPin, RosterFilter, WeaponLimit, AMBIENT_AI};
 
 use super::super::spawn_rules::species_named;
 use super::super::{Hunt, Weapons};
 use super::{same, MissionPlan};
 use crate::area::Area;
 use crate::CELL;
-
-/// The land ambient animals are the ones below this AI number (the
-/// original's `AI < 10`, as the herd placement counts them).
-const AMBIENT_AI: i32 = 10;
 
 /// Whether `roster` lets a wildlife animal called `name` live.
 fn roster_allows(roster: Option<&RosterFilter>, name: &str) -> bool {
