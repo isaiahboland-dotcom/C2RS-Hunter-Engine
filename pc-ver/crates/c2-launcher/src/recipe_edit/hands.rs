@@ -41,13 +41,15 @@ impl super::instance::Extras {
         game: &[PathBuf],
         folders: &std::collections::BTreeMap<String, PathBuf>,
         handle: &mut crate::jobs::Handle,
+        previews: &mut crate::setting_previews_ui::SettingPreviewUi,
+        mode: crate::Mode,
     ) {
         let (inst, _) = super::instance::instance(r, game, folders);
         let weapons = inst.and_then(|i| self.hands.get(&i, handle));
         let ids = weapons.as_deref().map(|w| present(w));
         let before = r.settings.hands.clone();
         let note = self.hands_note.clone();
-        match hands_panel(ui, r, ids.as_ref(), note.as_deref()) {
+        match hands_panel(ui, r, ids.as_ref(), note.as_deref(), previews, mode) {
             Action::Nothing => {}
             Action::Open(w) => self.hands_wanted = Some(w),
             Action::Import(source) => self.start_import(source, &r.settings.hands, ids.as_ref()),
@@ -195,9 +197,20 @@ fn hands_panel(
     r: &mut Recipe,
     present: Option<&BTreeSet<String>>,
     note: Option<&str>,
+    previews: &mut crate::setting_previews_ui::SettingPreviewUi,
+    mode: crate::Mode,
 ) -> Action {
     let mut action = Action::Nothing;
-    ui.label(RichText::new("Weapon hands").color(theme::sand()).strong());
+    ui.horizontal(|ui| {
+        ui.label(RichText::new("Weapon hands").color(theme::sand()).strong());
+        previews.info_bubble(
+            ui,
+            "settings.hands",
+            crate::setting_previews_ui::PreviewValue::Toggle(!r.settings.hands.is_empty()),
+            false,
+            mode,
+        );
+    });
     help(
         ui,
         "Which parts of each weapon model are the hunter's arms, hidden where the gun is shown \

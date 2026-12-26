@@ -235,10 +235,24 @@ impl Launcher {
     /// (the game's own menus do not offer it).
     fn rt_mode_ui(&mut self, ui: &mut egui::Ui) {
         use crate::game_cfg::{flag, rt_tier, set_flag, set_rt_tier, RT_MODE};
+        use crate::setting_previews_ui::PreviewValue;
+        if let Some(PreviewValue::Multi(tier)) = self.ui.previews.take_commit("overhauled_graphics")
+        {
+            if let Err(e) = set_rt_tier(tier) {
+                self.ui.note = Some((format!("Saving the game's settings: {e}"), theme::red()));
+            }
+        }
         panel(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("Overhauled graphics").color(theme::section()));
                 ui.label(RichText::new("Work in progress").color(theme::gold()));
+                self.ui.previews.info_bubble(
+                    ui,
+                    "overhauled_graphics",
+                    PreviewValue::Multi(rt_tier()),
+                    true,
+                    self.ui.mode,
+                );
             });
             ui.label(RichText::new(RT_MODE_WIP_WARNING).color(theme::gold()));
             let mut on = flag(RT_MODE);

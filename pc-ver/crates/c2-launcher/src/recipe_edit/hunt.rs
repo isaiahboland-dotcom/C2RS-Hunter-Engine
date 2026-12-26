@@ -81,9 +81,15 @@ impl Extras {
         game: &[PathBuf],
         folders: &BTreeMap<String, PathBuf>,
         handle: &mut crate::jobs::Handle,
+        previews: &mut crate::setting_previews_ui::SettingPreviewUi,
+        mode: crate::Mode,
     ) -> bool {
+        use crate::setting_previews_ui::PreviewValue;
         let mut h = r.settings.hunt.clone().unwrap_or_default();
         let before = h.clone();
+        if let Some(PreviewValue::Toggle(on)) = previews.take_commit("settings.hunt.enabled") {
+            h.enabled = on;
+        }
         ui.label(
             RichText::new("Hardcore hunt (experimental)")
                 .color(theme::sand())
@@ -102,7 +108,16 @@ impl Extras {
             "An opt-in ruleset for this instance's hunts. Each rule works on its own. \
              Hardcore survival is a different mode and is not changed.",
         );
-        ui.checkbox(&mut h.enabled, "Offer hardcore hunts");
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut h.enabled, "Offer hardcore hunts");
+            previews.info_bubble(
+                ui,
+                "settings.hunt.enabled",
+                PreviewValue::Toggle(h.enabled),
+                true,
+                mode,
+            );
+        });
         if h.enabled {
             ui.add_space(4.0);
             rules_ui(ui, &mut h);
