@@ -207,19 +207,43 @@ impl Copies<'_> {
 }
 
 /// Copies the folder `src` to `dst` as files of their own: a link's contents
-/// are copied, not the link. The number of files.
+/// are copied, not the link. A folder that `dst` is in, or a link to one, is
+/// refused: that copy would never end. The number of files.
 pub(crate) fn copy_tree(src: &Path, dst: &Path) -> Result<usize, String> {
     let at = |p: &Path, e: std::io::Error| format!("{}: {e}", p.display());
     let real = fs::canonicalize(src).map_err(|e| at(src, e))?;
-    let to = dst.parent().and_then(|p| fs::canonicalize(p).ok());
-    if to.is_some_and(|to| to.starts_with(&real)) {
-        return Err(format!("{} holds the copy itself", src.display()));
+    let copy = nearest_existing(dst).map_err(|e| at(dst, e))?;
+    if copy.starts_with(&real) {
+        return Err(holds_copy(src));
     }
-    copy_level(src, dst, &mut vec![real])
+    copy_level(src, dst, &copy, &mut vec![real])
 }
 
-/// `inside`: the real folders above, so a link back to one ends there.
-fn copy_level(src: &Path, dst: &Path, inside: &mut Vec<PathBuf>) -> Result<usize, String> {
+fn holds_copy(dir: &Path) -> String {
+    format!("{} holds the copy itself", dir.display())
+}
+
+/// The real path of `path`, or of the nearest folder above it that exists. A
+/// folder that exists holds `path` only if it holds this.
+fn nearest_existing(path: &Path) -> std::io::Result<PathBuf> {
+    let path = std::path::absolute(path)?;
+    let mut at = path.as_path();
+    loop {
+        match (fs::canonicalize(at), at.parent()) {
+            (Err(e), Some(up)) if e.kind() == std::io::ErrorKind::NotFound => at = up,
+            (found, _) => return found,
+        }
+    }
+}
+
+/// `copy`: the real folder the whole copy is made in. `inside`: the real
+/// folders above, so a link back to one ends there.
+fn copy_level(
+    src: &Path,
+    dst: &Path,
+    copy: &Path,
+    inside: &mut Vec<PathBuf>,
+) -> Result<usize, String> {
     let at = |p: &Path, e: std::io::Error| format!("{}: {e}", p.display());
     fs::create_dir_all(dst).map_err(|e| at(dst, e))?;
     let mut copied = 0;
@@ -237,8 +261,11 @@ fn copy_level(src: &Path, dst: &Path, inside: &mut Vec<PathBuf>) -> Result<usize
             if inside.contains(&real) {
                 return Err(format!("{} links to a folder it is in", from.display()));
             }
+            if copy.starts_with(&real) {
+                return Err(holds_copy(&from));
+            }
             inside.push(real);
-            copied += copy_level(&from, &to, inside)?;
+            copied += copy_level(&from, &to, copy, inside)?;
             inside.pop();
         } else if meta.is_file() {
             fs::copy(&from, &to).map_err(|e| at(&from, e))?;
@@ -471,6 +498,52 @@ mod tests {
         assert!(make(req, |_| {}).is_err());
         assert_eq!(text(&left), "another hunter");
         assert!(!clone_dir(&data, "r-backup").exists());
+    }
+
+    /// `make` refuses `req` for a folder the copy would be made in, and
+    /// leaves nothing.
+    fn refused_as_holding_the_copy(req: Request) {
+        let (data, to) = (req.data.clone(), req.to.clone());
+        let saves = c2_core::user_data::instance_dir(&data, "r-backup");
+        let error = make(req, |_| {}).err().unwrap();
+        assert!(error.ends_with("holds the copy itself"), "{error}");
+        assert_eq!(fs::read_dir(clones(&data)).unwrap().count(), 0);
+        assert!(!to.exists() && !saves.exists());
+    }
+
+    #[test]
+    fn a_folder_that_holds_the_data_folder_is_refused() {
+        // The game, then a mod, with the data folder somewhere below it.
+        let t = Temp::new();
+        let mut req = request(&t.0);
+        req.used.game = Some(t.0.clone());
+        refused_as_holding_the_copy(req);
+        let mut req = request(&t.0);
+        req.used.folders.insert("all".into(), req.data.clone());
+        refused_as_holding_the_copy(req);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_to_the_data_folder_is_refused() {
+        let t = Temp::new();
+        let req = request(&t.0);
+        std::os::unix::fs::symlink(&req.data, t.0.join("game/HUNTDAT/data")).unwrap();
+        refused_as_holding_the_copy(req);
+    }
+
+    #[test]
+    fn a_folder_is_not_copied_into_itself() {
+        let t = Temp::new();
+        put(&t.0.join("src/A.CAR"), "a");
+        let src = t.0.join("src");
+        for to in ["src", "src/copy", "src/not/made/yet"] {
+            assert!(copy_tree(&src, &t.0.join(to)).is_err(), "{to}");
+        }
+        assert_eq!(all(&src), [(src.join("A.CAR"), "a".to_string())]);
+        assert_eq!(fs::read_dir(&src).unwrap().count(), 1);
+        // One beside it, whose name only starts the same, is no part of it.
+        assert_eq!(copy_tree(&src, &t.0.join("src2/not/yet")), Ok(1));
     }
 
     #[cfg(unix)]
