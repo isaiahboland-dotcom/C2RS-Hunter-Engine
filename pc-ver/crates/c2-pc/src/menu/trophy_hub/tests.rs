@@ -187,47 +187,49 @@ fn advanced_carousel_geometry_clips_neighbors_and_centers_active() {
         assert!(ag.item(-2.0).is_none());
         assert!(ag.item(2.0).is_none());
 
-        // The panel's controls stay on the panel, above the compact status bar.
+        // The panel's list stays on the panel.
         for r in [
             ag.dino_row(ADV_DINO_VISIBLE_ROWS - 1),
             ag.dino_down(),
-            ag.view_btn(),
-            ag.edit_btn(),
-            ag.rename_btn(false),
-            ag.rename_btn(true),
-            ag.delete_btn(),
-            ag.dino_move(),
-            ag.dino_archive(),
-            ag.dino_delete(),
-            ag.arch_move(),
-            ag.arch_swap(),
-            ag.arch_delete(),
+            ag.pick_hint(),
         ] {
             assert!(r.0 >= info.0 && r.0 + r.2 <= info.0 + info.2, "{r:?}");
             assert!(r.1 >= info.1 && r.1 + r.3 <= info.1 + info.3, "{r:?}");
         }
-        assert!(info.1 + info.3 <= g.sized(true).status_y());
 
-        // The buttons fill from one margin off the panel's right edge.
-        let right = info.0 + info.2 - 14.0;
-        for r in [
-            ag.edit_btn(),
-            ag.delete_btn(),
-            ag.rename_btn(false),
-            ag.dino_move(),
-            ag.dino_delete(),
-            ag.arch_move(),
-            ag.arch_delete(),
+        // The buttons' strip is under both panels and above the status bar.
+        let strip = ag.strip;
+        assert!(c.1 + c.3 < strip.1 && info.1 + info.3 < strip.1);
+        assert!(strip.1 + strip.3 <= g.sized(true).status_y());
+
+        // Each set is one row, filled leftwards from the hunt menu's corner.
+        let (bar, main) = g.hunt_bar();
+        assert_eq!((strip.0, strip.1, strip.2), (bar.0, bar.1, bar.2));
+        for row in [
+            vec![
+                ag.view_btn(true),
+                ag.edit_btn(true),
+                ag.rename_btn(true),
+                ag.delete_btn(),
+            ],
+            vec![ag.view_btn(false), ag.edit_btn(false), ag.rename_btn(false)],
+            vec![ag.dino_move(), ag.dino_archive(), ag.dino_delete()],
+            vec![ag.arch_move(), ag.arch_swap(), ag.arch_delete()],
         ] {
-            assert!((r.0 + r.2 - right).abs() < 1e-3, "{r:?}");
+            let end = row[row.len() - 1];
+            assert!((end.0 + end.2 - (main.0 + main.2)).abs() < 1e-3, "{end:?}");
+            for r in &row {
+                assert_eq!((r.1, r.3), (main.1, 32.0), "{r:?}");
+                assert!(r.0 >= strip.0 && r.1 + r.3 <= strip.1 + strip.3, "{r:?}");
+            }
+            for pair in row.windows(2) {
+                assert!((pair[1].0 - (pair[0].0 + pair[0].2) - 8.0).abs() < 1e-3);
+            }
         }
-        assert!(ag.view_btn().0 + ag.view_btn().2 < ag.edit_btn().0);
-        assert!(ag.rename_btn(true).0 + ag.rename_btn(true).2 < ag.delete_btn().0);
-        assert!(ag.arch_swap().0 + ag.arch_swap().2 < ag.arch_delete().0);
-        // Edit mode's rows sit below the list and don't overlap.
-        let list = ag.dino_row(ADV_DINO_VISIBLE_ROWS - 1);
-        assert!(list.1 + list.3 <= ag.dino_move().1);
-        assert!(ag.dino_move().1 + ag.dino_move().3 <= ag.dino_archive().1);
-        assert!(ag.dino_archive().1 + ag.dino_archive().3 <= ag.dino_delete().1);
+        assert_eq!(ag.view_btn(true).2, 121.0);
+        assert_eq!((ag.dino_move().2, ag.arch_move().2), (250.0, 250.0));
+
+        // The chevrons stay where they were.
+        assert_eq!((ag.prev().1, ag.next().1), (263.0, 263.0));
     }
 }

@@ -128,6 +128,13 @@ impl Geom {
         (self.l - 4.0, y, self.w + 8.0, 1.0)
     }
 
+    /// The hunt menu's bottom bar and its bottom-right main button, for
+    /// other screens that put their buttons there too.
+    pub(in crate::menu) fn hunt_bar(self) -> (Rect, Rect) {
+        let pg = super::prep_draw::PrepGeom::new(self);
+        (pg.bottom, pg.button(c2_core::dhc::prep::Stage::Map))
+    }
+
     pub(in crate::menu) fn back(self) -> Rect {
         self.pick(
             (self.l - 4.0, 572.0, 120.0, 22.0),

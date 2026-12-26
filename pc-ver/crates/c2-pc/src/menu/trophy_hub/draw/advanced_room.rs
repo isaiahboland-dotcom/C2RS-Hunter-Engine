@@ -175,7 +175,7 @@ impl Menu {
         if selected.is_none() {
             if featured.is_some() {
                 let msg = tr(Key::TrophyArchivePickDino);
-                let r = ag.dino_archive();
+                let r = ag.pick_hint();
                 self.text_centred(out, r, r.1 + 9.0, 12.0, theme.dim, msg);
             }
             return;

@@ -231,7 +231,7 @@ impl Menu {
         self.hub_button(
             out,
             theme,
-            ag.view_btn(),
+            ag.view_btn(can_delete),
             tr(Key::TrophyArchiveView),
             true,
             false,
@@ -239,7 +239,7 @@ impl Menu {
         self.hub_button(
             out,
             theme,
-            ag.edit_btn(),
+            ag.edit_btn(can_delete),
             tr(Key::TrophyArchiveEdit),
             false,
             false,
@@ -264,11 +264,13 @@ impl Menu {
         }
     }
 
-    /// The panels, as the hunt menu draws its survey: borderless.
+    /// The panels and the button strip, as the hunt menu draws its survey:
+    /// borderless.
     pub(super) fn draw_adv_panels(&self, out: &mut Vec<Sprite>, ag: AdvGeom) {
         self.term_panel(out, ag.carousel);
         self.fill(out, ag.info, palette::BG());
         self.term_panel(out, ag.info);
+        self.term_panel(out, ag.strip);
     }
 
     /// `t` centred on `r`'s width at `y`, cut to it.
