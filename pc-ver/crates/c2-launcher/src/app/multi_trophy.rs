@@ -250,7 +250,10 @@ impl Prompt {
         ui.label(tr(note));
         ui.add_space(4.0);
         ui.label(tr(advice));
-        if !phone {
+        if phone {
+            ui.add_space(4.0);
+            ui.label(tr(Key::TrophyArchiveLauncherBackupStorage));
+        } else {
             ui.add_space(6.0);
             save_location_ui(ui, &self.id);
         }
