@@ -19,6 +19,15 @@ impl Launcher {
         self.launch_game(false);
     }
 
+    /// The game program the instance at `path` plays with: a backup clone
+    /// has its own, unless it was removed.
+    pub(super) fn engine_of(&self, path: &Path) -> Option<PathBuf> {
+        let own = self.cfg.instance_engines.get(path);
+        own.filter(|program| program.is_file())
+            .cloned()
+            .or_else(|| find_tool("c2-pc", self.cfg.tools.as_deref()))
+    }
+
     /// Starts the game; `classic`: as Play Vanilla (`--classic`).
     pub(super) fn launch_game(&mut self, classic: bool) {
         if !self.can_start_operation() {
@@ -35,13 +44,8 @@ impl Launcher {
             self.start_on_phone(Some(self.game_args(classic)));
             return;
         }
-        // A backup clone has its own, unless it was removed.
-        let own = self
-            .active_recipe()
-            .and_then(|r| self.cfg.instance_engines.get(&r.path))
-            .filter(|program| program.is_file())
-            .cloned();
-        let Some(pc) = own.or_else(|| find_tool("c2-pc", self.cfg.tools.as_deref())) else {
+        let engine = self.active_recipe().and_then(|r| self.engine_of(&r.path));
+        let Some(pc) = engine else {
             self.ui.note = Some((
                 "c2-pc not found: set the tools folder in Settings.".into(),
                 theme::red(),
