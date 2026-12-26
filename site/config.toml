@@ -39,7 +39,7 @@ docs = [
 ]
 # Recipes shown on the home page, in this order (slugs, i.e. recipe file names without .toml).
 # A slug that is no longer committed is skipped. Leave empty to show the first six regular recipes.
-featured = ["c2-all-in-one", "c2-everything", "c2-mee-addons", "c2-apk", "ice-age-android", "fallen-kings"]
+featured = ["c2-all-in-one", "c2-everything", "c2-mee-addons", "c2-apk", "fallen-kings"]
 # `img` names a screenshot in static/img/ (made by scripts/make_images.py); `caption` is its label.
 platforms = [
   { name = "PC", note = "Windows or Linux. Playable, feature-rich, MEE mods supported", img = "platform-pc.webp", caption = "PC, max settings" },
