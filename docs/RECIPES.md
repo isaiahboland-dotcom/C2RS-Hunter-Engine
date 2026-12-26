@@ -111,7 +111,9 @@ and map groups. Other sections match the plain name, so one entry covers every a
 
 - Every top-level table is optional; an empty file parses. The launcher needs `[recipe]`. `c2-pc play` needs a
   non-empty `[recipe] id` of at most 100 bytes.
-- `schema`: missing means 1; 0 or above 3 is refused. Write the oldest that holds the content: 3 for a lock on
+- `schema`: missing means 1; 0 or above 4 is refused. Write the oldest that holds the content: 4 for a mission
+  that sets `type`, a kind table such as `[settings.world.missions.horde]`, or a shared key that came with
+  the kinds ([Mission kinds](RECIPE-SETTINGS.md#mission-kinds)); 3 for a lock on
   blood or the death animation; 2 for species scores, rarity, cross-mod links, merges, or a skin placed in
   another mod's species, left unused or given its own entry from a template; otherwise 1. A recipe with a
   newer schema than the build supports is refused with both numbers named. A recipe that uses a feature of a

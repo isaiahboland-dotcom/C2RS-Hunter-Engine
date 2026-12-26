@@ -27,7 +27,7 @@ from pathlib import Path
 
 # The newest format the current build reads (pc-ver/crates/c2-mods/src/recipe/schema.rs,
 # SCHEMA). tools/test_recipe_lint.py keeps this equal to the Rust constant.
-CURRENT_SCHEMA = 3
+CURRENT_SCHEMA = 4
 
 HASH = re.compile(r"^sha256:[0-9a-fA-F]{64}$")
 ZERO_HASH = "sha256:" + "0" * 64
@@ -47,6 +47,10 @@ SETTINGS_KEYS = {"menu", "offer_survival", "enable_multiplayer", "mobile_card_la
 # Bases of stock games with no download page (retail or own-APK installs): credit and url optional.
 STOCK_BASES = {"c2-vanilla", "ice-age", "dinosaur-hunter-apk", "ice-age-apk"}
 ENTRY_TABLES = ("mods", "overlays", "standalones")
+# Mission keys that need schema 4 (mission/kind.rs, uses_kinds). An empty list counts as unset;
+# a table or `ambients` counts whenever it is present.
+KIND_LISTS = ("dinos", "weapon_limits")
+KIND_VALUES = ("start_at", "ambients", "zone", "roster", "trophy", "horde", "extract", "defend")
 
 
 class Report:
@@ -60,9 +64,18 @@ class Report:
         self.warnings.append(msg)
 
 
+def uses_kinds(m):
+    """Whether a mission uses a key that needs schema 4, as kind::uses_kinds computes it."""
+    return (bool(str(m.get("type", "")).strip())
+            or any(m.get(k) for k in KIND_LISTS)
+            or any(k in m for k in KIND_VALUES))
+
+
 def needed_schema(d):
     """Oldest schema holding the content, as Recipe::needed_schema computes it."""
     s = d.get("settings", {})
+    if any(uses_kinds(m) for m in s.get("world", {}).get("missions", [])):
+        return 4
     locks = s.get("rules", {}).get("locks", {})
     if locks.get("blood") is not None or locks.get("death_animation") is not None:
         return 3

@@ -35,6 +35,7 @@ repository.
 - [Decisions and deviations](DECISIONS.md): why things are as they are.
 - [Benchmark](BENCHMARK.md): the scripted frame-rate run for PC and Android.
 - [Regression scenarios](REGRESSION.md): scripted hunts, captures and comparisons.
+- [Localization](LOCALIZATION.md): the languages, the `locales/` files and how to add or change text.
 - [Test inventory](TEST-INVENTORY.md): every test entry point and what it needs.
 - [Input and install hardening](SECURITY-HARDENING.md): limits on untrusted files.
 - [Wii U port plan](WIIU.md#plan-original-research) and [hardware findings](WIIU-HARDWARE-FINDINGS.md)
