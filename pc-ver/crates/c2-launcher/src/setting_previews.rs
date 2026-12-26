@@ -561,13 +561,19 @@ fn composite_frame(
                         let sa_u = u32::from(sa);
                         let da_u = u32::from(dst[3]);
                         let out_a = sa_u + (da_u * inv_a) / 255;
-                        if out_a > 0 {
-                            dst[0] = ((u32::from(sr) * sa_u + u32::from(dst[0]) * da_u * inv_a / 255)
-                                / out_a) as u8;
-                            dst[1] = ((u32::from(sg) * sa_u + u32::from(dst[1]) * da_u * inv_a / 255)
-                                / out_a) as u8;
-                            dst[2] = ((u32::from(sb) * sa_u + u32::from(dst[2]) * da_u * inv_a / 255)
-                                / out_a) as u8;
+                        let blend_ch = |src_c: u8, dst_c: u8| {
+                            (u32::from(src_c) * sa_u + u32::from(dst_c) * da_u * inv_a / 255)
+                                .checked_div(out_a)
+                                .map(|v| v as u8)
+                        };
+                        if let (Some(r), Some(g), Some(b)) = (
+                            blend_ch(sr, dst[0]),
+                            blend_ch(sg, dst[1]),
+                            blend_ch(sb, dst[2]),
+                        ) {
+                            dst[0] = r;
+                            dst[1] = g;
+                            dst[2] = b;
                             dst[3] = out_a.min(255) as u8;
                         }
                     }

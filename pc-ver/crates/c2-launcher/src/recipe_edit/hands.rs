@@ -34,6 +34,7 @@ enum Action {
 
 impl super::instance::Extras {
     /// The Advanced page's weapon hands panel.
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn hands_ui(
         &mut self,
         ui: &mut egui::Ui,
