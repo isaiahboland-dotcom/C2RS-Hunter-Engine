@@ -345,11 +345,11 @@ impl Menu {
             }
             return;
         }
-        if inside(self.cursor, ag.view_btn()) {
+        if inside(self.cursor, ag.view_btn(can_delete)) {
             self.enter_trophy_room_3d(room_id);
             return;
         }
-        if inside(self.cursor, ag.edit_btn()) {
+        if inside(self.cursor, ag.edit_btn(can_delete)) {
             // Nothing is selected until the player picks a dinosaur.
             self.trophy_hub.room_preview_slot = None;
             self.trophy_hub.room_edit = Some(RoomEditState { room_id, scroll: 0 });

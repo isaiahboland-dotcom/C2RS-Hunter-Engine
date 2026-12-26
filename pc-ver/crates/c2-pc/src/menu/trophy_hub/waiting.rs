@@ -225,8 +225,8 @@ impl Menu {
     pub(in crate::menu) fn hub_room_buttons(&self, can_delete: bool) -> [Rect; 4] {
         let ag = self.adv_geom();
         [
-            ag.view_btn(),
-            ag.edit_btn(),
+            ag.view_btn(can_delete),
+            ag.edit_btn(can_delete),
             ag.rename_btn(can_delete),
             ag.delete_btn(),
         ]
