@@ -41,6 +41,31 @@ fn legacy_key(key: &str) -> Option<&'static str> {
     (key == RT_MODE).then_some(RT_MODE_LEGACY)
 }
 
+/// The language key in `c2rs.cfg`.
+pub const LANGUAGE: &str = "language";
+
+/// The player's language from `c2rs.cfg` (`language = <code>`), defaulting to English.
+pub fn language() -> c2_core::text::Lang {
+    std::fs::read_to_string(path())
+        .ok()
+        .as_deref()
+        .and_then(|t| string_value(t, LANGUAGE))
+        .and_then(c2_core::text::Lang::from_code)
+        .unwrap_or(c2_core::text::Lang::En)
+}
+
+/// Applies the player's saved language to `c2_core::text`.
+pub fn apply_language() {
+    c2_core::text::set_lang(language());
+}
+
+fn string_value<'a>(text: &'a str, key: &str) -> Option<&'a str> {
+    text.lines().find_map(|l| {
+        let (k, v) = l.split_once('=')?;
+        (k.trim() == key).then(|| v.trim())
+    })
+}
+
 /// The value of `key` in the file's text (`key = value` lines), or else of
 /// its former name.
 pub fn value(text: &str, key: &str) -> Option<i32> {

@@ -397,6 +397,7 @@ fn game_blocker(game: Option<&Path>, instance: bool) -> Option<String> {
 
 impl Launcher {
     pub fn new(cc: &eframe::CreationContext<'_>, mode: Mode) -> Self {
+        crate::game_cfg::apply_language();
         // Asked first: loading can set a broken file aside.
         let new_player = update_notice::new_player(&crate::config::data_dir());
         let (mut cfg, unread) = Config::load();

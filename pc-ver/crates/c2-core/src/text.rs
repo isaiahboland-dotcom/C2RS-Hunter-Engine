@@ -161,6 +161,16 @@ pub fn key_name(key: Key) -> &'static str {
         .unwrap_or("")
 }
 
+impl Key {
+    /// Looks up a [`Key`] by its dotted name (`section.key`), if it exists.
+    pub fn from_name(name: &str) -> Option<Key> {
+        generated::KEY_NAMES
+            .binary_search(&name)
+            .ok()
+            .and_then(|i| generated::ALL_KEYS.get(i).copied())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -177,6 +187,16 @@ mod tests {
             assert_eq!(Lang::from_code(lang.code()), Some(lang));
         }
         assert_eq!(Lang::from_code("xx"), None);
+    }
+
+    #[test]
+    fn key_from_name_round_trips_every_key() {
+        for &key in &generated::ALL_KEYS {
+            let name = key_name(key);
+            assert_eq!(Key::from_name(name), Some(key), "key `{name}`");
+        }
+        assert_eq!(Key::from_name("setting_previews.does_not_exist"), None);
+        assert_eq!(Key::from_name(""), None);
     }
 
     #[test]
