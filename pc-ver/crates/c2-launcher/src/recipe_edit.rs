@@ -625,9 +625,11 @@ impl Editor {
                         r.settings.mobile_card_layout = on;
                     }
                     ui.horizontal(|ui| {
-                        ui.checkbox(
+                        crate::setting_previews_ui::setting_switch(
+                            ui,
                             &mut r.settings.mobile_card_layout,
                             "Mobile card layout: six maps, dinosaurs or weapons per page",
+                            mode,
                         );
                         previews.info_bubble(
                             ui,
@@ -641,7 +643,7 @@ impl Editor {
                     ui.small(crate::touch::MOBILE_LAYOUT_NOTE.get());
                 }),
                 AdvancedPanel::Times => {
-                    panel(ui, |ui| rules::times_ui(ui, &mut r.settings.rules));
+                    panel(ui, |ui| rules::times_ui(ui, &mut r.settings.rules, mode));
                 }
                 AdvancedPanel::Locks => {
                     panel(ui, |ui| {

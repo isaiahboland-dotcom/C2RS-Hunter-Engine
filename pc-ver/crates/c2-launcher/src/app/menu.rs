@@ -230,12 +230,13 @@ impl Launcher {
             }
         }
         ui.horizontal(|ui| {
-            changed |= ui
-                .checkbox(
-                    &mut self.cfg.advanced_dhc_ui,
-                    "Advanced DHC OS UI: Always On",
-                )
-                .changed();
+            changed |= crate::setting_previews_ui::setting_switch(
+                ui,
+                &mut self.cfg.advanced_dhc_ui,
+                "Advanced DHC OS UI: Always On",
+                self.ui.mode,
+            )
+            .changed();
             self.ui.previews.info_bubble(
                 ui,
                 "settings.rules.advanced_dhc_ui",
@@ -270,9 +271,13 @@ impl Launcher {
             save_on = Some(v);
         }
         ui.horizontal(|ui| {
-            if ui
-                .checkbox(&mut on, "DHC OS terminal (main menu and hunt setup)")
-                .changed()
+            if crate::setting_previews_ui::setting_switch(
+                ui,
+                &mut on,
+                "DHC OS terminal (main menu and hunt setup)",
+                self.ui.mode,
+            )
+            .changed()
             {
                 save_on = Some(on);
             }

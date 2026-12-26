@@ -63,13 +63,18 @@ impl Stage {
 impl super::Launcher {
     /// The "Check for updates" switch.
     pub(super) fn updates_ui(&mut self, ui: &mut egui::Ui) {
+        let mode = self.ui.mode;
         if super::panel(ui, |ui| {
             ui.label(RichText::new("Updates").color(theme::section()));
             let mut changed = false;
             if update::auto_check_allowed() {
-                changed = ui
-                    .checkbox(&mut self.cfg.check_updates, "Check for updates")
-                    .changed();
+                changed = crate::setting_previews_ui::setting_switch(
+                    ui,
+                    &mut self.cfg.check_updates,
+                    "Check for updates",
+                    mode,
+                )
+                .changed();
                 super::help(
                     ui,
                     "Off by default. On, the launcher asks GitHub for the latest release when \

@@ -192,6 +192,7 @@ impl Launcher {
 
     /// Back to the instances.
     pub(super) fn go_home(&mut self) {
+        self.ui.previews.dismiss_all();
         self.ui.recipe_page = None;
         self.ui.fixing = None;
         self.ui.build_for = None;

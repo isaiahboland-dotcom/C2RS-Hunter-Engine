@@ -42,7 +42,16 @@ javac --release 8 -Xlint:-options -classpath "$PLATFORM/android.jar" -d "$OUT/cl
 "$BT/d8" --min-api "$API" --lib "$PLATFORM/android.jar" --output "$OUT/dex" \
     $(find "$OUT/classes" -name '*.class')
 
-"$BT/aapt2" link -o "$OUT/unsigned.apk" --manifest AndroidManifest.xml -I "$PLATFORM/android.jar"
+# Bundle setting preview manifest and media clips into APK assets/.
+mkdir -p "$OUT/assets"
+if [[ -f ../assets/setting_previews.toml ]]; then
+    cp ../assets/setting_previews.toml "$OUT/assets/setting_previews.toml"
+fi
+if [[ -d ../assets/setting_previews ]]; then
+    cp -R ../assets/setting_previews "$OUT/assets/setting_previews"
+fi
+
+"$BT/aapt2" link -o "$OUT/unsigned.apk" --manifest AndroidManifest.xml -I "$PLATFORM/android.jar" -A "$OUT/assets"
 # Native libraries stored (not deflated) and 16 KiB aligned, so Android maps
 # them straight from the APK (extractNativeLibs="false").
 python3 -I - "$OUT/unsigned.apk" "$OUT" <<'PY'

@@ -172,6 +172,12 @@ struct View {
     batch: batch::Batch,
     /// Interactive setting preview hover peeks and modal player.
     previews: crate::setting_previews_ui::SettingPreviewUi,
+    /// Last active tab, used to dismiss previews when navigating away.
+    last_tab: Tab,
+    /// Last active Settings section, used to dismiss previews when switching.
+    last_settings_section: settings::Section,
+    /// Whether the recipe editor was open on the previous frame.
+    had_recipe_edit: bool,
 }
 
 impl View {
@@ -207,6 +213,9 @@ impl View {
             sources: Default::default(),
             batch: Default::default(),
             previews: crate::setting_previews_ui::SettingPreviewUi::load_default(),
+            last_tab: Tab::Instances,
+            last_settings_section: Default::default(),
+            had_recipe_edit: false,
         }
     }
 }
@@ -712,13 +721,30 @@ impl eframe::App for Launcher {
         if ctx.input(|i| i.viewport().close_requested()) {
             self.close_window();
         }
+        let backgrounded = ctx.input(|i| {
+            i.viewport().close_requested()
+                || i.viewport().minimized == Some(true)
+                || (self.ui.mode == Mode::Phone
+                    && (!i.focused
+                        || i.viewport().focused == Some(false)
+                        || i.events
+                            .iter()
+                            .any(|e| matches!(e, egui::Event::WindowFocused(false)))))
+        });
+        if backgrounded {
+            self.ui.previews.dismiss_all();
+        }
         crate::pick::set_context(&ctx);
         self.poll_job();
         self.open_chooser();
-        // The phone's Back key closes the chooser, then the first-run page.
-        if ctx.input(|i| i.key_pressed(egui::Key::BrowserBack)) && self.ui.chooser.take().is_none()
-        {
-            self.leave_sources();
+        // The phone's Back key closes the preview sheet first, then the
+        // chooser, then the first-run page.
+        if ctx.input(|i| i.key_pressed(egui::Key::BrowserBack)) {
+            if self.ui.previews.has_modal() {
+                self.ui.previews.dismiss_all();
+            } else if self.ui.chooser.take().is_none() {
+                self.leave_sources();
+            }
         }
         self.handle_picks();
         if self.ui.sources.stage == Some(sources::Stage::Welcome) {
@@ -762,6 +788,17 @@ impl eframe::App for Launcher {
             self.ui.tab = Tab::BaseGame;
         } else if self.ui.recipe_edit.is_none() && self.ui.tab.editing() {
             self.ui.tab = Tab::Instances;
+        }
+        let has_recipe_edit = self.ui.recipe_edit.is_some();
+        if self.ui.tab != self.ui.last_tab
+            || self.ui.settings_section != self.ui.last_settings_section
+            || has_recipe_edit != self.ui.had_recipe_edit
+            || self.ui.chooser.is_some()
+        {
+            self.ui.previews.dismiss_all();
+            self.ui.last_tab = self.ui.tab;
+            self.ui.last_settings_section = self.ui.settings_section;
+            self.ui.had_recipe_edit = has_recipe_edit;
         }
         if self.busy() {
             ctx.request_repaint_after(std::time::Duration::from_millis(200));

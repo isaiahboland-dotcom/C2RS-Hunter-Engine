@@ -26,7 +26,13 @@ impl Launcher {
         changed |= if phone {
             let mut on = true;
             ui.horizontal(|ui| {
-                ui.add_enabled(false, egui::Checkbox::new(&mut on, "Survival mode"));
+                crate::setting_previews_ui::setting_switch_enabled(
+                    ui,
+                    false,
+                    &mut on,
+                    "Survival mode",
+                    self.ui.mode,
+                );
                 self.ui.previews.info_bubble(
                     ui,
                     "settings.offer_survival",
@@ -42,9 +48,13 @@ impl Launcher {
         } else {
             let mut c = false;
             ui.horizontal(|ui| {
-                c = ui
-                    .checkbox(&mut self.cfg.survival, "Survival mode")
-                    .changed();
+                c = crate::setting_previews_ui::setting_switch(
+                    ui,
+                    &mut self.cfg.survival,
+                    "Survival mode",
+                    self.ui.mode,
+                )
+                .changed();
                 self.ui.previews.info_bubble(
                     ui,
                     "settings.offer_survival",
@@ -108,9 +118,13 @@ impl Launcher {
                 ui.label(RichText::new("automatic").color(theme::dim()));
             }
         });
-        changed |= ui
-            .checkbox(&mut self.cfg.survival_setup.hardcore, "Hardcore survival")
-            .changed();
+        changed |= crate::setting_previews_ui::setting_switch(
+            ui,
+            &mut self.cfg.survival_setup.hardcore,
+            "Hardcore survival",
+            self.ui.mode,
+        )
+        .changed();
         let file = self
             .waves_instance()
             .map(|id| crate::config::survival_waves_file(&id));

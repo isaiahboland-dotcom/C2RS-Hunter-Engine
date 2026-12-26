@@ -300,13 +300,21 @@ fn read_asset_bytes(asset_root: &Path, rel_path: &str) -> Option<Vec<u8>> {
     std::fs::read(asset_root.join(rel_path)).ok()
 }
 
+/// Maps a repository-relative asset path (e.g. `"assets/setting_previews.toml"`)
+/// to the path relative to the APK's `assets/` root expected by Android's
+/// `AssetManager::open`.
+pub fn android_asset_path(rel_path: &str) -> &str {
+    rel_path.strip_prefix("assets/").unwrap_or(rel_path)
+}
+
 #[cfg(target_os = "android")]
 fn read_android_asset(rel_path: &str) -> Option<Vec<u8>> {
     use std::ffi::CString;
     use std::io::Read;
 
     let app = crate::phone::app()?;
-    let c_path = CString::new(rel_path).ok()?;
+    let asset_rel = android_asset_path(rel_path);
+    let c_path = CString::new(asset_rel).ok()?;
     let mut asset = app.asset_manager().open(&c_path)?;
     let mut buf = Vec::new();
     asset.read_to_end(&mut buf).ok()?;
@@ -727,6 +735,19 @@ mod tests {
         }
         assert!(reg.get("does.not.exist").is_none());
         assert!(reg.get_by_id("does_not_exist").is_none());
+    }
+
+    #[test]
+    fn android_asset_path_strips_assets_prefix() {
+        assert_eq!(android_asset_path(MANIFEST_REL_PATH), "setting_previews.toml");
+        assert_eq!(
+            android_asset_path("assets/setting_previews/mobile_card_layout_off.webp"),
+            "setting_previews/mobile_card_layout_off.webp"
+        );
+        assert_eq!(
+            android_asset_path("setting_previews/foo.png"),
+            "setting_previews/foo.png"
+        );
     }
 
     #[test]
