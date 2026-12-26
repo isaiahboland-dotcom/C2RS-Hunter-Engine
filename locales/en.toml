@@ -2986,6 +2986,12 @@ console_ask_title = "Turn on the Trophy Archive?"
 # Shown on: 3DS, Wii U
 console_ask_body = "Copy your save files off the SD card first. There's no guarantee your trophies will work with this on."
 # Shown on: PC, Android
+replace = "Replace"
+# Shown on: PC, Android
+editing_room = "EDITING ROOM"
+# Shown on: PC, Android
+pick_dino = "Pick a dinosaur"
+# Shown on: PC, Android
 view = "View"
 # Shown on: PC, Android
 edit = "Edit"

@@ -59,7 +59,13 @@ impl Menu {
                 }
                 // One past the rooms is the "+ New Room" slot.
                 let cur = self.trophy_hub.rooms_cursor.min(col.rooms.len());
-                for delta in [-1isize, 0, 1] {
+                // Edit mode shows only its own room.
+                let deltas: &[isize] = if self.trophy_hub.room_edit.is_some() {
+                    &[0]
+                } else {
+                    &[-1, 0, 1]
+                };
+                for &delta in deltas {
                     let idx_i = cur as isize + delta;
                     if idx_i < 0 || idx_i >= col.rooms.len() as isize {
                         continue;
@@ -86,7 +92,6 @@ impl Menu {
         if self.screen != Screen::TrophyHub
             || !self.advanced_ui()
             || self.trophy_hub.modal.is_some()
-            || self.trophy_hub.room_edit.is_some()
         {
             return Vec::new();
         }
@@ -117,7 +122,7 @@ impl Menu {
 
     /// Updates the Advanced DHC OS 3D preview worker cache for the visible carousel items.
     pub(super) fn update_trophy_hub_previews(&mut self, gpu: &Gpu, dt: f32) {
-        if !self.advanced_ui() || self.trophy_hub.room_edit.is_some() {
+        if !self.advanced_ui() {
             return;
         }
         let entries = self.adv_carousel_entries();
@@ -151,6 +156,8 @@ impl Menu {
                     self.trophy_hub.carousel_slide = delta.signum() as f32 * 0.45;
                 }
             }
+            // Edit mode stays on its room.
+            HubTab::Rooms if self.trophy_hub.room_edit.is_some() => {}
             HubTab::Rooms => {
                 // The last step is the "+ New Room" slot.
                 let next = (self.trophy_hub.rooms_cursor as isize + delta)
@@ -332,15 +339,23 @@ impl Menu {
             return;
         };
 
+        if self.trophy_hub.room_edit.is_some() {
+            if !self.click_adv_dino_actions(room_id, &occ_slots) {
+                self.click_adv_dino_list(&occ_slots);
+            }
+            return;
+        }
         if inside(self.cursor, ag.view_btn()) {
             self.enter_trophy_room_3d(room_id);
             return;
         }
         if inside(self.cursor, ag.edit_btn()) {
+            // Nothing is selected until the player picks a dinosaur.
+            self.trophy_hub.room_preview_slot = None;
             self.trophy_hub.room_edit = Some(RoomEditState { room_id, scroll: 0 });
             return;
         }
-        if inside(self.cursor, ag.rename_btn()) {
+        if inside(self.cursor, ag.rename_btn(can_delete)) {
             self.trophy_hub.modal = Some(HubModal::RenameRoom {
                 room_id,
                 draft: room_name,
@@ -354,8 +369,41 @@ impl Menu {
             });
             return;
         }
+        self.click_adv_dino_list(&occ_slots);
+    }
 
-        let max_s = occ_slots.len().saturating_sub(ADV_DINO_VISIBLE_ROWS);
+    /// A press on one of Edit mode's choices for the selected dinosaur:
+    /// whether it was one.
+    fn click_adv_dino_actions(&mut self, room_id: RoomId, occupied: &[(usize, Trophy)]) -> bool {
+        let Some(slot) = self
+            .trophy_hub
+            .room_preview_slot
+            .filter(|&slot| occupied.iter().any(|&(s, _)| s == slot))
+        else {
+            return false;
+        };
+        let ag = self.adv_geom();
+        if inside(self.cursor, ag.dino_move()) {
+            self.trophy_hub.modal = Some(HubModal::PickRoom {
+                source: MoveSource::Room { room_id, slot },
+                scroll: 0,
+            });
+        } else if inside(self.cursor, ag.dino_archive()) {
+            self.action_move_room_to_archive(room_id, slot);
+        } else if inside(self.cursor, ag.dino_delete()) {
+            self.trophy_hub.modal = Some(HubModal::ConfirmDeleteTrophy {
+                target: TrophySource::Room { room_id, slot },
+            });
+        } else {
+            return false;
+        }
+        true
+    }
+
+    /// A press on the panel's dinosaur list or its scroll buttons.
+    fn click_adv_dino_list(&mut self, occupied: &[(usize, Trophy)]) {
+        let ag = self.adv_geom();
+        let max_s = occupied.len().saturating_sub(ADV_DINO_VISIBLE_ROWS);
         if max_s > 0 {
             if inside(self.cursor, ag.dino_up()) {
                 self.trophy_hub.room_dino_scroll =
@@ -369,7 +417,7 @@ impl Menu {
             }
         }
         let first = self.trophy_hub.room_dino_scroll.min(max_s);
-        for (row, &(slot, _)) in occ_slots
+        for (row, &(slot, _)) in occupied
             .iter()
             .skip(first)
             .take(ADV_DINO_VISIBLE_ROWS)

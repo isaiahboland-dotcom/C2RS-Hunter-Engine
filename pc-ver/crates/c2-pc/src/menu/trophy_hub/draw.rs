@@ -8,6 +8,7 @@
 //!   skin models for both the Archive tab and Trophy Rooms tab.
 
 mod advanced;
+mod advanced_room;
 mod lists;
 mod modals;
 
@@ -240,7 +241,7 @@ impl Menu {
         // Main content area.
         if let Some(why) = &self.trophy_hub.closed {
             self.draw_closed(out, &theme, why);
-        } else if advanced && self.trophy_hub.room_edit.is_none() {
+        } else if advanced {
             match self.trophy_hub.tab {
                 HubTab::Rooms => self.draw_advanced_rooms_carousel(out, &theme),
                 HubTab::Archive => self.draw_advanced_archive_carousel(out, &theme),

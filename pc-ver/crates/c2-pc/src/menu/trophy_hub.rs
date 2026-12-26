@@ -338,7 +338,7 @@ impl Menu {
         }
 
         self.trophy_hub.clock += dt;
-        let advanced = self.advanced_ui() && self.trophy_hub.room_edit.is_none();
+        let advanced = self.advanced_ui();
 
         if input.pressed(KeyCode::Escape) {
             if self.trophy_hub.room_edit.is_some() {

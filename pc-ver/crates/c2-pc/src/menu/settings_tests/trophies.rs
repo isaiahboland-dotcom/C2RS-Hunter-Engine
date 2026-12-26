@@ -229,3 +229,79 @@ menu_test! {
         assert!(b.0 + b.2 <= r.m.geom().right(), "{b:?}");
     }
 }
+
+menu_test! {
+    /// The Advanced hub: Rename, Edit mode's choices for a dinosaur and the
+    /// Archive's, in both text sizes.
+    fn the_advanced_hub_edits_a_room_and_its_archive(root) {
+        for large in [0, 1] {
+            let _ = std::fs::remove_dir_all(crate::save::saves_dir());
+            let mut r = Rig::signed_in(root);
+            r.m.pc.multi_trophy_room = 1;
+            r.m.pc.dhc_large_menu = large;
+            let me = r.m.me_mut().unwrap();
+            for (i, stand) in me.bodies.iter_mut().take(3).enumerate() {
+                *stand = trophy(1, 1000 + i as i32);
+            }
+            let me = me.clone();
+            crate::save::store(&me).unwrap();
+            look(&mut r, 2);
+            r.m.open_trophy_hub();
+            r.frame();
+            let col = |r: &Rig| r.m.trophy_hub.collection.clone().unwrap();
+            let stands = |r: &Rig| col(r).rooms[0].occupied_count();
+
+            // With one room there is no Delete, and Rename has its place.
+            r.tap(middle(r.m.hub_room_buttons(false)[2]));
+            assert!(r.m.hub_asking(), "the rename box");
+            r.key(KeyCode::Backspace);
+            r.key(KeyCode::Enter);
+            assert_eq!(col(&r).rooms[0].name, "Trophy Room #");
+
+            // Edit: no choices until a dinosaur is picked, and no other room.
+            r.tap(middle(r.m.hub_room_buttons(false)[1]));
+            r.frame();
+            assert!(r.shows("EDITING ROOM") && r.shows("Pick a dinosaur"), "{:?}", r.text());
+            assert!(!r.shows("Move to Archive"));
+            r.key(KeyCode::ArrowRight);
+            assert_eq!(r.m.trophy_hub.rooms_cursor, 0);
+            r.snapshot(&format!("hub-edit-{large}"));
+
+            r.tap(middle(r.m.hub_dino_row(1)));
+            r.frame();
+            assert!(r.shows("Move to Archive") && r.shows("PEDESTAL #02"), "{:?}", r.text());
+            r.snapshot(&format!("hub-edit-picked-{large}"));
+            r.tap(middle(r.m.hub_dino_buttons()[1]));
+            assert_eq!((stands(&r), col(&r).archive.len()), (2, 1));
+
+            r.tap(middle(r.m.hub_dino_row(0)));
+            r.tap(middle(r.m.hub_dino_buttons()[2]));
+            r.m.answer_confirm(true);
+            assert_eq!((stands(&r), col(&r).archive.len()), (1, 1));
+
+            r.tap(middle(r.m.hub_dino_row(0)));
+            r.tap(middle(r.m.hub_dino_buttons()[0]));
+            assert!(r.m.hub_asking(), "the room picker");
+            r.key(KeyCode::Escape);
+            r.key(KeyCode::Escape);
+            r.frame();
+            assert!(!r.shows("EDITING ROOM") && r.m.screen == Screen::TrophyHub);
+
+            // The Archive's three choices.
+            r.tap(middle(r.m.hub_tab_rect(1)));
+            r.frame();
+            assert!(r.shows("Replace"), "{:?}", r.text());
+            r.snapshot(&format!("hub-archive-actions-{large}"));
+            r.tap(middle(r.m.hub_archive_buttons()[1]));
+            r.frame();
+            r.snapshot(&format!("hub-archive-replace-{large}"));
+            r.key(KeyCode::Escape);
+            r.tap(middle(r.m.hub_archive_buttons()[0]));
+            assert!(r.m.hub_asking(), "the room picker");
+            r.key(KeyCode::Escape);
+            r.tap(middle(r.m.hub_archive_buttons()[2]));
+            r.m.answer_confirm(true);
+            assert!(col(&r).archive.is_empty());
+        }
+    }
+}
