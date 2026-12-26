@@ -385,6 +385,7 @@ fn mission_ui(
 impl Extras {
     /// The Advanced page's mission editor; `terminal_on`: the instance plays
     /// with the DHC OS terminal.
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn missions_ui(
         &mut self,
         ui: &mut egui::Ui,

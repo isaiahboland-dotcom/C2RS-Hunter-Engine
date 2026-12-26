@@ -38,6 +38,10 @@ pub(super) fn launcher() -> Launcher {
             log_window: false,
             sources: Default::default(),
             batch: Default::default(),
+            previews: crate::setting_previews_ui::SettingPreviewUi::empty(),
+            last_tab: Tab::Instances,
+            last_settings_section: Default::default(),
+            had_recipe_edit: false,
             scripts: None,
             // Not the real one, which may hold the tester's script mods, and
             // never made, so no stray folder is read either.

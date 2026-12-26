@@ -74,6 +74,7 @@ fn set_reaction(h: &mut Hunt, name: &str, key: &str) {
 
 impl Extras {
     /// The Advanced page's hardcore hunt ruleset: whether it changed.
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn hunt_ui(
         &mut self,
         ui: &mut egui::Ui,

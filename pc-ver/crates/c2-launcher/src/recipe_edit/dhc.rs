@@ -226,6 +226,7 @@ fn islands_ui(
 
 impl Extras {
     /// The Advanced page's DHC OS terminal rules.
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn dhc_ui(
         &mut self,
         ui: &mut egui::Ui,
