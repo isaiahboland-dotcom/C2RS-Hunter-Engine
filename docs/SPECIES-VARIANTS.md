@@ -137,8 +137,8 @@ Paths under `pc-ver/(testing)/` are
 | Field Guide | `c2-pc/src/menu/specimens.rs` (`def_of` 96-102, `read_skins` 406), `c2-core/src/dhc/guide.rs`, `c2-core/src/dhc/specimen.rs` (`Specimen`, `Skin`), `c2-pc/src/menu/terminal/skin_box.rs` | The model is the first character whose name equals the menu name. Skins come from `VARIANTS.TOML` only. A `Skin` holds id, name and file; there are no per-skin stats. |
 | Hunt setup | `c2-pc/src/menu/load.rs:352-370`, `c2-pc/src/menu/roster.rs` (`hunt_scores` 44-73), `c2-pc/src/menu/terminal/prep.rs:246` | Portrait fallback, score line and carousel preview are matched **by name**. |
 | Roamers | `c2-core/src/mee.rs` (`roamers` 257-278), `c2-pc/src/menu/roster.rs` (`animal_order`) | One slot per unslotted huntable character. Identical names are hidden from the visible list. |
-| Menu slot | `c2-formats/src/mee.rs` (`menu_slot` 177-204), `c2-mods/src/pack.rs:1081-1118` | `menuSlot`, else `callNo`, else `charN` radar. The merge writes `menuSlot` by menu **name**. |
-| Launcher | `c2-launcher/src/recipe_edit/instance/variants.rs` (+ `model.rs`, `window.rs`), mounted at `recipe_edit/instance.rs:428` | On the **Balance** page (`app.rs:636-643` lists the tabs). |
+| Menu slot | `c2-formats/src/mee.rs` (`menu_slot` 177-204), `c2-mods/src/pack/menu.rs` (`apply_menu`) | `menuSlot`, else `callNo`, else `charN` radar. The merge writes `menuSlot` by menu **name**. |
+| Launcher | `c2-launcher/src/recipe_edit/instance/variants.rs` (+ `model.rs`, `window.rs`), mounted at `recipe_edit/instance.rs:428` | On the **Balance** page (`app.rs:83-104` lists the tabs). |
 
 ### 1.2 Worth keeping
 
@@ -281,7 +281,7 @@ The revised scheme:
 
 - `source`: the recipe source ID (`base`, a standalone ID, an add-on ID, `addon/child`). It is unique
   within a recipe. Ad-hoc `--mod` runs derive IDs from folder names and rename clashes `id-2` in load
-  order (`pack.rs:906-916`), so their IDs are stable only between identical runs.
+  order (`pack/order.rs`, `order_mods`), so their IDs are stable only between identical runs.
 - `model key`: the character's unconditioned `file`, lower-case, `/`-separated, relative to the
   **source's own** `HUNTDAT`. It is computed from the source's `_RES.TXT`, never the combined one, so
   the combine's `MODS/<slug>/` prefix and slug suffixes don't matter.
@@ -894,7 +894,7 @@ not name the copies. `C+` is Carnivores+, a different game, which no supported b
 
 `C+/` is used on neither. An add-on that ships only a `C+/` copy is unaffected (nothing to choose).
 
-**Reader correction** (`c2-mods/src/loose.rs`, `pack.rs`):
+**Reader correction** (`c2-mods/src/loose.rs`, `pack/paths.rs`):
 
 - Bare `C+` and `C2` folder names are recognised as Carnivores+ and Carnivores 2 copies, like
   "Carnivores+ version" and "Carnivores 2 version" already were, so the Carnivores+ copy is left
@@ -1034,7 +1034,7 @@ both folders, over Carnivores 2 and over the Modder's Edition.
 ### 8.11 The merge gave a combined roamer another game's slot (Carnotaurus, slot 26)
 
 **Cause.** The standalone combine writes no `menuSlot`. When a recipe also has add-ons, the add-on
-merge (`c2-mods/src/pack.rs`, the menu step) writes `menuSlot` for every character whose name
+merge (`c2-mods/src/pack/menu.rs`, the menu step) writes `menuSlot` for every character whose name
 equals a hunt-menu entry. In the mixed recipe, Anachronous's area-9 Carnotaurus (a roamer in its
 own game: no `callNo`) is named `Carnotaurus`, as is Genesis's menu entry (combined slot 26), so it
 was given slot 26. Every other character the merge slotted already had that slot by its own `callNo`
@@ -1191,7 +1191,7 @@ hunt log reports the link.
 | Cooked form | `c2-formats/src/species_reg.rs` (`Registry`, `to_text`, `parse`; `HUNTDAT/_SPECIES.TXT`) | round trip, bad lines and versions refused |
 | Cooking | `c2-mods/src/species/cooked.rs` (`cook`: identities, skin groups, rarity, links from `SPECIES.TOML`) | `species_identity_tests.rs` (the link test reads the cooked text back) |
 | Runtime | `c2-core/src/dino/registry.rs` (`apply`, `keep_loaded`, `remap_room`); `c2-pc/src/species_play.rs` (`play_identity` cooks and applies) | `dino::registry` tests; every P5-P9 test in `species_identity_tests.rs` now runs through it |
-| Never offered | `c2-core/src/mee.rs` (`offered` refuses `menuSlot = -2`), `3ds-ver/c2-cook/src/main.rs` (`roam_areas`) | `an_unselectable_animal_is_never_offered_but_still_roams` |
+| Never offered | `c2-core/src/mee.rs` (`offered` refuses `menuSlot = -2`), `3ds-ver/c2-cook/src/game_rules.rs` (`roam_areas`) | `an_unselectable_animal_is_never_offered_but_still_roams` |
 | Consoles | `c2-cook` (`species_registry` layer, copied into 3DS packs; Wii U installs copy every `HUNTDAT` file); `3ds-ver/c2-3ds/src/hunt.rs`, `wiiu-ver/perf-probe/src/hunt_setup.rs` (remap the room, apply after `tune`, keep loaded draws, skin stream from the hunt's seed) | builds (3DS `cargo 3ds build`, Wii U cross build); hardware checks in `testing-needed.md` |
 | Launcher | `c2-launcher/src/console.rs` (no `--no-species-registry`); `c2-mods/src/validate.rs` (cards point to conversion) | `recipes_preserve_inputs_and_rebuild_combined_games` |
 
@@ -1255,7 +1255,7 @@ the old fork.
 | Part | Code | Tests |
 |---|---|---|
 | Shared loop | `c2-core/src/dino/estimate.rs` (`tally`, `hunter_at`); `c2-parity/src/spawns.rs` (`simulate` now calls it) | `estimate::tests` (a skin group's shares; the species' count unchanged); the `spawns` tests; the placement hash equals the previous `c2-parity spawns` on Anachronous (100 hunts, 18 columns) |
-| Command | `c2-pc/src/species_estimate.rs` (`c2-pc mod estimate`), `cli.rs` | real data below |
+| Command | `c2-pc/src/species_estimate.rs` (`c2-pc mod estimate`), `cli/mods.rs` | real data below |
 | File | `c2-mods/src/species/estimates.rs` (`Estimates`, `summary`) | `estimates::tests` |
 | Launcher | `variants/review/estimates.rs` ("Estimate encounters" as a job; status; a line under each skin with the best context on hover) | build only |
 
