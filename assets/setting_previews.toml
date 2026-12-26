@@ -1,0 +1,235 @@
+# Data-driven metadata manifest for launcher and in-game setting previews.
+#
+# Localization keys follow the strict two-level lowercase `section.name` format
+# validated by `pc-ver/crates/c2-core/build.rs`. All `setting_previews.*` keys
+# must be added to `locales/en.toml` in Phase 2 before wiring the UI widget.
+#
+# Media paths are relative to the repository root (and to the packaged `assets/`
+# root on PC release bundles and inside the Android APK).
+
+schema_version = 1
+
+# 1. Mobile Card Layout
+[[previews]]
+id = "mobile_card_layout"
+setting_key = "settings.mobile_card_layout"
+storage = "recipe_toml"
+platforms = ["pc", "android"]
+title_key = "setting_previews.mobile_card_layout_title"
+description_key = "setting_previews.mobile_card_layout_desc"
+mode = "toggle"
+requirement_badge = "Android APK Base Only"
+requirement_badge_key = "setting_previews.badge_android_apk_base_only"
+variants = [
+  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/mobile_card_layout_off.webp" },
+  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/mobile_card_layout_on.webp" },
+]
+
+# 2. Advanced Observer Mode
+[[previews]]
+id = "advanced_observer"
+setting_key = "advanced_observer"
+storage = "c2rs_cfg_and_recipe_lock"
+platforms = ["pc", "android"]
+title_key = "setting_previews.advanced_observer_title"
+description_key = "setting_previews.advanced_observer_desc"
+mode = "toggle"
+variants = [
+  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/advanced_observer_off.webp" },
+  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/advanced_observer_on.webp" },
+]
+
+# 3. All Dinos Huntable
+[[previews]]
+id = "all_huntable"
+setting_key = "all_huntable"
+storage = "c2rs_cfg_and_recipe_lock"
+platforms = ["pc", "android"]
+title_key = "setting_previews.all_huntable_title"
+description_key = "setting_previews.all_huntable_desc"
+mode = "toggle"
+variants = [
+  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/all_huntable_off.webp" },
+  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/all_huntable_on.webp" },
+]
+
+# 4. Show Secret Dinos on Radar
+[[previews]]
+id = "secret_radar"
+setting_key = "secret_radar"
+storage = "c2rs_cfg_and_recipe_lock"
+platforms = ["pc", "android"]
+title_key = "setting_previews.secret_radar_title"
+description_key = "setting_previews.secret_radar_desc"
+mode = "toggle"
+variants = [
+  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/secret_radar_off.webp" },
+  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/secret_radar_on.webp" },
+]
+
+# 5. Blood
+[[previews]]
+id = "blood"
+setting_key = "blood"
+storage = "c2rs_cfg_and_recipe_lock"
+platforms = ["pc", "android", "3ds", "wiiu", "vr"]
+title_key = "setting_previews.blood_title"
+description_key = "setting_previews.blood_desc"
+mode = "toggle"
+variants = [
+  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/blood_off.webp" },
+  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/blood_on.webp" },
+]
+
+# 6. Death Animations
+[[previews]]
+id = "death_animation"
+setting_key = "death_animation"
+storage = "c2rs_cfg_and_recipe_lock"
+platforms = ["pc", "android", "3ds", "wiiu", "vr"]
+title_key = "setting_previews.death_animation_title"
+description_key = "setting_previews.death_animation_desc"
+mode = "toggle"
+variants = [
+  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/death_animation_off.webp" },
+  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/death_animation_on.webp" },
+]
+
+# 7. Scuba Gear
+[[previews]]
+id = "scuba_gear"
+setting_key = "settings.rules.scuba_gear"
+storage = "recipe_toml"
+platforms = ["pc", "android"]
+title_key = "setting_previews.scuba_gear_title"
+description_key = "setting_previews.scuba_gear_desc"
+mode = "toggle"
+variants = [
+  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/scuba_gear_off.webp" },
+  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/scuba_gear_on.webp" },
+]
+
+# 8. Weapon Hands
+# Note: Backed by `Vec<c2_mods::hands::ModelHands>` (`[[settings.hands]]`) and a
+# 3D editor rather than a single bool; preview showcases ON/OFF visibility in DHC OS.
+[[previews]]
+id = "weapon_hands"
+setting_key = "settings.hands"
+storage = "recipe_toml_and_global_txt"
+platforms = ["pc", "android", "vr"]
+title_key = "setting_previews.weapon_hands_title"
+description_key = "setting_previews.weapon_hands_desc"
+mode = "toggle"
+requirement_badge = "DHC OS Only"
+requirement_badge_key = "setting_previews.badge_dhc_os_only"
+variants = [
+  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/weapon_hands_off.webp" },
+  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/weapon_hands_on.webp" },
+]
+
+# 9. Hardcore Hunts
+# Note: Currently exposed in the PC launcher Advanced tab only (`advanced_panels(Mode::Phone)` omits `Hunt`).
+[[previews]]
+id = "hardcore_hunts"
+setting_key = "settings.hunt.enabled"
+storage = "recipe_toml"
+platforms = ["pc"]
+title_key = "setting_previews.hardcore_hunts_title"
+description_key = "setting_previews.hardcore_hunts_desc"
+mode = "toggle"
+variants = [
+  { id = "disabled", badge = "Disabled", badge_key = "setting_previews.badge_disabled", media = "assets/setting_previews/hardcore_hunts_disabled.webp" },
+  { id = "enabled", badge = "Enabled", badge_key = "setting_previews.badge_enabled", media = "assets/setting_previews/hardcore_hunts_enabled.webp" },
+]
+
+# 10. DHC OS Terminal Rules
+# Verified in audit: backed by `Dhc::enabled: bool` (`[settings.dhc]`) plus sub-settings.
+# Currently exposed in the PC launcher Advanced tab only (`advanced_panels(Mode::Phone)` omits `Dhc`).
+[[previews]]
+id = "dhc_os_terminal_rules"
+setting_key = "settings.dhc.enabled"
+storage = "recipe_toml"
+platforms = ["pc"]
+title_key = "setting_previews.dhc_os_terminal_rules_title"
+description_key = "setting_previews.dhc_os_terminal_rules_desc"
+mode = "toggle"
+variants = [
+  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/dhc_os_terminal_rules_off.webp" },
+  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/dhc_os_terminal_rules_on.webp" },
+]
+
+# 11. Missions
+# Verified in audit: non-toggle list/editor (`[[settings.world.missions]]`) with no master bool
+# on Missions itself; requires `world.enabled == true` to build into `HUNTDAT/_WORLD.TXT`.
+[[previews]]
+id = "missions"
+setting_key = "settings.world.missions"
+storage = "recipe_toml"
+platforms = ["pc", "android"]
+title_key = "setting_previews.missions_title"
+description_key = "setting_previews.missions_desc"
+mode = "showcase"
+variants = [
+  { id = "showcase", badge = "Showcase", badge_key = "setting_previews.badge_showcase", media = "assets/setting_previews/missions_showcase.webp" },
+]
+
+# 12. Survival Mode
+# Verified in audit: backed by `Settings::offer_survival: bool` plus `[settings.rules.survival]`.
+# Forced on (checkbox disabled) when the instance uses an Android APK base.
+[[previews]]
+id = "survival_mode"
+setting_key = "settings.offer_survival"
+storage = "recipe_toml_and_c2rs_cfg"
+platforms = ["pc", "android"]
+title_key = "setting_previews.survival_mode_title"
+description_key = "setting_previews.survival_mode_desc"
+mode = "toggle"
+variants = [
+  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/survival_mode_off.webp" },
+  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/survival_mode_on.webp" },
+]
+
+# 13. DHC OS Terminal
+[[previews]]
+id = "dhc_terminal"
+setting_key = "dhc_terminal"
+storage = "c2rs_cfg_and_instance_cfg"
+platforms = ["pc", "android"]
+title_key = "setting_previews.dhc_terminal_title"
+description_key = "setting_previews.dhc_terminal_desc"
+mode = "toggle"
+variants = [
+  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/dhc_terminal_off.webp" },
+  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/dhc_terminal_on.webp" },
+]
+
+# 14. Advanced DHC OS UI Always On
+[[previews]]
+id = "advanced_dhc_ui"
+setting_key = "settings.rules.advanced_dhc_ui"
+storage = "recipe_toml_and_c2rs_cfg"
+platforms = ["pc", "android"]
+title_key = "setting_previews.advanced_dhc_ui_title"
+description_key = "setting_previews.advanced_dhc_ui_desc"
+mode = "toggle"
+variants = [
+  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/advanced_dhc_ui_off.webp" },
+  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/advanced_dhc_ui_on.webp" },
+]
+
+# 15. Overhauled Graphics
+# Note: `c2-pc/src/rt.rs` and `c2-launcher/src/app/settings.rs` label tier 1 "Standard" (not "Normal").
+# Variant mapping corresponds to `rt_tier`: High = 2, Standard = 1, Low = 0. Vulkan backend only.
+[[previews]]
+id = "overhauled_graphics"
+setting_key = "overhauled_graphics"
+storage = "c2rs_cfg"
+platforms = ["pc", "android"]
+title_key = "setting_previews.overhauled_graphics_title"
+description_key = "setting_previews.overhauled_graphics_desc"
+mode = "multi"
+variants = [
+  { id = "high", badge = "High", badge_key = "setting_previews.badge_high", rt_tier = 2, media = "assets/setting_previews/overhauled_graphics_high.webp" },
+  { id = "standard", badge = "Standard", badge_key = "setting_previews.badge_standard", rt_tier = 1, media = "assets/setting_previews/overhauled_graphics_standard.webp" },
+  { id = "low", badge = "Low", badge_key = "setting_previews.badge_low", rt_tier = 0, media = "assets/setting_previews/overhauled_graphics_low.webp" },
+]
