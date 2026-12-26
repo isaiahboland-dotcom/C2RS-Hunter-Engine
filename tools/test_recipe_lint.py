@@ -77,7 +77,7 @@ class RecipeLintTests(unittest.TestCase):
             'bad hash': GOOD.replace('ab' * 32, 'zz'),
             'no prefix': GOOD.replace('sha256:', ''),
             'number version': GOOD.replace('version = "1"', 'version = 1'),
-            'schema too new': GOOD.replace('version = "1"', 'version = "1"\nschema = 4'),
+            'schema too new': GOOD.replace('version = "1"', 'version = "1"\nschema = 5'),
             'no files': GOOD.split('[mods.files]')[0],
             'syntax': '[recipe',
         }
