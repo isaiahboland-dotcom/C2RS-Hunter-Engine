@@ -211,6 +211,39 @@ impl Menu {
         self.adv_geom().centre()
     }
 
+    /// Whether one of the hub's modals is up.
+    pub(in crate::menu) fn hub_asking(&self) -> bool {
+        self.trophy_hub.modal.is_some()
+    }
+
+    /// Where the Advanced hub's list row `i` is.
+    pub(in crate::menu) fn hub_dino_row(&self, i: usize) -> Rect {
+        self.adv_geom().dino_row(i)
+    }
+
+    /// Where the Advanced hub's View, Edit, Rename and Delete buttons are.
+    pub(in crate::menu) fn hub_room_buttons(&self, can_delete: bool) -> [Rect; 4] {
+        let ag = self.adv_geom();
+        [
+            ag.view_btn(),
+            ag.edit_btn(),
+            ag.rename_btn(can_delete),
+            ag.delete_btn(),
+        ]
+    }
+
+    /// Where Edit mode's move, archive and delete buttons are.
+    pub(in crate::menu) fn hub_dino_buttons(&self) -> [Rect; 3] {
+        let ag = self.adv_geom();
+        [ag.dino_move(), ag.dino_archive(), ag.dino_delete()]
+    }
+
+    /// Where the Advanced Archive's move, replace and delete buttons are.
+    pub(in crate::menu) fn hub_archive_buttons(&self) -> [Rect; 3] {
+        let ag = self.adv_geom();
+        [ag.arch_move(), ag.arch_swap(), ag.arch_delete()]
+    }
+
     pub(in crate::menu) fn answer_confirm(&mut self, yes: bool) {
         let (confirm, cancel) = confirm_buttons();
         self.press_at(if yes { confirm } else { cancel });

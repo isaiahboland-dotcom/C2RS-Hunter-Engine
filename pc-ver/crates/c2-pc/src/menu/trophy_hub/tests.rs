@@ -192,12 +192,42 @@ fn advanced_carousel_geometry_clips_neighbors_and_centers_active() {
             ag.dino_row(ADV_DINO_VISIBLE_ROWS - 1),
             ag.dino_down(),
             ag.view_btn(),
+            ag.edit_btn(),
+            ag.rename_btn(false),
+            ag.rename_btn(true),
             ag.delete_btn(),
+            ag.dino_move(),
+            ag.dino_archive(),
+            ag.dino_delete(),
+            ag.arch_move(),
+            ag.arch_swap(),
             ag.arch_delete(),
         ] {
             assert!(r.0 >= info.0 && r.0 + r.2 <= info.0 + info.2, "{r:?}");
             assert!(r.1 >= info.1 && r.1 + r.3 <= info.1 + info.3, "{r:?}");
         }
         assert!(info.1 + info.3 <= g.sized(true).status_y());
+
+        // The buttons fill from one margin off the panel's right edge.
+        let right = info.0 + info.2 - 14.0;
+        for r in [
+            ag.edit_btn(),
+            ag.delete_btn(),
+            ag.rename_btn(false),
+            ag.dino_move(),
+            ag.dino_delete(),
+            ag.arch_move(),
+            ag.arch_delete(),
+        ] {
+            assert!((r.0 + r.2 - right).abs() < 1e-3, "{r:?}");
+        }
+        assert!(ag.view_btn().0 + ag.view_btn().2 < ag.edit_btn().0);
+        assert!(ag.rename_btn(true).0 + ag.rename_btn(true).2 < ag.delete_btn().0);
+        assert!(ag.arch_swap().0 + ag.arch_swap().2 < ag.arch_delete().0);
+        // Edit mode's rows sit below the list and don't overlap.
+        let list = ag.dino_row(ADV_DINO_VISIBLE_ROWS - 1);
+        assert!(list.1 + list.3 <= ag.dino_move().1);
+        assert!(ag.dino_move().1 + ag.dino_move().3 <= ag.dino_archive().1);
+        assert!(ag.dino_archive().1 + ag.dino_archive().3 <= ag.dino_delete().1);
     }
 }

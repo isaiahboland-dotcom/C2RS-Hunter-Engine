@@ -15,6 +15,15 @@ const PANEL_H: f32 = 462.0;
 const ITEM_W: f32 = 0.62;
 const SIDE_SCALE: f32 = 0.6;
 const PEEK: f32 = 0.3;
+/// The panel's inner margin and its action buttons.
+const EDGE: f32 = 14.0;
+const BTN_W: f32 = 121.0;
+const BTN_H: f32 = 32.0;
+const BTN_GAP: f32 = 8.0;
+/// The three rows of action buttons, from the panel's top.
+const TOP_Y: f32 = 318.0;
+const UPPER_Y: f32 = 358.0;
+const LOWER_Y: f32 = 398.0;
 
 pub(super) const ADV_DINO_ROW_H: f32 = 34.0;
 pub(super) const ADV_DINO_VISIBLE_ROWS: usize = 6;
@@ -107,32 +116,60 @@ impl AdvGeom {
         self.in_info(246.0, y, 22.0, 26.0)
     }
 
+    /// An action button `col` places left of the panel's right edge: the
+    /// buttons fill from the right.
+    fn action(self, col: usize, y: f32) -> Rect {
+        let x = self.info.2 - EDGE - BTN_W - col as f32 * (BTN_W + BTN_GAP);
+        self.in_info(x, y, BTN_W, BTN_H)
+    }
+
+    /// An action button two places wide, for the longer words.
+    fn wide_action(self, y: f32) -> Rect {
+        let w = 2.0 * BTN_W + BTN_GAP;
+        self.in_info(self.info.2 - EDGE - w, y, w, BTN_H)
+    }
+
     pub(super) fn view_btn(self) -> Rect {
-        self.in_info(14.0, 358.0, 121.0, 32.0)
+        self.action(1, UPPER_Y)
     }
 
     pub(super) fn edit_btn(self) -> Rect {
-        self.in_info(143.0, 358.0, 121.0, 32.0)
+        self.action(0, UPPER_Y)
     }
 
-    pub(super) fn rename_btn(self) -> Rect {
-        self.in_info(14.0, 398.0, 121.0, 32.0)
+    /// Rename takes the right-hand place when there is no Delete.
+    pub(super) fn rename_btn(self, can_delete: bool) -> Rect {
+        self.action(usize::from(can_delete), LOWER_Y)
     }
 
     pub(super) fn delete_btn(self) -> Rect {
-        self.in_info(143.0, 398.0, 121.0, 32.0)
+        self.action(0, LOWER_Y)
     }
 
+    /// The Edit mode's choices for the selected dinosaur.
+    pub(super) fn dino_move(self) -> Rect {
+        self.wide_action(TOP_Y)
+    }
+
+    pub(super) fn dino_archive(self) -> Rect {
+        self.wide_action(UPPER_Y)
+    }
+
+    pub(super) fn dino_delete(self) -> Rect {
+        self.action(0, LOWER_Y)
+    }
+
+    /// The choices for the Archive's dinosaur.
     pub(super) fn arch_move(self) -> Rect {
-        self.in_info(14.0, 326.0, 250.0, 30.0)
+        self.wide_action(UPPER_Y)
     }
 
     pub(super) fn arch_swap(self) -> Rect {
-        self.in_info(14.0, 362.0, 250.0, 30.0)
+        self.action(1, LOWER_Y)
     }
 
     pub(super) fn arch_delete(self) -> Rect {
-        self.in_info(14.0, 398.0, 250.0, 30.0)
+        self.action(0, LOWER_Y)
     }
 }
 

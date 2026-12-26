@@ -94,8 +94,15 @@ impl Menu {
 
         // Full stats table in right-hand panel.
         let mut sy = info.1 + 60.0;
-        for (k, v) in self.trophy_detail_rows(active_trophy) {
+        let rows = self.trophy_detail_rows(active_trophy);
+        // Large text's labels push the values along.
+        let value_x = rows
+            .iter()
+            .map(|(k, _)| self.text_width(12.0, hub_label(k)) + 22.0)
+            .fold(90.0, f32::max);
+        for (k, v) in rows {
             self.text(out, info.0 + 14.0, sy, 12.0, theme.dim, hub_label(k));
+            let value = self.fit_label(&truncate_label(&v, 22), 12.0, info.2 - 14.0 - value_x);
             let vc = if k == "Score" {
                 theme.score_txt
             } else if k == "Species" {
@@ -103,25 +110,23 @@ impl Menu {
             } else {
                 theme.body
             };
-            self.text(out, info.0 + 90.0, sy, 12.0, vc, &truncate_label(&v, 22));
+            self.text(out, info.0 + value_x, sy, 12.0, vc, &value);
             self.fill(out, (info.0 + 14.0, sy + 20.0, 250.0, 1.0), theme.border_lo);
             sy += 27.0;
         }
 
-        // Action controls.
-        self.hub_button(
-            out,
-            theme,
-            ag.arch_move(),
-            tr(Key::TrophyArchiveMoveToTrophyRoom),
-            false,
-            false,
-        );
+        // Action controls. Large text has no room for the longer words.
+        let to_room = ag.arch_move();
+        let mut label = tr(Key::TrophyArchiveMoveToTrophyRoom);
+        if self.ui.compact && self.text_width(13.0, label) > to_room.2 - 12.0 {
+            label = tr(Key::TrophyArchiveMoveToRoom);
+        }
+        self.hub_button(out, theme, to_room, label, false, false);
         self.hub_button(
             out,
             theme,
             ag.arch_swap(),
-            tr(Key::TrophyArchiveSwapWith),
+            tr(Key::TrophyArchiveReplace),
             false,
             false,
         );
@@ -137,7 +142,7 @@ impl Menu {
 
     pub(super) fn draw_advanced_rooms_carousel(&self, out: &mut Vec<Sprite>, theme: &HubTheme) {
         let ag = self.adv_geom();
-        let (car, info) = (ag.carousel, ag.info);
+        let car = ag.carousel;
         self.draw_adv_panels(out, ag);
 
         let Some(col) = self.trophy_hub.collection.as_ref() else {
@@ -151,6 +156,10 @@ impl Menu {
             );
             return;
         };
+        if let Some(edit) = self.trophy_hub.room_edit {
+            self.draw_advanced_room_edit(out, theme, ag, edit.room_id);
+            return;
+        }
         let len = col.rooms.len();
         // One past the rooms is the "+ New Room" slot.
         let cur = self.trophy_hub.rooms_cursor.min(len);
@@ -207,143 +216,15 @@ impl Menu {
         }
 
         // Right-hand panel: Room name, status, slot count + dino list + actions.
-        self.text(
-            out,
-            info.0 + 14.0,
-            info.1 + 14.0,
-            15.0,
-            theme.heading,
-            &truncate_label(&active_room.name, 24),
-        );
         let is_active = active_room.id == col.active_room_id;
-        self.text(
-            out,
-            info.0 + 14.0,
-            info.1 + 36.0,
-            11.0,
-            if is_active { theme.ok_txt } else { theme.dim },
-            if is_active {
-                tr(Key::TrophyArchiveActiveRoom)
-            } else {
-                tr(Key::TrophyArchiveSavedRoom)
-            },
-        );
-        let occ = active_room.occupied_count();
-        let slot_txt = room_slot_text(occ, ROOM_SLOTS);
-        let sw = self.text_width(13.0, &slot_txt);
-        self.text(
-            out,
-            info.0 + info.2 - 14.0 - sw,
-            info.1 + 35.0,
-            13.0,
-            theme.score_txt,
-            &slot_txt,
-        );
-        self.draw_capacity_bar(
-            out,
-            theme,
-            (info.0 + 14.0, info.1 + 56.0, 250.0, 8.0),
-            occ,
-            ROOM_SLOTS,
-        );
-
-        // List header.
-        let list = ag.dino_row(0);
-        self.text(
-            out,
-            list.0,
-            info.1 + 82.0,
-            11.0,
-            theme.dim,
-            tr(Key::TrophyArchiveColumnSpecies),
-        );
-        let pts_hdr = tr(Key::TrophyArchiveColumnScore);
-        let pw = self.text_width(11.0, pts_hdr);
-        self.text(
-            out,
-            list.0 + list.2 - pw,
-            info.1 + 82.0,
-            11.0,
-            theme.dim,
-            pts_hdr,
-        );
-        self.fill(out, (list.0, info.1 + 98.0, list.2, 1.0), theme.border_hi);
-
-        let occupied = self.room_occupied_slots(active_room);
-        let active_slot = featured.map(|(s, _)| s);
-        if occupied.is_empty() {
-            self.text(
-                out,
-                list.0,
-                list.1 + 18.0,
-                12.0,
-                theme.dim,
-                tr(Key::TrophyArchiveNonePlaced),
-            );
+        let status = if is_active {
+            (tr(Key::TrophyArchiveActiveRoom), theme.ok_txt)
         } else {
-            let max_s = occupied.len().saturating_sub(ADV_DINO_VISIBLE_ROWS);
-            let first = self.trophy_hub.room_dino_scroll.min(max_s);
-            for (row, &(slot, trophy)) in occupied
-                .iter()
-                .skip(first)
-                .take(ADV_DINO_VISIBLE_ROWS)
-                .enumerate()
-            {
-                let rr = ag.dino_row(row);
-                let selected = active_slot == Some(slot);
-                let hovered = self.trophy_hub.modal.is_none() && inside(self.cursor, rr);
-                let bg = if selected || hovered {
-                    theme.row_hover
-                } else if row.is_multiple_of(2) {
-                    theme.row_even
-                } else {
-                    theme.row_odd
-                };
-                self.term_box(
-                    out,
-                    rr,
-                    bg,
-                    if selected {
-                        theme.accent
-                    } else {
-                        theme.border_lo
-                    },
-                );
-                let (name, ..) = self.trophy_meta(&trophy);
-                let name_col = if selected || hovered {
-                    theme.inv_txt
-                } else {
-                    theme.heading
-                };
-                let score_col = if selected || hovered {
-                    theme.inv_txt
-                } else {
-                    theme.score_txt
-                };
-                self.text(
-                    out,
-                    rr.0 + 8.0,
-                    rr.1 + 9.0,
-                    12.0,
-                    name_col,
-                    &truncate_label(&name, 19),
-                );
-                let st = trophy.score.to_string();
-                let stw = self.text_width(12.0, &st);
-                self.text(
-                    out,
-                    rr.0 + rr.2 - 8.0 - stw,
-                    rr.1 + 9.0,
-                    12.0,
-                    score_col,
-                    &st,
-                );
-            }
-            if max_s > 0 {
-                self.hub_button(out, theme, ag.dino_up(), "^", false, false);
-                self.hub_button(out, theme, ag.dino_down(), "v", false, false);
-            }
-        }
+            (tr(Key::TrophyArchiveSavedRoom), theme.dim)
+        };
+        self.draw_room_panel_head(out, theme, ag, active_room, status);
+        let selected = featured.map(|(s, _)| s);
+        self.draw_room_dino_list(out, theme, ag, active_room, selected);
 
         // Bottom controls.
         let can_delete = col.rooms.len() > 1;
@@ -366,7 +247,7 @@ impl Menu {
         self.hub_button(
             out,
             theme,
-            ag.rename_btn(),
+            ag.rename_btn(can_delete),
             tr(Key::TrophyArchiveRename),
             false,
             false,
@@ -384,20 +265,28 @@ impl Menu {
     }
 
     /// The panels, as the hunt menu draws its survey: borderless.
-    fn draw_adv_panels(&self, out: &mut Vec<Sprite>, ag: AdvGeom) {
+    pub(super) fn draw_adv_panels(&self, out: &mut Vec<Sprite>, ag: AdvGeom) {
         self.term_panel(out, ag.carousel);
         self.fill(out, ag.info, palette::BG());
         self.term_panel(out, ag.info);
     }
 
     /// `t` centred on `r`'s width at `y`, cut to it.
-    fn text_centred(&self, out: &mut Vec<Sprite>, r: Rect, y: f32, px: f32, c: [f32; 4], t: &str) {
+    pub(super) fn text_centred(
+        &self,
+        out: &mut Vec<Sprite>,
+        r: Rect,
+        y: f32,
+        px: f32,
+        c: [f32; 4],
+        t: &str,
+    ) {
         let x = r.0 + (r.2 - self.text_width(px, t)).max(0.0) / 2.0;
         self.text(out, x, y, px, c, t);
     }
 
     /// The name in capitals under the centred item, and the line under it.
-    fn draw_carousel_caption(
+    pub(super) fn draw_carousel_caption(
         &self,
         out: &mut Vec<Sprite>,
         ag: AdvGeom,
@@ -459,7 +348,7 @@ impl Menu {
     /// One carousel item: its hologram stand and, until or unless its model
     /// shows, a word or the species picture.
     #[allow(clippy::too_many_arguments)]
-    fn draw_carousel_slot(
+    pub(super) fn draw_carousel_slot(
         &self,
         out: &mut Vec<Sprite>,
         theme: &HubTheme,

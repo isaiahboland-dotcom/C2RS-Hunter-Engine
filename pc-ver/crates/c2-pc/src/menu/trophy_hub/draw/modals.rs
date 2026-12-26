@@ -477,6 +477,10 @@ impl Menu {
             16.0,
             theme.heading,
             match source {
+                // The Advanced hub's Archive calls this Replace.
+                SwapFor::Trophy(TrophySource::Archive { .. }) if self.advanced_ui() => {
+                    tr(Key::TrophyArchiveReplace)
+                }
                 SwapFor::Trophy(_) => tr(Key::TrophyArchiveSwapWith),
                 SwapFor::Waiting => tr(Key::TrophyArchiveWaitingReplace),
             },
