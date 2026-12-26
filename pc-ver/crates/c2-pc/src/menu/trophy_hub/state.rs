@@ -91,6 +91,8 @@ pub(in crate::menu) struct TrophyHubState {
     pub room_dino_scroll: usize,
     /// Smooth horizontal carousel slide offset (decays toward 0.0).
     pub carousel_slide: f32,
+    /// Seconds the hub has run: the hologram stands' clock.
+    pub clock: f32,
     /// Async 3D model preview cache for Advanced DHC OS carousels.
     pub previews: TrophyPreviews,
     pub(super) room_edit: Option<RoomEditState>,

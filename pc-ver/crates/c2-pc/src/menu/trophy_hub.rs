@@ -11,8 +11,10 @@
 //! remains completely untouched when the opt-in flag is off.
 
 mod actions;
+mod adv_geom;
 mod carousel;
 mod draw;
+mod header;
 mod label_text;
 mod layout;
 mod modals;
@@ -26,6 +28,7 @@ use c2_core::trophy_collection::{
     DeleteRoomPolicy, RoomId, Trophy, TrophyCollection, TrophyError, TrophySource, ROOM_SLOTS,
 };
 
+use self::adv_geom::*;
 use self::layout::*;
 use self::previews::{TrophyPreviewKey, TrophyPreviews};
 pub(super) use self::state::TrophyHubState;
@@ -173,7 +176,7 @@ impl Menu {
 
     /// A press on the waiting trophies' button: whether it was one.
     fn click_waiting_badge(&mut self) -> bool {
-        let pressed = self.trophy_hub.waiting() > 0 && inside(self.cursor, WAITING_BTN);
+        let pressed = self.trophy_hub.waiting() > 0 && inside(self.cursor, self.hub_waiting_rect());
         if pressed {
             self.offer_waiting();
         }
@@ -334,7 +337,7 @@ impl Menu {
             return;
         }
 
-        let is_dhc = self.terminal_style();
+        self.trophy_hub.clock += dt;
         let advanced = self.advanced_ui() && self.trophy_hub.room_edit.is_none();
 
         if input.pressed(KeyCode::Escape) {
@@ -361,19 +364,18 @@ impl Menu {
             return;
         }
 
-        if inside(self.cursor, hub_back_btn(is_dhc)) {
-            self.leave_trophy_hub();
+        if self.click_hub_exit() {
             return;
         }
         if self.click_waiting_badge() {
             return;
         }
-        if inside(self.cursor, TAB_ROOMS_RECT) {
+        if inside(self.cursor, self.hub_tab_hits()[0]) {
             self.trophy_hub.tab = HubTab::Rooms;
             self.trophy_hub.room_edit = None;
             return;
         }
-        if inside(self.cursor, TAB_ARCHIVE_RECT) {
+        if inside(self.cursor, self.hub_tab_hits()[1]) {
             self.trophy_hub.tab = HubTab::Archive;
             self.trophy_hub.room_edit = None;
             return;

@@ -138,3 +138,94 @@ menu_test! {
         assert_eq!(std::fs::read(&trm).unwrap(), b"damaged");
     }
 }
+
+menu_test! {
+    /// The Advanced hub: tabs on the top line, a "+ New Room" slot after the
+    /// last room, and the status bar's Back as the way out.
+    fn the_advanced_hub_adds_rooms_from_its_last_slot_and_leaves_by_the_status_bar(root) {
+        let mut r = Rig::signed_in(root);
+        r.m.pc.multi_trophy_room = 1;
+        look(&mut r, 2);
+        r.m.open_trophy_hub();
+        r.frame();
+        let rooms = |r: &Rig| r.m.trophy_hub.collection.as_ref().map_or(0, |c| c.rooms.len());
+        assert_eq!(rooms(&r), 1);
+        assert!(r.shows("ROOM 1 / 1") && r.shows("EMPTY TROPHY ROOM"));
+        assert!(r.shows("HUNTER: ALPHA"), "{:?}", r.text());
+        assert!(!r.shows("CAROUSEL"), "{:?}", r.text());
+        r.snapshot("hub-empty-room");
+
+        // Right of the last room: the new room's slot, and no further.
+        r.key(KeyCode::ArrowRight);
+        r.key(KeyCode::ArrowRight);
+        for _ in 0..30 {
+            r.frame();
+        }
+        assert_eq!(r.m.trophy_hub.rooms_cursor, 1);
+        assert!(r.shows("+ New Room") && !r.shows("ACTIVE ROOM"), "{:?}", r.text());
+        r.snapshot("hub-new-room");
+        r.key(KeyCode::Enter);
+        assert_eq!(rooms(&r), 2);
+        assert_eq!(r.m.trophy_hub.rooms_cursor, 1);
+        assert!(r.shows("ROOM 2 / 2"));
+
+        // A press on the slot itself does the same.
+        r.key(KeyCode::ArrowRight);
+        for _ in 0..30 {
+            r.frame();
+        }
+        r.tap(middle(r.m.hub_slot_rect()));
+        assert_eq!(rooms(&r), 3);
+
+        // The other tab, by its place on the top line, and out by Back.
+        r.tap(middle(r.m.hub_tab_rect(1)));
+        r.frame();
+        assert!(r.shows("ARCHIVE EMPTY"), "{:?}", r.text());
+        r.snapshot("hub-archive-empty");
+        r.tap(middle(r.m.back_rect()));
+        assert!(r.m.screen == Screen::Terminal);
+    }
+}
+
+menu_test! {
+    /// The Advanced hub with animals on the stands and in the Archive.
+    fn the_advanced_hub_draws_its_trophies(root) {
+        let mut r = full_hunter(root, 0);
+        look(&mut r, 2);
+        r.m.open_trophy_hub();
+        for _ in 0..30 {
+            r.frame();
+        }
+        assert!(r.shows("PEDESTAL #01"), "{:?}", r.text());
+        r.snapshot("hub-full-room");
+        r.tap(middle(r.m.hub_tab_rect(1)));
+        r.key(KeyCode::ArrowRight);
+        for _ in 0..30 {
+            r.frame();
+        }
+        assert!(r.shows("SPECIMEN 2 /"), "{:?}", r.text());
+        r.snapshot("hub-archive");
+        r.m.pc.hints = 0;
+        r.m.pc.dhc_terminal = 1;
+        r.m.pc.dhc_advanced = 0;
+        r.frame();
+        r.snapshot("hub-standard");
+    }
+}
+
+menu_test! {
+    /// Large text on a 4:3 window: both tabs stay on the screen.
+    fn the_advanced_hubs_tabs_fit_in_the_large_sizes(root) {
+        let mut r = full_hunter(root, 0);
+        r.m.pc.dhc_large_menu = 1;
+        look(&mut r, 2);
+        r.m.open_trophy_hub();
+        for _ in 0..30 {
+            r.frame();
+        }
+        r.snapshot("hub-large");
+        let (a, b) = (r.m.hub_tab_rect(0), r.m.hub_tab_rect(1));
+        assert!(a.0 >= r.m.geom().l && a.0 + a.2 <= b.0);
+        assert!(b.0 + b.2 <= r.m.geom().right(), "{b:?}");
+    }
+}

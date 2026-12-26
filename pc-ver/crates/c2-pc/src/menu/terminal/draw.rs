@@ -273,14 +273,16 @@ impl Menu {
             self.fill(out, g.rule(34.0), LINE());
             return;
         }
-        self.text(
-            out,
-            g.l,
-            12.0,
-            PX,
-            HI(),
-            c2_core::text::tr(c2_core::text::Key::DhcOsDinohuntCorpDhcOs),
-        );
+        if !self.hub_tabs_cover_corp() {
+            self.text(
+                out,
+                g.l,
+                12.0,
+                PX,
+                HI(),
+                c2_core::text::tr(c2_core::text::Key::DhcOsDinohuntCorpDhcOs),
+            );
+        }
         let who = self
             .me()
             .map(|p| {
@@ -300,9 +302,13 @@ impl Menu {
             .and_then(|v| {
                 let (_, _, x, w) = *self.trail(&v.term, &v.prep, g).last()?;
                 Some(x + w)
-            });
+            })
+            .or_else(|| self.hub_tabs_end());
         if trail_end.is_none_or(|e| e + 16.0 < g.right() - w) {
             self.text(out, g.right() - w, 14.0, SMALL, LO(), &who);
+        } else if self.hub_tabs_end().is_some() {
+            // The trophy hub has nothing else on the line below, at the right.
+            self.text(out, g.right() - w, 46.0, SMALL, LO(), &who);
         }
         self.fill(out, g.rule(34.0), LINE());
     }

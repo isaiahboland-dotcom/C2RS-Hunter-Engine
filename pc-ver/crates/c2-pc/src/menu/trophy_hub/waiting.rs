@@ -201,6 +201,16 @@ impl Menu {
         }
     }
 
+    /// Where the Advanced hub's tab `i` is pressed.
+    pub(in crate::menu) fn hub_tab_rect(&self, i: usize) -> Rect {
+        self.hub_tab_hits()[i]
+    }
+
+    /// The box of the Advanced hub's centred carousel item.
+    pub(in crate::menu) fn hub_slot_rect(&self) -> Rect {
+        self.adv_geom().centre()
+    }
+
     pub(in crate::menu) fn answer_confirm(&mut self, yes: bool) {
         let (confirm, cancel) = confirm_buttons();
         self.press_at(if yes { confirm } else { cancel });

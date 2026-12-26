@@ -156,24 +156,48 @@ fn dhc_theme_respects_recipe_overrides_and_theme_rotation() {
 
 #[test]
 fn advanced_carousel_geometry_clips_neighbors_and_centers_active() {
-    let Some((center, c_lit)) = adv_carousel_item_rect(0.0) else {
-        panic!("center item missing");
-    };
-    assert_eq!(center, ADV_CENTRE_BOX);
-    assert!((c_lit - 1.0).abs() < 1e-4);
+    use super::super::terminal::geom::Geom;
+    for win in [800.0, 1330.0] {
+        let g = Geom::for_width(win);
+        let ag = AdvGeom::new(g);
+        let (c, info) = (ag.carousel, ag.info);
+        // Full width, as the hunt menu's panels, with no left column.
+        assert_eq!(c.0, g.l);
+        assert_eq!(info.0 + info.2, g.right());
+        assert!(c.0 + c.2 < info.0);
 
-    let Some((left, l_lit)) = adv_carousel_item_rect(-1.0) else {
-        panic!("left neighbor missing");
-    };
-    let Some((right, r_lit)) = adv_carousel_item_rect(1.0) else {
-        panic!("right neighbor missing");
-    };
-    assert!(left.0 < center.0);
-    assert!(right.0 > center.0);
-    assert!(left.2 < center.2 && right.2 < center.2);
-    assert!((l_lit - 0.35).abs() < 1e-4);
-    assert!((r_lit - 0.35).abs() < 1e-4);
+        let Some((center, c_lit)) = ag.item(0.0) else {
+            panic!("center item missing");
+        };
+        assert_eq!(center, ag.centre());
+        assert!((center.0 + center.2 / 2.0 - (c.0 + c.2 / 2.0)).abs() < 1e-3);
+        assert!((c_lit - 1.0).abs() < 1e-4);
 
-    assert!(adv_carousel_item_rect(-2.0).is_none());
-    assert!(adv_carousel_item_rect(2.0).is_none());
+        let Some((left, l_lit)) = ag.item(-1.0) else {
+            panic!("left neighbor missing");
+        };
+        let Some((right, r_lit)) = ag.item(1.0) else {
+            panic!("right neighbor missing");
+        };
+        assert!(left.0 < c.0 && right.0 + right.2 > c.0 + c.2);
+        assert!(left.2 < center.2 && right.2 < center.2);
+        assert!((l_lit - 0.35).abs() < 1e-4);
+        assert!((r_lit - 0.35).abs() < 1e-4);
+
+        assert!(ag.item(-2.0).is_none());
+        assert!(ag.item(2.0).is_none());
+
+        // The panel's controls stay on the panel, above the compact status bar.
+        for r in [
+            ag.dino_row(ADV_DINO_VISIBLE_ROWS - 1),
+            ag.dino_down(),
+            ag.view_btn(),
+            ag.delete_btn(),
+            ag.arch_delete(),
+        ] {
+            assert!(r.0 >= info.0 && r.0 + r.2 <= info.0 + info.2, "{r:?}");
+            assert!(r.1 >= info.1 && r.1 + r.3 <= info.1 + info.3, "{r:?}");
+        }
+        assert!(info.1 + info.3 <= g.sized(true).status_y());
+    }
 }

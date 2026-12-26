@@ -28,7 +28,7 @@ pub(super) mod crt;
 mod draw;
 mod file_view;
 mod files;
-mod geom;
+pub(super) mod geom;
 mod gesture;
 mod help;
 mod index_bar;

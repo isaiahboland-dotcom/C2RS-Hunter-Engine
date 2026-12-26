@@ -1,19 +1,19 @@
 //! The Advanced DHC OS carousels and their side panels.
 
+use super::super::super::terminal::palette::{DINO, HI, LO, MD};
 use super::*;
 
 impl Menu {
     pub(super) fn draw_advanced_archive_carousel(&self, out: &mut Vec<Sprite>, theme: &HubTheme) {
-        self.term_panel(out, ADV_CAROUSEL_PANEL);
-        self.term_panel(out, ADV_INFO_PANEL);
-        self.term_box(out, ADV_CAROUSEL_PANEL, [0.0; 4], theme.border_lo);
-        self.term_box(out, ADV_INFO_PANEL, [0.0; 4], theme.border_lo);
+        let ag = self.adv_geom();
+        let (car, info) = (ag.carousel, ag.info);
+        self.draw_adv_panels(out, ag);
 
         let Some(col) = self.trophy_hub.collection.as_ref() else {
             self.text(
                 out,
-                ADV_CAROUSEL_PANEL.0 + 24.0,
-                ADV_CAROUSEL_PANEL.1 + 32.0,
+                car.0 + 24.0,
+                car.1 + 32.0,
                 14.0,
                 theme.err_txt,
                 tr(Key::TrophyArchiveNoData),
@@ -25,8 +25,8 @@ impl Menu {
         let cap_hdr = archive_header_text(col.archive.len(), col.archive.cap());
         self.text(
             out,
-            ADV_INFO_PANEL.0 + 14.0,
-            ADV_INFO_PANEL.1 + 14.0,
+            info.0 + 14.0,
+            info.1 + 14.0,
             15.0,
             theme.heading,
             &cap_hdr,
@@ -34,32 +34,26 @@ impl Menu {
         self.draw_capacity_bar(
             out,
             theme,
-            (ADV_INFO_PANEL.0 + 14.0, ADV_INFO_PANEL.1 + 40.0, 250.0, 8.0),
+            (info.0 + 14.0, info.1 + 40.0, 250.0, 8.0),
             col.archive.len(),
             col.archive.cap(),
         );
 
         if col.archive.is_empty() {
+            let msg = tr(Key::TrophyArchiveEmptyCaps);
+            self.text_centred(out, car, car.1 + 206.0, 14.0, theme.dim, msg);
             self.text(
                 out,
-                ADV_CAROUSEL_PANEL.0 + 140.0,
-                ADV_CAROUSEL_PANEL.1 + 206.0,
-                14.0,
-                theme.dim,
-                tr(Key::TrophyArchiveEmptyCaps),
-            );
-            self.text(
-                out,
-                ADV_INFO_PANEL.0 + 14.0,
-                ADV_INFO_PANEL.1 + 72.0,
+                info.0 + 14.0,
+                info.1 + 72.0,
                 12.0,
                 theme.dim,
                 tr(Key::TrophyArchiveEmptyNote1),
             );
             self.text(
                 out,
-                ADV_INFO_PANEL.0 + 14.0,
-                ADV_INFO_PANEL.1 + 90.0,
+                info.0 + 14.0,
+                info.1 + 90.0,
                 12.0,
                 theme.dim,
                 tr(Key::TrophyArchiveEmptyNote2),
@@ -70,18 +64,10 @@ impl Menu {
         let len = col.archive.len();
         let cur = self.trophy_hub.archive_cursor.min(len - 1);
         let item_hdr = trf(Key::TrophyArchiveSpecimen, &[&(cur + 1), &len]);
-        self.text(
-            out,
-            ADV_CAROUSEL_PANEL.0 + 16.0,
-            ADV_CAROUSEL_PANEL.1 + 14.0,
-            13.0,
-            theme.dim,
-            &item_hdr,
-        );
+        self.text_centred(out, car, car.1 + 12.0, 12.0, LO(), &item_hdr);
 
-        // Draw neighbor + center frames in carousel.
-        let clip_x0 = ADV_CAROUSEL_PANEL.0 + 1.0;
-        let clip_x1 = ADV_CAROUSEL_PANEL.0 + ADV_CAROUSEL_PANEL.2 - 1.0;
+        // Neighbours first, then the centred specimen.
+        let clip = (car.0 + 1.0, car.0 + car.2 - 1.0);
         for delta in [-1isize, 1, 0] {
             let idx_i = cur as isize + delta;
             if idx_i < 0 || idx_i >= len as isize {
@@ -92,64 +78,24 @@ impl Menu {
                 continue;
             };
             let offset = delta as f32 + self.trophy_hub.carousel_slide;
-            let Some((box_r, lit)) = adv_carousel_item_rect(offset) else {
+            let Some((box_r, lit)) = ag.item(offset) else {
                 continue;
             };
-            self.draw_carousel_slot_frame(
-                out,
-                theme,
-                TrophyPreviewKey::Archive(idx),
-                trophy,
-                box_r,
-                (clip_x0, clip_x1),
-                delta == 0,
-                lit,
-            );
+            let key = TrophyPreviewKey::Archive(idx);
+            self.draw_carousel_slot(out, theme, key, trophy, box_r, clip, delta == 0, lit);
         }
+        self.draw_chevrons(out, ag, cur > 0, cur + 1 < len);
 
-        // Chevrons.
-        if cur > 0 {
-            self.hub_button(out, theme, ADV_PREV_BTN, "<", false, false);
-        }
-        if cur + 1 < len {
-            self.hub_button(out, theme, ADV_NEXT_BTN, ">", false, false);
-        }
-
-        // Centered specimen caption underneath the 3D viewer box.
+        // Under the specimen: its name and score.
         let active_trophy = &col.archive.trophies[cur];
         let (name, ..) = self.trophy_meta(active_trophy);
-        let name_s = truncate_label(&name, 30);
-        let nw = self.text_width(16.0, &name_s);
-        self.text(
-            out,
-            ADV_CAROUSEL_PANEL.0 + (ADV_CAROUSEL_PANEL.2 - nw) / 2.0,
-            ADV_CENTRE_BOX.1 + ADV_CENTRE_BOX.3 + 18.0,
-            16.0,
-            theme.heading,
-            &name_s,
-        );
         let score_s = trf(Key::TrophyArchiveScoreCaps, &[&active_trophy.score]);
-        let sw = self.text_width(13.0, &score_s);
-        self.text(
-            out,
-            ADV_CAROUSEL_PANEL.0 + (ADV_CAROUSEL_PANEL.2 - sw) / 2.0,
-            ADV_CENTRE_BOX.1 + ADV_CENTRE_BOX.3 + 42.0,
-            13.0,
-            theme.score_txt,
-            &score_s,
-        );
+        self.draw_carousel_caption(out, ag, &name, DINO(), &score_s);
 
         // Full stats table in right-hand panel.
-        let mut sy = ADV_INFO_PANEL.1 + 60.0;
+        let mut sy = info.1 + 60.0;
         for (k, v) in self.trophy_detail_rows(active_trophy) {
-            self.text(
-                out,
-                ADV_INFO_PANEL.0 + 14.0,
-                sy,
-                12.0,
-                theme.dim,
-                hub_label(k),
-            );
+            self.text(out, info.0 + 14.0, sy, 12.0, theme.dim, hub_label(k));
             let vc = if k == "Score" {
                 theme.score_txt
             } else if k == "Species" {
@@ -157,19 +103,8 @@ impl Menu {
             } else {
                 theme.body
             };
-            self.text(
-                out,
-                ADV_INFO_PANEL.0 + 90.0,
-                sy,
-                12.0,
-                vc,
-                &truncate_label(&v, 22),
-            );
-            self.fill(
-                out,
-                (ADV_INFO_PANEL.0 + 14.0, sy + 20.0, 250.0, 1.0),
-                theme.border_lo,
-            );
+            self.text(out, info.0 + 90.0, sy, 12.0, vc, &truncate_label(&v, 22));
+            self.fill(out, (info.0 + 14.0, sy + 20.0, 250.0, 1.0), theme.border_lo);
             sy += 27.0;
         }
 
@@ -177,7 +112,7 @@ impl Menu {
         self.hub_button(
             out,
             theme,
-            ADV_ARCH_MOVE_BTN,
+            ag.arch_move(),
             tr(Key::TrophyArchiveMoveToTrophyRoom),
             false,
             false,
@@ -185,7 +120,7 @@ impl Menu {
         self.hub_button(
             out,
             theme,
-            ADV_ARCH_SWAP_BTN,
+            ag.arch_swap(),
             tr(Key::TrophyArchiveSwapWith),
             false,
             false,
@@ -193,7 +128,7 @@ impl Menu {
         self.hub_button(
             out,
             theme,
-            ADV_ARCH_DELETE_BTN,
+            ag.arch_delete(),
             tr(Key::TrophyArchiveDelete),
             false,
             true,
@@ -201,164 +136,81 @@ impl Menu {
     }
 
     pub(super) fn draw_advanced_rooms_carousel(&self, out: &mut Vec<Sprite>, theme: &HubTheme) {
-        self.term_panel(out, ADV_CAROUSEL_PANEL);
-        self.term_panel(out, ADV_INFO_PANEL);
-        self.term_box(out, ADV_CAROUSEL_PANEL, [0.0; 4], theme.border_lo);
-        self.term_box(out, ADV_INFO_PANEL, [0.0; 4], theme.border_lo);
+        let ag = self.adv_geom();
+        let (car, info) = (ag.carousel, ag.info);
+        self.draw_adv_panels(out, ag);
 
         let Some(col) = self.trophy_hub.collection.as_ref() else {
             self.text(
                 out,
-                ADV_CAROUSEL_PANEL.0 + 24.0,
-                ADV_CAROUSEL_PANEL.1 + 32.0,
+                car.0 + 24.0,
+                car.1 + 32.0,
                 14.0,
                 theme.err_txt,
                 tr(Key::TrophyArchiveNoData),
             );
             return;
         };
-        if col.rooms.is_empty() {
-            self.hub_button(
-                out,
-                theme,
-                ADV_NEW_ROOM_BTN,
-                tr(Key::TrophyArchiveNewRoom),
-                false,
-                false,
-            );
-            return;
+        let len = col.rooms.len();
+        // One past the rooms is the "+ New Room" slot.
+        let cur = self.trophy_hub.rooms_cursor.min(len);
+        if cur < len {
+            let room_hdr = trf(Key::TrophyArchiveRoomPosition, &[&(cur + 1), &len]);
+            self.text_centred(out, car, car.1 + 12.0, 12.0, LO(), &room_hdr);
         }
 
-        let len = col.rooms.len();
-        let cur = self.trophy_hub.rooms_cursor.min(len - 1);
-        let active_room = &col.rooms[cur];
-        let room_hdr = trf(Key::TrophyArchiveRoomPosition, &[&(cur + 1), &len]);
-        self.text(
-            out,
-            ADV_CAROUSEL_PANEL.0 + 16.0,
-            ADV_CAROUSEL_PANEL.1 + 14.0,
-            13.0,
-            theme.dim,
-            &room_hdr,
-        );
-        self.hub_button(
-            out,
-            theme,
-            ADV_NEW_ROOM_BTN,
-            tr(Key::TrophyArchiveNewRoom),
-            false,
-            false,
-        );
-
-        // 3D carousel preview for the selected room (and peeking neighbor rooms).
-        let clip_x0 = ADV_CAROUSEL_PANEL.0 + 1.0;
-        let clip_x1 = ADV_CAROUSEL_PANEL.0 + ADV_CAROUSEL_PANEL.2 - 1.0;
+        // The selected room's preview between its peeking neighbours.
+        let clip = (car.0 + 1.0, car.0 + car.2 - 1.0);
         for delta in [-1isize, 1, 0] {
             let idx_i = cur as isize + delta;
-            if idx_i < 0 || idx_i >= len as isize {
+            if idx_i < 0 || idx_i > len as isize {
                 continue;
             }
             let idx = idx_i as usize;
-            let room = &col.rooms[idx];
             let offset = delta as f32 + self.trophy_hub.carousel_slide;
-            let Some((box_r, lit)) = adv_carousel_item_rect(offset) else {
+            let Some((box_r, lit)) = ag.item(offset) else {
+                continue;
+            };
+            let Some(room) = col.rooms.get(idx) else {
+                self.draw_new_room_slot(out, theme, car, box_r, delta == 0);
                 continue;
             };
             if let Some((slot, trophy)) = self.room_featured_trophy(room, delta == 0) {
-                self.draw_carousel_slot_frame(
-                    out,
-                    theme,
-                    TrophyPreviewKey::Room(room.id, slot),
-                    &trophy,
-                    box_r,
-                    (clip_x0, clip_x1),
-                    delta == 0,
-                    lit,
-                );
+                let key = TrophyPreviewKey::Room(room.id, slot);
+                self.draw_carousel_slot(out, theme, key, &trophy, box_r, clip, delta == 0, lit);
             } else {
-                let x0 = box_r.0.max(clip_x0);
-                let x1 = (box_r.0 + box_r.2).min(clip_x1);
-                if x1 > x0 {
-                    let cr = (x0, box_r.1, x1 - x0, box_r.3);
-                    self.term_box(
-                        out,
-                        cr,
-                        theme.well_bg,
-                        if delta == 0 {
-                            theme.border_hi
-                        } else {
-                            theme.border_lo
-                        },
-                    );
-                    if delta == 0 {
-                        let msg = tr(Key::TrophyArchiveEmptyRoomCaps);
-                        let mw = self.text_width(13.0, msg);
-                        self.text(
-                            out,
-                            cr.0 + (cr.2 - mw) / 2.0,
-                            cr.1 + cr.3 / 2.0 - 8.0,
-                            13.0,
-                            theme.dim,
-                            msg,
-                        );
-                    }
+                let on = if delta == 0 { 1.0 } else { 0.0 };
+                self.prep_stand(out, box_r, clip, lit, on, self.trophy_hub.clock);
+                if delta == 0 {
+                    let msg = tr(Key::TrophyArchiveEmptyRoomCaps);
+                    let y = box_r.1 + box_r.3 / 2.0 - 8.0;
+                    self.text_centred(out, box_r, y, 13.0, theme.dim, msg);
                 }
             }
         }
+        self.draw_chevrons(out, ag, cur > 0, cur < len);
+        // The new room's slot has no caption and nothing to say on the right.
+        let Some(active_room) = col.rooms.get(cur) else {
+            return;
+        };
 
-        // Chevrons.
-        if cur > 0 {
-            self.hub_button(out, theme, ADV_PREV_BTN, "<", false, false);
-        }
-        if cur + 1 < len {
-            self.hub_button(out, theme, ADV_NEXT_BTN, ">", false, false);
-        }
-
-        // Caption below the 3D viewer box.
         let featured = self.room_featured_trophy(active_room, true);
         if let Some((slot, trophy)) = featured {
             let (name, ..) = self.trophy_meta(&trophy);
-            let cap = truncate_label(&name, 28);
-            let cw = self.text_width(15.0, &cap);
-            self.text(
-                out,
-                ADV_CAROUSEL_PANEL.0 + (ADV_CAROUSEL_PANEL.2 - cw) / 2.0,
-                ADV_CENTRE_BOX.1 + ADV_CENTRE_BOX.3 + 18.0,
-                15.0,
-                theme.heading,
-                &cap,
-            );
             let sub = trf(
                 Key::TrophyArchivePedestalPoints,
                 &[&format_args!("{:02}", slot + 1), &trophy.score],
             );
-            let sw = self.text_width(12.0, &sub);
-            self.text(
-                out,
-                ADV_CAROUSEL_PANEL.0 + (ADV_CAROUSEL_PANEL.2 - sw) / 2.0,
-                ADV_CENTRE_BOX.1 + ADV_CENTRE_BOX.3 + 42.0,
-                12.0,
-                theme.score_txt,
-                &sub,
-            );
+            self.draw_carousel_caption(out, ag, &name, DINO(), &sub);
         } else {
-            let cap = truncate_label(&active_room.name, 28);
-            let cw = self.text_width(15.0, &cap);
-            self.text(
-                out,
-                ADV_CAROUSEL_PANEL.0 + (ADV_CAROUSEL_PANEL.2 - cw) / 2.0,
-                ADV_CENTRE_BOX.1 + ADV_CENTRE_BOX.3 + 22.0,
-                15.0,
-                theme.dim,
-                &cap,
-            );
+            self.draw_carousel_caption(out, ag, &active_room.name, theme.dim, "");
         }
 
         // Right-hand panel: Room name, status, slot count + dino list + actions.
         self.text(
             out,
-            ADV_INFO_PANEL.0 + 14.0,
-            ADV_INFO_PANEL.1 + 14.0,
+            info.0 + 14.0,
+            info.1 + 14.0,
             15.0,
             theme.heading,
             &truncate_label(&active_room.name, 24),
@@ -366,8 +218,8 @@ impl Menu {
         let is_active = active_room.id == col.active_room_id;
         self.text(
             out,
-            ADV_INFO_PANEL.0 + 14.0,
-            ADV_INFO_PANEL.1 + 36.0,
+            info.0 + 14.0,
+            info.1 + 36.0,
             11.0,
             if is_active { theme.ok_txt } else { theme.dim },
             if is_active {
@@ -381,8 +233,8 @@ impl Menu {
         let sw = self.text_width(13.0, &slot_txt);
         self.text(
             out,
-            ADV_INFO_PANEL.0 + ADV_INFO_PANEL.2 - 14.0 - sw,
-            ADV_INFO_PANEL.1 + 35.0,
+            info.0 + info.2 - 14.0 - sw,
+            info.1 + 35.0,
             13.0,
             theme.score_txt,
             &slot_txt,
@@ -390,16 +242,17 @@ impl Menu {
         self.draw_capacity_bar(
             out,
             theme,
-            (ADV_INFO_PANEL.0 + 14.0, ADV_INFO_PANEL.1 + 56.0, 250.0, 8.0),
+            (info.0 + 14.0, info.1 + 56.0, 250.0, 8.0),
             occ,
             ROOM_SLOTS,
         );
 
         // List header.
+        let list = ag.dino_row(0);
         self.text(
             out,
-            ADV_DINO_LIST_X,
-            ADV_INFO_PANEL.1 + 82.0,
+            list.0,
+            info.1 + 82.0,
             11.0,
             theme.dim,
             tr(Key::TrophyArchiveColumnSpecies),
@@ -408,30 +261,21 @@ impl Menu {
         let pw = self.text_width(11.0, pts_hdr);
         self.text(
             out,
-            ADV_DINO_LIST_X + ADV_DINO_LIST_W - pw,
-            ADV_INFO_PANEL.1 + 82.0,
+            list.0 + list.2 - pw,
+            info.1 + 82.0,
             11.0,
             theme.dim,
             pts_hdr,
         );
-        self.fill(
-            out,
-            (
-                ADV_DINO_LIST_X,
-                ADV_INFO_PANEL.1 + 98.0,
-                ADV_DINO_LIST_W,
-                1.0,
-            ),
-            theme.border_hi,
-        );
+        self.fill(out, (list.0, info.1 + 98.0, list.2, 1.0), theme.border_hi);
 
         let occupied = self.room_occupied_slots(active_room);
         let active_slot = featured.map(|(s, _)| s);
         if occupied.is_empty() {
             self.text(
                 out,
-                ADV_DINO_LIST_X,
-                ADV_DINO_LIST_Y + 18.0,
+                list.0,
+                list.1 + 18.0,
                 12.0,
                 theme.dim,
                 tr(Key::TrophyArchiveNonePlaced),
@@ -445,7 +289,7 @@ impl Menu {
                 .take(ADV_DINO_VISIBLE_ROWS)
                 .enumerate()
             {
-                let rr = adv_dino_row_rect(row);
+                let rr = ag.dino_row(row);
                 let selected = active_slot == Some(slot);
                 let hovered = self.trophy_hub.modal.is_none() && inside(self.cursor, rr);
                 let bg = if selected || hovered {
@@ -496,8 +340,8 @@ impl Menu {
                 );
             }
             if max_s > 0 {
-                self.hub_button(out, theme, ADV_DINO_UP_BTN, "^", false, false);
-                self.hub_button(out, theme, ADV_DINO_DOWN_BTN, "v", false, false);
+                self.hub_button(out, theme, ag.dino_up(), "^", false, false);
+                self.hub_button(out, theme, ag.dino_down(), "v", false, false);
             }
         }
 
@@ -506,7 +350,7 @@ impl Menu {
         self.hub_button(
             out,
             theme,
-            ADV_ROOM_VIEW_BTN,
+            ag.view_btn(),
             tr(Key::TrophyArchiveView),
             true,
             false,
@@ -514,7 +358,7 @@ impl Menu {
         self.hub_button(
             out,
             theme,
-            ADV_ROOM_EDIT_BTN,
+            ag.edit_btn(),
             tr(Key::TrophyArchiveEdit),
             false,
             false,
@@ -522,7 +366,7 @@ impl Menu {
         self.hub_button(
             out,
             theme,
-            ADV_ROOM_RENAME_BTN,
+            ag.rename_btn(),
             tr(Key::TrophyArchiveRename),
             false,
             false,
@@ -531,7 +375,7 @@ impl Menu {
             self.hub_button(
                 out,
                 theme,
-                ADV_ROOM_DELETE_BTN,
+                ag.delete_btn(),
                 tr(Key::TrophyArchiveDelete),
                 false,
                 true,
@@ -539,82 +383,115 @@ impl Menu {
         }
     }
 
+    /// The panels, as the hunt menu draws its survey: borderless.
+    fn draw_adv_panels(&self, out: &mut Vec<Sprite>, ag: AdvGeom) {
+        self.term_panel(out, ag.carousel);
+        self.fill(out, ag.info, palette::BG());
+        self.term_panel(out, ag.info);
+    }
+
+    /// `t` centred on `r`'s width at `y`, cut to it.
+    fn text_centred(&self, out: &mut Vec<Sprite>, r: Rect, y: f32, px: f32, c: [f32; 4], t: &str) {
+        let x = r.0 + (r.2 - self.text_width(px, t)).max(0.0) / 2.0;
+        self.text(out, x, y, px, c, t);
+    }
+
+    /// The name in capitals under the centred item, and the line under it.
+    fn draw_carousel_caption(
+        &self,
+        out: &mut Vec<Sprite>,
+        ag: AdvGeom,
+        name: &str,
+        colour: [f32; 4],
+        sub: &str,
+    ) {
+        let mid = ag.centre();
+        let y = mid.1 + mid.3 + 12.0;
+        let name = truncate_label(&name.to_uppercase(), 30);
+        self.text_centred(out, ag.carousel, y, 14.0, colour, &name);
+        if !sub.is_empty() {
+            self.text_centred(out, ag.carousel, y + 22.0, 12.0, MD(), sub);
+        }
+    }
+
+    /// The hunt menu's bare chevrons.
+    fn draw_chevrons(&self, out: &mut Vec<Sprite>, ag: AdvGeom, prev: bool, next: bool) {
+        for (r, label, shown) in [(ag.prev(), "<", prev), (ag.next(), ">", next)] {
+            if !shown {
+                continue;
+            }
+            let c = if inside(self.cursor, r) { HI() } else { MD() };
+            let x = r.0 + (r.2 - self.text_width(14.0, label)) / 2.0;
+            self.text(out, x, r.1 + (r.3 - 16.0) / 2.0, 14.0, c, label);
+        }
+    }
+
+    /// The extra slot after the rooms: words with no box or model. As a
+    /// neighbour it is kept inside the carousel, clear of the chevrons.
+    fn draw_new_room_slot(
+        &self,
+        out: &mut Vec<Sprite>,
+        theme: &HubTheme,
+        car: Rect,
+        box_r: Rect,
+        is_center: bool,
+    ) {
+        let label = tr(Key::TrophyArchiveNewRoom);
+        let tw = self.text_width(14.0, label);
+        let edge = car.0 + 30.0;
+        let x = (box_r.0 + (box_r.2 - tw) / 2.0).clamp(edge, car.0 + car.2 - 30.0 - tw);
+        let col = if is_center && inside(self.cursor, box_r) {
+            theme.hover_txt
+        } else if is_center {
+            theme.heading
+        } else {
+            theme.dim
+        };
+        // A neighbour sits high, clear of the centred item's words.
+        let y = if is_center {
+            box_r.1 + box_r.3 / 2.0 - 8.0
+        } else {
+            box_r.1 + 8.0
+        };
+        self.text(out, x, y, 14.0, col, label);
+    }
+
+    /// One carousel item: its hologram stand and, until or unless its model
+    /// shows, a word or the species picture.
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn draw_carousel_slot_frame(
+    fn draw_carousel_slot(
         &self,
         out: &mut Vec<Sprite>,
         theme: &HubTheme,
         key: TrophyPreviewKey,
         trophy: &Trophy,
         box_r: Rect,
-        clip_x: (f32, f32),
+        clip: (f32, f32),
         is_center: bool,
         lit: f32,
     ) {
-        let x0 = box_r.0.max(clip_x.0);
-        let x1 = (box_r.0 + box_r.2).min(clip_x.1);
-        if x1 <= x0 {
-            return;
-        }
-        let cr = (x0, box_r.1, x1 - x0, box_r.3);
-        let border = if is_center {
-            theme.accent
-        } else {
-            theme.border_lo
-        };
-        self.term_box(out, cr, palette::alpha(theme.well_bg, 0.92), border);
-
         let state = self
             .trophy_model_path(trophy)
             .map(|p| self.trophy_hub.previews.state(key, &p))
             .unwrap_or(PreviewState::Failed);
+        let y = box_r.1 + box_r.3 / 2.0 - 6.0;
 
         match state {
             // The actual 3D model is drawn in `Scene::draw` right after HUD sprites.
-            PreviewState::Ready => {}
-            PreviewState::Pending => {
-                if is_center {
+            PreviewState::Ready | PreviewState::Pending => {
+                let on = if is_center { 1.0 } else { 0.0 };
+                self.prep_stand(out, box_r, clip, lit, on, self.trophy_hub.clock);
+                if is_center && state == PreviewState::Pending {
                     let msg = tr(Key::TrophyArchiveLoadingSpecimen);
-                    let mw = self.text_width(12.0, msg);
-                    self.text(
-                        out,
-                        cr.0 + (cr.2 - mw) / 2.0,
-                        cr.1 + cr.3 / 2.0 - 6.0,
-                        12.0,
-                        theme.dim,
-                        msg,
-                    );
+                    self.text_centred(out, box_r, y, 12.0, theme.dim, msg);
                 }
             }
             PreviewState::Failed => {
                 if let Some(id) = self.trophy_species_pic(trophy) {
-                    let (s, ox, oy) = self.canvas();
-                    let pad = 6.0;
-                    let ir = (
-                        (box_r.0 + pad).max(clip_x.0),
-                        box_r.1 + pad,
-                        ((box_r.0 + box_r.2 - pad).min(clip_x.1) - (box_r.0 + pad).max(clip_x.0))
-                            .max(0.0),
-                        (box_r.3 - 2.0 * pad).max(0.0),
-                    );
-                    if ir.2 > 2.0 && ir.3 > 2.0 {
-                        out.push(Sprite {
-                            size: Some([ir.2 * s, ir.3 * s]),
-                            color: [lit, lit, lit, 1.0],
-                            ..Sprite::new(id, ox + ir.0 * s, oy + ir.1 * s, 1.0)
-                        });
-                    }
+                    self.prep_picture(out, Some(id), box_r, clip, lit);
                 } else if is_center {
                     let msg = tr(Key::TrophyArchiveNo3dPreview);
-                    let mw = self.text_width(12.0, msg);
-                    self.text(
-                        out,
-                        cr.0 + (cr.2 - mw) / 2.0,
-                        cr.1 + cr.3 / 2.0 - 6.0,
-                        12.0,
-                        theme.dim,
-                        msg,
-                    );
+                    self.text_centred(out, box_r, y, 12.0, theme.dim, msg);
                 }
             }
         }
