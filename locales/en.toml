@@ -3206,6 +3206,9 @@ launcher_enable = "Enable"
 launcher_backup_done_phone = "Backup clone `{0}` created ({1} file(s) copied)."
 # Shown on: Launcher
 launcher_disable_backup = "We recommend a backup clone. It keeps this setting on, so you can go back to your rooms and Archive."
+# Shown on: Launcher (Android)
+# Under the backup advice, before turning the setting on or off.
+launcher_backup_storage = "A backup clone uses as much storage as this instance and its mods."
 # Shown on: Launcher
 launcher_disabled_reminder = "Multi-Trophy Room & Archive is off. Back up your saves again now."
 # Shown on: Launcher
