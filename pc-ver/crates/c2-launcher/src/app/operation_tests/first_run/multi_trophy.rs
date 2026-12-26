@@ -220,6 +220,40 @@ fn a_backup_clone_plays_from_its_own_folders() {
     );
 }
 
+/// A backup of an instance with a program of its own, made after the
+/// launcher got another one, keeps the instance's.
+#[test]
+fn a_backup_clone_takes_the_program_its_source_plays_with() {
+    isolated(
+        "multi_trophy::a_backup_clone_takes_the_program_its_source_plays_with",
+        |scratch| {
+            let (mut w, path) = editing(scratch);
+            let file = format!("c2-pc{}", std::env::consts::EXE_SUFFIX);
+            let program = |dir: &str, bytes: &str| {
+                std::fs::create_dir_all(scratch.join(dir)).unwrap();
+                std::fs::write(scratch.join(dir).join(&file), bytes).unwrap();
+                scratch.join(dir).join(&file)
+            };
+            program("tools", "launcher's");
+            let own = program("own", "source's");
+            w.app.cfg.tools = Some(scratch.join("tools"));
+            w.app.cfg.instance_engines.insert(path.clone(), own.clone());
+            let mut backup = |to: &str| {
+                w.app.start_backup_clone(&path).unwrap();
+                w.settle();
+                let to = path.with_file_name(to);
+                let engine = w.app.cfg.instance_engines[&to].clone();
+                assert!(engine.starts_with(crate::config::data_dir().join("clones")));
+                std::fs::read_to_string(engine).unwrap()
+            };
+            assert_eq!(backup("r-backup.toml"), "source's");
+            // One that was removed is not played with any more.
+            std::fs::remove_file(&own).unwrap();
+            assert_eq!(backup("r-backup-2.toml"), "launcher's");
+        },
+    );
+}
+
 #[test]
 fn dialogs_fit_a_phone() {
     isolated("multi_trophy::dialogs_fit_a_phone", |scratch| {

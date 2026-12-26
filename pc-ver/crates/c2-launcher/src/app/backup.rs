@@ -40,7 +40,7 @@ impl Launcher {
             to,
             name,
             used,
-            engine: find_tool("c2-pc", self.cfg.tools.as_deref()),
+            engine: self.engine_of(from),
         };
         let from = from.to_path_buf();
         self.job.start_task("Creating a backup clone", move |job| {
