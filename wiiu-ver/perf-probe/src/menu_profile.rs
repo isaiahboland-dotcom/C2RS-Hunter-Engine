@@ -371,7 +371,8 @@ impl Menu {
         };
         let done = self.change_collection(disk, |col| change.apply(col));
         self.full = true;
-        let (Some(view), Some(now)) = (self.archive.as_deref_mut(), self.collection.as_ref()) else {
+        let (Some(view), Some(now)) = (self.archive.as_deref_mut(), self.collection.as_ref())
+        else {
             // It can't be read any more: the choice page says why.
             self.open_trophy_choice();
             return true;
