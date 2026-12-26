@@ -73,6 +73,7 @@ impl Launcher {
     /// screen that gets one from the PC. The game runs in a process of its
     /// own, so the time played is not counted here.
     pub(super) fn start_on_phone(&mut self, args: Option<Vec<String>>) {
+        self.ui.previews.dismiss_all();
         let result = match crate::phone::host() {
             Some(h) => (h.start_game)(args),
             None => Err("The game can only be started from the Android app.".into()),

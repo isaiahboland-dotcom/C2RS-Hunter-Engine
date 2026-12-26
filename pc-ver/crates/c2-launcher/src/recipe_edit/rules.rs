@@ -89,7 +89,7 @@ fn offered(r: &Rules, t: &str) -> bool {
 }
 
 /// The times of day offered: at least one stays.
-pub(super) fn times_ui(ui: &mut egui::Ui, r: &mut Rules) {
+pub(super) fn times_ui(ui: &mut egui::Ui, r: &mut Rules, mode: crate::Mode) {
     ui.label(RichText::new("Times of day").color(theme::sand()).strong());
     help(
         ui,
@@ -98,13 +98,35 @@ pub(super) fn times_ui(ui: &mut egui::Ui, r: &mut Rules) {
     let on: Vec<bool> = TIMES.iter().map(|t| offered(r, t)).collect();
     let count = on.iter().filter(|&&b| b).count();
     let mut next = on.clone();
-    ui.horizontal(|ui| {
-        for (i, label) in ["Dawn", "Day", "Night"].into_iter().enumerate() {
-            let last = on[i] && count == 1;
-            ui.add_enabled(!last, egui::Checkbox::new(&mut next[i], label))
+    if mode == crate::Mode::Phone {
+        ui.vertical(|ui| {
+            for (i, label) in ["Dawn", "Day", "Night"].into_iter().enumerate() {
+                let last = on[i] && count == 1;
+                crate::setting_previews_ui::setting_switch_enabled(
+                    ui,
+                    !last,
+                    &mut next[i],
+                    label,
+                    mode,
+                )
                 .on_disabled_hover_text("One time of day must stay.");
-        }
-    });
+            }
+        });
+    } else {
+        ui.horizontal(|ui| {
+            for (i, label) in ["Dawn", "Day", "Night"].into_iter().enumerate() {
+                let last = on[i] && count == 1;
+                crate::setting_previews_ui::setting_switch_enabled(
+                    ui,
+                    !last,
+                    &mut next[i],
+                    label,
+                    mode,
+                )
+                .on_disabled_hover_text("One time of day must stay.");
+            }
+        });
+    }
     if next != on {
         r.times = if next.iter().all(|&b| b) {
             Vec::new()
@@ -172,7 +194,12 @@ pub(super) fn locks_ui(
                         .vertical(|ui| {
                             let c = ui
                                 .horizontal(|ui| {
-                                    let c = ui.checkbox(&mut locked, name);
+                                    let c = crate::setting_previews_ui::setting_switch(
+                                        ui,
+                                        &mut locked,
+                                        name,
+                                        mode,
+                                    );
                                     if let Some(key) = lock_preview_key(lock) {
                                         previews.info_bubble(
                                             ui,
@@ -206,7 +233,12 @@ pub(super) fn locks_ui(
                     let mut locked = v.is_some();
                     let changed = ui
                         .vertical(|ui| {
-                            let c = ui.checkbox(&mut locked, name);
+                            let c = crate::setting_previews_ui::setting_switch(
+                                ui,
+                                &mut locked,
+                                name,
+                                mode,
+                            );
                             let changed = c.changed();
                             hover_or_note(ui, c, hint);
                             changed
@@ -265,7 +297,12 @@ pub(super) fn gear_ui(
     );
     let c = ui
         .horizontal(|ui| {
-            let c = ui.checkbox(&mut r.scuba_gear, "Scuba gear");
+            let c = crate::setting_previews_ui::setting_switch(
+                ui,
+                &mut r.scuba_gear,
+                "Scuba gear",
+                mode,
+            );
             previews.info_bubble(
                 ui,
                 "settings.rules.scuba_gear",

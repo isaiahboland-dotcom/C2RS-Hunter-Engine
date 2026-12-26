@@ -96,9 +96,13 @@ impl super::Launcher {
     /// instance editor's Base game page.
     pub(super) fn multiplayer_ui(&mut self, ui: &mut egui::Ui) -> bool {
         ui.label(super::RichText::new("Multiplayer").color(super::theme::section()));
-        let changed = ui
-            .checkbox(&mut self.cfg.multiplayer, "Enable multiplayer")
-            .changed();
+        let changed = crate::setting_previews_ui::setting_switch(
+            ui,
+            &mut self.cfg.multiplayer,
+            "Enable multiplayer",
+            self.ui.mode,
+        )
+        .changed();
         super::help(
             ui,
             "Off by default; each instance has its own (saved in recipe.toml as \

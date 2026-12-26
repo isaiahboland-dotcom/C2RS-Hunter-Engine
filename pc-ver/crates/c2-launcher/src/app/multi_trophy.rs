@@ -130,9 +130,13 @@ impl Launcher {
         ui.label(RichText::new(tr(Key::TrophyArchiveLauncherSection)).color(theme::section()));
         let on = multi_trophy_room(&id);
         let mut checked = on;
-        if ui
-            .checkbox(&mut checked, tr(Key::TrophyArchiveLauncherToggle))
-            .changed()
+        if crate::setting_previews_ui::setting_switch(
+            ui,
+            &mut checked,
+            tr(Key::TrophyArchiveLauncherToggle),
+            self.ui.mode,
+        )
+        .changed()
         {
             self.ui.dialog = Some(home::Dialog::MultiTrophy(Prompt {
                 enable: !on,

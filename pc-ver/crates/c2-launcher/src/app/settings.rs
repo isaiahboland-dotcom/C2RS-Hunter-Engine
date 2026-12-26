@@ -256,7 +256,14 @@ impl Launcher {
             });
             ui.label(RichText::new(RT_MODE_WIP_WARNING).color(theme::gold()));
             let mut on = flag(RT_MODE);
-            if ui.checkbox(&mut on, "Overhauled graphics").changed() {
+            if crate::setting_previews_ui::setting_switch(
+                ui,
+                &mut on,
+                "Overhauled graphics",
+                self.ui.mode,
+            )
+            .changed()
+            {
                 if let Err(e) = set_flag(RT_MODE, on) {
                     self.ui.note = Some((format!("Saving the game's settings: {e}"), theme::red()));
                 }
@@ -300,14 +307,16 @@ impl Launcher {
     /// The Android launcher's switch for the instance editor's Multiplayer
     /// page (off by default, as the phone has no multiplayer client yet).
     fn phone_multiplayer_ui(&mut self, ui: &mut egui::Ui) {
+        let mode = self.ui.mode;
         if panel(ui, |ui| {
             ui.label(RichText::new("Multiplayer").color(theme::section()));
-            let changed = ui
-                .checkbox(
-                    &mut self.cfg.phone_multiplayer,
-                    "Show multiplayer in the instance editor",
-                )
-                .changed();
+            let changed = crate::setting_previews_ui::setting_switch(
+                ui,
+                &mut self.cfg.phone_multiplayer,
+                "Show multiplayer in the instance editor",
+                mode,
+            )
+            .changed();
             help(
                 ui,
                 "Off by default on the phone. On, an instance's Base game page offers Enable \

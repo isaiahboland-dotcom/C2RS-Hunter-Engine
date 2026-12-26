@@ -68,6 +68,7 @@ impl Launcher {
     /// The window is closing: an instance still open in the editor that was
     /// never saved goes, as with Cancel.
     pub(super) fn close_window(&mut self) {
+        self.ui.previews.dismiss_all();
         let unsaved = self
             .ui
             .recipe_edit

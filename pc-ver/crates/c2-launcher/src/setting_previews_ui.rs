@@ -1,12 +1,14 @@
 //! Interactive setting preview UI widgets for the launcher.
 //!
 //! Separated cleanly from [`crate::setting_previews`] (metadata registry and
-//! background decoder) so the future Phase 4 Android bottom-sheet UI can reuse
-//! [`ClipPlayer`] and [`PreviewValue`] directly.
+//! background decoder) so the PC hover peek card, PC interactive modal, and
+//! Android touch bottom sheet all reuse [`ClipPlayer`] and [`PreviewValue`]
+//! directly.
 //!
 //! No media is decoded at startup. The `"i"` info bubble triggers lazy
-//! background decoding only when a hover peek completes (`HOVER_PEEK_DELAY`)
-//! or when the user clicks to open the pinned interactive preview modal.
+//! background decoding only when a hover peek completes (`HOVER_PEEK_DELAY`),
+//! when the user clicks to open the pinned PC modal, or when tapped on
+//! `Mode::Phone` to open the interactive preview sheet.
 
 use std::f32::consts::{FRAC_PI_2, TAU};
 use std::path::PathBuf;
@@ -27,8 +29,14 @@ use crate::theme;
 /// hover activation.
 pub const HOVER_PEEK_DELAY: Duration = Duration::from_millis(800);
 
-/// Diameter of the circular `"i"` info-bubble button in logical pixels.
+/// Diameter of the circular `"i"` info-bubble button in logical pixels on PC.
 const BUBBLE_SIZE: f32 = 18.0;
+
+/// Touch hit target size for the `"i"` info bubble on `Mode::Phone`.
+const PHONE_BUBBLE_HIT_SIZE: f32 = 44.0;
+
+/// Diameter of the visible circular `"i"` badge centered inside the phone hit area.
+const PHONE_BUBBLE_BADGE_SIZE: f32 = 26.0;
 
 /// Radius of the radial progress ring drawn around the `"i"` bubble during hover.
 const RING_RADIUS: f32 = 11.5;
@@ -86,6 +94,7 @@ struct ModalState {
     initial: PreviewValue,
     pending: PreviewValue,
     can_commit: bool,
+    phone: bool,
     preload: PreloadHandle,
     player: ClipPlayer,
 }
@@ -152,6 +161,13 @@ impl ClipPlayer {
         self.frame_index = 0;
         self.plays_done = 0;
         self.last_advance = Instant::now();
+        self.uploaded_frame_index = None;
+    }
+
+    /// Releases the cached GPU texture handle and upload metadata immediately.
+    pub fn release(&mut self) {
+        self.texture = None;
+        self.uploaded_variant_id = None;
         self.uploaded_frame_index = None;
     }
 
@@ -386,6 +402,31 @@ impl SettingPreviewUi {
         }
     }
 
+    /// Immediately dismisses any active hover, peek card, or modal/bottom
+    /// sheet, releasing cached GPU textures and cancelling background preload
+    /// worker threads.
+    pub fn dismiss_all(&mut self) {
+        if let Some(peek) = self.peek.as_mut() {
+            peek.player.release();
+        }
+        if let Some(modal) = self.modal.as_mut() {
+            modal.player.release();
+        }
+        self.hover = None;
+        self.peek = None;
+        self.modal = None;
+    }
+
+    /// Whether any hover progression, peek card, or modal/bottom sheet is open.
+    pub fn is_open(&self) -> bool {
+        self.modal.is_some() || self.peek.is_some() || self.hover.is_some()
+    }
+
+    /// Whether a modal dialog or phone preview sheet is currently open.
+    pub fn has_modal(&self) -> bool {
+        self.modal.is_some()
+    }
+
     /// Opens the interactive preview modal for `setting_key` without going
     /// through a click (also useful in tests).
     pub fn open_modal(
@@ -394,14 +435,35 @@ impl SettingPreviewUi {
         current: PreviewValue,
         can_commit: bool,
     ) -> bool {
+        self.open_modal_inner(setting_key, current, can_commit, false)
+    }
+
+    /// Opens the touch-friendly interactive preview bottom sheet for
+    /// `setting_key` (`Mode::Phone` and unit tests).
+    pub fn open_phone_sheet(
+        &mut self,
+        setting_key: &str,
+        current: PreviewValue,
+        can_commit: bool,
+    ) -> bool {
+        self.open_modal_inner(setting_key, current, can_commit, true)
+    }
+
+    fn open_modal_inner(
+        &mut self,
+        setting_key: &str,
+        current: PreviewValue,
+        can_commit: bool,
+        phone: bool,
+    ) -> bool {
         let Some(entry) = self.registry.get(setting_key) else {
             return false;
         };
-        self.hover = None;
-        self.peek = None;
-        let preload = PreviewPreloader::start(entry, self.asset_root.clone());
+        let entry_clone = entry.clone();
+        self.dismiss_all();
+        let preload = PreviewPreloader::start(&entry_clone, self.asset_root.clone());
         let mut player = ClipPlayer::new();
-        if let Some(variant) = resolve_variant(entry, current) {
+        if let Some(variant) = resolve_variant(&entry_clone, current) {
             player.switch_variant(&variant.id);
         }
         self.modal = Some(ModalState {
@@ -409,17 +471,18 @@ impl SettingPreviewUi {
             initial: current,
             pending: current,
             can_commit,
+            phone,
             preload,
             player,
         });
         true
     }
 
-    /// Renders a compact circular `"i"` info-bubble button for `setting_key`.
+    /// Renders a circular `"i"` info-bubble button for `setting_key`.
     ///
-    /// Returns immediately without rendering when `mode != Mode::Full` (leaving
-    /// `Mode::Phone` untouched for Phase 4) or when `setting_key` is not in the
-    /// manifest.
+    /// On `Mode::Full` it uses the compact hover-peek + click modal flow.
+    /// On `Mode::Phone` it renders a tap-only 44pt touch target that opens
+    /// the interactive preview bottom sheet immediately.
     pub fn info_bubble(
         &mut self,
         ui: &mut egui::Ui,
@@ -428,12 +491,52 @@ impl SettingPreviewUi {
         can_commit: bool,
         mode: crate::Mode,
     ) {
-        if mode != crate::Mode::Full {
+        if !matches!(mode, crate::Mode::Full | crate::Mode::Phone) {
             return;
         }
         let Some(entry) = self.registry.get(setting_key) else {
             return;
         };
+
+        if mode == crate::Mode::Phone {
+            let (rect, response) = ui.allocate_exact_size(
+                egui::vec2(PHONE_BUBBLE_HIT_SIZE, PHONE_BUBBLE_HIT_SIZE),
+                Sense::click(),
+            );
+            let pressed = response.is_pointer_button_down_on();
+            let center = rect.center();
+            let radius = PHONE_BUBBLE_BADGE_SIZE * 0.5;
+            let fill = if pressed {
+                theme::green()
+            } else {
+                theme::panel_hi()
+            };
+            let stroke_color = if pressed {
+                theme::yellow()
+            } else {
+                theme::gold()
+            };
+            let glyph_color = if pressed {
+                theme::bg()
+            } else {
+                theme::gold()
+            };
+            let painter = ui.painter();
+            painter.circle_filled(center, radius, fill);
+            painter.circle_stroke(center, radius, Stroke::new(1.5, stroke_color));
+            painter.text(
+                center + egui::vec2(0.0, 0.2),
+                egui::Align2::CENTER_CENTER,
+                "i",
+                egui::FontId::proportional(15.0),
+                glyph_color,
+            );
+            if response.clicked() {
+                self.open_phone_sheet(setting_key, current, can_commit);
+                ui.ctx().request_repaint();
+            }
+            return;
+        }
 
         let (rect, response) =
             ui.allocate_exact_size(egui::vec2(BUBBLE_SIZE, BUBBLE_SIZE), Sense::click());
@@ -473,8 +576,7 @@ impl SettingPreviewUi {
         // Click immediately promotes to the pinned interactive preview modal.
         if response.clicked() {
             let entry_clone = entry.clone();
-            self.hover = None;
-            self.peek = None;
+            self.dismiss_all();
             let preload = PreviewPreloader::start(&entry_clone, self.asset_root.clone());
             let mut player = ClipPlayer::new();
             if let Some(variant) = resolve_variant(&entry_clone, current) {
@@ -485,6 +587,7 @@ impl SettingPreviewUi {
                 initial: current,
                 pending: current,
                 can_commit,
+                phone: false,
                 preload,
                 player,
             });
@@ -560,13 +663,17 @@ impl SettingPreviewUi {
     }
 
     /// Renders the lightweight hover peek card and/or the pinned interactive
-    /// preview modal. Call near the end of `Launcher::update` alongside
-    /// `self.dialogs(&ctx)`.
+    /// preview modal or phone bottom sheet. Call near the end of
+    /// `Launcher::ui` alongside `self.dialogs(&ctx)`.
     pub fn show_overlays(&mut self, ctx: &egui::Context) {
         self.dismiss_stale_hover_or_peek(ctx);
 
-        if self.modal.is_some() {
-            self.show_modal(ctx);
+        if let Some(modal) = &self.modal {
+            if modal.phone {
+                self.show_phone_sheet(ctx);
+            } else {
+                self.show_modal(ctx);
+            }
         } else if self.peek.is_some() {
             self.show_peek(ctx);
         }
@@ -861,8 +968,9 @@ impl SettingPreviewUi {
             });
 
         if save_commit {
-            if let Some(m) = self.modal.take() {
-                if m.pending != m.initial {
+            if let Some(mut m) = self.modal.take() {
+                m.player.release();
+                if m.can_commit && m.pending != m.initial {
                     self.pending_commit = Some(PendingCommit {
                         setting_key: m.setting_key,
                         value: m.pending,
@@ -871,9 +979,420 @@ impl SettingPreviewUi {
                 }
             }
         } else if close_cancel {
-            self.modal = None;
+            self.dismiss_all();
         }
     }
+
+    fn show_phone_sheet(&mut self, ctx: &egui::Context) {
+        if ctx.input(|i| i.key_pressed(egui::Key::Escape) || i.key_pressed(egui::Key::BrowserBack))
+        {
+            self.dismiss_all();
+            return;
+        }
+
+        let Some(modal) = self.modal.as_mut() else {
+            return;
+        };
+        let Some(entry) = self.registry.get(&modal.setting_key).cloned() else {
+            self.dismiss_all();
+            return;
+        };
+
+        let screen = ctx.content_rect();
+        let [_pad_top, pad_bottom, _pad_left, _pad_right] =
+            crate::phone::padding(crate::phone::system_insets(), ctx.pixels_per_point());
+        let sheet_width = (screen.width() - 16.0).clamp(260.0, 520.0);
+        let max_media_w = (sheet_width - 28.0).max(200.0);
+        let max_media_h = (screen.height() * 0.36).max(120.0);
+        let media_h = (max_media_w * 9.0 / 16.0).min(max_media_h);
+        let media_w = media_h * 16.0 / 9.0;
+        let media_size = egui::vec2(media_w, media_h);
+        let scroll_max_h = (screen.height() - pad_bottom - 170.0).max(140.0);
+
+        let mut close_cancel = false;
+        let mut save_commit = false;
+
+        egui::Area::new(egui::Id::unique("setting_preview_phone_backdrop"))
+            .order(egui::Order::Middle)
+            .fixed_pos(screen.min)
+            .show(ctx, |ui| {
+                let (rect, resp) = ui.allocate_exact_size(screen.size(), Sense::click());
+                ui.painter()
+                    .rect_filled(rect, 0.0, Color32::from_black_alpha(175));
+                if resp.clicked() {
+                    close_cancel = true;
+                }
+            });
+
+        let sheet_frame = egui::Frame::new()
+            .fill(theme::panel())
+            .stroke(Stroke::new(1.0, theme::panel_hi()))
+            .corner_radius(egui::CornerRadius {
+                nw: 14,
+                ne: 14,
+                sw: 10,
+                se: 10,
+            })
+            .inner_margin(14.0)
+            .shadow(egui::Shadow {
+                offset: [0, -4],
+                blur: 24,
+                spread: 0,
+                color: Color32::from_black_alpha(190),
+            });
+
+        egui::Window::new(entry.title())
+            .id(egui::Id::unique("setting_preview_phone_sheet"))
+            .title_bar(false)
+            .collapsible(false)
+            .resizable(false)
+            .default_width(sheet_width)
+            .anchor(
+                egui::Align2::CENTER_BOTTOM,
+                egui::vec2(0.0, -(pad_bottom + 8.0)),
+            )
+            .order(egui::Order::Foreground)
+            .frame(sheet_frame)
+            .show(ctx, |ui| {
+                ui.set_width(sheet_width);
+
+                // Subtle top grab-handle pill.
+                let (handle_row, _) =
+                    ui.allocate_exact_size(egui::vec2(ui.available_width(), 10.0), Sense::hover());
+                let handle_rect =
+                    egui::Rect::from_center_size(handle_row.center(), egui::vec2(38.0, 4.0));
+                ui.painter()
+                    .rect_filled(handle_rect, 2.0, theme::panel_hi());
+
+                // Header with localized title and touch-sized close button.
+                ui.horizontal(|ui| {
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(entry.title())
+                                .size(18.0)
+                                .color(theme::sand())
+                                .strong(),
+                        )
+                        .wrap(),
+                    );
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let close_x = egui::Button::new(RichText::new("X").size(15.0))
+                            .frame(false)
+                            .min_size(egui::vec2(40.0, 40.0));
+                        if ui.add(close_x).clicked() {
+                            close_cancel = true;
+                        }
+                    });
+                });
+                ui.add_space(6.0);
+
+                // Scrollable middle body keeps the bottom action bar reachable in landscape.
+                egui::ScrollArea::vertical()
+                    .id_salt("setting_preview_phone_scroll")
+                    .max_height(scroll_max_h)
+                    .show(ui, |ui| {
+                        if let Some(variant) = resolve_variant(&entry, modal.pending) {
+                            ui.vertical_centered(|ui| {
+                                modal.player.paint_media(
+                                    ui,
+                                    ctx,
+                                    &mut modal.preload,
+                                    variant,
+                                    entry.requirement_badge_text(),
+                                    media_size,
+                                );
+                            });
+                        }
+
+                        ui.add_space(10.0);
+
+                        let desc = entry.description();
+                        if !desc.is_empty() {
+                            ui.add(
+                                egui::Label::new(
+                                    RichText::new(desc).size(13.5).color(theme::text()),
+                                )
+                                .wrap(),
+                            );
+                            ui.add_space(8.0);
+                        }
+
+                        match entry.mode {
+                            PreviewMode::Toggle => {
+                                let mut on = matches!(modal.pending, PreviewValue::Toggle(true));
+                                ui.horizontal(|ui| {
+                                    if paint_phone_sheet_toggle(ui, &mut on) {
+                                        modal.pending = PreviewValue::Toggle(on);
+                                        if let Some(variant) =
+                                            resolve_variant(&entry, modal.pending)
+                                        {
+                                            modal.player.switch_variant(&variant.id);
+                                        }
+                                        ctx.request_repaint();
+                                    }
+                                    ui.add(
+                                        egui::Label::new(
+                                            RichText::new(localized(
+                                                "setting_previews.hint_toggle",
+                                                "Flip the switch to preview. Tap Save to apply.",
+                                            ))
+                                            .size(12.5)
+                                            .color(theme::dim()),
+                                        )
+                                        .wrap(),
+                                    );
+                                });
+                            }
+                            PreviewMode::Multi => {
+                                ui.horizontal_wrapped(|ui| {
+                                    for variant in &entry.variants {
+                                        if let Some(tier) = variant.rt_tier {
+                                            let selected =
+                                                modal.pending == PreviewValue::Multi(tier);
+                                            let text = RichText::new(variant.badge_text()).color(
+                                                if selected {
+                                                    theme::bg()
+                                                } else {
+                                                    theme::text()
+                                                },
+                                            );
+                                            let fill = if selected {
+                                                theme::gold()
+                                            } else {
+                                                theme::button()
+                                            };
+                                            let btn = egui::Button::new(text)
+                                                .fill(fill)
+                                                .corner_radius(egui::CornerRadius::same(16))
+                                                .min_size(egui::vec2(88.0, 40.0));
+                                            if ui.add(btn).clicked() && !selected {
+                                                modal.pending = PreviewValue::Multi(tier);
+                                                modal.player.switch_variant(&variant.id);
+                                                ctx.request_repaint();
+                                            }
+                                        }
+                                    }
+                                });
+                                ui.add_space(4.0);
+                                ui.add(
+                                    egui::Label::new(
+                                        RichText::new(localized(
+                                            "setting_previews.hint_multi",
+                                            "Pick an option to preview. Tap Save to apply.",
+                                        ))
+                                        .size(12.5)
+                                        .color(theme::dim()),
+                                    )
+                                    .wrap(),
+                                );
+                            }
+                            PreviewMode::Showcase => {}
+                        }
+                    });
+
+                ui.add_space(8.0);
+                ui.separator();
+                ui.add_space(8.0);
+
+                // Pinned bottom action bar.
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if entry.mode == PreviewMode::Showcase || !modal.can_commit {
+                        let close_label = localized("setting_previews.btn_close", "Close");
+                        if ui
+                            .add(egui::Button::new(close_label).min_size(egui::vec2(104.0, 44.0)))
+                            .clicked()
+                        {
+                            close_cancel = true;
+                        }
+                    } else {
+                        let dirty = modal.pending != modal.initial;
+                        let save_label = localized("setting_previews.btn_save", "Save");
+                        let save_text = RichText::new(save_label)
+                            .color(if dirty { theme::bg() } else { theme::dim() })
+                            .strong();
+                        let save_btn = egui::Button::new(save_text)
+                            .fill(if dirty {
+                                theme::yellow()
+                            } else {
+                                theme::button()
+                            })
+                            .min_size(egui::vec2(104.0, 44.0));
+                        if ui.add_enabled(dirty, save_btn).clicked() {
+                            save_commit = true;
+                        }
+
+                        let cancel_label = localized("setting_previews.btn_cancel", "Cancel");
+                        if ui
+                            .add(egui::Button::new(cancel_label).min_size(egui::vec2(104.0, 44.0)))
+                            .clicked()
+                        {
+                            close_cancel = true;
+                        }
+                    }
+                });
+            });
+
+        if save_commit {
+            if let Some(mut m) = self.modal.take() {
+                m.player.release();
+                if m.can_commit && m.pending != m.initial {
+                    self.pending_commit = Some(PendingCommit {
+                        setting_key: m.setting_key,
+                        value: m.pending,
+                    });
+                    ctx.request_repaint();
+                }
+            }
+            self.hover = None;
+            self.peek = None;
+        } else if close_cancel {
+            self.dismiss_all();
+        }
+    }
+}
+
+impl Drop for SettingPreviewUi {
+    fn drop(&mut self) {
+        self.dismiss_all();
+    }
+}
+
+/// Renders a standard checkbox on PC modes or a touch-friendly, high-contrast
+/// visual pill toggle switch on `Mode::Phone`.
+pub fn setting_switch(
+    ui: &mut egui::Ui,
+    value: &mut bool,
+    label: impl Into<egui::WidgetText>,
+    mode: crate::Mode,
+) -> egui::Response {
+    setting_switch_enabled(ui, true, value, label, mode)
+}
+
+/// Like [`setting_switch`], with an explicit `enabled` state.
+pub fn setting_switch_enabled(
+    ui: &mut egui::Ui,
+    enabled: bool,
+    value: &mut bool,
+    label: impl Into<egui::WidgetText>,
+    mode: crate::Mode,
+) -> egui::Response {
+    if mode != crate::Mode::Phone {
+        return ui.add_enabled(enabled, egui::Checkbox::new(value, label));
+    }
+
+    let widget_text = label.into();
+    let mut toggled = false;
+    let inner = ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 10.0;
+        let sense = if enabled {
+            Sense::click()
+        } else {
+            Sense::hover()
+        };
+        let (hit_rect, track_resp) = ui.allocate_exact_size(egui::vec2(56.0, 44.0), sense);
+        if enabled && track_resp.clicked() {
+            toggled = true;
+        }
+
+        let wrap_w = ui.available_width().max(60.0);
+        let galley = widget_text.into_galley(
+            ui,
+            Some(egui::TextWrapMode::Wrap),
+            wrap_w,
+            egui::TextStyle::Body,
+        );
+        let label_size = egui::vec2(galley.size().x, galley.size().y.max(44.0));
+        let (label_rect, label_resp) = ui.allocate_exact_size(label_size, sense);
+        if enabled && label_resp.clicked() {
+            toggled = true;
+        }
+
+        let next_on = if toggled { !*value } else { *value };
+        let how_on = ui.ctx().animate_bool_responsive(track_resp.id, next_on);
+        let painter = ui.painter();
+
+        let track_rect = egui::Rect::from_center_size(hit_rect.center(), egui::vec2(52.0, 30.0));
+        let radius = track_rect.height() * 0.5;
+        let alpha = if enabled { 1.0 } else { 0.55 };
+        let track_fill = scale_alpha(lerp_color(theme::well(), theme::gold(), how_on), alpha);
+        let stroke_color = scale_alpha(
+            if next_on {
+                theme::gold()
+            } else {
+                theme::panel_hi()
+            },
+            alpha,
+        );
+        painter.rect_filled(track_rect, radius, track_fill);
+        painter.rect_stroke(
+            track_rect,
+            radius,
+            Stroke::new(1.5, stroke_color),
+            egui::StrokeKind::Inside,
+        );
+
+        let knob_x = egui::lerp(
+            track_rect.left() + radius..=track_rect.right() - radius,
+            how_on,
+        );
+        let knob_fill = scale_alpha(Color32::from_rgb(248, 250, 252), alpha);
+        painter.circle_filled(
+            egui::pos2(knob_x, track_rect.center().y),
+            radius - 3.5,
+            knob_fill,
+        );
+
+        let text_color = if enabled { theme::text() } else { theme::dim() };
+        let galley_pos = egui::pos2(
+            label_rect.left(),
+            label_rect.center().y - galley.size().y * 0.5,
+        );
+        painter.galley(galley_pos, galley, text_color);
+
+        track_resp.union(label_resp)
+    });
+
+    let mut response = inner.inner;
+    if toggled {
+        *value = !*value;
+        response.mark_changed();
+    }
+    response
+}
+
+fn scale_alpha(color: Color32, factor: f32) -> Color32 {
+    let a = (f32::from(color.a()) * factor.clamp(0.0, 1.0)).round() as u8;
+    Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), a)
+}
+
+/// Large pill toggle switch inside a 44pt touch hit area for the phone preview sheet.
+fn paint_phone_sheet_toggle(ui: &mut egui::Ui, on: &mut bool) -> bool {
+    let (hit_rect, response) = ui.allocate_exact_size(egui::vec2(58.0, 44.0), Sense::click());
+    let mut changed = false;
+    if response.clicked() {
+        *on = !*on;
+        changed = true;
+    }
+
+    let how_on = ui.ctx().animate_bool_responsive(response.id, *on);
+    let painter = ui.painter();
+    let track_rect = egui::Rect::from_center_size(hit_rect.center(), egui::vec2(54.0, 32.0));
+    let radius = track_rect.height() * 0.5;
+    let track_fill = lerp_color(theme::well(), theme::gold(), how_on);
+    let track_stroke = Stroke::new(1.5, if *on { theme::gold() } else { theme::panel_hi() });
+    painter.rect_filled(track_rect, radius, track_fill);
+    painter.rect_stroke(track_rect, radius, track_stroke, egui::StrokeKind::Inside);
+
+    let knob_x = egui::lerp(
+        track_rect.left() + radius..=track_rect.right() - radius,
+        how_on,
+    );
+    painter.circle_filled(
+        egui::pos2(knob_x, track_rect.center().y),
+        radius - 3.5,
+        Color32::from_rgb(248, 250, 252),
+    );
+    changed
 }
 
 /// Paints a subtle radial progress ring arc clockwise from 12 o'clock.
@@ -1079,5 +1598,41 @@ mod tests {
         assert!(!ui.open_modal("unknown.setting.key", PreviewValue::Toggle(false), true));
         assert!(ui.modal.is_none());
         assert_eq!(ui.take_commit("unknown.setting.key"), None);
+    }
+
+    #[test]
+    fn phone_sheet_isolates_pending_and_dismiss_all_clears_all_state() {
+        let mut ui = test_ui();
+        assert!(ui.open_phone_sheet("settings.mobile_card_layout", PreviewValue::Toggle(false), true));
+        assert!(ui.is_open());
+        assert!(ui.has_modal());
+        assert!(ui.modal.as_ref().is_some_and(|m| m.phone));
+
+        if let Some(modal) = ui.modal.as_mut() {
+            modal.pending = PreviewValue::Toggle(true);
+        }
+        assert_eq!(ui.take_commit("settings.mobile_card_layout"), None);
+
+        ui.dismiss_all();
+        assert!(!ui.is_open());
+        assert!(!ui.has_modal());
+        assert!(ui.hover.is_none());
+        assert!(ui.peek.is_none());
+        assert!(ui.modal.is_none());
+        assert_eq!(ui.take_commit("settings.mobile_card_layout"), None);
+    }
+
+    #[test]
+    fn read_only_phone_sheet_does_not_commit_on_close() {
+        let mut ui = test_ui();
+        assert!(ui.open_phone_sheet("settings.offer_survival", PreviewValue::Toggle(true), false));
+        assert!(ui.modal.as_ref().is_some_and(|m| m.phone && !m.can_commit));
+        ui.dismiss_all();
+        assert_eq!(ui.take_commit("settings.offer_survival"), None);
+
+        assert!(ui.open_phone_sheet("settings.hands", PreviewValue::Toggle(false), false));
+        assert!(ui.modal.as_ref().is_some_and(|m| m.phone && !m.can_commit));
+        ui.dismiss_all();
+        assert_eq!(ui.take_commit("settings.hands"), None);
     }
 }
