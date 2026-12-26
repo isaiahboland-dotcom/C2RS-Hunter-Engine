@@ -9,26 +9,32 @@
 //!         [--force] --out c2rs.c2pk
 //! ```
 
-use std::alloc::{GlobalAlloc, Layout, System};
 use std::collections::BTreeMap;
+#[cfg(test)]
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 use anyhow::{bail, Context, Result};
-use c2_core::area::TimeOfDay;
-use c2_core::color::image_to_rgba8;
-use c2_core::dino::DinoInfo;
 use c2_core::game::WeaponInfo;
-use c2_core::model::PreparedModel;
 use c2_core::sound::SAMPLE_RATE;
-use c2_formats::cooked::write_pack_sharing;
-use c2_net::PackIdentity;
-use c2_vfs::{MemBackend, Vfs};
-use cook::{cook_area, fit, font, phone_pictures, Cooker};
+#[cfg(test)]
+use c2_vfs::MemBackend;
+use c2_vfs::Vfs;
+
+#[cfg(test)]
+use args::Args;
+use args::{parse_args, USAGE};
+use cook::{cook_area, cook_menu, hunt_files, Cooker};
 #[cfg(test)]
 use cook::{downscale, model_texture_px, model_texture_side, square_middle, to_mono16};
+use game_rules::{ambients_on, files_in, roam_areas, rules, snowy, Rules};
+use source::{has_addons, merged};
+#[cfg(test)]
+use source::{
+    merged_game, offer_survival, refuse_recipe_script_mods, refuse_script_mods, species_registry,
+};
 
 mod area_sounds;
+mod args;
 mod base_check;
 /// The 3DS benchmark's survival and hunt runs, their pure parts tested here
 /// on the host.
@@ -48,21 +54,25 @@ mod bodies;
 mod budget;
 mod check;
 mod cook;
+mod game_rules;
 /// The 3DS Field Guide's places and file layout, tested here on the host.
 #[cfg(test)]
 #[path = "../../c2-3ds/src/menu/guide_layout.rs"]
 #[allow(dead_code)]
 mod guide_layout;
+mod heap_peak;
 /// The 3DS setup grids' cells by item, tested here on the host.
 #[cfg(test)]
 #[path = "../../c2-3ds/src/menu/item_grid.rs"]
 mod item_grid;
+mod memory_report;
 mod mission_skip;
 /// The 3DS Missions tab's logic and places, tested here on the host.
 #[cfg(test)]
 #[path = "../../c2-3ds/src/menu/missions_view.rs"]
 #[allow(dead_code)]
 mod missions_view;
+mod output;
 mod overlay_check;
 mod pack_bodies;
 mod pack_budget;
@@ -92,62 +102,12 @@ mod skin_cost;
 mod skin_order;
 /// Which skins stay at the ordinary texture size (the hunter's).
 mod skin_size;
+mod source;
 /// The 3DS title page's layout, tested here on the host.
 #[cfg(test)]
 #[path = "../../c2-3ds/src/menu/title_layout.rs"]
 mod title_layout;
 mod wiiu;
-
-const USAGE: &str = "usage:
-  c2-cook --game <GAME_DIR> [--overlay DIR]... [--mod MOD]...
-          [--recipe RECIPE.toml --mods DIR...] [--balance FILE] [--areas N,N]
-          [--phone-game DIR --phone-pictures weapons,animals,scope]
-          [--offer-survival] [--accept-base] [--accept-overlay ID]...
-          [--target n3ds|o3ds] [--force]
-          --out <PACK.c2pk>
-
-  c2-cook --game <GAME_DIR> ... --target wiiu [--title NAME] --out <DIR>
-                                the game as the Wii U reads it: a folder of the
-                                merged game files (upper-case names), with
-                                INFO.TXT and an index, for `wiiu/apps/<name>/`
-
-  c2-cook --check <PACK.c2pk>   loads a pack as the 3DS does and plays a short
-                                hunt for each animal (finds missing files);
-                                with --bench NAME, that animal up close, killed
-
-  c2-cook --plan <PACK.c2pk>    the memory plan the 3DS makes for each area:
-                                animals, secrets, ambient and aquatic animals
-                                that fit with one pick and with the costliest
-
-  --overlay  a game folder copied over GAME_DIR first (e.g. the Modder's
-             Edition, which most add-ons are made for); repeatable
-  --mod      an add-on merged over GAME_DIR and the overlays; repeatable. Not
-             over a game combined from standalones: add it to the recipe that
-             combines them (`c2-pc recipe build`), then cook that folder
-  --accept-base  with --recipe: cook although --game differs from the recipe's
-             base game (another version of the same game)
-  --accept-overlay  with --recipe: cook with the folder given as --mods ID=FOLDER
-             for the recipe's pinned overlay ID although its files differ
-             (another release or your own edit of it); repeatable
-  --balance  prices and scores over the game (a balance file; see `c2-pc balance`)
-  --menu-art the menu style: a game folder whose title art is used (Ice Age's)
-  --phone-game  a game built from your APK (`c2-pc mobile-base`): with
-             --phone-pictures, its weapon pictures, animal pictures (and call
-             icons from them) and scope mask replace the game's own, matched
-             by model file
-  --offer-survival  the menus offer survival (off by default; always on for
-             a game built from your APK)
-  --areas    only these areas (default: all, plus the trophy room)
-  --target   n3ds (New 3DS, default) or o3ds (Old 3DS / 2DS: smaller textures, shorter view)
-  --force    write the pack even if it is over the target's memory budget
-  --skip-list FILE  write the missions the 3DS plan leaves out to FILE (one
-             per line: id, title, area, reason, tab-separated; empty if none)
-  --skip-list-only  with --skip-list: stop once it is written, no pack
-  --no-sound a pack with no sounds at all (to measure what sound costs in
-             memory and speed; the app starts without audio)
-
-Copy the pack to sdmc:/3ds/c2rs/ on the SD card. Several packs (say
-c2rs.c2pk and modded.c2pk) can sit side by side: the app asks which one.";
 
 /// What a target can hold.
 struct Profile {
@@ -216,715 +176,8 @@ const O3DS: Profile = Profile {
     anim_kb: 2 * 1024,
 };
 
-/// Counts heap use, so the cooker can measure what loading a pack takes.
-struct Counting;
-
-static IN_USE: AtomicUsize = AtomicUsize::new(0);
-static PEAK: AtomicUsize = AtomicUsize::new(0);
-
-fn note(grow: usize, shrink: usize) {
-    let now = IN_USE.fetch_add(grow, Ordering::Relaxed) + grow;
-    PEAK.fetch_max(now, Ordering::Relaxed);
-    IN_USE.fetch_sub(shrink, Ordering::Relaxed);
-}
-
-// A GlobalAlloc must be unsafe; it only forwards to the system allocator.
-#[allow(unsafe_code)]
-unsafe impl GlobalAlloc for Counting {
-    unsafe fn alloc(&self, l: Layout) -> *mut u8 {
-        let p = unsafe { System.alloc(l) };
-        if !p.is_null() {
-            note(l.size(), 0);
-        }
-        p
-    }
-
-    unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
-        unsafe { System.dealloc(p, l) };
-        note(0, l.size());
-    }
-
-    unsafe fn realloc(&self, p: *mut u8, l: Layout, new: usize) -> *mut u8 {
-        let q = unsafe { System.realloc(p, l, new) };
-        if !q.is_null() {
-            // Old and new blocks briefly coexist.
-            note(new, l.size());
-        }
-        q
-    }
-}
-
 #[global_allocator]
-static ALLOC: Counting = Counting;
-
-/// Peak heap bytes for loading the pack the way `c2-3ds` does
-/// (`Game::load` in `c2-3ds/src/hunt.rs`; keep the two in step), with the
-/// models in `models` (by `model_key`) and weapons in `weapons`. Measured
-/// here on the PC, where pointers are wider, so it errs on the high side.
-fn load_peak(
-    entries: &[(String, Vec<u8>)],
-    area: &str,
-    dialect: bool,
-    models: &[String],
-    weapons: &[usize],
-) -> Result<usize> {
-    let mut mem = MemBackend::new();
-    for (name, data) in entries {
-        mem.insert(name, data.clone());
-    }
-    let mut vfs = Vfs::new();
-    vfs.push("pack", Box::new(mem));
-    let base = IN_USE.load(Ordering::Relaxed);
-    PEAK.store(base, Ordering::Relaxed);
-    let area_data = c2_core::load::area_with(&vfs, area, TimeOfDay::Day, true)?;
-    let res = if dialect {
-        let raw = c2_formats::res_txt::ResTxt::parse(&String::from_utf8_lossy(
-            &vfs.read("HUNTDAT/_RES.TXT")?,
-        ))?;
-        let h = c2_formats::mee::Hunt {
-            area: c2_formats::mee::area_of(area),
-            time: 1,
-            picked: c2_formats::bits::Bits::ALL,
-        };
-        c2_core::mee::read(&raw, &h).res
-    } else {
-        c2_core::load::res(&vfs)?
-    };
-    let keys: Vec<String> = res
-        .characters
-        .iter()
-        .map(|d| c2_formats::cooked::model_key(&DinoInfo::from_def(d).file))
-        .collect();
-    let s = c2_core::load::species_with(&vfs, &res, &|i| {
-        keys.get(i).is_some_and(|k| models.contains(k))
-    });
-    let w = c2_core::load::weapons_with(&vfs, &res, &|i| weapons.contains(&i));
-    let loaded = (area_data, res, s, w);
-    let peak = PEAK.load(Ordering::Relaxed).saturating_sub(base);
-    drop(loaded);
-    Ok(peak)
-}
-
-#[derive(Default)]
-struct Args {
-    game: Option<PathBuf>,
-    check: Option<PathBuf>,
-    /// `--plan PACK`: print the 3DS's memory plan for each area.
-    plan: Option<PathBuf>,
-    bench: Option<String>,
-    overlays: Vec<PathBuf>,
-    mods: Vec<PathBuf>,
-    recipe: Option<PathBuf>,
-    /// `--accept-base`: cook over a game that differs from the recipe's base.
-    accept_base: bool,
-    /// `--accept-overlay ID` (repeatable): cook with that pinned overlay's
-    /// folder although it differs from the recipe.
-    accept_overlays: Vec<String>,
-    /// `--mods` (repeatable): downloads folders, or a mod's own folder.
-    mods_dirs: Vec<PathBuf>,
-    balance: Option<PathBuf>,
-    /// Menu style: the game folder whose title art is used (Ice Age's).
-    menu_art: Option<PathBuf>,
-    areas: Option<String>,
-    target: Option<String>,
-    /// The game's name on the Wii U's title screen.
-    title: Option<String>,
-    /// A game built from the APK, and which of its pictures to use.
-    phone_game: Option<PathBuf>,
-    phone_pictures: Option<String>,
-    force: bool,
-    /// `--no-sound`: a pack without any sound (for measuring what sound costs).
-    no_sound: bool,
-    /// `--offer-survival`: the pack's menus offer survival (the launcher's
-    /// switch; always for a game built from the APK).
-    offer_survival: bool,
-    out: Option<PathBuf>,
-    /// `--skip-list FILE`: where the skipped missions are written.
-    skip_list: Option<PathBuf>,
-    /// `--skip-list-only`: stop after writing it.
-    skip_list_only: bool,
-}
-
-fn parse_args() -> Result<Args> {
-    let mut a = Args::default();
-    let mut it = std::env::args().skip(1);
-    while let Some(arg) = it.next() {
-        let mut val = || {
-            it.next()
-                .with_context(|| format!("{arg} needs a value\n\n{USAGE}"))
-        };
-        match arg.as_str() {
-            "--game" => a.game = Some(val()?.into()),
-            "--mod" => a
-                .mods
-                .extend(c2_mods::expand_addons(std::path::Path::new(&val()?))),
-            "--overlay" => a.overlays.push(val()?.into()),
-            "--check" => a.check = Some(val()?.into()),
-            "--plan" => a.plan = Some(val()?.into()),
-            "--bench" => a.bench = Some(val()?),
-            "--recipe" => a.recipe = Some(val()?.into()),
-            "--mods" => a.mods_dirs.push(val()?.into()),
-            "--accept-base" => a.accept_base = true,
-            "--accept-overlay" => a.accept_overlays.push(val()?),
-            "--balance" => a.balance = Some(val()?.into()),
-            "--menu-art" => a.menu_art = Some(val()?.into()),
-            // Older launchers' survival choices: survival is always
-            // Classic / Modded now.
-            "--mobile-survival" | "--survival-modes" => {
-                val()?;
-            }
-            "--areas" => a.areas = Some(val()?),
-            "--target" => a.target = Some(val()?),
-            "--title" => a.title = Some(val()?),
-            "--phone-game" => a.phone_game = Some(val()?.into()),
-            "--phone-pictures" => a.phone_pictures = Some(val()?),
-            "--out" => a.out = Some(val()?.into()),
-            "--skip-list" => a.skip_list = Some(val()?.into()),
-            "--skip-list-only" => a.skip_list_only = true,
-            "--force" => a.force = true,
-            "--no-sound" => a.no_sound = true,
-            "--offer-survival" => a.offer_survival = true,
-            "-h" | "--help" => {
-                println!("{USAGE}");
-                std::process::exit(0);
-            }
-            other => bail!("unknown argument {other:?}\n\n{USAGE}"),
-        }
-    }
-    Ok(a)
-}
-
-/// The game as the engine would see it: vanilla (with any overlays), plus
-/// mods or a recipe.
-/// The game, add-ons and recipe merged, with the balance file's prices and
-/// scores over them (`c2_mods::balance`, as `c2-pc play --balance`); and the
-/// content fingerprint of the merged game before anything added here.
-fn merged(a: &Args, game: &Path) -> Result<(Vfs, PackIdentity)> {
-    let mut vfs = merged_game(a, game)?;
-    let identity =
-        PackIdentity::new(c2_mods::fingerprint::compute(&vfs).context("fingerprinting the game")?);
-    println!("content fingerprint {}", identity.fingerprint);
-    if let Some(layer) = species_registry(&vfs)? {
-        vfs.push("species registry", Box::new(layer));
-    }
-    // The Field Guide pictures modders supply (D56), when the game was not
-    // built by `c2-pc` (which places them already).
-    let pictures = c2_mods::skin_pictures::layer_console(&vfs);
-    for n in &pictures.skipped {
-        eprintln!("  skin picture left out: {n}");
-    }
-    if pictures.copied > 0 {
-        vfs.push("skin pictures", Box::new(pictures.layer));
-    }
-    if let Some(f) = &a.balance {
-        let b = c2_mods::balance::Balance::load(f)?;
-        let layer = c2_mods::balance::apply(&vfs, &b)
-            .with_context(|| format!("applying {}", f.display()))?;
-        vfs.push("balance", Box::new(layer));
-    }
-    if let (Some(dir), Some(want)) = (&a.phone_game, &a.phone_pictures) {
-        let layer = phone_pictures(&vfs, dir, want)
-            .with_context(|| format!("taking pictures from {}", dir.display()))?;
-        vfs.push("phone pictures", Box::new(layer));
-    }
-    // Survival in the menus: the launcher's switch, or a game built from
-    // the APK (its menus always offer it).
-    if a.offer_survival || c2_mods::pack::find_path(game, "HUNTDAT/MOBILE").is_some() {
-        vfs.push("survival", Box::new(offer_survival(&vfs)));
-    }
-    Ok((vfs, identity))
-}
-
-/// The game's `_RULES.TXT` with the `survival` line (the rest kept).
-/// An active build's species registry, cooked for the consoles
-/// (`HUNTDAT/_SPECIES.TXT`, docs/SPECIES-VARIANTS.md P11): the record's
-/// names, trophy identity and skin groups, which the game applies at hunt
-/// load. `None`: the build has none, or a shadow one (report only).
-fn species_registry(vfs: &Vfs) -> Result<Option<MemBackend>> {
-    let Ok(text) = vfs.read(c2_mods::species::packed::PATH) else {
-        return Ok(None);
-    };
-    let p = c2_mods::species::packed::Packed::parse(&String::from_utf8_lossy(&text))
-        .map_err(anyhow::Error::msg)
-        .context(c2_mods::species::packed::PATH)?;
-    if !p.active {
-        return Ok(None);
-    }
-    let mut reg = c2_mods::species::cooked::cook(&p);
-    // The record guard's base: each character's top-level identity in the
-    // game's written `_RES.TXT`, as the PC game reads it at hunt load.
-    if let Some(res) = vfs
-        .read("HUNTDAT/_RES.TXT")
-        .ok()
-        .and_then(|b| c2_formats::res_txt::ResTxt::parse(&String::from_utf8_lossy(&b)).ok())
-    {
-        reg.set_bases(&res);
-    }
-    if let Err(e) = guide_classes(vfs, &p, &mut reg) {
-        eprintln!("  {e}; the Field Guide uses the game's own classes");
-    }
-    let mut m = MemBackend::new();
-    m.insert(c2_formats::species_reg::PATH, reg.to_text().into_bytes());
-    Ok(Some(m))
-}
-
-/// The recipe's Field Guide classes (`HUNTDAT/_GUIDE.TXT`, D63) set on the
-/// cooked registry. Nothing without the file; an error (the registry left as
-/// it was) when there is one that can't be read.
-fn guide_classes(
-    vfs: &Vfs,
-    p: &c2_mods::species::packed::Packed,
-    reg: &mut c2_formats::species_reg::Registry,
-) -> std::result::Result<(), String> {
-    use c2_mods::species::guide_class::{cook_in, PATH};
-    if vfs.resolve(PATH).is_none() {
-        return Ok(());
-    }
-    let file = vfs.read(PATH).map_err(|e| format!("{PATH}: {e}"))?;
-    cook_in(reg, p, &file)
-}
-
-fn offer_survival(vfs: &Vfs) -> MemBackend {
-    let mut r = c2_core::load::rules(vfs);
-    r.survival = true;
-    let mut m = MemBackend::new();
-    m.insert(c2_formats::rules::PATH, r.to_text().into_bytes());
-    m
-}
-
-/// Whether the game has add-ons: given here (`--mod`, a recipe's mods), or
-/// built in by `c2-pc` (`MERGE_REPORT.md` lists layers past the base's).
-/// The 3DS offers "random ambients" only then (owner, 2026-11-01).
-fn has_addons(a: &Args, game: &Path) -> bool {
-    if !a.mods.is_empty() {
-        return true;
-    }
-    if let Some(r) = &a.recipe {
-        if c2_mods::recipe::Recipe::load(r).is_ok_and(|r| !r.mods.is_empty()) {
-            return true;
-        }
-    }
-    let report = std::fs::read_to_string(game.join("MERGE_REPORT.md")).unwrap_or_default();
-    report
-        .split("## ")
-        .find(|s| s.starts_with("Load order"))
-        .is_some_and(|s| {
-            s.lines().any(|l| {
-                l.split_once(". ")
-                    .is_some_and(|(n, _)| n.parse::<u32>().is_ok_and(|n| n > 0))
-            })
-        })
-}
-
-fn refuse_script_mods(dir: &Path) -> Result<()> {
-    if let Some(why) = c2_mods::script_mod::refusal(dir) {
-        bail!("{why}");
-    }
-    Ok(())
-}
-
-/// Refuses the games (base, overlays and the recipe's own overlays) and each
-/// mod folder or `.zip` a recipe's mods were found in.
-fn refuse_recipe_script_mods(bases: &[PathBuf], found: &[c2_mods::recipe::Located]) -> Result<()> {
-    for dir in bases
-        .iter()
-        .chain(found.iter().filter_map(|l| l.root.as_ref()))
-    {
-        refuse_script_mods(dir)?;
-    }
-    Ok(())
-}
-
-fn merged_game(a: &Args, game: &Path) -> Result<Vfs> {
-    let mut bases: Vec<PathBuf> = std::iter::once(game.to_path_buf())
-        .chain(a.overlays.iter().cloned())
-        .collect();
-    for dir in bases.iter().chain(&a.mods) {
-        refuse_script_mods(dir)?;
-    }
-    if let Some(r) = &a.recipe {
-        let (recipe, warnings) = c2_mods::recipe::Recipe::load_checked(r)?;
-        for w in warnings {
-            eprintln!("{}: {w}", r.display());
-        }
-        if !recipe.standalones.is_empty() {
-            bail!(
-                "{} combines standalone games: build it first (c2-pc recipe build ... --out DIR), then --game DIR",
-                r.display()
-            );
-        }
-        if a.mods_dirs.is_empty() && !(recipe.mods.is_empty() && recipe.overlays.is_empty()) {
-            bail!("--recipe needs --mods DIR");
-        }
-        base_check::check(r, &recipe, game, a.accept_base)?;
-        // The recipe's own overlays, when it lists them, over the game.
-        if !recipe.overlays.is_empty() {
-            bases.truncate(1);
-            bases.extend(overlay_check::folders(
-                &recipe,
-                &a.mods_dirs,
-                &a.accept_overlays,
-            )?);
-        }
-        let mut pack = recipe_pack(a, r, &recipe, &bases, true)?;
-        // The consoles have no variant-card runtime: each card cooks as the
-        // species-registry link it converts to (D50), in memory; the recipe
-        // file is not touched.
-        if pack.vfs.resolve(c2_mods::variants::PATH).is_some() {
-            let recipe = cards_as_links(&pack, recipe)?;
-            pack = recipe_pack(a, r, &recipe, &bases, false)?;
-        }
-        return Ok(pack.vfs);
-    }
-    let game = &bases[..];
-    if a.mods.is_empty() {
-        return Ok(c2_mods::vanilla(game)?);
-    }
-    let vanilla = c2_mods::vanilla(game)?;
-    let mods = a
-        .mods
-        .iter()
-        .map(|m| c2_mods::load_mod(&vanilla, m))
-        .collect::<Result<Vec<_>, _>>()?;
-    Ok(c2_mods::build(game, mods)?.vfs)
-}
-
-/// The recipe's pack: mods merged, settings applied, species answers made.
-/// `report`: print what looks wrong in the settings (once per cook).
-fn recipe_pack(
-    a: &Args,
-    r: &Path,
-    recipe: &c2_mods::recipe::Recipe,
-    bases: &[PathBuf],
-    report: bool,
-) -> Result<c2_mods::Pack> {
-    let game = bases;
-    let found = c2_mods::recipe::locate(recipe, &a.mods_dirs);
-    refuse_recipe_script_mods(bases, &found)?;
-    let vanilla = c2_mods::vanilla(game)?;
-    for l in found.iter().filter(|l| !l.complete()) {
-        eprintln!(
-            "mod '{}': {} missing, {} different — get it from {}",
-            l.id,
-            l.missing.len(),
-            l.mismatched.len(),
-            if l.url.is_empty() { "?" } else { &l.url }
-        );
-    }
-    let (sources, opts) = c2_mods::recipe::prepare(r, recipe, &found, &vanilla)?;
-    let mut pack = c2_mods::build_with(game, sources, &opts)?;
-    // The recipe's settings, as `c2-pc recipe build` writes them (no
-    // standalones here, so no residents).
-    c2_mods::recipe::apply_settings(&mut pack, recipe, &[])?;
-    // What looks wrong in the recipe's settings (warnings only).
-    use c2_mods::validate::{validate, Names, Platform};
-    let platform = if a.target.as_deref() == Some("wiiu") {
-        Platform::WiiU
-    } else {
-        Platform::ThreeDs
-    };
-    let names = Names::read(&pack.vfs).ok();
-    if report {
-        for w in validate(recipe, names.as_ref(), platform) {
-            eprintln!("{}: {w}", r.display());
-        }
-    }
-    species_answers(&mut pack, recipe, bases, names.as_ref())?;
-    Ok(pack)
-}
-
-/// `recipe` with each variant card replaced by the registry link it
-/// converts to, from `pack`'s own `VARIANTS.TOML` and `SPECIES.TOML`.
-fn cards_as_links(
-    pack: &c2_mods::Pack,
-    mut recipe: c2_mods::recipe::Recipe,
-) -> Result<c2_mods::recipe::Recipe> {
-    let text = |path: &str| -> Result<String> {
-        let b = pack
-            .vfs
-            .read(path)
-            .with_context(|| format!("reading {path}"))?;
-        Ok(String::from_utf8_lossy(&b).into_owned())
-    };
-    let legacy = c2_mods::variants::Packed::parse(&text(c2_mods::variants::PATH)?)
-        .map_err(anyhow::Error::msg)
-        .context(c2_mods::variants::PATH)?;
-    let p = c2_mods::species::packed::Packed::parse(&text(c2_mods::species::packed::PATH)?)
-        .map_err(anyhow::Error::msg)
-        .context(c2_mods::species::packed::PATH)?;
-    if !p.active {
-        bail!("recipe variant cards cook as species-registry links, which need the registry on");
-    }
-    for card in std::mem::take(&mut recipe.variants) {
-        let c = c2_mods::species::convert::convert(
-            &card.id,
-            &legacy,
-            &p,
-            &recipe.settings.species.link,
-        )
-        .map_err(|e| anyhow::anyhow!("variant card '{}' can't cook for a console: {e}", card.id))?;
-        eprintln!(
-            "  variant card '{}' cooked as link '{}'",
-            card.id, c.link.id
-        );
-        recipe.settings.species.link.push(c.link);
-    }
-    Ok(recipe)
-}
-
-/// The recipe's species answers (identities, scores, radar dots, skins,
-/// links, Field Guide classes), applied as `c2-pc recipe build` does, and
-/// the registry they make as the game's `HUNTDAT/SPECIES.TOML` for
-/// [`species_registry`]. The recipe's own registry mode decides (active by
-/// default); a registry that can't be read from the base game leaves the
-/// answers out with a warning, as `c2-pc` does.
-fn species_answers(
-    pack: &mut c2_mods::Pack,
-    recipe: &c2_mods::recipe::Recipe,
-    bases: &[PathBuf],
-    names: Option<&c2_mods::validate::Names>,
-) -> Result<()> {
-    use c2_mods::species::{self, pipeline, settings::RegistryMode};
-    let mode = recipe.settings.species.registry;
-    let s = &recipe.settings.species;
-    if mode == RegistryMode::Off {
-        if !s.class.is_empty() {
-            eprintln!("Field Guide classes need the species registry on; not applied");
-        }
-        return Ok(());
-    }
-    let wrong = [
-        species::rarity::check(&s.rarity),
-        species::links::check(&s.link),
-    ]
-    .concat();
-    if !wrong.is_empty() {
-        bail!("{}", wrong.join("; "));
-    }
-    let registries = match species::source::from_dirs(c2_mods::variants::BASE, bases, true) {
-        Ok(r) => vec![r],
-        Err(e) => {
-            eprintln!(
-                "species registry: the base game could not be read ({e}); answers not applied"
-            );
-            return Ok(());
-        }
-    };
-    let mut unread = Vec::new();
-    let others: Vec<&str> = registries.iter().map(|r| r.source.as_str()).collect();
-    let addons = pipeline::addon_sources(pack, &others, &mut unread);
-    let merged = pack.merged.res.clone();
-    let menu = names.map(|n| n.animals.clone()).unwrap_or_default();
-    let active = mode == RegistryMode::Active;
-    let done = pipeline::apply_answers(pack, recipe, active, &registries, &addons, &merged, &menu)?;
-    let layer = pipeline::registry_layer(
-        &pack.vfs,
-        &menu,
-        &registries,
-        &addons,
-        &merged,
-        s,
-        &pipeline::BuildFacts {
-            active,
-            lost: &[],
-            generated: &done.generated,
-            changed: &done.changed,
-            overridden: &done.overridden,
-        },
-    )?;
-    pack.vfs.push("species registry", Box::new(layer));
-    Ok(())
-}
-
-/// The pack's rules, read the way the 3DS reads them.
-struct Rules {
-    /// Modder's Edition `_RES.TXT` (resolved per hunt on the 3DS).
-    dialect: bool,
-    /// Characters and weapons for a neutral hunt (area 1, day, every slot
-    /// picked); in the dialect the 3DS resolves each hunt itself.
-    res: c2_formats::res_txt::ResData,
-    /// Every model a character can use, by `model_key`: (file, loaded
-    /// for every hunt). The others load only when picked.
-    models: BTreeMap<String, (String, bool)>,
-    /// The hunters' models: their skins stay at `model_tex` (`skin_size`).
-    hunter_skins: std::collections::BTreeSet<String>,
-    /// The dialect's `_RES.TXT` as written (each area's ambients).
-    raw: Option<c2_formats::res_txt::ResTxt>,
-    /// The menu: `_MENU.TXT` if there is one, else `_RES.TXT`.
-    menu: c2_formats::menu_txt::MenuData,
-    /// The model of each menu slot's animal (slot 0 = `DINO1.TGA`), for
-    /// menu pictures that are an empty frame.
-    slot_files: BTreeMap<usize, String>,
-}
-
-/// A dialect character with a menu slot (`callNo`): a hunt target. Without
-/// one, AI under 10 (the hunter, small ambient animals, flyers) is loaded
-/// for every hunt; the rest (add-ons that roam, brachiosaurs, fish) only
-/// when picked. `c2-3ds` (`hunt::Role`) decides the same way.
-fn has_slot(b: &c2_formats::res_txt::Block) -> bool {
-    b.get(&["callNo"])
-        .is_some_and(|v| c2_formats::res_txt::c_atoi(v) >= 0)
-}
-
-/// The models of the hunter and ambient animals a hunt on `area` loads
-/// (`hunt::Role` on the 3DS): a dialect ambient whose tables spawn it only
-/// on other maps (a combined game's) isn't, at any time of day.
-fn ambients_on(
-    raw: &c2_formats::res_txt::ResTxt,
-    area: &str,
-) -> std::collections::BTreeSet<String> {
-    let blocks = raw.section("characters").map_or(&[][..], |s| &s.blocks);
-    let mut out = std::collections::BTreeSet::new();
-    for time in 0..3 {
-        let h = c2_formats::mee::Hunt {
-            area: c2_formats::mee::area_of(area),
-            time,
-            picked: c2_formats::bits::Bits::ALL,
-        };
-        let m = c2_core::mee::read(raw, &h);
-        for (i, c) in m.tables.characters.iter().enumerate() {
-            let info = DinoInfo::from_def(&m.res.characters[i]);
-            let elsewhere = blocks.get(i).is_some_and(c2_formats::mee::has_spawns) && !c.spawns();
-            if (0..10).contains(&info.ai) && !has_slot(&c.block) && !elsewhere {
-                out.insert(c2_formats::cooked::model_key(&info.file));
-            }
-        }
-    }
-    out
-}
-
-/// The `file` of every block under `b`, quotes removed.
-fn files_in(b: &c2_formats::res_txt::Block, out: &mut Vec<String>) {
-    for e in &b.entries {
-        if e.key.eq_ignore_ascii_case("file") {
-            let v = e.value.trim().trim_matches('\'').trim().to_string();
-            if !v.is_empty() {
-                out.push(v);
-            }
-        }
-    }
-    for s in &b.subs {
-        files_in(&s.block, out);
-    }
-}
-
-fn rules(vfs: &Vfs) -> Result<Rules> {
-    use c2_formats::res_txt::ResTxt;
-    let text = String::from_utf8_lossy(&vfs.read("HUNTDAT/_RES.TXT")?).into_owned();
-    let raw = ResTxt::parse(&text)?;
-    let dialect = c2_formats::mee::is_dialect(&raw);
-    let (res, slots) = if dialect {
-        let h = c2_formats::mee::Hunt {
-            area: Some(1),
-            time: 1,
-            picked: c2_formats::bits::Bits::ALL,
-        };
-        let m = c2_core::mee::read(&raw, &h);
-        let raw_chars = raw.section("characters").map_or(&[][..], |s| &s.blocks);
-        let slots: Vec<Option<usize>> = m
-            .tables
-            .characters
-            .iter()
-            .enumerate()
-            .map(|(i, c)| c2_formats::mee::menu_slot(raw_chars.get(i), &c.block))
-            .collect();
-        (m.res, slots)
-    } else {
-        (c2_core::load::res(vfs)?, Vec::new())
-    };
-    let mut models = BTreeMap::new();
-    let mut slot_files = BTreeMap::new();
-    for (i, def) in res.characters.iter().enumerate() {
-        let info = DinoInfo::from_def(def);
-        let key = c2_formats::cooked::model_key(&info.file);
-        let slot = if dialect {
-            slots.get(i).copied().flatten()
-        } else {
-            // The original's slot is the AI - 10.
-            usize::try_from(info.ai - 10).ok()
-        };
-        if let Some(k) = slot {
-            slot_files.entry(k).or_insert_with(|| info.file.clone());
-        }
-        let always = if dialect {
-            slot.is_none() && (0..10).contains(&info.ai)
-        } else {
-            info.ai < 10
-        };
-        let e = models.entry(key).or_insert((info.file.clone(), always));
-        e.1 &= always;
-    }
-    if dialect {
-        // Models only an area or time override uses.
-        let mut all = Vec::new();
-        for b in raw.section("characters").map_or(&[][..], |s| &s.blocks) {
-            files_in(b, &mut all);
-        }
-        for f in all {
-            models
-                .entry(c2_formats::cooked::model_key(&f))
-                .or_insert((f, false));
-        }
-    }
-    let menu_src = match vfs.read("HUNTDAT/_MENU.TXT") {
-        Ok(d) => ResTxt::parse(&String::from_utf8_lossy(&d))?,
-        Err(_) => raw.clone(),
-    };
-    let menu = c2_formats::menu_txt::MenuData::from_res(&menu_src);
-    let hunter_skins = skin_size::hunter_models(&res, dialect.then_some(&raw));
-    Ok(Rules {
-        dialect,
-        hunter_skins,
-        res,
-        models,
-        raw: dialect.then_some(raw),
-        menu,
-        slot_files,
-    })
-}
-
-/// Areas whose `.c2map` says it snows (Ice Age's beside C2's).
-fn snowy<'a>(vfs: &Vfs, areas: &'a [String]) -> Vec<&'a str> {
-    areas
-        .iter()
-        .filter(|n| {
-            vfs.read(&format!("HUNTDAT/AREAS/{n}.c2map"))
-                .ok()
-                .and_then(|d| c2_formats::menu_txt::parse_c2map(&String::from_utf8_lossy(&d)))
-                .is_some_and(|a| a.snow)
-        })
-        .map(String::as_str)
-        .collect()
-}
-
-/// Where each roaming add-on spawns (per area its tables), so the menus
-/// needn't resolve the rules for every area when they open (seconds on an
-/// Old 3DS for a combined game's many): the areas by character.
-fn roam_areas<'a>(
-    raw: &c2_formats::res_txt::ResTxt,
-    areas: &'a [String],
-) -> BTreeMap<usize, Vec<&'a str>> {
-    let mut by_char: BTreeMap<usize, Vec<&str>> = BTreeMap::new();
-    for name in areas.iter().filter(|a| !a.eq_ignore_ascii_case("TROPHY")) {
-        let h = c2_formats::mee::Hunt {
-            area: c2_formats::mee::area_of(name),
-            time: 1,
-            picked: c2_formats::bits::Bits::ALL,
-        };
-        let t = c2_formats::mee::Tables::read(raw, &h);
-        let raw_chars = raw.section("characters").map_or(&[][..], |s| &s.blocks);
-        for (i, ch) in t.characters.iter().enumerate() {
-            // `menuSlot = -2`: never offered, spawning by its own rules.
-            let roams = c2_formats::mee::menu_identity(raw_chars.get(i), &ch.block)
-                == c2_formats::mee::MenuIdentity::Roaming
-                && c2_core::mee::is_roaming_ai(&t, i, &ch.block);
-            if roams && (!ch.spawn.is_empty() || !ch.packs.is_empty()) {
-                by_char.entry(i).or_default().push(name);
-            }
-        }
-    }
-    by_char
-}
+static ALLOC: heap_peak::Counting = heap_peak::Counting;
 
 fn main() -> Result<()> {
     tracing_subscriber::fmt()
@@ -950,7 +203,6 @@ fn main() -> Result<()> {
     let (vfs, identity) = merged(&a, &game)?;
     let addons = has_addons(&a, &game);
     let rules = rules(&vfs)?;
-    let res = &rules.res;
     let mut c = Cooker {
         profile,
         entries: Vec::new(),
@@ -961,25 +213,9 @@ fn main() -> Result<()> {
         heap: BTreeMap::new(),
         corners: BTreeMap::new(),
     };
-    let infos: Vec<DinoInfo> = res.characters.iter().map(DinoInfo::from_def).collect();
-    let winfos: Vec<WeaponInfo> = res.weapons.iter().map(WeaponInfo::from_def).collect();
+    let winfos: Vec<WeaponInfo> = rules.res.weapons.iter().map(WeaponInfo::from_def).collect();
 
-    // Areas: AREA1.. as present (or as asked), then the trophy room.
-    let wanted: Option<Vec<u32>> = a
-        .areas
-        .as_deref()
-        .map(|l| l.split(',').filter_map(|v| v.trim().parse().ok()).collect());
-    let mut areas: Vec<String> = (1..=99)
-        .filter(|n| wanted.as_ref().is_none_or(|w| w.contains(n)))
-        .map(|n| format!("AREA{n}"))
-        .filter(|n| vfs.resolve(&format!("HUNTDAT/AREAS/{n}.MAP")).is_some())
-        .collect();
-    if areas.is_empty() {
-        bail!("no areas found (HUNTDAT/AREAS/AREAn.MAP)");
-    }
-    if wanted.is_none() && vfs.resolve("HUNTDAT/AREAS/TROPHY.MAP").is_some() {
-        areas.push("TROPHY".into());
-    }
+    let areas = areas_to_cook(&vfs, a.areas.as_deref())?;
     if wiiu_target {
         let info = wiiu::Info {
             identity,
@@ -995,263 +231,20 @@ fn main() -> Result<()> {
         return wiiu::install(&vfs, &info, &out);
     }
 
-    // Everything a hunt can use, whatever is picked.
-    c.copy(&vfs, "HUNTDAT/_RES.TXT")?;
-    if vfs.resolve("HUNTDAT/_MENU.TXT").is_some() {
-        c.copy(&vfs, "HUNTDAT/_MENU.TXT")?;
-    }
-    for p in [
-        c2_formats::predation::PATH,
-        c2_formats::flee::PATH,
-        c2_formats::rules::PATH,
-        c2_formats::dhc::PATH,
-        c2_formats::world::PATH,
-        c2_formats::species_reg::PATH,
-    ] {
-        if vfs.resolve(p).is_some() {
-            c.copy(&vfs, p)?;
-        }
-    }
-    for (file, tx) in [("SHIP2A.CAR", "SHIP"), ("WCIRCLE2.CAR", "RING")] {
-        let path = format!("HUNTDAT/{file}");
-        if vfs.resolve(&path).is_some() {
-            let rgba = c.car(&vfs, &path, &format!("{tx}_"))?;
-            c.model_texture(format!("C2RS/{tx}.TX"), &rgba);
-        }
-    }
-    // Binoculars, sun and moon (`Hunt2.cpp`: MOON.3DF at night).
-    for (file, tx) in [("BINOCUL", "BINOC"), ("SUN2", "SUN"), ("MOON", "MOON")] {
-        let path = format!("HUNTDAT/{file}.3DF");
-        if let Ok(d) = vfs.read(&path) {
-            let m = c2_formats::three_df::parse(&d).with_context(|| format!("parsing {path}"))?;
-            c.add(format!("C2RS/{tx}.3DF"), d);
-            c.model_texture(
-                format!("C2RS/{tx}.TX"),
-                &PreparedModel::from_mesh(&m.mesh).texture_rgba,
-            );
-        }
-    }
-    // The phone's scope mask (`--phone-pictures scope`): its left half on a
-    // 256x256 canvas. One-bit alpha: the faint cross-hairs (alpha ~70)
-    // and the ring's soft edge kept by a low cut, in black.
-    if let Some((w, h, px)) = vfs
-        .read(c2_mods::mobile::SCOPE)
-        .ok()
-        .as_deref()
-        .and_then(c2_mods::mobile::parse_scope)
-    {
-        let mut canvas = vec![0u8; 256 * 256 * 4];
-        for y in 0..h.min(256) {
-            for x in 0..w.min(256) {
-                let a = px[(y * w + x) * 4 + 3];
-                let d = (y * 256 + x) * 4;
-                canvas[d + 3] = if a >= 32 { 255 } else { 0 };
-            }
-        }
-        c.scope = "hunt".into();
-        c.picture("C2RS/SCOPE.TX", &canvas, 256, 256);
-    }
-    // Character models by file (`model_key`): texture `C2RS/M/{key}.TX`,
-    // sounds `C2RS/SND/M/{key}/{k}.PCM`.
-    let mut cooked_models = Vec::new();
-    for (key, (file, always)) in &rules.models {
-        let path = format!("HUNTDAT/{file}");
-        if vfs.resolve(&path).is_none() {
-            continue;
-        }
-        c.scope = format!("m:{key}");
-        let rgba = c.car(&vfs, &path, &format!("M/{key}/"))?;
-        let side = skin_size::skin_side(profile, &rules.hunter_skins, key);
-        c.model_texture_at(format!("C2RS/M/{key}.TX"), &rgba, side);
-        cooked_models.push((key.clone(), *always));
-        // A picture of every model, from its own skin: the menu's for
-        // roaming add-ons, and the low-memory trophy room's stands.
-        c.scope = "menu".into();
-        c.portrait(&vfs, &path, &format!("C2RS/MENU/R/{key}.TX"));
-        c.scope = format!("m:{key}");
-    }
-    // The Field Guide's pictures (D56), `C2RS/MENU/S/<key>.TX`: a model's
-    // supplied picture, else the menu picture drawn for it (a registry
-    // skin's `menu`); the guide falls back to the drawn one (`R`). A skin
-    // the registry lists but no character uses gets its drawn one here.
-    c.scope = "menu".into();
-    let skins: Vec<c2_formats::species_reg::Skin> = c2_core::load::species_registry(&vfs)
-        .and_then(Result::ok)
-        .map(|r| r.skin_sets.into_iter().flat_map(|s| s.skins).collect())
-        .unwrap_or_default();
-    let mut pictured: Vec<(String, String, Option<usize>)> = rules
-        .models
-        .iter()
-        .map(|(key, (file, _))| (key.clone(), file.clone(), None))
-        .collect();
-    for k in &skins {
-        let key = c2_formats::cooked::model_key(&k.file);
-        match pictured.iter_mut().find(|(x, _, _)| *x == key) {
-            Some(p) => p.2 = p.2.or(k.menu),
-            None => {
-                if vfs.resolve(&format!("HUNTDAT/{}", k.file)).is_some() {
-                    c.portrait(
-                        &vfs,
-                        &format!("HUNTDAT/{}", k.file),
-                        &format!("C2RS/MENU/R/{key}.TX"),
-                    );
-                }
-                pictured.push((key, k.file.clone(), k.menu));
-            }
-        }
-    }
-    for (key, file, menu) in pictured {
-        let name = format!("C2RS/MENU/S/{key}.TX");
-        let blank = |n: usize| {
-            vfs.read(&format!("HUNTDAT/MENU/PICS/DINO{}.TGA", n + 1))
-                .ok()
-                .and_then(|d| c2_formats::tga::parse_console(&d).ok())
-                .is_none_or(|t| c2_formats::portrait::blank_picture(&t.pixels, t.width, t.height))
-        };
-        for path in c2_core::dhc::book::picture_files(&file, menu.filter(|&n| !blank(n))) {
-            if c.picture_at(&vfs, &path, &name, 128) {
-                break;
-            }
-        }
-    }
-    // Calls by menu slot n (call id n + 9; in the original the slot is the
-    // AI - 10): MENU/PICS/CALLn.TGA, SOUNDFX/CALLS/CALLn_*.WAV.
-    for n in 1..=rules.menu.huntables.len().max(1) {
-        let id = n + 9;
-        // Its own scope: the 3DS loads a call only for a picked target
-        // (`call{id}` in `Setup::load_kb`), not with the last model.
-        c.scope = format!("call{id}");
-        for (v, l) in ["A", "B", "C"].iter().enumerate() {
-            let f = format!("HUNTDAT/SOUNDFX/CALLS/CALL{n}_{l}.WAV");
-            c.wav(&vfs, &f, &format!("K{id}_{v}"));
-        }
-        let pic = |f: &str| {
-            vfs.read(&format!("HUNTDAT/MENU/PICS/{f}"))
-                .ok()
-                .and_then(|d| c2_formats::tga::parse_console(&d).ok())
-        };
-        if let Some(p) = pic(&format!("CALL{n}.TGA")) {
-            let px = image_to_rgba8(&p.pixels, false);
-            let px = fit(&px, p.width, p.height, 64, 52, 64, 64);
-            c.picture(&format!("C2RS/CALL{id}.TX"), &px, 64, 64);
-        } else if let Some(p) = pic(&format!("DINO{n}.TGA")) {
-            // Add-ons often ship calls without an icon: the animal's menu
-            // picture (its middle, where the animal is) stands in.
-            let px = image_to_rgba8(&p.pixels, false);
-            let (w, h) = (p.width, p.height);
-            let side = h.min(w);
-            let x0 = (w - side) / 2;
-            let mut sq = Vec::with_capacity(side * side * 4);
-            for y in 0..side {
-                let i = (y * w + x0) * 4;
-                sq.extend_from_slice(px.get(i..i + side * 4).unwrap_or_default());
-            }
-            if sq.len() == side * side * 4 {
-                let px = fit(&sq, side, side, 64, 64, 64, 64);
-                c.picture(&format!("C2RS/CALL{id}.TX"), &px, 64, 64);
-            }
-        }
-    }
+    hunt_files::cook_fixed(&mut c, &vfs)?;
+    let cooked_models = hunt_files::cook_models(&mut c, &vfs, profile, &rules)?;
+    hunt_files::cook_guide_pictures(&mut c, &vfs, &rules);
+    hunt_files::cook_calls(&mut c, &vfs, &rules);
     let weapons = pack_weapons::cook(&mut c, &vfs, &winfos, rules.raw.as_ref(), &areas)?;
-    // SOUNDFX: underwater, steps, screams, every call.
-    c.wav(&vfs, "HUNTDAT/SOUNDFX/A_UNDERW.WAV", "U");
-    for n in 1..=3 {
-        let steps = "HUNTDAT/SOUNDFX/STEPS";
-        c.wav(
-            &vfs,
-            &format!("{steps}/HWALK{n}.WAV"),
-            &format!("F{}", n - 1),
-        );
-        c.wav(
-            &vfs,
-            &format!("{steps}/FOOTW{n}.WAV"),
-            &format!("FW{}", n - 1),
-        );
-    }
-    for n in 1..=4 {
-        let f = format!("HUNTDAT/SOUNDFX/HUM_DIE{n}.WAV");
-        c.wav(&vfs, &f, &format!("H{}", n - 1));
-    }
-    c.picture("C2RS/FONT.TX", &font(), 128, 128);
-    // Framebuffers, depth buffer, command buffer; terrain chunks around the
-    // hunter, those with their middle within the view and a chunk (6
-    // corners per cell, 24 bytes each; past `detail`, a quarter of the cells
-    // and their skirts, 3/8 of the corners in all).
-    c.count("screens", 3 << 20);
-    let disc = |r: u32| (std::f64::consts::PI * f64::from(r + 16).powi(2)) as usize;
-    let (near, all) = (disc(profile.detail), disc(profile.view.max(profile.detail)));
-    c.count("vertex buffers", (near + (all - near) * 3 / 8) * 6 * 24);
-
-    // The menu: pictures of areas, animals, weapons, accessories, and the
-    // descriptions (MENU/TXT).
-    c.scope = "menu".into();
-    for n in 1..=areas.iter().filter(|a| a.starts_with("AREA")).count() {
-        c.menu_picture(
-            &vfs,
-            &format!("AREA{n}.TGA"),
-            &format!("C2RS/MENU/AREA{n}.TX"),
-            256,
-        );
-    }
-    for n in 1..=rules.menu.huntables.len() {
-        let name = format!("C2RS/MENU/DINO{n}.TX");
-        // An empty frame (Triassic's 10th animal): drawn from the model.
-        let blank = vfs
-            .read(&format!("HUNTDAT/MENU/PICS/DINO{n}.TGA"))
-            .ok()
-            .and_then(|d| c2_formats::tga::parse_console(&d).ok())
-            .is_some_and(|t| c2_formats::portrait::blank_picture(&t.pixels, t.width, t.height));
-        match rules.slot_files.get(&(n - 1)) {
-            Some(file) if blank => c.portrait(&vfs, &format!("HUNTDAT/{file}"), &name),
-            _ => c.menu_picture(&vfs, &format!("DINO{n}.TGA"), &name, 128),
-        }
-    }
-    for n in 1..=winfos.len() {
-        c.menu_picture(
-            &vfs,
-            &format!("WEAPON{n}.TGA"),
-            &format!("C2RS/MENU/WEAPON{n}.TX"),
-            128,
-        );
-    }
-    for n in 1..=4 {
-        c.menu_picture(
-            &vfs,
-            &format!("EQUIP{n}.TGA"),
-            &format!("C2RS/MENU/EQUIP{n}.TX"),
-            128,
-        );
-    }
-    // The title screen: the main menu's art (MENUM.TGA, 800x600), its
-    // 800x480 middle at 400x240 on a 512x256 canvas.
-    // The menu style's (`--menu-art`), else the game's.
-    let style_title = a.menu_art.as_ref().and_then(|d| {
-        let mut v = Vfs::new();
-        v.push("menu style", Box::new(c2_vfs::DirBackend::new(d).ok()?));
-        let hd = v.files().find_map(|(_, r)| {
-            let l = r.path.to_ascii_lowercase();
-            l.ends_with("menu/menum.tga").then(|| r.path.clone())
-        })?;
-        v.read(&hd).ok()
-    });
-    if let Some(p) = style_title
-        .or_else(|| vfs.read("HUNTDAT/MENU/MENUM.TGA").ok())
-        .and_then(|d| c2_formats::tga::parse_console(&d).ok())
-    {
-        let px = image_to_rgba8(&p.pixels, false);
-        let (y0, h) = (p.height.saturating_sub(480) / 2, p.height.min(480));
-        let band = &px[(y0 * p.width * 4).min(px.len())..((y0 + h) * p.width * 4).min(px.len())];
-        let fitted = fit(band, p.width, h, 400, 240, 512, 256);
-        c.opaque("C2RS/MENU/TITLE.TX", &fitted, 512, 256);
-    }
-    let txt: Vec<String> = vfs
-        .files()
-        .filter(|(_, r)| r.path.to_ascii_uppercase().starts_with("HUNTDAT/MENU/TXT/"))
-        .map(|(_, r)| r.path.clone())
-        .collect();
-    for path in txt {
-        c.copy(&vfs, &path)?;
-    }
+    hunt_files::cook_sounds_and_buffers(&mut c, &vfs, profile);
+    cook_menu(
+        &mut c,
+        &vfs,
+        &rules,
+        &areas,
+        winfos.len(),
+        a.menu_art.as_deref(),
+    )?;
 
     // Areas with water: where the 3DS plans aquatic animals.
     let mut wet = Vec::new();
@@ -1260,264 +253,40 @@ fn main() -> Result<()> {
             wet.push(name.clone());
         }
     }
-    // Memory. For each area, the base: the area, the hunter and the
-    // ambient animals (measured loading peak; linear memory). Then each
-    // pick's share, which the 3DS menu adds up for the real picks; here the
-    // three costliest huntable animals and weapons are shown (the menu
-    // takes three of each).
-    const PICKS: usize = 3;
-    let mib = |kb: usize| kb as f32 / 1024.0;
-    let sum = |s: &str| c.linear.get(s).map_or(0, |m| m.values().sum::<usize>());
-    let heap_of = |s: &str| c.heap.get(s).copied().unwrap_or(0);
-    let model_cost = |k: &str| sum(&format!("m:{k}"));
-    let always: Vec<String> = cooked_models
-        .iter()
-        .filter(|m| m.1)
-        .map(|m| m.0.clone())
-        .collect();
-    let mut hunted: Vec<String> = cooked_models
-        .iter()
-        .filter(|m| !m.1)
-        .map(|m| m.0.clone())
-        .collect();
-    hunted.sort_by_key(|k| std::cmp::Reverse(model_cost(k) + heap_of(&format!("m:{k}"))));
-    hunted.truncate(PICKS);
-    // A weapon at its costliest model (some hunts use another one).
-    let gun = |i: usize, of: &dyn Fn(&str) -> usize| {
-        weapons.scopes[i].iter().map(|s| of(s)).max().unwrap_or(0)
+    let contents = memory_report::Contents {
+        profile,
+        rules: &rules,
+        areas: &areas,
+        cooked_models: &cooked_models,
+        weapons: &weapons,
+        weapon_count: winfos.len(),
     };
-    let mut guns: Vec<usize> = (0..winfos.len()).collect();
-    guns.sort_by_key(|&i| std::cmp::Reverse(gun(i, &sum)));
-    guns.truncate(PICKS);
-    if std::env::var_os("C2COOK_DEBUG").is_some() {
-        for (k, h) in &cooked_models {
-            let kinds = c.linear.get(&format!("m:{k}"));
-            eprintln!(
-                "  {k:<28} always {h:<5} heap {:>6} KiB  linear {:?}",
-                heap_of(&format!("m:{k}")),
-                kinds
-            );
-        }
-        for (s, k) in &c.linear {
-            if !s.starts_with("m:") {
-                eprintln!("  {s:<28} linear {k:?}");
-            }
-        }
-    }
-    let picks_linear: usize = hunted.iter().map(|k| model_cost(k)).sum::<usize>()
-        + guns.iter().map(|&i| gun(i, &sum)).sum::<usize>();
-    let picks_heap: usize = hunted
-        .iter()
-        .map(|k| heap_of(&format!("m:{k}")))
-        .sum::<usize>()
-        + guns.iter().map(|&i| gun(i, &heap_of)).sum::<usize>();
-    println!(
-        "{} pack{}: {} ({} animals, {} models, {} weapons)",
-        profile.name,
-        if rules.dialect {
-            " (Modder's Edition)"
-        } else {
-            ""
-        },
-        areas.join(", "),
-        infos.len(),
-        cooked_models.len(),
-        winfos.len()
-    );
-    if weapons.alternates > 0 {
-        println!(
-            "  {} other weapon models for the maps, times or picks that use them",
-            weapons.alternates
-        );
-    }
-    println!(
-        "  3DS memory: base (area, hunter, ambient animals) + the 3 costliest animals and weapons"
-    );
-    // Areas whose base (area, hunter, every ambient animal there) is over.
-    let mut over_areas: Vec<String> = Vec::new();
-    let mut worst = false;
-    let mut base_heap = BTreeMap::new();
-    // The same without the ambient animals, and which models those are:
-    // with them the 3DS budgets the ambient animals itself (`budget.rs`).
-    let mut bare_heap = BTreeMap::new();
-    let mut ambients_by_area = BTreeMap::new();
-    let hunters: Vec<String> = infos
-        .iter()
-        .filter(|d| d.ai == 0)
-        .map(|d| c2_formats::cooked::model_key(&d.file))
-        .collect();
-    for name in &areas {
-        let here: Vec<String> = match &rules.raw {
-            // The trophy room loads the hunter and what is on display.
-            _ if name.eq_ignore_ascii_case("TROPHY") => rules
-                .res
-                .characters
-                .iter()
-                .map(DinoInfo::from_def)
-                .filter(|d| d.ai == 0)
-                .map(|d| c2_formats::cooked::model_key(&d.file))
-                .filter(|k| always.contains(k))
-                .collect(),
-            Some(raw) => {
-                let on = ambients_on(raw, name);
-                always.iter().filter(|k| on.contains(*k)).cloned().collect()
-            }
-            None => always.clone(),
-        };
-        let ambient: usize = here.iter().map(|k| model_cost(k)).sum();
-        let base = load_peak(&c.entries, name, rules.dialect, &here, &[])? / 1024;
-        let lin = sum("hunt") + sum(name) + ambient;
-        base_heap.insert(name.clone(), base);
-        let (bare, ambient_models): (Vec<String>, Vec<String>) =
-            here.iter().cloned().partition(|k| hunters.contains(k));
-        let bare_kb = if ambient_models.is_empty() {
-            base
-        } else {
-            load_peak(&c.entries, name, rules.dialect, &bare, &[])? / 1024
-        };
-        bare_heap.insert(name.clone(), bare_kb);
-        ambients_by_area.insert(name.clone(), ambient_models);
-        println!(
-            "    {name:<8} heap {:>5.1} + {:>4.1} MiB, linear {:>5.1} + {:>4.1} MiB",
-            mib(base),
-            mib(picks_heap),
-            mib(lin),
-            mib(picks_linear)
-        );
-        if base > profile.heap_kb || lin > profile.linear_kb {
-            over_areas.push(name.clone());
-        }
-        worst |= base + picks_heap > profile.heap_kb || lin + picks_linear > profile.linear_kb;
-    }
-    println!(
-        "    budget: heap {:.0} MiB, linear {:.0} MiB; menu pictures {:.1} MiB (menu only)",
-        mib(profile.heap_kb),
-        mib(profile.linear_kb),
-        mib(sum("menu"))
-    );
-    if worst && over_areas.is_empty() {
-        println!(
-            "  The costliest picks don't fit together; the 3DS menu says when picks are too much."
-        );
-    }
-    // The console checks each hunt as picked (the ambient animals it places,
-    // the picks) and refuses one that doesn't fit ("Too much for this
-    // console"): a pack with some areas over plays the rest (JPHL Special
-    // Edition on Old 3DS, owner's hardware). Only a pack where no area fits
-    // is refused.
-    if !over_areas.is_empty() {
-        if over_areas.len() == areas.len() && !a.force {
-            bail!(
-                "over the {} budget in every area; use --target o3ds for smaller textures, or --force",
-                profile.name
-            );
-        }
-        println!(
-            "  Over the budget with every ambient animal: {}. The 3DS menu refuses a hunt there that \
-             doesn't fit (\"Too much for this console\"); fewer ambient animals or picks may fit.",
-            over_areas.join(", ")
-        );
-    }
-    // What each piece costs, for the 3DS menu to check a hunt fits:
-    // linear memory (`cost.`) and main memory (`heap.`), KiB.
-    let mut info = format!(
-        "pack = 5\ntarget = {}\ndialect = {}\nareas = {}\nview = {}\ndetail = {}\n\
-         object_view = {}\nsound_rate = {}\nsound = {}\nlinear_kb = {}\nheap_kb = {}\n\
-         model_tex = {}\n",
-        profile.name,
-        u8::from(rules.dialect),
-        areas.join(","),
-        profile.view,
-        profile.detail,
-        profile.object_view,
-        profile.sound_rate,
-        u8::from(c.sound_on),
-        profile.linear_kb,
-        profile.heap_kb,
-        profile.model_tex,
-    );
-    // Only where the animals' skins differ, so other packs do not change.
-    if profile.dino_tex != profile.model_tex {
-        info += &format!("dino_tex = {}\n", profile.dino_tex);
-    }
-    info += &pack_budget::lines(&pack_budget::Figures {
-        linear: c
-            .linear
-            .iter()
-            .filter(|(scope, _)| *scope != "menu")
-            .map(|(scope, kinds)| (scope.clone(), kinds.values().sum()))
-            .collect(),
-        heap: c.heap.clone(),
-        area_heap: base_heap,
-        area_heap_bare: bare_heap,
-        ambients: ambients_by_area,
-        corners: c.corners.clone(),
-        water: wet,
-    });
-    let models: Vec<pack_bodies::Model> = cooked_models
-        .iter()
-        .map(|(key, _)| pack_bodies::Model {
-            key,
-            car: format!("HUNTDAT/{}", rules.models[key].0),
-        })
-        .collect();
-    let bodies = pack_bodies::find(&c.entries, &models, &c.heap, &c.linear);
-    info += &bodies.info;
-    info += &weapons.info;
-    info += &identity.info_lines();
-    info += &format!("addons = {}\n", u8::from(addons));
-    let snowy = snowy(&vfs, &areas);
-    if !snowy.is_empty() {
-        info += &format!("snow = {}\n", snowy.join(","));
-    }
-    // Where each roaming add-on spawns (per area its tables), so the 3DS
-    // menu needn't resolve the rules for every area when it opens (seconds
-    // on an Old 3DS for a combined game's many).
-    if let Some(raw) = &rules.raw {
-        info += "roam_map = 1\n";
-        for (i, list) in roam_areas(raw, &areas) {
-            info += &format!("roam.{i} = {}\n", list.join(","));
-        }
-    }
-    // Missions the memory plan cannot hold stay off the 3DS (warned, never
-    // an error: the build goes on without them).
-    if let Some(i) = c
-        .entries
-        .iter()
-        .position(|(p, _)| p.eq_ignore_ascii_case(c2_formats::world::PATH))
-    {
-        let world = c2_formats::world::World::parse(&c.entries[i].1);
-        let plan_rules = crate::rules::Rules::load(&vfs)?;
-        let skips = mission_skip::skipped(&pack_info::PackInfo::parse(&info), &plan_rules, &world);
-        if !skips.is_empty() {
-            eprint!("{}", mission_skip::warning(&skips));
-            c.entries[i].1 = mission_skip::filtered(&world, &skips)
-                .to_text()
-                .into_bytes();
-        }
-        if let Some(f) = &a.skip_list {
-            std::fs::write(f, mission_skip::list_text(&skips))
-                .with_context(|| format!("writing {}", f.display()))?;
-        }
-    }
+    let measured = memory_report::report(&c, &contents, a.force)?;
+    let (info, bodies) = output::info_text(&c, &vfs, &contents, measured, wet, &identity, addons);
+    output::skip_missions(&mut c, &vfs, &info, a.skip_list.as_deref())?;
     if a.skip_list_only && a.skip_list.is_some() {
         return Ok(());
     }
-    c.entries.push(("C2RS/INFO.TXT".into(), info.into_bytes()));
-    let bytes = write_pack_sharing(&c.entries, |e| {
-        pack_weapons::shares_data(e) || bodies.shares_data(e)
-    });
-    if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
-        std::fs::create_dir_all(dir)?;
+    output::write_pack(&mut c, info, &bodies, &out)
+}
+
+/// The areas to cook: AREA1.. as present (or as `asked`), then the trophy
+/// room.
+fn areas_to_cook(vfs: &Vfs, asked: Option<&str>) -> Result<Vec<String>> {
+    let wanted: Option<Vec<u32>> =
+        asked.map(|l| l.split(',').filter_map(|v| v.trim().parse().ok()).collect());
+    let mut areas: Vec<String> = (1..=99)
+        .filter(|n| wanted.as_ref().is_none_or(|w| w.contains(n)))
+        .map(|n| format!("AREA{n}"))
+        .filter(|n| vfs.resolve(&format!("HUNTDAT/AREAS/{n}.MAP")).is_some())
+        .collect();
+    if areas.is_empty() {
+        bail!("no areas found (HUNTDAT/AREAS/AREAn.MAP)");
     }
-    std::fs::write(&out, &bytes).with_context(|| format!("writing {}", out.display()))?;
-    println!(
-        "wrote {} ({:.1} MiB, {} files) — copy it to sdmc:/3ds/c2rs/",
-        out.display(),
-        bytes.len() as f32 / (1024.0 * 1024.0),
-        c.entries.len()
-    );
-    Ok(())
+    if wanted.is_none() && vfs.resolve("HUNTDAT/AREAS/TROPHY.MAP").is_some() {
+        areas.push("TROPHY".into());
+    }
+    Ok(areas)
 }
 
 #[cfg(test)]

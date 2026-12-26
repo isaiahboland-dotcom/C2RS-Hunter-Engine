@@ -5,6 +5,8 @@
 mod area;
 mod assets;
 mod cooker;
+pub(crate) mod hunt_files;
+mod menu;
 
 pub(crate) use area::cook_area;
 #[cfg(test)]
@@ -13,3 +15,4 @@ pub(crate) use assets::{
 };
 pub(crate) use assets::{fit, font, phone_pictures};
 pub(crate) use cooker::Cooker;
+pub(crate) use menu::cook_menu;
