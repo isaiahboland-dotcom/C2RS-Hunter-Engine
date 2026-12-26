@@ -29,7 +29,7 @@ impl Menu {
     /// A stand in item box `r`, cut to the `clip` columns and lit by
     /// `lit`; `on` (0 to 1) brightens the one being looked at, `time` is
     /// the terminal's clock in seconds.
-    pub(super) fn prep_stand(
+    pub(in crate::menu) fn prep_stand(
         &self,
         out: &mut Vec<Sprite>,
         r: Rect,

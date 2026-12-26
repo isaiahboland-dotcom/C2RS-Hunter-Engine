@@ -303,7 +303,7 @@ impl Menu {
 
     /// Picture `id` fitted into `r` (aspect kept, centred), cut to the
     /// columns `clip` spans, tinted `k` (1: as drawn).
-    fn prep_picture(
+    pub(in crate::menu) fn prep_picture(
         &self,
         out: &mut Vec<Sprite>,
         id: Option<usize>,

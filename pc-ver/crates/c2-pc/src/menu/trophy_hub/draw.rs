@@ -176,12 +176,10 @@ impl Menu {
 
         if is_dhc {
             self.term_frame(out);
-            let title = if advanced {
-                tr(Key::TrophyArchiveHubCarousel)
-            } else {
-                tr(Key::TrophyArchiveHubArchive)
-            };
-            self.text(out, 24.0, 42.0, 12.0, theme.dim, title);
+            if !advanced {
+                let title = tr(Key::TrophyArchiveHubArchive);
+                self.text(out, 24.0, 42.0, 12.0, theme.dim, title);
+            }
         } else {
             // Subtle game backdrop behind a dark charcoal-olive scrim.
             self.board(out, &self.main, &[]);
@@ -209,44 +207,34 @@ impl Menu {
             self.text(out, 676.0 - hunter_w, 29.0, 13.0, theme.dim, &hunter);
         }
 
-        self.hub_button(
-            out,
-            &theme,
-            hub_back_btn(is_dhc),
-            tr(Key::CommonBack2),
-            false,
-            false,
-        );
+        // The Advanced hub leaves through the status bar.
+        if !advanced {
+            self.hub_button(
+                out,
+                &theme,
+                hub_back_btn(is_dhc),
+                tr(Key::CommonBack2),
+                false,
+                false,
+            );
+        }
 
         // Top two tabs.
-        let (room_count, arch_len, arch_cap) = self
+        let (arch_len, arch_cap) = self
             .trophy_hub
             .collection
             .as_ref()
-            .map_or((0, 0, 200), |c| {
-                (c.rooms.len(), c.archive.len(), c.archive.cap())
-            });
-        let rooms_tab_label = trf(Key::TrophyArchiveTabRooms, &[&room_count]);
-        let arch_tab_label = trf(Key::TrophyArchiveTabArchive, &[&arch_len, &arch_cap]);
-        self.hub_tab(
-            out,
-            &theme,
-            TAB_ROOMS_RECT,
-            &rooms_tab_label,
-            self.trophy_hub.tab == HubTab::Rooms,
-        );
-        self.hub_tab(
-            out,
-            &theme,
-            TAB_ARCHIVE_RECT,
-            &arch_tab_label,
-            self.trophy_hub.tab == HubTab::Archive,
-        );
+            .map_or((0, 200), |c| (c.archive.len(), c.archive.cap()));
+        let labels = self.hub_tab_labels();
+        let tabs = [HubTab::Rooms, HubTab::Archive];
+        for ((r, label), tab) in self.hub_tab_rects().into_iter().zip(&labels).zip(tabs) {
+            self.hub_tab(out, &theme, r, label, self.trophy_hub.tab == tab);
+        }
 
         let waiting = self.trophy_hub.waiting();
         if waiting > 0 {
             let label = trf(Key::TrophyArchiveWaitingCount, &[&waiting]);
-            self.hub_button(out, &theme, WAITING_BTN, &label, true, false);
+            self.hub_button(out, &theme, self.hub_waiting_rect(), &label, true, false);
         }
 
         // Main content area.
@@ -297,10 +285,11 @@ impl Menu {
             self.draw_trophy_hub_modal(out, &theme, modal);
             // An answer refused is said over the box's shade.
             if let Some((why, true)) = &self.trophy_hub.notice {
-                self.hub_panel(out, &theme, STATUS_RECT, theme.panel_bg, true);
+                let strip = self.hub_status_strip();
+                self.hub_panel(out, &theme, strip, theme.panel_bg, true);
                 self.text(
                     out,
-                    38.0,
+                    strip.0 + 14.0,
                     560.0,
                     12.0,
                     theme.err_txt,
@@ -392,7 +381,13 @@ impl Menu {
             theme.heading
         };
         let tw = self.text_width(13.0, label);
-        self.text(out, r.0 + (r.2 - tw) / 2.0, r.1 + 11.0, 13.0, col, label);
+        // The header's tabs are shorter than the others' 36 units.
+        let y = if r.3 < 36.0 {
+            r.1 + (r.3 - self.text_size(13.0)) / 2.0 - 1.0
+        } else {
+            r.1 + 11.0
+        };
+        self.text(out, r.0 + (r.2 - tw) / 2.0, y, 13.0, col, label);
     }
 
     pub(super) fn hub_button(

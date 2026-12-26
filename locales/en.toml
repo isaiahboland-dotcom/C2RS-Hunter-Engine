@@ -3016,7 +3016,7 @@ tab_rooms = "Trophy Rooms ({0})"
 # Arguments: {0} = stored, {1} = limit
 tab_archive = "Archive ({0}/{1})"
 # Shown on: PC, Android
-hint_carousel = "LEFT/RIGHT OR SWIPE: CYCLE   CLICK DINO TO PREVIEW   [ESC] BACK"
+hint_carousel = "[ESC] BACK  LEFT/RIGHT OR SWIPE: CYCLE  CLICK DINO TO PREVIEW"
 # Shown on: PC, Android
 hint_rooms = "Select a room to view, edit, or rename. Switch to Archive to manage stored trophies."
 # Shown on: PC, Android
