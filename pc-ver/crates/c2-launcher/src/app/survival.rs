@@ -12,16 +12,48 @@ impl Launcher {
     pub(super) fn survival_ui(&mut self, ui: &mut egui::Ui) -> bool {
         ui.label(RichText::new("Game modes").color(theme::section()));
         let phone = self.has_phone_base();
-        let mut changed = if phone {
+        let mut changed = false;
+        if !phone {
+            if let Some(crate::setting_previews_ui::PreviewValue::Toggle(on)) =
+                self.ui.previews.take_commit("settings.offer_survival")
+            {
+                if self.cfg.survival != on {
+                    self.cfg.survival = on;
+                    changed = true;
+                }
+            }
+        }
+        changed |= if phone {
             let mut on = true;
-            ui.add_enabled(false, egui::Checkbox::new(&mut on, "Survival mode"));
+            ui.horizontal(|ui| {
+                ui.add_enabled(false, egui::Checkbox::new(&mut on, "Survival mode"));
+                self.ui.previews.info_bubble(
+                    ui,
+                    "settings.offer_survival",
+                    crate::setting_previews_ui::PreviewValue::Toggle(true),
+                    false,
+                    self.ui.mode,
+                );
+            });
             ui.label(
                 RichText::new("Always on for a game built from your APK.").color(theme::sand()),
             );
             false
         } else {
-            ui.checkbox(&mut self.cfg.survival, "Survival mode")
-                .changed()
+            let mut c = false;
+            ui.horizontal(|ui| {
+                c = ui
+                    .checkbox(&mut self.cfg.survival, "Survival mode")
+                    .changed();
+                self.ui.previews.info_bubble(
+                    ui,
+                    "settings.offer_survival",
+                    crate::setting_previews_ui::PreviewValue::Toggle(self.cfg.survival),
+                    true,
+                    self.ui.mode,
+                );
+            });
+            c
         };
         help(
             ui,

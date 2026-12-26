@@ -117,8 +117,26 @@ pub(super) fn times_ui(ui: &mut egui::Ui, r: &mut Rules) {
     }
 }
 
+/// Preview setting key for a lockable setting that has a manifest preview.
+fn lock_preview_key(lock: Lock) -> Option<&'static str> {
+    match lock {
+        Lock::AdvancedObserver => Some("advanced_observer"),
+        Lock::AllHuntable => Some("all_huntable"),
+        Lock::SecretRadar => Some("secret_radar"),
+        Lock::Blood => Some("blood"),
+        Lock::DeathAnimation => Some("death_animation"),
+        _ => None,
+    }
+}
+
 /// The settings fixed by the instance.
-pub(super) fn locks_ui(ui: &mut egui::Ui, r: &mut Rules) {
+pub(super) fn locks_ui(
+    ui: &mut egui::Ui,
+    r: &mut Rules,
+    previews: &mut crate::setting_previews_ui::SettingPreviewUi,
+    mode: crate::Mode,
+) {
+    use crate::setting_previews_ui::PreviewValue;
     ui.label(
         RichText::new("Locked settings")
             .color(theme::sand())
@@ -143,10 +161,30 @@ pub(super) fn locks_ui(ui: &mut egui::Ui, r: &mut Rules) {
             }
             match r.locks.field(lock) {
                 LockValue::Switch(v) => {
+                    if let Some(key) = lock_preview_key(lock) {
+                        if let Some(PreviewValue::Toggle(on)) = previews.take_commit(key) {
+                            *v = Some(on);
+                        }
+                    }
                     let mut locked = v.is_some();
+                    let preview_current = v.unwrap_or(start != 0);
                     let changed = ui
                         .vertical(|ui| {
-                            let c = ui.checkbox(&mut locked, name);
+                            let c = ui
+                                .horizontal(|ui| {
+                                    let c = ui.checkbox(&mut locked, name);
+                                    if let Some(key) = lock_preview_key(lock) {
+                                        previews.info_bubble(
+                                            ui,
+                                            key,
+                                            PreviewValue::Toggle(preview_current),
+                                            true,
+                                            mode,
+                                        );
+                                    }
+                                    c
+                                })
+                                .inner;
                             let changed = c.changed();
                             hover_or_note(ui, c, hint);
                             changed
@@ -205,7 +243,16 @@ pub(super) fn locks_ui(ui: &mut egui::Ui, r: &mut Rules) {
 
 /// Extra equipment the gear page offers (not in the original): off, the
 /// game is as it was.
-pub(super) fn gear_ui(ui: &mut egui::Ui, r: &mut Rules) {
+pub(super) fn gear_ui(
+    ui: &mut egui::Ui,
+    r: &mut Rules,
+    previews: &mut crate::setting_previews_ui::SettingPreviewUi,
+    mode: crate::Mode,
+) {
+    use crate::setting_previews_ui::PreviewValue;
+    if let Some(PreviewValue::Toggle(on)) = previews.take_commit("settings.rules.scuba_gear") {
+        r.scuba_gear = on;
+    }
     ui.label(
         RichText::new("Extra equipment")
             .color(theme::sand())
@@ -216,7 +263,19 @@ pub(super) fn gear_ui(ui: &mut egui::Ui, r: &mut Rules) {
         "Equipment that is not in the original game, offered on the hunt menu's gear list. \
          PC and Android; Play Vanilla leaves it out.",
     );
-    let c = ui.checkbox(&mut r.scuba_gear, "Scuba gear");
+    let c = ui
+        .horizontal(|ui| {
+            let c = ui.checkbox(&mut r.scuba_gear, "Scuba gear");
+            previews.info_bubble(
+                ui,
+                "settings.rules.scuba_gear",
+                PreviewValue::Toggle(r.scuba_gear),
+                true,
+                mode,
+            );
+            c
+        })
+        .inner;
     hover_or_note(
         ui,
         c,

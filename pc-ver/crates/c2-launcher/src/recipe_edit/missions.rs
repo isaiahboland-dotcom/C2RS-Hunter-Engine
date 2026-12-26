@@ -393,15 +393,26 @@ impl Extras {
         game: &[PathBuf],
         folders: &BTreeMap<String, PathBuf>,
         handle: &mut crate::jobs::Handle,
+        previews: &mut crate::setting_previews_ui::SettingPreviewUi,
+        mode: crate::Mode,
     ) {
         let mut w = r.settings.world.clone().unwrap_or_default();
         self.mission_map.follow(w.missions.len());
         let before = w.clone();
-        ui.label(
-            RichText::new(tr(Key::MissionEditorMissionsExperimental))
-                .color(theme::sand())
-                .strong(),
-        );
+        ui.horizontal(|ui| {
+            ui.label(
+                RichText::new(tr(Key::MissionEditorMissionsExperimental))
+                    .color(theme::sand())
+                    .strong(),
+            );
+            previews.info_bubble(
+                ui,
+                "settings.world.missions",
+                crate::setting_previews_ui::PreviewValue::Showcase,
+                false,
+                mode,
+            );
+        });
         ui.label(RichText::new(tr(Key::MissionEditorExperimentalNote)).color(theme::gold()));
         help(ui, tr(Key::MissionEditorMissionHelp));
         super::mission_rules::mission_rules_ui(ui, &mut w.mission_rules);

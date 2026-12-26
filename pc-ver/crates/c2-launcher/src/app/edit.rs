@@ -181,7 +181,7 @@ impl Launcher {
                     ),
                 );
                 if let Some(e) = &mut self.ui.recipe_edit {
-                    e.advanced_ui(ui, &mut self.job, self.ui.mode);
+                    e.advanced_ui(ui, &mut self.job, self.ui.mode, &mut self.ui.previews);
                     if e.hands_requested() {
                         self.ui.tab = Tab::Hands;
                     }

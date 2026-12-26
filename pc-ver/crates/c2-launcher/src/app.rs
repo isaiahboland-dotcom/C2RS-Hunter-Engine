@@ -170,6 +170,8 @@ struct View {
     sources: sources::SourcesUi,
     /// The Batch build page.
     batch: batch::Batch,
+    /// Interactive setting preview hover peeks and modal player.
+    previews: crate::setting_previews_ui::SettingPreviewUi,
 }
 
 impl View {
@@ -204,6 +206,7 @@ impl View {
             log_window: false,
             sources: Default::default(),
             batch: Default::default(),
+            previews: crate::setting_previews_ui::SettingPreviewUi::load_default(),
         }
     }
 }
@@ -859,6 +862,7 @@ impl eframe::App for Launcher {
         self.update_dialog(&ctx);
         self.whats_new(&ctx);
         self.repair_prompt(&ctx);
+        self.ui.previews.show_overlays(&ctx);
         if let Some(j) = self.job.current() {
             log_popout_window(&ctx, j, &mut self.ui.log_window, &mut self.ui.note);
         } else {

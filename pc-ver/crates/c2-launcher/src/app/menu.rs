@@ -218,12 +218,32 @@ impl Launcher {
         if !self.edited_id().is_some_and(crate::game_cfg::terminal) {
             return false;
         }
-        let changed = ui
-            .checkbox(
-                &mut self.cfg.advanced_dhc_ui,
-                "Advanced DHC OS UI: Always On",
-            )
-            .changed();
+        let mut changed = false;
+        if let Some(crate::setting_previews_ui::PreviewValue::Toggle(on)) = self
+            .ui
+            .previews
+            .take_commit("settings.rules.advanced_dhc_ui")
+        {
+            if self.cfg.advanced_dhc_ui != on {
+                self.cfg.advanced_dhc_ui = on;
+                changed = true;
+            }
+        }
+        ui.horizontal(|ui| {
+            changed |= ui
+                .checkbox(
+                    &mut self.cfg.advanced_dhc_ui,
+                    "Advanced DHC OS UI: Always On",
+                )
+                .changed();
+            self.ui.previews.info_bubble(
+                ui,
+                "settings.rules.advanced_dhc_ui",
+                crate::setting_previews_ui::PreviewValue::Toggle(self.cfg.advanced_dhc_ui),
+                true,
+                self.ui.mode,
+            );
+        });
         help(ui, crate::touch::DHC_ADVANCED_HELP.get());
         changed
     }
@@ -242,11 +262,30 @@ impl Launcher {
             return;
         };
         let mut on = terminal(&id);
-        if ui
-            .checkbox(&mut on, "DHC OS terminal (main menu and hunt setup)")
-            .changed()
+        let mut save_on = None;
+        if let Some(crate::setting_previews_ui::PreviewValue::Toggle(v)) =
+            self.ui.previews.take_commit("dhc_terminal")
         {
-            if let Err(e) = set_terminal(&id, on) {
+            on = v;
+            save_on = Some(v);
+        }
+        ui.horizontal(|ui| {
+            if ui
+                .checkbox(&mut on, "DHC OS terminal (main menu and hunt setup)")
+                .changed()
+            {
+                save_on = Some(on);
+            }
+            self.ui.previews.info_bubble(
+                ui,
+                "dhc_terminal",
+                crate::setting_previews_ui::PreviewValue::Toggle(on),
+                true,
+                self.ui.mode,
+            );
+        });
+        if let Some(v) = save_on {
+            if let Err(e) = set_terminal(&id, v) {
                 self.ui.note = Some((format!("Saving the game's settings: {e}"), theme::red()));
             }
         }

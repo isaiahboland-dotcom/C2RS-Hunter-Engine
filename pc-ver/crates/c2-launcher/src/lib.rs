@@ -33,6 +33,7 @@ mod recipe_page;
 mod safe_file;
 mod scripts;
 pub mod setting_previews;
+pub mod setting_previews_ui;
 mod skip_list;
 #[cfg(test)]
 mod source_strings;

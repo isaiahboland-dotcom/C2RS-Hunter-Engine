@@ -598,8 +598,10 @@ impl Editor {
         ui: &mut egui::Ui,
         handle: &mut crate::jobs::Handle,
         mode: crate::Mode,
+        previews: &mut crate::setting_previews_ui::SettingPreviewUi,
     ) {
         use crate::app::panel;
+        use crate::setting_previews_ui::PreviewValue;
         let game = self.draft.game_dirs();
         let (r, extras, folders) = (&mut self.recipe, &mut self.extras, &self.draft.folders);
         for (i, p) in advanced_panels(mode).iter().enumerate() {
@@ -617,10 +619,24 @@ impl Editor {
                     panel(ui, |ui| extras.base_parts_ui(ui, r, &game, folders));
                 }
                 AdvancedPanel::MobileLayout => panel(ui, |ui| {
-                    ui.checkbox(
-                        &mut r.settings.mobile_card_layout,
-                        "Mobile card layout: six maps, dinosaurs or weapons per page",
-                    );
+                    if let Some(PreviewValue::Toggle(on)) =
+                        previews.take_commit("settings.mobile_card_layout")
+                    {
+                        r.settings.mobile_card_layout = on;
+                    }
+                    ui.horizontal(|ui| {
+                        ui.checkbox(
+                            &mut r.settings.mobile_card_layout,
+                            "Mobile card layout: six maps, dinosaurs or weapons per page",
+                        );
+                        previews.info_bubble(
+                            ui,
+                            "settings.mobile_card_layout",
+                            PreviewValue::Toggle(r.settings.mobile_card_layout),
+                            true,
+                            mode,
+                        );
+                    });
                     ui.label("perfect for the modded dinosaurs that includes dinosaur summaries in the artwork png's!");
                     ui.small(crate::touch::MOBILE_LAYOUT_NOTE.get());
                 }),
@@ -628,10 +644,14 @@ impl Editor {
                     panel(ui, |ui| rules::times_ui(ui, &mut r.settings.rules));
                 }
                 AdvancedPanel::Locks => {
-                    panel(ui, |ui| rules::locks_ui(ui, &mut r.settings.rules));
+                    panel(ui, |ui| {
+                        rules::locks_ui(ui, &mut r.settings.rules, previews, mode)
+                    });
                 }
                 AdvancedPanel::Gear => {
-                    panel(ui, |ui| rules::gear_ui(ui, &mut r.settings.rules));
+                    panel(ui, |ui| {
+                        rules::gear_ui(ui, &mut r.settings.rules, previews, mode)
+                    });
                 }
                 AdvancedPanel::Spawn => {
                     panel(ui, |ui| extras.spawn_ui(ui, r, &game, folders, handle));
@@ -641,7 +661,9 @@ impl Editor {
                 }
                 #[cfg(feature = "hands-editor")]
                 AdvancedPanel::Hands => {
-                    panel(ui, |ui| extras.hands_ui(ui, r, &game, folders, handle));
+                    panel(ui, |ui| {
+                        extras.hands_ui(ui, r, &game, folders, handle, previews, mode)
+                    });
                 }
                 AdvancedPanel::Predation => {
                     panel(ui, |ui| extras.predation_ui(ui, r, &game, folders, handle));
@@ -653,7 +675,9 @@ impl Editor {
                     panel(ui, |ui| extras.flee_ui(ui, r, &game, folders, handle));
                 }
                 AdvancedPanel::Hunt => {
-                    panel(ui, |ui| extras.hunt_ui(ui, r, &game, folders, handle));
+                    panel(ui, |ui| {
+                        extras.hunt_ui(ui, r, &game, folders, handle, previews, mode)
+                    });
                 }
                 AdvancedPanel::World => {
                     panel(ui, |ui| extras.world_ui(ui, r, &game, folders, handle));
@@ -662,12 +686,23 @@ impl Editor {
                     panel(ui, |ui| extras.ecosystem_ui(ui, r, &game, folders, handle));
                 }
                 AdvancedPanel::Dhc => {
-                    panel(ui, |ui| extras.dhc_ui(ui, r, &game, folders, handle));
+                    panel(ui, |ui| {
+                        extras.dhc_ui(ui, r, &game, folders, handle, previews, mode)
+                    });
                 }
                 AdvancedPanel::Missions => {
                     let terminal_on = crate::game_cfg::terminal(&self.saved.recipe.id);
                     panel(ui, |ui| {
-                        extras.missions_ui(ui, r, terminal_on, &game, folders, handle)
+                        extras.missions_ui(
+                            ui,
+                            r,
+                            terminal_on,
+                            &game,
+                            folders,
+                            handle,
+                            previews,
+                            mode,
+                        )
                     });
                 }
             }

@@ -233,9 +233,15 @@ impl Extras {
         game: &[PathBuf],
         folders: &BTreeMap<String, PathBuf>,
         handle: &mut crate::jobs::Handle,
+        previews: &mut crate::setting_previews_ui::SettingPreviewUi,
+        mode: crate::Mode,
     ) {
+        use crate::setting_previews_ui::PreviewValue;
         let mut d = r.settings.dhc.clone().unwrap_or_default();
         let before = d.clone();
+        if let Some(PreviewValue::Toggle(on)) = previews.take_commit("settings.dhc.enabled") {
+            d.enabled = on;
+        }
         ui.label(
             RichText::new("DHC OS terminal rules (experimental)")
                 .color(theme::sand())
@@ -249,7 +255,16 @@ impl Extras {
              original menus do not use them yet. PC, Android and 3DS; Play Vanilla leaves \
              them out.",
         );
-        ui.checkbox(&mut d.enabled, "Build these rules into the game");
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut d.enabled, "Build these rules into the game");
+            previews.info_bubble(
+                ui,
+                "settings.dhc.enabled",
+                PreviewValue::Toggle(d.enabled),
+                true,
+                mode,
+            );
+        });
         if d.enabled {
             defaults_ui(ui, &mut d);
             if let Some(values) = self.read_values(ui, r, game, folders, handle) {
