@@ -70,7 +70,7 @@ fixes. Earlier releases are not patched separately.
   network, and malformed input from either end. That the transfer is unencrypted is documented in
   [docs/LAN.md](docs/LAN.md).
 - Native `unsafe` blocks in `pc-ver/crates/c2-vr/`,
-  `pc-ver/crates/c2-mods/src/pack.rs`, `pc-ver/crates/c2-vfs/src/zip.rs`,
+  `pc-ver/crates/c2-mods/src/pack/`, `pc-ver/crates/c2-vfs/src/zip.rs`,
   and the 3DS/Wii U targets.
 - CI supply-chain issues: action SHA pins, workflow permissions, secret
   handling.
