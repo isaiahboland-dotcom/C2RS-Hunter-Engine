@@ -111,6 +111,12 @@ fn write_keys(out: &mut String, en: &std::collections::BTreeMap<String, String>)
         let _ = writeln!(out, "    {n:?},");
     }
     out.push_str("];\n");
+    out.push_str("/// All `Key` variants, sorted to match `KEY_NAMES`.\n");
+    out.push_str("pub(super) static ALL_KEYS: [Key; KEY_COUNT] = [\n");
+    for v in &variants {
+        let _ = writeln!(out, "    Key::{v},");
+    }
+    out.push_str("];\n");
 }
 
 /// `main_menu.hunt` becomes `MainMenuHunt`.

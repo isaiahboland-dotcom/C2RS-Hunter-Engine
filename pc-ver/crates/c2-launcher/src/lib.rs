@@ -32,6 +32,7 @@ mod recipe_edit;
 mod recipe_page;
 mod safe_file;
 mod scripts;
+pub mod setting_previews;
 mod skip_list;
 #[cfg(test)]
 mod source_strings;
