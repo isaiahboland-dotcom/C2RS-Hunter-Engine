@@ -599,6 +599,20 @@ pub fn area_of(map_stem: &str) -> Option<u32> {
     Some(digits.parse().unwrap_or(0))
 }
 
+/// The hunt areas among a game's map file names (`AREAn`, `external`), as
+/// [`area_of`] numbers them, for [`crate::res_txt::ResTxt::hunt_areas`].
+/// The trophy room and other names are left out.
+pub fn hunt_areas<S: AsRef<str>>(stems: impl IntoIterator<Item = S>) -> Vec<u32> {
+    stems
+        .into_iter()
+        .filter(|s| {
+            let s = s.as_ref().to_ascii_lowercase();
+            s.starts_with("area") || s == "external"
+        })
+        .filter_map(|s| area_of(s.as_ref()))
+        .collect()
+}
+
 /// Whether `_RES.TXT` uses the dialect (any of its tables, character
 /// animation keys, or nested blocks in a character).
 pub fn is_dialect(res: &ResTxt) -> bool {

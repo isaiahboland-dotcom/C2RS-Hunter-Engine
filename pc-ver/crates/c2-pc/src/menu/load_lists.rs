@@ -106,7 +106,11 @@ impl Lists {
                 time: 1,
                 picked: Bits::ALL,
             };
-            let extras: Vec<_> = roamers.iter().map(|&(i, _)| i).collect();
+            let extras: Vec<_> = roamers
+                .iter()
+                .filter(|&&(i, _)| c2_core::mee::roamer_visible(res, i))
+                .map(|&(i, _)| i)
+                .collect();
             let resolved = c2_core::mee::read_picked_anywhere(res, &h, &extras);
             for (i, _) in roamers {
                 let b = resolved.tables.characters.get(i).map(|c| &c.block);

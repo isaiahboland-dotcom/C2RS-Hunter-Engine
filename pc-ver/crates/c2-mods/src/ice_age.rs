@@ -358,6 +358,7 @@ pub fn to_dialect(res: &ResTxt) -> String {
             let one = ResTxt {
                 sections: vec![s.clone()],
                 warnings: Vec::new(),
+                hunt_areas: None,
             };
             // Without the end mark (`.`): one goes at the very end.
             let w = one.write();

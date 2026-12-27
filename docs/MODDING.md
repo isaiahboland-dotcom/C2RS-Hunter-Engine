@@ -113,6 +113,9 @@ as the Modder's Edition engine does:
   either-or, as are times and `charN` (picked menu slots); different kinds
   must all hold (`overwrite area2 time2` = area 2 at night). Matching is by
   substring, so `area10` also matches area 1 (the tenth area is `area0`).
+- **Placeholder animals:** an animal whose file is `blank.car` takes its model and health from an `overwrite areaN`
+  block only for a map the game has (its `AREAn.MAP`) or the map being played. An override for a map the game lacks,
+  such as the trophy room's area 9, is not borrowed, and such an animal is not offered on the hunt menu.
 - **More than 128 entries.** The Modder's Edition engine stops at 128
   character entries. This engine has no such limit; a game that needs more
   can ship the extra skins as an add-on that `requires` the base game.

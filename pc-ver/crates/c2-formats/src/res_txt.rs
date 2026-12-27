@@ -88,6 +88,11 @@ pub struct ResTxt {
     pub sections: Vec<Section>,
     /// Non-fatal oddities (stray lines, unterminated blocks), with line numbers.
     pub warnings: Vec<String>,
+    /// The hunt areas the install has (see [`crate::mee::hunt_areas`]), when
+    /// its loader knows them. An `overwrite areaN` block of a map the install
+    /// lacks does not lend its model to a placeholder entry on a hunt. `None`
+    /// lends from any map. Not part of the file: [`ResTxt::write`] leaves it out.
+    pub hunt_areas: Option<Vec<u32>>,
 }
 
 /// Strips a `//` comment that is not inside a `'quoted'` string.

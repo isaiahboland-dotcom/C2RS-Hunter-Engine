@@ -224,7 +224,7 @@ pub fn read_picked_anywhere(res: &ResTxt, h: &Hunt, extra: &[usize]) -> MeeHunt 
             continue;
         }
         let Some(raw) = raw.get(i) else { continue };
-        let Some(target) = map_model_hunt(raw, "", h) else {
+        let Some(target) = map_model_hunt(raw, "", h, res.hunt_areas.as_deref()) else {
             continue;
         };
         let block = c2_formats::mee::resolve(&for_map_of(raw, h), &target);
@@ -257,38 +257,75 @@ fn for_map_of(raw: &Block, h: &Hunt) -> Block {
 }
 
 /// The map (area and time of day) of the first model or health a raw
-/// entry's area blocks give it (not a placeholder), as a hunt picking what `h` picks.
-/// `header` is the enclosing conditional blocks' headers.
-fn map_model_hunt(b: &Block, header: &str, h: &Hunt) -> Option<Hunt> {
+/// entry's area blocks give it (not a placeholder), as a hunt picking what `h`
+/// picks. `header` is the enclosing conditional blocks' headers. Only the
+/// blocks [`lends`] allows count.
+fn map_model_hunt(b: &Block, header: &str, h: &Hunt, areas: Option<&[u32]>) -> Option<Hunt> {
     b.subs.iter().find_map(|s| {
         let header = format!("{header} {}", s.name);
+        let num = |tag: &str| {
+            header
+                .split_whitespace()
+                .find_map(|t| t.strip_prefix(tag)?.parse::<u32>().ok())
+        };
+        let area = num("area");
         // A block that names a placeholder file (`blank.car`) brings no
-        // model, whatever health it gives: it is a trophy-room override
-        // (Fallen Kings' `overwrite area9`, a name with no hunt map) and the
-        // animal stays on its own placeholder, as in the original.
+        // model, whatever health it gives: the animal stays on its own
+        // placeholder, as in the original.
         let own = s.name.contains("area")
+            && lends(area, h, areas)
             && match s.block.get(&["file"]) {
-                Some(f) => !f
-                    .trim()
-                    .trim_matches('\'')
-                    .to_ascii_lowercase()
-                    .ends_with("blank.car"),
+                Some(f) => !is_placeholder(f),
                 None => s.block.get(&["health"]).is_some_and(|v| c_atoi(v) > 0),
             };
         if own {
-            let num = |tag: &str| {
-                header
-                    .split_whitespace()
-                    .find_map(|t| t.strip_prefix(tag)?.parse::<u32>().ok())
-            };
             return Some(Hunt {
-                area: num("area").or(h.area),
+                area: area.or(h.area),
                 time: num("time").map_or(h.time, |t| t as u8),
                 picked: h.picked,
             });
         }
-        map_model_hunt(&s.block, &header, h)
+        map_model_hunt(&s.block, &header, h, areas)
     })
+}
+
+/// Whether an `areaN` block, N being `area`, may lend its model or health to
+/// a hunt on `h`'s map: when it is the active map, or one of the install's
+/// `areas` (any map when those are unknown). `area0` is the tenth map, as
+/// [`c2_formats::mee`] matches it. The trophy room (no active map) takes
+/// every override through [`read`], as the original does.
+fn lends(area: Option<u32>, h: &Hunt, areas: Option<&[u32]>) -> bool {
+    let Some(n) = area else { return true };
+    let is = |m: u32| m == n || (n == 0 && m == 10);
+    h.area.is_some_and(is) || areas.is_none_or(|list| list.iter().any(|&m| is(m)))
+}
+
+/// Whether a file name is the placeholder model (`blank.car`), not a model.
+fn is_placeholder(file: &str) -> bool {
+    file.trim()
+        .trim_matches('\'')
+        .to_ascii_lowercase()
+        .ends_with("blank.car")
+}
+
+/// Whether a roaming entry, its `_RES.TXT` block `raw`, has a model on a hunt
+/// of the install's `areas`. A placeholder (`blank.car`) needs one an `areaN`
+/// block lends; so does an entry with no file of its own when its only
+/// `areaN` blocks name no lendable map. An entry without a model is hidden
+/// from the hunt menu and cannot be picked, but it keeps its character index
+/// and its roaming slot ([`roamers`]).
+pub fn hunt_visible(areas: Option<&[u32]>, raw: &Block) -> bool {
+    let any_map = Hunt {
+        area: None,
+        time: 1,
+        picked: c2_formats::bits::Bits::ALL,
+    };
+    let lent = || map_model_hunt(raw, "", &any_map, areas).is_some();
+    match raw.get(&["file"]) {
+        Some(f) if !is_placeholder(f) => true,
+        Some(_) => lent(),
+        None => lent() || !raw.subs.iter().any(|s| s.name.contains("area")),
+    }
 }
 
 /// Whether a roaming entry is one to offer for picking: named (one game
@@ -330,7 +367,9 @@ pub fn is_roaming_ai(tables: &Tables, i: usize, b: &Block) -> bool {
 /// [`c2_formats::mee::menu_slot`]: they only roam; not one marked
 /// [`c2_formats::mee::MENU_SLOT_UNSELECTABLE`]): their character
 /// indices, each with the menu slot it is picked by, from `first_slot`
-/// on (after the menu's own).
+/// on (after the menu's own). An entry with no model on the install's hunts
+/// is still numbered, so the slots of the others do not move; it is never
+/// picked ([`roamer_visible`], [`picked_roamers`]).
 pub fn roamers(res: &ResTxt, first_slot: usize) -> Vec<(usize, usize)> {
     let raw = res.section("characters").map_or(&[][..], |s| &s.blocks);
     let all = Tables::read(
@@ -354,12 +393,20 @@ pub fn roamers(res: &ResTxt, first_slot: usize) -> Vec<(usize, usize)> {
         .collect()
 }
 
+/// Whether roaming character `i` has a model on the hunts of `res`'s install
+/// (see [`hunt_visible`]). A character with no block is taken as visible.
+pub fn roamer_visible(res: &ResTxt, i: usize) -> bool {
+    let raw = res.section("characters").and_then(|s| s.blocks.get(i));
+    raw.is_none_or(|b| hunt_visible(res.hunt_areas.as_deref(), b))
+}
+
 /// The picked roamers' characters (`roamers`: (character, slot); their slot
-/// in `h.picked`), for [`read_picked_anywhere`]'s `extra`.
-pub fn picked_roamers(h: &Hunt, roamers: &[(usize, usize)]) -> Vec<usize> {
+/// in `h.picked`), for [`read_picked_anywhere`]'s `extra`. A roamer with no
+/// model on the hunts is never picked.
+pub fn picked_roamers(res: &ResTxt, h: &Hunt, roamers: &[(usize, usize)]) -> Vec<usize> {
     roamers
         .iter()
-        .filter(|&&(_, slot)| h.picked.has(slot))
+        .filter(|&&(i, slot)| h.picked.has(slot) && roamer_visible(res, i))
         .map(|&(i, _)| i)
         .collect()
 }
@@ -369,9 +416,14 @@ pub fn picked_roamers(h: &Hunt, roamers: &[(usize, usize)]) -> Vec<usize> {
 /// this map, then [`pick_roamers`] gives each picked roamer its slot as
 /// both `callNo` and `menuSlot`, so it is a target like a menu animal.
 pub fn read_hunt(res: &ResTxt, h: &Hunt, roamers: &[(usize, usize)]) -> MeeHunt {
-    let chars = picked_roamers(h, roamers);
+    let chars = picked_roamers(res, h, roamers);
     let mut m = read_picked_anywhere(res, h, &chars);
-    pick_roamers(h, &mut m.tables, roamers);
+    let shown: Vec<(usize, usize)> = roamers
+        .iter()
+        .copied()
+        .filter(|&(i, _)| roamer_visible(res, i))
+        .collect();
+    pick_roamers(h, &mut m.tables, &shown);
     m
 }
 
@@ -1154,5 +1206,88 @@ mod tests {
         )
         .unwrap_or_else(|e| panic!("{e}"));
         assert_eq!(roamers(&res, 10), [(1, 10), (2, 11)]);
+    }
+
+    /// Fallen Kings' Freddy: a placeholder whose only model is in its
+    /// `overwrite area9`, the trophy-room override (the install has no area
+    /// 9), then a plain roamer. They roam at slots 20 and 21.
+    fn model_in_an_absent_map() -> ResTxt {
+        let mut res = ResTxt::parse(
+            "characters {\n{\n name = 'Hunter'\n ai = 0\n}\n\
+             {\n name = 'Freddy'\n file = 'blank.car'\n ai = 13\n menuSlot = -1\n health = 0\n\
+             overwrite area9 {\n  file = 'Creofem.car'\n  health = 30\n }\n}\n\
+             {\n name = 'Grazer'\n file = 'grazer.car'\n ai = 13\n menuSlot = -1\n}\n}\n",
+        )
+        .unwrap_or_else(|e| panic!("{e}"));
+        res.hunt_areas = Some(vec![1, 2, 3, 4, 5]);
+        res
+    }
+
+    #[test]
+    fn a_trophy_room_override_is_not_borrowed_on_a_hunt_map() {
+        let res = model_in_an_absent_map();
+        let h = Hunt {
+            area: Some(1),
+            time: 1,
+            picked: c2_formats::bits::Bits::NONE,
+        };
+        // Picked on map 1, Freddy keeps his placeholder, not the area-9 model.
+        let m = read_picked_anywhere(&res, &h, &[1]);
+        assert_eq!(m.res.characters[1].file.as_deref(), Some("blank.car"));
+        assert_eq!(m.res.characters[1].health, Some(0));
+    }
+
+    #[test]
+    fn a_roamer_with_no_model_on_the_hunts_is_hidden_and_keeps_its_index_and_slot() {
+        let mut res = model_in_an_absent_map();
+        // Freddy keeps slot 20 (numbered as before) and Grazer keeps 21.
+        assert_eq!(roamers(&res, 20), [(1, 20), (2, 21)]);
+        assert!(!roamer_visible(&res, 1));
+        assert!(roamer_visible(&res, 2));
+        // Picking everything takes Grazer only: no entry is removed.
+        let h = Hunt {
+            area: Some(1),
+            time: 1,
+            picked: c2_formats::bits::Bits::ALL,
+        };
+        let m = read_hunt(&res, &h, &roamers(&res, 20));
+        assert_eq!(m.tables.characters.len(), 3, "no entry is removed");
+        assert_eq!(m.res.characters.len(), 3);
+        assert_eq!(m.tables.characters[1].block.get(&["callNo"]), None);
+        assert_eq!(m.tables.characters[2].block.get(&["callNo"]), Some("21"));
+        // An install whose maps are unknown lends from any map, as before.
+        res.hunt_areas = None;
+        assert!(roamer_visible(&res, 1));
+    }
+
+    #[test]
+    fn an_override_still_resolves_on_its_own_map_and_in_the_trophy_room() {
+        let res = model_in_an_absent_map();
+        // Picked on area 9 itself, Freddy takes that map's model and health.
+        let on9 = Hunt {
+            area: Some(9),
+            time: 1,
+            picked: c2_formats::bits::Bits::NONE,
+        };
+        let m = read_picked_anywhere(&res, &on9, &[1]);
+        assert_eq!(m.res.characters[1].file.as_deref(), Some("Creofem.car"));
+        assert_eq!(m.res.characters[1].health, Some(30));
+        // The trophy room (no hunt map) applies every override, as before.
+        let room = read(
+            &res,
+            &Hunt {
+                area: None,
+                time: 1,
+                picked: c2_formats::bits::Bits::NONE,
+            },
+        );
+        assert_eq!(room.res.characters[1].file.as_deref(), Some("Creofem.car"));
+        // Freddy is offered on the hunts only once the install has area 9.
+        let raw = res
+            .section("characters")
+            .and_then(|s| s.blocks.get(1))
+            .unwrap_or_else(|| panic!("no Freddy"));
+        assert!(!hunt_visible(res.hunt_areas.as_deref(), raw));
+        assert!(hunt_visible(Some(&[1, 9][..]), raw));
     }
 }

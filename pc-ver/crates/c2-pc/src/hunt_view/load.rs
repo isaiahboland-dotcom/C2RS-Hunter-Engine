@@ -411,6 +411,10 @@ fn read_res(
         .filter(c2_formats::mee::is_dialect);
     Ok(match res_txt {
         Some(r) => {
+            let r = c2_formats::res_txt::ResTxt {
+                hunt_areas: crate::menu::install_hunt_areas(huntdat),
+                ..r
+            };
             let h = mee_hunt(setup);
             // Picked roaming add-ons hunt by their menu slots.
             let roamers = crate::menu::roamer_slots(huntdat, &r);
