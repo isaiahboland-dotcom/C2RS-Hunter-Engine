@@ -38,6 +38,7 @@ flate2 = "1.1"
 # list of network interfaces to tell the local network from VPNs.
 sha2.workspace = true
 png.workspace = true
+image-webp.workspace = true
 getrandom = "0.4"
 if-addrs = "0.16"
 

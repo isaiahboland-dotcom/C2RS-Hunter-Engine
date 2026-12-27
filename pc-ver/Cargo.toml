@@ -35,6 +35,7 @@ zip = { version = "=9.9.0", default-features = false, features = ["deflate-flate
 eframe = "0.38.0"
 rfd = "0.18.0"
 png = "0.18.1"
+image-webp = "0.2.5"
 # Gamepads for the PC and VR frontends (docs/DEVELOPMENT.md §4: `gilrs`).
 gilrs = "0.11.2"
 c2-pad = { path = "crates/c2-pad" }
