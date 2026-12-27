@@ -74,6 +74,13 @@ struct Shadow {
     // Soft shadows (PCSS): x, y: blocker search and filter taps (0: four
     // fixed taps), z: the light's size as a tangent, w: widest filter, texels.
     pcss: vec4<f32>,
+    // The flashlight's own map (`render/torch_map.rs`), all zero without one:
+    // world to its clip space (perspective).
+    torch_vp: mat4x4<f32>,
+    // xyz: where it is drawn from, w: on.
+    torch_pos: vec4<f32>,
+    // x: one texel's world size per unit of depth, y: one over the map's size.
+    torch_map: vec4<f32>,
 };
 
 @group(0) @binding(3) var<uniform> shadow: Shadow;
@@ -85,6 +92,7 @@ struct Shadow {
 // `shadow_map` again, as plain floats: GLSL cannot `textureLoad` a depth
 // texture, and the PCSS blocker search needs the stored depths.
 @group(0) @binding(8) var shadow_depth: texture_2d_array<f32>;
+@group(0) @binding(9) var torch_depth: texture_depth_2d;
 
 // Distance fade for micro-detail texturing: full up to ~3m (200 world units),
 // smoothly faded out by 15m (960 world units) to prevent distant shimmer.
@@ -363,8 +371,57 @@ fn torch_light(beam: f32, shading: f32, facing: f32) -> f32 {
     return beam * time * angle * mix(TORCH_FILL, 1.0, clamp(shading, 0.0, 1.0));
 }
 
+// The torch map's bias, in world units before the projection: its depth is not
+// linear, so a constant in clip space would grow with the distance. A step
+// toward the torch, and pushes off the surface in texels at the point's depth:
+// facing the torch, and added edge-on.
+const TORCH_BIAS: f32 = 1.0;
+const TORCH_PUSH: f32 = 0.5;
+const TORCH_PUSH_SLOPE: f32 = 1.75;
+// The band at the map's edge, in map UV, over which its shadows fade out.
+const TORCH_EDGE: f32 = 0.04;
+
+// How much of the flashlight reaches `world`, 1 where its map does not cover.
+// Looked up by the point alone, so the water's mirror gets the same shadows.
+// Past the map's far plane the depth is held at the plane: what stands within
+// it still shadows the ground beyond. `n`: the surface's unit normal.
+fn torch_seen(world: vec3<f32>, n: vec3<f32>) -> f32 {
+    if (shadow.torch_pos.w < 0.5) {
+        return 1.0;
+    }
+    let depth = (shadow.torch_vp * vec4<f32>(world, 1.0)).w;
+    let way = shadow.torch_pos.xyz - world;
+    let dist = length(way);
+    if (depth <= 0.0 || dist < 1e-3) {
+        return 1.0;
+    }
+    let l = way / dist;
+    let ndotl = clamp(dot(n, l), -1.0, 1.0);
+    // Off the surface on the torch's side: a leaf is lit from either.
+    let side = select(-1.0, 1.0, ndotl >= 0.0);
+    let slope = sqrt(1.0 - ndotl * ndotl);
+    let push = depth * shadow.torch_map.x * (TORCH_PUSH + TORCH_PUSH_SLOPE * slope);
+    let c = shadow.torch_vp * vec4<f32>(world + n * (side * push) + l * TORCH_BIAS, 1.0);
+    if (c.w <= 0.0 || c.z < 0.0) {
+        return 1.0;
+    }
+    let uv = vec2<f32>(c.x / c.w * 0.5 + 0.5, 0.5 - c.y / c.w * 0.5);
+    let near_edge = min(uv, vec2<f32>(1.0) - uv);
+    let inside = min(near_edge.x, near_edge.y);
+    if (inside <= 0.0) {
+        return 1.0;
+    }
+    let z = min(c.z / c.w, 1.0);
+    var lit = 0.0;
+    for (var k = 0; k < 4; k++) {
+        let o = vec2<f32>(select(-0.5, 0.5, (k & 1) == 1), select(-0.5, 0.5, (k & 2) == 2));
+        lit += textureSampleCompareLevel(torch_depth, shadow_cmp, uv + o * shadow.torch_map.y, z);
+    }
+    return mix(1.0, lit * 0.25, smoothstep(0.0, TORCH_EDGE, inside));
+}
+
 // A camera-mounted light: broad 20-cell (80m) or narrow 40-cell (160m) beam.
-// Depth testing still occludes geometry; no additional shadow-map pass.
+// Overhauled graphics shadows it from its own map (`torch_seen`).
 fn surface_light(c: vec3<f32>, light: f32, world: vec3<f32>) -> vec3<f32> {
     return surface_light_n(c, light, world, vec3<f32>(0.0));
 }
@@ -404,7 +461,11 @@ fn surface_light_n(c: vec3<f32>, light: f32, world: vec3<f32>, smooth_n: vec3<f3
         // Added over the light there, so what is darker stays darker. Either
         // side of a leaf faces the torch.
         let facing = abs(dot(n, offset)) / max(dist, 0.001);
-        value = base + torch_light(beam, shading, facing) * max(1.0 - base, 0.0);
+        if (beam > 0.0) {
+            // In the torch's shadow the surface keeps its own light.
+            let seen = beam * torch_seen(world, n);
+            value = base + torch_light(seen, shading, facing) * max(1.0 - base, 0.0);
+        }
     }
     let lit = grade_texel(c) * value;
     if (look_on()) {

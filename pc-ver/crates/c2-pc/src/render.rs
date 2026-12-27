@@ -273,7 +273,7 @@ pub struct Globals {
     detail_view: wgpu::TextureView,
     detail_sampler: wgpu::Sampler,
     pub layout: wgpu::BindGroupLayout,
-    /// Bound for the frame, with no shadow maps (`shadow_map::Off`).
+    /// Bound for the frame, with no shadow maps (`shadow_map::Bindings::off`).
     group: wgpu::BindGroup,
     /// With RT MODE's shadow maps (`Globals::attach_shadow`).
     live: Option<wgpu::BindGroup>,
@@ -361,17 +361,16 @@ impl Globals {
                         count: None,
                     },
                     shadow_map::depth_entry(8),
+                    torch_map::map_entry(9),
                 ],
             });
-        let off = shadow_map::Off::new(gpu);
+        let off = shadow_map::Bindings::off(gpu);
         let group = Self::make_group(
             gpu,
             &layout,
             [&buf, &zones],
             &cells,
-            [&off.params],
-            &off.view,
-            &off.sampler,
+            &off,
             &detail_view,
             &detail_sampler,
         );
@@ -389,15 +388,12 @@ impl Globals {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
     fn make_group(
         gpu: &Gpu,
         layout: &wgpu::BindGroupLayout,
         [buf, zones]: [&wgpu::Buffer; 2],
         cells: &wgpu::TextureView,
-        [shadow]: [&wgpu::Buffer; 1],
-        map: &wgpu::TextureView,
-        sampler: &wgpu::Sampler,
+        shadow: &shadow_map::Bindings,
         detail_view: &wgpu::TextureView,
         detail_sampler: &wgpu::Sampler,
     ) -> wgpu::BindGroup {
@@ -419,15 +415,15 @@ impl Globals {
                 },
                 wgpu::BindGroupEntry {
                     binding: 3,
-                    resource: shadow.as_entire_binding(),
+                    resource: shadow.params.as_entire_binding(),
                 },
                 wgpu::BindGroupEntry {
                     binding: 4,
-                    resource: wgpu::BindingResource::TextureView(map),
+                    resource: wgpu::BindingResource::TextureView(&shadow.view),
                 },
                 wgpu::BindGroupEntry {
                     binding: 5,
-                    resource: wgpu::BindingResource::Sampler(sampler),
+                    resource: wgpu::BindingResource::Sampler(&shadow.sampler),
                 },
                 wgpu::BindGroupEntry {
                     binding: 6,
@@ -439,7 +435,11 @@ impl Globals {
                 },
                 wgpu::BindGroupEntry {
                     binding: 8,
-                    resource: wgpu::BindingResource::TextureView(map),
+                    resource: wgpu::BindingResource::TextureView(&shadow.view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 9,
+                    resource: wgpu::BindingResource::TextureView(&shadow.torch),
                 },
             ],
         })
@@ -1803,6 +1803,10 @@ mod rt_look_tests;
 mod shadow_map_tests;
 
 #[cfg(test)]
+#[path = "render_torch_map_tests.rs"]
+mod torch_map_tests;
+
+#[cfg(test)]
 #[path = "render_depth_probe_tests.rs"]
 mod depth_probe_tests;
 
@@ -1841,6 +1845,7 @@ pub mod rt_composite;
 pub mod rt_look;
 pub mod rt_shading;
 pub mod shadow_map;
+pub mod torch_map;
 pub use rt_composite::RtFrame;
 pub use rt_look::RtLook;
 pub use rt_shading::RtShading;

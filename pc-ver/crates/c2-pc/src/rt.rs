@@ -84,6 +84,18 @@ impl Tier {
         }
     }
 
+    /// Texels per side of the flashlight's shadow map (`render::torch_map`):
+    /// none at Low, where the torch casts no shadows. Android takes a quarter
+    /// of the texels: the pass is one more draw of the scene near the camera.
+    pub fn torch_map(self) -> Option<u32> {
+        let size = if cfg!(target_os = "android") {
+            512
+        } else {
+            1024
+        };
+        (self != Self::Low).then_some(size)
+    }
+
     /// Whether the god rays grow with the fog's density.
     pub fn shafts_in_fog(self) -> bool {
         self != Self::Low
@@ -220,6 +232,8 @@ mod tests {
         assert_eq!(Tier::Low.pcss(), Pcss::default());
         assert_eq!(Tier::Low.contact_steps(), 0);
         assert_eq!(Tier::Low.ao_samples(), 0);
+        assert_eq!(Tier::Low.torch_map(), None);
+        assert!(Tier::Standard.torch_map().is_some() && Tier::High.torch_map().is_some());
         assert!(!Tier::Low.shafts_in_fog() && Tier::Standard.shafts_in_fog());
         assert!(!Tier::Low.tone_map() && Tier::Standard.tone_map() && Tier::High.tone_map());
         assert!(Tier::High.pcss().filter_taps > Tier::Standard.pcss().filter_taps);
