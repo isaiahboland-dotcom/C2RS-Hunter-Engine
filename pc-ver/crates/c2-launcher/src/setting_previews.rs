@@ -400,7 +400,9 @@ fn decode_png_or_apng(bytes: &[u8]) -> Option<DecodedClip> {
         }
 
         let prev_canvas = if matches!(dispose, DisposeOp::Previous) {
-            Some(snapshot_rect(&canvas, canvas_w, x_off, y_off, frame_w, frame_h))
+            Some(snapshot_rect(
+                &canvas, canvas_w, x_off, y_off, frame_w, frame_h,
+            ))
         } else {
             None
         };
@@ -427,10 +429,20 @@ fn decode_png_or_apng(bytes: &[u8]) -> Option<DecodedClip> {
 
         match dispose {
             DisposeOp::None => {}
-            DisposeOp::Background => clear_rect(&mut canvas, canvas_w, x_off, y_off, frame_w, frame_h),
+            DisposeOp::Background => {
+                clear_rect(&mut canvas, canvas_w, x_off, y_off, frame_w, frame_h)
+            }
             DisposeOp::Previous => {
                 if let Some(saved) = prev_canvas {
-                    restore_rect(&mut canvas, canvas_w, x_off, y_off, frame_w, frame_h, &saved);
+                    restore_rect(
+                        &mut canvas,
+                        canvas_w,
+                        x_off,
+                        y_off,
+                        frame_w,
+                        frame_h,
+                        &saved,
+                    );
                 }
             }
         }
@@ -468,15 +480,7 @@ fn snapshot_rect(canvas: &[u8], canvas_w: u32, x0: u32, y0: u32, w: u32, h: u32)
     out
 }
 
-fn restore_rect(
-    canvas: &mut [u8],
-    canvas_w: u32,
-    x0: u32,
-    y0: u32,
-    w: u32,
-    h: u32,
-    saved: &[u8],
-) {
+fn restore_rect(canvas: &mut [u8], canvas_w: u32, x0: u32, y0: u32, w: u32, h: u32, saved: &[u8]) {
     let row_bytes = w as usize * 4;
     for row in 0..h as usize {
         let dst_start = ((y0 as usize + row) * canvas_w as usize + x0 as usize) * 4;
@@ -745,7 +749,10 @@ mod tests {
 
     #[test]
     fn android_asset_path_strips_assets_prefix() {
-        assert_eq!(android_asset_path(MANIFEST_REL_PATH), "setting_previews.toml");
+        assert_eq!(
+            android_asset_path(MANIFEST_REL_PATH),
+            "setting_previews.toml"
+        );
         assert_eq!(
             android_asset_path("assets/setting_previews/mobile_card_layout_off.webp"),
             "setting_previews/mobile_card_layout_off.webp"
@@ -775,8 +782,8 @@ mod tests {
             "setting_previews.btn_close",
         ];
         for name in shared_keys {
-            let key = Key::from_name(name)
-                .unwrap_or_else(|| panic!("shared modal key `{name}` missing"));
+            let key =
+                Key::from_name(name).unwrap_or_else(|| panic!("shared modal key `{name}` missing"));
             assert!(!tr(key).is_empty(), "shared modal key `{name}` is empty");
         }
 
@@ -798,7 +805,11 @@ mod tests {
                         variant.badge_key, entry.id, variant.id
                     )
                 });
-                assert!(!tr(key).is_empty(), "badge key `{}` is empty", variant.badge_key);
+                assert!(
+                    !tr(key).is_empty(),
+                    "badge key `{}` is empty",
+                    variant.badge_key
+                );
             }
         }
     }
@@ -811,7 +822,10 @@ mod tests {
             VariantMedia::Unavailable
         ));
         assert!(decode_media_bytes(b"not a valid image").is_none());
-        assert!(decode_media_bytes(&[0x89, b'P', b'N', b'G', b'\r', b'\n', 0x1a, b'\n', 0, 0]).is_none());
+        assert!(
+            decode_media_bytes(&[0x89, b'P', b'N', b'G', b'\r', b'\n', 0x1a, b'\n', 0, 0])
+                .is_none()
+        );
     }
 
     #[test]

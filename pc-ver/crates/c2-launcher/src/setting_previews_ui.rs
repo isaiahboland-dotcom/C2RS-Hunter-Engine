@@ -105,9 +105,10 @@ pub fn resolve_variant(
     value: PreviewValue,
 ) -> Option<&PreviewVariant> {
     match (entry.mode, value) {
-        (PreviewMode::Toggle, PreviewValue::Toggle(on)) => {
-            entry.variants.get(usize::from(on)).or_else(|| entry.variants.first())
-        }
+        (PreviewMode::Toggle, PreviewValue::Toggle(on)) => entry
+            .variants
+            .get(usize::from(on))
+            .or_else(|| entry.variants.first()),
         (PreviewMode::Multi, PreviewValue::Multi(tier)) => entry
             .variants
             .iter()
@@ -296,7 +297,8 @@ impl ClipPlayer {
             }
             None => {
                 // Still decoding on background worker thread.
-                let spinner_rect = egui::Rect::from_center_size(rect.center(), egui::vec2(24.0, 24.0));
+                let spinner_rect =
+                    egui::Rect::from_center_size(rect.center(), egui::vec2(24.0, 24.0));
                 ui.put(spinner_rect, egui::Spinner::new().size(20.0));
             }
         }
@@ -516,11 +518,7 @@ impl SettingPreviewUi {
             } else {
                 theme::gold()
             };
-            let glyph_color = if pressed {
-                theme::bg()
-            } else {
-                theme::gold()
-            };
+            let glyph_color = if pressed { theme::bg() } else { theme::gold() };
             let painter = ui.painter();
             painter.circle_filled(center, radius, fill);
             painter.circle_stroke(center, radius, Stroke::new(1.5, stroke_color));
@@ -682,7 +680,8 @@ impl SettingPreviewUi {
     fn dismiss_stale_hover_or_peek(&mut self, ctx: &egui::Context) {
         let pointer = ctx.input(|i| i.pointer.hover_pos());
         if let Some(hover) = &self.hover {
-            let keep = pointer.is_some_and(|p| hover.anchor_rect.expand(PEEK_GRACE_MARGIN).contains(p));
+            let keep =
+                pointer.is_some_and(|p| hover.anchor_rect.expand(PEEK_GRACE_MARGIN).contains(p));
             if !keep {
                 self.hover = None;
             }
@@ -888,13 +887,8 @@ impl SettingPreviewUi {
                             for variant in &entry.variants {
                                 if let Some(tier) = variant.rt_tier {
                                     let selected = modal.pending == PreviewValue::Multi(tier);
-                                    let text = RichText::new(variant.badge_text()).color(
-                                        if selected {
-                                            theme::bg()
-                                        } else {
-                                            theme::text()
-                                        },
-                                    );
+                                    let text = RichText::new(variant.badge_text())
+                                        .color(if selected { theme::bg() } else { theme::text() });
                                     let fill = if selected {
                                         theme::gold()
                                     } else {
@@ -1150,11 +1144,7 @@ impl SettingPreviewUi {
                                             let selected =
                                                 modal.pending == PreviewValue::Multi(tier);
                                             let text = RichText::new(variant.badge_text()).color(
-                                                if selected {
-                                                    theme::bg()
-                                                } else {
-                                                    theme::text()
-                                                },
+                                                if selected { theme::bg() } else { theme::text() },
                                             );
                                             let fill = if selected {
                                                 theme::gold()
@@ -1379,7 +1369,14 @@ fn paint_phone_sheet_toggle(ui: &mut egui::Ui, on: &mut bool) -> bool {
     let track_rect = egui::Rect::from_center_size(hit_rect.center(), egui::vec2(54.0, 32.0));
     let radius = track_rect.height() * 0.5;
     let track_fill = lerp_color(theme::well(), theme::gold(), how_on);
-    let track_stroke = Stroke::new(1.5, if *on { theme::gold() } else { theme::panel_hi() });
+    let track_stroke = Stroke::new(
+        1.5,
+        if *on {
+            theme::gold()
+        } else {
+            theme::panel_hi()
+        },
+    );
     painter.rect_filled(track_rect, radius, track_fill);
     painter.rect_stroke(track_rect, radius, track_stroke, egui::StrokeKind::Inside);
 
@@ -1447,7 +1444,14 @@ fn paint_toggle_switch(ui: &mut egui::Ui, on: &mut bool) -> bool {
     let painter = ui.painter();
     let radius = rect.height() * 0.5;
     let track_fill = lerp_color(theme::button(), theme::gold(), how_on);
-    let track_stroke = Stroke::new(1.0, if *on { theme::gold() } else { theme::panel_hi() });
+    let track_stroke = Stroke::new(
+        1.0,
+        if *on {
+            theme::gold()
+        } else {
+            theme::panel_hi()
+        },
+    );
     painter.rect_filled(rect, radius, track_fill);
     painter.rect_stroke(rect, radius, track_stroke, egui::StrokeKind::Inside);
 
@@ -1603,7 +1607,11 @@ mod tests {
     #[test]
     fn phone_sheet_isolates_pending_and_dismiss_all_clears_all_state() {
         let mut ui = test_ui();
-        assert!(ui.open_phone_sheet("settings.mobile_card_layout", PreviewValue::Toggle(false), true));
+        assert!(ui.open_phone_sheet(
+            "settings.mobile_card_layout",
+            PreviewValue::Toggle(false),
+            true
+        ));
         assert!(ui.is_open());
         assert!(ui.has_modal());
         assert!(ui.modal.as_ref().is_some_and(|m| m.phone));
