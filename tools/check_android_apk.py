@@ -5,9 +5,11 @@
 
 The app is a manifest, its resource table, one dex (the launcher's Java
 classes: its activity, the file picker and the update installer and provider),
-the engine library and the signature. Anything else, or a library
+the engine library, the setting preview manifest and its PNG media
+(assets/setting_previews/) and the signature. Anything else, or a library
 that is not stored (Android maps it straight from the APK), fails.
 """
+import re
 import sys
 import zipfile
 
@@ -16,7 +18,9 @@ ALLOWED = {
     "resources.arsc",
     "classes.dex",
     "lib/arm64-v8a/libc2_android.so",
+    "assets/setting_previews.toml",
 }
+PREVIEW_MEDIA = re.compile(r"assets/setting_previews/[a-z0-9_]+\.png")
 MAX_BYTES = 100 * 1024 * 1024
 
 
@@ -25,7 +29,7 @@ def problems(path):
     with zipfile.ZipFile(path) as z:
         names = {i.filename for i in z.infolist() if not i.is_dir()}
         for n in sorted(names):
-            if n not in ALLOWED and not n.startswith("META-INF/"):
+            if n not in ALLOWED and not n.startswith("META-INF/") and not PREVIEW_MEDIA.fullmatch(n):
                 out.append(f"unexpected file in the APK: {n}")
         out += [f"missing: {n}" for n in sorted(ALLOWED - names)]
         lib = z.getinfo("lib/arm64-v8a/libc2_android.so") if "lib/arm64-v8a/libc2_android.so" in names else None

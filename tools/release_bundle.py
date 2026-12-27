@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package only named host tools, tracked recipe/documentation files and license notices."""
+"""Package only named host tools, tracked recipe/documentation/setting preview files and license notices."""
 import argparse
 import hashlib
 import io
@@ -37,6 +37,13 @@ def collect(root, pc, cooker, platform):
         ['git', '-C', str(root), 'ls-files', '-z', '--', 'recipes'],
     ).decode().split('\0')
     files.update({name: root / name for name in tracked if name.endswith('.toml')})
+    previews = subprocess.check_output(
+        ['git', '-C', str(root), 'ls-files', '-z', '--',
+         'assets/setting_previews.toml', 'assets/setting_previews'],
+    ).decode().split('\0')
+    files.update({name: root / name for name in previews if name.endswith(('.toml', '.png'))})
+    if 'assets/setting_previews.toml' not in files:
+        raise ValueError('Missing tracked setting preview manifest')
     if 'recipes/bases/c2-vanilla.toml' not in files:
         raise ValueError('Missing tracked base-game hash list')
     for name, path in files.items():
