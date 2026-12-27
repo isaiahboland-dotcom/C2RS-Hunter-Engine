@@ -67,7 +67,7 @@ pub fn check(pack: &Path, bench: Option<&str>) -> Result<()> {
         .enumerate()
         .map(|(k, d)| (d.name.clone(), Bits::bit(k + 10), Vec::new()))
         .collect();
-    for r in Rules::roams(&neutral) {
+    for r in rules.roams(&neutral) {
         let name = neutral.res.characters[r.char]
             .name
             .clone()
