@@ -55,3 +55,14 @@ eframe = { version = "0.38.0", default-features = false, features = ["android-na
 android-activity = { version = "0.6.1", features = ["native-activity"] }
 # Opens links and the file picker on the phone (`src/phone.rs`, `src/pick.rs`).
 jni = "0.21.1"
+
+# The Windows executable's icon and version resource (`build.rs`). Built on the
+# host, but only used when the target is Windows.
+[build-dependencies]
+winres = "0.1.12"
+
+# The macOS Dock icon (`src/logo.rs`): the objc2 crates winit already uses.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = "0.3"
+objc2-foundation = "0.3"

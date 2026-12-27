@@ -9,6 +9,29 @@ use crate::cia::{self, placeholder, scaled};
 /// The logo's master, 512x512 RGBA.
 const MASTER: &[u8] = include_bytes!("../assets/logo-icon.png");
 
+/// Sets the Dock icon on macOS, where a window icon does not exist. Called
+/// on the main thread when the launcher starts (its app creator); a binary
+/// run outside an `.app` bundle shows the logo in the Dock this way.
+pub fn set_dock_icon() {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2::{AnyThread, MainThreadMarker};
+        use objc2_app_kit::{NSApplication, NSImage};
+        use objc2_foundation::NSData;
+
+        let Some(mtm) = MainThreadMarker::new() else {
+            return;
+        };
+        let data = NSData::with_bytes(MASTER);
+        let Some(image) = NSImage::initWithData(NSImage::alloc(), &data) else {
+            return;
+        };
+        // SAFETY: called on the main thread (`mtm`), with a live image that
+        // AppKit retains for the application's Dock icon.
+        unsafe { NSApplication::sharedApplication(mtm).setApplicationIconImage(Some(&image)) };
+    }
+}
+
 /// The master's width (it is square) and its RGBA8 pixels.
 fn master() -> Option<(u32, Vec<u8>)> {
     let mut d = png::Decoder::new(std::io::Cursor::new(MASTER));
