@@ -27,7 +27,7 @@ use c2_formats::mee::{flag, Hunt, Tables};
 use c2_formats::res_txt::{c_atof, c_atoi, Block, CharacterDef, Entry, ResData, ResTxt, WeaponDef};
 
 use crate::dino::mee::{is_ported, DeathType, IdleGroup, KillType, MeeInfo};
-use crate::dino::{ai, Species, Tuning};
+use crate::dino::{ai, is_placeholder, Species, Tuning};
 
 /// The original AI a dialect AI number runs as for now, `None` if none fits
 /// (`Core/Constants.h` lists the dialect's numbers).
@@ -298,14 +298,6 @@ fn lends(area: Option<u32>, h: &Hunt, areas: Option<&[u32]>) -> bool {
     let Some(n) = area else { return true };
     let is = |m: u32| m == n || (n == 0 && m == 10);
     h.area.is_some_and(is) || areas.is_none_or(|list| list.iter().any(|&m| is(m)))
-}
-
-/// Whether a file name is the placeholder model (`blank.car`), not a model.
-pub(crate) fn is_placeholder(file: &str) -> bool {
-    file.trim()
-        .trim_matches('\'')
-        .to_ascii_lowercase()
-        .ends_with("blank.car")
 }
 
 /// Whether a roaming entry, its `_RES.TXT` block `raw`, has a model on a hunt
