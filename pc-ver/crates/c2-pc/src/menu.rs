@@ -77,7 +77,7 @@ use layout::*;
 pub use options::RESOLUTION;
 use options::*;
 use roster::*;
-pub use roster::{dialect_res, menu_data, roamer_slots};
+pub use roster::{dialect_res, install_hunt_areas, menu_data, roamer_slots};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Screen {

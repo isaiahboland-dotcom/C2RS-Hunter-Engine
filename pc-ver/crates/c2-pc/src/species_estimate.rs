@@ -53,7 +53,10 @@ pub fn run(game: &Path, hunts: u32) -> Result<()> {
     let huntdat = find_file(game, "HUNTDAT").context("no HUNTDAT")?;
     let areas_dir = find_file(&huntdat, "AREAS").context("no AREAS")?;
     let text = std::fs::read(find_file(&huntdat, "_RES.TXT").context("no _RES.TXT")?)?;
-    let raw = ResTxt::parse(&String::from_utf8_lossy(&text))?;
+    let raw = ResTxt {
+        hunt_areas: crate::menu::install_hunt_areas(&huntdat),
+        ..ResTxt::parse(&String::from_utf8_lossy(&text))?
+    };
     anyhow::ensure!(
         c2_formats::mee::is_dialect(&raw),
         "this game places animals the original way; estimates cover Modder's Edition-style games"

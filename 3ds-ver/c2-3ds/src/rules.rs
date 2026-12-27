@@ -123,7 +123,16 @@ fn parse(vfs: &Vfs, path: &str) -> Result<ResTxt> {
 
 impl Rules {
     pub fn load(vfs: &Vfs) -> Result<Self> {
-        let raw = parse(vfs, "HUNTDAT/_RES.TXT")?;
+        // The pack's areas say which maps the install hunts on: an area block
+        // of another map lends no model (`ResTxt::hunt_areas`).
+        let areas = vfs.read("C2RS/INFO.TXT").ok().map(|b| {
+            let info = crate::pack_info::PackInfo::parse(&String::from_utf8_lossy(&b));
+            c2_formats::mee::hunt_areas(info.areas)
+        });
+        let raw = ResTxt {
+            hunt_areas: areas,
+            ..parse(vfs, "HUNTDAT/_RES.TXT")?
+        };
         let menu = match parse(vfs, "HUNTDAT/_MENU.TXT") {
             Ok(m) => MenuData::from_res(&m),
             Err(_) => MenuData::from_res(&raw),
@@ -162,7 +171,15 @@ impl Rules {
     /// The roaming add-ons the menu offers, in `_RES.TXT` order, each with
     /// its call slot and donor (see [`Roam`]), from a hunt with everything
     /// picked (`neutral`).
-    pub fn roams(neutral: &HuntRules) -> Vec<Roam> {
+    pub fn roams(&self, neutral: &HuntRules) -> Vec<Roam> {
+        // A roamer with no model on this pack's hunts is not shown; the slots
+        // are numbered before that check, so the others keep theirs.
+        let raw = self.raw.as_ref();
+        let areas = raw.and_then(|r| r.hunt_areas.as_deref());
+        let shown = |char: usize| {
+            raw.and_then(|r| r.section("characters")?.blocks.get(char))
+                .is_none_or(|b| c2_core::mee::hunt_visible(areas, b))
+        };
         let ai = |i: usize| {
             neutral
                 .tables
@@ -198,6 +215,7 @@ impl Rules {
             .fold(ROAM_SLOT0, usize::max);
         roamers
             .zip(first..Targets::LEN - 10)
+            .filter(|&(char, _)| shown(char))
             .map(|(char, slot)| Roam {
                 char,
                 slot,

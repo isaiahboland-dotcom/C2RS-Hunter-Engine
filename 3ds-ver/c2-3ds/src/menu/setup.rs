@@ -81,7 +81,7 @@ impl Menu {
         let neutral = rules.hunt(&first, TimeOfDay::Day, Bits::ALL);
         // Survival needs every cooked candidate even when normal hunting hides
         // roaming add-ons. Hidden entries stay at the end of the menu vector.
-        let roams = Rules::roams(&neutral);
+        let roams = rules.roams(&neutral);
         let roam_name = |r: &Roam| {
             neutral
                 .res

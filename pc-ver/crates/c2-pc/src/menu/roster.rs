@@ -67,11 +67,27 @@ pub fn menu_data(huntdat: &Path) -> Result<MenuData> {
 }
 
 /// A dialect game's `_RES.TXT`.
+/// The install's hunt areas (its `HUNTDAT/AREAS` maps), for
+/// [`ResTxt::hunt_areas`]; `None` when it has no AREAS folder.
+pub fn install_hunt_areas(huntdat: &Path) -> Option<Vec<u32>> {
+    let dir = find_file(huntdat, "AREAS")?;
+    let stems: Vec<String> = std::fs::read_dir(dir)
+        .ok()?
+        .flatten()
+        .filter_map(|e| Some(e.path().file_stem()?.to_string_lossy().into_owned()))
+        .collect();
+    Some(c2_formats::mee::hunt_areas(stems))
+}
+
 pub fn dialect_res(huntdat: &Path) -> Option<ResTxt> {
-    find_file(huntdat, "_RES.TXT")
+    let res = find_file(huntdat, "_RES.TXT")
         .and_then(|p| std::fs::read(p).ok())
         .and_then(|d| ResTxt::parse(&String::from_utf8_lossy(&d)).ok())
-        .filter(c2_formats::mee::is_dialect)
+        .filter(c2_formats::mee::is_dialect)?;
+    Some(ResTxt {
+        hunt_areas: install_hunt_areas(huntdat),
+        ..res
+    })
 }
 
 /// The roaming add-ons' (character, slot): after the menu's own.

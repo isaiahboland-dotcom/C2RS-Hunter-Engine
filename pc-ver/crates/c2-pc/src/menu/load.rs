@@ -393,6 +393,19 @@ impl Menu {
         Ok(m)
     }
 
+    /// The slots of the roaming add-ons with no model on this install's hunts
+    /// (the roamers numbered from `first`).
+    fn unhuntable_slots(&self, first: usize) -> Vec<usize> {
+        let Some(res) = super::dialect_res(&self.huntdat) else {
+            return Vec::new();
+        };
+        c2_core::mee::roamers(&res, first)
+            .into_iter()
+            .filter(|&(i, _)| !c2_core::mee::roamer_visible(&res, i))
+            .map(|(_, slot)| slot)
+            .collect()
+    }
+
     /// The animal list by "All dinos huntable": off, the roaming add-ons
     /// aren't listed (or picked); they roam their own maps only.
     pub(super) fn offer_animals(&mut self) {
@@ -424,6 +437,7 @@ impl Menu {
             classed(&[GuideClass::WaterAmbient])
         };
         let never = classed(&[GuideClass::Ambient, GuideClass::Other]);
+        let no_model = self.unhuntable_slots(first);
         if let Some(c) = self.columns.get_mut(1) {
             let names = c.names.clone();
             c.order = animal_order(
@@ -434,6 +448,9 @@ impl Menu {
                 &blocked,
                 &never,
             );
+            // Roaming add-ons with no model on this install's hunts keep their
+            // slots, but are never listed.
+            c.order.retain(|i| !no_model.contains(i));
             // Animals the instance keeps off the menu (`hide`).
             c.order.retain(|&i| !rules.hides(&c.names, i));
             c.order
