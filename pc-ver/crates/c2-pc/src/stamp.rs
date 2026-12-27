@@ -12,9 +12,8 @@ pub fn word() -> &'static str {
 const TILT_DEGREES: f32 = 12.0;
 const SCALE: usize = 3;
 
-/// The ink: a desaturated crimson, which clashes less with the plaques'
-/// steel and parchment than pure red.
-pub const INK: [u8; 3] = [176, 36, 48];
+/// The ink: a strong red.
+pub const INK: [u8; 3] = [208, 18, 30];
 
 /// A hash of a pixel, 0..1: the same stamp every time.
 fn grain(x: i32, y: i32, salt: u32) -> f32 {
