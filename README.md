@@ -43,13 +43,42 @@ To build from source, install stable Rust and run `cargo run --release -p c2-lau
 
 ---
 
-## Why this exists
+## What it does
 
-Carnivores Classic is one of my favourite games. I grew up with it, and the tense feeling of hunting while possibly being hunted has stayed with me. This project is my way of showing how much I admire the game and the community that has kept it alive for over twenty-five years.
+### Mods, combined automatically
 
-The goal is to make the game **more accessible while staying faithful to it**. The original behaviour is the vision: any difference is either a bug or a documented choice ([`docs/DECISIONS.md`](docs/DECISIONS.md)), never a quiet "improvement". If you want a fully modernized Carnivores, check out [Carnis](https://cce.carnivoressaga.com) (Carnis and C2RS are not affiliated).
+Add-ons, Modder's Edition games, standalone games and mobile-game animals go in one install. The launcher sorts out the load order and shows you conflicts instead of overwriting files.
 
-The project also explores what AI can do when adapting code to very different systems, from the original C++ to the 3DS's PICA200 GPU and the Wii U's PowerPC CPU. Much of the work was done together with Claude and ChatGPT.
+<p align="center">
+  <img src="assets/features/launcher-mods.webp" alt="NEW: launcher with one instance and several mods added, conflict choice visible" width="100%">
+</p>
+
+*The launcher with several add-ons in one instance.*
+
+### Higher limits than MEE
+
+MEE caps `_RES` at 125 characters. C2RS handles 256 by default and up to 1014 on PC and Android. Each platform's limits are listed in [Status](#status).
+
+### Runs on PC, Android, 3DS and Wii U
+
+One codebase, with homebrew ports for both Nintendo consoles and an early PC VR mode. See [Status](#status) for what works where.
+
+### Faithful by default
+
+The original behaviour is the target. Any difference is either a bug or a documented choice in [`docs/DECISIONS.md`](docs/DECISIONS.md). Scripted hunts are replayed in both the original game (under Wine) and C2RS and compared.
+
+<table>
+  <tr>
+    <th width="50%">Original Carnivores 2</th>
+    <th width="50%">C2RS</th>
+  </tr>
+  <tr>
+    <td><img src="assets/features/original-hunt.webp" alt="NEW: original game, same scripted spot and frame" width="100%"></td>
+    <td><img src="assets/features/c2rs-hunt.webp" alt="NEW: C2RS, same scripted spot and frame" width="100%"></td>
+  </tr>
+</table>
+
+*The same frame of a scripted regression hunt in both engines.*
 
 ---
 
@@ -71,56 +100,51 @@ The core game is the original Carnivores 2. These optional features go beyond it
 - **Script mods (Lua):** optional Lua 5.4 mods using The Herbivores Project's script API 1, run by the PC launcher and on Android from a `scripts/` folder. See [Script mods](docs/MODDING.md#script-mods-lua).
 - **Multiplayer (groundwork):** builds record a content fingerprint and a network protocol version, and the engine can host remote players internally as non-AI "puppet" hunters. There is no multiplayer play yet; it is planned for v0.12.0. See the [roadmap](docs/ROADMAP.md).
 - **Sending games over the local network:** games and app updates can be sent from the PC launcher to the 3DS, Wii U and Android. See [Sending games to consoles](docs/LAN.md).
-
----
-
-## Screenshots
-
-<p align="center">
-  <img src="assets/features/predation.webp" alt="Carnivores 2 Rust rewrite: a carnivore hunting a herbivore, with predation enabled" width="100%">
-</p>
-
-*Predation (optional): carnivores hunting herbivores during a hunt.*
-
-<p align="center">
-  <img src="assets/features/night-vision.webp" alt="Carnivores 2 Rust rewrite: Area 1 at night in the dynamic day cycle" width="100%">
-</p>
-
-*Night on Area 1 (dynamic time): the view at night, with the night-vision tint the renderer applies at full dark.*
-
-<table>
-  <tr>
-    <th width="50%">PC (max settings)</th>
-    <th width="50%">Android (medium settings)</th>
-  </tr>
-  <tr>
-    <td><img src="assets/platform-comparison/pc.png" alt="Carnivores 2 Rust rewrite gameplay on PC" width="100%"></td>
-    <td><img src="assets/platform-comparison/android.png" alt="Carnivores 2 Rust rewrite gameplay on Android" width="100%"></td>
-  </tr>
-  <tr>
-    <th width="50%">Nintendo 3DS</th>
-    <th width="50%">Wii U</th>
-  </tr>
-  <tr>
-    <td><img src="assets/platform-comparison/3ds.png" alt="Carnivores 2 Rust rewrite gameplay on Nintendo 3DS" width="100%"></td>
-    <td><img src="assets/platform-comparison/wiiu.png" alt="Carnivores 2 Rust rewrite gameplay on Wii U" width="100%"></td>
-  </tr>
-</table>
-
-*The same Carnivores 2 location from about the same viewpoint on each platform. These are screenshots of the Rust rewrite, not promotional renders. Differences come from rendering, resolution, draw distance and hardware, and the camera positions are not identical, so they illustrate the ports rather than benchmark them.*
+- **Multi-Trophy Room & Archive (opt-in):** keep several trophy rooms, with an Archive for trophies that do not fit, on PC, Android, 3DS and Wii U. Off by default; back up your saves before you turn it on or off.
 
 ---
 
 ## Status
 
-| Platform | State | Notes |
-|---|---|---|
-| **PC** (Linux and Windows) | Playable, feature-rich, with MEE mod support | The full original game, plus add-ons, Modder's Edition and standalone games, Carnivores: Ice Age, mobile-game animals, survival and a balance editor. Bugs mostly appear when many mods are combined. |
-| **Nintendo 3DS** (homebrew) | Playable, with MEE mod support | Full hunts, touch menus, bottom-screen map, sound, saves, trophy room, add-on and standalone packs, `.cia` installs. Earlier releases were tested on real 3DS and 2DS hardware; v0.10.0 introduced optimizations. Expect 30 fps or more depending on mods, with vanilla closer to 50 fps on the old 3DS. |
-| **Wii U** (homebrew) | Playable, with MEE mod support | Stock Carnivores 2: HD menus (TV and GamePad), all five maps, nine animals, six weapons, calls, radar and GamePad map. Runs on real hardware under Aroma (`.wuhb`) and exits to the HOME menu. Any game can be installed as its own Wii U Menu entry. |
-| **PC VR** (OpenXR) | Early first draft | Menus, hunt setup and walking the areas, with animals that hunt you. No weapons yet. Tested with a PS VR2 on Linux through Monado. |
-| **Android** | Playable, feature-rich, with MEE mod support | The PC game in an APK, from your PC Carnivores 2 install or a game built from your own mobile APK (Dinosaur Hunter or Ice Age). Controller and touch controls work, and a PC base or a standalone mod plays with the phone's menus and touch HUD from a UI-only overlay of your own APK. Tested on an Android device; some v0.9.0 touch options are host-tested only (see its notes). Not yet 1:1 with the mobile game: the differences are mostly visual, as work so far has focused on gameplay and mod support. See [`android-ver/README.md`](android-ver/README.md). |
-| **PS5 / PS VR2** | Not started | Research notes only: [`psvr2-ver/gameplan.md`](psvr2-ver/gameplan.md). |
+<table>
+  <tr>
+    <td width="40%"><img src="assets/platform-comparison/pc.png" alt="Carnivores 2 Rust rewrite gameplay on PC, max settings" width="100%"></td>
+    <td><b>PC (Linux and Windows)</b><br><i>Playable, feature-rich, with MEE mod support</i><br><br>The full original game, plus add-ons, Modder's Edition and standalone games, Carnivores: Ice Age, mobile-game animals, survival and a balance editor. Bugs mostly appear when many mods are combined.<br><b>Limits:</b><ul><li>Dinosaurs: 256 by default, up to 1014 (warning above 256)</li><li>Guns: no cap; hardcore 0 to 32</li><li>Maps: no area cap</li></ul></td>
+  </tr>
+  <tr>
+    <td width="40%"><img src="assets/platform-comparison/android.png" alt="Carnivores 2 Rust rewrite gameplay on Android, medium settings" width="100%"></td>
+    <td><b>Android</b><br><i>Playable, feature-rich, with MEE mod support</i><br><br>The PC game in an APK, from your PC Carnivores 2 install or a game built from your own mobile APK (Dinosaur Hunter or Ice Age). Controller and touch controls work. Some v0.9.0 touch options are host-tested only. Not yet 1:1 with the mobile game: the differences are mostly visual. See <a href="android-ver/README.md"><code>android-ver/README.md</code></a>.<br><b>Limits:</b><ul><li>Dinosaurs: 256 by default, up to 1014</li><li>Guns: 8</li><li>Maps: 1024 tiles and 256 items per kind</li><li>Menus: the phone layout shows 12 rows</li></ul></td>
+  </tr>
+  <tr>
+    <td width="40%"><img src="assets/platform-comparison/3ds.png" alt="Carnivores 2 Rust rewrite gameplay on Nintendo 3DS" width="100%"></td>
+    <td><b>Nintendo 3DS (homebrew)</b><br><i>Playable, with MEE mod support</i><br><br>Full hunts, touch menus, bottom-screen map, sound, saves, trophy room, add-on and standalone packs, <code>.cia</code> installs. Tested on real 3DS and 2DS hardware. Expect 30 fps or more depending on mods, with vanilla closer to 50 fps on the Old 3DS.<br><b>Limits:</b><ul><li>Dinosaurs: 3 per hunt</li><li>Guns: 3 per hunt</li><li>Maps: limited by memory per area</li><li>Menus: paged grids</li></ul></td>
+  </tr>
+  <tr>
+    <td width="40%"><img src="assets/platform-comparison/wiiu.png" alt="Carnivores 2 Rust rewrite gameplay on Wii U" width="100%"></td>
+    <td><b>Wii U (homebrew)</b><br><i>Playable, with MEE mod support</i><br><br>HD menus on the TV and GamePad, all five maps, nine animals, six weapons, calls, radar and GamePad map. Runs on real hardware under Aroma (<code>.wuhb</code>) and exits to the HOME menu. Any game can be installed as its own Wii U Menu entry.<br><b>Limits:</b><ul><li>Dinosaurs: 24 listed, 63 model slots</li><li>Guns: 8</li><li>Maps: 12 areas</li></ul></td>
+  </tr>
+  <tr>
+    <td width="40%"><img src="assets/platform-comparison/vr.png" alt="NEW: VR view through the headset, walking an area with a dinosaur in sight" width="100%"></td>
+    <td><b>PC VR (OpenXR)</b><br><i>Early first draft</i><br><br>Menus, hunt setup and walking the areas, with animals that hunt you. No weapons yet. Tested with a PS VR2 on Linux through Monado.</td>
+  </tr>
+</table>
+
+*The PC, Android, 3DS and Wii U shots are the same Carnivores 2 location from roughly the same spot. These are screenshots of the Rust rewrite, not renders.*
+
+**PS5 / PS VR2:** not started. Research notes only: [`psvr2-ver/gameplan.md`](psvr2-ver/gameplan.md).
+
+### Features by platform
+
+| Feature | PC | Android | 3DS | Wii U |
+|---|:-:|:-:|:-:|:-:|
+| Launcher | ✅ | ✅ | — | — |
+| Lua script mods | ✅ | ✅ | — | — |
+| Modern graphics (MEE looks) | ✅ | — | — | — |
+| HD skins | ✅ | ✅ | — | — |
+| Spawn ecosystem | ✅ | ✅ | — | — |
+| Advanced observer | ✅ | ✅ | ✅ | ✅ |
+| DHC OS terminal | ✅ | ✅ | ✅ default | ✅ default |
+| Advanced DHC OS UI | ✅ | ✅ | — | — |
 
 Controller supported on PC and Android; the 3DS and Wii U are played with the console's own controls. The DHC OS menu also works with touch, a controller or a keyboard.
 
@@ -135,7 +159,6 @@ Put a mod in its own folder (or a `.zip`) and add it to an instance. A **recipe*
 | `c2-mee-addons.toml` | ten add-on animals on the Modder's Edition Engine 1.1.1 |
 | `c2-everything.toml` | the tested add-ons modpack: the add-ons tested with this project, plus the mobile Dinosaur Hunter's and Ice Age's animals (APKs needed) |
 | `c2-android.toml` | Carnivores 2 with the mobile Dinosaur Hunter's animals (APK needed) |
-| `ice-age-android.toml` | Carnivores: Ice Age with the mobile Ice Age's animals (APK needed) |
 
 Every committed recipe is listed, with its credits and commands, in the [recipe directory on the project site](https://isaiahboland-dotcom.github.io/C2RS-Hunter-Engine/recipes/).
 
@@ -219,3 +242,4 @@ Mobile conversion and mixed-mod compatibility still need gameplay testing. See t
 - **Action Forms**, for Carnivores 2 and for releasing its source.
 - **The Carnivores modding community**: every add-on, map, skin and standalone game author, and the creators of the **Modder's Edition Engine** and its modernized fork. The recipes credit each mod's authors and link to their pages; please download from them and support their work.
 - The homebrew toolchains this builds on: **devkitPro** (devkitARM, devkitPPC, libctru, citro3d, WUT), the **rust3ds** project, **rust-wiiu**, and **Monado** for open-source VR on Linux.
+- [Carnis](https://cce.carnivoressaga.com) for the inspiration and being a huge contributor to the modding community
