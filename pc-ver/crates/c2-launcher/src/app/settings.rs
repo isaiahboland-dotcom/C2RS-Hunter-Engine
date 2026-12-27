@@ -245,7 +245,7 @@ impl Launcher {
         panel(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("Overhauled graphics").color(theme::section()));
-                ui.label(RichText::new("Work in progress").color(theme::gold()));
+                ui.label(RichText::new("Experimental").color(theme::gold()));
                 self.ui.previews.info_bubble(
                     ui,
                     "overhauled_graphics",
@@ -254,7 +254,7 @@ impl Launcher {
                     self.ui.mode,
                 );
             });
-            ui.label(RichText::new(RT_MODE_WIP_WARNING).color(theme::gold()));
+            ui.label(RichText::new(RT_MODE_EXPERIMENTAL_WARNING).color(theme::gold()));
             let mut on = flag(RT_MODE);
             if crate::setting_previews_ui::setting_switch(
                 ui,
@@ -452,9 +452,9 @@ pub(super) fn section_hidden(section: Section, mode: Mode) -> bool {
         || (section == Section::Multiplayer && !phone)
 }
 
-/// Shown in the RT MODE panel, on or off, until lower-end hardware is tested.
-const RT_MODE_WIP_WARNING: &str = "Work in progress: performance has not been tested on lower-end \
-     hardware. Expect frame-rate drops on older or low-power GPUs.";
+/// Shown in the Overhauled graphics panel, on or off, until lower-end hardware is tested.
+const RT_MODE_EXPERIMENTAL_WARNING: &str = "Experimental: performance has not been tested on \
+     lower-end hardware. Expect frame-rate drops on older or low-power GPUs.";
 
 /// Whether Settings > Advanced offers RT MODE: wherever the game is played,
 /// the PC and the phone alike (the game itself runs it on Vulkan only).
