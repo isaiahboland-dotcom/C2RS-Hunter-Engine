@@ -22,6 +22,7 @@ GOOD = [
     "lib/arm64-v8a/libc2_android.so",
     "META-INF/KEY.SF",
     "META-INF/KEY.RSA",
+    "assets/setting_previews.toml",
 ]
 
 
@@ -32,6 +33,23 @@ class CheckAndroidApk(unittest.TestCase):
     def test_game_data_is_refused(self):
         found = check.problems(make(GOOD + ["assets/game/HUNTDAT/AREA1.MAP"]))
         self.assertTrue(any("unexpected" in p for p in found))
+
+    def test_setting_preview_media_passes(self):
+        found = check.problems(make(GOOD + ["assets/setting_previews/night_vision_on.png"]))
+        self.assertEqual(found, [])
+
+    def test_a_missing_preview_manifest_is_refused(self):
+        found = check.problems(make([n for n in GOOD if n != "assets/setting_previews.toml"]))
+        self.assertEqual(found, ["missing: assets/setting_previews.toml"])
+
+    def test_other_assets_are_refused(self):
+        for name in ("assets/setting_previews/x.car", "assets/setting_previews/x.webp",
+                     "assets/setting_previews/sub/x.png", "assets/setting_previews/X.png",
+                     "assets/setting_previews/x.png.car", "assets/other.png",
+                     "assets/other.toml"):
+            with self.subTest(name=name):
+                self.assertEqual(check.problems(make(GOOD + [name])),
+                                 [f"unexpected file in the APK: {name}"])
 
     def test_an_unsigned_or_compressed_library_is_refused(self):
         self.assertTrue(any("signed" in p for p in check.problems(make(GOOD[:4]))))
