@@ -95,6 +95,9 @@ pub use herd::{Herd, Pack};
 pub(crate) use place::Habitat;
 pub use place::{clamp_mee_chars, PlaceOptions, MEE_CHARS_DEFAULT, MEE_CHARS_MAX};
 pub use small::SmallParams;
+// Used by `mee` only, which is absent from portable-hunt builds.
+#[allow(unused_imports)]
+pub(crate) use species::is_placeholder;
 pub use species::{anim, index_named, stock_ai, DinoInfo, KillCamera, Species, Tuning};
 pub use uid::{is_puppet_uid, Uid, PUPPET_UID};
 
