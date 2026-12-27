@@ -5,7 +5,7 @@ then run it:
 
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/isaiahboland-dotcom/C2RS-Hunter-Engine/main/steamdeck/installscript.sh
-echo "173e93e74443fe8746ce188cff87b283317b3a608f8618d43be659e55bf09414  installscript.sh" | sha256sum -c -
+echo "2cb7230592b68f395043cd87222045a15a4a0eb75f38a0f5e627a113b6dc4ee1  installscript.sh" | sha256sum -c -
 bash installscript.sh
 ```
 
