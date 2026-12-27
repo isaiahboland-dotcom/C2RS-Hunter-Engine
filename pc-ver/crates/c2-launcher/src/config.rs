@@ -185,6 +185,8 @@ pub struct ThreeDs {
     pub icon: Option<PathBuf>,
     pub banner: Option<PathBuf>,
     pub banner_sound: Option<PathBuf>,
+    /// The C2RS logo as the home-menu icon, in place of the picked one.
+    pub logo_icon: bool,
     /// The title screen: Ice Age's art instead of Carnivores 2's.
     pub ice_age_title: bool,
     /// Icon and banner not set: taken from this game's menu pictures
@@ -217,6 +219,7 @@ impl Default for ThreeDs {
             icon: None,
             banner: None,
             banner_sound: None,
+            logo_icon: false,
             ice_age_title: false,
             art_from: ArtFrom::Base,
         }
@@ -251,6 +254,8 @@ pub struct WiiU {
 #[serde(default)]
 pub struct WiiUArt {
     pub icon: Option<PathBuf>,
+    /// The C2RS logo as the icon, in place of the picked one.
+    pub logo_icon: bool,
     pub tv: Option<PathBuf>,
     pub drc: Option<PathBuf>,
 }

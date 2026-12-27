@@ -190,6 +190,12 @@ impl Launcher {
             egui::CollapsingHeader::new(format!("{title} ({name})"))
                 .id_salt(format!("wiiu-art-{name}"))
                 .show(ui, |ui| {
+                    changed |= ui
+                        .checkbox(
+                            &mut art.logo_icon,
+                            "Icon: the C2RS logo (used instead of a picked icon)",
+                        )
+                        .changed();
                     for (label, size, slot) in [
                         ("Icon", WIIU_ICON, &mut art.icon),
                         ("TV start screen", WIIU_TV, &mut art.tv),

@@ -34,6 +34,8 @@ pub struct Cia<'a> {
     pub icon: Option<&'a Path>,
     pub banner: Option<&'a Path>,
     pub sound: Option<&'a Path>,
+    /// The C2RS logo as the icon, in place of `icon`.
+    pub logo_icon: bool,
     /// A game folder to take the icon and banner from when they aren't
     /// set ([`game_art`]); placeholders without one.
     pub art_from: Option<&'a Path>,
@@ -81,7 +83,7 @@ fn crc32(data: &[u8]) -> u32 {
 }
 
 /// An RGBA8 image as a PNG (stored, uncompressed: placeholders are tiny).
-fn png(w: u32, h: u32, rgba: &[u8]) -> Vec<u8> {
+pub(crate) fn png(w: u32, h: u32, rgba: &[u8]) -> Vec<u8> {
     let mut raw = Vec::new();
     for row in rgba.chunks((w * 4) as usize) {
         raw.push(0);
@@ -137,7 +139,7 @@ fn tga(root: &Path, rel: &str) -> Option<(usize, usize, Vec<u8>)> {
 
 /// The `(x, y, w, h)` part of an RGBA8 image (`width` wide) scaled to
 /// `(tw, th)`, each pixel the mean of the ones it covers.
-fn scaled(
+pub(crate) fn scaled(
     px: &[u8],
     width: usize,
     (x, y, w, h): (usize, usize, usize, usize),
@@ -322,7 +324,7 @@ pub fn wiiu_art(game: &Path) -> Option<[Vec<u8>; 3]> {
 }
 
 /// A plain placeholder: the menus' olive with a gold edge.
-fn placeholder((w, h): (u32, u32)) -> Vec<u8> {
+pub(crate) fn placeholder((w, h): (u32, u32)) -> Vec<u8> {
     let mut px = Vec::with_capacity((w * h * 4) as usize);
     for y in 0..h {
         for x in 0..w {
@@ -383,11 +385,15 @@ pub fn steps(c: &Cia<'_>) -> Vec<Step> {
         }
     };
     let (art_icon, art_banner) = c.art_from.map(game_art).unwrap_or_default();
-    let icon = file(
-        c.icon,
-        "icon.png",
-        art_icon.unwrap_or_else(|| placeholder(ICON)),
-    );
+    let icon = if c.logo_icon {
+        file(None, "icon.png", crate::logo::png(ICON.0))
+    } else {
+        file(
+            c.icon,
+            "icon.png",
+            art_icon.unwrap_or_else(|| placeholder(ICON)),
+        )
+    };
     let banner = file(
         c.banner,
         "banner.png",
