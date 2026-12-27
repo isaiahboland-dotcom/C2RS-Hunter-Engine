@@ -6,6 +6,7 @@
 //! light, they do not replace it. The frame's globals bind a map-less group
 //! until [`ShadowMap::attach`], and while the maps are drawn.
 
+use super::torch_map::{self, TorchData};
 use super::Globals;
 use crate::gpu::{Gpu, DEPTH_FORMAT};
 use bytemuck::{Pod, Zeroable};
@@ -161,11 +162,13 @@ pub fn cascades(eye: Vec3, forward: Vec3, far: f32, to_light: Vec3) -> [Cascade;
     })
 }
 
-/// The globals' stand-in while no shadow map is read: a one-texel map and a
-/// zeroed `Shadow` (strength 0: nothing is darkened).
-pub struct Off {
+/// What the globals bind for the shadows: the values (`Shadow` in
+/// `common.wgsl`: [`ShadowData`], then [`TorchData`]), the cascades, the
+/// flashlight's map and the sampler both are compared with.
+pub struct Bindings {
     pub params: wgpu::Buffer,
     pub view: wgpu::TextureView,
+    pub torch: wgpu::TextureView,
     pub sampler: wgpu::Sampler,
 }
 
@@ -232,17 +235,25 @@ fn sample_view(texture: &wgpu::Texture) -> wgpu::TextureView {
     })
 }
 
-impl Off {
-    pub fn new(gpu: &Gpu) -> Self {
-        let texture = depth_array(gpu, "shadow off", 1);
+impl Bindings {
+    /// The stand-in while no shadow map is read: one-texel maps and zeroed
+    /// values (strength 0, the flashlight's map off: nothing is darkened).
+    pub fn off(gpu: &Gpu) -> Self {
+        Self::new(gpu, &depth_array(gpu, "shadow off", 1))
+    }
+
+    /// Reads `cascades`, with no flashlight map and zeroed values.
+    fn new(gpu: &Gpu, cascades: &wgpu::Texture) -> Self {
+        let size = std::mem::size_of::<ShadowData>() + std::mem::size_of::<TorchData>();
         Self {
             params: gpu.device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("shadow off"),
-                size: std::mem::size_of::<ShadowData>() as u64,
+                label: Some("shadow"),
+                size: size as u64,
                 usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
                 mapped_at_creation: false,
             }),
-            view: sample_view(&texture),
+            view: sample_view(cascades),
+            torch: torch_map::texture(gpu, "torch map off", 1).1,
             sampler: comparison_sampler(gpu),
         }
     }
@@ -258,12 +269,14 @@ fn comparison_sampler(gpu: &Gpu) -> wgpu::Sampler {
     })
 }
 
-/// The cascades' depth maps and what draws into them.
+/// The cascades' depth maps, the flashlight's, and what draws into them.
 pub struct ShadowMap {
     layers: Vec<wgpu::TextureView>,
-    params: wgpu::Buffer,
+    pub(super) bound: Bindings,
     /// Shared with the globals: holds the cascade index while one is drawn.
-    casting: std::rc::Rc<std::cell::Cell<Option<usize>>>,
+    pub(super) casting: std::rc::Rc<std::cell::Cell<Option<usize>>>,
+    /// The flashlight's map, made on first use (`ShadowMap::attach_torch`).
+    pub(super) torch: Option<torch_map::Target>,
     _texture: wgpu::Texture,
 }
 
@@ -287,26 +300,22 @@ impl ShadowMap {
                 })
             })
             .collect();
-        let params = gpu.device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("shadow"),
-            size: std::mem::size_of::<ShadowData>() as u64,
-            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
-        let sampler = comparison_sampler(gpu);
-        globals.attach_shadow(gpu, &params, &sample_view(&texture), &sampler);
+        let bound = Bindings::new(gpu, &texture);
+        globals.attach_shadow(gpu, &bound);
         Self {
             layers,
-            params,
+            bound,
             casting: globals.casting.clone(),
+            torch: None,
             _texture: texture,
         }
     }
 
-    /// Turns the shadows off for the frame.
+    /// Turns the cascades off for the frame.
     pub fn off(&self, gpu: &Gpu) {
+        let none = ShadowData::default();
         gpu.queue
-            .write_buffer(&self.params, 0, bytemuck::bytes_of(&ShadowData::default()));
+            .write_buffer(&self.bound.params, 0, bytemuck::bytes_of(&none));
     }
 
     /// Draws the cascades for `light` around the camera and turns the
@@ -367,33 +376,25 @@ impl ShadowMap {
         self.casting.set(None);
         gpu.queue.submit([enc.finish()]);
         gpu.queue
-            .write_buffer(&self.params, 0, bytemuck::bytes_of(&data));
+            .write_buffer(&self.bound.params, 0, bytemuck::bytes_of(&data));
     }
 }
 
 impl Globals {
     /// Binds RT MODE's shadow maps for the frame's passes and prepares
     /// per-cascade uniform buffers so all cascades can share one submission.
-    fn attach_shadow(
-        &mut self,
-        gpu: &Gpu,
-        params: &wgpu::Buffer,
-        map: &wgpu::TextureView,
-        sampler: &wgpu::Sampler,
-    ) {
+    pub(super) fn attach_shadow(&mut self, gpu: &Gpu, bound: &Bindings) {
         self.live = Some(Self::make_group(
             gpu,
             &self.layout,
             [&self.buf, &self.zones],
             &self.cells,
-            [params],
-            map,
-            sampler,
+            bound,
             &self.detail_view,
             &self.detail_sampler,
         ));
         if self.cascade.is_none() {
-            let off = Off::new(gpu);
+            let off = Bindings::off(gpu);
             let buf_size = (std::mem::size_of::<super::GlobalsData>()
                 + std::mem::size_of::<super::LookGlobals>()) as u64;
             let bufs: [wgpu::Buffer; CASCADES] = std::array::from_fn(|_| {
@@ -410,9 +411,7 @@ impl Globals {
                     &self.layout,
                     [&bufs[i], &self.zones],
                     &self.cells,
-                    [&off.params],
-                    &off.view,
-                    &off.sampler,
+                    &off,
                     &self.detail_view,
                     &self.detail_sampler,
                 )

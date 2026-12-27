@@ -2,7 +2,8 @@
 //! mirror pass before it.
 
 use super::*;
-use crate::render::reflection;
+use crate::render::shadow_map::ShadowMap;
+use crate::render::{reflection, torch_map};
 use glam::Mat4;
 
 /// Android draws the ground past 128 cells (`render::terrain::LOD_FINE_CELLS`)
@@ -35,8 +36,11 @@ struct Shot {
     mirror: Option<(f32, (u32, u32))>,
     /// Draw the water (not into its own mirror).
     water: bool,
-    /// A shadow map's pass: no sky, no water.
-    caster: bool,
+    /// A shadow map's pass (no sky, no water): the yaw the billboards cast
+    /// with.
+    caster: Option<f32>,
+    /// How far around the camera the world is drawn, in cells.
+    radius: u32,
 }
 
 impl AreaView {
@@ -92,7 +96,8 @@ impl AreaView {
             eye: self.cam.pos,
             mirror: self.mirror.take(),
             water: true,
-            caster: false,
+            caster: None,
+            radius: self.radius,
         };
         self.draw_shot(gpu, pass, &shot, extra);
     }
@@ -139,7 +144,8 @@ impl AreaView {
             eye: reflection::mirrored_eye(self.cam.pos, level),
             mirror: None,
             water: false,
-            caster: false,
+            caster: None,
+            radius: self.radius,
         };
         let (color, depth) = self.terrain.reflection.target(gpu, screen);
         let [r, g, b] = self.clear_color();
@@ -177,21 +183,24 @@ impl AreaView {
 
     /// RT MODE's shadow maps (`render::shadow_map`): before the frame's
     /// pass, the area drawn from the sun's or the moon's side into each
-    /// cascade; `extra` draws what else casts. They are turned off for the
-    /// frame when no body is high enough to cast.
+    /// cascade, then from the flashlight (`draw_torch_map`); `extra` draws
+    /// what else casts. The cascades are turned off for the frame when no body
+    /// is high enough to cast. The water's mirror reads the maps too, so they
+    /// are drawn before it.
     pub fn draw_shadow_maps(&mut self, gpu: &Gpu, extra: &mut ExtraDraw<'_>) {
         if self.rt_arc().is_none() || self.capture.is_some_and(|(_, sky_only)| sky_only) {
             return;
         }
         let light = self.rt_light();
-        let map = match self.rt_shadows.take() {
+        let mut map = match self.rt_shadows.take() {
             Some(m) => m,
-            None => crate::render::shadow_map::ShadowMap::new(gpu, &mut self.globals),
+            None => ShadowMap::new(gpu, &mut self.globals),
         };
         match light {
             Some(light) => {
                 let eye = self.cam.pos;
                 let camera = (eye, self.cam.forward(), self.radius as f32 * CELL);
+                let caster = Some(super::rt_sky::caster_yaw(light.to_light));
                 map.light(gpu, light, camera, &mut |gpu, pass, view, proj| {
                     let shot = Shot {
                         view,
@@ -199,14 +208,40 @@ impl AreaView {
                         eye,
                         mirror: None,
                         water: false,
-                        caster: true,
+                        caster,
+                        radius: self.radius,
                     };
                     self.draw_shot(gpu, pass, &shot, extra);
                 });
             }
             None => map.off(gpu),
         }
+        self.draw_torch_map(gpu, &mut map, extra);
         self.rt_shadows = Some(map);
+    }
+
+    /// The flashlight's shadow map (`render::torch_map`), or its lookup turned
+    /// off for the frame (`AreaView::torch_beam`). The billboards keep the
+    /// camera's yaw, which is the torch's.
+    fn draw_torch_map(&mut self, gpu: &Gpu, map: &mut ShadowMap, extra: &mut ExtraDraw<'_>) {
+        let Some((beam, size)) = self.torch_beam() else {
+            return map.torch_off(gpu);
+        };
+        map.attach_torch(gpu, &mut self.globals, size);
+        let shot = Shot {
+            view: beam.view(),
+            proj: beam.proj(),
+            // The frame's own eye, so an object casts as it is seen: a model
+            // or a sprite.
+            eye: self.cam.pos,
+            mirror: None,
+            water: false,
+            caster: Some(self.cam.yaw),
+            radius: self.radius.min(torch_map::REACH_CELLS),
+        };
+        map.draw_torch(gpu, &beam, &mut |gpu, pass| {
+            self.draw_shot(gpu, pass, &shot, extra);
+        });
     }
 
     /// The day cycle, when RT MODE's sky is on and the sun and moon follow
@@ -364,7 +399,7 @@ impl AreaView {
                 underwater_reach: self.underwater_reach(),
             },
         );
-        if !shot.caster {
+        if shot.caster.is_none() {
             self.sky
                 .draw(gpu, pass, &self.globals, view, self.sky_bodies());
         }
@@ -378,7 +413,7 @@ impl AreaView {
                 gpu,
                 slot,
                 center,
-                self.radius,
+                shot.radius,
                 self.high_end || GROUND_LEVELS_ALWAYS,
                 self.area.rsc.textures.len() as u32,
                 t.as_millis() as u32,
@@ -389,7 +424,7 @@ impl AreaView {
             self.terrain.set_window(
                 gpu,
                 center,
-                self.radius,
+                shot.radius,
                 self.high_end || GROUND_LEVELS_ALWAYS,
                 self.area.rsc.textures.len() as u32,
                 t.as_millis() as u32,
@@ -412,14 +447,10 @@ impl AreaView {
         let cycling = self.area.cycle.is_some();
         let weights = self.area.time_weights();
         // Sprites stand upright, turned to the camera. In a shadow map's pass
-        // they turn to the light instead: a caster that follows the camera's
-        // yaw makes its shadow crawl as the view turns (docs/DECISIONS.md).
-        let facing = if shot.caster {
-            self.rt_light()
-                .map_or(0.0, |l| super::rt_sky::caster_yaw(l.to_light))
-        } else {
-            self.cam.yaw
-        } / std::f32::consts::FRAC_PI_2;
+        // they turn to the light instead: under the sun, a caster that follows
+        // the camera's yaw makes its shadow crawl as the view turns
+        // (docs/DECISIONS.md).
+        let facing = shot.caster.unwrap_or(self.cam.yaw) / std::f32::consts::FRAC_PI_2;
         let sprite_from = self.sprite_cells.map_or(f32::INFINITY, |c| c * CELL);
         let sprite_d2 = sprite_from * sprite_from;
         // The original switches outright (its crossfade in `_RenderObject`
@@ -430,7 +461,7 @@ impl AreaView {
             0.0
         };
         let n_models = self.models.len() as u32;
-        let r = self.radius as i32;
+        let r = shot.radius as i32;
         let r2 = (r * r) as f32 * CELL * CELL;
         let (c0x, c0y) = (
             ((center.0 - r).max(0) as usize) / CHUNK,
@@ -480,7 +511,7 @@ impl AreaView {
                         },
                         layer: n_models + u32::from(p.model),
                         // No screen-pixel dither in a shadow map: both cast.
-                        dither: if shot.caster { 0.0 } else { -fade },
+                        dither: if shot.caster.is_some() { 0.0 } else { -fade },
                     });
                     if fade == 0.0 {
                         continue;
@@ -494,7 +525,7 @@ impl AreaView {
                         _ => *light,
                     },
                     layer: u32::from(p.model),
-                    dither: if shot.caster { 0.0 } else { fade },
+                    dither: if shot.caster.is_some() { 0.0 } else { fade },
                 });
             }
         }

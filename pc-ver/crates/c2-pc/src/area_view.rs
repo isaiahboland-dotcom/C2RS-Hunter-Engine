@@ -642,8 +642,9 @@ impl Scene for AreaView {
     }
 
     fn prepare(&mut self, gpu: &Gpu, screen: (u32, u32)) {
-        self.draw_reflection(gpu, screen, &mut |_, _, _, _, _| {});
+        // The mirror reads this frame's shadow maps.
         self.draw_shadow_maps(gpu, &mut |_, _, _, _, _| {});
+        self.draw_reflection(gpu, screen, &mut |_, _, _, _, _| {});
     }
 
     fn rt_frame(&self, screen: (u32, u32)) -> Option<crate::render::RtFrame> {
@@ -658,3 +659,4 @@ impl Scene for AreaView {
 
 mod draw;
 mod rt_sky;
+mod torch;

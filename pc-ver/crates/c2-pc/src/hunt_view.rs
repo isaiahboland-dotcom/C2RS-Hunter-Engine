@@ -476,8 +476,9 @@ impl Scene for HuntView {
                     self.view.cam.pos.to_array(),
                 );
             }
-            self.draw_mirror(gpu, screen);
+            // The mirror reads this frame's shadow maps.
             self.draw_shadows(gpu);
+            self.draw_mirror(gpu, screen);
         }
     }
 
