@@ -76,7 +76,8 @@ pub fn install_hunt_areas(huntdat: &Path) -> Option<Vec<u32>> {
         .flatten()
         .filter_map(|e| Some(e.path().file_stem()?.to_string_lossy().into_owned()))
         .collect();
-    Some(c2_formats::mee::hunt_areas(stems))
+    // No area maps found: the install's maps are unknown, not none.
+    Some(c2_formats::mee::hunt_areas(stems)).filter(|a| !a.is_empty())
 }
 
 pub fn dialect_res(huntdat: &Path) -> Option<ResTxt> {
