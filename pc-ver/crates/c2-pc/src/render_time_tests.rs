@@ -173,7 +173,13 @@ fn flashlight_and_manual_night_vision_change_actual_pixels() -> anyhow::Result<(
             blend: Blend::Opaque,
         },
     );
-    let sample = |nv, ambient, flashlight, narrow_flashlight| -> anyhow::Result<[[u8; 3]; 4]> {
+    let sample_with = |nv,
+                       ambient,
+                       flashlight,
+                       narrow_flashlight,
+                       daylight,
+                       look|
+     -> anyhow::Result<[[u8; 3]; 4]> {
         globals.write(
             &gpu,
             &FrameParams {
@@ -182,7 +188,7 @@ fn flashlight_and_manual_night_vision_change_actual_pixels() -> anyhow::Result<(
                 eye: Vec3::ZERO,
                 fog_rgb: [0.; 3],
                 fog: (0., 10000.),
-                daylight: [0., 0., 1.],
+                daylight,
                 stars: false,
                 night_vision: nv,
                 ambient,
@@ -194,7 +200,7 @@ fn flashlight_and_manual_night_vision_change_actual_pixels() -> anyhow::Result<(
                 absorb: [1.0; 3],
                 sky: Default::default(),
                 mirror: None,
-                look: Default::default(),
+                look,
             },
         );
         let mut encoder = gpu.device.create_command_encoder(&Default::default());
@@ -234,6 +240,17 @@ fn flashlight_and_manual_night_vision_change_actual_pixels() -> anyhow::Result<(
         };
         Ok([at(0), at(2), at(4), at(6)])
     };
+    let night = [0., 0., 1.];
+    let sample = |nv, ambient, flashlight, narrow_flashlight| {
+        sample_with(
+            nv,
+            ambient,
+            flashlight,
+            narrow_flashlight,
+            night,
+            Default::default(),
+        )
+    };
     let [dark, _, _, _] = sample(0., 0.12, false, false)?;
     let [beam, outside, broad_shoulder, broad_far] = sample(0., 0.12, true, false)?;
     let [narrow_near, narrow_outside, narrow_shoulder, narrow_far] = sample(0., 0.12, true, true)?;
@@ -268,6 +285,23 @@ fn flashlight_and_manual_night_vision_change_actual_pixels() -> anyhow::Result<(
         dark,
         "turning equipment off restores darkness"
     );
+
+    // Overhauled graphics: the beam is shaded by the light under it.
+    let look = crate::rt::Look::new(true, true, false);
+    let over =
+        |ambient, flashlight, daylight| sample_with(0., ambient, flashlight, false, daylight, look);
+    let [lit, lit_outside, _, _] = over(0.12, true, night)?;
+    assert!(lit[0] > dark[0] * 3, "no beam: {lit:?} {dark:?}");
+    assert!(lit[0] < beam[0], "beam not softened: {lit:?} {beam:?}");
+    assert_eq!(lit_outside, dark);
+    assert_eq!(over(0.12, false, night)?[0], dark, "torch off");
+    // The ambient light shows through the beam; classic's hides it.
+    assert_eq!(sample(0., 0.5, true, false)?[0], beam);
+    assert!(over(1., true, night)?[0][0] > lit[0] + 10);
+    // Under the sun the beam adds little to lit ground.
+    let day = [0., 1., 0.];
+    let (on, off) = (over(1., true, day)?[0], over(1., false, day)?[0]);
+    assert!(on[0] >= off[0] && on[0] - off[0] < 12, "{on:?} {off:?}");
     Ok(())
 }
 

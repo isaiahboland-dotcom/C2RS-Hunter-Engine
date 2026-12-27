@@ -84,7 +84,11 @@ struct Block {
     pcss: crate::rt::Pcss,
     /// Cutout panels over the ground that only cast (`panel_shadows`).
     panels: Option<Panels>,
+    /// What a test changes in the frame's values.
+    tweak: Tweak,
 }
+
+type Tweak = fn(&mut FrameParams);
 
 /// Level squares of side 600, 800 over the ground, whose faces are all cut
 /// out by their texture: panel `k` reads layer `k` and is at `PANEL_Z[k]`.
@@ -142,7 +146,9 @@ impl Panels {
 
 impl Block {
     fn draw_ground(&mut self, gpu: &Gpu, pass: &mut wgpu::RenderPass<'_>, view: Mat4, proj: Mat4) {
-        self.globals.write(gpu, &params(view, proj));
+        let mut frame = params(view, proj);
+        (self.tweak)(&mut frame);
+        self.globals.write(gpu, &frame);
         let frustum = Frustum::new(proj * view);
         if let Some(slot) = self.globals.casting_cascade() {
             self.terrain
@@ -209,6 +215,15 @@ fn render_casters(
     pcss: crate::rt::Pcss,
     panels: Option<&[Vec<u8>]>,
 ) -> anyhow::Result<Vec<[u8; 4]>> {
+    render_tweaked(maps, pcss, panels, |_| {})
+}
+
+fn render_tweaked(
+    maps: Maps,
+    pcss: crate::rt::Pcss,
+    panels: Option<&[Vec<u8>]>,
+    tweak: Tweak,
+) -> anyhow::Result<Vec<[u8; 4]>> {
     let (gpu, target) = Gpu::offscreen((SIZE, SIZE))?;
     let crate::gpu::Target::Offscreen { texture } = target else {
         unreachable!()
@@ -229,6 +244,7 @@ fn render_casters(
     let panels = panels.map(|t| Panels::new(&gpu, &globals, t));
     let mut scene = Block {
         panels,
+        tweak,
         terrain,
         globals,
         maps: made,
@@ -336,5 +352,43 @@ fn hd_skin_cutouts_cast_shadows_by_their_own_texture() -> anyhow::Result<()> {
             );
         }
     }
+    Ok(())
+}
+
+/// Night with the narrow flashlight on, dim enough that the classic beam
+/// outshines the ground even out of the shadow.
+fn night_torch(p: &mut FrameParams) {
+    p.daylight = [0.0, 0.0, 1.0];
+    p.ambient = 0.3;
+    p.flashlight = true;
+    p.narrow_flashlight = true;
+}
+
+#[test]
+#[ignore = "requires an available wgpu adapter; run with --test-threads=1"]
+fn overhauled_graphics_flashlight_keeps_the_cascade_shadows() -> anyhow::Result<()> {
+    let run = |maps, tweak| render_tweaked(maps, Default::default(), None, tweak);
+    let classic: Tweak = night_torch;
+    let overhauled: Tweak = |p| {
+        night_torch(p);
+        p.look = crate::rt::Look::new(true, true, false);
+    };
+    let (shaded, sunny) = (pixel(-1100.0), pixel(2200.0));
+    // The classic beam is a floor over the light and hides the shadow.
+    let (off, on) = (run(Maps::Off, classic)?, run(Maps::On, classic)?);
+    assert_eq!(on[shaded], off[shaded], "classic beam no longer a floor");
+    // With the look on, the same pixel stays darker for the shadow.
+    let (off, on) = (run(Maps::Off, overhauled)?, run(Maps::On, overhauled)?);
+    eprintln!(
+        "shaded {:?} of {:?}, sunny {:?} of {:?}",
+        on[shaded], off[shaded], on[sunny], off[sunny]
+    );
+    assert!(
+        f32::from(on[shaded][0]) < f32::from(off[shaded][0]) * 0.9,
+        "the beam erased the shadow: {:?} of {:?}",
+        on[shaded],
+        off[shaded]
+    );
+    assert_eq!(on[sunny], off[sunny], "ground in the sun changed");
     Ok(())
 }

@@ -91,6 +91,39 @@ fn the_look_flags_are_off_unless_all_they_need_is_on() {
     assert_eq!(bytemuck::bytes_of(&off), bytemuck::bytes_of(&on));
 }
 
+/// The shaders shade the flashlight's beam when both the look (`moon.w`) and
+/// the flashlight (`torch.w`) are on, so each must reach them unmixed.
+#[test]
+fn the_shaded_beam_needs_the_look_and_the_flashlight() {
+    use crate::rt::Look;
+
+    for (overhauled, flashlight) in [(false, false), (false, true), (true, false), (true, true)] {
+        let data = GlobalsData::new(&FrameParams {
+            view: Mat4::IDENTITY,
+            proj: Mat4::IDENTITY,
+            eye: Vec3::ZERO,
+            fog_rgb: [0.0; 3],
+            fog: (0.0, 1.0),
+            daylight: [0.0, 0.0, 1.0],
+            stars: false,
+            night_vision: 0.0,
+            ambient: 1.0,
+            flashlight,
+            narrow_flashlight: false,
+            time_s: 0.0,
+            brightness: 1.0,
+            night_grey: 0.0,
+            absorb: [1.0; 3],
+            sky: Default::default(),
+            mirror: None,
+            look: Look::new(overhauled, true, false),
+        });
+        let gate = data.moon[3] > 0.5 && data.torch[3] > 0.0;
+        assert_eq!(gate, overhauled && flashlight);
+        assert_eq!(data.daylight[..3], [0.0, 0.0, 1.0]);
+    }
+}
+
 /// The GL backend translates each entry point to GLSL ES when the pipeline is
 /// built, and GLSL lacks some of WGSL (`textureLoad` from a depth texture).
 #[test]
