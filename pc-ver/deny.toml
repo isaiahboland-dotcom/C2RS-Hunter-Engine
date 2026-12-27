@@ -29,6 +29,10 @@ ignore = [
     { id = "RUSTSEC-2026-0371", reason = "zbus_names, via zbus -> atspi-common / accesskit_unix (eframe accessibility)" },
     { id = "RUSTSEC-2026-0370", reason = "zvariant, via zbus -> atspi-common / accesskit_unix (eframe accessibility)" },
     { id = "RUSTSEC-2026-0372", reason = "zvariant_derive, via zvariant (zbus stack, eframe accessibility)" },
+    # Temporary (added 2026-12-27): the fix is in zbus 6.9.0, but accesskit_unix 0.24.2,
+    # the newest release, requires zbus ^5.19 and blocks the upgrade. No workspace
+    # crate uses zbus directly. Remove this entry once accesskit_unix accepts zbus 6.
+    { id = "RUSTSEC-2026-0724", reason = "zbus 5.19.0 via accesskit_unix / atspi-common (eframe accessibility): patched only in zbus 6.9.0, blocked by accesskit_unix 0.24.2" },
 ]
 
 [licenses]
