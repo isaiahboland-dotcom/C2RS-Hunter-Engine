@@ -34,6 +34,8 @@ pub struct Install<'a> {
     /// The user's own icon, TV and GamePad start screens (PNGs), each used
     /// instead of the cut one.
     pub own_art: [Option<&'a Path>; 3],
+    /// The C2RS logo as the icon, in place of the icon picked in `own_art`.
+    pub logo_icon: bool,
 }
 
 /// The tools an install is built with.
@@ -111,11 +113,16 @@ pub fn steps(i: &Install, t: &Tools, sd: &Path, work: &Path) -> Vec<Step> {
         format!("--content={}", content.display()),
     ];
     let cut = i.art_from.and_then(crate::cia::wiiu_art);
-    let cut: [Option<Vec<u8>>; 3] = match cut {
+    let mut cut: [Option<Vec<u8>>; 3] = match cut {
         Some([a, b, c]) => [Some(a), Some(b), Some(c)],
         None => [None, None, None],
     };
-    for ((made, own), (file, flag)) in cut.into_iter().zip(i.own_art).zip([
+    let mut own = i.own_art;
+    if i.logo_icon {
+        own[0] = None;
+        cut[0] = Some(crate::logo::png(crate::cia::WIIU_ICON.0));
+    }
+    for ((made, own), (file, flag)) in cut.into_iter().zip(own).zip([
         ("icon.png", "--icon"),
         ("tv.png", "--tv-image"),
         ("drc.png", "--drc-image"),
@@ -171,6 +178,7 @@ mod tests {
             cook_args: vec!["--game".into(), "T".into()],
             art_from: None,
             own_art: [None, None, None],
+            logo_icon: false,
         };
         let steps = steps(
             &i,
@@ -212,6 +220,7 @@ mod tests {
             cook_args: Vec::new(),
             art_from: None,
             own_art: [None, None, None],
+            logo_icon: false,
         };
         let steps = steps(&i, &tools(None), Path::new("sd"), Path::new("w"));
         let Step::Copy { to, .. } = &steps[steps.len() - 2] else {
@@ -237,6 +246,7 @@ mod tests {
                 None,
                 Some(Path::new("pad.png")),
             ],
+            logo_icon: false,
         };
         let steps = steps(
             &i,
@@ -251,6 +261,37 @@ mod tests {
         assert!(args.contains(&"--drc-image=pad.png".to_string()));
         // No game picture to cut the TV's from: none given.
         assert!(!args.iter().any(|a| a.starts_with("--tv-image")));
+    }
+
+    #[test]
+    fn the_logo_is_the_icon_in_place_of_a_picked_one() {
+        let i = Install {
+            name: "triassic",
+            title: "T",
+            cook_args: Vec::new(),
+            art_from: None,
+            own_art: [Some(Path::new("my-icon.png")), None, None],
+            logo_icon: true,
+        };
+        let steps = steps(
+            &i,
+            &tools(Some(Path::new("wuhbtool"))),
+            Path::new("sd"),
+            Path::new("w"),
+        );
+        let Step::Write { path, bytes } = steps
+            .iter()
+            .find(|s| matches!(s, Step::Write { path, .. } if path.ends_with("icon.png")))
+            .unwrap_or_else(|| panic!("the logo is written"))
+        else {
+            panic!("the logo is written")
+        };
+        assert_eq!(path.as_path(), Path::new("w/icon.png"));
+        assert_eq!(bytes, &crate::logo::png(crate::cia::WIIU_ICON.0));
+        let Step::Run { args, .. } = &steps[steps.len() - 2] else {
+            panic!("wuhbtool")
+        };
+        assert!(args.contains(&"--icon=w/icon.png".to_string()));
     }
 
     #[test]

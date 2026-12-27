@@ -201,6 +201,12 @@ impl Launcher {
             );
             ui.add_space(6.0);
             ui.label(RichText::new("Home menu art (your own)").color(theme::section()));
+            changed |= ui
+                .checkbox(
+                    &mut t.logo_icon,
+                    "Icon: the C2RS logo (used instead of a picked icon)",
+                )
+                .changed();
             for (label, size, slot, filter) in [
                 ("Icon", Some(ICON), &mut t.icon, &["png"][..]),
                 ("Banner", Some(BANNER), &mut t.banner, &["png"][..]),

@@ -24,6 +24,7 @@ mod instances;
 mod jobs;
 mod lan;
 mod link;
+mod logo;
 mod other_games;
 mod phone;
 mod pick;
@@ -312,6 +313,7 @@ pub fn cia_cli(args: &[String]) -> Result<std::path::PathBuf, String> {
         icon: icon.as_deref(),
         banner: banner.as_deref(),
         sound: sound.as_deref(),
+        logo_icon: false,
         art_from: art.as_deref(),
         work: config::data_dir().join("cia").join(&name),
         out: out.join("cia").join(format!("{name}.cia")),
@@ -438,6 +440,7 @@ pub fn wiiu_cli(args: &[String]) -> Result<std::path::PathBuf, String> {
             cook_args: cook_args.to_vec(),
             art_from: art.as_deref(),
             own_art: [own[0].as_deref(), own[1].as_deref(), own[2].as_deref()],
+            logo_icon: false,
         },
         &wiiu::Tools {
             cook: &cook,
@@ -467,15 +470,22 @@ pub fn wiiu_cli(args: &[String]) -> Result<std::path::PathBuf, String> {
 }
 
 pub fn run(mode: Mode) -> eframe::Result {
+    let mut viewport = eframe::egui::ViewportBuilder::default()
+        .with_inner_size([900.0, 640.0])
+        .with_min_inner_size([640.0, 480.0])
+        .with_drag_and_drop(true)
+        // Steam's game mode / Big Picture: the whole screen.
+        .with_fullscreen(app::steam_game_mode())
+        // The Wayland app id names the `.desktop` file (`c2rs.desktop`) whose
+        // icon the taskbar shows; the window icon covers X11 and Windows.
+        .with_app_id("c2rs");
+    if let Some(icon) = logo::window_icon() {
+        viewport = viewport.with_icon(icon);
+    }
     start(
         mode,
         eframe::NativeOptions {
-            viewport: eframe::egui::ViewportBuilder::default()
-                .with_inner_size([900.0, 640.0])
-                .with_min_inner_size([640.0, 480.0])
-                .with_drag_and_drop(true)
-                // Steam's game mode / Big Picture: the whole screen.
-                .with_fullscreen(app::steam_game_mode()),
+            viewport,
             ..Default::default()
         },
     )

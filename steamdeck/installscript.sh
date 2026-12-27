@@ -373,6 +373,7 @@ Name=C2RS Hunter Engine
 Comment=Fan-made Rust rewrite of Carnivores 2 — GUI launcher for mods + play
 Exec=$WRAPPER
 Path=$INSTALL_ROOT
+Icon=$CLONE_DIR/pc-ver/crates/c2-launcher/assets/logo-icon.png
 Terminal=false
 Categories=Game;
 EOF

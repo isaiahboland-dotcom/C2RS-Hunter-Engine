@@ -51,7 +51,9 @@ if [[ -d ../assets/setting_previews ]]; then
     cp -R ../assets/setting_previews "$OUT/assets/setting_previews"
 fi
 
-"$BT/aapt2" link -o "$OUT/unsigned.apk" --manifest AndroidManifest.xml -I "$PLATFORM/android.jar" -A "$OUT/assets"
+# The launcher's icon (res/: the C2RS logo as an adaptive icon), compiled first.
+"$BT/aapt2" compile --dir res -o "$OUT/res.zip"
+"$BT/aapt2" link -o "$OUT/unsigned.apk" --manifest AndroidManifest.xml -I "$PLATFORM/android.jar" -A "$OUT/assets" "$OUT/res.zip"
 # Native libraries stored (not deflated) and 16 KiB aligned, so Android maps
 # them straight from the APK (extractNativeLibs="false").
 python3 -I - "$OUT/unsigned.apk" "$OUT" <<'PY'

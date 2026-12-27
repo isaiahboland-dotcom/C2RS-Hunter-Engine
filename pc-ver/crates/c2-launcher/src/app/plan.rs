@@ -218,6 +218,7 @@ impl Launcher {
                 icon: t.icon.as_deref(),
                 banner: t.banner.as_deref(),
                 sound: t.banner_sound.as_deref(),
+                logo_icon: t.logo_icon,
                 art_from: match &t.art_from {
                     crate::config::ArtFrom::Base => Some(base.as_path()),
                     crate::config::ArtFrom::Game(g) => Some(g.as_path()),
@@ -339,6 +340,7 @@ impl Launcher {
                         cook_args,
                         art_from: art.as_deref(),
                         own_art: [own.icon.as_deref(), own.tv.as_deref(), own.drc.as_deref()],
+                        logo_icon: own.logo_icon,
                     },
                     &crate::wiiu::Tools {
                         cook: &cook,
