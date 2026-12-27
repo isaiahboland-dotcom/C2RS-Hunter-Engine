@@ -255,6 +255,7 @@ impl Launcher {
                 );
             });
             ui.label(RichText::new(RT_MODE_WIP_WARNING).color(theme::gold()));
+            ui.label(RT_MODE_GPU_NOTE);
             let mut on = flag(RT_MODE);
             if crate::setting_previews_ui::setting_switch(
                 ui,
@@ -455,6 +456,13 @@ pub(super) fn section_hidden(section: Section, mode: Mode) -> bool {
 /// Shown in the RT MODE panel, on or off, until lower-end hardware is tested.
 const RT_MODE_WIP_WARNING: &str = "Work in progress: performance has not been tested on lower-end \
      hardware. Expect frame-rate drops on older or low-power GPUs.";
+
+/// Shown in the RT MODE panel. The game runs Overhauled graphics only on
+/// Vulkan (Metal and DirectX where those are the native APIs). On a GPU or
+/// driver with only OpenGL, the setting is ignored: the game shows no message
+/// (only a warning in its log file), and the look does not change.
+const RT_MODE_GPU_NOTE: &str = "Needs a GPU with Vulkan support. On older graphics hardware \
+     that only offers OpenGL, this setting is ignored and the game looks the same.";
 
 /// Whether Settings > Advanced offers RT MODE: wherever the game is played,
 /// the PC and the phone alike (the game itself runs it on Vulkan only).
