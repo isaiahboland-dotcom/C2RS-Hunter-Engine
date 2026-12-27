@@ -66,6 +66,9 @@ impl Hunt {
                 continue;
             }
             let ctype = self.herd.select_variant(ctype, &mut self.rng)?;
+            if !self.herd.species.get(ctype).is_some_and(|s| s.placeable()) {
+                return None;
+            }
             let mut c = Character {
                 ctype,
                 pos: p,
