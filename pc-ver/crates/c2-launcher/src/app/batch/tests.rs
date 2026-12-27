@@ -5,6 +5,16 @@ use super::*;
 use crate::config::{InstanceBuilds, ThreeDs, WiiU};
 use crate::publish::tests::Temp;
 
+/// The file a tool name resolves to: `find_tool` adds `.exe` on Windows to a
+/// name with no dot, so the stand-in must carry the same suffix.
+fn tool_file_name(name: &str) -> String {
+    if cfg!(windows) && !name.contains('.') {
+        format!("{name}.exe")
+    } else {
+        name.to_string()
+    }
+}
+
 /// A launcher with stand-in tools and a base game, its batch files in `t`.
 fn fixture(t: &Temp) -> Launcher {
     let tools = t.0.join("tools");
@@ -17,12 +27,13 @@ fn fixture(t: &Temp) -> Launcher {
         "wuhbtool",
         crate::wiiu::APP,
     ] {
-        std::fs::write(tools.join(name), "#!/bin/sh\nexit 0\n").unwrap();
+        let file = tools.join(tool_file_name(name));
+        std::fs::write(&file, "#!/bin/sh\nexit 0\n").unwrap();
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
             let mode = std::fs::Permissions::from_mode(0o755);
-            std::fs::set_permissions(tools.join(name), mode).unwrap();
+            std::fs::set_permissions(&file, mode).unwrap();
         }
     }
     let mut app = launcher();
