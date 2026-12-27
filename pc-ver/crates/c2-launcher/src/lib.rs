@@ -523,6 +523,9 @@ fn start(mode: Mode, options: eframe::NativeOptions) -> eframe::Result {
     eframe::run_native(
         title,
         options,
-        Box::new(move |cc| Ok(Box::new(app::Launcher::new(cc, mode)))),
+        Box::new(move |cc| {
+            logo::set_dock_icon();
+            Ok(Box::new(app::Launcher::new(cc, mode)))
+        }),
     )
 }
