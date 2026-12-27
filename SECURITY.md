@@ -70,7 +70,8 @@ fixes. Earlier releases are not patched separately.
   network, and malformed input from either end. That the transfer is unencrypted is documented in
   [docs/LAN.md](docs/LAN.md).
 - Native `unsafe` blocks in `pc-ver/crates/c2-vr/`,
-  `pc-ver/crates/c2-vfs/src/zip.rs`, and the 3DS/Wii U targets.
+  `pc-ver/crates/c2-vfs/src/zip.rs`, the macOS Dock icon call in
+  `pc-ver/crates/c2-launcher/src/logo.rs`, and the 3DS/Wii U targets.
 - CI supply-chain issues: action SHA pins, workflow permissions, secret
   handling.
 
