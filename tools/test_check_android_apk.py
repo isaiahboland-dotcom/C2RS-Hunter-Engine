@@ -15,6 +15,12 @@ def make(files, stored=("lib/arm64-v8a/libc2_android.so",)):
     return p
 
 
+ICON = [
+    "res/drawable-nodpi-v4/ic_launcher_foreground.png",
+    "res/mipmap-anydpi-v26/ic_launcher.xml",
+    "res/mipmap-anydpi-v26/ic_launcher_round.xml",
+]
+
 GOOD = [
     "AndroidManifest.xml",
     "resources.arsc",
@@ -23,7 +29,7 @@ GOOD = [
     "META-INF/KEY.SF",
     "META-INF/KEY.RSA",
     "assets/setting_previews.toml",
-]
+] + ICON
 
 
 class CheckAndroidApk(unittest.TestCase):
@@ -41,6 +47,22 @@ class CheckAndroidApk(unittest.TestCase):
     def test_a_missing_preview_manifest_is_refused(self):
         found = check.problems(make([n for n in GOOD if n != "assets/setting_previews.toml"]))
         self.assertEqual(found, ["missing: assets/setting_previews.toml"])
+
+    def test_a_missing_launcher_icon_is_refused(self):
+        for name in ICON:
+            with self.subTest(name=name):
+                found = check.problems(make([n for n in GOOD if n != name]))
+                self.assertEqual(found, [f"missing: {name}"])
+
+    def test_other_launcher_resources_are_refused(self):
+        for name in ("res/drawable-nodpi-v4/ic_launcher_foreground.webp",
+                     "res/drawable-nodpi/ic_launcher_foreground.png",
+                     "res/mipmap-anydpi-v26/ic_launcher.png",
+                     "res/mipmap-anydpi-v26/ic_launcher_background.xml",
+                     "res/values/ic_launcher_background.xml"):
+            with self.subTest(name=name):
+                self.assertEqual(check.problems(make(GOOD + [name])),
+                                 [f"unexpected file in the APK: {name}"])
 
     def test_other_assets_are_refused(self):
         for name in ("assets/setting_previews/x.car", "assets/setting_previews/x.webp",

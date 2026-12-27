@@ -5,6 +5,7 @@
 
 The app is a manifest, its resource table, one dex (the launcher's Java
 classes: its activity, the file picker and the update installer and provider),
+the launcher's adaptive icon (the three files aapt2 links from android-ver/res/),
 the engine library, the setting preview manifest and its PNG media
 (assets/setting_previews/) and the signature. Anything else, or a library
 that is not stored (Android maps it straight from the APK), fails.
@@ -19,6 +20,10 @@ ALLOWED = {
     "classes.dex",
     "lib/arm64-v8a/libc2_android.so",
     "assets/setting_previews.toml",
+    # The launcher's icon, as aapt2 names it in the APK (android-ver/res/).
+    "res/drawable-nodpi-v4/ic_launcher_foreground.png",
+    "res/mipmap-anydpi-v26/ic_launcher.xml",
+    "res/mipmap-anydpi-v26/ic_launcher_round.xml",
 }
 PREVIEW_MEDIA = re.compile(r"assets/setting_previews/[a-z0-9_]+\.png")
 MAX_BYTES = 100 * 1024 * 1024
