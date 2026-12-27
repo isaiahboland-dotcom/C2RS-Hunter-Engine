@@ -19,6 +19,7 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
 - A DHC OS theme API: `[settings.dhc.theme]` in a recipe sets menu colours, edited beside a live viewer on the
   recipe editor's Advanced page.
 - DHC OS hue, touch colour and the terminal switch are kept per instance.
+- Backup clones share no storage with the instance they copy, and a backup refuses a folder inside its own copy.
 
 ### PC game
 
@@ -29,6 +30,9 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
 - Field Guide groups, aquatic selection, and **Allow all dinos to be trophies** (off by default).
 - In the original menu, **OPTIONS** becomes **MORE**, with Survival, Settings and Missions.
 - The game writes a log file in its data folder and keeps the previous run's.
+- **Multi-Trophy Room & Archive** (opt-in): a 100-slot archive beside the single Trophy Room, with swaps between them.
+- The **Advanced DHC OS trophy hub** is laid out like the hunt menu, with per-dinosaur actions.
+- **Setting previews:** an interactive preview and info bubbles beside each setting.
 
 ### Android
 
@@ -38,16 +42,19 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
 - A PC game plays on the original menu board, with a one-time touch advisory.
 - Touch control themes (a sprite sheet in the data folder) and drawn default buttons.
 - The release workflow builds a signed `c2rs-vX.Y.Z-arm64.apk`.
+- Revamped settings switches, with an interactive preview sheet.
 
 ### 3DS
 
 - A **Missions** tab on the title page and a mission status screen on the bottom screen.
 - Two Old 3DS speed-ups behind settings.
+- An opt-in Trophy Archive: a 100-slot archive beside the single Trophy Room, asked once before it turns on.
 
 ### Wii U
 
 - A **Missions** page on the title and a mission status screen on the GamePad.
 - Animal and weapon menus hold 512 slots, matching the 3DS animal limit.
+- Hunts run in Cemu 2.6, and the hunt freeze is fixed. The opt-in Trophy Archive is also here.
 
 ### Multiplayer
 
@@ -71,6 +78,12 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
 - Lua pattern functions have a step budget, and the script sandbox refuses `__gc` and `__close` explicitly.
 - Mod folders no longer follow links that lead outside them; packs built from archives stop at 8 GiB unpacked.
 - PC VR: held 3D guns in the hunt.
+- Two bundled Android Ice Age recipes are removed.
+
+### Localization
+
+- Player-facing text in nine languages: English, Spanish, French, German, Brazilian Portuguese, Indonesian, Italian, Tagalog
+  and Dutch. A key that a language does not translate shows English.
 
 ### Docs
 
