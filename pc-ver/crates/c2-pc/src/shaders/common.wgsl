@@ -426,6 +426,23 @@ fn surface_light(c: vec3<f32>, light: f32, world: vec3<f32>) -> vec3<f32> {
     return surface_light_n(c, light, world, vec3<f32>(0.0));
 }
 
+// Overhauled graphics at dawn and dusk: the sun is low, so ground that faces it
+// is lit more than ground that turns away. The factor is 1 on flat ground
+// (`dot(n, sun) == sun.y`), 1 at night, and fades out as the sun climbs.
+const LOW_SUN_SIDE_K: f32 = 0.35;
+const LOW_SUN_SIDE_TOP: f32 = 0.35;
+
+fn low_sun_side(n: vec3<f32>) -> f32 {
+    let len = length(g.sun.xyz);
+    if (len < 1e-4) {
+        return 1.0;
+    }
+    let sun = g.sun.xyz / len;
+    let up = smoothstep(-0.02, 0.02, sun.y);
+    let low = 1.0 - smoothstep(0.0, LOW_SUN_SIDE_TOP, sun.y);
+    return clamp(1.0 + LOW_SUN_SIDE_K * up * low * (dot(n, sun) - sun.y), 0.0, 1.5);
+}
+
 // `surface_light` with the surface's own outward normal (the ground's); zero
 // takes the triangle's, turned to the light's side so that it does not depend
 // on where it is seen from.
@@ -454,7 +471,10 @@ fn surface_light_n(c: vec3<f32>, light: f32, world: vec3<f32>, smooth_n: vec3<f3
     let falloff = 1.0 - smoothstep(select(1024.0, 2048.0, narrow), select(5120.0, 10240.0, narrow), dist);
     let beam = min(g.torch.w, 1.0) * cone * falloff;
     let shading = light * shadow_light(world, n);
-    let base = shading * g.misc.w;
+    var base = shading * g.misc.w;
+    if (overhauled()) {
+        base *= low_sun_side(n);
+    }
     // Classic: the beam is a floor under the light, over any shading.
     var value = max(base, beam);
     if (overhauled()) {
