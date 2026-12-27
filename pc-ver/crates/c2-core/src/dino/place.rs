@@ -98,12 +98,9 @@ impl Herd {
         let Some(ctype) = self.select_variant(ctype, rng) else {
             return false;
         };
-        // No model, or (dialect data) an AI family not implemented yet.
-        if self
-            .species
-            .get(ctype)
-            .is_some_and(|s| s.ani_time.is_empty() || s.info.ai < 0)
-        {
+        // No model, a placeholder with none on this map, or (dialect data)
+        // an AI family not implemented yet.
+        if self.species.get(ctype).is_some_and(|s| !s.placeable()) {
             return false;
         }
         // A console's memory plan allows no more of this species.
@@ -461,11 +458,7 @@ impl Herd {
         // others. With everything loaded, as on PC, nothing changes.
         // A skin group's owner also counts when only other skins of it are
         // loaded: its spawns draw them.
-        let model = |ct: usize| {
-            self.species
-                .get(ct)
-                .is_some_and(|s| !s.ani_time.is_empty() && s.info.ai >= 0)
-        };
+        let model = |ct: usize| self.species.get(ct).is_some_and(|s| s.placeable());
         let loaded = |ct: usize| {
             let skins = self.species.get(ct).and_then(|s| s.variant.as_ref());
             model(ct) || skins.is_some_and(|v| v.choices.iter().any(|c| c.1 > 0.0 && model(c.0)))
@@ -700,6 +693,9 @@ impl Herd {
                 continue;
             }
             let ctype = self.select_variant(ctype, rng)?;
+            if !self.species.get(ctype).is_some_and(|s| s.placeable()) {
+                return None;
+            }
             self.swim_height(area, ctype, &mut p);
             let mut c = Character {
                 ctype,

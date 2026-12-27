@@ -305,6 +305,17 @@ impl Species {
         self.stock_ai.unwrap_or(self.info.ai)
     }
 
+    /// Whether an animal of this species can be put on a map: it has a
+    /// model, an AI this build runs, and its file is not the placeholder
+    /// (`blank.car`, whose values a map's `overwrite` gives). A placeholder
+    /// that reaches the map unresolved has no model to show, so it is never
+    /// placed: no ghost call, radar dot or hitbox.
+    pub fn placeable(&self) -> bool {
+        !self.ani_time.is_empty()
+            && self.info.ai >= 0
+            && !crate::mee::is_placeholder(&self.info.file)
+    }
+
     /// Logical phase -> model animation (`animIndex`; the identity for
     /// the original's AIs).
     pub fn anims(&self) -> &[usize] {

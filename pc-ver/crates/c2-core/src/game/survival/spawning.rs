@@ -41,7 +41,7 @@ impl Hunt {
         direct: bool,
     ) -> Option<usize> {
         let ctype = self.herd.select_variant(ctype, &mut self.rng)?;
-        let sp = self.herd.species.get(ctype)?;
+        let sp = self.herd.species.get(ctype).filter(|s| s.placeable())?;
         let (hx, hz) = (self.player.x, self.player.z);
         let mut c = Character {
             ctype,

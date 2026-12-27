@@ -301,7 +301,7 @@ fn lends(area: Option<u32>, h: &Hunt, areas: Option<&[u32]>) -> bool {
 }
 
 /// Whether a file name is the placeholder model (`blank.car`), not a model.
-fn is_placeholder(file: &str) -> bool {
+pub(crate) fn is_placeholder(file: &str) -> bool {
     file.trim()
         .trim_matches('\'')
         .to_ascii_lowercase()

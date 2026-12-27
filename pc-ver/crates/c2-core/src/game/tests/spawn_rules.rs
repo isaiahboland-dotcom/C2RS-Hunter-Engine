@@ -49,3 +49,38 @@ fn repeated_names_are_numbered() {
         .collect();
     assert_eq!(names, [Some(0), Some(1), None, None]);
 }
+
+#[test]
+fn a_placeholder_with_no_model_on_the_map_is_never_placed() {
+    let (area, mut h, _) = setup(false);
+    // A dialect game's placeholder file: the shipped `blank.car` has
+    // animations, so only its file says there is no model on this map.
+    h.herd.species[1].info.name = "Stego".into();
+    h.herd.species[1].info.file = "blank.car".into();
+    assert!(!h.herd.species[1].placeable());
+    let (px, pz) = (h.player.x, h.player.z);
+    let (near, before) = ([px, 0.0, pz - 3000.0], h.herd.chars.len());
+    let rules = Rules::parse(b"secret 3 area1 stego\n");
+
+    assert!(!h.herd.spawn(1, near, &mut h.rng, 128), "a spawn");
+    assert_eq!(h.apply_spawn_rules(&area, &rules, "area1"), 0, "a secret");
+    h.add_secondary_one(&area, 1);
+    assert_eq!(
+        h.add_wave_animal(&area, 1, 1, (near[0], near[2]), true),
+        None
+    );
+    assert_eq!(h.herd.chars.len(), before, "no animal was added");
+
+    // Given its model, the same animal is placed by each route.
+    h.herd.species[1].info.file = "stego.car".into();
+    assert!(h.herd.species[1].placeable());
+    assert!(h.herd.spawn(1, near, &mut h.rng, 128), "a spawn");
+    assert_eq!(h.apply_spawn_rules(&area, &rules, "area1"), 3, "a secret");
+    let placed = h.herd.chars.len();
+    h.add_secondary_one(&area, 1);
+    assert!(h.herd.chars.len() > placed, "an ecosystem replacement");
+    assert!(h
+        .add_wave_animal(&area, 1, 1, (near[0], near[2]), true)
+        .is_some());
+    assert!(h.herd.chars.len() > before);
+}
