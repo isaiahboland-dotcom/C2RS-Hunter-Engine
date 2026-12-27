@@ -21,6 +21,7 @@ mod dinos;
 mod effects_view;
 #[cfg(test)]
 mod fingerprint_tests;
+mod frame_stats;
 mod from_pc;
 mod gpu;
 mod hands_edit;

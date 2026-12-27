@@ -19,6 +19,7 @@ use raw_window_handle::{
 use winit::event::TouchPhase;
 use winit::keyboard::KeyCode;
 
+use crate::frame_stats::FrameStats;
 use crate::gpu::{Frame, Gpu, Target};
 use crate::input::Input;
 use crate::pad_cursor::PadCursor;
@@ -216,48 +217,6 @@ impl Running {
         }
         self.frame = Frame::new(&self.gpu, size);
         tracing::info!("frame size {}x{}", size.0, size.1);
-    }
-}
-
-/// Frame times, logged every few seconds (c2rs.log): the phone has no
-/// title bar to show them in.
-#[derive(Default)]
-struct FrameStats {
-    frames: u32,
-    total: f32,
-    worst: f32,
-    /// The game's own work: updating, recording and submitting the frame
-    /// (not waiting for the GPU or the display).
-    cpu: f32,
-    /// Waiting for a swapchain image: long when the GPU sets the pace.
-    wait: f32,
-    /// Handing the frame to the display (Android may hold it here instead).
-    present: f32,
-}
-
-impl FrameStats {
-    const EVERY_S: f32 = 5.0;
-
-    fn cpu(&mut self, t: Duration) {
-        self.cpu += t.as_secs_f32();
-    }
-
-    fn add(&mut self, dt: f32) {
-        self.frames += 1;
-        self.total += dt;
-        self.worst = self.worst.max(dt);
-        if self.total >= Self::EVERY_S {
-            tracing::info!(
-                "frames: {:.1} fps, {:.1} ms average, {:.1} ms worst, {:.1} ms CPU, {:.1} ms acquire, {:.1} ms present",
-                self.frames as f32 / self.total,
-                self.total * 1000.0 / self.frames as f32,
-                self.worst * 1000.0,
-                self.cpu * 1000.0 / self.frames as f32,
-                self.wait * 1000.0 / self.frames as f32,
-                self.present * 1000.0 / self.frames as f32
-            );
-            *self = Self::default();
-        }
     }
 }
 

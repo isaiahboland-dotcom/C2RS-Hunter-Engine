@@ -10,6 +10,7 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{Window, WindowId};
 
+use crate::frame_stats::FrameStats;
 use crate::gpu::{Frame, Gpu, Target};
 use crate::input::Input;
 use crate::pad_cursor::PadCursor;
@@ -33,6 +34,8 @@ struct Running {
     screenshots: Screenshots,
     /// The cursor was freed for a prompt (and is grabbed again after it).
     freed: bool,
+    /// Frame times, logged to `c2rs.log` every few seconds.
+    stats: FrameStats,
 }
 
 /// Captures (or releases) the cursor; returns whether it is now captured.
@@ -142,6 +145,7 @@ impl App {
             save_notice,
             screenshots,
             freed: false,
+            stats: FrameStats::default(),
             pads: {
                 let pads = c2_pad::Pads::new();
                 for name in pads.names() {
@@ -292,6 +296,7 @@ impl ApplicationHandler for App {
                 let now = Instant::now();
                 let dt = (now - r.last).as_secs_f32().min(0.25);
                 r.last = now;
+                r.stats.add(dt);
                 r.input.pad = r.pads.poll().pc_layout();
                 if r.input.pad.active() {
                     r.input.touch_mode = false;
@@ -315,6 +320,8 @@ impl ApplicationHandler for App {
                 let Some(Target::Window { surface, config }) = &r.target else {
                     return;
                 };
+                let updated = now.elapsed();
+                let acquire = Instant::now();
                 let tex = match surface.get_current_texture() {
                     wgpu::CurrentSurfaceTexture::Success(t)
                     | wgpu::CurrentSurfaceTexture::Suboptimal(t) => t,
@@ -324,6 +331,8 @@ impl ApplicationHandler for App {
                     }
                     _ => return,
                 };
+                r.stats.wait += acquire.elapsed().as_secs_f32();
+                let drawing = Instant::now();
                 r.screenshots.take(&r.gpu, r.scene.as_mut(), &r.frame);
                 let view = tex.texture.create_view(&Default::default());
                 let (notice, pointer) = (&mut r.save_notice, &mut r.pad_cursor);
@@ -339,10 +348,13 @@ impl ApplicationHandler for App {
                         pointer.draw(gpu, pass, size);
                     },
                 );
+                r.stats.cpu(updated + drawing.elapsed());
                 if r.scene.wants_exit() {
                     el.exit();
                 }
+                let presenting = Instant::now();
                 r.gpu.queue.present(tex);
+                r.stats.present += presenting.elapsed().as_secs_f32();
                 if let Some(make) = r.scene.next() {
                     match make(&r.gpu) {
                         Ok(scene) => {
