@@ -321,10 +321,15 @@ fn read_android_asset(rel_path: &str) -> Option<Vec<u8>> {
     Some(buf)
 }
 
-/// Decodes PNG or APNG bytes (detected by magic header) into a [`DecodedClip`].
+mod webp;
+
+/// Decodes PNG, APNG or WebP bytes (detected by magic header) into a [`DecodedClip`].
 pub fn decode_media_bytes(bytes: &[u8]) -> Option<DecodedClip> {
     if bytes.starts_with(PNG_MAGIC) {
         return decode_png_or_apng(bytes);
+    }
+    if webp::is_webp(bytes) {
+        return webp::decode(bytes);
     }
     None
 }
