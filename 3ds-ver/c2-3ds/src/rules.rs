@@ -125,10 +125,15 @@ impl Rules {
     pub fn load(vfs: &Vfs) -> Result<Self> {
         // The pack's areas say which maps the install hunts on: an area block
         // of another map lends no model (`ResTxt::hunt_areas`).
-        let areas = vfs.read("C2RS/INFO.TXT").ok().map(|b| {
-            let info = crate::pack_info::PackInfo::parse(&String::from_utf8_lossy(&b));
-            c2_formats::mee::hunt_areas(info.areas)
-        });
+        let areas = vfs
+            .read("C2RS/INFO.TXT")
+            .ok()
+            .map(|b| {
+                let info = crate::pack_info::PackInfo::parse(&String::from_utf8_lossy(&b));
+                c2_formats::mee::hunt_areas(info.areas)
+            })
+            // No area maps listed: the pack's maps are unknown, not none.
+            .filter(|a| !a.is_empty());
         let raw = ResTxt {
             hunt_areas: areas,
             ..parse(vfs, "HUNTDAT/_RES.TXT")?
