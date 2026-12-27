@@ -12,6 +12,8 @@ bundle = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bundle)
 
 NOTES = 'docs/releases/v1.2.3.md'
+MANIFEST = 'assets/setting_previews.toml'
+PREVIEW = 'assets/setting_previews/x.png'
 
 
 class BundleTests(unittest.TestCase):
@@ -20,7 +22,7 @@ class BundleTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         subprocess.run(['git', 'init', '-q', str(self.root)], check=True)
-        for name in (*bundle.DOCS, NOTES, 'recipes/bases/c2-vanilla.toml'):
+        for name in (*bundle.DOCS, NOTES, 'recipes/bases/c2-vanilla.toml', MANIFEST, PREVIEW):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text('synthetic fixture')
@@ -31,7 +33,8 @@ class BundleTests(unittest.TestCase):
         subprocess.run(['git', '-C', str(self.root), 'add', '.'], check=True)
         subprocess.run(['git', '-C', str(self.root), '-c', 'user.name=Test', '-c',
                         'user.email=test@example.invalid', 'commit', '-qm', 'fixture'], check=True)
-        for name in ('source/HUNTDAT/private.CAR', 'recipes/instances/private.toml', 'recipes/private.CAR'):
+        for name in ('source/HUNTDAT/private.CAR', 'recipes/instances/private.toml', 'recipes/private.CAR',
+                     'assets/setting_previews/private.png'):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text('must not distribute')
@@ -61,12 +64,17 @@ class BundleTests(unittest.TestCase):
             self.assertFalse(any('private' in name or 'source/' in name for name in names))
             self.assertIn('recipes/bases/c2-vanilla.toml', names)
             for name in ('README.md', 'LICENSE', 'docs/PLAYING.md', 'docs/RECIPES.md', NOTES,
-                         'THIRD-PARTY-NOTICES.txt'):
+                         'THIRD-PARTY-NOTICES.txt', MANIFEST, PREVIEW):
                 self.assertIn(name, names)
 
     def test_missing_release_notes_fail(self):
         (self.root / NOTES).unlink()
         with self.assertRaisesRegex(ValueError, 'v1.2.3'):
+            self.pack('linux')
+
+    def test_missing_preview_manifest_fails(self):
+        subprocess.run(['git', '-C', str(self.root), 'rm', '-q', '--cached', MANIFEST], check=True)
+        with self.assertRaisesRegex(ValueError, 'setting preview manifest'):
             self.pack('linux')
 
     def test_missing_required_tool_fails(self):

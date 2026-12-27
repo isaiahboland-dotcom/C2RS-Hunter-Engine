@@ -30,7 +30,8 @@ The release app is the launcher (the app's icon) and the game, two activities of
 `io.github.c2rs` (`android-ver/AndroidManifest.xml`). `release-bundles.yml` builds it with
 `android-ver/build-apk.sh` on the pinned Rust and the runner's NDK and JDK, signs it with the
 release key, and uploads `c2rs-vX.Y.Z-arm64.apk`. `tools/check_android_apk.py` refuses an APK
-holding anything but the manifest, resources, one dex, the engine library and a signature
+holding anything but the manifest, resources, one dex, the engine library, the setting preview
+manifest and PNG media (`assets/setting_previews.toml`, `assets/setting_previews/`) and a signature
 (no game or mod data), an unstored library, an unsigned APK or one over 100 MiB.
 
 **The release key is a repository secret, never a file in the tree.** The job needs
@@ -106,7 +107,8 @@ entry as its historical record.
 
 `release-bundles.yml` builds the exact release tag on Windows x64 (static MSVC
 runtime) and Ubuntu 22.04 x64. It includes the launcher, PC/VR engines, cooker,
-builder interfaces, tracked TOML recipes/base hashes, the README, the playing and
+builder interfaces, tracked TOML recipes/base hashes, the tracked setting preview manifest and PNG
+media (`assets/`), the README, the playing and
 platform guides, the notes for the workspace version (the build fails without
 `docs/releases/vX.Y.Z.md`), third-party license notices generated from the
 lockfiles and a SHA-256 manifest. It never copies `source/`, a whole build directory or private
