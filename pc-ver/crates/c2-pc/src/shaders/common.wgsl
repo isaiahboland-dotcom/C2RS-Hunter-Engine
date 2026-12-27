@@ -342,6 +342,27 @@ fn texel(c: vec3<f32>) -> vec3<f32> {
     return grade_texel(c) * g.misc.w;
 }
 
+// Overhauled graphics' flashlight (docs/DECISIONS.md, "Overhauled graphics:
+// the flashlight keeps the shading"). The torch's strength over `daylight`'s
+// dusk/dawn, day and night weights: weak under the sun.
+const TORCH_BY_TIME: vec3<f32> = vec3<f32>(0.6, 0.15, 1.0);
+// The share of the torch's light a fully shaded point takes; the rest follows
+// the baked light and the sun's or moon's shadows.
+const TORCH_FILL: f32 = 0.5;
+// The share a surface seen edge-on takes. Not Lambert's zero: the torch is at
+// the eye, so distant level ground is nearly edge-on to it.
+const TORCH_GRAZING: f32 = 0.6;
+
+// How far the flashlight takes a point from its own light toward full light,
+// at most `beam`. `shading` is the baked light and the shadow (no ambient:
+// the torch lights a dark night); `facing` the cosine between the surface's
+// normal and the way to the torch.
+fn torch_light(beam: f32, shading: f32, facing: f32) -> f32 {
+    let time = dot(g.daylight.xyz, TORCH_BY_TIME);
+    let angle = mix(TORCH_GRAZING, 1.0, clamp(facing, 0.0, 1.0));
+    return beam * time * angle * mix(TORCH_FILL, 1.0, clamp(shading, 0.0, 1.0));
+}
+
 // A camera-mounted light: broad 20-cell (80m) or narrow 40-cell (160m) beam.
 // Depth testing still occludes geometry; no additional shadow-map pass.
 fn surface_light(c: vec3<f32>, light: f32, world: vec3<f32>) -> vec3<f32> {
@@ -375,7 +396,17 @@ fn surface_light_n(c: vec3<f32>, light: f32, world: vec3<f32>, smooth_n: vec3<f3
     let cone = smoothstep(select(0.88, 0.97, narrow), select(0.98, 0.995, narrow), facing);
     let falloff = 1.0 - smoothstep(select(1024.0, 2048.0, narrow), select(5120.0, 10240.0, narrow), dist);
     let beam = min(g.torch.w, 1.0) * cone * falloff;
-    let lit = grade_texel(c) * max(light * shadow_light(world, n) * g.misc.w, beam);
+    let shading = light * shadow_light(world, n);
+    let base = shading * g.misc.w;
+    // Classic: the beam is a floor under the light, over any shading.
+    var value = max(base, beam);
+    if (overhauled()) {
+        // Added over the light there, so what is darker stays darker. Either
+        // side of a leaf faces the torch.
+        let facing = abs(dot(n, offset)) / max(dist, 0.001);
+        value = base + torch_light(beam, shading, facing) * max(1.0 - base, 0.0);
+    }
+    let lit = grade_texel(c) * value;
     if (look_on()) {
         // A script's sun on everything lit.
         return lit * g.lit.xyz;
