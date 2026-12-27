@@ -281,6 +281,46 @@ impl Job {
             .unwrap_or_default()
     }
 
+    /// A job still running, with `lines` in its log and no steps run.
+    #[cfg(test)]
+    pub(crate) fn with_log(title: &str, lines: &[&str]) -> Self {
+        let job = Job {
+            title: title.into(),
+            serial: 0,
+            state: Arc::default(),
+        };
+        for line in lines {
+            job.log(*line);
+        }
+        job
+    }
+
+    /// Runs `f` on the log without copying it (for views drawn every frame).
+    pub fn with_lines<R>(&self, f: impl FnOnce(&[String]) -> R) -> R {
+        match self.state.lock() {
+            Ok(s) => f(&s.lines),
+            Err(_) => f(&[]),
+        }
+    }
+
+    /// Logs every line of a child's output pipes until they all close.
+    fn capture(&self, pipes: Vec<Box<dyn Read + Send>>) {
+        let readers: Vec<_> = pipes
+            .into_iter()
+            .map(|r| {
+                let j = self.clone();
+                std::thread::spawn(move || {
+                    for line in BufReader::new(r).lines().map_while(Result::ok) {
+                        j.log(line);
+                    }
+                })
+            })
+            .collect();
+        for r in readers {
+            let _ = r.join();
+        }
+    }
+
     /// `None` while running, then whether every step worked.
     pub fn result(&self) -> Option<bool> {
         self.state.lock().ok().and_then(|s| s.ok)
@@ -296,7 +336,7 @@ impl Job {
                     .stderr(Stdio::piped())
                     .spawn()
                     .map_err(|e| format!("{}: {e}", program.display()))?;
-                let readers: Vec<_> = [
+                let pipes = [
                     child
                         .stdout
                         .take()
@@ -305,21 +345,8 @@ impl Job {
                         .stderr
                         .take()
                         .map(|e| Box::new(e) as Box<dyn Read + Send>),
-                ]
-                .into_iter()
-                .flatten()
-                .map(|r| {
-                    let j = self.clone();
-                    std::thread::spawn(move || {
-                        for line in BufReader::new(r).lines().map_while(Result::ok) {
-                            j.log(line);
-                        }
-                    })
-                })
-                .collect();
-                for r in readers {
-                    let _ = r.join();
-                }
+                ];
+                self.capture(pipes.into_iter().flatten().collect());
                 let status = child.wait().map_err(|e| e.to_string())?;
                 if status.success() {
                     Ok(())
@@ -331,20 +358,26 @@ impl Job {
                 self.log(format!("> {} {}", program.display(), args.join(" ")));
                 let mut child = Command::new(&program)
                     .args(&args)
+                    .stdout(Stdio::piped())
                     .stderr(Stdio::piped())
                     .spawn()
                     .map_err(|e| format!("{}: {e}", program.display()))?;
                 self.log("Started.");
                 // This worker waits; the UI stays responsive. Holding the job
                 // prevents an import/rebuild from replacing data the game uses.
-                if let Some(err) = child.stderr.take() {
-                    for line in BufReader::new(err).lines().map_while(Result::ok) {
-                        // Case-insensitive: wgpu's abort line reads "wgpu error:".
-                        if line.to_ascii_lowercase().contains("error") {
-                            self.log(line);
-                        }
-                    }
-                }
+                // The whole output is kept, as the game also writes it to its
+                // `logs/c2rs.log`.
+                let pipes = [
+                    child
+                        .stdout
+                        .take()
+                        .map(|o| Box::new(o) as Box<dyn Read + Send>),
+                    child
+                        .stderr
+                        .take()
+                        .map(|e| Box::new(e) as Box<dyn Read + Send>),
+                ];
+                self.capture(pipes.into_iter().flatten().collect());
                 let status = child.wait().map_err(|e| e.to_string())?;
                 if status.success() {
                     Ok(())
@@ -536,6 +569,27 @@ mod tests {
     use super::*;
     use crate::publish::tests::Temp;
     use std::io::Write;
+
+    /// A launched game's whole output reaches the log, stdout and stderr alike,
+    /// not only the lines that mention an error.
+    #[cfg(unix)]
+    #[test]
+    fn a_launched_game_logs_all_of_its_output() {
+        let job = Job {
+            title: "test".into(),
+            serial: 0,
+            state: Arc::default(),
+        };
+        job.run(Step::Launch {
+            program: "sh".into(),
+            args: vec!["-c".into(), "echo one; echo two >&2; echo three".into()],
+        })
+        .unwrap();
+        let lines = job.lines();
+        for want in ["one", "two", "three"] {
+            assert!(lines.iter().any(|l| l == want), "{want} missing: {lines:?}");
+        }
+    }
 
     /// Another game (owner request 2026-12-17) runs in its own folder with
     /// its environment, and a failing one leaves its last lines in the log.
