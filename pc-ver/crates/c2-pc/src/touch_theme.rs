@@ -383,7 +383,8 @@ mod tests {
 
     #[test]
     fn choice_reads_instance_then_global_default() {
-        let root = std::env::temp_dir().join(format!("c2-tt-root-{}", std::process::id()));
+        let root =
+            crate::test_support::scratch_root().join(format!("c2-tt-root-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         for id in ["one", "two"] {
             ct::template::write_template(&root.join(id)).unwrap();

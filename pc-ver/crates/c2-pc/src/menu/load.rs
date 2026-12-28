@@ -494,7 +494,8 @@ mod gate_tests {
 
     impl Scratch {
         fn new(name: &str) -> Self {
-            let d = std::env::temp_dir().join(format!("c2-gate-{}-{name}", std::process::id()));
+            let d = crate::test_support::scratch_root()
+                .join(format!("c2-gate-{}-{name}", std::process::id()));
             let _ = std::fs::remove_dir_all(&d);
             std::fs::create_dir_all(&d).expect("scratch");
             Self(d)

@@ -47,7 +47,8 @@ fn locks_hold_for_a_hunt_that_never_loaded_the_menu() {
 /// trophies, with the option on.
 #[test]
 fn only_a_hunt_that_keeps_trophies_uses_the_archive() {
-    let data = std::env::temp_dir().join(format!("c2-overflow-flag-{}", std::process::id()));
+    let data = crate::test_support::scratch_root()
+        .join(format!("c2-overflow-flag-{}", std::process::id()));
     std::fs::create_dir_all(&data).expect("scratch folder");
     crate::save::isolate_thread(data.clone());
     let on = PcSettings::parse("multi_trophy_room = 1\n");

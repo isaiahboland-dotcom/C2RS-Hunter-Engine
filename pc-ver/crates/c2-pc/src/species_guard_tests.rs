@@ -120,7 +120,7 @@ impl Drop for Fixture {
 /// renames it) whose area-1 context only changes its model.
 #[test]
 fn the_cooked_base_is_the_written_top_level_identity_not_a_context_or_a_rename() {
-    let root = std::env::temp_dir().join(format!("c2-guard-{}", std::process::id()));
+    let root = crate::test_support::scratch_root().join(format!("c2-guard-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let fx = Fixture { root: root.clone() };
     let (base, game, out) = (root.join("base"), root.join("game-a"), root.join("out"));

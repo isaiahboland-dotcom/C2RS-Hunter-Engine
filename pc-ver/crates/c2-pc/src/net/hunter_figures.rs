@@ -833,7 +833,7 @@ mod tests {
 
     #[test]
     fn a_missing_install_keeps_the_marker() {
-        let dir = std::env::temp_dir().join("c2-hunter-figures-missing");
+        let dir = crate::test_support::scratch_root().join("c2-hunter-figures-missing");
         assert!(HunterFigures::load(&dir, &Default::default()).is_none());
         assert!(HunterFigures::load_local_legs(&dir, &Default::default()).is_none());
     }

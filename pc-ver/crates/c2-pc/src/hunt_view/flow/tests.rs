@@ -75,7 +75,8 @@ impl Dir {
     pub fn new(name: &str) -> Self {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!("c2-flow-{name}-{n}-{}", std::process::id()));
+        let dir = crate::test_support::scratch_root()
+            .join(format!("c2-flow-{name}-{n}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("scratch folder");
         Dir(dir, Queue::default())

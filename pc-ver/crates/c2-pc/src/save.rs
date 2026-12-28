@@ -328,7 +328,8 @@ mod tests {
 
     /// An empty folder of this test's own.
     fn scratch(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("c2-save-{name}-{}", std::process::id()));
+        let dir = crate::test_support::scratch_root()
+            .join(format!("c2-save-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("scratch folder");
         dir

@@ -758,7 +758,8 @@ mod tests {
 
     #[test]
     fn an_unreadable_settings_file_is_kept_not_overwritten() {
-        let dir = std::env::temp_dir().join(format!("c2rs-cfg-{}", std::process::id()));
+        let dir =
+            crate::test_support::scratch_root().join(format!("c2rs-cfg-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("c2rs.cfg");
         // Missing and readable files may be written over.

@@ -478,7 +478,7 @@ mod radar_lock_tests {
 
     /// A `HUNTDAT` folder holding `rules` as `_RULES.TXT`.
     pub(super) fn huntdat(name: &str, rules: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir()
+        let dir = crate::test_support::scratch_root()
             .join(format!("c2rs-radar-lock-{name}-{}", std::process::id()))
             .join("HUNTDAT");
         std::fs::create_dir_all(&dir).expect("temp dir");

@@ -12,7 +12,8 @@ struct Dir(PathBuf);
 
 impl Dir {
     fn new(name: &str) -> Self {
-        let dir = std::env::temp_dir().join(format!("c2-pending-{name}-{}", std::process::id()));
+        let dir = crate::test_support::scratch_root()
+            .join(format!("c2-pending-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("scratch folder");
         Dir(dir)

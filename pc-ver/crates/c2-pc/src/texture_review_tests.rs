@@ -7,7 +7,8 @@ use c2_formats::{
 #[test]
 #[ignore = "requires an available wgpu adapter"]
 fn shared_texture_key_only_cuts_flagged_faces() -> anyhow::Result<()> {
-    let root = std::env::temp_dir().join(format!("c2-cutout-{}", std::process::id()));
+    let root =
+        crate::test_support::scratch_root().join(format!("c2-cutout-{}", std::process::id()));
     std::fs::create_dir_all(root.join("models"))?;
     let mut mesh = Mesh::default();
     // Three equal triangles in the Y/Z plane: black solid, black cutout,

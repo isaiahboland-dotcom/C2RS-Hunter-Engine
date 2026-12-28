@@ -116,7 +116,8 @@ mod tests {
     fn preserved_pack_loads_both_models_and_resolves_map_rules() {
         use c2_formats::car::{self, Animation, Car};
         use c2_mods::{build_with, load_mod, materialize, vanilla, BuildOptions};
-        let root = std::env::temp_dir().join(format!("c2-pc-variant-load-{}", std::process::id()));
+        let root = crate::test_support::scratch_root()
+            .join(format!("c2-pc-variant-load-{}", std::process::id()));
         let write = |file: &str, bytes: &[u8]| {
             let path = root.join(file);
             std::fs::create_dir_all(path.parent().expect("parent")).expect("mkdir");
