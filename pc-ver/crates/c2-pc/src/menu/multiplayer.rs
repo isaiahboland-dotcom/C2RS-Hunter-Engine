@@ -541,6 +541,9 @@ impl Menu {
             session.set_extraction((&plan).into());
         }
         self.mp.pending_session = Some(session);
+        // These bits are places in the session's species list, not AI numbers:
+        // bit 0 keeps the placement from reading them as picked ambients.
+        targets.set(0);
         let observer = self.mp.session.is_none() && !session_can_play(&self.mp.pending_session);
         self.start(map, time, targets, weapons, false, observer);
     }

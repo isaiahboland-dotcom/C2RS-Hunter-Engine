@@ -131,6 +131,8 @@ impl FieldGuide {
                 .animals
                 .iter()
                 .take(shown)
+                // The guide has wildlife of its own, under its own heading.
+                .filter(|a| !matches!(a.pick, crate::install::Pick::Roamer(r) if r.wild))
                 .map(|a| Item {
                     key: a.key.clone(),
                     ..Item::new(&a.name, a.price)

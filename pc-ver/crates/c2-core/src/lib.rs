@@ -45,6 +45,13 @@ pub mod load;
     feature = "portable-load",
     all(test, feature = "portable-hunt")
 ))]
+pub mod all_huntable;
+// As `all_huntable`.
+#[cfg(any(
+    feature = "std",
+    feature = "portable-load",
+    all(test, feature = "portable-hunt")
+))]
 pub mod mee;
 pub mod model;
 pub mod player;

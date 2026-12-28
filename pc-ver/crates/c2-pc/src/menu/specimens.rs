@@ -66,6 +66,9 @@ pub(super) struct Sources<'a> {
     pub(super) dialect: Option<&'a ResTxt>,
     /// The menu's own animals (the roaming add-ons follow).
     pub(super) menu_animals: usize,
+    /// The first of the wildlife "All dinos huntable" adds, after those. The
+    /// Field Guide keeps it as wildlife, whatever the setting.
+    pub(super) wildlife_from: usize,
     pub(super) scores: &'a [Option<f32>],
     /// Per huntable, the areas it spawns on when picked (dialect games).
     pub(super) homes: Option<&'a [Vec<usize>]>,
@@ -84,6 +87,7 @@ impl Specimens {
             menu,
             dialect,
             menu_animals,
+            wildlife_from,
             scores,
             homes,
             areas,
@@ -175,6 +179,8 @@ impl Specimens {
             // A roaming add-on is at home where it roams.
             let homes = match homes {
                 Some(hs) if k < menu_animals => hs.get(k).cloned(),
+                // Wildlife is given its areas below.
+                Some(_) if k >= wildlife_from => None,
                 Some(_) => appears.get(k).cloned(),
                 None => None,
             };
@@ -270,7 +276,7 @@ impl Specimens {
                     .position(|f| f.name.trim().eq_ignore_ascii_case(n))
                 {
                     Some(k) => {
-                        let aquatic = k >= menu_animals
+                        let aquatic = (menu_animals..wildlife_from).contains(&k)
                             && menu
                                 .huntables
                                 .get(k)
@@ -304,13 +310,27 @@ impl Specimens {
             let name = w.name.trim();
             let known = facts
                 .iter()
+                .take(wildlife_from)
                 .any(|f| f.name.trim().eq_ignore_ascii_case(name))
                 || unlisted.iter().any(|u| u.0.eq_ignore_ascii_case(name));
             if known {
                 continue;
             }
-            extra.push(name.to_string());
-            unlisted.push((name.to_string(), w.areas, listed + extra.len() - 1, w.kind));
+            // Wildlife the hunt list has keeps its own item there.
+            let row = facts
+                .iter()
+                .position(|f| f.name.trim().eq_ignore_ascii_case(name));
+            let item = match row {
+                Some(k) => {
+                    facts[k].appears = w.areas.clone();
+                    k
+                }
+                None => {
+                    extra.push(name.to_string());
+                    listed + extra.len() - 1
+                }
+            };
+            unlisted.push((name.to_string(), w.areas, item, w.kind));
         }
         // An active registry's species with no file of their own (Genesis's
         // secondary roster: no menu entry, not a roamer): files once found,
@@ -322,6 +342,7 @@ impl Specimens {
                 };
                 let known = facts
                     .iter()
+                    .take(wildlife_from)
                     .any(|f| f.name.trim().eq_ignore_ascii_case(name))
                     || unlisted.iter().any(|u| u.0.eq_ignore_ascii_case(name));
                 if known {
@@ -337,8 +358,14 @@ impl Specimens {
                         .unwrap_or(Find::Ambient),
                     None => Find::Secret,
                 };
-                extra.push(name.to_string());
-                unlisted.push((name.to_string(), Vec::new(), listed + extra.len() - 1, kind));
+                let row = facts
+                    .iter()
+                    .position(|f| f.name.trim().eq_ignore_ascii_case(name));
+                let item = row.unwrap_or_else(|| {
+                    extra.push(name.to_string());
+                    listed + extra.len() - 1
+                });
+                unlisted.push((name.to_string(), Vec::new(), item, kind));
             }
         }
         for name in &extra {

@@ -2504,7 +2504,7 @@ shadows_desc = "Bayangan di bawah tiap hewan seperti di PC. Bisa memengaruhi per
 # width limit
 secret_radar_desc = "Aktif: hewan buruan tak bertanda dan yang disembunyikan mod tampil biru. Mati: radar asli."
 # Shown on: Wii U
-all_huntable_desc = "Hewan tambahan yang hanya berkeliaran di petanya sendiri juga muncul di daftar."
+all_huntable_desc = "Semua hewan dalam game ada di daftar, termasuk satwa latar. Hanya pemburu liar yang tidak ada."
 # Shown on: Wii U
 # width limit
 hint = "A: ubah   Kiri/Kanan: kec. lari   B: kembali (setelan disimpan)"

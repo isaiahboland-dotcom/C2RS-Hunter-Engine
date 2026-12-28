@@ -77,7 +77,7 @@ use layout::*;
 pub use options::RESOLUTION;
 use options::*;
 use roster::*;
-pub use roster::{dialect_res, install_hunt_areas, menu_data, roamer_slots};
+pub use roster::{dialect_res, install_hunt_areas, menu_data, pickable_slots, roamer_slots};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Screen {
@@ -291,6 +291,8 @@ pub struct Menu {
     pc: PcSettings,
     /// The menu's own animals; the roaming add-ons follow them.
     menu_animals: usize,
+    /// What the animal list's rows are.
+    animals: load_lists::AnimalRows,
     observe_text: Vec<String>,
     areas: Vec<PathBuf>,
     players: Vec<Save>,

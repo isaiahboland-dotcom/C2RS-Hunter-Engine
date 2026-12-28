@@ -2504,7 +2504,7 @@ shadows_desc = "Ombre sous chaque animal, comme sur PC. Peut ralentir les gros m
 # width limit
 secret_radar_desc = "On: animaux chassables non marqués et cibles masquées par le mod en bleu. Off: radar d'origine."
 # Shown on: Wii U
-all_huntable_desc = "Les animaux ajoutés propres à leurs cartes apparaissent aussi dans la liste."
+all_huntable_desc = "Tous les animaux du jeu sont dans la liste, même la faune d'ambiance. Seul le braconnier en est exclu."
 # Shown on: Wii U
 # width limit
 hint = "A: changer   Gauche/Droite: vitesse   B: retour (sauvegarde auto)"

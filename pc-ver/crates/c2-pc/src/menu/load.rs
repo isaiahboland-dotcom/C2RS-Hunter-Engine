@@ -330,6 +330,7 @@ impl Menu {
             fog_text: lists.fog_text,
             pc: hunt.as_ref().map_or_else(PcSettings::load, |(_, pc)| *pc),
             menu_animals: lists.menu_animals,
+            animals: lists.animals,
             observe_text: lists.observe_text,
             areas: lists.areas,
             players,
@@ -406,8 +407,10 @@ impl Menu {
             .collect()
     }
 
-    /// The animal list by "All dinos huntable": off, the roaming add-ons
-    /// aren't listed (or picked); they roam their own maps only.
+    /// The animal list by "All dinos huntable": off, the roaming add-ons and
+    /// the wildlife aren't listed (or picked); they roam their own maps only.
+    /// On, every animal is listed but the poacher and what the instance
+    /// itself keeps off the menu (`hide`, a Field Guide class of Other).
     pub(super) fn offer_animals(&mut self) {
         // The settings over a hunt have no lists.
         if self.settings_only {
@@ -434,9 +437,11 @@ impl Menu {
         let blocked = if all {
             Vec::new()
         } else {
-            classed(&[GuideClass::WaterAmbient])
+            classed(&[GuideClass::WaterAmbient, GuideClass::Ambient])
         };
-        let never = classed(&[GuideClass::Ambient, GuideClass::Other]);
+        let mut never = classed(&[GuideClass::Other]);
+        never.extend(self.animals.poachers.iter().cloned());
+        let wildlife = self.animals.wildlife_from;
         let no_model = self.unhuntable_slots(first);
         if let Some(c) = self.columns.get_mut(1) {
             let names = c.names.clone();
@@ -444,7 +449,7 @@ impl Menu {
                 &c.names,
                 first,
                 all,
-                |i| rules.offers(&names, i),
+                |i| i < wildlife && rules.offers(&names, i),
                 &blocked,
                 &never,
             );

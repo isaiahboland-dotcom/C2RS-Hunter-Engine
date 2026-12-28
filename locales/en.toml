@@ -2522,7 +2522,7 @@ shadows_desc = "A shadow under each animal, as on the PC. Can cause performance 
 # width limit
 secret_radar_desc = "On: huntable animals nothing marks, and picked ones the mod hides, show blue. Off: the original's radar."
 # Shown on: Wii U
-all_huntable_desc = "Add-ons that only roam their own maps are in the animal list too."
+all_huntable_desc = "Every animal in the game is in the animal list, ambient wildlife too. Only the poacher is left out."
 # Shown on: Wii U
 # width limit
 hint = "A: change   Left/Right: run speed   B: back (settings are saved)"

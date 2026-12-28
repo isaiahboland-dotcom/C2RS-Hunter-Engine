@@ -2,12 +2,12 @@
 
 use super::*;
 
-/// The animals the hunt menu lists: its own (`..first`), the roaming
-/// add-ons with "All dinos huntable" on, and those `offered` (aquatics the
-/// instance lists). A name in `blocked` (a Field Guide class of Water
-/// ambient) is listed only with "All dinos huntable"; a name in `never`
-/// (a class of Ambient or Other) is never listed. Filtering never changes
-/// an entry's hunt bit or picture number.
+/// The animals the hunt menu lists: its own (`..first`), those `offered`
+/// (aquatics the instance lists), and with "All dinos huntable" on every
+/// other one: the roaming add-ons and the wildlife. A name in `blocked` (a
+/// Field Guide class of Ambient or Water ambient) is listed only with it; a
+/// name in `never` (the poacher, a class of Other) is never listed.
+/// Filtering never changes an entry's hunt bit or picture number.
 pub(super) fn animal_order(
     names: &[String],
     first: usize,
@@ -95,6 +95,44 @@ pub fn dialect_res(huntdat: &Path) -> Option<ResTxt> {
 pub fn roamer_slots(huntdat: &Path, res: &ResTxt) -> Vec<(usize, usize)> {
     let first = menu_data(huntdat).map_or(0, |m| m.huntables.len());
     c2_core::mee::roamers(res, first)
+}
+
+/// The (character, slot) of every animal picked by a slot past the menu's
+/// own: the roaming add-ons, then the wildlife "All dinos huntable" adds.
+pub fn pickable_slots(huntdat: &Path, res: &ResTxt) -> Vec<(usize, usize)> {
+    let first = menu_data(huntdat).map_or(0, |m| m.huntables.len());
+    c2_core::all_huntable::pickable(res, first)
+}
+
+/// The menu's entry for wildlife `w`, with its model. A Modder's Edition
+/// game's comes from `res`, resolved for no map in particular (`resolved`);
+/// an original game's from `data`. The data prices only the menu's own
+/// animals, so its permit is free, as a roaming add-on's with no menu animal
+/// of its AI is.
+pub(super) fn wildlife_item(
+    w: c2_core::all_huntable::Wildlife,
+    data: &[c2_formats::res_txt::CharacterDef],
+) -> Option<(c2_formats::menu_txt::MenuItem, Option<String>)> {
+    let d = data.get(w.char)?;
+    let item = c2_formats::menu_txt::MenuItem {
+        name: d.name.as_deref().unwrap_or_default().trim().to_string(),
+        price: 0,
+        ai: d.ai.unwrap_or(0),
+        pic: None,
+        mass: d.mass.unwrap_or(0.0),
+        length: d.length.unwrap_or(0.0),
+    };
+    Some((item, d.file.clone()))
+}
+
+/// The hunt's targets for the `picked` rows of the animal list, whose target
+/// bits are `bits`: 10 + slot, or an original game's ambient's AI number
+/// (`c2_core::all_huntable`).
+pub(super) fn hunt_targets(bits: &[usize], picked: &Bits) -> Bits {
+    picked
+        .iter()
+        .map(|row| bits.get(row).copied().unwrap_or(row + 10))
+        .collect()
 }
 
 /// Each huntable's `basescore`: its `_RES.TXT` entry (an active species
@@ -424,20 +462,103 @@ mod roster_tests {
     }
 
     #[test]
-    fn an_ambient_or_other_class_is_never_listed() {
-        let names: Vec<_> = ["Rex", "Raptor", "Moschops", "Poacher", "Ichth"]
+    fn an_ambient_class_needs_the_setting_and_an_other_class_is_never_listed() {
+        let names: Vec<_> = ["Rex", "Raptor", "Moschops", "Avatar"]
             .into_iter()
             .map(str::to_string)
             .collect();
-        let never = ["raptor".to_string(), "poacher".to_string()];
-        let water = ["moschops".to_string()];
-        let offered = |i: usize| i == 2;
-        for all in [false, true] {
-            let got = animal_order(&names, 4, all, offered, &water, &never);
-            assert!(!got.contains(&1) && !got.contains(&3), "all={all}: {got:?}");
-            assert!(got.contains(&0), "a huntable is listed");
-            // Water ambient: hidden without "All dinos huntable", listed with.
-            assert_eq!(got.contains(&2), all, "all={all}");
+        let never = ["avatar".to_string()];
+        let ambient = ["raptor".to_string(), "moschops".to_string()];
+        let none = |_: usize| false;
+        assert_eq!(animal_order(&names, 4, false, none, &ambient, &never), [0]);
+        assert_eq!(
+            animal_order(&names, 4, true, none, &[], &never),
+            [0, 1, 2],
+            "every animal but the one classed Other"
+        );
+    }
+
+    /// What "All dinos huntable" lists of a game's `_RES.TXT`, as the menu
+    /// builds it: the names, each with its hunt target bit.
+    #[allow(clippy::expect_used)]
+    fn listed(text: &str, all: bool) -> Vec<(String, usize)> {
+        let res = ResTxt::parse(text).expect("synthetic roster");
+        let mut menu = c2_formats::menu_txt::MenuData::from_res(&res);
+        let first = menu.huntables.len();
+        let dialect = c2_formats::mee::is_dialect(&res).then_some(&res);
+        let data = res.to_data();
+        let mut bits: Vec<usize> = (0..first).map(|k| k + 10).collect();
+        for w in c2_core::all_huntable::wildlife(dialect, &data, first) {
+            let (item, _) = super::wildlife_item(w, &data.characters).expect("its entry");
+            menu.huntables.push(item);
+            bits.push(w.target);
         }
+        let names: Vec<String> = menu.huntables.iter().map(|h| h.name.clone()).collect();
+        let poachers = c2_core::all_huntable::poacher_names(&data.characters);
+        animal_order(&names, first, all, |_| false, &[], &poachers)
+            .into_iter()
+            .map(|row| {
+                let targets = super::hunt_targets(&bits, &super::Bits::bit(row));
+                let targets: Vec<usize> = targets.iter().collect();
+                assert_eq!(targets.len(), 1);
+                (names[row].clone(), targets[0])
+            })
+            .collect()
+    }
+
+    fn entry(name: &str, file: &str, ai: i32, extra: &str) -> String {
+        format!("{{\n name = '{name}'\n file = '{file}'\n ai = {ai}\n{extra}\n}}\n")
+    }
+
+    fn named(list: &[(&str, usize)]) -> Vec<(String, usize)> {
+        list.iter().map(|&(n, b)| (n.to_string(), b)).collect()
+    }
+
+    #[test]
+    fn all_dinos_huntable_lists_every_animal_but_the_poacher() {
+        // An original game, with the poacher once as an ambient and once as
+        // a huntable, which the menu's own list takes in by its AI.
+        let game = |poacher_ai: i32| {
+            format!(
+                "characters {{\n{}{}{}{}{}{}}}\n",
+                entry("Hunter", "hunter1.car", 0, ""),
+                entry("Moschops", "mosh.car", 1, ""),
+                entry("Brachiosaurus", "brachi1.car", 6, ""),
+                entry("Parasaurolophus", "par2.car", 10, ""),
+                entry("Ankylosaurus", "ankylo1.car", 11, ""),
+                entry("Poacher", "poacher.car", poacher_ai, ""),
+            )
+        };
+        let own = [("Parasaurolophus", 10), ("Ankylosaurus", 11)];
+        let every = [&own[..], &[("Moschops", 1), ("Brachiosaurus", 6)]].concat();
+        for poacher_ai in [5, 8, 12] {
+            let text = game(poacher_ai);
+            assert_eq!(listed(&text, false), named(&own), "AI {poacher_ai}");
+            assert_eq!(listed(&text, true), named(&every), "AI {poacher_ai}");
+        }
+    }
+
+    #[test]
+    fn a_dialect_games_ambient_is_picked_by_a_slot_after_the_menus() {
+        let text = format!(
+            "characters {{\n{}{}{}{}}}\n",
+            entry("Hunter", "hunter.car", 0, ""),
+            entry("Moschops", "mosh.car", 1, " walkAnim = 1"),
+            entry("Raptor", "raptor.car", 13, " callNo = 0\n walkAnim = 1"),
+            entry("Poacher", "poacher_a.car", 8, " walkAnim = 1"),
+        );
+        assert_eq!(listed(&text, false), named(&[("Raptor", 10)]));
+        assert_eq!(
+            listed(&text, true),
+            named(&[("Raptor", 10), ("Moschops", 11)])
+        );
+    }
+
+    #[test]
+    fn picked_rows_become_their_own_target_bits() {
+        let bits = [10, 11, 1];
+        let picked: super::Bits = [0, 2].into_iter().collect();
+        let got: Vec<usize> = super::hunt_targets(&bits, &picked).iter().collect();
+        assert_eq!(got, [1, 10]);
     }
 }

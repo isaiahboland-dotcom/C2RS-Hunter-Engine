@@ -1,4 +1,5 @@
 use super::*;
+use c2_formats::bits::Bits;
 use c2_formats::car::{Animation, Car};
 
 fn variant_herd(probabilities: [f64; 2]) -> Herd {
@@ -1008,6 +1009,38 @@ fn hunting_trex_targets_and_kills_closer_hunter_in_others() {
             ..
         }
     )));
+}
+
+/// "All dinos huntable": a picked ambient comes with the main population,
+/// even where the small ambient animals are off (the 3DS's setting).
+#[test]
+fn a_picked_ambient_is_placed_as_a_target() {
+    let area = Area::flat(10);
+    let mut all = vec![species(ai::HUNTER, 10), species(ai::MOSH, 10)];
+    all.extend((0..7).map(|k| species(ai::PARA + k, 10)));
+    let place = |targets: Bits| {
+        let mut herd = Herd {
+            species: all.clone(),
+            ..Default::default()
+        };
+        let opts = PlaceOptions {
+            density: 128,
+            opt_agres: 128,
+            targets,
+            max_ambient: Some(0),
+        };
+        let mid = 512.0 * 256.0;
+        herd.place(&area, (mid, mid), &mut MsRand::new(42), opts);
+        let ais: Vec<i32> = herd.chars.iter().map(|c| c.ai).collect();
+        ais
+    };
+    let count = |ais: &[i32]| ais.iter().filter(|&&a| a == ai::MOSH).count();
+    let picked = place(Bits::bit(ai::MOSH as usize));
+    // The first four are the original's random mix.
+    assert_eq!(count(&picked), picked.len() - 4);
+    assert_eq!(count(&place(Bits::NONE)), 0);
+    // A survival's mask of everything places as before.
+    assert_eq!(place(Bits::ALL), place(Bits::ALL.down(10).up(10)));
 }
 
 #[test]

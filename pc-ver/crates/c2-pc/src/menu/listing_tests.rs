@@ -23,6 +23,10 @@ fn game(root: &Path) -> PathBuf {
     for i in 0..20 {
         characters += &animal(&format!("Filler {i:02}"), 13 + i, 100 + i as i32);
     }
+    // Neither is on the menu unless "All dinos huntable" is on; the poacher
+    // not even then.
+    characters += "{\n name = 'Moschops'\n file = 'mosh.car'\n ai = 1\n}\n";
+    characters += "{\n name = 'Poacher'\n file = 'poacher.car'\n ai = 5\n}\n";
     let res = format!(
         "weapons {{\n{{\n name = 'Pistol'\n price = 10\n}}\n{{\n name = 'Shotgun'\n price = 40\n}}\n\
          {{\n name = 'Rifle'\n price = 60\n}}\n}}\ncharacters {{\n{characters}}}\n\
@@ -98,6 +102,7 @@ fn child(root: &Path) -> anyhow::Result<()> {
     leftovers(&mut m);
     mobile_layout(&mut m, &gpu);
     terminal(&mut m);
+    all_huntable(&mut m);
     Ok(())
 }
 
@@ -273,6 +278,31 @@ fn terminal(m: &mut Menu) {
     out.clear();
     m.draw_terminal(&mut out);
     assert!(!out.is_empty());
+}
+
+/// "All dinos huntable" on: the ambient joins both menus, last of the
+/// menu's rows, and is hunted by its AI bit. Off again, it is dropped.
+fn all_huntable(m: &mut Menu) {
+    const MOSCHOPS: usize = 23;
+    m.pc.dhc_terminal = 0;
+    m.pc.all_huntable = 1;
+    m.offer_animals();
+    fresh(m, 10_000, 1);
+    let listed = m.listed(1);
+    assert_eq!(listed.len(), 24, "every animal but the poacher");
+    assert!(listed.contains(&MOSCHOPS));
+    assert_eq!(m.columns[1].names[MOSCHOPS], "Moschops");
+    let v = m.build_terminal(false);
+    assert_eq!(v.term.listed(c2_core::dhc::Tab::Targets).len(), 24);
+    m.pick(1, MOSCHOPS);
+    assert_eq!(m.choice.dinos, Bits::bit(MOSCHOPS));
+    m.launch_hunt();
+    let launch = m.launch.take();
+    assert_eq!(launch.map(|l| l.targets), Some(Bits::bit(1)));
+    m.pc.all_huntable = 0;
+    m.offer_animals();
+    assert!(!m.listed(1).contains(&MOSCHOPS));
+    assert!(!m.choice.dinos.has(MOSCHOPS));
 }
 
 const WIDE_CHILD: &str = "C2_TEST_MENU_WIDE_WEAPONS";

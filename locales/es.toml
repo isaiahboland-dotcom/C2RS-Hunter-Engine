@@ -2504,7 +2504,7 @@ shadows_desc = "Sombra bajo cada animal, como en PC. Puede afectar el rendimient
 # width limit
 secret_radar_desc = "On: animales sin marcar y ocultos del mod salen en azul. Off: radar original."
 # Shown on: Wii U
-all_huntable_desc = "Los complementos que solo aparecen en sus propios mapas también salen en la lista."
+all_huntable_desc = "Todos los animales del juego salen en la lista, también la fauna ambiental. Solo falta el furtivo."
 # Shown on: Wii U
 # width limit
 hint = "A: cambiar   Izq/Der: velocidad   B: volver (se guarda)"

@@ -2504,7 +2504,7 @@ shadows_desc = "Sombra sob cada animal, como no PC. Pode reduzir desempenho em m
 # width limit
 secret_radar_desc = "Lig.: animais sem marca ou ocultos pelo mod ficam azuis. Desl.: radar original."
 # Shown on: Wii U
-all_huntable_desc = "Extras que só vagam em seus próprios mapas também aparecem na lista de animais."
+all_huntable_desc = "Todos os animais do jogo aparecem na lista, até a fauna ambiente. Só o caçador ilegal fica de fora."
 # Shown on: Wii U
 # width limit
 hint = "A: alterar   Esq./Dir.: vel. corrida   B: voltar (opções salvas)"

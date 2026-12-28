@@ -521,6 +521,25 @@ impl Hunt {
         })
     }
 
+    /// Whether `c` is wildlife picked for this hunt with "All dinos huntable"
+    /// (`crate::all_huntable`): a dialect animal by the mark its pick left, an
+    /// original one by its AI bit. A survival or a multiplayer session picks
+    /// none: its targets are a mask of everything, or not AI bits.
+    pub fn is_picked_wildlife(&self, c: &crate::dino::Character) -> bool {
+        // Bit 0, the hunter's, is set only in a mask that names no picks.
+        let none = self.opts.targets.has(0);
+        if none || self.survival.is_some() || self.opts.session || !self.is_target(c) {
+            return false;
+        }
+        let Some(sp) = self.herd.species.get(c.ctype) else {
+            return false;
+        };
+        match sp.tuning.menu_slot {
+            Some(_) => sp.tuning.picked,
+            None => sp.mee.is_none() && (1..10).contains(&c.ai),
+        }
+    }
+
     /// The target bit (call id) `c` is picked by: `10 + callNo` in Modder's
     /// Edition data, its AI in the original's. `None` for a dialect ambient,
     /// flyer or fish: its `callNo` is 0 when not given, which would make it
@@ -566,7 +585,9 @@ impl Hunt {
                     ..Default::default()
                 };
                 sp.variant.is_none()
-                    && (self.is_huntable(&c) || sp.tuning.menu_slot.is_some_and(|s| s >= 0))
+                    && (self.is_huntable(&c)
+                        || self.is_picked_wildlife(&c)
+                        || sp.tuning.menu_slot.is_some_and(|s| s >= 0))
                     && self
                         .call_bit(&c)
                         .is_some_and(|b| self.opts.targets.has(b as usize))

@@ -385,7 +385,12 @@ impl Menu {
         let time = crate::scripts::next_time().unwrap_or(time);
         // An observer's picked animals are placed and shown on the radar;
         // with none picked, the original's random mix.
-        let targets = c.dinos.up(10);
+        let targets = if c.survival.is_some() {
+            // Every animal the menu has; wildlife is never one of a survival's.
+            c.dinos.up(10)
+        } else {
+            super::roster::hunt_targets(&self.animals.bits, &c.dinos)
+        };
         let weapons = if c.observer { Bits::NONE } else { c.weapons };
         let map = self.areas[c.area].clone();
         let double = !c.observer && c.equip & 8 != 0;

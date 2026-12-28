@@ -149,7 +149,7 @@ Play Vanilla leaves missions out with the rest of `[settings.world]`.
 | `advanced_observer` | 0 | free-flying observer | **Off** |
 | `multi_ammo` | 0 | tranquilizer splits | **Off** |
 | `bounded_flee` | 0 | bounded fleeing | **Off** |
-| `all_huntable` | 0 | every huntable animal in the menu | **Off** |
+| `all_huntable` | 0 | every animal in the hunt menu, ambient wildlife too, except the poacher | **Off** |
 | `radar_water` | 0 | fish and Mosasaurus on the radar | **Off** |
 | `hardcore_survival_enabled` | 1 | the player's switch for a Hardcore survival the instance offers (shown only then); the earlier `hardcore_survival`, `survival_budget` and `survival_fixed_waves` keys are no longer read | Kept (no effect: Play Vanilla offers no Hardcore survival) |
 | `dynamic_time` | 0 | day/night cycle, night vision, flashlight | **Off** |

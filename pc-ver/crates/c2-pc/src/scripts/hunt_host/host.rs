@@ -381,8 +381,15 @@ impl Host for HuntHost<'_> {
                 .species
                 .iter()
                 .enumerate()
-                .filter(|(_, s)| (10..MAX_CALL).contains(&s.info.ai))
-                .filter(|(_, s)| h.opts.targets.has(s.info.ai as usize))
+                .filter(|&(i, s)| {
+                    let c = c2_core::dino::Character {
+                        ctype: i,
+                        ai: s.info.ai,
+                        ..Default::default()
+                    };
+                    (10..MAX_CALL).contains(&s.info.ai) && h.opts.targets.has(s.info.ai as usize)
+                        || h.is_picked_wildlife(&c)
+                })
                 .map(|(i, _)| i)
                 .collect(),
             ship: ShipInfo {

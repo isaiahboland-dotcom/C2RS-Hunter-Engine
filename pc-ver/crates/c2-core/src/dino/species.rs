@@ -124,6 +124,9 @@ pub struct Tuning {
     /// The dialect's tables bind a trophy spot to it (`tropgroup`,
     /// `tropinfo`: the engine's `DinoInfo.trophy`).
     pub trophy_spot: bool,
+    /// The hunt menu picked it by a slot past the game's own menu
+    /// (`crate::mee::pick_roamers`): its kills count whatever its AI.
+    pub picked: bool,
     /// `dontBend = TRUE`: the model doesn't bend as the animal turns
     /// ([`Rig::dont_bend`]).
     pub dont_bend: bool,
@@ -313,7 +316,7 @@ impl Species {
     pub fn placeable(&self) -> bool {
         !self.ani_time.is_empty()
             && self.info.ai >= 0
-            && !crate::mee::is_placeholder(&self.info.file)
+            && !mee::is_placeholder(&self.info.file)
     }
 
     /// Logical phase -> model animation (`animIndex`; the identity for

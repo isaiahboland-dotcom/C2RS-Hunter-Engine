@@ -2504,7 +2504,7 @@ shadows_desc = "Anino sa ilalim ng hayop, tulad sa PC. Maaaring magpabagal sa ma
 # width limit
 secret_radar_desc = "Bukas: asul ang hindi minarkahan at nakatagong hayop. Patay: orihinal na radar."
 # Shown on: Wii U
-all_huntable_desc = "Kasama rin sa listahan ang add-on na nasa sariling mapa lang."
+all_huntable_desc = "Nasa listahan ang lahat ng hayop sa laro, pati ang maliliit. Ang poacher lang ang wala."
 # Shown on: Wii U
 # width limit
 hint = "A: palit   Kaliwa/Kanan: bilis ng takbo   B: balik (na-save na)"
