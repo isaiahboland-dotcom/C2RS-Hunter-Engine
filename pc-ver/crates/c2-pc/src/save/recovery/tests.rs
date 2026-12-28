@@ -15,12 +15,12 @@ fn places(os: &str, vars: &[(&str, &str)]) -> Vec<PathBuf> {
 
 #[test]
 fn a_players_own_folder_comes_before_the_temporary_one() {
-    let temp = PathBuf::from("/tmp/c2rs-recovery-ann");
-    let linux = places("linux", &[("HOME", "/home/ann"), ("USER", "ann")]);
+    let temp = PathBuf::from("/tmp/c2rs-recovery-player");
+    let linux = places("linux", &[("HOME", "/home/player"), ("USER", "player")]);
     assert_eq!(
         linux,
         [
-            PathBuf::from("/home/ann/.local/state/c2rs-recovery"),
+            PathBuf::from("/home/player/.local/state/c2rs-recovery"),
             temp.clone()
         ]
     );
@@ -28,17 +28,21 @@ fn a_players_own_folder_comes_before_the_temporary_one() {
     let state = places(
         "linux",
         &[
-            ("HOME", "/home/ann"),
+            ("HOME", "/home/player"),
             ("XDG_STATE_HOME", "/state"),
             ("XDG_DATA_HOME", "/data"),
-            ("USER", "ann"),
+            ("USER", "player"),
         ],
     );
     assert_eq!(state[0], PathBuf::from("/state/c2rs-recovery"));
     // A relative one is ignored, as the XDG rules say.
     let odd = places(
         "linux",
-        &[("HOME", "/h"), ("XDG_STATE_HOME", "state"), ("USER", "ann")],
+        &[
+            ("HOME", "/h"),
+            ("XDG_STATE_HOME", "state"),
+            ("USER", "player"),
+        ],
     );
     assert_eq!(odd[0], PathBuf::from("/h/.local/state/c2rs-recovery"));
     // Windows keeps saves under APPDATA (roaming); copies go local.
@@ -47,12 +51,12 @@ fn a_players_own_folder_comes_before_the_temporary_one() {
         &[
             ("APPDATA", "/roaming"),
             ("LOCALAPPDATA", "/local"),
-            ("USERNAME", "ann"),
+            ("USERNAME", "player"),
         ],
     );
     assert_eq!(windows, [PathBuf::from("/local/c2rs-recovery"), temp]);
-    let mac = places("macos", &[("HOME", "/Users/ann")]);
-    assert_eq!(mac[0], PathBuf::from("/Users/ann/c2rs-recovery"));
+    let mac = places("macos", &[("HOME", "/Users/player")]);
+    assert_eq!(mac[0], PathBuf::from("/Users/player/c2rs-recovery"));
     // No folder of the player's: the temporary one alone, under a safe name.
     assert_eq!(
         places("linux", &[("USER", "../a b")]),
@@ -86,11 +90,11 @@ fn a_linked_folder_in_the_shared_temporary_folder_is_refused() {
     let elsewhere = root.join("elsewhere");
     std::fs::create_dir_all(&shared).expect("shared");
     std::fs::create_dir_all(&elsewhere).expect("elsewhere");
-    std::os::unix::fs::symlink(&elsewhere, shared.join("c2rs-recovery-ann")).expect("a link");
+    std::os::unix::fs::symlink(&elsewhere, shared.join("c2rs-recovery-player")).expect("a link");
     let mut disk = Folders {
         shared: shared.clone(),
     };
-    let linked = format!("{}/", shared.join("c2rs-recovery-ann").display());
+    let linked = format!("{}/", shared.join("c2rs-recovery-player").display());
     assert!(disk.make_dir(&linked).is_err());
     // The player's own is made, and kept to them.
     let own = format!("{}/", shared.join("c2rs-recovery-bob").display());
