@@ -230,6 +230,12 @@ fn push_interfaces(presets: &mut Vec<BindPreset>) {
 fn push_interfaces(_presets: &mut Vec<BindPreset>) {}
 
 /// Generates a 6-digit numeric PIN (`100000..=999999`) using `getrandom`.
+#[cfg(any(
+    windows,
+    target_os = "linux",
+    target_os = "android",
+    target_vendor = "apple"
+))]
 pub fn generate_pin() -> String {
     let mut bytes = [0u8; 4];
     if getrandom::fill(&mut bytes).is_err() {
@@ -339,6 +345,12 @@ mod tests {
         assert_eq!(last.default_auth_mode(), HostAuthMode::Yolo);
     }
 
+    #[cfg(any(
+        windows,
+        target_os = "linux",
+        target_os = "android",
+        target_vendor = "apple"
+    ))]
     #[test]
     fn generate_pin_returns_six_ascii_digits() {
         for _ in 0..8 {

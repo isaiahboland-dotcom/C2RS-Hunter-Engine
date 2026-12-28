@@ -20,9 +20,9 @@ sha2 = { version = "0.11.1", default-features = false, optional = true }
 # Pairing's curve arithmetic (`lan::pake`).
 curve25519-dalek = { version = "5.1", default-features = false, optional = true }
 subtle = { version = "2.6", default-features = false, optional = true }
-getrandom = { version = "0.4", optional = true }
 
-# Interface listing for the host's bind presets. It does not build for the consoles,
-# which only fetch from a host.
+# What only a host needs: interface listing for the bind presets and randomness for
+# the PIN. Neither builds for both consoles, which only fetch from a host.
 [target.'cfg(any(windows, target_os = "linux", target_os = "android", target_vendor = "apple"))'.dependencies]
 if-addrs = { version = "0.16", optional = true }
+getrandom = { version = "0.4", optional = true }
