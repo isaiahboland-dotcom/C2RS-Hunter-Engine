@@ -5436,19 +5436,19 @@ mobile_card_layout_title = "Mobile Card Layout"
 mobile_card_layout_desc = "Uses large touch-friendly cards in the hunt setup menus. Applies to Android APK base games only."
 
 advanced_observer_title = "Advanced Observer Mode"
-advanced_observer_desc = "Unlocks free-roam camera and observer controls so you can watch dinosaurs move across the map without hunting."
+advanced_observer_desc = "Fly, stop time and teleport across the map. Makes it much easier to get around, take screenshots or watch the wildlife."
 
 all_huntable_title = "All Dinos Huntable"
 all_huntable_desc = "Lets you hunt any dinosaur on the map instead of only your selected target species."
 
 secret_radar_title = "Show Secret Dinos on Radar"
-secret_radar_desc = "Reveals hidden and secret dinosaurs as blips on your radar during a hunt."
+secret_radar_desc = "Shows secret and unlicensed dinosaurs as blue dots on the radar, when the radar is on. Off keeps the original radar."
 
 blood_title = "Blood"
 blood_desc = "Shows blood effects when shots hit an animal."
 
 death_animation_title = "Death Animations"
-death_animation_desc = "Plays full fall and death animations when an animal is taken down."
+death_animation_desc = "When you are killed, shows the death camera for about six seconds before the exit prompt. Off goes straight to the exit prompt."
 
 weapon_hands_title = "Weapon Hands"
 weapon_hands_desc = "Displays first-person hands holding your weapons during a hunt. Available for DHC OS only."
@@ -5460,7 +5460,7 @@ missions_title = "Missions"
 missions_desc = "Adds fixed challenge hunts with preset targets, weapons, gear, and entry and exit zones."
 
 survival_mode_title = "Survival Mode"
-survival_mode_desc = "Switches to wave-based survival hunts where you fend off incoming dinosaurs instead of stalking trophies."
+survival_mode_desc = "Adds a survival mode: fend off waves of incoming dinosaurs instead of stalking trophies. Off, the game is unchanged."
 
 dhc_terminal_title = "DHC OS Terminal"
 dhc_terminal_desc = "Replaces the classic menus with the DHC OS terminal interface."
