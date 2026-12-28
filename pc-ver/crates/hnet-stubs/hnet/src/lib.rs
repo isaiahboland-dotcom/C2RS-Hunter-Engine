@@ -641,6 +641,24 @@ pub mod session {
         pub mods: Vec<SessionModEntry>,
     }
 
+    impl SessionData {
+        /// A session of `game_id` without mods.
+        pub fn new(
+            game_id: &str,
+            base_hash: [u8; 32],
+            engine: Engine,
+            engine_version: &str,
+        ) -> Self {
+            Self {
+                game_id: game_id.to_owned(),
+                base_hash,
+                engine,
+                engine_version: engine_version.to_owned(),
+                ..Self::default()
+            }
+        }
+    }
+
     #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
     pub enum HostPhase {
         #[default]

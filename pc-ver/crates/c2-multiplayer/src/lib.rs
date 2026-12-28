@@ -82,6 +82,7 @@ mod stub_tests {
     use hnet::session::{Host, HostConfig, SessionData};
     use hnet::transport::{Discovery, Entropy};
     use hnet_proto::msg::IdTable;
+    use hnet_proto::types::Engine;
 
     #[test]
     fn stub_runtime_entry_points_report_unavailable() {
@@ -97,7 +98,8 @@ mod stub_tests {
             Ok(s) => s,
             Err(e) => panic!("bind: {e}"),
         };
-        let cfg = HostConfig::new("Stub", "Host", SessionData::default(), IdTable::default());
+        let data = SessionData::new("stub", [0; 32], Engine::Classic, "0");
+        let cfg = HostConfig::new("Stub", "Host", data, IdTable::default());
         let host_err = match Host::open(cfg, sock, SimClock::new()) {
             Ok(_) => panic!("expected Host::open to fail in public stub build"),
             Err(e) => e,
