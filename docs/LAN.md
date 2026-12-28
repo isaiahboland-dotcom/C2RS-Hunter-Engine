@@ -11,7 +11,7 @@ play over the internet, use a VPN such as Tailscale, and read [Security model](#
 
 ### Defaults
 
-Hosting starts on a bind interface, chosen with **Bind** in the game's Multiplayer menu, on the launcher's
+Hosting starts on a bind interface, chosen with **Bind interface** in the game's Multiplayer menu, on the launcher's
 **Host** page, or with `--mp-bind` on the command line. Each interface has its own defaults:
 
 | Bind interface | Who can connect | `lan_only` | Default authentication |
