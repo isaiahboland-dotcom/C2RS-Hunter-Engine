@@ -3,7 +3,7 @@ use std::path::Path;
 
 use c2_multiplayer::replay::run_replay;
 use c2_multiplayer::synthetic::{SyntheticBase, SYNTHETIC_GRID_HASH, SYNTHETIC_SPECIES};
-use hnet::record::{compare, DumpFile, Tolerances};
+use hnet::record::{compare, DumpFile};
 
 fn is_hnet_stub() -> bool {
     matches!(
@@ -27,7 +27,7 @@ fn check_recording(name: &str) -> Result<(), Box<dyn Error>> {
     let actual = DumpFile::parse(&dump.to_json()).map_err(std::io::Error::other)?;
     let expected = DumpFile::parse(&exp_text).map_err(std::io::Error::other)?;
 
-    let report = compare(&expected, &actual, Tolerances::default());
+    let report = compare(&expected, &actual, Default::default());
     assert!(report.passed(), "{name}:\n{}", report.display(20));
     Ok(())
 }

@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 
 use hnet::record::{
-    ref_name, Dump, Frame, Replay, ReplayConfig, ShownHunter, ShownWorld, Sound, TrophyEntry,
-    LATE_SOUND_MS, THUNDER_UNITS_PER_SECOND,
+    ref_name, Dump, Frame, Replay, ShownHunter, ShownWorld, Sound, TrophyEntry, LATE_SOUND_MS,
+    THUNDER_UNITS_PER_SECOND,
 };
 use hnet::session::{ClientEvent, ClientPhase, ClientSession};
 use hnet_proto::figure::FIGURE_LENGTHS;
@@ -19,7 +19,7 @@ use crate::Error;
 /// Replays a `.hnrec` recording through C2RS's [`SyntheticBase`] and [`PuppetBridge`]
 /// and returns the resulting [`Dump`].
 pub fn run_replay(recording_name: &str, bytes: &[u8]) -> Result<Dump, Error> {
-    let mut replay = Replay::open(bytes, ReplayConfig::default())?;
+    let mut replay = Replay::open(bytes, Default::default())?;
     let mut base = SyntheticBase::new()?;
     let mut puppets = PuppetBridge::default();
     let mut species = SpeciesMap::default();

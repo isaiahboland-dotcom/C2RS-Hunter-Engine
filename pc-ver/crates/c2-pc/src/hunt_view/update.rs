@@ -867,7 +867,12 @@ impl HuntView {
         }
         self.hunt.wind.alpha = c2_core::frame::hunter_alpha(f64::from(w.wind_toward));
         self.hunt.wind.speed = w.wind_speed / 2.0;
-        self.view.look_fog = w.fog_override.map(|f| (f.start as f32, f.end as f32));
+        // The cast converts the library's fog bounds to f32. The public stub already uses f32,
+        // so the lint fires only in stub builds.
+        #[allow(clippy::unnecessary_cast)]
+        {
+            self.view.look_fog = w.fog_override.map(|f| (f.start as f32, f.end as f32));
+        }
         if w.view_distance > 0 {
             self.view.radius = ((w.view_distance as f32 * 16.0) / c2_core::CELL)
                 .round()

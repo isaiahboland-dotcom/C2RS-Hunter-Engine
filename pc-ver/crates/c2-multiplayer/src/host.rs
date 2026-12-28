@@ -38,9 +38,7 @@ use hnet_proto::msg::{
     IdTable, Impact, ImpactTarget, Kill, LifeCause, LobbySettings, Message, Shot, ShotSeen, Zone,
 };
 use hnet_proto::rules::base_species;
-use hnet_proto::snapshot::{
-    AiFlags, CreatureEntry, FogVolume, Water, WeatherTarget, WorldState, NO_AI_PLAYER,
-};
+use hnet_proto::snapshot::{AiFlags, CreatureEntry, FogVolume, Water, WorldState, NO_AI_PLAYER};
 use hnet_proto::types::{
     Engine, Frac8, Heading, Life, Pitch, Pos, Reason, Ref, Scale, Tilt, Time32,
     TimeOfDay as NetTimeOfDay,
@@ -240,7 +238,7 @@ impl HostAdapterConfig {
             lobby: None,
             species_rules: BTreeMap::new(),
             weapon_rules: BTreeMap::new(),
-            equipment: EquipmentRefs::default(),
+            equipment: Default::default(),
             stand_ins: Vec::new(),
             mod_settings: ModSettings::default(),
             mods: Vec::new(),
@@ -1044,7 +1042,7 @@ impl<S: DatagramSocket, C: Clock> HostAdapter<S, C> {
             waters,
             preset: 255,
             fade_left: 0,
-            target: WeatherTarget::default(),
+            target: Default::default(),
         };
         self.host
             .session_mut()
