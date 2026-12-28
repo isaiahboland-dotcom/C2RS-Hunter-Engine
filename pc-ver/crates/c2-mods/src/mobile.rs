@@ -1249,7 +1249,8 @@ mod tests {
     #[test]
     fn import_refuses_to_overwrite_preexisting_sibling_folder() {
         use std::io::Write;
-        let root = std::env::temp_dir().join(format!("c2-mods-mobile-clash-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("c2-mods-mobile-clash-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let out = root.join("out");
         let huntdat = out.join("HUNTDAT");

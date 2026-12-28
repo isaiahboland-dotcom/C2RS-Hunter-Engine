@@ -1008,7 +1008,10 @@ mod tests {
             combined.files
         );
         assert!(
-            !combined.files.iter().any(|(d, _)| d == "HUNTDAT/AREAS/AREA1.MAP"),
+            !combined
+                .files
+                .iter()
+                .any(|(d, _)| d == "HUNTDAT/AREAS/AREA1.MAP"),
             "escaped symlink destination should not be present: {:?}",
             combined.files
         );

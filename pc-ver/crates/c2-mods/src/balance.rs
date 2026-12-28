@@ -950,8 +950,7 @@ prices {\n start = 100\n area = 20\n dino = 10\n dino = 15\n weapon = 20\n weapo
             }],
             ..Default::default()
         };
-        let reparsed =
-            Balance::from_toml(&with_speeds.to_toml()).unwrap_or_else(|e| panic!("{e}"));
+        let reparsed = Balance::from_toml(&with_speeds.to_toml()).unwrap_or_else(|e| panic!("{e}"));
         assert_eq!(reparsed.animals[0].walk_speed, Some(0.32));
         assert_eq!(reparsed.animals[0].run_speed, Some(1.85));
 
@@ -985,12 +984,13 @@ prices {\n start = 100\n area = 20\n dino = 10\n dino = 15\n weapon = 20\n weapo
         ))
         .unwrap_or_default()
         .to_data();
-        let (classic_sp, _) = c2_core::load::species_from(&classic_data, |_, _| None::<c2_formats::car::Car>);
+        let (classic_sp, _) =
+            c2_core::load::species_from(&classic_data, |_, _| None::<c2_formats::car::Car>);
         assert_eq!(classic_sp[1].tuning.walk_speed, Some(0.35));
         assert_eq!(classic_sp[1].tuning.run_speed, Some(1.9));
-        let params = classic_sp[1]
-            .tuning
-            .carnivore(c2_core::dino::CarnivoreParams::for_ai(15).unwrap_or_else(|| panic!("ai 15")));
+        let params = classic_sp[1].tuning.carnivore(
+            c2_core::dino::CarnivoreParams::for_ai(15).unwrap_or_else(|| panic!("ai 15")),
+        );
         assert_eq!(params.walk_speed, 0.35);
         assert_eq!(params.run_speed, 1.9);
 
