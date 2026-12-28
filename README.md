@@ -49,13 +49,11 @@ To build from source, install stable Rust and run `cargo run --release -p c2-lau
 
 Add-ons, Modder's Edition games, standalone games and mobile-game animals go in one install. The launcher sorts out the load order and shows you conflicts instead of overwriting files.
 
-<!-- Screenshot pending: restore when assets/features/launcher-mods.webp is added.
 <p align="center">
-  <img src="assets/features/launcher-mods.webp" alt="NEW: launcher with one instance and several mods added, conflict choice visible" width="100%">
+  <img src="assets/features/launcher-mods.png" alt="NEW: launcher with one instance and several mods added, conflict choice visible" width="100%">
 </p>
 
 *The launcher with several add-ons in one instance.*
--->
 
 ### Higher limits than MEE
 
