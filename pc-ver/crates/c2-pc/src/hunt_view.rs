@@ -94,6 +94,7 @@ mod update;
 pub(crate) mod variants;
 #[cfg(test)]
 mod view_tests;
+mod waypoint;
 
 use map_touch::{map_tap, MapTap};
 use picker::{Pick, HOLD_TO_PICK};
@@ -184,6 +185,8 @@ pub struct HuntView {
     weather: rt_weather::Weather,
     exit_img: Option<usize>,
     map_img: Option<usize>,
+    /// Draws the mission waypoint's beacon (`waypoint`), once needed.
+    beacon: Option<crate::render::StreakRenderer>,
     /// Where the area sits in the map picture (`MAPFRAME.TGA`'s 11, 23).
     map_at: (f32, f32),
     /// The phone game's hunt screen (an APK-built game).

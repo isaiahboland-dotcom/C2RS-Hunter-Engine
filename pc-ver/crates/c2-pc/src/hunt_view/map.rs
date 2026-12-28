@@ -263,19 +263,9 @@ impl HuntView {
                         sprites.extend(dot(x, y, color));
                     }
                 }
-                // A mission's extraction zone (or its exits): a ring of dots.
-                for mark in self.hunt.mission_marks() {
-                    let (cx, cy) = (mark.x / 1024.0, mark.z / 1024.0);
-                    let r = mark.radius / 1024.0;
-                    for i in 0..48 {
-                        let a = i as f32 / 48.0 * std::f32::consts::TAU;
-                        sprites.extend(dot(
-                            cx + a.cos() * r,
-                            cy + a.sin() * r,
-                            [0.95, 0.55, 0.1, 1.0],
-                        ));
-                    }
-                }
+                // Where a mission sends the hunter, radar or no radar.
+                let marks = self.hunt.mission_marks();
+                sprites.extend(self.mission_map((ox, oy), scale, &marks));
                 // Hardcore hunt: the zones, the drops, and what to pick.
                 let (zones, picking) = self.hardcore_map((ox, oy), scale);
                 sprites.extend(zones);
