@@ -362,6 +362,9 @@ mod tests {
 
     #[test]
     fn observer_connects_and_syncs_puppets_and_weather_over_virtual_link() {
+        if crate::is_hnet_stub() {
+            return;
+        }
         let clock = SimClock::new();
         let net = VirtualNet::new();
         let Ok(host_addr) = "127.0.0.1:29170".parse() else {

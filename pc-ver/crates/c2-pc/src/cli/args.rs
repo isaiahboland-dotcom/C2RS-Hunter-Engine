@@ -81,6 +81,7 @@ const VALUE_FLAGS: &[&str] = &[
     "mp-port",
     "mp-session",
     "mp-password",
+    "mp-bind",
 ];
 
 pub(super) struct Opts {

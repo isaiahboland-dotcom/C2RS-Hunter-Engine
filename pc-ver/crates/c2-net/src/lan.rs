@@ -16,6 +16,8 @@
 
 pub mod auth;
 mod client;
+#[cfg(feature = "std")]
+pub mod host_bind;
 pub mod pake;
 mod wire;
 

@@ -1,5 +1,8 @@
 //! Multiplayer launch arguments for `c2-pc` (`--mp-host`, `--mp-join`, `--mp-observe`).
 
+use std::net::Ipv4Addr;
+
+use c2_net::lan::host_bind::{detect_bind_presets, generate_pin, HostAuthMode};
 use eframe::egui;
 
 /// Default UDP port for `c2-pc` multiplayer sessions.
@@ -12,7 +15,14 @@ pub enum MultiplayerLaunchMode {
     #[default]
     SinglePlayer,
     /// Host an authoritative multiplayer session on `port`.
-    Host { port: u16, session_name: String },
+    Host {
+        port: u16,
+        session_name: String,
+        bind_ip: Ipv4Addr,
+        lan_only: bool,
+        auth_mode: HostAuthMode,
+        pin: String,
+    },
     /// Join an existing session as an active hunter at `addr`.
     Join { addr: String },
     /// Join an existing session as a read-only observer at `addr`.
@@ -39,6 +49,7 @@ impl Default for MultiplayerLaunch {
 
 impl MultiplayerLaunch {
     /// Whether a multiplayer mode (host, join, or observe) is active.
+    #[cfg(test)]
     pub fn is_active(&self) -> bool {
         !matches!(self.mode, MultiplayerLaunchMode::SinglePlayer)
     }
@@ -46,9 +57,16 @@ impl MultiplayerLaunch {
     /// Formats the `c2-pc play` CLI arguments for this configuration.
     pub fn to_args(&self) -> Vec<String> {
         let mut args = Vec::new();
-        match &self.mode {
+        let host_auth_password = match &self.mode {
             MultiplayerLaunchMode::SinglePlayer => return args,
-            MultiplayerLaunchMode::Host { port, session_name } => {
+            MultiplayerLaunchMode::Host {
+                port,
+                session_name,
+                bind_ip,
+                lan_only,
+                auth_mode,
+                pin,
+            } => {
                 args.push("--mp-host".into());
                 if *port != 0 && *port != DEFAULT_MP_PORT {
                     args.push("--mp-port".into());
@@ -59,6 +77,23 @@ impl MultiplayerLaunch {
                     args.push("--mp-session".into());
                     args.push(session_name.to_owned());
                 }
+                if !bind_ip.is_unspecified() {
+                    args.push("--mp-bind".into());
+                    args.push(bind_ip.to_string());
+                }
+                if !*lan_only {
+                    args.push("--mp-allow-non-lan".into());
+                }
+                match auth_mode {
+                    HostAuthMode::Pin => {
+                        let p = pin.trim();
+                        (!p.is_empty()).then(|| p.to_owned())
+                    }
+                    HostAuthMode::Password => {
+                        (!self.password.is_empty()).then(|| self.password.clone())
+                    }
+                    HostAuthMode::Yolo => None,
+                }
             }
             MultiplayerLaunchMode::Join { addr } => {
                 let addr = addr.trim();
@@ -67,6 +102,7 @@ impl MultiplayerLaunch {
                 }
                 args.push("--mp-join".into());
                 args.push(addr.to_owned());
+                (!self.password.is_empty()).then(|| self.password.clone())
             }
             MultiplayerLaunchMode::Observe { addr } => {
                 let addr = addr.trim();
@@ -75,16 +111,17 @@ impl MultiplayerLaunch {
                 }
                 args.push("--mp-observe".into());
                 args.push(addr.to_owned());
+                (!self.password.is_empty()).then(|| self.password.clone())
             }
-        }
+        };
         let name = self.player_name.trim();
         if !name.is_empty() {
             args.push("--mp-name".into());
             args.push(name.to_owned());
         }
-        if !self.password.is_empty() {
+        if let Some(pw) = host_auth_password {
             args.push("--mp-password".into());
-            args.push(self.password.clone());
+            args.push(pw);
         }
         args
     }
@@ -135,6 +172,10 @@ impl super::Launcher {
                         mp.mode = MultiplayerLaunchMode::Host {
                             port: DEFAULT_MP_PORT,
                             session_name: String::new(),
+                            bind_ip: Ipv4Addr::UNSPECIFIED,
+                            lan_only: true,
+                            auth_mode: HostAuthMode::Pin,
+                            pin: generate_pin(),
                         };
                     }
                     if ui.radio(is_join, "Join").clicked() && !is_join {
@@ -150,12 +191,89 @@ impl super::Launcher {
                 });
                 match &mut mp.mode {
                     MultiplayerLaunchMode::SinglePlayer => {}
-                    MultiplayerLaunchMode::Host { port, session_name } => {
+                    MultiplayerLaunchMode::Host {
+                        port,
+                        session_name,
+                        bind_ip,
+                        lan_only,
+                        auth_mode,
+                        pin,
+                    } => {
                         ui.horizontal(|ui| {
                             ui.label("Port:");
                             ui.add(egui::DragValue::new(port).range(1..=u16::MAX));
                             ui.label("Session:");
                             ui.text_edit_singleline(session_name);
+                        });
+                        let presets = detect_bind_presets();
+                        let selected_label = presets
+                            .iter()
+                            .find(|p| p.ip == *bind_ip)
+                            .map_or_else(|| format!("{bind_ip}"), |p| p.label.clone());
+                        ui.horizontal(|ui| {
+                            ui.label("Bind interface:");
+                            egui::ComboBox::from_id_salt("mp_bind_interface")
+                                .selected_text(selected_label)
+                                .show_ui(ui, |ui| {
+                                    for preset in &presets {
+                                        if ui
+                                            .selectable_label(
+                                                *bind_ip == preset.ip,
+                                                &preset.label,
+                                            )
+                                            .clicked()
+                                        {
+                                            *bind_ip = preset.ip;
+                                            *lan_only = preset.lan_only;
+                                            *auth_mode = preset.default_auth_mode();
+                                        }
+                                    }
+                                });
+                        });
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label("Auth mode:");
+                            ui.radio_value(auth_mode, HostAuthMode::Pin, HostAuthMode::Pin.label());
+                            ui.radio_value(
+                                auth_mode,
+                                HostAuthMode::Password,
+                                HostAuthMode::Password.label(),
+                            );
+                            ui.radio_value(
+                                auth_mode,
+                                HostAuthMode::Yolo,
+                                HostAuthMode::Yolo.label(),
+                            );
+                        });
+                        match auth_mode {
+                            HostAuthMode::Pin => {
+                                ui.horizontal(|ui| {
+                                    ui.label("PIN:");
+                                    ui.monospace(pin.as_str());
+                                    if ui.button("Regenerate").clicked() {
+                                        *pin = generate_pin();
+                                    }
+                                });
+                            }
+                            HostAuthMode::Password => {
+                                ui.horizontal(|ui| {
+                                    ui.label("Password:");
+                                    ui.add(
+                                        egui::TextEdit::singleline(&mut mp.password).password(true),
+                                    );
+                                });
+                            }
+                            HostAuthMode::Yolo => {
+                                ui.label(
+                                    super::RichText::new(
+                                        "No password required — anyone on the bind interface can join.",
+                                    )
+                                    .color(super::theme::warn()),
+                                );
+                            }
+                        }
+                        ui.horizontal(|ui| {
+                            ui.label("Player name:");
+                            ui.text_edit_singleline(&mut mp.player_name);
                         });
                     }
                     MultiplayerLaunchMode::Join { addr }
@@ -164,15 +282,13 @@ impl super::Launcher {
                             ui.label("Address:");
                             ui.text_edit_singleline(addr);
                         });
+                        ui.horizontal(|ui| {
+                            ui.label("Player name:");
+                            ui.text_edit_singleline(&mut mp.player_name);
+                            ui.label("Password:");
+                            ui.add(egui::TextEdit::singleline(&mut mp.password).password(true));
+                        });
                     }
-                }
-                if mp.is_active() {
-                    ui.horizontal(|ui| {
-                        ui.label("Player name:");
-                        ui.text_edit_singleline(&mut mp.player_name);
-                        ui.label("Password:");
-                        ui.add(egui::TextEdit::singleline(&mut mp.password).password(true));
-                    });
                 }
             });
         });
@@ -197,6 +313,10 @@ impl super::Launcher {
 
 #[cfg(test)]
 mod tests {
+    use std::net::Ipv4Addr;
+
+    use c2_net::lan::host_bind::{classify_interface, BindKind, BindPreset, HostAuthMode};
+
     use super::{MultiplayerLaunch, MultiplayerLaunchMode, DEFAULT_MP_PORT};
 
     #[test]
@@ -207,11 +327,33 @@ mod tests {
     }
 
     #[test]
+    fn host_default_all_lan_pin_emits_pin_and_omits_default_bind_and_non_lan() {
+        let mp = MultiplayerLaunch {
+            mode: MultiplayerLaunchMode::Host {
+                port: DEFAULT_MP_PORT,
+                session_name: String::new(),
+                bind_ip: Ipv4Addr::UNSPECIFIED,
+                lan_only: true,
+                auth_mode: HostAuthMode::Pin,
+                pin: "123456".into(),
+            },
+            player_name: String::new(),
+            password: String::new(),
+        };
+        assert!(mp.is_active());
+        assert_eq!(mp.to_args(), vec!["--mp-host", "--mp-password", "123456"]);
+    }
+
+    #[test]
     fn host_emits_host_port_session_name_and_password() {
         let mp = MultiplayerLaunch {
             mode: MultiplayerLaunchMode::Host {
                 port: 29175,
                 session_name: "Dino Hunt".into(),
+                bind_ip: Ipv4Addr::UNSPECIFIED,
+                lan_only: true,
+                auth_mode: HostAuthMode::Password,
+                pin: String::new(),
             },
             player_name: "Alice".into(),
             password: "secret".into(),
@@ -234,16 +376,84 @@ mod tests {
     }
 
     #[test]
-    fn host_on_default_port_omits_mp_port() {
+    fn host_tailscale_preset_emits_bind_allow_non_lan_and_password() {
+        let ip = Ipv4Addr::new(100, 80, 10, 5);
+        let preset = BindPreset {
+            kind: classify_interface("tailscale0", ip),
+            label: "tailscale0".into(),
+            ip,
+            lan_only: false,
+        };
+        assert_eq!(preset.kind, BindKind::Tailscale);
+        assert_eq!(preset.default_auth_mode(), HostAuthMode::Password);
+
         let mp = MultiplayerLaunch {
             mode: MultiplayerLaunchMode::Host {
                 port: DEFAULT_MP_PORT,
                 session_name: String::new(),
+                bind_ip: preset.ip,
+                lan_only: preset.lan_only,
+                auth_mode: preset.default_auth_mode(),
+                pin: "654321".into(),
             },
             player_name: String::new(),
-            password: String::new(),
+            password: "ts-pw".into(),
         };
-        assert_eq!(mp.to_args(), vec!["--mp-host"]);
+        assert_eq!(
+            mp.to_args(),
+            vec![
+                "--mp-host",
+                "--mp-bind",
+                "100.80.10.5",
+                "--mp-allow-non-lan",
+                "--mp-password",
+                "ts-pw",
+            ]
+        );
+    }
+
+    #[test]
+    fn host_localhost_yolo_omits_password() {
+        let mp = MultiplayerLaunch {
+            mode: MultiplayerLaunchMode::Host {
+                port: DEFAULT_MP_PORT,
+                session_name: String::new(),
+                bind_ip: Ipv4Addr::LOCALHOST,
+                lan_only: true,
+                auth_mode: HostAuthMode::Yolo,
+                pin: "999999".into(),
+            },
+            player_name: String::new(),
+            password: "ignored".into(),
+        };
+        assert_eq!(mp.to_args(), vec!["--mp-host", "--mp-bind", "127.0.0.1"]);
+    }
+
+    #[test]
+    fn host_explicit_override_uses_chosen_auth_mode_and_lan_only() {
+        let mp = MultiplayerLaunch {
+            mode: MultiplayerLaunchMode::Host {
+                port: DEFAULT_MP_PORT,
+                session_name: String::new(),
+                bind_ip: Ipv4Addr::new(192, 168, 1, 20),
+                lan_only: false,
+                auth_mode: HostAuthMode::Yolo,
+                pin: "111111".into(),
+            },
+            player_name: "Host".into(),
+            password: "secret".into(),
+        };
+        assert_eq!(
+            mp.to_args(),
+            vec![
+                "--mp-host",
+                "--mp-bind",
+                "192.168.1.20",
+                "--mp-allow-non-lan",
+                "--mp-name",
+                "Host",
+            ]
+        );
     }
 
     #[test]

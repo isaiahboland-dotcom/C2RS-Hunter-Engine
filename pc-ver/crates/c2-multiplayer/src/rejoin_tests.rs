@@ -18,6 +18,9 @@ fn addr(s: &str) -> SocketAddr {
 
 #[test]
 fn a_late_joiner_gets_a_drop_point_and_a_loadout_in_the_running_hunt() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let clock = SimClock::new();
     let net = VirtualNet::new();
     let host_addr = addr("127.0.0.1:29240");
@@ -128,6 +131,9 @@ fn a_late_joiner_gets_a_drop_point_and_a_loadout_in_the_running_hunt() {
 
 #[test]
 fn a_dropped_client_rejoins_its_slot_and_the_hunt_resumes() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let clock = SimClock::new();
     let net = VirtualNet::new();
     let host_addr = addr("127.0.0.1:29241");

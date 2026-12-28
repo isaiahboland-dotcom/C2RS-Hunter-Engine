@@ -8,7 +8,8 @@
 
 use std::any::Any;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -56,6 +57,12 @@ pub const MEMORY_LIMIT: usize = 128 << 20;
 /// Most a mod's data folder (`mod.writeData`) holds: bytes, and files.
 pub const DATA_BYTES: u64 = 64 << 20;
 pub const DATA_FILES: usize = 1000;
+
+/// Active event listeners one mod may hold at once.
+pub const MAX_LISTENERS_PER_MOD: usize = 256;
+
+/// Active timers one mod may hold at once.
+pub const MAX_TIMERS_PER_MOD: usize = 256;
 
 /// Printed lines kept for the game to collect, at most.
 const MAX_LINES: usize = 10_000;
@@ -147,8 +154,10 @@ pub(crate) struct Shared {
     /// Per event, in calling order (priority, then registration).
     pub(crate) listeners: RefCell<HashMap<String, Vec<Listener>>>,
     pub(crate) next_listener: Cell<i64>,
-    /// In creation order; the due ones fire by due time, then this order.
-    pub(crate) timers: RefCell<Vec<Timer>>,
+    /// Active timers by id; `timer_heap` orders due entries by `(due_ms, id)`
+    /// with lazy deletion when timers are cancelled, rescheduled, or dropped.
+    pub(crate) timers: RefCell<HashMap<i64, Timer>>,
+    pub(crate) timer_heap: RefCell<BinaryHeap<Reverse<(u64, i64)>>>,
     pub(crate) next_timer: Cell<i64>,
     /// Game time since the scripts started.
     pub(crate) clock_ms: Cell<u64>,
@@ -304,7 +313,11 @@ impl Shared {
         for list in self.listeners.borrow_mut().values_mut() {
             list.retain(|l| l.owner != m);
         }
-        self.timers.borrow_mut().retain(|t| t.owner != m);
+        let mut timers = self.timers.borrow_mut();
+        timers.retain(|_, t| t.owner != m);
+        if timers.is_empty() {
+            self.timer_heap.borrow_mut().clear();
+        }
     }
 
     pub(crate) fn listen(
@@ -314,10 +327,20 @@ impl Shared {
         func: Function,
         priority: i64,
         once: bool,
-    ) -> i64 {
+    ) -> Result<i64, String> {
+        let mut all = self.listeners.borrow_mut();
+        let active = all
+            .values()
+            .flat_map(|list| list.iter())
+            .filter(|l| l.owner == owner)
+            .count();
+        if active >= MAX_LISTENERS_PER_MOD {
+            return Err(format!(
+                "too many event listeners (limit is {MAX_LISTENERS_PER_MOD} per mod)"
+            ));
+        }
         let id = self.next_listener.get() + 1;
         self.next_listener.set(id);
-        let mut all = self.listeners.borrow_mut();
         let list = all.entry(event.to_string()).or_default();
         let at = list.partition_point(|l| l.priority >= priority);
         list.insert(
@@ -330,7 +353,7 @@ impl Shared {
                 func,
             },
         );
-        id
+        Ok(id)
     }
 
     /// Stops listener `id` of mod `owner` (another mod's stays).
@@ -416,56 +439,98 @@ impl Shared {
         Ok(())
     }
 
-    pub(crate) fn add_timer(&self, owner: usize, seconds: f64, every: bool, func: Function) -> i64 {
+    pub(crate) fn add_timer(
+        &self,
+        owner: usize,
+        seconds: f64,
+        every: bool,
+        func: Function,
+    ) -> Result<i64, String> {
+        let mut timers = self.timers.borrow_mut();
+        let active = timers.values().filter(|t| t.owner == owner).count();
+        if active >= MAX_TIMERS_PER_MOD {
+            return Err(format!(
+                "too many timers (limit is {MAX_TIMERS_PER_MOD} per mod)"
+            ));
+        }
         let id = self.next_timer.get() + 1;
         self.next_timer.set(id);
         let ms = ms(seconds);
         let every_ms = every.then(|| ms.max(TICK_MS));
         // At the earliest the next tick: a timer made by a timer that fires
         // cannot fire again in the same tick, without end.
-        self.timers.borrow_mut().push(Timer {
+        let due_ms = self
+            .clock_ms
+            .get()
+            .saturating_add(every_ms.unwrap_or(ms).max(1));
+        timers.insert(
             id,
-            owner,
-            due_ms: self.clock_ms.get() + every_ms.unwrap_or(ms).max(1),
-            every_ms,
-            func,
-        });
-        id
+            Timer {
+                id,
+                owner,
+                due_ms,
+                every_ms,
+                func,
+            },
+        );
+        let mut heap = self.timer_heap.borrow_mut();
+        if heap.len() > timers.len().saturating_mul(4).max(1024) {
+            heap.retain(|&Reverse((due, tid))| timers.get(&tid).is_some_and(|t| t.due_ms == due));
+        }
+        heap.push(Reverse((due_ms, id)));
+        Ok(id)
     }
 
     /// Stops timer `id` of mod `owner` (another mod's runs on).
     pub(crate) fn cancel_timer(&self, owner: usize, id: i64) -> bool {
         let mut timers = self.timers.borrow_mut();
-        let before = timers.len();
-        timers.retain(|t| t.id != id || t.owner != owner);
-        timers.len() != before
+        if timers.get(&id).is_some_and(|t| t.owner == owner) {
+            timers.remove(&id);
+            if timers.is_empty() {
+                self.timer_heap.borrow_mut().clear();
+            }
+            true
+        } else {
+            false
+        }
     }
 
-    /// Fires the timers due by now, earliest first.
+    /// Fires the timers due by now, earliest first (then by creation id).
     fn fire_timers(&self) {
         let now = self.clock_ms.get();
         loop {
             let next = {
-                let timers = self.timers.borrow();
-                timers
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, t)| t.due_ms <= now)
-                    .min_by_key(|(i, t)| (t.due_ms, *i))
-                    .map(|(i, _)| i)
-            };
-            let Some(i) = next else { break };
-            let (id, owner, func, every) = {
+                let mut heap = self.timer_heap.borrow_mut();
                 let mut timers = self.timers.borrow_mut();
-                let t = &mut timers[i];
-                let fire = (t.id, t.owner, t.func.clone(), t.every_ms);
-                match t.every_ms {
-                    Some(every) => t.due_ms += every,
-                    None => {
-                        timers.remove(i);
+                let mut found = None;
+                while let Some(&Reverse((due_ms, id))) = heap.peek() {
+                    if due_ms > now {
+                        break;
                     }
+                    heap.pop();
+                    let Some(t) = timers.get_mut(&id) else {
+                        continue;
+                    };
+                    if t.due_ms != due_ms {
+                        continue;
+                    }
+                    let fire = (t.id, t.owner, t.func.clone(), t.every_ms);
+                    match t.every_ms {
+                        Some(every) => {
+                            t.due_ms = t.due_ms.saturating_add(every);
+                            heap.push(Reverse((t.due_ms, id)));
+                        }
+                        None => {
+                            timers.remove(&id);
+                        }
+                    }
+                    found = Some(fire);
+                    break;
                 }
-                fire
+                found
+            };
+            let Some((id, owner, func, every)) = next else {
+                break;
             };
             if self.call(owner, &func, id).is_none() && every.is_some() {
                 self.cancel_timer(owner, id);
@@ -584,6 +649,7 @@ impl Runtime {
             listeners: RefCell::default(),
             next_listener: Cell::new(0),
             timers: RefCell::default(),
+            timer_heap: RefCell::default(),
             next_timer: Cell::new(0),
             clock_ms: Cell::new(0),
             lines: RefCell::default(),

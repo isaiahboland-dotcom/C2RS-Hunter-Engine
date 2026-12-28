@@ -763,3 +763,83 @@ fn random_is_seeded_by_the_game() {
     let main = "print(math.random(1000000), math.random(1000000))";
     assert_eq!(run_menu(main, 0), run_menu(main, 0));
 }
+
+#[test]
+fn listener_and_timer_caps_are_per_mod_and_reclaimable() {
+    let s = Scratch::new("caps");
+    let a = s.add_mod(
+        "a",
+        &[(
+            "main.lua",
+            r#"
+            local lids = {}
+            for i = 1, 256 do
+              lids[i] = on("x:cap", function() end)
+            end
+            local ok_over, err_over = pcall(on, "x:cap", function() end)
+            print("listener_over", ok_over, tostring(err_over):find("limit", 1, true) ~= nil)
+            print("unlisten", events.off(lids[1]))
+            lids[1] = on("x:cap", function() end)
+            print("listener_readded", true)
+
+            local tids = {}
+            for i = 1, 256 do
+              tids[i] = timer.after(1.0, function() end)
+            end
+            local ok_t, err_t = pcall(timer.after, 1.0, function() end)
+            print("timer_over", ok_t, tostring(err_t):find("limit", 1, true) ~= nil)
+            print("cancel", timer.cancel(tids[1]))
+            local ok_re, _ = pcall(timer.after, 0.01, function()
+              print("timer_freed_by_fire")
+              local ok_after, _ = pcall(timer.after, 1.0, function() end)
+              print("timer_after_fire", ok_after)
+            end)
+            print("timer_readded", ok_re)
+            "#,
+        )],
+    );
+    let b = s.add_mod(
+        "b",
+        &[(
+            "main.lua",
+            r#"
+            on("x:cap", function() print("b_listener_ok") end)
+            local order = {}
+            timer.after(0.05, function() order[#order + 1] = "50a" end)
+            timer.after(0.02, function() order[#order + 1] = "20a" end)
+            timer.after(0.05, function() order[#order + 1] = "50b" end)
+            timer.after(0.02, function() order[#order + 1] = "20b" end)
+            timer.after(0.06, function() print("order", table.concat(order, ",")) end)
+            "#,
+        )],
+    );
+    let mut rt = runtime(&s, vec![a, b]);
+    let mut game = Fake::default();
+    rt.start(&mut game);
+    rt.enter_test(&mut game, "x:cap");
+    for _ in 0..10 {
+        rt.tick(&mut game);
+    }
+    let lines = rt.take_lines();
+    assert!(
+        lines.iter().all(|l| !l.error),
+        "unexpected errors: {lines:?}"
+    );
+    let t = texts(&lines);
+    assert_eq!(
+        t,
+        vec![
+            "listener_over false true",
+            "unlisten true",
+            "listener_readded true",
+            "timer_over false true",
+            "cancel true",
+            "timer_readded true",
+            "b_listener_ok",
+            "timer_freed_by_fire",
+            "timer_after_fire true",
+            "order 20a,20b,50a,50b",
+        ],
+        "{lines:?}"
+    );
+}

@@ -169,7 +169,33 @@ fn linux_replace_is_in_place_and_keeps_siblings() {
     replace_binary(b"new", &exe, false).expect("replace");
     assert_eq!(std::fs::read(&exe).expect("read"), b"new");
     assert_eq!(std::fs::read(d.join("recipe.toml")).expect("read"), b"mine");
+    assert_eq!(
+        std::fs::read(d.join("c2-launcher.old")).expect("old backup"),
+        b"old"
+    );
     assert!(!exe.with_extension("new").exists());
+    remove_old_copy(&exe);
+    assert!(!d.join("c2-launcher.old").exists());
+    assert_eq!(std::fs::read(&exe).expect("read"), b"new");
+    std::fs::remove_dir_all(d).expect("clean");
+}
+
+#[test]
+fn linux_replace_cleans_up_stale_old_and_new_files() {
+    let d = dir("linux-stale");
+    let exe = d.join("c2-launcher");
+    std::fs::write(&exe, b"old").expect("old");
+    std::fs::write(d.join("c2-launcher.old"), b"stale").expect("stale old");
+    std::fs::write(d.join("c2-launcher.new"), b"stale").expect("stale new");
+    replace_binary(b"new", &exe, false).expect("replace");
+    assert_eq!(std::fs::read(&exe).expect("read"), b"new");
+    assert_eq!(
+        std::fs::read(d.join("c2-launcher.old")).expect("backup"),
+        b"old"
+    );
+    remove_old_copy(&exe);
+    assert!(!d.join("c2-launcher.old").exists());
+    assert!(!d.join("c2-launcher.new").exists());
     std::fs::remove_dir_all(d).expect("clean");
 }
 

@@ -129,6 +129,9 @@ mod tests {
 
     #[test]
     fn a_joined_client_compares_the_hosts_table_it_received() {
+        if crate::is_hnet_stub() {
+            return;
+        }
         use crate::host::tests::{connect_virtual_hunter, pump_host_and_clients, test_id_table};
         use crate::host::{HostAdapter, HostAdapterConfig};
         use crate::sim::{SimClock, VirtualNet};

@@ -9,9 +9,18 @@ pub const DEFAULT_MP_PORT: u16 = 29170;
 /// Multiplayer mode requested via CLI arguments.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum MultiplayerMode {
-    Host { port: u16, session_name: String },
-    Join { addr: std::net::SocketAddr },
-    Observe { addr: std::net::SocketAddr },
+    Host {
+        port: u16,
+        session_name: String,
+        bind: std::net::IpAddr,
+        lan_only: bool,
+    },
+    Join {
+        addr: std::net::SocketAddr,
+    },
+    Observe {
+        addr: std::net::SocketAddr,
+    },
 }
 
 /// Parsed multiplayer launch options from `c2-pc play`.
@@ -53,7 +62,20 @@ pub(super) fn parse_multiplayer_args(o: &Opts) -> Result<Option<MultiplayerLaunc
             .filter(|s| !s.is_empty())
             .unwrap_or("C2RS Hunt")
             .to_owned();
-        MultiplayerMode::Host { port, session_name }
+        let bind = match o.value("mp-bind") {
+            Some(raw) => raw
+                .trim()
+                .parse::<std::net::IpAddr>()
+                .with_context(|| format!("--mp-bind: invalid IP address {raw:?}"))?,
+            None => std::net::IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED),
+        };
+        let lan_only = !o.has("mp-allow-non-lan");
+        MultiplayerMode::Host {
+            port,
+            session_name,
+            bind,
+            lan_only,
+        }
     } else if let Some(raw) = join {
         MultiplayerMode::Join {
             addr: parse_mp_addr(raw, "mp-join")?,
@@ -116,11 +138,41 @@ mod tests {
                 mode: MultiplayerMode::Host {
                     port: 29172,
                     session_name: "Valley".into(),
+                    bind: std::net::IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED),
+                    lan_only: true,
                 },
                 player_name: Some("Host".into()),
                 password: Some("pw".into()),
             })
         );
+    }
+
+    #[test]
+    fn mp_host_parses_bind_and_allow_non_lan() {
+        let o = parse(&[
+            "play",
+            "game",
+            "--mp-host",
+            "--mp-bind",
+            "100.64.0.42",
+            "--mp-allow-non-lan",
+        ]);
+        assert_eq!(
+            parse_multiplayer_args(&o).expect("parse"),
+            Some(MultiplayerLaunch {
+                mode: MultiplayerMode::Host {
+                    port: DEFAULT_MP_PORT,
+                    session_name: "C2RS Hunt".into(),
+                    bind: "100.64.0.42".parse().expect("ip"),
+                    lan_only: false,
+                },
+                player_name: None,
+                password: None,
+            })
+        );
+
+        let bad = parse(&["play", "game", "--mp-host", "--mp-bind", "not-an-ip"]);
+        assert!(parse_multiplayer_args(&bad).is_err());
     }
 
     #[test]

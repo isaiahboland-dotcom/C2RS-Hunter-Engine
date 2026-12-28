@@ -111,3 +111,7 @@ site/content/recipes/*/index.md
 site/content/recipes/*/recipe.toml
 site/data/
 site/public/
+
+# Local Cargo config overrides (e.g., private Herbivores-Net patch)
+/.cargo/config.toml
+/pc-ver/.cargo/config.toml

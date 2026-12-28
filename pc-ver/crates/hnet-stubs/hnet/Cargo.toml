@@ -1,0 +1,10 @@
+[package]
+name = "hnet"
+version = "0.5.1"
+edition = "2021"
+license = "MIT"
+description = "Public-build stub for hnet (multiplayer unavailable)"
+
+[dependencies]
+hnet-proto = "0.5.1"
+hnet-mods = "0.5.1"

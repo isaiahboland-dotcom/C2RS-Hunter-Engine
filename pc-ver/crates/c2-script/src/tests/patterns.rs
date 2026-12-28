@@ -87,3 +87,24 @@ fn ordinary_patterns_give_the_same_results() {
     );
     assert_eq!(t[15], "800000 200000");
 }
+
+#[test]
+fn number_subjects_are_also_budgeted() {
+    let t = run(
+        "pattern_number_subject",
+        r#"local p = string.rep(".*", 12) .. "b"
+           local ok1, err1 = pcall(string.find, -9223372036854775808, p)
+           print(ok1, tostring(err1):find("too much work", 1, true) ~= nil)
+           local ok2, err2 = pcall(string.find, 123456789.123456, p)
+           print(ok2, tostring(err2):find("too much work", 1, true) ~= nil)
+           local ok3, err3 = pcall(string.find, -9223372036854775808, string.rep("a*", 11) .. "b")
+           print(ok3, err3)
+           print(string.find(12345, 234))
+           print("alive")"#,
+    );
+    assert_eq!(
+        t,
+        vec!["false true", "false true", "true nil", "2 4", "alive"],
+        "{t:?}"
+    );
+}

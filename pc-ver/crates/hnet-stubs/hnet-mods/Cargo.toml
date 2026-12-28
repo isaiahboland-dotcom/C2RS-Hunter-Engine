@@ -1,0 +1,9 @@
+[package]
+name = "hnet-mods"
+version = "0.5.1"
+edition = "2021"
+license = "MIT"
+description = "Public-build stub for hnet-mods (multiplayer unavailable)"
+
+[dependencies]
+serde_json = "1"

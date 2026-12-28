@@ -33,8 +33,9 @@ pub(crate) fn install(lua: &Lua, sh: &Rc<Shared>, m: usize, env: &Table) -> mlua
 fn listen(lua: &Lua, sh: &Rc<Shared>, m: usize, once: bool) -> mlua::Result<Function> {
     let sh = Rc::clone(sh);
     lua.create_function(
-        move |_, (event, handler, priority): (String, Function, Option<i64>)| {
-            Ok(sh.listen(m, &event, handler, priority.unwrap_or(0), once))
+        move |lua, (event, handler, priority): (String, Function, Option<i64>)| {
+            sh.listen(m, &event, handler, priority.unwrap_or(0), once)
+                .map_err(|msg| script_error(lua, msg))
         },
     )
 }
@@ -94,8 +95,9 @@ fn timer(lua: &Lua, sh: &Rc<Shared>, m: usize) -> mlua::Result<Table> {
         let s = Rc::clone(sh);
         t.raw_set(
             name,
-            lua.create_function(move |_, (seconds, f): (f64, Function)| {
-                Ok(s.add_timer(m, seconds, every, f))
+            lua.create_function(move |lua, (seconds, f): (f64, Function)| {
+                s.add_timer(m, seconds, every, f)
+                    .map_err(|msg| script_error(lua, msg))
             })?,
         )?;
     }

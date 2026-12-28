@@ -658,7 +658,13 @@ impl Weapon<'_> {
     /// model, the Pistol's entry with the mobile game's stats, a menu
     /// picture drawn from the model for the Pistol's slot (a slot of its
     /// own next to it).
-    fn import(&self, cat: &Cat, stem: &str, out: &Path) -> Result<Option<Imported>, ModError> {
+    fn import(
+        &self,
+        cat: &Cat,
+        stem: &str,
+        out: &Path,
+        created: &mut std::collections::BTreeSet<PathBuf>,
+    ) -> Result<Option<Imported>, ModError> {
         let weapons = self
             .res
             .section("weapons")
@@ -686,10 +692,7 @@ impl Weapon<'_> {
         };
         let car = c2_formats::mobile::car_from_in(cat, self.zip, "weapons")?;
         let car_file = format!("{}.CAR", stem.to_ascii_uppercase());
-        let dir = crate::output_child(out, &name)?;
-        if dir.exists() {
-            std::fs::remove_dir_all(&dir).map_err(io(&dir))?;
-        }
+        let dir = prepare_import_dir(out, &name, created)?;
         std::fs::create_dir_all(dir.join("WEAPONS")).map_err(io(&dir))?;
         let write = |file: &str, data: &[u8]| -> Result<(), ModError> {
             let p = crate::output_path(&dir, file)?;
@@ -777,6 +780,29 @@ impl Weapon<'_> {
     }
 }
 
+/// Creates an import folder under `out`, refusing to overwrite or delete a
+/// pre-existing folder that was not created by this import run.
+fn prepare_import_dir(
+    out: &Path,
+    name: &str,
+    created: &mut std::collections::BTreeSet<PathBuf>,
+) -> Result<PathBuf, ModError> {
+    let dir = crate::output_child(out, name)?;
+    let exists = dir.exists() || dir.symlink_metadata().is_ok();
+    if exists && !created.contains(&dir) {
+        return Err(ModError::Manifest {
+            path: dir,
+            message: "folder already exists and was not created by this import; refusing to overwrite or delete it".into(),
+        });
+    }
+    if exists {
+        std::fs::remove_dir_all(&dir).map_err(io(&dir))?;
+    }
+    std::fs::create_dir_all(&dir).map_err(io(&dir))?;
+    created.insert(dir.clone());
+    Ok(dir)
+}
+
 /// Sets `key` in an entry (replacing every value it had).
 fn set_key(b: &mut Block, key: &str, value: String) {
     b.entries.retain(|e| !e.key.eq_ignore_ascii_case(key));
@@ -847,6 +873,7 @@ pub fn import_named(
     cats.sort();
     let mut done = Vec::new();
     let mut skipped = Vec::new();
+    let mut created = std::collections::BTreeSet::new();
     // What other imports beside this one made (both mobile games have the
     // revolver): not made twice.
     let elsewhere: Vec<String> = out
@@ -906,7 +933,7 @@ pub fn import_named(
                     price_k: pk,
                     apk_name,
                 };
-                done.extend(w.import(&cat, &stem, out)?);
+                done.extend(w.import(&cat, &stem, out, &mut created)?);
             }
             continue;
         }
@@ -979,11 +1006,7 @@ pub fn import_named(
             .or_else(|| Some(cat.title.clone()).filter(|t| !t.is_empty()))
             .unwrap_or_else(|| stem.clone());
         let car_file = format!("{}.car", stem.to_ascii_uppercase());
-        let dir = crate::output_child(out, &name)?;
-        if dir.exists() {
-            std::fs::remove_dir_all(&dir).map_err(io(&dir))?;
-        }
-        std::fs::create_dir_all(&dir).map_err(io(&dir))?;
+        let dir = prepare_import_dir(out, &name, &mut created)?;
         let write = |file: &str, data: &[u8]| -> Result<(), ModError> {
             let p = crate::output_path(&dir, file)?;
             std::fs::write(&p, data).map_err(io(&p))
@@ -1221,5 +1244,53 @@ mod tests {
         let past = grey_png(4097, 4096);
         assert!(decode_png_console(&past).is_none());
         assert!(decode_png(&past).is_some());
+    }
+
+    #[test]
+    fn import_refuses_to_overwrite_preexisting_sibling_folder() {
+        use std::io::Write;
+        let root = std::env::temp_dir().join(format!("c2-mods-mobile-clash-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let out = root.join("out");
+        let huntdat = out.join("HUNTDAT");
+        std::fs::create_dir_all(&huntdat).unwrap_or_else(|e| panic!("{e}"));
+        let sentinel = huntdat.join("sentinel.txt");
+        std::fs::write(&sentinel, b"do not delete").unwrap_or_else(|e| panic!("{e}"));
+
+        let apk_path = root.join("test.apk");
+        let file = std::fs::File::create(&apk_path).unwrap_or_else(|e| panic!("{e}"));
+        let mut zip = zip::ZipWriter::new(file);
+        let opts = zip::write::SimpleFileOptions::default();
+        zip.start_file("assets/characters/huntdat.cat", opts)
+            .unwrap_or_else(|e| panic!("{e}"));
+        zip.write_all(b"carnivores_character\ntitle = \"HUNTDAT\"\nmodel = \"huntdat.3dn\"\n")
+            .unwrap_or_else(|e| panic!("{e}"));
+        zip.start_file("assets/models/weapons/huntdat.3dn", opts)
+            .unwrap_or_else(|e| panic!("{e}"));
+        zip.write_all(&vec![0u8; 48])
+            .unwrap_or_else(|e| panic!("{e}"));
+        zip.finish().unwrap_or_else(|e| panic!("{e}"));
+
+        let mut mem = c2_vfs::MemBackend::new();
+        mem.insert(
+            "HUNTDAT/_RES.TXT",
+            b"spawntable {\n}\nweapons {\n{\n name = 'Pistol'\n file = 'pistol.car'\n}\n}\n.\n"
+                .to_vec(),
+        );
+        let mut base = Vfs::new();
+        base.push("base", Box::new(mem));
+
+        let Err(err) = import_named(&apk_path, "test.apk", &base, &out) else {
+            panic!("expected error refusing to overwrite HUNTDAT");
+        };
+        assert!(
+            err.to_string().contains("refusing to overwrite or delete"),
+            "unexpected error: {err}"
+        );
+        assert_eq!(
+            std::fs::read(&sentinel).unwrap_or_else(|e| panic!("{e}")),
+            b"do not delete"
+        );
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

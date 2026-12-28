@@ -62,3 +62,62 @@ pub enum Error {
         detail: String,
     },
 }
+
+/// Returns `true` when compiled against the public-source `hnet` stub crates.
+///
+/// Uses only existing `hnet-mods` API surface so swapping in real `Herbivores-Net`
+/// compiles and runs every protocol test unchanged.
+#[cfg(test)]
+pub(crate) fn is_hnet_stub() -> bool {
+    matches!(
+        hnet_mods::content::hash_recipe(b"", "probe.toml"),
+        Err(ref e) if e.to_string().contains("multiplayer unavailable in public source build")
+    )
+}
+
+#[cfg(test)]
+mod stub_tests {
+    use super::*;
+    use crate::sim::{SimClock, VirtualNet};
+    use hnet::session::{Host, HostConfig, SessionData};
+    use hnet::transport::{Discovery, Entropy};
+    use hnet_proto::msg::IdTable;
+
+    #[test]
+    fn stub_runtime_entry_points_report_unavailable() {
+        if !is_hnet_stub() {
+            return;
+        }
+        let net = VirtualNet::new();
+        let addr: std::net::SocketAddr = match "127.0.0.1:0".parse() {
+            Ok(a) => a,
+            Err(e) => panic!("parse addr: {e}"),
+        };
+        let sock = match net.bind(addr) {
+            Ok(s) => s,
+            Err(e) => panic!("bind: {e}"),
+        };
+        let cfg = HostConfig::new("Stub", "Host", SessionData::default(), IdTable::default());
+        let host_err = match Host::open(cfg, sock, SimClock::new()) {
+            Ok(_) => panic!("expected Host::open to fail in public stub build"),
+            Err(e) => e,
+        };
+        assert!(
+            host_err
+                .to_string()
+                .contains("multiplayer unavailable in public source build"),
+            "unexpected Host::open error: {host_err}"
+        );
+
+        let disc_err = match Discovery::new(Entropy::System) {
+            Ok(_) => panic!("expected Discovery::new to fail in public stub build"),
+            Err(e) => e,
+        };
+        assert!(
+            disc_err
+                .to_string()
+                .contains("multiplayer unavailable in public source build"),
+            "unexpected Discovery::new error: {disc_err}"
+        );
+    }
+}

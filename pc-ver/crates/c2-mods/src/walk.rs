@@ -102,6 +102,28 @@ pub(crate) fn files(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
+/// Every file under `dir`, any folder deep (within [`Walk`]'s limits),
+/// skipping symlinks that point outside `dir`.
+pub(crate) fn files_confined(dir: &Path) -> Vec<PathBuf> {
+    fn add(walk: &mut Walk, dir: &Path, out: &mut Vec<PathBuf>) {
+        walk.folder(dir, |walk, entries| {
+            for p in entries {
+                if !walk.allows(&p) {
+                    continue;
+                }
+                if p.is_dir() {
+                    add(walk, &p, out);
+                } else {
+                    out.push(p);
+                }
+            }
+        });
+    }
+    let mut out = Vec::new();
+    add(&mut Walk::confined(dir), dir, &mut out);
+    out
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]

@@ -470,6 +470,10 @@ mod play_vanilla {
             mode: crate::app::multiplayer::MultiplayerLaunchMode::Host {
                 port: 29170,
                 session_name: "Test".into(),
+                bind_ip: std::net::Ipv4Addr::UNSPECIFIED,
+                lan_only: true,
+                auth_mode: c2_net::lan::host_bind::HostAuthMode::Pin,
+                pin: "123456".into(),
             },
             player_name: String::new(),
             password: String::new(),
