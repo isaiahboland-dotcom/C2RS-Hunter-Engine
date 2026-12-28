@@ -47,13 +47,13 @@ To build from source, install stable Rust and run `cargo run --release -p c2-lau
 
 ### Mods, combined automatically
 
-Add-ons, Modder's Edition games, standalone games and mobile-game animals go in one install. The launcher sorts out the load order and shows you conflicts instead of overwriting files.
+Add-ons, Modder's Edition games, standalone games and mobile-game animals can be combined in one instance. The launcher sorts out the load order and shows you conflicts instead of overwriting files. You can keep as many instances as you like side by side, each with its own base game and mods, such as an untouched game, a large modpack and a standalone game.
 
 <p align="center">
-  <img src="assets/features/launcher-mods.png" alt="NEW: launcher with one instance and several mods added, conflict choice visible" width="100%">
+  <img src="assets/features/launcher-mods.png" alt="The C2RS launcher's Instances page, with many instances, each with its own base game and mods" width="100%">
 </p>
 
-*The launcher with several add-ons in one instance.*
+*The launcher's Instances page. Each box is a separate setup with its own base game, mods and play time.*
 
 ### Higher limits than MEE
 
@@ -73,7 +73,7 @@ The original behaviour is the target. Any difference is either a bug or a docume
 
 The core game is the original Carnivores 2. These optional features go beyond it. Most are off by default.
 
-- **Modern graphics:** optional looks from the modernized Modder's Edition Engine (MEE) on PC, each with its own switch: animated waves, depth-tinted water, sun and moon glow, pretty water (reflections), sun through fog and desaturated night. See [PC options](docs/PLAYING.md#pc-options).
+- **Modern graphics:** optional looks from the modernized Modder's Edition Engine (MEE) on PC and Android, each with its own switch: animated waves, depth-tinted water, sun and moon glow, pretty water (reflections), sun through fog and desaturated night. See [PC options](docs/PLAYING.md#pc-options).
 - **HD skins (PC and Android):** `.glb` character models can carry 512 or 1024 pixel textures. See [PC options](docs/PLAYING.md#pc-options).
 - **DHC OS terminal:** the hunter list, main menu and hunt setup as a DinoHunt Corp terminal, with the game's pictures and prices, a field manual, optional CRT effects and UI beeps. Also on the 3DS and Wii U. See [Playing on PC](docs/PLAYING.md#with-the-dhc-os-terminal).
 - **Advanced DHC OS UI:** an optional preparation screen for hunt setup on PC and Android, with a carousel of areas drawn in 3D relief, then dinosaur, gun and equipment stages. **Worlds** (map groups) are named sets of maps with their own exclusive animals and weapons, and the screen opens on a World stage. See [PC options](docs/PLAYING.md#pc-options) and [Worlds](docs/MODDING.md#worlds-map-groups).
@@ -125,12 +125,14 @@ The core game is the original Carnivores 2. These optional features go beyond it
 |---|:-:|:-:|:-:|:-:|
 | Launcher | ✅ | ✅ | — | — |
 | Lua script mods | ✅ | ✅ | — | — |
-| Modern graphics (MEE looks) | ✅ | — | — | — |
+| Modern graphics (MEE looks) | ✅ | ✅ | — | — |
 | HD skins | ✅ | ✅ | — | — |
 | Spawn ecosystem | ✅ | ✅ | — | — |
 | Advanced observer | ✅ | ✅ | ✅ | ✅ |
 | DHC OS terminal | ✅ | ✅ | ✅ default | ✅ default |
 | Advanced DHC OS UI | ✅ | ✅ | — | — |
+| Missions | ✅ | ✅ | ✅ | ✅ |
+| MEE mod support | ✅ | ✅ | ✅ | ✅ |
 
 Controller supported on PC and Android; the 3DS and Wii U are played with the console's own controls. The DHC OS menu also works with touch, a controller or a keyboard.
 
