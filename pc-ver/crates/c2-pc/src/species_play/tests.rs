@@ -43,7 +43,8 @@ fn the_default_variant_gives_the_model_by_species_name() {
 
 #[test]
 fn only_an_active_registry_is_read_and_it_names_the_record() {
-    let dir = std::env::temp_dir().join(format!("c2rs-species-play-{}", std::process::id()));
+    let dir = crate::test_support::scratch_root()
+        .join(format!("c2rs-species-play-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let h = dir.join("HUNTDAT");
     std::fs::create_dir_all(&h).expect("dir");
@@ -131,7 +132,8 @@ fn species_toml_keeps_its_schema_and_the_base_comes_from_res_txt() {
     // the top-level keys (not the area-1 overwrite).
     let plain = c2_mods::species::cooked::cook(&p);
     assert!(plain.characters.iter().all(|c| c.base.is_none()));
-    let dir = std::env::temp_dir().join(format!("c2rs-species-base-{}", std::process::id()));
+    let dir = crate::test_support::scratch_root()
+        .join(format!("c2rs-species-base-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let h = dir.join("HUNTDAT");
     std::fs::create_dir_all(&h).expect("dir");
@@ -155,7 +157,8 @@ fn species_toml_keeps_its_schema_and_the_base_comes_from_res_txt() {
         ]
     );
     // No `_RES.TXT` beside it: no base, so nothing is guarded.
-    let none = std::env::temp_dir().join(format!("c2rs-species-nobase-{}", std::process::id()));
+    let none = crate::test_support::scratch_root()
+        .join(format!("c2rs-species-nobase-{}", std::process::id()));
     std::fs::create_dir_all(&none).expect("dir");
     assert!(cooked_registry(&none, &p)
         .characters
@@ -167,7 +170,8 @@ fn species_toml_keeps_its_schema_and_the_base_comes_from_res_txt() {
 /// The fixture with its single-skin roamer filed as ambient wildlife, in a
 /// fresh game folder.
 fn guide_game(name: &str) -> (std::path::PathBuf, std::path::PathBuf, String) {
-    let dir = std::env::temp_dir().join(format!("c2rs-guide-{name}-{}", std::process::id()));
+    let dir = crate::test_support::scratch_root()
+        .join(format!("c2rs-guide-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let h = dir.join("HUNTDAT");
     std::fs::create_dir_all(&h).expect("dir");

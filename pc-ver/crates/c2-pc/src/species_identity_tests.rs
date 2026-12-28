@@ -29,7 +29,8 @@ pub(crate) const MENU: &str =
 prices {\r\n start = 100\r\n area = 0\r\n area = 0\r\n dino = 0\r\n}\r\n.\r\n";
 
 pub(crate) fn fixture(name: &str) -> (PathBuf, PathBuf, PathBuf) {
-    let dir = std::env::temp_dir().join(format!("c2rs-species-{name}-{}", std::process::id()));
+    let dir = crate::test_support::scratch_root()
+        .join(format!("c2rs-species-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let h = dir.join("game/HUNTDAT");
     std::fs::create_dir_all(&h).expect("game");
@@ -981,7 +982,8 @@ prices {\r\n start = 100\r\n area = 0\r\n area = 0\r\n dino = 0\r\n}\r\n.\r\n";
 fn a_category_override_warns_for_that_animal_only() {
     use c2_formats::mee::MenuIdentity;
     use c2_mods::species::cautions::{existing, Caution};
-    let dir = std::env::temp_dir().join(format!("c2rs-species-category-{}", std::process::id()));
+    let dir = crate::test_support::scratch_root()
+        .join(format!("c2rs-species-category-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let h = dir.join("game/HUNTDAT");
     std::fs::create_dir_all(&h).expect("game");

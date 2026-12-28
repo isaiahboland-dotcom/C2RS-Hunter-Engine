@@ -79,7 +79,8 @@ fn a_linked_folder_in_the_shared_temporary_folder_is_refused() {
     use super::Folders;
     use c2_core::save_file::Disk;
 
-    let root = std::env::temp_dir().join(format!("c2-recovery-link-{}", std::process::id()));
+    let root = crate::test_support::scratch_root()
+        .join(format!("c2-recovery-link-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let shared = root.join("shared");
     let elsewhere = root.join("elsewhere");

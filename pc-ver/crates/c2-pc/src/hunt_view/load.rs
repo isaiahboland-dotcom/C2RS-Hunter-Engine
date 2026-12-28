@@ -629,7 +629,8 @@ mod map_art_tests {
 
     #[test]
     fn painted_art_requires_matching_terrain_even_when_slots_match() {
-        let root = std::env::temp_dir().join(format!("c2-map-art-{}", std::process::id()));
+        let root =
+            crate::test_support::scratch_root().join(format!("c2-map-art-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let original = root.join("original.MAP");
         let selected = root.join("AREA1.MAP");

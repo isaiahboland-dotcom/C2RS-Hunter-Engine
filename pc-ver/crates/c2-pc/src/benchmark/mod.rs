@@ -179,7 +179,7 @@ mod tests {
 
     #[test]
     fn missing_areas_fall_back_to_the_first_present() {
-        let dir = std::env::temp_dir().join(format!("c2bench-areas-{}", std::process::id()));
+        let dir = crate::test_support::scratch_root().join(format!("c2bench-areas-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         for n in [2u8, 4, 6, 7] {
             std::fs::write(dir.join(format!("AREA{n}.MAP")), b"").unwrap();

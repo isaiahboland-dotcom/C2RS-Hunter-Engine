@@ -356,7 +356,8 @@ mod roster_tests {
     fn an_active_registry_gives_a_menu_name_no_character_has_its_score() {
         // Genesis-like: the menu says "Stegosaurus", the characters
         // "Stegosaurus (F)"/"(M)" (F4): no score line by name.
-        let dir = std::env::temp_dir().join(format!("c2rs-scores-{}", std::process::id()));
+        let dir =
+            crate::test_support::scratch_root().join(format!("c2rs-scores-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("dir");
         std::fs::write(

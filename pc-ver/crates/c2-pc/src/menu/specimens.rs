@@ -659,7 +659,8 @@ mod hands_tests {
 
     #[test]
     fn menu_art_follows_the_rules_by_the_files_hash() {
-        let dir = std::env::temp_dir().join(format!("c2-pc-art-{}", std::process::id()));
+        let dir =
+            crate::test_support::scratch_root().join(format!("c2-pc-art-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("WEAPONS")).unwrap();
         std::fs::write(dir.join("WEAPONS/SNIPER.CAR"), b"synthetic").unwrap();
         let id = c2_mods::recipe::sha256(b"synthetic");
@@ -676,7 +677,8 @@ mod hands_tests {
     #[test]
     fn a_menu_art_entry_in_the_recipe_turns_the_armoury_file_to_the_picture() {
         use c2_formats::model::{Face, Mesh, Vertex};
-        let dir = std::env::temp_dir().join(format!("c2-pc-art-e2e-{}", std::process::id()));
+        let dir = crate::test_support::scratch_root()
+            .join(format!("c2-pc-art-e2e-{}", std::process::id()));
         let huntdat = dir.join("HUNTDAT");
         std::fs::create_dir_all(huntdat.join("WEAPONS")).unwrap();
         let v = |x: f32| Vertex {
@@ -747,7 +749,8 @@ mod hands_tests {
 
     #[test]
     fn the_instances_entry_outranks_the_players_and_the_players_the_mods() {
-        let dir = std::env::temp_dir().join(format!("c2-pc-hands-{}", std::process::id()));
+        let dir =
+            crate::test_support::scratch_root().join(format!("c2-pc-hands-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(
             dir.join("_HANDS.TXT"),

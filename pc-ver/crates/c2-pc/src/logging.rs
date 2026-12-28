@@ -71,7 +71,8 @@ mod tests {
 
     #[test]
     fn open_log_keeps_one_previous_log() {
-        let dir = std::env::temp_dir().join(format!("c2-log-test-{}", std::process::id()));
+        let dir =
+            crate::test_support::scratch_root().join(format!("c2-log-test-{}", std::process::id()));
         let logs = dir.join("logs");
         for run in ["first", "second", "third"] {
             let mut f = open_log(&logs).unwrap();
@@ -90,7 +91,8 @@ mod tests {
 
     #[test]
     fn open_log_fails_when_the_folder_is_a_file() {
-        let file = std::env::temp_dir().join(format!("c2-log-file-{}", std::process::id()));
+        let file =
+            crate::test_support::scratch_root().join(format!("c2-log-file-{}", std::process::id()));
         std::fs::write(&file, b"x").unwrap();
         assert!(open_log(&file.join("logs")).is_err());
         std::fs::remove_file(&file).unwrap();

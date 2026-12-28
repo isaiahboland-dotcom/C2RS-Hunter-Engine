@@ -7,9 +7,17 @@ use std::sync::atomic::{AtomicU32, Ordering};
 /// The environment variable that makes a missing game a failure.
 pub const REQUIRE_GAME: &str = "C2_REQUIRE_GAME";
 
-/// A scratch folder in the system's temporary one, removed on drop (also
-/// when the test panics). Links inside it are removed, not followed: a
-/// folder of links to the user's game leaves the game as it was.
+/// The folder the tests make their scratch folders in: `pc-ver/(testing)/`,
+/// which Git ignores, rather than the system's temporary folder.
+pub fn scratch_root() -> PathBuf {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../(testing)/test-scratch");
+    std::fs::create_dir_all(&root).expect("test scratch folder");
+    root
+}
+
+/// A scratch folder in [`scratch_root`], removed on drop (also when the
+/// test panics). Links inside it are removed, not followed: a folder of
+/// links to the user's game leaves the game as it was.
 pub struct Scratch(PathBuf);
 
 impl Scratch {
@@ -17,7 +25,7 @@ impl Scratch {
     pub fn new(name: &str) -> Self {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!("c2-{name}-{n}-{}", std::process::id()));
+        let dir = scratch_root().join(format!("c2-{name}-{n}-{}", std::process::id()));
         remove(&dir);
         std::fs::create_dir_all(&dir).expect("scratch folder");
         Scratch(dir)

@@ -970,7 +970,8 @@ mod tests {
     /// A game whose one data file differs from the recipe's base `sa`;
     /// `with_list`: whether `bases/sa.toml` exists.
     fn fixture(name: &str, with_list: bool) -> (PathBuf, PathBuf, PathBuf) {
-        let dir = std::env::temp_dir().join(format!("c2rs-cli-{name}-{}", std::process::id()));
+        let dir = crate::test_support::scratch_root()
+            .join(format!("c2rs-cli-{name}-{}", std::process::id()));
         let h = dir.join("game/HUNTDAT");
         std::fs::create_dir_all(&h).expect("game");
         std::fs::write(h.join("X.CAR"), b"zz").expect("file");
