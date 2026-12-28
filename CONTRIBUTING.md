@@ -22,6 +22,12 @@ cargo build --locked --release
 cargo run --locked --release -p c2-launcher --bin c2-launcher
 ```
 
+Multiplayer: the multiplayer library (`hnet`) is in a private repository. A public source build compiles
+against the in-repo stubs in `pc-ver/crates/hnet-stubs/`, so a clone builds and tests without access. In that build,
+sessions report "multiplayer unavailable in public source build", and the tests that need the real library are
+skipped. Official releases include the full multiplayer library, and only those builds run multiplayer end to end.
+With repository access, build against the real library as described in `pc-ver/crates/hnet-stubs/README.md`.
+
 Before submitting Rust changes, run formatting, Clippy and the tests from `pc-ver/`:
 
 ```sh
