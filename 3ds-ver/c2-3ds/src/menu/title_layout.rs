@@ -4,6 +4,8 @@
 //! and the tap handling, so a tap always resolves against what was drawn.
 //! Pure (no GPU, no pack), so `c2-cook` runs its tests on the host.
 
+use c2_core::text::Key;
+
 /// A title page button, in the order it is listed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TitleButton {
@@ -17,6 +19,22 @@ pub enum TitleButton {
     FieldGuide,
     /// The Missions tab (only when the pack has missions).
     Missions,
+}
+
+impl TitleButton {
+    /// The button's label key in the DHC OS terminal look.
+    pub fn terminal_label(self) -> Key {
+        match self {
+            Self::Play => Key::MainMenuItemPlay,
+            Self::Survival => Key::MainMenuItemSurvival,
+            Self::Trophies => Key::MainMenuItemTrophyRoom,
+            Self::Settings => Key::MainMenuItemSettings,
+            Self::Quit => Key::MainMenuItemQuit,
+            Self::Profile => Key::MainMenuItemProfile,
+            Self::FieldGuide => Key::MainMenuItemFieldGuide,
+            Self::Missions => Key::MainMenuItemMissions,
+        }
+    }
 }
 
 /// The buttons stand in y 0..`REGION_H`; the message line below stays put.
@@ -200,5 +218,13 @@ mod tests {
         assert!(title_layout(true, true, false)
             .iter()
             .all(|&(b, _)| b != Missions));
+    }
+
+    #[test]
+    fn terminal_labels_come_from_the_locale_table() {
+        for b in title_buttons(true, true, true) {
+            let name = c2_core::text::key_name(b.terminal_label());
+            assert!(name.starts_with("main_menu.item_"), "{b:?}: {name}");
+        }
     }
 }
