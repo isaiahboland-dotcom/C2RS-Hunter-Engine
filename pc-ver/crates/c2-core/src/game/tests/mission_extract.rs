@@ -316,7 +316,8 @@ fn a_trophy_marks_the_exits_it_ends_at_with_or_without_radar() {
 #[test]
 fn the_waypoint_is_the_nearest_mark_and_prompts_inside_it() {
     let (_, mut h) = hunt_with(trophy(None, vec![[100.0, 100.0], [400.0, 400.0]], None));
-    stand_at(&mut h, 390.0, 390.0);
+    // Outside the 16-cell zone: about 28 cells from the far exit.
+    stand_at(&mut h, 380.0, 380.0);
     assert_eq!(h.mission_waypoint().map(|m| m.x), Some(400.0 * CELL));
     assert!(!h.in_mission_target() && !h.mission_escape_offered());
     stand_at(&mut h, 101.0, 100.0);
