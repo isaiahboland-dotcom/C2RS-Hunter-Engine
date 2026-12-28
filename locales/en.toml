@@ -260,6 +260,8 @@ ambient_animals = "Ambient animals"
 # Shown on: 3DS
 random_ambients = "Random ambients (4)"
 # Shown on: 3DS
+friendly_3ds = "3DS friendly"
+# Shown on: 3DS
 stealth = "Stealth"
 # Shown on: 3DS
 sprites = "Sprites"
@@ -2409,11 +2411,21 @@ dpad_tabs = "D-Pad: tabs"
 # Shown on: 3DS
 help_game_opts = "Aggressive / Density / Sensitivity: as the"
 # Shown on: 3DS
+help_game_opts_more = "  original's game options (tap the bars)"
+# Shown on: 3DS
 help_crouch = "Crouch: ZL (New 3DS); Hold L (tap L jumps);"
+# Shown on: 3DS
+help_crouch_more = "  D-Pad Up (walk, run, crouch in turn)"
 # Shown on: 3DS
 help_gyro = "Gyro aim: how far turning the 3DS aims"
 # Shown on: 3DS
+help_gyro_more = "  while crouched (stealth)."
+# Shown on: 3DS
 help_blood = "Blood / Death animation"
+# Shown on: 3DS
+help_blood_more = "  Off: no blood sprays or trails; when"
+# Shown on: 3DS
+help_blood_more_2 = "  you die, a black screen and the prompt."
 # Shown on: 3DS
 help_mobile_map = "Mobile map: the phone game's map look"
 # Shown on: 3DS
@@ -2435,11 +2447,19 @@ help_hunt_page = "hunt, on its options page."
 # Shown on: 3DS
 help_dhc = "DHC: the DinoHunt Corp terminal look"
 # Shown on: 3DS
+help_dhc_more = "  for the hunt setup."
+# Shown on: 3DS
 help_shadows = "Shadows: a basic shadow under each animal;"
+# Shown on: 3DS
+help_shadows_more = "  can slow big modded games."
 # Shown on: 3DS
 help_test_points = "Test points: unlimited points; the save"
 # Shown on: 3DS
+help_test_points_more = "  keeps its own score."
+# Shown on: 3DS
 help_clear_trophies = "Clear trophies: tap twice to remove every"
+# Shown on: 3DS
+help_clear_trophies_more = "  unlocked trophy."
 # Shown on: 3DS
 # Arguments: {0} = {:}
 focus_ambient_max = "As many as memory leaves, up to {0}"
@@ -5430,14 +5450,8 @@ blood_desc = "Shows blood effects when shots hit an animal."
 death_animation_title = "Death Animations"
 death_animation_desc = "Plays full fall and death animations when an animal is taken down."
 
-scuba_gear_title = "Scuba Gear"
-scuba_gear_desc = "Equips hunters with scuba gear so you can dive beneath the water and explore underwater areas."
-
 weapon_hands_title = "Weapon Hands"
 weapon_hands_desc = "Displays first-person hands holding your weapons during a hunt. Available for DHC OS only."
-
-hardcore_hunts_title = "Hardcore Hunts"
-hardcore_hunts_desc = "Turns each hunt into a tougher, high-stakes trip with limited firearms, stripped-down gear like radar or night vision, scavenged ammo drops, stalking predators, and timed extraction pickups."
 
 dhc_os_terminal_rules_title = "DHC OS Terminal Rules"
 dhc_os_terminal_rules_desc = "Enables custom DHC OS terminal rules including map discovery, licence costs, animal lists, and island groupings."
