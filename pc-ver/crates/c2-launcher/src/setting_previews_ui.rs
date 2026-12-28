@@ -1530,23 +1530,6 @@ mod tests {
             );
         }
 
-        let multi_entry = ui.registry.get("overhauled_graphics");
-        assert!(multi_entry.is_some());
-        if let Some(entry) = multi_entry {
-            assert_eq!(
-                resolve_variant(entry, PreviewValue::Multi(0)).map(|v| v.id.as_str()),
-                Some("low")
-            );
-            assert_eq!(
-                resolve_variant(entry, PreviewValue::Multi(1)).map(|v| v.id.as_str()),
-                Some("standard")
-            );
-            assert_eq!(
-                resolve_variant(entry, PreviewValue::Multi(2)).map(|v| v.id.as_str()),
-                Some("high")
-            );
-        }
-
         let showcase_entry = ui.registry.get("settings.world.missions");
         assert!(showcase_entry.is_some());
         if let Some(entry) = showcase_entry {

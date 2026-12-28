@@ -5468,5 +5468,3 @@ dhc_terminal_desc = "Replaces the classic menus with the DHC OS terminal interfa
 advanced_dhc_ui_title = "Advanced DHC OS UI Always On"
 advanced_dhc_ui_desc = "Keeps the expanded DHC OS interface details visible at all times instead of hiding them."
 
-overhauled_graphics_title = "Overhauled Graphics"
-overhauled_graphics_desc = "Adds enhanced lighting and visual effects with High, Standard, and Low quality tiers. Vulkan backend only."

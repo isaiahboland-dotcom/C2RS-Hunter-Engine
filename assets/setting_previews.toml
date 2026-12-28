@@ -188,19 +188,3 @@ variants = [
   { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/advanced_dhc_ui_on.webp" },
 ]
 
-# 13. Overhauled Graphics
-# Note: `c2-pc/src/rt.rs` and `c2-launcher/src/app/settings.rs` label tier 1 "Standard" (not "Normal").
-# Variant mapping corresponds to `rt_tier`: High = 2, Standard = 1, Low = 0. Vulkan backend only.
-[[previews]]
-id = "overhauled_graphics"
-setting_key = "overhauled_graphics"
-storage = "c2rs_cfg"
-platforms = ["pc", "android"]
-title_key = "setting_previews.overhauled_graphics_title"
-description_key = "setting_previews.overhauled_graphics_desc"
-mode = "multi"
-variants = [
-  { id = "high", badge = "High", badge_key = "setting_previews.badge_high", rt_tier = 2, media = "assets/setting_previews/overhauled_graphics_high.webp" },
-  { id = "standard", badge = "Standard", badge_key = "setting_previews.badge_standard", rt_tier = 1, media = "assets/setting_previews/overhauled_graphics_standard.webp" },
-  { id = "low", badge = "Low", badge_key = "setting_previews.badge_low", rt_tier = 0, media = "assets/setting_previews/overhauled_graphics_low.webp" },
-]

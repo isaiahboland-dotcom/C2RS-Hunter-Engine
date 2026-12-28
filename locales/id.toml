@@ -4935,8 +4935,6 @@ dhc_terminal_title = "Terminal DHC OS"
 dhc_terminal_desc = "Mengganti menu klasik dengan antarmuka terminal DHC OS."
 advanced_dhc_ui_title = "UI DHC OS Lanjutan Selalu Aktif"
 advanced_dhc_ui_desc = "Membiarkan detail antarmuka DHC OS yang diperluas selalu terlihat alih-alih menyembunyikannya."
-overhauled_graphics_title = "Grafis Dirombak"
-overhauled_graphics_desc = "Menambahkan pencahayaan dan efek visual yang ditingkatkan dengan tingkat kualitas Tinggi, Standar, dan Rendah. Khusus backend Vulkan."
 
 [trophy_archive]
 # Arguments: {0} = stored, {1} = limit
