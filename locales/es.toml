@@ -1533,6 +1533,30 @@ failed_notice = "Misión fallida: reintenta en Misiones"
 [multiplayer]
 # Shown on: PC, Android
 c2rs_hunt = "Cacería C2RS"
+# Shown on: PC
+bind_interface_label = "Interfaz de red (clic para cambiar)"
+# Shown on: PC
+auth_mode_label = "Modo de acceso"
+# Shown on: PC
+auth_pin = "PIN"
+# Shown on: PC
+auth_password = "Contraseña"
+# Shown on: PC
+auth_yolo = "YOLO (sin contraseña)"
+# Shown on: PC
+session_pin = "PIN de la sesión"
+# Shown on: PC
+regenerate = "Generar otro"
+# Shown on: PC
+no_password_note = "No se requiere contraseña: cualquiera en la interfaz puede unirse."
+# Shown on: PC
+all_lan_interfaces = "Todas las interfaces LAN (0.0.0.0)"
+# Shown on: PC
+# Arguments: {0} = {v4:}
+bind_lan_only = "{0} (solo LAN)"
+# Shown on: PC
+# Arguments: {0} = {v4:}
+bind_non_lan_allowed = "{0} (fuera de la LAN permitido)"
 # Shown on: PC, Android
 pick_a_lan_host_or_enter_an_address = "Elige un host LAN o ingresa una dirección."
 # Shown on: PC, Android

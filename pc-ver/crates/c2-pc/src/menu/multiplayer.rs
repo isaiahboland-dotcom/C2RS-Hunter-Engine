@@ -137,9 +137,10 @@ impl MpState {
     }
 
     fn current_bind_label(&self) -> &str {
-        self.bind_presets
-            .get(self.bind_index)
-            .map_or("All LAN interfaces (0.0.0.0)", |p| p.label.as_str())
+        self.bind_presets.get(self.bind_index).map_or(
+            c2_core::text::tr(c2_core::text::Key::MultiplayerAllLanInterfaces),
+            |p| p.label.as_str(),
+        )
     }
 
     fn set_bind_from_cli(&mut self, ip: IpAddr, lan_only: bool) {
@@ -157,9 +158,9 @@ impl MpState {
             }
             let kind = classify_interface("cli", v4);
             let label = if lan_only {
-                format!("{v4} (LAN only)")
+                c2_core::text::trf(c2_core::text::Key::MultiplayerBindLanOnly, &[&v4])
             } else {
-                format!("{v4} (non-LAN allowed)")
+                c2_core::text::trf(c2_core::text::Key::MultiplayerBindNonLanAllowed, &[&v4])
             };
             self.bind_presets.push(BindPreset {
                 kind,

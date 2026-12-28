@@ -1533,6 +1533,30 @@ failed_notice = "Bigo ang misyon: subukan muli sa pahina ng Mga Misyon"
 [multiplayer]
 # Shown on: PC, Android
 c2rs_hunt = "Pangangaso sa C2RS"
+# Shown on: PC
+bind_interface_label = "Interface ng network (i-click para palitan)"
+# Shown on: PC
+auth_mode_label = "Uri ng pagpapatunay"
+# Shown on: PC
+auth_pin = "PIN"
+# Shown on: PC
+auth_password = "Password"
+# Shown on: PC
+auth_yolo = "YOLO (walang password)"
+# Shown on: PC
+session_pin = "PIN ng session"
+# Shown on: PC
+regenerate = "Gumawa ulit"
+# Shown on: PC
+no_password_note = "Walang kailangang password; sinuman sa interface ay puwedeng sumali."
+# Shown on: PC
+all_lan_interfaces = "Lahat ng LAN interface (0.0.0.0)"
+# Shown on: PC
+# Arguments: {0} = {v4:}
+bind_lan_only = "{0} (LAN lang)"
+# Shown on: PC
+# Arguments: {0} = {v4:}
+bind_non_lan_allowed = "{0} (pinapayagan ang non-LAN)"
 # Shown on: PC, Android
 pick_a_lan_host_or_enter_an_address = "Pumili ng LAN host o maglagay ng address."
 # Shown on: PC, Android
