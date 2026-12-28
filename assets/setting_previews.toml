@@ -95,21 +95,7 @@ variants = [
   { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/death_animation_on.webp" },
 ]
 
-# 7. Scuba Gear
-[[previews]]
-id = "scuba_gear"
-setting_key = "settings.rules.scuba_gear"
-storage = "recipe_toml"
-platforms = ["pc", "android"]
-title_key = "setting_previews.scuba_gear_title"
-description_key = "setting_previews.scuba_gear_desc"
-mode = "toggle"
-variants = [
-  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/scuba_gear_off.webp" },
-  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/scuba_gear_on.webp" },
-]
-
-# 8. Weapon Hands
+# 7. Weapon Hands
 # Note: Backed by `Vec<c2_mods::hands::ModelHands>` (`[[settings.hands]]`) and a
 # 3D editor rather than a single bool; preview showcases ON/OFF visibility in DHC OS.
 [[previews]]
@@ -127,22 +113,7 @@ variants = [
   { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/weapon_hands_on.webp" },
 ]
 
-# 9. Hardcore Hunts
-# Note: Currently exposed in the PC launcher Advanced tab only (`advanced_panels(Mode::Phone)` omits `Hunt`).
-[[previews]]
-id = "hardcore_hunts"
-setting_key = "settings.hunt.enabled"
-storage = "recipe_toml"
-platforms = ["pc"]
-title_key = "setting_previews.hardcore_hunts_title"
-description_key = "setting_previews.hardcore_hunts_desc"
-mode = "toggle"
-variants = [
-  { id = "disabled", badge = "Disabled", badge_key = "setting_previews.badge_disabled", media = "assets/setting_previews/hardcore_hunts_disabled.webp" },
-  { id = "enabled", badge = "Enabled", badge_key = "setting_previews.badge_enabled", media = "assets/setting_previews/hardcore_hunts_enabled.webp" },
-]
-
-# 10. DHC OS Terminal Rules
+# 8. DHC OS Terminal Rules
 # Verified in audit: backed by `Dhc::enabled: bool` (`[settings.dhc]`) plus sub-settings.
 # Currently exposed in the PC launcher Advanced tab only (`advanced_panels(Mode::Phone)` omits `Dhc`).
 [[previews]]
@@ -158,7 +129,7 @@ variants = [
   { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/dhc_os_terminal_rules_on.webp" },
 ]
 
-# 11. Missions
+# 9. Missions
 # Verified in audit: non-toggle list/editor (`[[settings.world.missions]]`) with no master bool
 # on Missions itself; requires `world.enabled == true` to build into `HUNTDAT/_WORLD.TXT`.
 [[previews]]
@@ -173,7 +144,7 @@ variants = [
   { id = "showcase", badge = "Showcase", badge_key = "setting_previews.badge_showcase", media = "assets/setting_previews/missions_showcase.webp" },
 ]
 
-# 12. Survival Mode
+# 10. Survival Mode
 # Verified in audit: backed by `Settings::offer_survival: bool` plus `[settings.rules.survival]`.
 # Forced on (checkbox disabled) when the instance uses an Android APK base.
 [[previews]]
@@ -189,7 +160,7 @@ variants = [
   { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/survival_mode_on.webp" },
 ]
 
-# 13. DHC OS Terminal
+# 11. DHC OS Terminal
 [[previews]]
 id = "dhc_terminal"
 setting_key = "dhc_terminal"
@@ -203,7 +174,7 @@ variants = [
   { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/dhc_terminal_on.webp" },
 ]
 
-# 14. Advanced DHC OS UI Always On
+# 12. Advanced DHC OS UI Always On
 [[previews]]
 id = "advanced_dhc_ui"
 setting_key = "settings.rules.advanced_dhc_ui"
@@ -217,7 +188,7 @@ variants = [
   { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/advanced_dhc_ui_on.webp" },
 ]
 
-# 15. Overhauled Graphics
+# 13. Overhauled Graphics
 # Note: `c2-pc/src/rt.rs` and `c2-launcher/src/app/settings.rs` label tier 1 "Standard" (not "Normal").
 # Variant mapping corresponds to `rt_tier`: High = 2, Standard = 1, Low = 0. Vulkan backend only.
 [[previews]]
