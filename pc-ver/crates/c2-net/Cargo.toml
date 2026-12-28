@@ -13,10 +13,12 @@ workspace = true
 default = ["std"]
 std = []
 # The LAN transfer protocol and its client (`lan`).
-lan = ["dep:sha2", "dep:curve25519-dalek", "dep:subtle"]
+lan = ["dep:sha2", "dep:curve25519-dalek", "dep:subtle", "dep:if-addrs", "dep:getrandom"]
 
 [dependencies]
 sha2 = { version = "0.11.1", default-features = false, optional = true }
 # Pairing's curve arithmetic (`lan::pake`).
 curve25519-dalek = { version = "5.1", default-features = false, optional = true }
 subtle = { version = "2.6", default-features = false, optional = true }
+if-addrs = { version = "0.16", optional = true }
+getrandom = { version = "0.4", optional = true }

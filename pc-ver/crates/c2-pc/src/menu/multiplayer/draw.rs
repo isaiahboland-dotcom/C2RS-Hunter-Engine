@@ -115,6 +115,11 @@ impl Menu {
     }
 
     pub(super) fn draw_mp_host(&self, out: &mut Vec<Sprite>) {
+        use super::super::terminal::palette;
+        let dhc = self.terminal_style();
+        let label_col = if dhc { palette::LO() } else { DIM };
+        let info_col = if dhc { palette::MD() } else { SAND };
+
         self.mp_field(
             out,
             MP_SESSION_RECT,
@@ -129,13 +134,76 @@ impl Menu {
             &self.mp.port_text,
             self.mp.field == Some(MpField::Port),
         );
-        self.mp_field(
+
+        self.text(
             out,
-            MP_PASS_RECT,
-            c2_core::text::tr(c2_core::text::Key::MultiplayerPassword),
-            &self.mp.password,
-            self.mp.field == Some(MpField::Password),
+            MP_BIND_BTN.0,
+            MP_BIND_BTN.1 - 18.0,
+            12.0,
+            label_col,
+            "Bind interface (click to cycle)",
         );
+        self.mp_button(out, MP_BIND_BTN, self.mp.current_bind_label(), false);
+
+        self.text(
+            out,
+            MP_AUTH_PIN_BTN.0,
+            MP_AUTH_PIN_BTN.1 - 18.0,
+            12.0,
+            label_col,
+            "Auth mode",
+        );
+        self.mp_button(
+            out,
+            MP_AUTH_PIN_BTN,
+            HostAuthMode::Pin.label(),
+            self.mp.auth_mode == HostAuthMode::Pin,
+        );
+        self.mp_button(
+            out,
+            MP_AUTH_PASS_BTN,
+            HostAuthMode::Password.label(),
+            self.mp.auth_mode == HostAuthMode::Password,
+        );
+        self.mp_button(
+            out,
+            MP_AUTH_YOLO_BTN,
+            HostAuthMode::Yolo.label(),
+            self.mp.auth_mode == HostAuthMode::Yolo,
+        );
+
+        match self.mp.auth_mode {
+            HostAuthMode::Pin => {
+                self.mp_field(
+                    out,
+                    MP_HOST_PIN_RECT,
+                    "Session PIN",
+                    &self.mp.pin,
+                    false,
+                );
+                self.mp_button(out, MP_HOST_PIN_REGEN_BTN, "Regenerate", false);
+            }
+            HostAuthMode::Password => {
+                self.mp_field(
+                    out,
+                    MP_HOST_PASS_RECT,
+                    c2_core::text::tr(c2_core::text::Key::MultiplayerPassword),
+                    &self.mp.password,
+                    self.mp.field == Some(MpField::Password),
+                );
+            }
+            HostAuthMode::Yolo => {
+                self.text(
+                    out,
+                    60.0,
+                    404.0,
+                    14.0,
+                    info_col,
+                    "No password required — anyone on the bind interface can join.",
+                );
+            }
+        }
+
         self.mp_button(
             out,
             MP_START_HOST_BTN,

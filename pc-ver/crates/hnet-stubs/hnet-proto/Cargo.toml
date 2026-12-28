@@ -1,0 +1,6 @@
+[package]
+name = "hnet-proto"
+version = "0.5.1"
+edition = "2021"
+license = "MIT"
+description = "Public-build stub for hnet-proto (multiplayer unavailable)"

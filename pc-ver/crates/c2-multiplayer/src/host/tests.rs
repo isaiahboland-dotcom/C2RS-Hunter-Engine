@@ -98,6 +98,9 @@ pub(crate) fn pump_host_and_clients(
 
 #[test]
 fn classic_c2_host_accepts_classic_hunter_and_syncs_herd() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let clock = SimClock::new();
     let net = VirtualNet::new();
     let host_addr: SocketAddr = "127.0.0.1:29200".parse().expect("addr");
@@ -178,6 +181,9 @@ fn classic_c2_host_accepts_classic_hunter_and_syncs_herd() {
 
 #[test]
 fn host_creature_sounds_and_lightning_reach_the_client() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let clock = SimClock::new();
     let net = VirtualNet::new();
     let host_addr: SocketAddr = "127.0.0.1:29230".parse().expect("addr");
@@ -266,6 +272,9 @@ fn host_creature_sounds_and_lightning_reach_the_client() {
 /// authority refuses every shot as gross and kicks the hunter ("invalid hits") after ten.
 #[test]
 fn players_without_a_picked_loadout_get_the_lobby_weapons() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let clock = SimClock::new();
     let net = VirtualNet::new();
     let host_addr: SocketAddr = "127.0.0.1:29203".parse().expect("addr");
@@ -324,6 +333,9 @@ fn players_without_a_picked_loadout_get_the_lobby_weapons() {
 
 #[test]
 fn dinohunter_apk_host_populates_dh_rules_and_awards_kills() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let clock = SimClock::new();
     let net = VirtualNet::new();
     let host_addr: SocketAddr = "127.0.0.1:29201".parse().expect("addr");
@@ -629,6 +641,9 @@ fn world_txt_drop_points_and_extractions_with_fallback() {
 
 #[test]
 fn map_group_lobby_rules_filter_species_weapons_and_maps() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let ids = test_id_table(
         &[
             ("dh:parasaurolophus", 6),
@@ -681,6 +696,9 @@ fn map_group_lobby_rules_filter_species_weapons_and_maps() {
 
 #[test]
 fn multiple_bots_join_and_hunt_over_virtual_net() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let clock = SimClock::new();
     let net = VirtualNet::new();
     let host_addr: SocketAddr = "127.0.0.1:29202".parse().expect("addr");
@@ -793,6 +811,9 @@ fn multiple_bots_join_and_hunt_over_virtual_net() {
 /// afterwards, and the host shields it from creatures for ten seconds.
 #[test]
 fn respawn_follows_the_life_machine_at_the_drop_point_with_a_shield() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let clock = SimClock::new();
     let net = VirtualNet::new();
     let host_addr: SocketAddr = "127.0.0.1:29210".parse().expect("addr");
@@ -937,6 +958,9 @@ fn respawn_follows_the_life_machine_at_the_drop_point_with_a_shield() {
 /// host's end of the hunt reaches the client with the results.
 #[test]
 fn a_clients_exit_evacuates_it_and_the_hunt_end_brings_results() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let clock = SimClock::new();
     let net = VirtualNet::new();
     let host_addr: SocketAddr = "127.0.0.1:29215".parse().expect("addr");
@@ -1017,6 +1041,9 @@ fn a_clients_exit_evacuates_it_and_the_hunt_end_brings_results() {
 /// after the lobby's respawn delay; the hunt is held until then.
 #[test]
 fn host_player_respawn_waits_for_the_delay() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let clock = SimClock::new();
     let net = VirtualNet::new();
     let host_sock = net
@@ -1080,6 +1107,9 @@ fn host_player_respawn_waits_for_the_delay() {
 
 #[test]
 fn malformed_and_flooding_input_does_not_break_host_or_valid_hunters() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let clock = SimClock::new();
     let net = VirtualNet::new();
     let host_addr: SocketAddr = "127.0.0.1:29203".parse().expect("addr");
@@ -1177,6 +1207,9 @@ fn host_base_kind_from_game_id_maps_known_and_custom_games() {
 
 #[test]
 fn host_and_hunter_exchange_chat_messages() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let clock = SimClock::new();
     let net = VirtualNet::new();
     let host_addr: SocketAddr = "127.0.0.1:29205".parse().expect("addr");
@@ -1244,6 +1277,9 @@ fn host_and_hunter_exchange_chat_messages() {
 
 #[test]
 fn stable_uid_survives_character_removal() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let clock = SimClock::new();
     let net = VirtualNet::new();
     let host_addr: SocketAddr = "127.0.0.1:29206".parse().expect("addr");
@@ -1348,6 +1384,9 @@ fn stable_uid_survives_character_removal() {
 
 #[test]
 fn remote_hunter_pitch_sign_matches_hunter_beta() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let clock = SimClock::new();
     let net = VirtualNet::new();
     let host_addr: SocketAddr = "127.0.0.1:29207".parse().expect("addr");
@@ -1446,6 +1485,9 @@ fn a_dead_creature_is_sent_holding_its_last_frame() {
 
 #[test]
 fn alt_skin_species_replicates_exact_ctype_to_client() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     let mut base = SyntheticBase::new().expect("synthetic base");
     let net = VirtualNet::new();
     let clock = SimClock::new();
@@ -1545,6 +1587,9 @@ fn alt_skin_species_replicates_exact_ctype_to_client() {
 
 #[test]
 fn eating_dino_exits_on_victim_respawn_timer_and_damage() {
+    if crate::is_hnet_stub() {
+        return;
+    }
     use c2_core::dino::{ai, is_eating_player, CarnivoreParams};
     use hnet_proto::types::{Stance, WeaponState};
 

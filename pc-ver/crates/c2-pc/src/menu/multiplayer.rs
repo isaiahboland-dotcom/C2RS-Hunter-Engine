@@ -3,7 +3,11 @@
 //! Never logs peer IP addresses and never leaks `"world"` for map groups into C2RS identifiers.
 
 use std::collections::BTreeMap;
-use std::net::{IpAddr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+
+use c2_net::lan::host_bind::{
+    classify_interface, detect_bind_presets, generate_pin, BindPreset, HostAuthMode,
+};
 
 use anyhow::{Context, Result};
 use c2_core::area::TimeOfDay;
@@ -67,6 +71,10 @@ pub(super) struct MpState {
     port_text: String,
     join_addr: String,
     password: String,
+    bind_presets: Vec<BindPreset>,
+    bind_index: usize,
+    auth_mode: HostAuthMode,
+    pin: String,
     chat_input: String,
     chat_log: Vec<String>,
     status: String,
@@ -90,6 +98,10 @@ impl Default for MpState {
             port_text: DEFAULT_MP_PORT.to_string(),
             join_addr: format!("127.0.0.1:{DEFAULT_MP_PORT}"),
             password: String::new(),
+            bind_presets: Vec::new(),
+            bind_index: 0,
+            auth_mode: HostAuthMode::Pin,
+            pin: generate_pin(),
             chat_input: String::new(),
             chat_log: Vec::new(),
             status: c2_core::text::tr(c2_core::text::Key::MultiplayerPickALanHostOrEnterAnAddress)
@@ -113,6 +125,49 @@ impl MpState {
         if self.chat_log.len() > 16 {
             let excess = self.chat_log.len() - 16;
             self.chat_log.drain(..excess);
+        }
+    }
+
+    fn current_bind(&self) -> (IpAddr, bool) {
+        self.bind_presets
+            .get(self.bind_index)
+            .map_or((IpAddr::V4(Ipv4Addr::UNSPECIFIED), true), |p| {
+                (IpAddr::V4(p.ip), p.lan_only)
+            })
+    }
+
+    fn current_bind_label(&self) -> &str {
+        self.bind_presets
+            .get(self.bind_index)
+            .map_or("All LAN interfaces (0.0.0.0)", |p| p.label.as_str())
+    }
+
+    fn set_bind_from_cli(&mut self, ip: IpAddr, lan_only: bool) {
+        if self.bind_presets.is_empty() {
+            self.bind_presets = detect_bind_presets();
+        }
+        if let IpAddr::V4(v4) = ip {
+            if let Some(idx) = self
+                .bind_presets
+                .iter()
+                .position(|p| p.ip == v4 && p.lan_only == lan_only)
+            {
+                self.bind_index = idx;
+                return;
+            }
+            let kind = classify_interface("cli", v4);
+            let label = if lan_only {
+                format!("{v4} (LAN only)")
+            } else {
+                format!("{v4} (non-LAN allowed)")
+            };
+            self.bind_presets.push(BindPreset {
+                kind,
+                label,
+                ip: v4,
+                lan_only,
+            });
+            self.bind_index = self.bind_presets.len() - 1;
         }
     }
 }
@@ -157,6 +212,13 @@ impl Menu {
             return;
         }
         self.mp.field = None;
+        self.mp.bind_presets = detect_bind_presets();
+        if self.mp.bind_index >= self.mp.bind_presets.len() {
+            self.mp.bind_index = 0;
+        }
+        if self.mp.pin.is_empty() {
+            self.mp.pin = generate_pin();
+        }
         self.mp.tab = if self.mp.session.is_some() {
             MpTab::Lobby
         } else {
@@ -198,10 +260,25 @@ impl Menu {
         let name = launch.player_name.unwrap_or_else(|| self.mp_player_name());
         let password = launch.password;
         match launch.mode {
-            MultiplayerMode::Host { port, session_name } => {
+            MultiplayerMode::Host {
+                port,
+                session_name,
+                bind,
+                lan_only,
+            } => {
                 self.mp.session_name = session_name;
                 self.mp.port_text = port.to_string();
-                self.mp.password = password.unwrap_or_default();
+                self.mp.set_bind_from_cli(bind, lan_only);
+                match password {
+                    Some(pw) => {
+                        self.mp.auth_mode = HostAuthMode::Password;
+                        self.mp.password = pw;
+                    }
+                    None => {
+                        self.mp.auth_mode = HostAuthMode::Yolo;
+                        self.mp.password.clear();
+                    }
+                }
                 self.mp_start_host(Some(name))?;
             }
             MultiplayerMode::Join { addr } => {
@@ -376,11 +453,20 @@ impl Menu {
         cfg.weapon_rules = assets.weapon_rules;
         cfg.mod_settings = ModSettings::default();
         cfg.mods = Vec::new();
-        let pw = self.mp.password.trim();
-        if !pw.is_empty() {
-            cfg.password = Some(pw.to_owned());
-        }
-        let addr = SocketAddr::from(([0, 0, 0, 0], port));
+        let (bind_ip, lan_only) = self.mp.current_bind();
+        cfg.lan_only = lan_only;
+        cfg.password = match self.mp.auth_mode {
+            HostAuthMode::Pin => {
+                let p = self.mp.pin.trim();
+                (!p.is_empty()).then(|| p.to_owned())
+            }
+            HostAuthMode::Password => {
+                let pw = self.mp.password.trim();
+                (!pw.is_empty()).then(|| pw.to_owned())
+            }
+            HostAuthMode::Yolo => None,
+        };
+        let addr = SocketAddr::new(bind_ip, port);
         let host = HostSession::bind_udp(
             addr,
             cfg,
@@ -847,7 +933,27 @@ impl Menu {
             self.mp.field = Some(MpField::SessionName);
         } else if inside(p, MP_PORT_RECT) {
             self.mp.field = Some(MpField::Port);
-        } else if inside(p, MP_PASS_RECT) {
+        } else if inside(p, MP_BIND_BTN) {
+            self.mp.field = None;
+            if !self.mp.bind_presets.is_empty() {
+                self.mp.bind_index = (self.mp.bind_index + 1) % self.mp.bind_presets.len();
+                self.mp.auth_mode = self.mp.bind_presets[self.mp.bind_index].default_auth_mode();
+            }
+        } else if inside(p, MP_AUTH_PIN_BTN) {
+            self.mp.field = None;
+            self.mp.auth_mode = HostAuthMode::Pin;
+            if self.mp.pin.is_empty() {
+                self.mp.pin = generate_pin();
+            }
+        } else if inside(p, MP_AUTH_PASS_BTN) {
+            self.mp.auth_mode = HostAuthMode::Password;
+            self.mp.field = Some(MpField::Password);
+        } else if inside(p, MP_AUTH_YOLO_BTN) {
+            self.mp.field = None;
+            self.mp.auth_mode = HostAuthMode::Yolo;
+        } else if self.mp.auth_mode == HostAuthMode::Pin && inside(p, MP_HOST_PIN_REGEN_BTN) {
+            self.mp.pin = generate_pin();
+        } else if self.mp.auth_mode == HostAuthMode::Password && inside(p, MP_HOST_PASS_RECT) {
             self.mp.field = Some(MpField::Password);
         } else if inside(p, MP_START_HOST_BTN) {
             if let Err(e) = self.mp_start_host(None) {
@@ -1273,8 +1379,15 @@ const MP_ADDR_RECT: Rect = (60.0, 396.0, 340.0, 32.0);
 const MP_PASS_RECT: Rect = (420.0, 396.0, 320.0, 32.0);
 const MP_JOIN_BTN: Rect = (60.0, 456.0, 160.0, 34.0);
 const MP_OBSERVE_BTN: Rect = (236.0, 456.0, 160.0, 34.0);
-const MP_SESSION_RECT: Rect = (60.0, 180.0, 340.0, 32.0);
-const MP_PORT_RECT: Rect = (60.0, 250.0, 160.0, 32.0);
+const MP_SESSION_RECT: Rect = (60.0, 176.0, 440.0, 32.0);
+const MP_PORT_RECT: Rect = (520.0, 176.0, 220.0, 32.0);
+const MP_BIND_BTN: Rect = (60.0, 250.0, 680.0, 32.0);
+const MP_AUTH_PIN_BTN: Rect = (60.0, 320.0, 140.0, 32.0);
+const MP_AUTH_PASS_BTN: Rect = (212.0, 320.0, 160.0, 32.0);
+const MP_AUTH_YOLO_BTN: Rect = (384.0, 320.0, 220.0, 32.0);
+const MP_HOST_PIN_RECT: Rect = (60.0, 396.0, 200.0, 32.0);
+const MP_HOST_PIN_REGEN_BTN: Rect = (276.0, 396.0, 160.0, 32.0);
+const MP_HOST_PASS_RECT: Rect = (60.0, 396.0, 360.0, 32.0);
 const MP_START_HOST_BTN: Rect = (60.0, 456.0, 180.0, 34.0);
 const MP_ROSTER_RECT: Rect = (60.0, 152.0, 210.0, 260.0);
 const MP_ROSTER_UP_BTN: Rect = (224.0, 156.0, 18.0, 20.0);

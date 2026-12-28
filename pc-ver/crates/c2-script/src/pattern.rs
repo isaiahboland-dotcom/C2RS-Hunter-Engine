@@ -423,8 +423,13 @@ pub(crate) fn install(lua: &Lua) -> mlua::Result<()> {
     ] {
         let orig: Function = string.raw_get(name)?;
         let wrapper = lua.create_function(move |lua, args: MultiValue| {
-            let (subject, pattern) = (args.front(), args.get(1));
-            if let (Some(Value::String(s)), Some(Value::String(p))) = (subject, pattern) {
+            let as_lua_string = |arg: Option<&Value>| match arg {
+                Some(v @ (Value::String(_) | Value::Integer(_) | Value::Number(_))) => {
+                    lua.coerce_string(v.clone()).ok().flatten()
+                }
+                _ => None,
+            };
+            if let (Some(s), Some(p)) = (as_lua_string(args.front()), as_lua_string(args.get(1))) {
                 let (s, p) = (s.as_bytes(), p.as_bytes());
                 let plain =
                     name == "find" && args.get(3).is_some_and(|v| v.as_boolean() == Some(true));

@@ -1200,6 +1200,9 @@ mod tests {
 
     #[test]
     fn two_hunter_clients_sync_pose_shots_kills_trophies_and_collect_over_virtual_link() {
+        if crate::is_hnet_stub() {
+            return;
+        }
         let clock = SimClock::new();
         let net = VirtualNet::new();
         let Ok(host_addr) = "127.0.0.1:29171".parse() else {
@@ -1514,6 +1517,9 @@ mod tests {
 
     #[test]
     fn knife_weapon_puppet_hit_sends_shot_with_puppet_coords() {
+        if crate::is_hnet_stub() {
+            return;
+        }
         let clock = SimClock::new();
         let net = VirtualNet::new();
         let host_addr: SocketAddr = "127.0.0.1:29172".parse().expect("host addr");
@@ -1663,6 +1669,9 @@ mod tests {
 
     #[test]
     fn delayed_projectile_impact_uses_last_fired_weapon() {
+        if crate::is_hnet_stub() {
+            return;
+        }
         let clock = SimClock::new();
         let net = VirtualNet::new();
         let host_addr: SocketAddr = "127.0.0.1:29173".parse().expect("host addr");

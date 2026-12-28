@@ -233,7 +233,7 @@ impl HostAdapterConfig {
             max_players: 8,
             password: None,
             lan_visible: true,
-            lan_only: false,
+            lan_only: true,
             host_observer: false,
             observers: true,
             ids,
@@ -1676,3 +1676,39 @@ pub fn bind_udp(addr: SocketAddr, config: HostAdapterConfig) -> Result<BoxedHost
 
 #[cfg(test)]
 pub(crate) mod tests;
+
+#[cfg(test)]
+mod lan_only_default_tests {
+    use super::*;
+
+    #[test]
+    fn host_config_defaults_to_lan_only() {
+        let with_base = HostAdapterConfig::with_base(
+            "Session",
+            "Host",
+            HostBaseKind::Classic,
+            "0.11.0",
+            [0u8; 32],
+            IdTable { entries: vec![] },
+        );
+        assert!(with_base.lan_only);
+
+        let classic = HostAdapterConfig::classic(
+            "Session",
+            "Host",
+            "0.11.0",
+            [0u8; 32],
+            IdTable { entries: vec![] },
+        );
+        assert!(classic.lan_only);
+
+        let dh = HostAdapterConfig::dinohunter_apk(
+            "Session",
+            "Host",
+            "0.11.0",
+            [0u8; 32],
+            IdTable { entries: vec![] },
+        );
+        assert!(dh.lan_only);
+    }
+}

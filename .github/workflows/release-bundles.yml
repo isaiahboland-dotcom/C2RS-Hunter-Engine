@@ -65,6 +65,28 @@ jobs:
           # Scoped to this one URL, so the token is never sent to another repository.
           [[ -n "$HERBIVORES_NET_TOKEN" ]] || { echo "::error::the HERBIVORES_NET_TOKEN secret is not set"; exit 1; }
           git config --global url."https://x-access-token:${HERBIVORES_NET_TOKEN}@github.com/The-Herbivores-Project/Herbivores-Net".insteadOf "https://github.com/The-Herbivores-Project/Herbivores-Net"
+          mkdir -p "$GITHUB_WORKSPACE/.cargo"
+          cat > "$GITHUB_WORKSPACE/.cargo/config.toml" <<'EOF'
+          [patch.crates-io]
+          hnet = { git = "https://github.com/The-Herbivores-Project/Herbivores-Net", rev = "1e7266788fd6c50288c9390160f23e0590dfabd2" }
+          hnet-proto = { git = "https://github.com/The-Herbivores-Project/Herbivores-Net", rev = "1e7266788fd6c50288c9390160f23e0590dfabd2" }
+          hnet-mods = { git = "https://github.com/The-Herbivores-Project/Herbivores-Net", rev = "1e7266788fd6c50288c9390160f23e0590dfabd2" }
+          EOF
+          cargo update --manifest-path "$GITHUB_WORKSPACE/pc-ver/Cargo.toml" -p hnet -p hnet-proto -p hnet-mods
+          cargo update --manifest-path "$GITHUB_WORKSPACE/3ds-ver/Cargo.toml" -p hnet -p hnet-proto -p hnet-mods
+      - name: Version
+        shell: bash
+        env:
+          # A release or an attach run must match its tag. A dry run has no
+          # tag, so it only records the version.
+          STRICT: ${{ github.event_name == 'release' || inputs.attach }}
+        run: |
+          version=$(sed -n '/^\[workspace\.package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' pc-ver/Cargo.toml | head -1)
+          [[ -n "$version" ]] || { echo "::error::could not parse version from pc-ver/Cargo.toml"; exit 1; }
+          if [[ "$STRICT" == "true" ]]; then
+            [[ "$RELEASE_TAG" == "v$version" ]] || { echo "::error::tag $RELEASE_TAG is not v$version"; exit 1; }
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev
       - run: python -m unittest discover -s tools -p test_release_bundle.py
@@ -96,6 +118,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable action; toolchain set below
         with:
@@ -109,6 +132,14 @@ jobs:
           # Scoped to this one URL, so the token is never sent to another repository.
           [[ -n "$HERBIVORES_NET_TOKEN" ]] || { echo "::error::the HERBIVORES_NET_TOKEN secret is not set"; exit 1; }
           git config --global url."https://x-access-token:${HERBIVORES_NET_TOKEN}@github.com/The-Herbivores-Project/Herbivores-Net".insteadOf "https://github.com/The-Herbivores-Project/Herbivores-Net"
+          mkdir -p "$GITHUB_WORKSPACE/.cargo"
+          cat > "$GITHUB_WORKSPACE/.cargo/config.toml" <<'EOF'
+          [patch.crates-io]
+          hnet = { git = "https://github.com/The-Herbivores-Project/Herbivores-Net", rev = "1e7266788fd6c50288c9390160f23e0590dfabd2" }
+          hnet-proto = { git = "https://github.com/The-Herbivores-Project/Herbivores-Net", rev = "1e7266788fd6c50288c9390160f23e0590dfabd2" }
+          hnet-mods = { git = "https://github.com/The-Herbivores-Project/Herbivores-Net", rev = "1e7266788fd6c50288c9390160f23e0590dfabd2" }
+          EOF
+          cargo update --manifest-path "$GITHUB_WORKSPACE/android-ver/Cargo.toml" -p hnet -p hnet-proto -p hnet-mods
       - name: Version
         env:
           # A release or an attach run must match its tag. A dry run has no
@@ -120,6 +151,30 @@ jobs:
             [[ "$RELEASE_TAG" == "v$version" ]] || { echo "::error::tag $RELEASE_TAG is not v$version"; exit 1; }
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Check Android versionCode
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --tags --force
+          vc=$(sed -n 's/.*android:versionCode="\([^"]*\)".*/\1/p' android-ver/AndroidManifest.xml | head -1)
+          [[ "$vc" =~ ^[1-9][0-9]*$ ]] || { echo "::error::android:versionCode '$vc' must be a positive integer"; exit 1; }
+          IFS=. read -r major minor patch_rest <<< "$VERSION"
+          patch="${patch_rest%%-*}"
+          min_vc=$(( major * 10000 + minor * 100 + patch ))
+          if (( vc < min_vc )); then
+            echo "::error::android:versionCode ($vc) is less than minimum $min_vc for version $VERSION"
+            exit 1
+          fi
+          for tag in $(git tag -l 'v*'); do
+            [[ "$tag" == "$RELEASE_TAG" ]] && continue
+            if prev_manifest=$(git show "$tag:android-ver/AndroidManifest.xml" 2>/dev/null); then
+              prev_vc=$(printf '%s\n' "$prev_manifest" | sed -n 's/.*android:versionCode="\([^"]*\)".*/\1/p' | head -1)
+              if [[ "$prev_vc" =~ ^[0-9]+$ ]] && (( vc <= prev_vc )); then
+                echo "::error::android:versionCode ($vc) must be strictly greater than $prev_vc from prior tag $tag"
+                exit 1
+              fi
+            fi
+          done
       - name: Build and sign the APK
         env:
           KEYSTORE_B64: ${{ secrets.C2RS_KEYSTORE_B64 }}

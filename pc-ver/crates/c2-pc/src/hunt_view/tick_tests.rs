@@ -119,8 +119,19 @@ fn run_ticks_single_player_accumulator_and_one_shot_inputs() {
 }
 
 #[cfg(feature = "multiplayer")]
+fn is_hnet_stub() -> bool {
+    matches!(
+        c2_multiplayer::hnet_mods::content::hash_recipe(b"", "probe.toml"),
+        Err(err) if err.to_string().contains("multiplayer unavailable in public source build")
+    )
+}
+
+#[cfg(feature = "multiplayer")]
 #[test]
 fn run_ticks_observer_updates_puppets_from_virtual_link_host() {
+    if is_hnet_stub() {
+        return;
+    }
     use c2_multiplayer::hnet::clock::Clock;
     use c2_multiplayer::hnet::session::{Host, HostConfig, SessionData};
     use c2_multiplayer::hnet::socket::DatagramSocket;
@@ -331,6 +342,10 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
     use c2_multiplayer::synthetic::{SyntheticBase, SYNTHETIC_SPECIES};
 
     use crate::net::{HunterSession, ObserverSession};
+
+    if is_hnet_stub() {
+        return;
+    }
 
     let clock = SimClock::new();
     let net = VirtualNet::new();
@@ -647,6 +662,9 @@ fn run_ticks_hunter_session_syncs_state_shots_and_trophies_over_virtual_net() {
 #[cfg(feature = "multiplayer")]
 #[test]
 fn run_ticks_host_session_syncs_herd_and_remote_hunter() {
+    if is_hnet_stub() {
+        return;
+    }
     use c2_core::dino::{Character, Herd};
     use c2_core::frame::local;
     use c2_multiplayer::hnet::authority::WeaponRules;

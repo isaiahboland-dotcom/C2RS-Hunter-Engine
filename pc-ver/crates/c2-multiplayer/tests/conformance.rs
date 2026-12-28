@@ -5,7 +5,17 @@ use c2_multiplayer::replay::run_replay;
 use c2_multiplayer::synthetic::{SyntheticBase, SYNTHETIC_GRID_HASH, SYNTHETIC_SPECIES};
 use hnet::record::{compare, DumpFile, Tolerances};
 
+fn is_hnet_stub() -> bool {
+    matches!(
+        c2_multiplayer::hnet_mods::content::hash_recipe(b"", "probe.toml"),
+        Err(ref e) if e.to_string().contains("multiplayer unavailable in public source build")
+    )
+}
+
 fn check_recording(name: &str) -> Result<(), Box<dyn Error>> {
+    if is_hnet_stub() {
+        return Ok(());
+    }
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/conformance");
     let rec_path = dir.join(format!("{name}.hnrec"));
     let exp_path = dir.join(format!("{name}.expected.json"));
@@ -24,6 +34,9 @@ fn check_recording(name: &str) -> Result<(), Box<dyn Error>> {
 
 #[test]
 fn synthetic_base_matches_canonical_grid_and_species_clips() -> Result<(), Box<dyn Error>> {
+    if is_hnet_stub() {
+        return Ok(());
+    }
     let base = SyntheticBase::new()?;
     let hex: String = base
         .terrain

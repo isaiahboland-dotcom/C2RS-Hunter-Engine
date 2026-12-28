@@ -96,8 +96,18 @@ fn pump_lobby(
     }
 }
 
+fn is_hnet_stub() -> bool {
+    matches!(
+        hnet_mods::content::hash_recipe(b"", "probe.toml"),
+        Err(ref e) if e.to_string().contains("multiplayer unavailable in public source build")
+    )
+}
+
 #[test]
 fn cross_edition_hd_host_with_c2_world_mod_accepts_classic_hunter_over_virtual_net() {
+    if is_hnet_stub() {
+        return;
+    }
     let mod_tree = MemTree::new()
         .with_file("raptors/HUNTDAT/_RES.TXT", "weapons {}\n")
         .with_file("raptors/HUNTDAT/DINO/RAPTOR.CAR", [1u8, 2, 3, 4]);
@@ -251,6 +261,9 @@ fn cross_edition_hd_host_with_c2_world_mod_accepts_classic_hunter_over_virtual_n
 
 #[test]
 fn cross_edition_hd_only_mod_blocks_classic_hunter_with_row_a8() {
+    if is_hnet_stub() {
+        return;
+    }
     let hd_only = SessionModEntry::new(
         "hd-shaders",
         "HD Shaders",
@@ -329,6 +342,9 @@ fn cross_edition_hd_only_mod_blocks_classic_hunter_with_row_a8() {
 
 #[test]
 fn decision_table_policy_exact_and_deny_rules_enforced_over_virtual_net() {
+    if is_hnet_stub() {
+        return;
+    }
     let net = VirtualNet::new();
     let clock = SimClock::new();
     let host_addr = addr(41021);
@@ -402,6 +418,9 @@ fn decision_table_policy_exact_and_deny_rules_enforced_over_virtual_net() {
 
 #[test]
 fn confirm_ids_rejects_unknown_mod_species_but_allows_unknown_base_species() {
+    if is_hnet_stub() {
+        return;
+    }
     let net = VirtualNet::new();
     let clock = SimClock::new();
     let host_addr = addr(41031);

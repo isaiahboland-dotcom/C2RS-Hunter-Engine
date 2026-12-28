@@ -35,3 +35,8 @@ expect_used = "deny"
 opt-level = 3
 lto = "fat"
 codegen-units = 1
+
+[patch.crates-io]
+hnet = { path = "../pc-ver/crates/hnet-stubs/hnet" }
+hnet-proto = { path = "../pc-ver/crates/hnet-stubs/hnet-proto" }
+hnet-mods = { path = "../pc-ver/crates/hnet-stubs/hnet-mods" }

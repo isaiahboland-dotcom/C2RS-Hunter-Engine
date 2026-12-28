@@ -518,7 +518,7 @@ impl Combined<'_> {
     /// Where each of the game's files goes in the combined game (`w0`: the
     /// weapons before it).
     fn place_files(&mut self, g: &Game, num: &Numbers, w0: usize) {
-        for p in walk::files(&g.root) {
+        for p in walk::files_confined(&g.root) {
             let Ok(rel) = p.strip_prefix(&g.root) else {
                 continue;
             };
@@ -924,4 +924,94 @@ fn hunter_follow(hunter: &Block) -> Vec<Sub> {
             .collect()
     }
     follow(hunter)
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn place_files_skips_symlinks_outside_game_root() {
+        let base =
+            std::env::temp_dir().join(format!("c2-mods-standalone-sym-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let outside = base.join("outside.map");
+        let game_root = base.join("game/HUNTDAT");
+        let areas = game_root.join("AREAS");
+        std::fs::create_dir_all(&areas).unwrap_or_else(|e| panic!("{e}"));
+        std::fs::write(&outside, b"secret").unwrap_or_else(|e| panic!("{e}"));
+        std::fs::write(areas.join("AREA2.MAP"), b"local").unwrap_or_else(|e| panic!("{e}"));
+        std::os::unix::fs::symlink(&outside, areas.join("AREA1.MAP"))
+            .unwrap_or_else(|e| panic!("{e}"));
+
+        let opts = Options {
+            ambients: crate::standalone::Ambients::Tied,
+            skip: Vec::new(),
+            unlisted: Vec::new(),
+        };
+        let mut combined = Combined {
+            o: &opts,
+            report: String::new(),
+            res: ResTxt::default(),
+            base_res: ResTxt::default(),
+            menu: ResTxt::default(),
+            names: HashSet::new(),
+            n_dinos: 0,
+            n_weapons: 0,
+            n_areas: 0,
+            hunter: Car {
+                name_raw: [0; 32],
+                mesh: c2_formats::model::Mesh {
+                    vertices: Vec::new(),
+                    faces: Vec::new(),
+                    texture: Vec::new(),
+                },
+                animations: Vec::new(),
+                sounds: Vec::new(),
+                anim_sounds: None,
+                trailing: Vec::new(),
+            },
+            files: Vec::new(),
+            weapon_cars: Vec::new(),
+            unlisted_weapons: Vec::new(),
+            slugs: HashSet::new(),
+            placed: Vec::new(),
+        };
+        let game = Game {
+            slug: "test".into(),
+            name: "Test".into(),
+            root: game_root.clone(),
+            res: ResTxt::default(),
+            origin: Vec::new(),
+            menu: ResTxt::default(),
+        };
+        let num = Numbers {
+            a0: 0,
+            d0: 0,
+            kept_areas: vec![1, 2],
+            kept_dinos: Vec::new(),
+            weapon_slot: Vec::new(),
+        };
+
+        combined.place_files(&game, &num, 0);
+        assert!(
+            combined
+                .files
+                .iter()
+                .any(|(d, _)| d == "HUNTDAT/AREAS/AREA2.MAP"),
+            "regular file should still be collected: {:?}",
+            combined.files
+        );
+        assert!(
+            !combined.files.iter().any(|(_, p)| p.ends_with("AREA1.MAP")),
+            "escaped symlink should not be collected: {:?}",
+            combined.files
+        );
+        assert!(
+            !combined.files.iter().any(|(d, _)| d == "HUNTDAT/AREAS/AREA1.MAP"),
+            "escaped symlink destination should not be present: {:?}",
+            combined.files
+        );
+        let _ = std::fs::remove_dir_all(&base);
+    }
 }

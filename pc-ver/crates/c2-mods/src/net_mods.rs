@@ -158,8 +158,18 @@ mod tests {
     const VECTOR_HASH: &str =
         "hc1:76e24f72721de3286e92b5bd33546af3731b1b5a8b398d8257fbcc2d5c103b45";
 
+    fn is_hnet_stub() -> bool {
+        matches!(
+            hash_recipe(b"", "probe.toml"),
+            Err(ref e) if e.to_string().contains("multiplayer unavailable in public source build")
+        )
+    }
+
     #[test]
     fn hc1_spec_test_vector_matches_across_line_endings_and_case() {
+        if is_hnet_stub() {
+            return;
+        }
         let copy_a = MemTree::new()
             .with_file(
                 "example-raptors/herbivores.json",
@@ -195,6 +205,9 @@ mod tests {
 
     #[test]
     fn hc1_recipe_and_install_hash_on_disk() {
+        if is_hnet_stub() {
+            return;
+        }
         let dir = std::env::temp_dir().join(format!("c2-mods-hc1-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let huntdat = dir.join("install/HUNTDAT");
@@ -224,6 +237,9 @@ mod tests {
 
     #[test]
     fn manifest_multiplayer_block_and_role_inference() {
+        if is_hnet_stub() {
+            return;
+        }
         let Ok(manifest) = Manifest::parse(
             r#"
 [mod]

@@ -54,7 +54,8 @@ pub(crate) fn install(lua: &Lua, sh: &Rc<Shared>, m: usize, env: &Table) -> mlua
                 }
                 Ok(())
             })?;
-            Ok(s.listen(m, "key", handler, priority, false))
+            s.listen(m, "key", handler, priority, false)
+                .map_err(|msg| script_error(lua, msg))
         })?,
     )?;
     let s = Rc::clone(sh);

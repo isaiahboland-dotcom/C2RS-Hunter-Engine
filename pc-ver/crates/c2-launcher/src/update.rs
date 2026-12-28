@@ -263,15 +263,23 @@ fn tar_member<R: Read>(mut bundle: R, name: &str) -> Result<Vec<u8>, String> {
 #[cfg(any(not(target_os = "android"), test))]
 /// Stages `new` beside `current`, then swaps it in. Windows renames the
 /// running exe aside (`c2-launcher.old.exe`, removed on the next start);
-/// elsewhere the rename over the old file is atomic. On a failure the old
-/// launcher stays.
+/// elsewhere a `.old` backup is written before the atomic rename over the old
+/// file and removed on the next start. On a failure the old launcher stays.
 pub fn replace_binary(new: &[u8], current: &Path, rename_aside: bool) -> Result<(), String> {
+    use std::io::Write;
     let staged = current.with_extension("new");
     let fail = |what: &str, e: std::io::Error| {
         let _ = std::fs::remove_file(&staged);
         format!("{what}: {e}")
     };
-    std::fs::write(&staged, new).map_err(|e| fail("writing the new launcher", e))?;
+    {
+        let mut f =
+            std::fs::File::create(&staged).map_err(|e| fail("writing the new launcher", e))?;
+        f.write_all(new)
+            .map_err(|e| fail("writing the new launcher", e))?;
+        f.sync_all()
+            .map_err(|e| fail("syncing the new launcher", e))?;
+    }
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -296,7 +304,23 @@ pub fn replace_binary(new: &[u8], current: &Path, rename_aside: bool) -> Result<
         }
         Ok(())
     } else {
-        std::fs::rename(&staged, current).map_err(|e| fail("replacing the launcher", e))
+        if current.exists() {
+            let old = current.with_extension("old");
+            let _ = std::fs::remove_file(&old);
+            if std::fs::hard_link(current, &old).is_err() {
+                std::fs::copy(current, &old)
+                    .map_err(|e| fail("backing up the old launcher", e))?;
+                std::fs::File::open(&old)
+                    .and_then(|f| f.sync_all())
+                    .map_err(|e| fail("syncing the old launcher backup", e))?;
+            }
+        }
+        std::fs::rename(&staged, current).map_err(|e| fail("replacing the launcher", e))?;
+        #[cfg(unix)]
+        if let Some(parent) = current.parent().filter(|p| !p.as_os_str().is_empty()) {
+            let _ = std::fs::File::open(parent).and_then(|d| d.sync_all());
+        }
+        Ok(())
     }
 }
 
@@ -306,9 +330,10 @@ fn old_copy(current: &Path) -> PathBuf {
 }
 
 #[cfg(any(not(target_os = "android"), test))]
-/// Deletes the previous launcher left aside by a Windows update.
+/// Deletes the previous launcher left aside by an update.
 pub fn remove_old_copy(current: &Path) {
     let _ = std::fs::remove_file(old_copy(current));
+    let _ = std::fs::remove_file(current.with_extension("old"));
     let _ = std::fs::remove_file(current.with_extension("new"));
 }
 

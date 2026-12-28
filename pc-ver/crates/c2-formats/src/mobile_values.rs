@@ -133,8 +133,11 @@ fn is_key(s: &str) -> bool {
 /// `DecodeBitMasks` for a 64-bit logical immediate.
 pub(crate) fn bitmask(n: u32, immr: u32, imms: u32) -> Option<u64> {
     let combined = (n << 6) | (!imms & 0x3F);
+    if combined == 0 {
+        return None;
+    }
     let len = 31 - combined.leading_zeros();
-    if combined == 0 || len < 1 {
+    if len < 1 {
         return None;
     }
     let size = 1u32 << len;
@@ -361,5 +364,22 @@ mod tests {
         // ORR x, xzr, #0x4000000000000000 (2.0): N=1, immr=2, imms=0.
         assert_eq!(bitmask(1, 2, 0), Some(0x4000_0000_0000_0000));
         assert!(defaults(b"not an elf").is_err());
+    }
+
+    #[test]
+    fn bitmask_zero_combined_returns_none_without_panicking() {
+        // n = 0, imms = 0x3F => combined = (0 << 6) | (!0x3F & 0x3F) = 0.
+        assert_eq!(bitmask(0, 0, 0x3F), None);
+
+        // Crafted ORR X0, XZR, #invalid word: LE bytes [0xE0, 0xFF, 0x00, 0xB2]
+        // (u32::from_le_bytes = 0xB200_FFE0, n = 0, immr = 0, imms = 0x3F).
+        let bytes = [0xE0, 0xFF, 0x00, 0xB2];
+        let ins = u32::from_le_bytes(bytes);
+        assert_eq!(ins, 0xB200_FFE0);
+        assert_eq!(
+            bitmask((ins >> 22) & 1, (ins >> 16) & 63, (ins >> 10) & 63),
+            None
+        );
+        assert!(scan(&bytes, 0x1000, &|_| None).is_empty());
     }
 }
