@@ -27,22 +27,41 @@ const MOON_SHADOW: f32 = 0.16;
 /// only cover a few steps of ground and the cascades leave them unshaded.
 const CONTACT_K: f32 = 1.15;
 
-/// A body's shadows come in over its height (`dir.y`) from here to there;
-/// low light would stretch them across the map.
-const SHADOW_RISE: (f32, f32) = (0.03, 0.25);
+/// A body's shadows come in over its height (`dir.y`) from `lo` to `hi`. The
+/// moon's come in from 0.03 to 0.25, faintly, so that low light does not
+/// stretch them across the map. The sun's come in from the horizon to 0.06
+/// (about 3.4 degrees), so they show at dawn and dusk, when they are longest.
+const MOON_RISE: (f32, f32) = (0.03, 0.25);
+const SUN_RISE: (f32, f32) = (0.0, 0.06);
 
 /// The grid the shadow light's direction is rounded to (per component of the
 /// unit vector: about 0.014 degrees, 2^-12). Unrounded, the day cycle turns it
 /// every tick and the shadow maps are resampled every frame. A component steps
 /// no more often than every 0.14 s. With the body 30 degrees up, a step moves
-/// the shadow of a caster 1000 units high by about a unit, under a near texel;
-/// lower bodies move it further, while their shadows are fading out.
+/// the shadow of a caster 1000 units high by about a unit, under a near texel.
 const SHADOW_DIR_STEP: f32 = 1.0 / 4096.0;
 
-/// `dir` (unit) held to [`SHADOW_DIR_STEP`], so it stays bit for bit the same
-/// until the body has moved that far.
+/// Below this height the shadows are stretched by 1 / `dir.y`, so the same
+/// rounding moves them about four times further. There the grid is finer.
+const LOW_SUN: f32 = 0.10;
+const SHADOW_DIR_STEP_LOW_SUN: f32 = 1.0 / 16384.0;
+
+/// `dir` (unit) held to its grid, so it stays bit for bit the same until the
+/// body has moved that far.
 fn shadow_dir(dir: Vec3) -> Vec3 {
-    ((dir / SHADOW_DIR_STEP).round() * SHADOW_DIR_STEP).normalize_or_zero()
+    let step = if dir.y < LOW_SUN {
+        SHADOW_DIR_STEP_LOW_SUN
+    } else {
+        SHADOW_DIR_STEP
+    };
+    ((dir / step).round() * step).normalize_or_zero()
+}
+
+/// How dark a body's shadows are at height `y`: `top` once it has risen past
+/// the ramp `(lo, hi)`, smoothstepped in between.
+fn shadow_strength(y: f32, top: f32, (lo, hi): (f32, f32)) -> f32 {
+    let rise = ((y - lo) / (hi - lo)).clamp(0.0, 1.0);
+    top * rise * rise * (3.0 - 2.0 * rise)
 }
 
 /// The yaw a billboard casts its shadow with: turned to the light, as
@@ -62,13 +81,12 @@ impl AreaView {
     pub(crate) fn rt_light(&self) -> Option<Light> {
         let c = self.rt_arc().filter(|_| self.underwater_fog.is_none())?;
         let (sun, moon) = (c.sun_dir(), c.moon_dir());
-        let (dir, top) = if sun[1] >= moon[1] {
-            (sun, SUN_SHADOW)
+        let (dir, top, ramp) = if sun[1] >= moon[1] {
+            (sun, SUN_SHADOW, SUN_RISE)
         } else {
-            (moon, MOON_SHADOW)
+            (moon, MOON_SHADOW, MOON_RISE)
         };
-        let rise = ((dir[1] - SHADOW_RISE.0) / (SHADOW_RISE.1 - SHADOW_RISE.0)).clamp(0.0, 1.0);
-        let strength = top * rise * rise * (3.0 - 2.0 * rise);
+        let strength = shadow_strength(dir[1], top, ramp);
         (strength > 0.004).then(|| Light {
             to_light: shadow_dir(Vec3::from(dir).normalize_or_zero()),
             strength,
@@ -142,7 +160,10 @@ impl AreaView {
 
 #[cfg(test)]
 mod caster_tests {
-    use super::{caster_yaw, shadow_dir, SHADOW_DIR_STEP};
+    use super::{
+        caster_yaw, shadow_dir, shadow_strength, MOON_RISE, MOON_SHADOW, SHADOW_DIR_STEP,
+        SHADOW_DIR_STEP_LOW_SUN, SUN_RISE, SUN_SHADOW,
+    };
     use crate::camera::FlyCam;
     use glam::Vec3;
 
@@ -173,5 +194,25 @@ mod caster_tests {
             let dir = glam::Quat::from_rotation_z(i as f32 * tick) * base;
             assert!((shadow_dir(dir) - dir).length() < SHADOW_DIR_STEP);
         }
+    }
+
+    #[test]
+    fn the_low_sun_light_holds_to_the_finer_grid() {
+        // Turned about the vertical, the height stays 0.05 (below `LOW_SUN`).
+        let low = Vec3::new(0.97, 0.05, 0.2).normalize();
+        for i in 0..1000 {
+            let dir = glam::Quat::from_rotation_y(i as f32 * 0.001) * low;
+            assert!((shadow_dir(dir) - dir).length() < SHADOW_DIR_STEP_LOW_SUN);
+        }
+    }
+
+    #[test]
+    fn the_sun_casts_full_shadows_from_dawn_and_the_moon_stays_faint() {
+        // The sun 5.7 degrees up, as early as the dawn's first minute.
+        let y = 5.7_f32.to_radians().sin();
+        assert!((shadow_strength(y, SUN_SHADOW, SUN_RISE) - SUN_SHADOW).abs() < 1e-6);
+        assert_eq!(shadow_strength(0.0, SUN_SHADOW, SUN_RISE), 0.0);
+        assert_eq!(shadow_strength(0.02, MOON_SHADOW, MOON_RISE), 0.0);
+        assert!((shadow_strength(0.3, MOON_SHADOW, MOON_RISE) - MOON_SHADOW).abs() < 1e-6);
     }
 }

@@ -4,14 +4,14 @@
 //! exits (B) to copy it off the card. The test scripts' START and A reach
 //! this screen only with a damaged save.
 
-use c2_core::save_file::StdDisk;
 use c2_core::save_file::damaged::{Input, Outcome, Prompt};
+use c2_core::save_file::StdDisk;
 use ctru::prelude::KeyPad;
 
-use crate::Io;
 use crate::draw2d::{Canvas, Rgba, WHITE};
 use crate::gpu::Gpu;
 use crate::ui;
+use crate::Io;
 
 const AMBER: Rgba = [255, 184, 102, 255];
 const GREY: Rgba = [150, 150, 150, 255];

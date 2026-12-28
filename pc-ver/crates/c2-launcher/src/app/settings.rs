@@ -238,9 +238,9 @@ impl Launcher {
         panel(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("Overhauled graphics").color(theme::section()));
-                ui.label(RichText::new("Work in progress").color(theme::gold()));
+                ui.label(RichText::new("Experimental").color(theme::gold()));
             });
-            ui.label(RichText::new(RT_MODE_WIP_WARNING).color(theme::gold()));
+            ui.label(RichText::new(RT_MODE_EXPERIMENTAL_WARNING).color(theme::gold()));
             ui.label(RT_MODE_GPU_NOTE);
             let mut on = flag(RT_MODE);
             if crate::setting_previews_ui::setting_switch(
@@ -439,9 +439,9 @@ pub(super) fn section_hidden(section: Section, mode: Mode) -> bool {
         || (section == Section::Multiplayer && !phone)
 }
 
-/// Shown in the RT MODE panel, on or off, until lower-end hardware is tested.
-const RT_MODE_WIP_WARNING: &str = "Work in progress: performance has not been tested on lower-end \
-     hardware. Expect frame-rate drops on older or low-power GPUs.";
+/// Shown in the Overhauled graphics panel, on or off, until lower-end hardware is tested.
+const RT_MODE_EXPERIMENTAL_WARNING: &str = "Experimental: performance has not been tested on \
+     lower-end hardware. Expect frame-rate drops on older or low-power GPUs.";
 
 /// Shown in the RT MODE panel. The game runs Overhauled graphics only on
 /// Vulkan (Metal and DirectX where those are the native APIs). On a GPU or

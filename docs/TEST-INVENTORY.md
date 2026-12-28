@@ -159,6 +159,22 @@ when the feature is off: `c2-core/tests/portable_dino.rs`, `portable_hunt.rs`,
 workspace turns `portable-load` on through `c2-mods`; `cargo test -p c2-core`
 alone does not.
 
+## Tests that read the launcher's data folder
+
+Three `c2-launcher` plan tests read the launcher's data folder (`$XDG_DATA_HOME/c2rs`,
+or `~/.local/share/c2rs` when the variable is unset or empty), where an installed APK
+base is kept: `app::batch::tests::a_batch_checks_plans_and_builds_each_ticked_instance`,
+`app::operation_tests::plans::the_benchmark_cooks_and_names_the_instance_in_use` and
+`app::operation_tests::plans::every_single_build_runs_the_same_steps`. With an APK base
+installed in that folder they fail, because the plan adds `--phone-game` to the 3DS
+command. Run the launcher's tests with a new, empty folder:
+
+```sh
+XDG_DATA_HOME="$(mktemp -d)" cargo test --locked -p c2-launcher
+```
+
+An empty `XDG_DATA_HOME=` does not help: it is treated as unset.
+
 ## Console sources tested on the host
 
 The console apps have no test harness of their own. A source file is tested only
