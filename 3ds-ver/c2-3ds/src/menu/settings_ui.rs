@@ -580,25 +580,40 @@ impl Menu {
                     c2_core::text::tr(c2_core::text::Key::SettingsHelpGameOpts),
                     true,
                 ),
-                ("  original's game options (tap the bars)", false),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpGameOptsMore),
+                    false,
+                ),
                 ("", false),
                 (
                     c2_core::text::tr(c2_core::text::Key::SettingsHelpCrouch),
                     true,
                 ),
-                ("  D-Pad Up (walk, run, crouch in turn)", false),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpCrouchMore),
+                    false,
+                ),
                 (
                     c2_core::text::tr(c2_core::text::Key::SettingsHelpGyro),
                     true,
                 ),
-                ("  while crouched (stealth).", false),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpGyroMore),
+                    false,
+                ),
                 ("", false),
                 (
                     c2_core::text::tr(c2_core::text::Key::SettingsHelpBlood),
                     true,
                 ),
-                ("  Off: no blood sprays or trails; when", false),
-                ("  you die, a black screen and the prompt.", false),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpBloodMore),
+                    false,
+                ),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpBloodMore2),
+                    false,
+                ),
             ],
             1 => &[
                 (c2_core::text::tr(c2_core::text::Key::SettingsTabHunt), true),
@@ -646,12 +661,18 @@ impl Menu {
                     true,
                 ),
                 (c2_core::text::tr(c2_core::text::Key::SettingsHelpDhc), true),
-                ("  for the hunt setup.", false),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpDhcMore),
+                    false,
+                ),
                 (
                     c2_core::text::tr(c2_core::text::Key::SettingsHelpShadows),
                     true,
                 ),
-                ("  can slow big modded games.", false),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpShadowsMore),
+                    false,
+                ),
                 (
                     c2_core::text::tr(c2_core::text::Key::SettingsHelpTrophyArchive),
                     true,
@@ -664,12 +685,18 @@ impl Menu {
                     c2_core::text::tr(c2_core::text::Key::SettingsHelpTestPoints),
                     true,
                 ),
-                ("  keeps its own score.", false),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpTestPointsMore),
+                    false,
+                ),
                 (
                     c2_core::text::tr(c2_core::text::Key::SettingsHelpClearTrophies),
                     true,
                 ),
-                ("  unlocked trophy.", false),
+                (
+                    c2_core::text::tr(c2_core::text::Key::SettingsHelpClearTrophiesMore),
+                    false,
+                ),
             ],
         };
         for (i, &(l, head)) in lines.iter().enumerate() {

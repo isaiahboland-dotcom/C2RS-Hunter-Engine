@@ -549,7 +549,11 @@ impl Menu {
                 c2_core::text::tr(c2_core::text::Key::MainMenuRandomAmbients),
             ));
         }
-        toggles.push((O_FRIENDLY, s.friendly, "3DS friendly"));
+        toggles.push((
+            O_FRIENDLY,
+            s.friendly,
+            c2_core::text::tr(c2_core::text::Key::MainMenuFriendly3ds),
+        ));
         toggles.push((
             O_STEALTH,
             s.stealth,

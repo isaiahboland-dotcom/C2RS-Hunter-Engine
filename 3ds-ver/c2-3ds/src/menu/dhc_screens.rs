@@ -3,7 +3,7 @@
 //! classic pages (`menu.rs`), drawn as framed terminal rows over a plain
 //! dark background.
 
-use super::{hunter_row, pick_rect, Menu, Step, TitleButton, BACK, BAR_Y};
+use super::{hunter_row, pick_rect, Menu, Step, BACK, BAR_Y};
 use crate::dhc_look::*;
 use crate::draw2d::Canvas;
 use crate::gpu::{Gpu, TOP_W};
@@ -145,16 +145,7 @@ impl Menu {
 
     fn dhc_title(&mut self, c: &mut Canvas, gpu: &mut Gpu) {
         for (b, r) in self.title_layout() {
-            let label = match b {
-                TitleButton::Play => "> PLAY",
-                TitleButton::Survival => "> SURVIVAL",
-                TitleButton::Trophies => "> TROPHY ROOM",
-                TitleButton::Settings => "> SETTINGS",
-                TitleButton::Quit => "> QUIT",
-                TitleButton::Profile => "> PROFILE",
-                TitleButton::FieldGuide => "> FIELD GUIDE",
-                TitleButton::Missions => "> MISSIONS",
-            };
+            let label = c2_core::text::tr(b.terminal_label());
             Self::dhc_button(c, gpu, r, label, self.title_enabled(b), false);
         }
         let (line, hint) = self.title_line();
