@@ -375,7 +375,7 @@ impl Species {
     /// that reaches the map unresolved has no model to show, so it is never
     /// placed: no ghost call, radar dot or hitbox.
     pub fn placeable(&self) -> bool {
-        !self.ani_time.is_empty() && self.info.ai >= 0 && !mee::is_placeholder(&self.info.file)
+        !self.ani_time.is_empty() && self.info.ai >= 0 && !is_placeholder(&self.info.file)
     }
 
     /// Logical phase -> model animation (`animIndex`; the identity for
@@ -479,6 +479,14 @@ pub fn anim(anims: &[usize], phase: usize) -> usize {
     } else {
         anims.get(phase).copied().unwrap_or(0)
     }
+}
+
+/// Whether a file name is the placeholder model (`blank.car`), not a model.
+pub(crate) fn is_placeholder(file: &str) -> bool {
+    file.trim()
+        .trim_matches('\'')
+        .to_ascii_lowercase()
+        .ends_with("blank.car")
 }
 
 /// The entry of `names` called `name`, case ignored (`Raptor #2`: the

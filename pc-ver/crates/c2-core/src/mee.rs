@@ -26,8 +26,8 @@ use alloc::{
 use c2_formats::mee::{flag, Hunt, Tables};
 use c2_formats::res_txt::{c_atof, c_atoi, Block, CharacterDef, Entry, ResData, ResTxt, WeaponDef};
 
-use crate::dino::mee::{is_placeholder, is_ported, DeathType, IdleGroup, KillType, MeeInfo};
-use crate::dino::{ai, Species, Tuning};
+use crate::dino::mee::{is_ported, DeathType, IdleGroup, KillType, MeeInfo};
+use crate::dino::{ai, is_placeholder, Species, Tuning};
 
 /// The original AI a dialect AI number runs as for now, `None` if none fits
 /// (`Core/Constants.h` lists the dialect's numbers).

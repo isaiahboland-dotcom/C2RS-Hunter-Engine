@@ -291,7 +291,8 @@ mod tests {
         let Step::Run { args, .. } = &steps[steps.len() - 2] else {
             panic!("wuhbtool")
         };
-        assert!(args.contains(&"--icon=w/icon.png".to_string()));
+        let want = format!("--icon={}", Path::new("w").join("icon.png").display());
+        assert!(args.contains(&want));
     }
 
     #[test]
