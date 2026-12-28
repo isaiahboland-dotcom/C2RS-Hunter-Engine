@@ -69,21 +69,6 @@ One codebase, with homebrew ports for both Nintendo consoles and an early PC VR 
 
 The original behaviour is the target. Any difference is either a bug or a documented choice in [`docs/DECISIONS.md`](docs/DECISIONS.md). Scripted hunts are replayed in both the original game (under Wine) and C2RS and compared.
 
-<!-- Screenshot pending: restore when assets/features/original-hunt.webp and c2rs-hunt.webp are added.
-<table>
-  <tr>
-    <th width="50%">Original Carnivores 2</th>
-    <th width="50%">C2RS</th>
-  </tr>
-  <tr>
-    <td><img src="assets/features/original-hunt.webp" alt="NEW: original game, same scripted spot and frame" width="100%"></td>
-    <td><img src="assets/features/c2rs-hunt.webp" alt="NEW: C2RS, same scripted spot and frame" width="100%"></td>
-  </tr>
-</table>
-
-*The same frame of a scripted regression hunt in both engines.*
--->
-
 ---
 
 ## Features
@@ -128,7 +113,6 @@ The core game is the original Carnivores 2. These optional features go beyond it
     <td><b>Wii U (homebrew)</b><br><i>Playable, with MEE mod support</i><br><br>HD menus on the TV and GamePad, all five maps, nine animals, six weapons, calls, radar and GamePad map. Runs on real hardware under Aroma (<code>.wuhb</code>) and exits to the HOME menu. Any game can be installed as its own Wii U Menu entry.<br><b>Limits:</b><ul><li>Dinosaurs: 24 listed, 63 model slots</li><li>Guns: 8</li><li>Maps: 12 areas</li></ul></td>
   </tr>
   <tr>
-    <td width="40%"><!-- Screenshot pending: restore when assets/platform-comparison/vr.png is added. <img src="assets/platform-comparison/vr.png" alt="VR view through the headset, walking an area with a dinosaur in sight" width="100%"> --></td>
     <td><b>PC VR (OpenXR)</b><br><i>Early first draft</i><br><br>Menus, hunt setup and walking the areas, with animals that hunt you. No weapons yet. Tested with a PS VR2 on Linux through Monado.</td>
   </tr>
 </table>
