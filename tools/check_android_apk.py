@@ -5,9 +5,12 @@
 
 The app is a manifest, its resource table, one dex (the launcher's Java
 classes: its activity, the file picker and the update installer and provider),
-the engine library and the signature. Anything else, or a library
-that is not stored (Android maps it straight from the APK), fails.
+the engine library, the launcher icon, the setting preview manifest with its
+still and animated pictures (PNG or WebP, from assets/setting_previews/), and
+the signature. Anything else, or a library that is not stored (Android maps it
+straight from the APK), fails.
 """
+import re
 import sys
 import zipfile
 
@@ -17,7 +20,19 @@ ALLOWED = {
     "classes.dex",
     "lib/arm64-v8a/libc2_android.so",
 }
+# Pattern entries: the icon's compiled resources (aapt2 keeps their folder
+# names, e.g. drawable-nodpi-v4), the preview manifest and its media. Preview
+# media are PNG or WebP only; there is no video.
+ALLOWED_PATTERNS = (
+    re.compile(r"res/(drawable|mipmap)[^/]*/ic_launcher[a-z_]*\.(png|xml)"),
+    re.compile(r"assets/setting_previews\.toml"),
+    re.compile(r"assets/setting_previews/[a-z0-9_]+\.(png|webp)"),
+)
 MAX_BYTES = 100 * 1024 * 1024
+
+
+def allowed(name):
+    return name in ALLOWED or any(p.fullmatch(name) for p in ALLOWED_PATTERNS)
 
 
 def problems(path):
@@ -25,7 +40,7 @@ def problems(path):
     with zipfile.ZipFile(path) as z:
         names = {i.filename for i in z.infolist() if not i.is_dir()}
         for n in sorted(names):
-            if n not in ALLOWED and not n.startswith("META-INF/"):
+            if not allowed(n) and not n.startswith("META-INF/"):
                 out.append(f"unexpected file in the APK: {n}")
         out += [f"missing: {n}" for n in sorted(ALLOWED - names)]
         lib = z.getinfo("lib/arm64-v8a/libc2_android.so") if "lib/arm64-v8a/libc2_android.so" in names else None
