@@ -4935,8 +4935,6 @@ dhc_terminal_title = "Terminale DHC OS"
 dhc_terminal_desc = "Sostituisce i menu classici con l'interfaccia terminale DHC OS."
 advanced_dhc_ui_title = "UI DHC OS avanzata sempre attiva"
 advanced_dhc_ui_desc = "Mantiene sempre visibili i dettagli estesi dell'interfaccia DHC OS invece di nasconderli."
-overhauled_graphics_title = "Grafica rinnovata"
-overhauled_graphics_desc = "Aggiunge illuminazione ed effetti visivi migliorati con livelli di qualità Alta, Standard e Bassa. Solo backend Vulkan."
 
 [trophy_archive]
 # Arguments: {0} = stored, {1} = limit

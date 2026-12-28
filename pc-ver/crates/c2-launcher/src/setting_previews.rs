@@ -720,10 +720,10 @@ mod tests {
     }
 
     #[test]
-    fn manifest_parses_and_resolves_all_13_setting_keys() {
+    fn manifest_parses_and_resolves_all_12_setting_keys() {
         let reg = SettingPreviewRegistry::load_from_root(&repo_root())
             .unwrap_or_else(|e| panic!("manifest should load: {e}"));
-        assert_eq!(reg.entries().len(), 13);
+        assert_eq!(reg.entries().len(), 12);
 
         let expected_keys = [
             "settings.mobile_card_layout",
@@ -738,7 +738,6 @@ mod tests {
             "settings.offer_survival",
             "dhc_terminal",
             "settings.rules.advanced_dhc_ui",
-            "overhauled_graphics",
         ];
         for key in expected_keys {
             assert!(
@@ -837,7 +836,7 @@ mod tests {
         let reg = SettingPreviewRegistry::load_from_root(&root)
             .unwrap_or_else(|e| panic!("manifest should load: {e}"));
 
-        for id in ["mobile_card_layout", "missions", "overhauled_graphics"] {
+        for id in ["mobile_card_layout", "missions"] {
             let entry = reg
                 .get_by_id(id)
                 .unwrap_or_else(|| panic!("missing entry `{id}`"));
