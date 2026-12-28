@@ -462,6 +462,8 @@ fallback_weight_t = "Berat  : sekitar {0} t"
 hunting_time = "Waktu berburu"
 # Shown on: PC, Android
 accessory = "Aksesori"
+# Shown on: 3DS
+friendly_3ds = "Ramah 3DS"
 
 [in_hunt]
 # Shown on: PC, Android
@@ -2391,11 +2393,21 @@ dpad_tabs = "D-Pad: tab"
 # Shown on: 3DS
 help_game_opts = "Agresif / Kepadatan / Sensitivitas: seperti"
 # Shown on: 3DS
+help_game_opts_more = "  opsi game asli (ketuk bilahnya)"
+# Shown on: 3DS
 help_crouch = "Jongkok: ZL (New 3DS); Tahan L (ketuk L lompat);"
+# Shown on: 3DS
+help_crouch_more = "  D-Pad Atas (jalan, lari, jongkok bergantian)"
 # Shown on: 3DS
 help_gyro = "Bidik giro: seberapa jauh putar 3DS membidik"
 # Shown on: 3DS
+help_gyro_more = "  saat jongkok (diam-diam)."
+# Shown on: 3DS
 help_blood = "Darah / Animasi mati"
+# Shown on: 3DS
+help_blood_more = "  Mati: tanpa cipratan/jejak darah; saat Anda"
+# Shown on: 3DS
+help_blood_more_2 = "  tewas, layar hitam dan muncul pilihan."
 # Shown on: 3DS
 help_mobile_map = "Peta seluler: tampilan peta game ponsel"
 # Shown on: 3DS
@@ -2417,11 +2429,19 @@ help_hunt_page = "perburuan, di halaman opsinya."
 # Shown on: 3DS
 help_dhc = "DHC: tampilan terminal DinoHunt Corp"
 # Shown on: 3DS
+help_dhc_more = "  untuk persiapan berburu."
+# Shown on: 3DS
 help_shadows = "Bayangan: bayangan dasar di bawah hewan;"
+# Shown on: 3DS
+help_shadows_more = "  bisa memperlambat mod besar."
 # Shown on: 3DS
 help_test_points = "Poin uji: poin tak terbatas; data simpan"
 # Shown on: 3DS
+help_test_points_more = "  menyimpan skornya sendiri."
+# Shown on: 3DS
 help_clear_trophies = "Hapus trofi: ketuk dua kali utk hapus semua"
+# Shown on: 3DS
+help_clear_trophies_more = "  trofi yang terbuka."
 # Shown on: 3DS
 # Arguments: {0} = {:}
 focus_ambient_max = "Sebanyak memori cukup, maks {0}"
@@ -2540,6 +2560,18 @@ logging_dialog_title = "Yakin?"
 logging_dialog_body = "Khusus pengembang."
 # Shown on: Wii U
 logging_dialog_detail = "Menulis file ke kartu SD saat bermain dan dapat menyebabkan lag."
+# Shown on: 3DS, Wii U
+trophy_archive = "Arsip trofi"
+# Shown on: 3DS
+help_trophy_archive = "Arsip trofi: satu Ruang Trofi ditambah"
+# Shown on: 3DS
+help_trophy_archive_more = "  arsip 50 slot (dukungan Tukar Dengan)."
+# Shown on: 3DS
+focus_trophy_archive_on = "Satu Ruang Trofi + Arsip (hingga 50)"
+# Shown on: 3DS
+focus_trophy_archive_off = "Hanya Ruang Trofi asli"
+# Shown on: Wii U
+trophy_archive_desc = "Menambahkan Arsip Trofi 100 slot di samping satu Ruang Trofi."
 
 [trophy_room]
 weight_tonnes_us = "{0}t"
@@ -2764,6 +2796,8 @@ screenshot_failed = "Tangkapan layar gagal"
 # Shown on: PC, Android
 # Arguments: {0} = {name:}, {1} = {:}
 could_not_write_name = "Gagal menulis {0}: {1}"
+# Arguments: {0} = {name:}, {1} = {:}
+could_not_read_name = "Gagal membaca {0}: {1}"
 # Arguments: {0} = {name:}, {1} = {why:}
 could_not_write = "Gagal menulis {0}: {1}"
 it_is_there_but_is = "file ada tapi bukan simpanan yang bisa dibaca"
@@ -4230,6 +4264,8 @@ slot_probe_desc = "Bilah probe"
 slot_probe_hi = "Bilah probe, disorot"
 # Shown on: PC, Android
 slot_probe_hi_desc = "Bilah probe di bawah kursor"
+overflow_archive = "ke Arsip"
+overflow_waiting = "menunggu"
 
 [other]
 # Shown on: PC, Android
@@ -4718,3 +4754,604 @@ get_game_hint_1 = "Di launcher PC, build game untuk Android dan aktifkan \"Share
 get_game_hint_2 = "Atau salin instalasi Carnivores 2 PC, atau game hasil build dari APK ponsel Anda, ke {0}."
 # Shown on: Android
 share_chooser_title = "Bagikan hasil benchmark"
+
+[mission_editor]
+# Launcher mission editor (PC and phone). Mission kinds, rosters, weapons, placement on the map.
+# Shown on: PC and Android launcher, recipe editor, Missions
+heading_type = "Jenis"
+kind_trophy = "Trofi: buru hewan yang ditentukan"
+kind_horde = "Gerombolan: gelombang berwaktu"
+kind_extract = "Ekstraksi: capai titik keluar"
+kind_defend = "Pertahanan: jaga suatu area"
+heading_start = "Mulai"
+start_entry_point = "Titik masuk"
+start_cell = "Sebuah sel"
+heading_dinosaurs = "Dinosaurus"
+add_pinned_dinosaur = "Tambah dinosaurus tetap"
+heading_roster = "Daftar satwa"
+roster_every = "Semua hewan terdaftar"
+roster_only = "Hanya ini"
+roster_all_but = "Semua kecuali ini"
+heading_ambients = "Hewan latar"
+ambients_by_roster = "Sesuai daftar"
+on = "Aktif"
+off = "Mati"
+heading_weapons = "Senjata"
+weapons_hint = "Pilih senjata di atas untuk membatasi pelurunya."
+heading_tranquilizers = "Obat bius"
+rounds = "butir"
+tranq_default = "bawaan"
+tranq_allowed = "diizinkan"
+none = "tidak ada"
+heading_won_by = "Menang dengan"
+trophy_finish_default = "Trofinya, dan keluar jika ada"
+trophy_finish_on_kill = "Trofinya saja"
+trophy_finish_exit = "Trofinya lalu keluar lewat titik atau zona"
+trophies_count = "Tumbang dihitung sebagai trofi"
+horde_finish_clock = "Waktu"
+horde_finish_kills = "Jumlah tumbang"
+horde_finish_extract = "Mencapai titik keluar"
+heading_won_by_exit = "Menang saat mencapai titik keluar atau zona"
+heading_defend = "Pertahanan"
+guarded_area = "Area dijaga"
+waves_from_spot = "Gelombang datang dari satu titik"
+heading_wave_animals = "Hewan di tiap gelombang"
+remove = "Hapus"
+add_wave_group = "Tambah grup gelombang"
+from_wave = "dari gelombang"
+boss_checkbox = "Bos"
+choose_animal = "pilih hewan"
+at_a_cell = "di sebuah sel"
+extraction_zone_checkbox = "Zona ekstraksi"
+polygon_note = "Poligon: sudutnya tetap seperti semula."
+health_normal = "nyawa normal"
+health_one_shot = "sekali tembak tumbang"
+health_invincible = "kebal"
+health_percent = "nyawa %"
+hint_none_start = "tidak ada: gambar titik mulai pemburu di area ini"
+hint_none_extract = "tidak ada: gambar titik ekstraksi di area ini"
+pick_points = "Pilih titik"
+pick_points_tip = "Klik titik mulai pemburu sebagai masuk, atau titik ekstraksi sebagai keluar; klik lagi untuk melepas."
+put_entry_point = "Titik masuk baru"
+put_entry_point_tip = "Klik tempat pemburu boleh mulai. Menambah titik mulai pemburu di peta juga."
+put_exit_point = "Titik keluar baru"
+put_exit_point_tip = "Klik tempat pemburu boleh keluar. Menambah titik ekstraksi di peta juga."
+put_hunter_cell = "Sel pemburu"
+put_hunter_cell_tip = "Klik tempat pemburu mulai. Sel menggantikan titik masuk misi ini."
+put_dinosaur = "Dinosaurus"
+put_dinosaur_tip = "Klik dinosaurus tetap untuk memilih, atau tempat lain untuk menambah. Pindah atau hapus di bawah peta."
+put_extraction_zone = "Zona ekstraksi"
+put_extraction_zone_tip = "Klik pusat zona. Radius dan waktu tahan diatur di atas."
+put_boss = "Bos"
+put_boss_tip = "Klik tempat bos mulai."
+put_guarded_area_tip = "Klik pusat lingkaran yang dijaga. Poligon tetap seperti semula."
+put_spawn_area = "Area muncul"
+put_spawn_area_tip = "Klik pusat lingkaran asal gelombang. Poligon tetap seperti semula."
+zoom_in = "Perbesar"
+zoom_out = "Perkecil"
+zoom_fit = "Pas"
+map_drag_hint = "Seret untuk geser; Ctrl+scroll atau cubit untuk zoom."
+map_owner_hint = "Titik terang milik misi ini; yang redup hanya di peta."
+move = "Pindah"
+cancel_move = "Batal pindah"
+then_click_move = "Lalu klik peta tujuan."
+click_dinosaur_place = "Klik peta tempat dinosaurus berada."
+pinned_dinosaur = "Dinosaurus tetap {0}"
+show_mission_map = "Tampilkan peta misi ini"
+one_map_at_a_time = "Satu peta sekaligus; ini menggantikannya."
+map_marker_start = "mulai"
+time_dawn = "Fajar"
+time_day = "Siang"
+time_night = "Malam"
+any_of_its_animals = "Hewan mana saja darinya"
+kills_before_leaving = "Trofi wajib sebelum keluar"
+add_kill_requirement = "Tambah syarat trofi"
+add_kill = "Tambah trofi"
+field_id = "Id"
+field_name = "Nama"
+field_area = "Area"
+id_rule = "huruf, angka, - dan _ saja"
+name_hint = "tampil di daftar misi"
+time_of_day = "Waktu hari"
+equipment = "Perlengkapan"
+tier = "Tingkat"
+tier_easy = "Mudah"
+tier_hard = "Sulit"
+tier_hard_tip = "Misi sulit butuh poin dan bisa menunggu misi mudah selesai."
+leaving_early = "Keluar awal"
+leaving_recipe_default = "Bawaan resep"
+leaving_fail = "Percobaan gagal"
+leaving_normal = "Keluar normal"
+unlocked_by = "Dibuka oleh"
+unlocked_by_long = "Dibuka oleh (misi sebelumnya)"
+unlocked_by_tip = "Misi yang harus selesai sebelum ini tersedia."
+unlocked_by_none = "tidak ada: tersedia sejak awal"
+time_limit = "Batas waktu"
+limit = "Batas"
+edit = "Ubah"
+duplicate = "Duplikat"
+remove_mission = "Hapus misi ini"
+really_remove = "Yakin hapus?"
+add_mission = "Tambah misi"
+find = "Cari:"
+no_missions_yet = "Belum ada misi."
+no_mission_matches = "Tidak ada misi cocok."
+missions_experimental = "Misi (eksperimental)"
+world_zones_note = "Zona dunia tidak ikut dibangun ke game, ini juga tidak."
+build_them = "Bangun"
+map_heading = "Peta"
+no_areas = "Game ini tidak punya area."
+nothing_to_pick = "Tidak ada pilihan."
+every_animal_of_area = "semua hewan di area"
+animals_summary = "Hewan: {0}"
+weapons_summary = "Senjata: {0}"
+equipment_summary = "Perlengkapan: {0}"
+not_in_this_game = "{0} (tidak ada di game ini)"
+not_in_this_mission = "{0} (tidak ada di misi ini)"
+to_fix = "{0} perlu diperbaiki"
+hunt = "Berburu"
+terminal_off_warning = "Terminal DHC OS mati. Misi hanya tampil di terminal: mulai tanpa terminal bisa menyembunyikannya. Aktifkan di panel Menu peluncur atau Opsi > Game."
+experimental_note = "Misi disimpan di resep dan dibangun ke game. Terminal DHC OS membagi ke tab Mudah dan Sulit; build 3DS melewati misi yang melebihi memori dan menyebutnya. Main Vanilla melewatinya."
+mission_help = "Misi adalah tantangan tetap di satu area: hewan, senjata, dan perlengkapan diatur di sini; pemburu masuk lewat titik masuk, mengumpulkan trofi, lalu keluar lewat titik keluar. Titik masuk dan keluar adalah titik mulai pemburu dan titik ekstraksi di editor peta."
+limit_suffix = "batas {0}"
+
+[setting_previews]
+hint_toggle = "Geser sakelar untuk pratinjau. Ketuk Simpan untuk menerapkan."
+hint_multi = "Pilih opsi untuk pratinjau. Ketuk Simpan untuk menerapkan."
+btn_cancel = "Batal"
+btn_save = "Simpan"
+btn_close = "Tutup"
+badge_android_apk_base_only = "Khusus Basis APK Android"
+badge_dhc_os_only = "Khusus DHC OS"
+badge_off = "MATI"
+badge_on = "NYALA"
+badge_disabled = "NONAKTIF"
+badge_enabled = "AKTIF"
+badge_showcase = "PAMERAN"
+badge_high = "TINGGI"
+badge_standard = "STANDAR"
+badge_low = "RENDAH"
+mobile_card_layout_title = "Tata Letak Kartu Seluler"
+mobile_card_layout_desc = "Menggunakan kartu besar ramah sentuh di menu persiapan berburu. Hanya berlaku untuk game basis APK Android."
+advanced_observer_title = "Mode Pengamat Lanjutan"
+advanced_observer_desc = "Membuka kamera bebas dan kontrol pengamat agar Anda dapat melihat dinosaurus bergerak di peta tanpa berburu."
+all_huntable_title = "Semua Dino Bisa Diburu"
+all_huntable_desc = "Memungkinkan Anda memburu dinosaurus apa pun di peta, bukan hanya spesies target yang dipilih."
+secret_radar_title = "Tampilkan Dino Rahasia di Radar"
+secret_radar_desc = "Memperlihatkan dinosaurus tersembunyi dan rahasia sebagai titik di radar selama perburuan."
+blood_title = "Darah"
+blood_desc = "Menampilkan efek darah saat tembakan mengenai hewan."
+death_animation_title = "Animasi Kematian"
+death_animation_desc = "Memutar animasi jatuh dan mati secara penuh saat hewan dilumpuhkan."
+weapon_hands_title = "Tangan Senjata"
+weapon_hands_desc = "Menampilkan tangan sudut pandang pertama yang memegang senjata saat berburu. Hanya tersedia untuk DHC OS."
+dhc_os_terminal_rules_title = "Aturan Terminal DHC OS"
+dhc_os_terminal_rules_desc = "Mengaktifkan aturan terminal DHC OS kustom termasuk penemuan peta, biaya izin, daftar hewan, dan pengelompokan pulau."
+missions_title = "Misi"
+missions_desc = "Menambahkan perburuan tantangan tetap dengan target, senjata, perlengkapan, serta zona masuk dan keluar yang sudah ditentukan."
+survival_mode_title = "Mode Survival"
+survival_mode_desc = "Beralih ke perburuan survival berbasis gelombang di mana Anda bertahan dari serangan dinosaurus, bukan mengintai trofi."
+dhc_terminal_title = "Terminal DHC OS"
+dhc_terminal_desc = "Mengganti menu klasik dengan antarmuka terminal DHC OS."
+advanced_dhc_ui_title = "UI DHC OS Lanjutan Selalu Aktif"
+advanced_dhc_ui_desc = "Membiarkan detail antarmuka DHC OS yang diperluas selalu terlihat alih-alih menyembunyikannya."
+overhauled_graphics_title = "Grafis Dirombak"
+overhauled_graphics_desc = "Menambahkan pencahayaan dan efek visual yang ditingkatkan dengan tingkat kualitas Tinggi, Standar, dan Rendah. Khusus backend Vulkan."
+
+[trophy_archive]
+# Arguments: {0} = stored, {1} = limit
+label = "Arsip ({0} / {1})"
+# Shown on: 3DS, Wii U
+empty = "Arsip kosong"
+# Shown on: 3DS, Wii U
+room_full = "Ruang Trofi penuh - gunakan Tukar Dengan"
+# Shown on: 3DS, Wii U
+locked = "Trofi terkunci"
+# Arguments: {0} = number
+species_number = "Spesies #{0}"
+# Arguments: {0} = stand number
+moved_to_stand = "Dipindahkan ke dudukan #{0}"
+# Shown on: 3DS, Wii U
+room_empty = "Ruang Trofi kosong"
+# Arguments: {0} = stand number
+swapped_with_stand = "Ditukar dengan dudukan #{0}"
+# Arguments: {0} = animal
+deleted = "{0} dihapus"
+# Shown on: 3DS
+title_caps = "RUANG TROFI & ARSIP"
+# Arguments: {0} = used, {1} = total
+stands_used = "Ruang Trofi: {0} / {1} dudukan terpakai"
+# Arguments: {0} = stored, {1} = limit
+stored = "Arsip: {0} / {1} tersimpan"
+# Shown on: 3DS
+room_full_hint = "Ruang Trofi penuh: gunakan Tukar Dengan di Arsip"
+# Arguments: {0} = limit
+single_room_note = "3DS menyimpan satu Ruang Trofi + Arsip {0} slot"
+# Shown on: 3DS
+select_option = "PILIH OPSI"
+# Shown on: 3DS, Wii U
+enter_room = "Masuk Ruang Trofi"
+# Shown on: 3DS
+swap_header_caps = "TUKAR DENGAN RUANG TROFI"
+# Shown on: 3DS
+details_header_caps = "DETAIL TROFI"
+# Shown on: 3DS, Wii U
+unknown_weapon = "Tidak diketahui"
+# Arguments: {0} = animal
+name_locked_tag = "{0} [TERKUNCI]"
+# Arguments: {0} = points
+stat_score = "Skor: {0} poin"
+# Arguments: {0} = weight with unit
+stat_weight = "Berat: {0}"
+# Arguments: {0} = length with unit
+stat_length = "Panjang: {0}"
+# Arguments: {0} = weapon
+stat_weapon = "Senjata: {0}"
+# Arguments: {0} = range with unit
+stat_range = "Jarak: {0}"
+# Arguments: {0} = area
+stat_area = "Area: {0}"
+# Arguments: {0} = date, {1} = time
+stat_date_time = "Tanggal: {0}   Waktu: {1}"
+# Shown on: 3DS
+none_archived = "Tidak ada trofi di arsip"
+# Shown on: PC, Android, 3DS, Wii U
+move_to_trophy_room = "Pindah ke Ruang Trofi"
+# Shown on: PC, Android, 3DS, Wii U
+swap_with = "Tukar Dengan"
+# Shown on: PC, Android, 3DS, Wii U
+delete = "Hapus"
+# Shown on: 3DS
+pick_swap_caps = "PILIH TROFI RUANG UNTUK DITUKAR"
+# Shown on: 3DS
+a_swap = "A: Tukar"
+# Shown on: 3DS
+b_cancel = "B: Batal"
+# Shown on: PC, Android, 3DS, Wii U
+delete_trophy_ask = "Hapus Trofi?"
+# Arguments: {0} = animal, {1} = points
+name_points = "{0} ({1} poin)"
+# Shown on: Wii U
+title = "Ruang Trofi & Arsip"
+# Shown on: Wii U
+room_full_hint_long = "Ruang Trofi penuh - gunakan Tukar Dengan di dalam Arsip"
+# Shown on: Wii U
+no_trophies = "Tidak ada trofi di Arsip"
+# Arguments: {0} = points
+points = "{0} poin"
+# Shown on: Wii U
+pick_swap = "Pilih dudukan Ruang Trofi untuk ditukar:"
+# Arguments: {0} = stand number, {1} = animal
+stand_row = "Dudukan #{0}  {1}"
+# Shown on: Wii U
+swap = "Tukar"
+# Arguments: {0} = animal, {1} = points
+name_points_wide = "{0}  ({1} poin)"
+# Shown on: Wii U
+swap_header = "Tukar Dengan Ruang Trofi"
+# Shown on: Wii U
+header = "Arsip Trofi"
+# Arguments: {0} = animal
+name_locked_wide = "{0}  (Terkunci)"
+# Arguments: {0} = {:.2}
+unit_tons_us = "{0} t"
+# Arguments: {0} = number
+unit_feet = "{0} ft"
+# Arguments: {0} = {:.2}
+unit_tonnes = "{0} T"
+# Arguments: {0} = number
+unit_metres = "{0} m"
+# Shown on: PC, Android, Wii U
+label_score = "Skor"
+# Shown on: PC, Android, Wii U
+label_weight = "Berat"
+# Shown on: PC, Android, Wii U
+label_length = "Panjang"
+# Shown on: PC, Android, Wii U
+label_weapon = "Senjata"
+# Shown on: PC, Android, Wii U
+label_range = "Jarak"
+# Shown on: PC, Android, Wii U
+label_area = "Area"
+# Shown on: PC, Android, Wii U
+label_date = "Tanggal"
+# Shown on: PC, Android, Wii U
+label_time = "Waktu"
+# Arguments: {0} = stored, {1} = limit
+header_count = "Arsip - {0} / {1}"
+# Arguments: {0} = animal
+name_locked = "{0} (Terkunci)"
+# Shown on: PC, Android
+err_no_map = "TROPHY.MAP tidak ditemukan di HUNTDAT/AREAS."
+# Arguments: {0} = room name
+created_room = "{0} dibuat."
+# Arguments: {0} = room name
+renamed_room = "Diganti nama menjadi {0}."
+# Arguments: {0} = trophies moved
+deleted_room_moved = "Ruang dihapus ({0} dipindahkan ke Arsip)."
+# Shown on: PC, Android
+deleted_room = "Ruang dihapus."
+# Arguments: {0} = stored, {1} = limit
+moved_to_archive = "Dipindahkan ke Arsip ({0}/{1})."
+# Shown on: PC, Android
+that_room_full = "Ruang trofi itu penuh."
+# Arguments: {0} = room name
+moved_to_room = "Dipindahkan ke {0}."
+# Shown on: PC, Android
+swapped = "Trofi ditukar."
+# Shown on: PC, Android
+trophy_deleted = "Trofi dihapus."
+# Arguments: {0} = stored, {1} = limit
+archive_full = "Arsip penuh ({0}/{1}) - gunakan Tukar Dengan"
+# width limit: 38 characters
+archive_full_short = "Arsip penuh ({0}/{1}): gunakan Tukar Dengan"
+# width limit: 38 characters
+room_full_in_hunt = "Ruang Trofi penuh: masuk ke Arsip"
+# Arguments: {0} = reason
+archive_closed = "Arsip tidak bisa dibaca: {0}"
+# width limit: 38 characters
+closed_rules = "Perburuan memakai aturan trofi asli"
+# Arguments: {0} = reason
+not_saved_reverted = "Tidak disimpan, tidak ada yang berubah: {0}"
+# width limit: 38 characters
+not_saved_reverted_short = "Tidak disimpan, tidak ada yang berubah"
+# width limit: 38 characters
+hunt_not_saved_yet = "Ada perburuan yang belum disimpan: hanya lihat"
+# Arguments: {0} = reason
+hunt_may_return = "Perburuan ini mungkin masih tampil sebagai tersimpan: {0}"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_title = "Tidak ada ruang untuk trofi ini"
+# Arguments: {0} = trophies
+waiting_count = "{0} menunggu"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_replace = "Simpan ini, ganti yang lain"
+# width limit: 38 characters with a short name
+waiting_replace_ask = "{0} akan dihapus. Ganti?"
+# Arguments: {0} = animal
+waiting_discard_ask = "{0} akan dihapus. Buang?"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_make_space = "Kosongkan ruang"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_put_on_stand = "Taruh di dudukan"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_discard = "Buang"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_later = "Nanti"
+# width limit: 38 characters
+waiting_before_hunt = "Selesaikan trofi yang menunggu dulu"
+# Arguments: {0} = used, {1} = total
+tab_room_short = "Ruang {0}/{1}"
+# Arguments: {0} = stored, {1} = limit
+tab_archive_short = "Arsip {0}/{1}"
+# Arguments: {0} = rooms
+other_rooms = "Ruang disimpan untuk PC: {0}"
+# Shown on: 3DS
+pick_swap_archive_caps = "PILIH TROFI ARSIP UNTUK DITUKAR"
+# Shown on: Wii U
+pick_swap_archive = "Pilih trofi arsip untuk ditukar:"
+# Shown on: 3DS
+swap_header_archive_caps = "TUKAR DENGAN ARSIP"
+# Shown on: Wii U
+swap_header_archive = "Tukar Dengan Arsip"
+# Arguments: {0} = animal, {1} = points
+compared_with = "Untuk: {0} ({1} poin)"
+# Shown on: 3DS
+a_pick = "A: Pilih"
+# Shown on: Wii U
+pick = "Pilih"
+# width limit: 34 characters
+console_ask_title = "Aktifkan Arsip Trofi?"
+# Shown on: 3DS, Wii U
+console_ask_body = "Salin file simpanan Anda dari kartu SD terlebih dahulu. Tidak ada jaminan trofi Anda akan berfungsi saat ini aktif."
+# Shown on: PC, Android
+replace = "Ganti"
+# Shown on: PC, Android
+editing_room = "MENGEDIT RUANG"
+# Shown on: PC, Android
+pick_dino = "Pilih dinosaurus"
+# Shown on: PC, Android
+view = "Lihat"
+# Shown on: PC, Android
+edit = "Edit"
+# Shown on: PC, Android
+rename = "Ganti Nama"
+# Shown on: PC, Android
+delete_room = "Hapus Ruang"
+# Shown on: PC, Android, 3DS, Wii U
+move_to_archive = "Pindah ke Arsip"
+# Shown on: PC, Android
+move_to_room = "Pindah ke Ruang"
+# Shown on: PC, Android
+close = "Tutup"
+# Shown on: PC, Android
+label_species = "Spesies"
+# Shown on: PC, Android
+no_data = "Tidak ada data trofi yang dimuat."
+# Shown on: PC, Android
+hub_carousel = "HUB TROFI // KARUSEL 3D"
+# Shown on: PC, Android
+hub_archive = "HUB TROFI // ARSIP"
+# Shown on: PC, Android
+hub = "HUB TROFI"
+# Arguments: {0} = rooms
+tab_rooms = "Ruang Trofi ({0})"
+# Arguments: {0} = stored, {1} = limit
+tab_archive = "Arsip ({0}/{1})"
+# Shown on: PC, Android
+hint_carousel = "[ESC] KEMBALI  KIRI/KANAN ATAU GESER: GANTI  KLIK DINO UNTUK PRATINJAU"
+# Shown on: PC, Android
+hint_rooms = "Pilih ruang untuk melihat, mengedit, atau mengganti nama. Beralih ke Arsip untuk mengelola trofi tersimpan."
+# Arguments: {0} = stored, {1} = limit
+status_archive = "ARSIP {0}/{1}"
+# Shown on: PC, Android
+empty_caps = "ARSIP KOSONG"
+# Shown on: PC, Android
+empty_note_1 = "Trofi berlebih dari ruang"
+# Shown on: PC, Android
+empty_note_2 = "yang penuh disimpan di sini."
+# Arguments: {0} = position, {1} = total
+specimen = "SPESIMEN {0} / {1}"
+# Arguments: {0} = points
+score_caps = "SKOR: {0}"
+# Shown on: PC, Android
+new_room = "+ Ruang Baru"
+# Arguments: {0} = position, {1} = total
+room_position = "RUANG {0} / {1}"
+# Shown on: PC, Android
+empty_room_caps = "RUANG TROFI KOSONG"
+# Arguments: {0} = pedestal number, {1} = points
+pedestal_points = "DUDUKAN #{0}  ·  {1} POIN"
+# Shown on: PC, Android
+active_room = "RUANG AKTIF"
+# Shown on: PC, Android
+saved_room = "RUANG TERSIMPAN"
+# Shown on: PC, Android
+column_species = "SPESIES"
+# Shown on: PC, Android
+column_score = "SKOR"
+# Shown on: PC, Android
+none_placed = "Belum ada dinosaurus yang ditempatkan."
+# Shown on: PC, Android
+loading_specimen = "MEMUAT SPESIMEN 3D..."
+# Shown on: PC, Android
+no_3d_preview = "TIDAK ADA PRATINJAU 3D"
+# Shown on: PC, Android
+your_rooms = "Ruang Trofi Anda"
+# Arguments: {0} = 1, {1} = slots
+rooms_summary_one = "{0} ruang · {1} slot dudukan masing-masing"
+# Arguments: {0} = rooms, {1} = slots
+rooms_summary = "{0} ruang · {1} slot dudukan masing-masing"
+# Shown on: PC, Android
+trophies_placed = "trofi ditempatkan"
+# Shown on: PC, Android
+click_to_open = "Klik untuk membuka"
+# Shown on: PC, Android
+view_edit = "Lihat / Edit"
+# Shown on: PC, Android
+create_room = "Buat Ruang Baru"
+# Shown on: PC, Android
+room_not_found = "Ruang tidak ditemukan."
+# Shown on: PC, Android
+all_rooms = "< Semua Ruang"
+# Shown on: PC, Android
+view_3d = "Lihat dalam 3D"
+# Shown on: PC, Android
+room_empty_note = "Ruang trofi ini kosong. Pindahkan trofi ke sini dari Arsip."
+# Shown on: PC, Android
+list_hint = "Klik trofi arsip mana pun untuk melihat statistik, memindahkan, menukar, atau menghapus."
+# Shown on: PC, Android
+archive_empty_note = "Arsip kosong. Trofi berlebih dari ruang penuh akan muncul di sini."
+# Shown on: PC, Android
+column_slot = "SLOT"
+# Shown on: PC, Android
+column_size = "BERAT / UKURAN"
+# Arguments: {0} = used / total
+count_placed = "{0} trofi ditempatkan"
+# Shown on: PC, Android
+rename_title = "Ganti Nama Ruang Trofi"
+# Shown on: PC, Android
+save = "Simpan"
+# Shown on: PC, Android
+delete_room_ask = "Hapus Ruang Trofi?"
+# Arguments: {0} = trophies
+delete_room_contents = "Berisi {0} trofi. Pindahkan ke Arsip?"
+# Shown on: PC, Android
+delete_room_empty = "Ruang ini kosong dan akan dihapus."
+# Shown on: PC, Android
+move_and_delete = "Pindah ke Arsip & Hapus"
+# Shown on: PC, Android
+archived_caps = "TROFI DIARSIPKAN"
+# Arguments: {0} = pedestal number
+pedestal = "DUDUKAN #{0}"
+# Shown on: PC, Android
+trophy = "Trofi"
+# Shown on: PC, Android
+no_preview = "Tanpa Pratinjau"
+# Shown on: PC, Android
+select_room = "Pilih Ruang Trofi"
+# Shown on: PC, Android
+select_room_hint = "Pilih ruang tujuan atau buat yang baru."
+# Shown on: PC, Android
+no_other_rooms = "Belum ada ruang trofi lain. Buat di bawah."
+# Shown on: PC, Android
+full_caps = "PENUH"
+# Shown on: PC, Android
+create_room_plus = "+ Buat Ruang Baru"
+# Arguments: {0} = number
+room_number = "Ruang #{0}"
+# Shown on: PC, Android
+archive = "Arsip"
+# Shown on: PC, Android
+no_swap_targets = "Tidak ada trofi terpasang yang tersedia untuk ditukar di sini."
+# Shown on: PC, Android, 3DS, Wii U
+error_empty_trophy = "slot trofi kosong (ctype 0)"
+# Arguments: {0} = room
+error_room_not_found = "ruang trofi {0} tidak ditemukan"
+# Arguments: {0} = slot, {1} = slots
+error_slot_range = "slot trofi {0} di luar batas (0..{1})"
+# Arguments: {0} = room, {1} = slot
+error_slot_empty = "ruang trofi {0} slot {1} kosong"
+# Arguments: {0} = room, {1} = slot
+error_slot_occupied = "ruang trofi {0} slot {1} sudah terisi"
+# Shown on: PC, Android, 3DS, Wii U
+error_locked = "trofi terkunci"
+# Arguments: {0} = index
+error_archive_range = "indeks arsip {0} di luar batas"
+# Arguments: {0} = limit
+error_archive_full = "arsip trofi penuh ({0}/{0})"
+# Arguments: {0} = needed, {1} = available
+error_archive_space = "arsip trofi butuh {0} slot kosong, hanya {1} tersedia"
+# Arguments: {0} = index
+error_pending_range = "indeks luapan tertunda {0} di luar batas"
+# Shown on: PC, Android, 3DS, Wii U
+error_unsupported = "multi ruang trofi tidak didukung di platform ini"
+# Shown on: PC, Android, 3DS, Wii U
+error_empty_name = "nama ruang trofi tidak boleh kosong"
+# Shown on: PC, Android, 3DS, Wii U
+error_last_room = "tidak dapat menghapus ruang trofi terakhir"
+# Arguments: {0} = room, {1} = trophies
+error_room_not_empty = "ruang trofi {0} masih berisi {1} trofi"
+# Arguments: {0} = reason
+launcher_saving_settings = "Menyimpan setelan game: {0}"
+# Shown on: Launcher
+launcher_save_location = "Lokasi file simpanan di disk:"
+# Shown on: Launcher
+launcher_no_saves = "Belum ada file trophy0N.sav di folder ini. File simpanan (seperti trophy00.sav) akan disimpan di lokasi di atas."
+# Shown on: Launcher
+launcher_section = "Ruang trofi"
+# Shown on: Launcher
+launcher_toggle = "Multi Ruang Trofi & Arsip"
+# Shown on: Launcher
+launcher_toggle_help = "Fitur opsional (mati secara bawaan) khusus untuk instance ini. Mengaktifkannya memerlukan konfirmasi dan menyarankan membuat klon cadangan terlebih dahulu. Mematikannya nanti juga memerlukan konfirmasi. Langsung berlaku tanpa Simpan."
+# Shown on: Launcher
+launcher_enable_title = "Aktifkan Multi Ruang Trofi & Arsip?"
+# Shown on: Launcher
+launcher_enable_note = "Cadangkan simpanan Anda sebelum mengaktifkan ini. Tidak ada jaminan trofi Anda akan berfungsi saat aktif."
+# Shown on: Launcher
+launcher_enable_backup = "Kami menyarankan klon cadangan: salinan instance ini beserta simpanannya sendiri. Jika terjadi masalah, Anda dapat kembali ke klon tersebut. Jika nanti dimatikan, cadangkan lagi."
+# Arguments: {0} = instance name, {1} = path, {2} = files
+launcher_backup_done = "Klon cadangan `{0}` dibuat di `{1}` ({2} file disalin)."
+# Arguments: {0} = reason
+launcher_backup_failed = "Gagal membuat klon cadangan: {0}"
+# Shown on: Launcher
+launcher_backup_button = "Buat Klon Cadangan"
+# Shown on: Launcher
+launcher_proceed = "Lanjutkan Saja"
+# After a backup clone was made, in place of launcher_proceed.
+launcher_enable = "Aktifkan"
+# Arguments: {0} = instance name, {1} = files
+launcher_backup_done_phone = "Klon cadangan `{0}` dibuat ({1} file disalin)."
+# Shown on: Launcher
+launcher_disable_backup = "Kami menyarankan klon cadangan. Ini menjaga setelan tetap aktif sehingga Anda bisa kembali ke ruang dan Arsip Anda."
+# Under the backup advice, before turning the setting on or off.
+launcher_backup_storage = "Klon cadangan menggunakan ruang penyimpanan sebesar instance ini beserta modnya."
+# Shown on: Launcher
+launcher_disabled_reminder = "Multi Ruang Trofi & Arsip mati. Cadangkan simpanan Anda lagi sekarang."
+# Shown on: Launcher
+launcher_disable_title = "Matikan Multi Ruang Trofi & Arsip?"
+# Shown on: Launcher
+launcher_disable_note = "Cadangkan simpanan Anda sebelum mematikannya, dan lagi sesudahnya. Game hanya akan menampilkan ruang terakhir yang Anda gunakan. Tidak ada jaminan trofi Anda akan terbawa."
+# Shown on: Launcher
+launcher_disable = "Matikan"
+# Arguments: {0} = path, {1} = files
+launcher_backup_note = "Klon cadangan dibuat: {0} ({1} file disalin)"

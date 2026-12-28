@@ -462,6 +462,8 @@ fallback_weight_t = "Peso   : circa {0} t"
 hunting_time = "Ora di caccia"
 # Shown on: PC, Android
 accessory = "Accessorio"
+# Shown on: 3DS
+friendly_3ds = "Modalità 3DS"
 
 [in_hunt]
 # Shown on: PC, Android
@@ -2391,11 +2393,21 @@ dpad_tabs = "D-Pad: schede"
 # Shown on: 3DS
 help_game_opts = "Aggressiv./Densità/Sensib.: come nell'"
 # Shown on: 3DS
+help_game_opts_more = "  originale (tocca le barre)."
+# Shown on: 3DS
 help_crouch = "Accov.: ZL (New 3DS); Tieni L (tocca salta);"
+# Shown on: 3DS
+help_crouch_more = "  D-Pad Su (cammina, corri, accovacciati)."
 # Shown on: 3DS
 help_gyro = "Mira giro: quanto il 3DS muove la mira"
 # Shown on: 3DS
+help_gyro_more = "  da accovacciato (furtivo)."
+# Shown on: 3DS
 help_blood = "Sangue / Animazione morte"
+# Shown on: 3DS
+help_blood_more = "  Off: niente schizzi o tracce di sangue; se"
+# Shown on: 3DS
+help_blood_more_2 = "  muori, schermo nero e avviso."
 # Shown on: 3DS
 help_mobile_map = "Mappa mobile: stile mappa da telefono"
 # Shown on: 3DS
@@ -2417,11 +2429,19 @@ help_hunt_page = "caccia, nella sua pagina opzioni."
 # Shown on: 3DS
 help_dhc = "DHC: aspetto terminale DinoHunt Corp"
 # Shown on: 3DS
+help_dhc_more = "  per la preparazione della caccia."
+# Shown on: 3DS
 help_shadows = "Ombre: un'ombra base sotto ogni animale;"
+# Shown on: 3DS
+help_shadows_more = "  può rallentare i mod più grandi."
 # Shown on: 3DS
 help_test_points = "Punti test: punti illimitati; il salvataggio"
 # Shown on: 3DS
+help_test_points_more = "  mantiene il proprio punteggio."
+# Shown on: 3DS
 help_clear_trophies = "Canc. trofei: tocca due volte per rimuovere"
+# Shown on: 3DS
+help_clear_trophies_more = "  un trofeo sbloccato."
 # Shown on: 3DS
 # Arguments: {0} = {:}
 focus_ambient_max = "Quanti ne lascia la memoria, fino a {0}"
@@ -2540,6 +2560,18 @@ logging_dialog_title = "Sei sicuro?"
 logging_dialog_body = "Solo per sviluppatori."
 # Shown on: Wii U
 logging_dialog_detail = "Scrive file sulla scheda SD mentre giochi e può causare scatti."
+# Shown on: 3DS, Wii U
+trophy_archive = "Archivio trofei"
+# Shown on: 3DS
+help_trophy_archive = "Archivio trofei: una Sala Trofei più"
+# Shown on: 3DS
+help_trophy_archive_more = "  archivio da 50 slot (supporta Scambia)."
+# Shown on: 3DS
+focus_trophy_archive_on = "Una Sala Trofei + Archivio (fino a 50)"
+# Shown on: 3DS
+focus_trophy_archive_off = "Solo Sala Trofei originale"
+# Shown on: Wii U
+trophy_archive_desc = "Aggiunge un Archivio Trofei da 100 slot accanto alla singola Sala Trofei."
 
 [trophy_room]
 weight_tonnes_us = "{0}t"
@@ -2764,6 +2796,8 @@ screenshot_failed = "Salvataggio schermata fallito"
 # Shown on: PC, Android
 # Arguments: {0} = {name:}, {1} = {:}
 could_not_write_name = "Impossibile scrivere {0}: {1}"
+# Arguments: {0} = {name:}, {1} = {:}
+could_not_read_name = "Impossibile leggere {0}: {1}"
 # Arguments: {0} = {name:}, {1} = {why:}
 could_not_write = "Impossibile scrivere {0}: {1}"
 it_is_there_but_is = "esiste ma non e' un salvataggio leggibile"
@@ -4230,6 +4264,8 @@ slot_probe_desc = "La barra sonda"
 slot_probe_hi = "Barra sonda evidenziata"
 # Shown on: PC, Android
 slot_probe_hi_desc = "La barra sonda sotto il puntatore"
+overflow_archive = "in Archivio"
+overflow_waiting = "in attesa"
 
 [other]
 # Shown on: PC, Android
@@ -4718,3 +4754,604 @@ get_game_hint_1 = "Nel launcher PC, compila il gioco per Android e attiva \"Cond
 get_game_hint_2 = "Oppure copia la tua installazione PC di Carnivores 2, o un gioco creato dal tuo APK mobile, in {0}."
 # Shown on: Android
 share_chooser_title = "Condividi risultato benchmark"
+
+[mission_editor]
+# Launcher mission editor (PC and phone). Mission kinds, rosters, weapons, placement on the map.
+# Shown on: PC and Android launcher, recipe editor, Missions
+heading_type = "Tipo"
+kind_trophy = "Trofeo: caccia gli animali indicati"
+kind_horde = "Orda: ondate a tempo"
+kind_extract = "Estrazione: raggiungi l'uscita"
+kind_defend = "Difesa: tieni un'area"
+heading_start = "Partenza"
+start_entry_point = "Un punto d'ingresso"
+start_cell = "Una cella"
+heading_dinosaurs = "Dinosauri"
+add_pinned_dinosaur = "Aggiungi dinosauro fisso"
+heading_roster = "Lista fauna"
+roster_every = "Tutti gli animali elencati"
+roster_only = "Solo questi"
+roster_all_but = "Tutti tranne questi"
+heading_ambients = "Animali d'ambiente"
+ambients_by_roster = "Dalla lista"
+on = "Sì"
+off = "No"
+heading_weapons = "Armi"
+weapons_hint = "Scegli le armi sopra per limitare i colpi."
+heading_tranquilizers = "Tranquillanti"
+rounds = "colpi"
+tranq_default = "predefinito"
+tranq_allowed = "consentito"
+none = "nessuno"
+heading_won_by = "Vinta con"
+trophy_finish_default = "I suoi trofei, e l'uscita se presente"
+trophy_finish_on_kill = "Solo i suoi trofei"
+trophy_finish_exit = "I suoi trofei e uscita o zona"
+trophies_count = "Gli uccisi contano come trofei"
+horde_finish_clock = "Il tempo"
+horde_finish_kills = "Un numero di uccisi"
+horde_finish_extract = "Raggiungere un'uscita"
+heading_won_by_exit = "Vinta raggiungendo l'uscita o la zona"
+heading_defend = "Difesa"
+guarded_area = "Area difesa"
+waves_from_spot = "Ondate da un punto"
+heading_wave_animals = "Animali per ondata"
+remove = "Rimuovi"
+add_wave_group = "Aggiungi gruppo ondata"
+from_wave = "dall'ondata"
+boss_checkbox = "Un boss"
+choose_animal = "scegli un animale"
+at_a_cell = "in una cella"
+extraction_zone_checkbox = "Una zona d'estrazione"
+polygon_note = "Poligono: i suoi vertici restano invariati."
+health_normal = "salute normale"
+health_one_shot = "un colpo lo abbatte"
+health_invincible = "invincibile"
+health_percent = "salute %"
+hint_none_start = "nessuno: disegna un punto di partenza cacciatore in quest'area"
+hint_none_extract = "nessuno: disegna un punto d'estrazione in quest'area"
+pick_points = "Scegli punti"
+pick_points_tip = "Clicca un punto di partenza cacciatore come ingresso, o un'estrazione come uscita; riclicca per toglierlo."
+put_entry_point = "Nuovo ingresso"
+put_entry_point_tip = "Clicca dove il cacciatore inizia. Aggiunge anche un punto di partenza cacciatore alla mappa."
+put_exit_point = "Nuova uscita"
+put_exit_point_tip = "Clicca dove il cacciatore esce. Aggiunge anche un punto d'estrazione alla mappa."
+put_hunter_cell = "Cella cacciatore"
+put_hunter_cell_tip = "Clicca dove inizia il cacciatore. La cella sostituisce gli ingressi della missione."
+put_dinosaur = "Dinosauro"
+put_dinosaur_tip = "Clicca un dinosauro fisso per sceglierlo, o altrove per fissarne uno. Spostalo o rimuovilo sotto."
+put_extraction_zone = "Zona d'estrazione"
+put_extraction_zone_tip = "Clicca il centro della zona. Raggio e attesa si impostano sopra."
+put_boss = "Boss"
+put_boss_tip = "Clicca dove parte il boss."
+put_guarded_area_tip = "Clicca il centro del cerchio difeso. Un poligono resta invariato."
+put_spawn_area = "Area di comparsa"
+put_spawn_area_tip = "Clicca il centro del cerchio da cui arrivano le ondate. Un poligono resta invariato."
+zoom_in = "Ingrandisci"
+zoom_out = "Riduci"
+zoom_fit = "Adatta"
+map_drag_hint = "Trascina per spostare; Ctrl+rotella o pizzica per zoomare."
+map_owner_hint = "I punti chiari sono della missione; quelli spenti solo della mappa."
+move = "Sposta"
+cancel_move = "Annulla spostamento"
+then_click_move = "Poi clicca sulla mappa dove va."
+click_dinosaur_place = "Clicca sulla mappa dove va il dinosauro."
+pinned_dinosaur = "Dinosauro fisso {0}"
+show_mission_map = "Mostra mappa missione"
+one_map_at_a_time = "Una mappa alla volta; questa la sostituisce."
+map_marker_start = "via"
+time_dawn = "Alba"
+time_day = "Giorno"
+time_night = "Notte"
+any_of_its_animals = "Qualsiasi suo animale"
+kills_before_leaving = "Trofei richiesti prima di uscire"
+add_kill_requirement = "Aggiungi requisito trofeo"
+add_kill = "Aggiungi trofeo"
+field_id = "Id"
+field_name = "Nome"
+field_area = "Area"
+id_rule = "solo lettere, cifre, - e _"
+name_hint = "mostrato nell'elenco missioni"
+time_of_day = "Ora del giorno"
+equipment = "Equipaggiamento"
+tier = "Livello"
+tier_easy = "Facile"
+tier_hard = "Difficile"
+tier_hard_tip = "Una missione difficile costa punti e può richiedere le facili."
+leaving_early = "Uscita anticipata"
+leaving_recipe_default = "Predefinito ricetta"
+leaving_fail = "Tentativo fallito"
+leaving_normal = "Uscita normale"
+unlocked_by = "Sbloccata da"
+unlocked_by_long = "Sbloccata da (missioni precedenti)"
+unlocked_by_tip = "Missioni da completare prima che questa sia offerta."
+unlocked_by_none = "niente: offerta dall'inizio"
+time_limit = "Limite di tempo"
+limit = "Limite"
+edit = "Modifica"
+duplicate = "Duplica"
+remove_mission = "Rimuovi missione"
+really_remove = "Rimuovere davvero?"
+add_mission = "Aggiungi missione"
+find = "Cerca:"
+no_missions_yet = "Nessuna missione ancora."
+no_mission_matches = "Nessuna missione corrisponde."
+missions_experimental = "Missioni (sperimentale)"
+world_zones_note = "Le zone del mondo non sono nel gioco, quindi nemmeno queste."
+build_them = "Compilale"
+map_heading = "Mappa"
+no_areas = "Questo gioco non ha aree."
+nothing_to_pick = "Niente da scegliere."
+every_animal_of_area = "tutti gli animali dell'area"
+animals_summary = "Animali: {0}"
+weapons_summary = "Armi: {0}"
+equipment_summary = "Equipaggiamento: {0}"
+not_in_this_game = "{0} (non in questo gioco)"
+not_in_this_mission = "{0} (non in questa missione)"
+to_fix = "{0} da correggere"
+hunt = "Caccia"
+terminal_off_warning = "Il terminale DHC OS è spento. Solo lui elenca le missioni: avviare senza può nasconderle. Attivalo dal pannello Menu del launcher o in Opzioni > Gioco."
+experimental_note = "Le missioni sono salvate nella ricetta e compilate nel gioco. Il terminale DHC OS le divide in Facili e Difficili; su 3DS quelle oltre la memoria sono escluse e indicate. Gioca Vanilla le esclude."
+mission_help = "Una missione è una sfida fissa in un'area: animali, armi ed equipaggiamento sono fissati qui; il cacciatore entra da un ingresso, ottiene i suoi trofei ed esce da un'uscita. Ingressi e uscite sono i punti di partenza cacciatore e d'estrazione disegnati nell'editor mappa."
+limit_suffix = "limite {0}"
+
+[setting_previews]
+hint_toggle = "Sposta l'interruttore per l'anteprima. Tocca Salva per applicare."
+hint_multi = "Scegli un'opzione per l'anteprima. Tocca Salva per applicare."
+btn_cancel = "Annulla"
+btn_save = "Salva"
+btn_close = "Chiudi"
+badge_android_apk_base_only = "Solo base APK Android"
+badge_dhc_os_only = "Solo DHC OS"
+badge_off = "OFF"
+badge_on = "ON"
+badge_disabled = "DISATTIVATO"
+badge_enabled = "ATTIVATO"
+badge_showcase = "VETRINA"
+badge_high = "ALTA"
+badge_standard = "STANDARD"
+badge_low = "BASSA"
+mobile_card_layout_title = "Layout a schede mobile"
+mobile_card_layout_desc = "Usa grandi schede adatte al tocco nei menu di preparazione della caccia. Vale solo per i giochi base APK Android."
+advanced_observer_title = "Modalità osservatore avanzata"
+advanced_observer_desc = "Sblocca la telecamera libera e i comandi osservatore per osservare i dinosauri muoversi nella mappa senza cacciare."
+all_huntable_title = "Tutti i dino cacciabili"
+all_huntable_desc = "Permette di cacciare qualsiasi dinosauro sulla mappa invece della sola specie bersaglio scelta."
+secret_radar_title = "Mostra dino segreti sul radar"
+secret_radar_desc = "Rivela i dinosauri nascosti e segreti come punti sul radar durante la caccia."
+blood_title = "Sangue"
+blood_desc = "Mostra gli effetti di sangue quando i colpi colpiscono un animale."
+death_animation_title = "Animazioni di morte"
+death_animation_desc = "Riproduce le animazioni complete di caduta e morte quando un animale viene abbattuto."
+weapon_hands_title = "Mani con arma"
+weapon_hands_desc = "Mostra le mani in prima persona che impugnano le armi durante la caccia. Disponibile solo per DHC OS."
+dhc_os_terminal_rules_title = "Regole terminale DHC OS"
+dhc_os_terminal_rules_desc = "Attiva le regole personalizzate del terminale DHC OS tra cui scoperta delle mappe, costi delle licenze, elenchi animali e gruppi di isole."
+missions_title = "Missioni"
+missions_desc = "Aggiunge cacce sfida fisse con bersagli, armi, equipaggiamento e zone di ingresso e uscita preimpostate."
+survival_mode_title = "Modalità sopravvivenza"
+survival_mode_desc = "Passa a cacce di sopravvivenza a ondate in cui respingi i dinosauri in arrivo invece di inseguire trofei."
+dhc_terminal_title = "Terminale DHC OS"
+dhc_terminal_desc = "Sostituisce i menu classici con l'interfaccia terminale DHC OS."
+advanced_dhc_ui_title = "UI DHC OS avanzata sempre attiva"
+advanced_dhc_ui_desc = "Mantiene sempre visibili i dettagli estesi dell'interfaccia DHC OS invece di nasconderli."
+overhauled_graphics_title = "Grafica rinnovata"
+overhauled_graphics_desc = "Aggiunge illuminazione ed effetti visivi migliorati con livelli di qualità Alta, Standard e Bassa. Solo backend Vulkan."
+
+[trophy_archive]
+# Arguments: {0} = stored, {1} = limit
+label = "Archivio ({0} / {1})"
+# Shown on: 3DS, Wii U
+empty = "L'archivio è vuoto"
+# Shown on: 3DS, Wii U
+room_full = "Sala Trofei piena - usa Scambia con"
+# Shown on: 3DS, Wii U
+locked = "Il trofeo è bloccato"
+# Arguments: {0} = number
+species_number = "Specie #{0}"
+# Arguments: {0} = stand number
+moved_to_stand = "Spostato sul piedistallo #{0}"
+# Shown on: 3DS, Wii U
+room_empty = "La Sala Trofei è vuota"
+# Arguments: {0} = stand number
+swapped_with_stand = "Scambiato con il piedistallo #{0}"
+# Arguments: {0} = animal
+deleted = "Eliminato {0}"
+# Shown on: 3DS
+title_caps = "SALA TROFEI & ARCHIVIO"
+# Arguments: {0} = used, {1} = total
+stands_used = "Sala Trofei: {0} / {1} piedistalli usati"
+# Arguments: {0} = stored, {1} = limit
+stored = "Archivio: {0} / {1} salvati"
+# Shown on: 3DS
+room_full_hint = "Sala Trofei piena: usa Scambia con nell'Archivio"
+# Arguments: {0} = limit
+single_room_note = "3DS mantiene una sola Sala Trofei + Archivio da {0} slot"
+# Shown on: 3DS
+select_option = "SCEGLI OPZIONE"
+# Shown on: 3DS, Wii U
+enter_room = "Entra nella Sala Trofei"
+# Shown on: 3DS
+swap_header_caps = "SCAMBIA CON SALA TROFEI"
+# Shown on: 3DS
+details_header_caps = "DETTAGLI TROFEO"
+# Shown on: 3DS, Wii U
+unknown_weapon = "Sconosciuta"
+# Arguments: {0} = animal
+name_locked_tag = "{0} [BLOCCATO]"
+# Arguments: {0} = points
+stat_score = "Punteggio: {0} pt"
+# Arguments: {0} = weight with unit
+stat_weight = "Peso: {0}"
+# Arguments: {0} = length with unit
+stat_length = "Lunghezza: {0}"
+# Arguments: {0} = weapon
+stat_weapon = "Arma: {0}"
+# Arguments: {0} = range with unit
+stat_range = "Distanza: {0}"
+# Arguments: {0} = area
+stat_area = "Area: {0}"
+# Arguments: {0} = date, {1} = time
+stat_date_time = "Data: {0}   Ora: {1}"
+# Shown on: 3DS
+none_archived = "Nessun trofeo archiviato"
+# Shown on: PC, Android, 3DS, Wii U
+move_to_trophy_room = "Sposta in Sala Trofei"
+# Shown on: PC, Android, 3DS, Wii U
+swap_with = "Scambia con"
+# Shown on: PC, Android, 3DS, Wii U
+delete = "Elimina"
+# Shown on: 3DS
+pick_swap_caps = "SCEGLI TROFEO SALA DA SCAMBIARE"
+# Shown on: 3DS
+a_swap = "A: Scambia"
+# Shown on: 3DS
+b_cancel = "B: Annulla"
+# Shown on: PC, Android, 3DS, Wii U
+delete_trophy_ask = "Eliminare il trofeo?"
+# Arguments: {0} = animal, {1} = points
+name_points = "{0} ({1} pt)"
+# Shown on: Wii U
+title = "Sala Trofei & Archivio"
+# Shown on: Wii U
+room_full_hint_long = "Sala Trofei piena - usa Scambia con dentro l'Archivio"
+# Shown on: Wii U
+no_trophies = "Nessun trofeo in Archivio"
+# Arguments: {0} = points
+points = "{0} pt"
+# Shown on: Wii U
+pick_swap = "Scegli un piedistallo della Sala Trofei da scambiare:"
+# Arguments: {0} = stand number, {1} = animal
+stand_row = "Piedistallo #{0}  {1}"
+# Shown on: Wii U
+swap = "Scambia"
+# Arguments: {0} = animal, {1} = points
+name_points_wide = "{0}  ({1} pt)"
+# Shown on: Wii U
+swap_header = "Scambia con Sala Trofei"
+# Shown on: Wii U
+header = "Archivio Trofei"
+# Arguments: {0} = animal
+name_locked_wide = "{0}  (Bloccato)"
+# Arguments: {0} = {:.2}
+unit_tons_us = "{0} t"
+# Arguments: {0} = number
+unit_feet = "{0} ft"
+# Arguments: {0} = {:.2}
+unit_tonnes = "{0} T"
+# Arguments: {0} = number
+unit_metres = "{0} m"
+# Shown on: PC, Android, Wii U
+label_score = "Punteggio"
+# Shown on: PC, Android, Wii U
+label_weight = "Peso"
+# Shown on: PC, Android, Wii U
+label_length = "Lunghezza"
+# Shown on: PC, Android, Wii U
+label_weapon = "Arma"
+# Shown on: PC, Android, Wii U
+label_range = "Distanza"
+# Shown on: PC, Android, Wii U
+label_area = "Area"
+# Shown on: PC, Android, Wii U
+label_date = "Data"
+# Shown on: PC, Android, Wii U
+label_time = "Ora"
+# Arguments: {0} = stored, {1} = limit
+header_count = "Archivio - {0} / {1}"
+# Arguments: {0} = animal
+name_locked = "{0} (Bloccato)"
+# Shown on: PC, Android
+err_no_map = "TROPHY.MAP non trovato in HUNTDAT/AREAS."
+# Arguments: {0} = room name
+created_room = "Creata {0}."
+# Arguments: {0} = room name
+renamed_room = "Rinominata in {0}."
+# Arguments: {0} = trophies moved
+deleted_room_moved = "Sala eliminata ({0} spostati in Archivio)."
+# Shown on: PC, Android
+deleted_room = "Sala eliminata."
+# Arguments: {0} = stored, {1} = limit
+moved_to_archive = "Spostato in Archivio ({0}/{1})."
+# Shown on: PC, Android
+that_room_full = "Quella Sala Trofei è piena."
+# Arguments: {0} = room name
+moved_to_room = "Spostato in {0}."
+# Shown on: PC, Android
+swapped = "Trofei scambiati."
+# Shown on: PC, Android
+trophy_deleted = "Trofeo eliminato."
+# Arguments: {0} = stored, {1} = limit
+archive_full = "Archivio pieno ({0}/{1}) - usa Scambia con"
+# width limit: 38 characters
+archive_full_short = "Archivio pieno ({0}/{1}): usa Scambia con"
+# width limit: 38 characters
+room_full_in_hunt = "Sala Trofei piena: va in Archivio"
+# Arguments: {0} = reason
+archive_closed = "Impossibile leggere l'Archivio: {0}"
+# width limit: 38 characters
+closed_rules = "Le cacce usano le regole trofei originali"
+# Arguments: {0} = reason
+not_saved_reverted = "Non salvato, nulla è cambiato: {0}"
+# width limit: 38 characters
+not_saved_reverted_short = "Non salvato, nulla è cambiato"
+# width limit: 38 characters
+hunt_not_saved_yet = "Una caccia non è ancora salvata: solo lettura"
+# Arguments: {0} = reason
+hunt_may_return = "Questa caccia potrebbe risultare salvata: {0}"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_title = "Nessuno spazio per questo trofeo"
+# Arguments: {0} = trophies
+waiting_count = "{0} in attesa"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_replace = "Tienilo, sostituiscine un altro"
+# width limit: 38 characters with a short name
+waiting_replace_ask = "{0} sarà eliminato. Sostituirlo?"
+# Arguments: {0} = animal
+waiting_discard_ask = "{0} sarà eliminato. Scartarlo?"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_make_space = "Fai spazio"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_put_on_stand = "Metti su piedistallo"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_discard = "Scarta"
+# Shown on: PC, Android, 3DS, Wii U
+waiting_later = "Dopo"
+# width limit: 38 characters
+waiting_before_hunt = "Sistema prima i trofei in attesa"
+# Arguments: {0} = used, {1} = total
+tab_room_short = "Sala {0}/{1}"
+# Arguments: {0} = stored, {1} = limit
+tab_archive_short = "Archivio {0}/{1}"
+# Arguments: {0} = rooms
+other_rooms = "Sale conservate per il PC: {0}"
+# Shown on: 3DS
+pick_swap_archive_caps = "SCEGLI TROFEO ARCHIVIO DA SCAMBIARE"
+# Shown on: Wii U
+pick_swap_archive = "Scegli un trofeo archiviato da scambiare:"
+# Shown on: 3DS
+swap_header_archive_caps = "SCAMBIA CON ARCHIVIO"
+# Shown on: Wii U
+swap_header_archive = "Scambia con Archivio"
+# Arguments: {0} = animal, {1} = points
+compared_with = "Per: {0} ({1} pt)"
+# Shown on: 3DS
+a_pick = "A: Scegli"
+# Shown on: Wii U
+pick = "Scegli"
+# width limit: 34 characters
+console_ask_title = "Attivare l'Archivio Trofei?"
+# Shown on: 3DS, Wii U
+console_ask_body = "Copia prima i salvataggi dalla scheda SD. Non c'è garanzia che i tuoi trofei funzionino con questa opzione attiva."
+# Shown on: PC, Android
+replace = "Sostituisci"
+# Shown on: PC, Android
+editing_room = "MODIFICA SALA"
+# Shown on: PC, Android
+pick_dino = "Scegli un dinosauro"
+# Shown on: PC, Android
+view = "Visualizza"
+# Shown on: PC, Android
+edit = "Modifica"
+# Shown on: PC, Android
+rename = "Rinomina"
+# Shown on: PC, Android
+delete_room = "Elimina Sala"
+# Shown on: PC, Android, 3DS, Wii U
+move_to_archive = "Sposta in Archivio"
+# Shown on: PC, Android
+move_to_room = "Sposta in Sala"
+# Shown on: PC, Android
+close = "Chiudi"
+# Shown on: PC, Android
+label_species = "Specie"
+# Shown on: PC, Android
+no_data = "Nessun dato trofei caricato."
+# Shown on: PC, Android
+hub_carousel = "HUB TROFEI // CAROSELLO 3D"
+# Shown on: PC, Android
+hub_archive = "HUB TROFEI // ARCHIVIO"
+# Shown on: PC, Android
+hub = "HUB TROFEI"
+# Arguments: {0} = rooms
+tab_rooms = "Sale Trofei ({0})"
+# Arguments: {0} = stored, {1} = limit
+tab_archive = "Archivio ({0}/{1})"
+# Shown on: PC, Android
+hint_carousel = "[ESC] INDIETRO  SX/DX O SCORRI: CAMBIA  CLICCA DINO PER ANTEPRIMA"
+# Shown on: PC, Android
+hint_rooms = "Scegli una sala da vedere, modificare o rinominare. Passa ad Archivio per gestire i trofei salvati."
+# Arguments: {0} = stored, {1} = limit
+status_archive = "ARCHIVIO {0}/{1}"
+# Shown on: PC, Android
+empty_caps = "ARCHIVIO VUOTO"
+# Shown on: PC, Android
+empty_note_1 = "I trofei in eccesso dalle sale"
+# Shown on: PC, Android
+empty_note_2 = "piene vengono salvati qui."
+# Arguments: {0} = position, {1} = total
+specimen = "ESEMPLARE {0} / {1}"
+# Arguments: {0} = points
+score_caps = "PUNTEGGIO: {0}"
+# Shown on: PC, Android
+new_room = "+ Nuova Sala"
+# Arguments: {0} = position, {1} = total
+room_position = "SALA {0} / {1}"
+# Shown on: PC, Android
+empty_room_caps = "SALA TROFEI VUOTA"
+# Arguments: {0} = pedestal number, {1} = points
+pedestal_points = "PIEDISTALLO #{0}  ·  {1} PT"
+# Shown on: PC, Android
+active_room = "SALA ATTIVA"
+# Shown on: PC, Android
+saved_room = "SALA SALVATA"
+# Shown on: PC, Android
+column_species = "SPECIE"
+# Shown on: PC, Android
+column_score = "PUNTEGGIO"
+# Shown on: PC, Android
+none_placed = "Nessun dinosauro posizionato."
+# Shown on: PC, Android
+loading_specimen = "CARICAMENTO ESEMPLARE 3D..."
+# Shown on: PC, Android
+no_3d_preview = "NESSUNA ANTEPRIMA 3D"
+# Shown on: PC, Android
+your_rooms = "Le tue Sale Trofei"
+# Arguments: {0} = 1, {1} = slots
+rooms_summary_one = "{0} sala · {1} piedistalli ciascuna"
+# Arguments: {0} = rooms, {1} = slots
+rooms_summary = "{0} sale · {1} piedistalli ciascuna"
+# Shown on: PC, Android
+trophies_placed = "trofei posizionati"
+# Shown on: PC, Android
+click_to_open = "Clicca per aprire"
+# Shown on: PC, Android
+view_edit = "Vedi / Modifica"
+# Shown on: PC, Android
+create_room = "Crea nuova sala"
+# Shown on: PC, Android
+room_not_found = "Sala non trovata."
+# Shown on: PC, Android
+all_rooms = "< Tutte le sale"
+# Shown on: PC, Android
+view_3d = "Vedi in 3D"
+# Shown on: PC, Android
+room_empty_note = "Questa sala trofei è vuota. Sposta i trofei qui dall'Archivio."
+# Shown on: PC, Android
+list_hint = "Clicca un trofeo archiviato per vedere statistiche, spostarlo, scambiarlo o eliminarlo."
+# Shown on: PC, Android
+archive_empty_note = "L'archivio è vuoto. I trofei in eccesso dalle sale piene appaiono qui."
+# Shown on: PC, Android
+column_slot = "SLOT"
+# Shown on: PC, Android
+column_size = "PESO / TAGLIA"
+# Arguments: {0} = used / total
+count_placed = "{0} trofei posizionati"
+# Shown on: PC, Android
+rename_title = "Rinomina Sala Trofei"
+# Shown on: PC, Android
+save = "Salva"
+# Shown on: PC, Android
+delete_room_ask = "Eliminare la Sala Trofei?"
+# Arguments: {0} = trophies
+delete_room_contents = "Contiene {0} trofei. Spostarli in Archivio?"
+# Shown on: PC, Android
+delete_room_empty = "Questa sala è vuota e verrà rimossa."
+# Shown on: PC, Android
+move_and_delete = "Sposta in Archivio ed elimina"
+# Shown on: PC, Android
+archived_caps = "TROFEO ARCHIVIATO"
+# Arguments: {0} = pedestal number
+pedestal = "PIEDISTALLO #{0}"
+# Shown on: PC, Android
+trophy = "Trofeo"
+# Shown on: PC, Android
+no_preview = "Nessuna anteprima"
+# Shown on: PC, Android
+select_room = "Seleziona Sala Trofei"
+# Shown on: PC, Android
+select_room_hint = "Scegli una sala di destinazione o creane una nuova."
+# Shown on: PC, Android
+no_other_rooms = "Nessun'altra sala trofei. Creane una sotto."
+# Shown on: PC, Android
+full_caps = "PIENA"
+# Shown on: PC, Android
+create_room_plus = "+ Crea nuova sala"
+# Arguments: {0} = number
+room_number = "Sala #{0}"
+# Shown on: PC, Android
+archive = "Archivio"
+# Shown on: PC, Android
+no_swap_targets = "Nessun trofeo presente da scambiare qui."
+# Shown on: PC, Android, 3DS, Wii U
+error_empty_trophy = "lo slot trofeo è vuoto (ctype 0)"
+# Arguments: {0} = room
+error_room_not_found = "sala trofei {0} non trovata"
+# Arguments: {0} = slot, {1} = slots
+error_slot_range = "slot trofeo {0} fuori intervallo (0..{1})"
+# Arguments: {0} = room, {1} = slot
+error_slot_empty = "sala trofei {0} slot {1} è vuoto"
+# Arguments: {0} = room, {1} = slot
+error_slot_occupied = "sala trofei {0} slot {1} è già occupato"
+# Shown on: PC, Android, 3DS, Wii U
+error_locked = "il trofeo è bloccato"
+# Arguments: {0} = index
+error_archive_range = "indice archivio {0} fuori intervallo"
+# Arguments: {0} = limit
+error_archive_full = "l'archivio trofei è pieno ({0}/{0})"
+# Arguments: {0} = needed, {1} = available
+error_archive_space = "l'archivio trofei richiede {0} slot liberi, solo {1} disponibili"
+# Arguments: {0} = index
+error_pending_range = "indice eccedenza in attesa {0} fuori intervallo"
+# Shown on: PC, Android, 3DS, Wii U
+error_unsupported = "le sale trofei multiple non sono supportate su questa piattaforma"
+# Shown on: PC, Android, 3DS, Wii U
+error_empty_name = "il nome della sala trofei non può essere vuoto"
+# Shown on: PC, Android, 3DS, Wii U
+error_last_room = "impossibile eliminare l'ultima sala trofei"
+# Arguments: {0} = room, {1} = trophies
+error_room_not_empty = "la sala trofei {0} contiene ancora {1} trofei"
+# Arguments: {0} = reason
+launcher_saving_settings = "Salvataggio impostazioni del gioco: {0}"
+# Shown on: Launcher
+launcher_save_location = "Posizione del salvataggio su disco:"
+# Shown on: Launcher
+launcher_no_saves = "Non esistono ancora file trophy0N.sav in questa cartella. I file di salvataggio (come trophy00.sav) verranno salvati nel percorso sopra."
+# Shown on: Launcher
+launcher_section = "Sala trofei"
+# Shown on: Launcher
+launcher_toggle = "Sale Trofei multiple & Archivio"
+# Shown on: Launcher
+launcher_toggle_help = "Funzione opzionale (disattiva di default) solo per questa istanza. Attivarla richiede conferma e consiglia di creare prima un clone di backup. Disattivarla richiede anch'esso conferma. Si applica subito senza Salva."
+# Shown on: Launcher
+launcher_enable_title = "Attivare Sale Trofei multiple & Archivio?"
+# Shown on: Launcher
+launcher_enable_note = "Fai il backup dei salvataggi prima di attivare questa funzione. Non c'è garanzia che i trofei funzionino con essa attiva."
+# Shown on: Launcher
+launcher_enable_backup = "Consigliamo un clone di backup: una copia di questa istanza con i suoi salvataggi. Se qualcosa va storto, puoi tornare al clone. Se in seguito la disattivi, fai di nuovo il backup."
+# Arguments: {0} = instance name, {1} = path, {2} = files
+launcher_backup_done = "Clone di backup `{0}` creato in `{1}` ({2} file copiati)."
+# Arguments: {0} = reason
+launcher_backup_failed = "Impossibile creare il clone di backup: {0}"
+# Shown on: Launcher
+launcher_backup_button = "Crea clone di backup"
+# Shown on: Launcher
+launcher_proceed = "Procedi comunque"
+# After a backup clone was made, in place of launcher_proceed.
+launcher_enable = "Attiva"
+# Arguments: {0} = instance name, {1} = files
+launcher_backup_done_phone = "Clone di backup `{0}` creato ({1} file copiati)."
+# Shown on: Launcher
+launcher_disable_backup = "Consigliamo un clone di backup. Mantiene questa impostazione attiva, così puoi tornare alle tue sale e all'Archivio."
+# Under the backup advice, before turning the setting on or off.
+launcher_backup_storage = "Un clone di backup usa tanto spazio quanto questa istanza e i suoi mod."
+# Shown on: Launcher
+launcher_disabled_reminder = "Sale Trofei multiple & Archivio è disattivata. Fai di nuovo il backup dei salvataggi ora."
+# Shown on: Launcher
+launcher_disable_title = "Disattivare Sale Trofei multiple & Archivio?"
+# Shown on: Launcher
+launcher_disable_note = "Fai il backup dei salvataggi prima di disattivarla, e anche dopo. Il gioco mostrerà solo l'ultima sala usata. Non c'è garanzia che i tuoi trofei vengano mantenuti."
+# Shown on: Launcher
+launcher_disable = "Disattiva"
+# Arguments: {0} = path, {1} = files
+launcher_backup_note = "Clone di backup creato: {0} ({1} file copiati)"
