@@ -181,8 +181,8 @@ pub fn species_from<C: Borrow<Car>>(
         let info = DinoInfo::from_def(def);
         let car = car(i, &info);
         let empty = empty_car();
-        species.push(Species::new(
-            info,
+        species.push(Species::from_def(
+            def,
             car.as_ref().map_or(&empty, Borrow::borrow),
         ));
         cars.push(car);

@@ -95,7 +95,7 @@ impl Roster {
                 anim_sounds: None,
                 trailing: Vec::new(),
             };
-            species.push(Species::new(info, car.as_ref().unwrap_or(&empty)));
+            species.push(Species::from_def(def, car.as_ref().unwrap_or(&empty)));
             cars.push(car.map(|c| {
                 let p = PreparedModel::from_mesh(&c.mesh);
                 (c, p)

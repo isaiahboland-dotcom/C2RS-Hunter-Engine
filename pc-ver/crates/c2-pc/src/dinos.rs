@@ -69,7 +69,7 @@ pub fn load_species(
             trailing: Vec::new(),
         };
         let car = loaded.as_ref().map_or(&empty, |(c, _)| c);
-        species.push(Species::new(info, car));
+        species.push(Species::from_def(def, car));
         cars.push(loaded);
     }
     Ok((species, cars))

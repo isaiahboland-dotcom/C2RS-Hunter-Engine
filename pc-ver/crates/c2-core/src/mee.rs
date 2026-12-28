@@ -787,6 +787,7 @@ mod tests {
                 names: Vec::new(),
                 sounds: 0,
                 height: 0.0,
+                bounds: None,
             })
             .collect();
         tune(&mut species, &m.tables);

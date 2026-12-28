@@ -8,7 +8,74 @@ use alloc::{string::String, vec::Vec};
 
 use super::{Hunt, HuntInput, WeaponState};
 use crate::area::Area;
+use crate::dino::{Character, Species};
 use crate::trace::trace_look;
+
+/// Minimum forward depth (1.0 m) for binocular identification.
+const BINOC_NEAR: f32 = 64.0;
+
+/// World-space AABB `(min, max)` of a character from its species' model bounds
+/// rotated by yaw and scaled, or a fallback box around `c.pos` when the model
+/// has no bounds.
+fn character_aabb(c: &Character, sp: Option<&Species>) -> ([f32; 3], [f32; 3]) {
+    if let Some((bmin, bmax)) = sp.and_then(|s| s.bounds) {
+        let (sin_a, cos_a) = c.alpha.sin_cos();
+        let corners = [
+            (bmin[0], bmin[2]),
+            (bmax[0], bmin[2]),
+            (bmin[0], bmax[2]),
+            (bmax[0], bmax[2]),
+        ];
+        let mut min_x = f32::INFINITY;
+        let mut max_x = f32::NEG_INFINITY;
+        let mut min_z = f32::INFINITY;
+        let mut max_z = f32::NEG_INFINITY;
+        for (mx, mz) in corners {
+            let wx = (mx * sin_a + mz * cos_a) * c.scale + c.pos[0];
+            let wz = (mz * sin_a - mx * cos_a) * c.scale + c.pos[2];
+            min_x = min_x.min(wx);
+            max_x = max_x.max(wx);
+            min_z = min_z.min(wz);
+            max_z = max_z.max(wz);
+        }
+        let min_y = bmin[1] * c.scale + c.pos[1];
+        let max_y = bmax[1] * c.scale + c.pos[1];
+        ([min_x, min_y, min_z], [max_x, max_y, max_z])
+    } else {
+        let r = sp.map_or(128.0, |s| s.info.radius.max(64.0)) * c.scale;
+        (
+            [c.pos[0] - r, c.pos[1], c.pos[2] - r],
+            [c.pos[0] + r, c.pos[1] + 440.0 * c.scale, c.pos[2] + r],
+        )
+    }
+}
+
+/// Ray-AABB slab test returning `(t_min, t_max)` when `t_max >= t_min` and
+/// `t_max >= 0.0`.
+fn ray_aabb(origin: [f32; 3], dir: [f32; 3], bmin: [f32; 3], bmax: [f32; 3]) -> Option<(f32, f32)> {
+    let mut t_min = f32::NEG_INFINITY;
+    let mut t_max = f32::INFINITY;
+    for k in 0..3 {
+        if dir[k] == 0.0 {
+            if origin[k] < bmin[k] || origin[k] > bmax[k] {
+                return None;
+            }
+        } else {
+            let inv = 1.0 / dir[k];
+            let mut t0 = (bmin[k] - origin[k]) * inv;
+            let mut t1 = (bmax[k] - origin[k]) * inv;
+            if t0 > t1 {
+                core::mem::swap(&mut t0, &mut t1);
+            }
+            t_min = t_min.max(t0);
+            t_max = t_max.min(t1);
+            if t_max < t_min {
+                return None;
+            }
+        }
+    }
+    (t_max >= 0.0).then_some((t_min, t_max))
+}
 
 /// What the binoculars show about the animal in the cross-hairs.
 #[derive(Debug, Clone, PartialEq)]
@@ -193,48 +260,66 @@ impl Hunt {
         let (cam, alpha, beta) = self.camera();
         let (sa, ca) = alpha.sin_cos();
         let (sb, cb) = beta.sin_cos();
+        // Forward unit vector matching the -rz axis of the RotateVector transform below.
+        let dir = [cb * sa, -sb, -cb * ca];
         // Hunt2.cpp::ScanLifeForms uses ctViewR, the original draw radius.
         // Extended views must use their actual draw radius here as well.
         let view_r = (render_cells.max(0) as f32 * crate::CELL).min(1000.0 * 64.0);
-        let mut best: Option<(usize, f32)> = None;
+        let mut best_hit: Option<(usize, f32)> = None;
+        let mut best_cone: Option<(usize, f32)> = None;
         for (i, c) in self.herd.chars.iter().enumerate() {
             // `HideBinoc` animals are passed over (Modder's Edition
             // Hunt.cpp::ScanLifeForms), so one behind them can be named.
-            let hidden = self
-                .herd
-                .species
-                .get(c.ctype)
-                .is_some_and(|s| s.tuning.hide_binoc);
+            let sp = self.herd.species.get(c.ctype);
+            let hidden = sp.is_some_and(|s| s.tuning.hide_binoc);
             if c.health == 0 || hidden {
                 continue;
             }
-            // Aim and visibility must refer to the same point on the animal.
-            // The original checked aim at its feet but visibility 220 units up.
-            let target = [c.pos[0], c.pos[1] + 220.0 * c.scale, c.pos[2]];
+            let (bmin, bmax) = character_aabb(c, sp);
+            let center = [
+                0.5 * (bmin[0] + bmax[0]),
+                0.5 * (bmin[1] + bmax[1]),
+                0.5 * (bmin[2] + bmax[2]),
+            ];
             // RotateVector: into camera space.
-            let (x, y, z) = (target[0] - cam[0], target[1] - cam[1], target[2] - cam[2]);
+            let (x, y, z) = (center[0] - cam[0], center[1] - cam[1], center[2] - cam[2]);
             let rx = x * ca + z * sa;
             let vz = z * ca - x * sa;
             let ry = y * cb - vz * sb;
             let rz = vz * cb + y * sb;
-            if rz > -512.0 {
-                continue;
-            }
             let d = (rx * rx + ry * ry + rz * rz).sqrt();
-            // A narrow screen-space tolerance: zooming in requires finer aim.
-            // The old 0.15 cone could select animals ~150 m off-axis at 1 km.
-            if d > view_r || (rx.abs() + ry.abs()) * self.bin_power / -rz > 0.05 {
+            if rz > -BINOC_NEAR || d > view_r {
                 continue;
             }
-            if best.is_some_and(|(_, bd)| d >= bd) {
-                continue;
+            // Stage 1: direct forward-ray intersection with the world-space AABB.
+            if let Some((t_min, t_max)) = ray_aabb(cam, dir, bmin, bmax) {
+                if t_max >= BINOC_NEAR {
+                    let t_hit = t_min.max(0.0);
+                    if best_hit.is_none_or(|(_, bd)| t_hit < bd) {
+                        let hit_pt = [
+                            cam[0] + dir[0] * t_hit,
+                            cam[1] + dir[1] * t_hit,
+                            cam[2] + dir[2] * t_hit,
+                        ];
+                        if !trace_look(area, hit_pt, cam).0 {
+                            best_hit = Some((i, t_hit));
+                        }
+                    }
+                    continue;
+                }
             }
-            if trace_look(area, target, cam).0 {
-                continue;
+            // Stage 2: tight angular cone fallback aimed at the AABB center.
+            // Zooming in requires finer aim; the old 0.15 cone could select
+            // animals ~150 m off-axis at 1 km.
+            if best_hit.is_none()
+                && (rx.abs() + ry.abs()) * self.bin_power / -rz <= 0.05
+                && best_cone.is_none_or(|(_, bd)| d < bd)
+                && !trace_look(area, center, cam).0
+            {
+                best_cone = Some((i, d));
             }
-            best = Some((i, d));
         }
-        let (i, _) = best?;
+        let (i, _) = best_hit.or(best_cone)?;
         let c = &self.herd.chars[i];
         let info = &self.herd.species.get(c.ctype)?.info;
         let p = &self.player;

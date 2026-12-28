@@ -256,6 +256,47 @@ pub struct Species {
     pub names: Vec<String>,
     pub sounds: usize,
     pub height: f32,
+    /// Model-space axis-aligned bounding box `(min, max)` at scale 1, in the
+    /// same world-unit frame as [`pose`](super::pose) (`[2*x, 2*y, -2*z]` for
+    /// rest vertices, `[x/8, y/8, -z/8]` for animation frames).
+    pub bounds: Option<([f32; 3], [f32; 3])>,
+}
+
+/// Axis-aligned bounding box of a non-empty point iterator.
+fn aabb_of(mut iter: impl Iterator<Item = [f32; 3]>) -> Option<([f32; 3], [f32; 3])> {
+    let first = iter.next()?;
+    let (mut min, mut max) = (first, first);
+    for p in iter {
+        for k in 0..3 {
+            min[k] = min[k].min(p[k]);
+            max[k] = max[k].max(p[k]);
+        }
+    }
+    Some((min, max))
+}
+
+/// Model-space AABB from rest vertices, falling back to frame 0 of the first
+/// animation when the rest mesh is empty or degenerate (e.g. synthetic models).
+fn model_bounds(car: &Car) -> Option<([f32; 3], [f32; 3])> {
+    let rest = car
+        .mesh
+        .vertices
+        .iter()
+        .map(|v| [v.x * 2.0, v.y * 2.0, v.z * -2.0]);
+    if let Some((min, max)) = aabb_of(rest).filter(|(min, max)| min != max) {
+        return Some((min, max));
+    }
+    let vc = car.mesh.vertices.len();
+    let anim = car.animations.first()?;
+    if vc == 0 || anim.frames == 0 || anim.data.len() < vc * 3 {
+        return None;
+    }
+    let frame0 = anim.data[..vc * 3]
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .map(|v| [f32::from(v[0]) / 8.0, f32::from(v[1]) / 8.0, f32::from(v[2]) / -8.0]);
+    aabb_of(frame0)
 }
 
 impl Species {
@@ -281,6 +322,7 @@ impl Species {
             .iter()
             .map(|v| 2.0 * v.y)
             .fold(0.0, f32::max);
+        let bounds = model_bounds(car);
         Self {
             info,
             variant: None,
@@ -300,7 +342,24 @@ impl Species {
             names: car.animations.iter().map(|a| a.name()).collect(),
             sounds: car.sounds.len(),
             height,
+            bounds,
         }
+    }
+
+    /// Builds a species from a `_RES.TXT` character definition and its model,
+    /// reading optional `wlkspd` / `runspd` overrides into [`Tuning`].
+    pub fn from_def(def: &CharacterDef, car: &Car) -> Self {
+        let mut s = Self::new(DinoInfo::from_def(def), car);
+        let speed = |key: &str| {
+            def.extra
+                .iter()
+                .rev()
+                .find(|e| e.key.eq_ignore_ascii_case(key))
+                .map(|e| c2_formats::res_txt::c_atof(&e.value))
+        };
+        s.tuning.walk_speed = speed("wlkspd");
+        s.tuning.run_speed = speed("runspd");
+        s
     }
 
     /// The AI its characters run (`TCharacter::AI`).
