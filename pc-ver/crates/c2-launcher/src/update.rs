@@ -308,8 +308,7 @@ pub fn replace_binary(new: &[u8], current: &Path, rename_aside: bool) -> Result<
             let old = current.with_extension("old");
             let _ = std::fs::remove_file(&old);
             if std::fs::hard_link(current, &old).is_err() {
-                std::fs::copy(current, &old)
-                    .map_err(|e| fail("backing up the old launcher", e))?;
+                std::fs::copy(current, &old).map_err(|e| fail("backing up the old launcher", e))?;
                 std::fs::File::open(&old)
                     .and_then(|f| f.sync_all())
                     .map_err(|e| fail("syncing the old launcher backup", e))?;

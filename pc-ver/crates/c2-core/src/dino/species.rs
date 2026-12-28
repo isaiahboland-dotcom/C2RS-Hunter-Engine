@@ -291,11 +291,13 @@ fn model_bounds(car: &Car) -> Option<([f32; 3], [f32; 3])> {
     if vc == 0 || anim.frames == 0 || anim.data.len() < vc * 3 {
         return None;
     }
-    let frame0 = anim.data[..vc * 3]
-        .as_chunks::<3>()
-        .0
-        .iter()
-        .map(|v| [f32::from(v[0]) / 8.0, f32::from(v[1]) / 8.0, f32::from(v[2]) / -8.0]);
+    let frame0 = anim.data[..vc * 3].as_chunks::<3>().0.iter().map(|v| {
+        [
+            f32::from(v[0]) / 8.0,
+            f32::from(v[1]) / 8.0,
+            f32::from(v[2]) / -8.0,
+        ]
+    });
     aabb_of(frame0)
 }
 
@@ -373,9 +375,7 @@ impl Species {
     /// that reaches the map unresolved has no model to show, so it is never
     /// placed: no ghost call, radar dot or hitbox.
     pub fn placeable(&self) -> bool {
-        !self.ani_time.is_empty()
-            && self.info.ai >= 0
-            && !mee::is_placeholder(&self.info.file)
+        !self.ani_time.is_empty() && self.info.ai >= 0 && !mee::is_placeholder(&self.info.file)
     }
 
     /// Logical phase -> model animation (`animIndex`; the identity for
