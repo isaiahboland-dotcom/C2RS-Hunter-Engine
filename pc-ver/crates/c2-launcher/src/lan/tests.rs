@@ -712,6 +712,7 @@ fn an_address_keeps_only_its_newest_connections() {
 fn the_whole_endpoint_has_a_connection_limit() {
     let limits = Limits {
         connections: 2,
+        reserved: 0,
         ..Default::default()
     };
     let pc = Pc::with("full-house", limits, [127, 0, 0, 0], 1000);
@@ -726,6 +727,49 @@ fn the_whole_endpoint_has_a_connection_limit() {
         hello(s).expect("hello");
     }
     assert!(hello(&pc.connect()).is_err());
+}
+
+#[test]
+fn places_are_kept_for_paired_devices() {
+    let limits = Limits {
+        connections: 3,
+        reserved: 2,
+        ..Default::default()
+    };
+    let pc = Pc::with("reserved", limits, [127, 0, 0, 0], 1000);
+    let hello = |s: &TcpStream| {
+        let mut buf = [0; MAX_REPLY];
+        Client::new(StdLink(s.try_clone().expect("clone")), &mut buf)
+            .hello()
+            .map(|_| ())
+    };
+    let first = pc.connect();
+    hello(&first).expect("one place is open to anyone");
+    assert!(hello(&pc.connect()).is_err(), "the rest are kept");
+    drop(first);
+    std::thread::sleep(Duration::from_millis(300));
+    // Once this address has shown its key, the kept places are its own too.
+    let key = pc.paired();
+    let mut buf = [0; MAX_REPLY];
+    assert!(pc.signed_in(&key, &mut buf).packages(0).is_ok());
+    let held: Vec<TcpStream> = (0..2).map(|_| pc.connect()).collect();
+    for s in &held {
+        hello(s).expect("a known address");
+    }
+}
+
+#[test]
+fn an_unpaired_connection_does_not_last() {
+    let limits = Limits {
+        stranger_life: Duration::from_millis(500),
+        ..Default::default()
+    };
+    let pc = Pc::with("stranger-life", limits, [127, 0, 0, 0], 1000);
+    let mut s = pc.connect();
+    let started = Instant::now();
+    let mut one = [0];
+    assert!(matches!(s.read(&mut one), Ok(0) | Err(_)));
+    assert!(started.elapsed() < Duration::from_secs(5));
 }
 
 #[test]

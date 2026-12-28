@@ -138,6 +138,10 @@ struct Machine {
 
 const SP: u64 = 0x7000_0000;
 
+/// The most animals one wave may place. The count comes from the library,
+/// which is untrusted, and drives the reads after it.
+const MAX_WAVE: usize = 256;
+
 impl Machine {
     fn new() -> Self {
         Self {
@@ -157,7 +161,7 @@ impl Machine {
     }
 
     /// Runs from `pc` until the count is stored (`str wN, [x0, #..]`): the
-    /// count.
+    /// count, or `None` for one over [`MAX_WAVE`].
     fn run(&mut self, lib: &[u8], fva: u64, fcode: &[u8], mut pc: u64) -> Option<usize> {
         for _ in 0..600 {
             let ins = word(fcode, usize::try_from((pc - fva) / 4).ok()?)?;
@@ -220,7 +224,9 @@ impl Machine {
                 // STR Wt, [Xn, #imm]
                 let a = self.base(rn) + u64::from((ins >> 10) & 0xFFF) * 4;
                 if rn == 0 {
-                    return usize::try_from(self.x[rd] & 0xFFFF_FFFF).ok();
+                    return usize::try_from(self.x[rd] & 0xFFFF_FFFF)
+                        .ok()
+                        .filter(|&n| n <= MAX_WAVE);
                 }
                 self.mem.insert(a, (self.x[rd] & 0xFFFF_FFFF) as u32);
             } else if ins & 0xFFC0_0000 == 0xFD00_0000 || ins & 0xFFC0_0000 == 0x3D80_0000 {
@@ -618,6 +624,18 @@ mod tests {
         let lo = *m.mem.keys().next().unwrap();
         let t: Vec<u32> = (0..n).map(|k| m.mem[&(lo + 4 * k as u64)]).collect();
         assert_eq!(t, [19, 19, 20]);
+    }
+
+    #[test]
+    fn an_absurd_wave_count_is_refused() {
+        // mov w8, #count; str w8, [x0, #0x8a0]
+        let run = |count: u32| {
+            let code = bytes(&[movz(8, count, 0), 0xB900_0000 | ((0x8a0 / 4) << 10) | 8]);
+            Machine::new().run(&[], 0x1000, &code, 0x1000)
+        };
+        assert_eq!(run(256), Some(256));
+        assert_eq!(run(257), None);
+        assert_eq!(run(0xFFFF), None);
     }
 
     #[test]

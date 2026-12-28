@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
-use std::time::SystemTime;
+use std::time::{Duration, Instant, SystemTime};
 
 use c2_formats::cooked::{parse_pack_header, parse_pack_index, PACK_HEADER_LEN};
 use c2_net::app::AppForm;
@@ -28,6 +28,10 @@ const MAX_INDEX: usize = 8 << 20;
 const MAX_FILE_LIST: u64 = 4 << 20;
 const MAX_FILES: usize = 20_000;
 const MAX_PACKAGES: usize = 500;
+
+/// The least time between two looks through the folders that a device's
+/// requests can cause.
+const RESCAN_GAP: Duration = Duration::from_secs(2);
 
 /// The SD cards or folders console builds are written to.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -88,6 +92,9 @@ pub struct Library {
     roots: Mutex<Roots>,
     found: Mutex<Arc<Vec<Arc<Build>>>>,
     hashes: Mutex<HashMap<PathBuf, Hashed>>,
+    /// When the folders were last looked through. Held while looking, so
+    /// only one scan runs at a time.
+    scanned: Mutex<Option<Instant>>,
 }
 
 impl Library {
@@ -97,14 +104,30 @@ impl Library {
             *now = roots;
             drop(now);
             *lock(&self.found) = Default::default();
+            *lock(&self.scanned) = None;
         }
     }
 
     /// Looks through the folders again.
     pub fn rescan(&self) -> Arc<Vec<Arc<Build>>> {
+        self.scan_now(&mut lock(&self.scanned))
+    }
+
+    /// As [`Self::rescan`], but the last result while it is under
+    /// [`RESCAN_GAP`] old: for requests, which a device can repeat at will.
+    pub fn refresh(&self) -> Arc<Vec<Arc<Build>>> {
+        let mut scanned = lock(&self.scanned);
+        if scanned.is_some_and(|at| at.elapsed() < RESCAN_GAP) {
+            return self.builds();
+        }
+        self.scan_now(&mut scanned)
+    }
+
+    fn scan_now(&self, scanned: &mut Option<Instant>) -> Arc<Vec<Arc<Build>>> {
         let roots = lock(&self.roots).clone();
         let found = Arc::new(scan(&roots).into_iter().map(Arc::new).collect::<Vec<_>>());
         *lock(&self.found) = found.clone();
+        *scanned = Some(Instant::now());
         found
     }
 
@@ -116,7 +139,7 @@ impl Library {
     /// Build `id`, looking again if it is not among those last found.
     pub fn find(&self, id: PackageId) -> Option<Arc<Build>> {
         let pick = |all: &[Arc<Build>]| all.iter().find(|b| b.id == id).cloned();
-        pick(&self.builds()).or_else(|| pick(&self.rescan()))
+        pick(&self.builds()).or_else(|| pick(&self.refresh()))
     }
 
     /// The file's size and SHA-256 now, hashed again only if its size or

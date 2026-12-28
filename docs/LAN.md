@@ -299,7 +299,10 @@ has counted a guess before it reveals whether it was right.
 - Paired and blocked devices are in `lan.toml` in the launcher's data folder, with each paired device's key
   (the file is readable by its owner only). If it cannot be read, sharing does not start.
 - 8 connections at once, 3 per address (a fourth replaces the oldest). An unpaired connection has 10 seconds per
-  request and 4 requests; a paired one may idle for 2 minutes.
+  request and 4 requests, and 15 seconds in all; a paired one may idle for 2 minutes.
+- 2 of the 8 places are kept for addresses that have paired or shown a paired device's key since sharing
+  started.
+- A device's requests make the launcher look through the output folders at most once every 2 seconds.
 
 ## Authentication
 

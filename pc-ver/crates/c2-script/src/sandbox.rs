@@ -411,6 +411,8 @@ fn has_close_variable(src: &[u8]) -> bool {
             let n = long_open(i).unwrap_or(0);
             i = long_end(i + n + 2, n);
             toks.push(Tok::Other);
+        // Bytes from 0x80 up are not name bytes: this Lua is built without
+        // `LUA_UCID`, so it refuses them outside strings and comments.
         } else if c.is_ascii_alphabetic() || c == b'_' {
             let start = i;
             while i < src.len() && (src[i].is_ascii_alphanumeric() || src[i] == b'_') {
@@ -461,6 +463,20 @@ fn has_close_variable(src: &[u8]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(feature = "runtime")]
+    #[test]
+    fn lua_refuses_high_bytes_in_names() {
+        let lua = mlua::Lua::new();
+        for src in [
+            &b"local \xc3\xa9 = 1"[..],
+            b"local x\xc2\xa0<close> = nil",
+            b"local x <close\x80> = nil",
+            b"\xef\xbb\xbflocal x <close> = nil",
+        ] {
+            assert!(lua.load(src).into_function().is_err(), "{src:?}");
+        }
+    }
 
     #[test]
     fn close_variables_are_found_and_nothing_else() {

@@ -23,6 +23,7 @@
 //! [`resolve`] applies all of this and returns blocks without conditions.
 
 use crate::res_txt::{c_atof, c_atoi, Block, Entry, ResTxt, Sub};
+use alloc::collections::{BTreeMap, BTreeSet};
 #[cfg(test)]
 use alloc::vec;
 use alloc::{format, string::String, vec::Vec};
@@ -690,6 +691,10 @@ fn spawn_link(b: &Block) -> SpawnLink {
     }
 }
 
+/// The most trophy spots a script's tables hold: each character can join
+/// every one of them.
+const MAX_TROPHY_SPOTS: usize = 1024;
+
 impl Tables {
     /// Inline `spawngroup{`: a new spawn group, linked with ratio 1.
     fn inline_group(&mut self, b: &Block) -> SpawnLink {
@@ -740,6 +745,8 @@ impl Tables {
                 2
             }
         };
+        // The trophy spots of each table group, by index.
+        let mut grouped: BTreeMap<i32, Vec<usize>> = BTreeMap::new();
         for sec in (0..3).flat_map(|rank| {
             res.sections
                 .iter()
@@ -781,7 +788,10 @@ impl Tables {
                 let groups = sec.subs.iter().filter(|s| s.name.contains("trophygroup"));
                 for (g, s) in groups.enumerate() {
                     for ti in s.block.subs.iter().filter(|x| x.name.contains("tropinfo")) {
-                        t.trophies.push(trophy_spot(&ti.block, Some(g as i32)));
+                        if t.trophies.len() < MAX_TROPHY_SPOTS {
+                            grouped.entry(g as i32).or_default().push(t.trophies.len());
+                            t.trophies.push(trophy_spot(&ti.block, Some(g as i32)));
+                        }
                     }
                 }
             } else if name.contains("characters") {
@@ -795,12 +805,14 @@ impl Tables {
                     {
                         let mut spot = trophy_spot(&ti.block, None);
                         spot.chars.push(ci);
-                        t.trophies.push(spot);
-                    }
-                    for g in b.all("tropgroup").map(c_atoi) {
-                        for spot in t.trophies.iter_mut().filter(|s| s.group == Some(g)) {
-                            spot.chars.push(ci);
+                        if t.trophies.len() < MAX_TROPHY_SPOTS {
+                            t.trophies.push(spot);
                         }
+                    }
+                    // A group named twice is joined once.
+                    let groups: BTreeSet<i32> = b.all("tropgroup").map(c_atoi).collect();
+                    for &i in groups.iter().filter_map(|g| grouped.get(g)).flatten() {
+                        t.trophies[i].chars.push(ci);
                     }
                     let block = resolve(b, h);
                     let mut c = Character::default();

@@ -173,6 +173,13 @@ impl PuppetBridge {
         }
 
         for s in samples {
+            // The host is not trusted: a sample with a `NaN` or infinite
+            // transform is dropped whole.
+            let v = &s.view;
+            let numbers = [v.heading, v.tilt_pitch, v.tilt_roll, v.scale];
+            if !v.pos.iter().chain(&numbers).all(|n| n.is_finite()) {
+                continue;
+            }
             let Some(ctype) = species.ctype_for(s.species) else {
                 continue;
             };
@@ -354,6 +361,40 @@ mod tests {
         };
         bridge.apply_samples(&mut herd, &species, &[scaled_sample]);
         assert_eq!(herd.chars[0].scale, 1.75);
+
+        // A hostile host's non-finite numbers leave the puppet as it was.
+        let pos = herd.chars[0].pos;
+        for bad in [f32::INFINITY, f32::NEG_INFINITY, f32::NAN] {
+            let view = scaled_sample.view;
+            for view in [
+                CreatureView { scale: bad, ..view },
+                CreatureView {
+                    pos: [bad, 0.0, 0.0],
+                    ..view
+                },
+                CreatureView {
+                    heading: bad,
+                    ..view
+                },
+                CreatureView {
+                    tilt_pitch: bad,
+                    ..view
+                },
+                CreatureView {
+                    tilt_roll: bad,
+                    ..view
+                },
+            ] {
+                let sample = CreatureSample {
+                    view,
+                    ..scaled_sample
+                };
+                bridge.apply_samples(&mut herd, &species, &[sample]);
+                assert_eq!(herd.chars[0].scale, 1.75);
+                assert_eq!(herd.chars[0].pos, pos);
+                assert!(herd.chars[0].alpha.is_finite());
+            }
+        }
     }
 
     #[test]

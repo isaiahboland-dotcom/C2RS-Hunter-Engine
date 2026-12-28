@@ -273,18 +273,24 @@ pub fn replace_binary(new: &[u8], current: &Path, rename_aside: bool) -> Result<
         format!("{what}: {e}")
     };
     {
-        let mut f =
-            std::fs::File::create(&staged).map_err(|e| fail("writing the new launcher", e))?;
+        // A file or link already under this name is removed, never written
+        // through: `create_new` refuses anything that reappears.
+        let _ = std::fs::remove_file(&staged);
+        let mut f = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&staged)
+            .map_err(|e| format!("writing the new launcher: {e}"))?;
         f.write_all(new)
             .map_err(|e| fail("writing the new launcher", e))?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            f.set_permissions(std::fs::Permissions::from_mode(0o755))
+                .map_err(|e| fail("setting permissions", e))?;
+        }
         f.sync_all()
             .map_err(|e| fail("syncing the new launcher", e))?;
-    }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&staged, std::fs::Permissions::from_mode(0o755))
-            .map_err(|e| fail("setting permissions", e))?;
     }
     if rename_aside {
         let old = old_copy(current);

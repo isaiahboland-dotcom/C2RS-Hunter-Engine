@@ -19,6 +19,7 @@
 //! Which areas exist is for the caller to check (it knows the files).
 
 use crate::res_txt::{c_atof, c_atoi, Block, ResData, ResTxt, WeaponDef};
+use alloc::collections::BTreeMap;
 use alloc::{format, string::String, string::ToString, vec, vec::Vec};
 
 /// A weapon or huntable as the menu lists it.
@@ -163,20 +164,28 @@ impl MenuData {
     /// Same-named guns (a mod's second "Rifle") match in order.
     pub fn weapon_defs<'a>(&self, data: &'a ResData) -> Vec<Option<&'a WeaponDef>> {
         let same = |a: &str, b: &str| a.trim().eq_ignore_ascii_case(b.trim());
+        let key = |name: &str| name.trim().to_ascii_lowercase();
+        let mut by_name: BTreeMap<String, Vec<&WeaponDef>> = BTreeMap::new();
+        for d in &data.weapons {
+            if let Some(name) = d.name.as_deref() {
+                by_name.entry(key(name)).or_default().push(d);
+            }
+        }
+        // How many guns of each name came before.
+        let mut before: BTreeMap<String, usize> = BTreeMap::new();
         self.weapons
             .iter()
             .enumerate()
             .map(|(k, w)| {
                 let named = |d: &&WeaponDef| d.name.as_deref().is_some_and(|n| same(n, &w.name));
-                let nth = self.weapons[..k]
-                    .iter()
-                    .filter(|e| same(&e.name, &w.name))
-                    .count();
+                let count = before.entry(key(&w.name)).or_default();
+                let nth = *count;
+                *count += 1;
+                let same_name = by_name.get(&key(&w.name));
                 data.weapons
                     .get(k)
                     .filter(named)
-                    .or_else(|| data.weapons.iter().filter(named).nth(nth))
-                    .or_else(|| data.weapons.iter().find(named))
+                    .or_else(|| same_name.and_then(|l| l.get(nth).or(l.first())).copied())
                     .or_else(|| data.weapons.get(k))
             })
             .collect()
