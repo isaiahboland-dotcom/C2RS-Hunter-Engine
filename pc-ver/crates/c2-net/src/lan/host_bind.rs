@@ -150,14 +150,34 @@ fn kind_tag(kind: BindKind) -> &'static str {
 /// detected non-loopback IPv4 interfaces classified as `Lan`, `Tailscale`, or
 /// `Other`, and always ends with `127.0.0.1` (`Localhost`, `lan_only: true`).
 pub fn detect_bind_presets() -> Vec<BindPreset> {
-    use if_addrs::{IfAddr, IfOperStatus};
-
     let mut presets = vec![BindPreset {
         kind: BindKind::AllLan,
         label: "All LAN interfaces (0.0.0.0)".to_owned(),
         ip: Ipv4Addr::UNSPECIFIED,
         lan_only: true,
     }];
+
+    push_interfaces(&mut presets);
+
+    presets.push(BindPreset {
+        kind: BindKind::Localhost,
+        label: "Localhost only (127.0.0.1)".to_owned(),
+        ip: Ipv4Addr::LOCALHOST,
+        lan_only: true,
+    });
+
+    presets
+}
+
+/// One preset for each IPv4 interface that is up, sorted by kind and name.
+#[cfg(any(
+    windows,
+    target_os = "linux",
+    target_os = "android",
+    target_vendor = "apple"
+))]
+fn push_interfaces(presets: &mut Vec<BindPreset>) {
+    use if_addrs::{IfAddr, IfOperStatus};
 
     let mut detected: Vec<(u8, String, Ipv4Addr, BindPreset)> = Vec::new();
     for iface in if_addrs::get_if_addrs().unwrap_or_default() {
@@ -198,16 +218,16 @@ pub fn detect_bind_presets() -> Vec<BindPreset> {
             presets.push(preset);
         }
     }
-
-    presets.push(BindPreset {
-        kind: BindKind::Localhost,
-        label: "Localhost only (127.0.0.1)".to_owned(),
-        ip: Ipv4Addr::LOCALHOST,
-        lan_only: true,
-    });
-
-    presets
 }
+
+/// Consoles do not list interfaces.
+#[cfg(not(any(
+    windows,
+    target_os = "linux",
+    target_os = "android",
+    target_vendor = "apple"
+)))]
+fn push_interfaces(_presets: &mut Vec<BindPreset>) {}
 
 /// Generates a 6-digit numeric PIN (`100000..=999999`) using `getrandom`.
 pub fn generate_pin() -> String {
