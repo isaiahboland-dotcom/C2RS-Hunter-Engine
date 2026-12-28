@@ -27,13 +27,40 @@ jobs:
     permissions:
       contents: read
     env:
-      TAG: ${{ inputs.tag }}
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
       ATTACH: ${{ inputs.attach }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    outputs:
+      attached: ${{ steps.attached.outputs.attached }}
     steps:
       - name: Attach needs a tag
         run: '[[ "$ATTACH" != "true" || -n "$TAG" ]] || { echo "::error::attach needs an existing release tag"; exit 1; }'
+      - name: Skip when the release already has its archives
+        id: attached
+        # A release published after an attach run already holds the validated
+        # archives. Rebuilding would only fail at the upload, which refuses to
+        # replace assets, so the build and attach jobs are skipped. Only a
+        # published release is checked; a manual run always builds.
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          attached=false
+          if [[ "$EVENT" == "release" ]]; then
+            assets=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+            attached=true
+            for name in windows.zip linux.tar "c2rs-${TAG}-arm64.apk" SHA256SUMS; do
+              grep -qxF -- "$name" <<< "$assets" || { attached=false; break; }
+            done
+          fi
+          if [[ "$attached" == "true" ]]; then
+            echo "::notice::$TAG already has its archives attached; the bundle and attach jobs are skipped"
+          fi
+          echo "attached=$attached" >> "$GITHUB_OUTPUT"
   bundle:
     needs: check-inputs
+    if: needs.check-inputs.outputs.attached != 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -104,6 +131,7 @@ jobs:
     # release key from repository secrets. Updates install over an older app
     # only when signed by the same key (docs/RELEASING.md, "Android app").
     needs: check-inputs
+    if: needs.check-inputs.outputs.attached != 'true'
     runs-on: ubuntu-22.04
     # Only this workflow (release published, or a manual run) can reach the
     # signing secrets: it has no pull_request trigger. Keep the secrets in a
@@ -210,8 +238,8 @@ jobs:
           path: out/android/*.apk
           if-no-files-found: error
   attach:
-    needs: [bundle, android]
-    if: github.event_name == 'release' || inputs.attach
+    needs: [check-inputs, bundle, android]
+    if: needs.check-inputs.outputs.attached != 'true' && (github.event_name == 'release' || inputs.attach)
     runs-on: ubuntu-latest
     permissions:
       actions: read
