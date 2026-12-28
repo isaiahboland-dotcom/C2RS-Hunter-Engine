@@ -12,9 +12,16 @@ use alloc::{format, vec, vec::Vec};
 
 fn target_at(hunt: &mut Hunt, distance: f32) {
     let (eye, alpha, _) = hunt.camera();
-    hunt.herd.chars[0].pos = [
+    let c = &mut hunt.herd.chars[0];
+    let center_y = hunt
+        .herd
+        .species
+        .get(c.ctype)
+        .and_then(|s| s.bounds)
+        .map_or(220.0, |(bmin, bmax)| 0.5 * (bmin[1] + bmax[1]));
+    c.pos = [
         eye[0] + alpha.sin() * distance,
-        eye[1] - 220.0 * hunt.herd.chars[0].scale,
+        eye[1] - center_y * c.scale,
         eye[2] - alpha.cos() * distance,
     ];
 }
@@ -112,7 +119,7 @@ fn binoculars_preserve_near_and_behind_camera_limits() {
     let (area, mut hunt, _) = setup(false);
     hunt.bin_mode = true;
     hunt.opts.render_r = 384;
-    for (distance, visible) in [(-1000.0, false), (511.0, false), (512.0, true)] {
+    for (distance, visible) in [(-1000.0, false), (63.0, false), (64.0, true)] {
         target_at(&mut hunt, distance);
         assert_eq!(hunt.life_info(&area).is_some(), visible);
     }
@@ -123,6 +130,9 @@ fn binoculars_require_precise_aim_at_both_zoom_levels() {
     let (area, mut hunt, _) = setup(false);
     hunt.bin_mode = true;
     hunt.opts.render_r = 384;
+    // Scale the 800-wide synthetic target to 200 units so the 0.06 offset at
+    // 300 m / 3.0x zoom (384 units) lies outside the AABB and tests the cone.
+    hunt.herd.chars[0].scale = 0.25;
     for distance in [300.0 * 64.0, 900.0 * 64.0] {
         for power in [1.5, 3.0] {
             hunt.bin_power = power;
@@ -138,6 +148,67 @@ fn binoculars_require_precise_aim_at_both_zoom_levels() {
                 }
             }
         }
+    }
+}
+
+#[test]
+fn binoculars_identify_close_range_via_bounding_box_and_keep_long_range_precision() {
+    let (area, mut hunt, _) = setup(false);
+    hunt.bin_mode = true;
+    hunt.opts.render_r = 384;
+    // support::target_car bounds are [-400..400, 0..800, 0..0] at scale 1.0.
+    // Aiming 200 units off-center in X or Y is well inside the AABB yet well
+    // outside the 0.05 / bin_power angular cone at 2–15 m.
+    for power in [2.5, 3.0] {
+        hunt.bin_power = power;
+        for metres in [2.0, 5.0, 8.0, 15.0] {
+            let distance = metres * 64.0;
+            for axis in [0, 1] {
+                target_at(&mut hunt, distance);
+                hunt.herd.chars[0].pos[axis] += 200.0;
+                assert!(
+                    hunt.life_info(&area).is_some(),
+                    "inside AABB should hit: power={power}, metres={metres}, axis={axis}"
+                );
+
+                target_at(&mut hunt, distance);
+                hunt.herd.chars[0].pos[axis] += 500.0;
+                assert!(
+                    hunt.life_info(&area).is_none(),
+                    "outside AABB and cone should miss: power={power}, metres={metres}, axis={axis}"
+                );
+            }
+        }
+    }
+
+    // Two-stage priority: a direct ray-AABB hit beats a closer cone-only animal.
+    hunt.bin_power = 1.5;
+    target_at(&mut hunt, 300.0 * 64.0);
+    let mut closer_cone = hunt.herd.chars[0].clone();
+    closer_cone.pos[2] += 10.0 * 64.0;
+    closer_cone.pos[0] += 500.0; // outside AABB (-400..400), inside 1.5x cone at 290 m
+    hunt.herd.chars.push(closer_cone);
+    assert_eq!(hunt.life_info(&area).unwrap().index, 0);
+
+    // Among two direct ray-AABB hits, the closer one wins.
+    let mut closer_hit = hunt.herd.chars[0].clone();
+    closer_hit.pos[2] += 20.0 * 64.0;
+    hunt.herd.chars.push(closer_hit);
+    assert_eq!(hunt.life_info(&area).unwrap().index, 2);
+
+    // Long-range precision stays unchanged.
+    hunt.herd.chars.truncate(1);
+    hunt.herd.chars[0].scale = 0.25;
+    hunt.bin_power = 2.5;
+    for metres in [300.0, 900.0] {
+        let distance = metres * 64.0;
+        target_at(&mut hunt, distance);
+        hunt.herd.chars[0].pos[0] += distance * 0.04 / 2.5;
+        assert!(hunt.life_info(&area).is_some(), "inside cone at {metres}m");
+
+        target_at(&mut hunt, distance);
+        hunt.herd.chars[0].pos[0] += distance * 0.06 / 2.5;
+        assert!(hunt.life_info(&area).is_none(), "outside cone at {metres}m");
     }
 }
 

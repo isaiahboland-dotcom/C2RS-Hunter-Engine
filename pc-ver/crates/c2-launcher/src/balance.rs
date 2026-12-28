@@ -45,7 +45,7 @@ type Field = (
     fn(&Item) -> Option<f64>,
     fn(&mut Item, Option<f64>),
 );
-const FIELDS: [Field; 7] = [
+const FIELDS: [Field; 9] = [
     (
         "price",
         |i| i.price.map(f64::from),
@@ -60,6 +60,16 @@ const FIELDS: [Field; 7] = [
         "health",
         |i| i.health.map(f64::from),
         |i, v| i.health = v.map(|v| v as f32),
+    ),
+    (
+        "walk speed",
+        |i| i.walk_speed.map(f64::from),
+        |i, v| i.walk_speed = v.map(|v| v as f32),
+    ),
+    (
+        "run speed",
+        |i| i.run_speed.map(f64::from),
+        |i, v| i.run_speed = v.map(|v| v as f32),
     ),
     (
         "power",
@@ -524,6 +534,23 @@ impl Editor {
         changed
     }
 
+    /// Updates a stat on one item, creating or removing the edit row as needed.
+    fn set_stat(&mut self, list: List, name: &str, update: impl FnOnce(&mut Item)) {
+        let l = self.edits_mut(list);
+        let i = match l.iter().position(|i| i.name.eq_ignore_ascii_case(name)) {
+            Some(i) => i,
+            None => {
+                l.push(Item {
+                    name: name.to_string(),
+                    ..Default::default()
+                });
+                l.len() - 1
+            }
+        };
+        update(&mut l[i]);
+        l.retain(Item::changes);
+    }
+
     /// Drops an item's edits. Always changed.
     fn reset_item(&mut self, list: List, name: &str) -> bool {
         self.edits_mut(list)
@@ -531,9 +558,73 @@ impl Editor {
         true
     }
 
-    /// One item as a card on the phone: its name, labelled price, score or
-    /// ammo fields, and a full-width Reset when it is edited. Whether it
-    /// changed.
+    /// An animal's health field. Whether it changed.
+    fn health_cell(
+        &mut self,
+        ui: &mut egui::Ui,
+        list: List,
+        it: &Item,
+        edit: Option<&Item>,
+    ) -> bool {
+        let Some(game) = it.health else {
+            let r = ui.label(RichText::new("-").color(theme::dim()));
+            hover_or_note(ui, r, "The game doesn't set this animal's health.");
+            return false;
+        };
+        let mut v = edit.and_then(|e| e.health).unwrap_or(game);
+        let r = number(
+            ui,
+            egui::DragValue::new(&mut v)
+                .range(1.0..=100_000.0)
+                .speed(1.0)
+                .max_decimals(1),
+        );
+        let changed = r.changed();
+        hover_or_note(ui, r, &format!("game: {game}"));
+        if changed {
+            self.set_stat(list, &it.name, |e| e.health = (v != game).then_some(v));
+        }
+        changed
+    }
+
+    /// An animal's walk or run speed field (world units/ms). Whether it changed.
+    #[allow(clippy::too_many_arguments)]
+    fn speed_cell(
+        &mut self,
+        ui: &mut egui::Ui,
+        list: List,
+        it: &Item,
+        edit: Option<&Item>,
+        label: &str,
+        get: fn(&Item) -> Option<f32>,
+        set: fn(&mut Item, Option<f32>),
+    ) -> bool {
+        let Some(game) = get(it) else {
+            let r = ui.label(RichText::new("-").color(theme::dim()));
+            hover_or_note(ui, r, &format!("This animal has no {label} in the game."));
+            return false;
+        };
+        let mut v = edit.and_then(get).unwrap_or(game);
+        let r = number(
+            ui,
+            egui::DragValue::new(&mut v)
+                .range(0.0..=10.0)
+                .speed(0.01)
+                .max_decimals(3),
+        );
+        let changed = r.changed();
+        hover_or_note(ui, r, &format!("{label} (units/ms). game: {game}"));
+        if changed {
+            self.set_stat(list, &it.name, |e| {
+                set(e, ((v - game).abs() > 1e-4).then_some(v));
+            });
+        }
+        changed
+    }
+
+    /// One item as a card on the phone: its name, labelled price, score,
+    /// health, speeds or ammo fields, and a full-width Reset when it is
+    /// edited. Whether it changed.
     fn item_card(&mut self, ui: &mut egui::Ui, list: List, it: &Item, edit: Option<&Item>) -> bool {
         let is_edited = edit.is_some();
         let mut changed = false;
@@ -550,6 +641,41 @@ impl Editor {
             ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new("Ammo").color(theme::dim()));
                 changed |= self.ammo_ui(ui, it, edit);
+            });
+        } else if list == List::Animals {
+            if it.score.is_some() {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(RichText::new("Score").color(theme::dim()));
+                    changed |= self.score_cell(ui, list, it, edit);
+                });
+            }
+            ui.horizontal_wrapped(|ui| {
+                ui.label(RichText::new("Health").color(theme::dim()));
+                changed |= self.health_cell(ui, list, it, edit);
+            });
+            ui.horizontal_wrapped(|ui| {
+                ui.label(RichText::new("Walk").color(theme::dim()));
+                changed |= self.speed_cell(
+                    ui,
+                    list,
+                    it,
+                    edit,
+                    "Walk speed",
+                    |i| i.walk_speed,
+                    |i, v| i.walk_speed = v,
+                );
+            });
+            ui.horizontal_wrapped(|ui| {
+                ui.label(RichText::new("Run").color(theme::dim()));
+                changed |= self.speed_cell(
+                    ui,
+                    list,
+                    it,
+                    edit,
+                    "Run speed",
+                    |i| i.run_speed,
+                    |i, v| i.run_speed = v,
+                );
             });
         } else if it.score.is_some() {
             ui.horizontal_wrapped(|ui| {
@@ -589,19 +715,25 @@ impl Editor {
             }
             egui::Grid::new(title)
                 .striped(true)
-                .num_columns(4)
+                .num_columns(if list == List::Animals { 7 } else { 4 })
                 .spacing([16.0, 4.0])
                 .show(ui, |ui| {
                     ui.label(RichText::new("Name").color(theme::dim()));
                     ui.label(RichText::new("Price").color(theme::dim()));
-                    ui.label(
-                        RichText::new(match list {
-                            List::Animals => "Score",
-                            List::Weapons => "Ammo",
-                            List::Areas => "",
-                        })
-                        .color(theme::dim()),
-                    );
+                    if list == List::Animals {
+                        ui.label(RichText::new("Score").color(theme::dim()));
+                        ui.label(RichText::new("Health").color(theme::dim()));
+                        ui.label(RichText::new("Walk").color(theme::dim()));
+                        ui.label(RichText::new("Run").color(theme::dim()));
+                    } else {
+                        ui.label(
+                            RichText::new(match list {
+                                List::Weapons => "Ammo",
+                                _ => "",
+                            })
+                            .color(theme::dim()),
+                        );
+                    }
                     ui.label("");
                     ui.end_row();
                     for it in shown {
@@ -615,6 +747,31 @@ impl Editor {
                         changed |= self.price_cell(ui, list, it, edit.as_ref());
                         if list == List::Weapons {
                             changed |= self.ammo_ui(ui, it, edit.as_ref());
+                        } else if list == List::Animals {
+                            if it.score.is_some() {
+                                changed |= self.score_cell(ui, list, it, edit.as_ref());
+                            } else {
+                                ui.label("");
+                            }
+                            changed |= self.health_cell(ui, list, it, edit.as_ref());
+                            changed |= self.speed_cell(
+                                ui,
+                                list,
+                                it,
+                                edit.as_ref(),
+                                "Walk speed",
+                                |i| i.walk_speed,
+                                |i, v| i.walk_speed = v,
+                            );
+                            changed |= self.speed_cell(
+                                ui,
+                                list,
+                                it,
+                                edit.as_ref(),
+                                "Run speed",
+                                |i| i.run_speed,
+                                |i, v| i.run_speed = v,
+                            );
                         } else if it.score.is_some() {
                             changed |= self.score_cell(ui, list, it, edit.as_ref());
                         } else {

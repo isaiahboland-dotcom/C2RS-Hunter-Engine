@@ -49,6 +49,11 @@ pub struct Item {
     /// Animals: `health`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub health: Option<f32>,
+    /// Animals: `wlkspd` and `runspd` (world units per ms).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub walk_speed: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub run_speed: Option<f32>,
     /// Weapons: `power` (`land_power`), `prec` (`land_prec`), `rate`,
     /// `shots` (rounds per load).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -71,13 +76,51 @@ type Stat = (
     &'static str,
     &'static [&'static str],
 );
-const STATS: [Stat; 5] = [
+const STATS: [Stat; 7] = [
     (|i| &mut i.health, "characters", &["health"]),
+    (|i| &mut i.walk_speed, "characters", &["wlkspd"]),
+    (|i| &mut i.run_speed, "characters", &["runspd"]),
     (|i| &mut i.power, "weapons", &["land_power", "power"]),
     (|i| &mut i.prec, "weapons", &["land_prec", "prec"]),
     (|i| &mut i.rate, "weapons", &["rate"]),
     (|i| &mut i.shots, "weapons", &["shots"]),
 ];
+
+/// Original-engine `(walk_speed, run_speed)` defaults for a character block,
+/// keyed by `runsAs` when present, else `ai`.
+fn stock_speeds(b: &Block) -> (Option<f32>, Option<f32>) {
+    let ai = b
+        .get(&["runsAs"])
+        .or_else(|| b.get(&["ai"]))
+        .map_or(0, c_atoi);
+    match ai {
+        1 | 5 => (Some(0.3), Some(0.6)),
+        2 => (Some(0.32), Some(0.9)),
+        6 => (Some(0.2), None),
+        10 => (Some(0.40), Some(1.6)),
+        11 => (Some(0.28), Some(0.75)),
+        12 => (Some(0.36), Some(0.96)),
+        13 | 15 => (Some(0.428), Some(1.2)),
+        14 => (Some(0.30), Some(1.2)),
+        16 => (Some(0.70), Some(1.6)),
+        17 => (Some(0.75), Some(2.2)),
+        18 => (Some(0.76), Some(2.49)),
+        _ => (None, None),
+    }
+}
+
+/// Default stat value for a non-MEE (or `nativeAI`) character block when the
+/// key is absent from `_RES.TXT`.
+fn default_stat(b: &Block, key: &str, dialect: bool) -> Option<f32> {
+    if dialect && b.get(&["nativeAI"]).is_none_or(|v| !v.contains("TRUE")) {
+        return None;
+    }
+    match key {
+        "wlkspd" => stock_speeds(b).0,
+        "runspd" => stock_speeds(b).1,
+        _ => None,
+    }
+}
 
 impl Item {
     /// Whether it changes anything.
@@ -416,6 +459,7 @@ pub fn area_maps(vfs: &Vfs) -> Result<Vec<(String, String)>, ModError> {
 /// The game's current prices and scores, every field filled in.
 pub fn read(vfs: &Vfs) -> Result<Balance, ModError> {
     let g = Game::read(vfs)?;
+    let dialect = c2_formats::mee::is_dialect(&g.res);
     let score = |key: &str| {
         let b = g.res_block(key)?;
         let block = g.res.section("characters")?.blocks.get(b)?;
@@ -431,7 +475,7 @@ pub fn read(vfs: &Vfs) -> Result<Balance, ModError> {
         price: f.price,
         ..Default::default()
     };
-    // Health and weapon stats, as `_RES.TXT` has them.
+    // Health, speeds and weapon stats, as `_RES.TXT` has them.
     let stats = |mut it: Item, section: &str| {
         let block = g
             .res_block_in(section, &it.name)
@@ -439,7 +483,11 @@ pub fn read(vfs: &Vfs) -> Result<Balance, ModError> {
         if let Some(b) = block {
             for (field, sec, keys) in STATS {
                 if sec == section {
-                    *field(&mut it) = b.get(keys).map(c_atof);
+                    *field(&mut it) = b.get(keys).map(c_atof).or_else(|| {
+                        (section == "characters")
+                            .then(|| default_stat(b, keys[0], dialect))
+                            .flatten()
+                    });
                 }
             }
         }
@@ -679,7 +727,12 @@ pub fn apply(vfs: &Vfs, b: &Balance) -> Result<MemBackend, ModError> {
                     have
                 };
                 for k in targets {
-                    if bl.get(&[k]).map(c_atof) != Some(v) {
+                    let current = bl.get(&[k]).map(c_atof).or_else(|| {
+                        (section == "characters")
+                            .then(|| default_stat(bl, k, dialect))
+                            .flatten()
+                    });
+                    if current != Some(v) {
                         set(&mut bl.entries, k, number(v));
                         res_changed = true;
                     }
@@ -877,5 +930,109 @@ prices {\n start = 100\n area = 20\n dino = 10\n dino = 15\n weapon = 20\n weapo
         assert_eq!(after.animals[0].health, Some(9.0));
         // Unchanged balance: no files.
         assert!(apply(&v2, &after).is_ok_and(|l| l.files().is_empty()));
+    }
+
+    #[test]
+    fn speed_overrides_deserialize_compatibly_and_apply_to_mee_and_classic() {
+        // 1. Legacy balance files without speed fields still parse cleanly.
+        let legacy = "[[animals]]\nname = 'Raptor'\nprice = 12\nscore = 5.0\nhealth = 8.0\n";
+        let parsed = Balance::from_toml(legacy).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(parsed.animals[0].walk_speed, None);
+        assert_eq!(parsed.animals[0].run_speed, None);
+
+        // 2. Round-trip serialization preserves optional speed overrides.
+        let with_speeds = Balance {
+            animals: vec![Item {
+                name: "Raptor".into(),
+                walk_speed: Some(0.32),
+                run_speed: Some(1.85),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let reparsed =
+            Balance::from_toml(&with_speeds.to_toml()).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(reparsed.animals[0].walk_speed, Some(0.32));
+        assert_eq!(reparsed.animals[0].run_speed, Some(1.85));
+
+        // 3. Classic species: overrides write wlkspd/runspd and load into Tuning.
+        let classic_res = "characters {\n{\n name = 'Hunter'\n ai = 0\n}\n\
+{\n name = 'Raptor'\n ai = 15\n basescore = 5\n}\n}\n.\n";
+        let mut classic_m = MemBackend::new();
+        classic_m.insert("HUNTDAT/_RES.TXT", classic_res.as_bytes().to_vec());
+        let mut classic_v = Vfs::new();
+        classic_v.push("game", Box::new(classic_m));
+        let before_classic = read(&classic_v).unwrap_or_default();
+        assert_eq!(before_classic.animals[0].walk_speed, Some(0.428));
+        assert_eq!(before_classic.animals[0].run_speed, Some(1.2));
+
+        let classic_edit = Balance {
+            animals: vec![Item {
+                name: "Raptor".into(),
+                walk_speed: Some(0.35),
+                run_speed: Some(1.9),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let classic_layer = apply(&classic_v, &classic_edit).unwrap_or_default();
+        classic_v.push("balance", Box::new(classic_layer));
+        let after_classic = read(&classic_v).unwrap_or_default();
+        assert_eq!(after_classic.animals[0].walk_speed, Some(0.35));
+        assert_eq!(after_classic.animals[0].run_speed, Some(1.9));
+        let classic_data = ResTxt::parse(&String::from_utf8_lossy(
+            &classic_v.read("HUNTDAT/_RES.TXT").unwrap_or_default(),
+        ))
+        .unwrap_or_default()
+        .to_data();
+        let (classic_sp, _) = c2_core::load::species_from(&classic_data, |_, _| None::<c2_formats::car::Car>);
+        assert_eq!(classic_sp[1].tuning.walk_speed, Some(0.35));
+        assert_eq!(classic_sp[1].tuning.run_speed, Some(1.9));
+        let params = classic_sp[1]
+            .tuning
+            .carnivore(c2_core::dino::CarnivoreParams::for_ai(15).unwrap_or_else(|| panic!("ai 15")));
+        assert_eq!(params.walk_speed, 0.35);
+        assert_eq!(params.run_speed, 1.9);
+
+        // 4. MEE species: overrides update wlkspd/runspd and load into MeeInfo & Tuning.
+        let mee_res = "spawntable {}\ncharacters {\n{\n name = 'Hunter'\n ai = 0\n}\n\
+{\n name = 'Shaochilong'\n ai = 18\n basescore = 50\n walkAnim = 0\n runAnim = 1\n\
+ wlkspd = 0.5\n runspd = 2.4\n}\n}\n.\n";
+        let mut mee_m = MemBackend::new();
+        mee_m.insert("HUNTDAT/_RES.TXT", mee_res.as_bytes().to_vec());
+        let mut mee_v = Vfs::new();
+        mee_v.push("game", Box::new(mee_m));
+        let mee_edit = Balance {
+            animals: vec![Item {
+                name: "Shaochilong".into(),
+                walk_speed: Some(0.31),
+                run_speed: Some(2.0),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let mee_layer = apply(&mee_v, &mee_edit).unwrap_or_default();
+        mee_v.push("balance", Box::new(mee_layer));
+        let after_mee = read(&mee_v).unwrap_or_default();
+        assert_eq!(after_mee.animals[0].walk_speed, Some(0.31));
+        assert_eq!(after_mee.animals[0].run_speed, Some(2.0));
+        let mee_parsed = ResTxt::parse(&String::from_utf8_lossy(
+            &mee_v.read("HUNTDAT/_RES.TXT").unwrap_or_default(),
+        ))
+        .unwrap_or_default();
+        let hunt = c2_formats::mee::Hunt {
+            area: Some(1),
+            time: 1,
+            picked: c2_formats::bits::Bits::NONE,
+        };
+        let mee_hunt = c2_core::mee::read(&mee_parsed, &hunt);
+        let (mut mee_sp, _) =
+            c2_core::load::species_from(&mee_hunt.res, |_, _| None::<c2_formats::car::Car>);
+        c2_core::mee::tune(&mut mee_sp, &mee_hunt.tables);
+        assert_eq!(mee_sp[1].tuning.walk_speed, Some(0.31));
+        assert_eq!(mee_sp[1].tuning.run_speed, Some(2.0));
+        let mee_info = mee_sp[1].mee.as_ref().unwrap_or_else(|| panic!("mee info"));
+        assert_eq!(mee_info.walk_speed, 0.31);
+        assert_eq!(mee_info.run_speed, 2.0);
     }
 }

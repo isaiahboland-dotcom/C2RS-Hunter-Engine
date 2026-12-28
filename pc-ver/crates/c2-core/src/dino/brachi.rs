@@ -135,7 +135,11 @@ pub fn animate(c: &mut Character, index: usize, sp: &Species, ctx: &mut Ctx<'_>)
 
     c.lookx = c.alpha.cos();
     c.lookz = c.alpha.sin();
-    let mut curspeed = if c.phase == WALK { 0.2 } else { 0.0 };
+    let mut curspeed = if c.phase == WALK {
+        sp.tuning.walk_speed.unwrap_or(0.2)
+    } else {
+        0.0
+    };
     if drspd > PI / 2.0 {
         curspeed *= 2.0 - 2.0 * drspd / PI;
     }
