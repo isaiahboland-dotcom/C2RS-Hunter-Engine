@@ -238,6 +238,7 @@ impl Hunt {
 
     /// Leaving by the exit prompt forfeits the hunt (as a death: trophies
     /// and points discarded) when extraction is the way out.
+    /// A mission's marked place is a way out too, and forfeits nothing.
     pub fn exit_forfeits(&self) -> bool {
         (self
             .hardcore
@@ -245,6 +246,7 @@ impl Hunt {
             .is_some_and(|h| h.rules.extraction.is_some())
             || self.mission_forfeits())
             && self.health > 0
+            && !self.leaving_from_target()
     }
 
     /// Once a tick: the ship, the drops, the knife and the dodge.
