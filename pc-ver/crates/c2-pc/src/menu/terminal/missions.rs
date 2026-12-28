@@ -190,13 +190,13 @@ impl Menu {
             // A horde or a defend: its kind before the name.
             if let Some(kind) = row.kind {
                 self.text(out, tx, r.1 + 4.0, PX, LO(), kind);
-                tx += kind.len() as f32 * 9.0 + 12.0;
+                tx += self.text_width(PX, kind) + 12.0;
             }
             self.text(out, tx, r.1 + 4.0, PX, name, e.mission.label());
             let st = status(row);
             self.text(
                 out,
-                r.0 + r.2 - 12.0 - st.len() as f32 * 9.0,
+                r.0 + r.2 - 12.0 - self.text_width(PX, &st),
                 r.1 + 4.0,
                 PX,
                 dim,

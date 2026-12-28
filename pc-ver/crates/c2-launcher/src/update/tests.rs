@@ -365,3 +365,19 @@ fn an_apk_name_with_a_path_in_it_is_not_taken() {
     let r = release(&["c2rs-v9.0.0-arm64.apk"]);
     assert_eq!(apk_name(&r), Ok("c2rs-v9.0.0-arm64.apk"));
 }
+
+#[cfg(unix)]
+#[test]
+fn a_link_at_the_staged_name_is_not_written_through() {
+    let dir = std::env::temp_dir().join(format!("c2rs-staged-link-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("dir");
+    let (exe, victim) = (dir.join("c2-launcher"), dir.join("victim"));
+    std::fs::write(&exe, b"old").expect("exe");
+    std::fs::write(&victim, b"theirs").expect("victim");
+    std::os::unix::fs::symlink(&victim, dir.join("c2-launcher.new")).expect("link");
+    replace_binary(b"new", &exe, false).expect("replace");
+    assert_eq!(std::fs::read(&victim).expect("victim"), b"theirs");
+    assert_eq!(std::fs::read(&exe).expect("exe"), b"new");
+    let _ = std::fs::remove_dir_all(&dir);
+}

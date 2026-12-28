@@ -29,6 +29,8 @@
 #[cfg(not(feature = "std"))]
 use alloc::{format, string::String, vec::Vec};
 
+use alloc::collections::{BTreeMap, BTreeSet};
+
 use crate::ecosystem::{time_index, Caps, Safety, ZoneRule};
 use crate::mission::Mission;
 use crate::weather_zone::WeatherRule;
@@ -148,6 +150,37 @@ fn marker(rest: &str) -> Option<Marker> {
     })
 }
 
+/// The most tags one zone keeps.
+const MAX_ZONE_TAGS: usize = 64;
+
+/// The names [`World::parse`] has added.
+#[derive(Default)]
+struct Seen {
+    areas: BTreeMap<String, usize>,
+    zones: BTreeSet<String>,
+    missions: BTreeSet<String>,
+    spawns: BTreeSet<String>,
+    extractions: BTreeSet<String>,
+}
+
+impl Seen {
+    /// As [`World::area_mut`], by the index of names.
+    fn area<'w>(&mut self, w: &'w mut World, map: &str) -> &'w mut Area {
+        let map = map.trim();
+        let i = *self
+            .areas
+            .entry(map.to_ascii_lowercase())
+            .or_insert_with(|| {
+                w.areas.push(Area {
+                    map: map.into(),
+                    ..Area::default()
+                });
+                w.areas.len() - 1
+            });
+        &mut w.areas[i]
+    }
+}
+
 impl World {
     pub fn is_empty(&self) -> bool {
         self.min_extraction_gap.is_none()
@@ -219,10 +252,9 @@ impl World {
         let mut zone_open = false;
         // Whether the last entry line started a mission (for its own lines).
         let mut mission_open = false;
-        let taken = |list: &[&Vec<Marker>], id: &str| {
-            list.iter()
-                .any(|l| l.iter().any(|m| m.id.eq_ignore_ascii_case(id)))
-        };
+        // What has been added so far, by lower-case name, so that no line
+        // scans the lines before it.
+        let mut seen = Seen::default();
         for line in text.lines() {
             let line = line.split(';').next().unwrap_or("").trim();
             let Some((key, rest)) = line.split_once(char::is_whitespace) else {
@@ -230,7 +262,7 @@ impl World {
                 if let (true, Some(map)) =
                     (line.eq_ignore_ascii_case("fixed_exit"), current.as_deref())
                 {
-                    w.area_mut(map).fixed_exit = true;
+                    seen.area(&mut w, map).fixed_exit = true;
                 }
                 continue;
             };
@@ -238,7 +270,7 @@ impl World {
             if mission_open {
                 let open = current
                     .as_deref()
-                    .and_then(|m| w.area_mut(m).missions.last_mut());
+                    .and_then(|m| seen.area(&mut w, m).missions.last_mut());
                 if open.is_some_and(|m| m.line(&key, rest)) {
                     continue;
                 }
@@ -255,7 +287,7 @@ impl World {
                     let zone = current
                         .as_deref()
                         .filter(|_| zone_open)
-                        .and_then(|m| w.area_mut(m).zones.last_mut());
+                        .and_then(|m| seen.area(&mut w, m).zones.last_mut());
                     if let Some(z) = zone {
                         z.rule.at[time].line(rest2);
                     }
@@ -272,7 +304,7 @@ impl World {
                 let zone = current
                     .as_deref()
                     .filter(|_| zone_open)
-                    .and_then(|m| w.area_mut(m).zones.last_mut());
+                    .and_then(|m| seen.area(&mut w, m).zones.last_mut());
                 if key == "eco" {
                     if let Some(z) = zone {
                         z.rule.line(rest);
@@ -283,7 +315,7 @@ impl World {
                     }
                 } else if let Some(z) = zone {
                     for t in rest.split_whitespace().filter(|t| valid_id(t)) {
-                        if !z.has_tag(t) {
+                        if z.tags.len() < MAX_ZONE_TAGS && !z.has_tag(t) {
                             z.tags.push(t.to_ascii_lowercase());
                         }
                     }
@@ -305,8 +337,8 @@ impl World {
                     let Some(map) = current.as_deref() else {
                         continue;
                     };
-                    if valid_id(rest) && w.mission(rest).is_none() {
-                        w.area_mut(map).missions.push(Mission::new(rest));
+                    if valid_id(rest) && seen.missions.insert(rest.to_ascii_lowercase()) {
+                        seen.area(&mut w, map).missions.push(Mission::new(rest));
                         mission_open = true;
                     }
                 }
@@ -319,7 +351,7 @@ impl World {
                 "area" => current = (!rest.is_empty()).then(|| rest.into()),
                 "fixed_start" => {
                     if let (Some(map), true) = (current.as_deref(), valid_id(rest)) {
-                        w.area_mut(map).fixed_start = Some(rest.into());
+                        seen.area(&mut w, map).fixed_start = Some(rest.into());
                     }
                 }
                 "zone" => {
@@ -328,11 +360,12 @@ impl World {
                     else {
                         continue;
                     };
-                    if !valid_id(id) || w.zone(id).is_some() {
+                    if !valid_id(id) || seen.zones.contains(&id.to_ascii_lowercase()) {
                         continue;
                     }
                     if let Some(shape) = shape(kind, nums) {
-                        w.area_mut(map).zones.push(Zone {
+                        seen.zones.insert(id.to_ascii_lowercase());
+                        seen.area(&mut w, map).zones.push(Zone {
                             id: (*id).into(),
                             shape,
                             tags: Vec::new(),
@@ -347,15 +380,15 @@ impl World {
                         continue;
                     };
                     let spawn = key == "spawn";
-                    let all: Vec<&Vec<Marker>> = w
-                        .areas
-                        .iter()
-                        .map(|a| if spawn { &a.spawns } else { &a.extractions })
-                        .collect();
-                    if taken(&all, &m.id) {
+                    let ids = if spawn {
+                        &mut seen.spawns
+                    } else {
+                        &mut seen.extractions
+                    };
+                    if !ids.insert(m.id.to_ascii_lowercase()) {
                         continue;
                     }
-                    let a = w.area_mut(map);
+                    let a = seen.area(&mut w, map);
                     if spawn {
                         a.spawns.push(m);
                     } else {
@@ -526,6 +559,23 @@ mod tests {
                 },
             ],
         }
+    }
+
+    #[test]
+    fn a_large_file_parses_in_one_pass_and_keeps_the_first_of_each_id() {
+        let mut text = String::from("area One\n");
+        for i in 0..40_000 {
+            text += &format!("zone z{i} circle 1 1 1\nspawn s{i} 1 1\nmission m{i}\n");
+            text += &format!("area a{i}\nfixed_exit\narea ONE\n");
+        }
+        text += "zone Z0 circle 2 2 2\nspawn S0 2 2\nmission M0\n";
+        let w = World::parse(text.as_bytes());
+        let one = w.area("one").unwrap();
+        assert_eq!(
+            (one.zones.len(), one.spawns.len(), one.missions.len()),
+            (40_000, 40_000, 40_000)
+        );
+        assert_eq!(w.areas.len(), 40_001);
     }
 
     #[test]

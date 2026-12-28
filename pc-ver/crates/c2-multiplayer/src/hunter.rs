@@ -505,6 +505,11 @@ impl<S: DatagramSocket, C: Clock> HunterClient<S, C> {
             if Some(player) == me {
                 continue;
             }
+            // As with creatures, a non-finite transform is not drawn.
+            let numbers = [view.yaw, view.pitch];
+            if !view.pos.iter().chain(&numbers).all(|n| n.is_finite()) {
+                continue;
+            }
             let (lx, lz) = local(f64::from(view.pos[0]), f64::from(view.pos[2]));
             let name = roster
                 .get(&player)

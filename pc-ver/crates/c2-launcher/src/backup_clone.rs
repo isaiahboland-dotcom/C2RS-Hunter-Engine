@@ -9,7 +9,7 @@
 
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use c2_mods::recipe::{recipe_file_path, Recipe};
 
@@ -281,9 +281,11 @@ fn copy_level(
 /// instance's do.
 pub(crate) fn remove_files(data: &Path, recipe: &Path, id: &str, used: &[PathBuf], cfg: &Config) {
     let clones = clones(data);
-    let root = |p: &Path| {
-        let first = p.strip_prefix(&clones).ok()?.components().next()?;
-        Some(clones.join(first))
+    // Records are only text: a first part such as `..` must never be joined
+    // to a folder that is about to be deleted.
+    let root = |p: &Path| match p.strip_prefix(&clones).ok()?.components().next()? {
+        Component::Normal(first) => Some(clones.join(first)),
+        _ => None,
     };
     let mut roots: Vec<PathBuf> = used.iter().filter_map(|p| root(p)).collect();
     roots.sort();
@@ -291,10 +293,19 @@ pub(crate) fn remove_files(data: &Path, recipe: &Path, id: &str, used: &[PathBuf
     let others: Vec<PathBuf> = folders_in_use(cfg).iter().filter_map(|p| root(p)).collect();
     for dir in roots.iter().filter(|dir| !others.contains(dir)) {
         let _ = fs::remove_dir_all(dir);
-        if *dir == clone_dir(data, id) {
+        if is_single_name(id) && *dir == clone_dir(data, id) {
             let _ = fs::remove_dir_all(patches_dir(recipe, id));
         }
     }
+}
+
+/// Whether `name` is one plain file name: no separators, `.` or `..`.
+fn is_single_name(name: &str) -> bool {
+    let mut parts = Path::new(name).components();
+    matches!(
+        (parts.next(), parts.next()),
+        (Some(Component::Normal(part)), None) if part == name
+    )
 }
 
 /// Where a backup clone's own patches are.
@@ -397,6 +408,25 @@ mod tests {
         }
         found.sort();
         found
+    }
+
+    #[test]
+    fn removal_never_follows_a_record_out_of_its_folder() {
+        let t = Temp::new();
+        let data = t.0.join("data");
+        let recipe = t.0.join("recipes/r.toml");
+        put(&data.join("keep.txt"), "keep");
+        put(&t.0.join("recipes/patches/x.patch"), "patch");
+        let escaping = [clones(&data).join("..").join("x")];
+        for id in ["..", "", ".", "a/b", "/"] {
+            remove_files(&data, &recipe, id, &escaping, &Config::default());
+        }
+        assert_eq!(text(&data.join("keep.txt")), "keep");
+        assert_eq!(text(&t.0.join("recipes/patches/x.patch")), "patch");
+        assert!(is_single_name("r-backup"));
+        for id in ["..", "", ".", "a/b", "/", "a/", "../a"] {
+            assert!(!is_single_name(id), "{id}");
+        }
     }
 
     #[test]

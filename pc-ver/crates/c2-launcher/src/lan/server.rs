@@ -5,6 +5,7 @@
 //! `Hello`, pairing and a challenge is answered until the peer has sent a
 //! request tagged with a paired device's key.
 
+use std::collections::HashSet;
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::net::{IpAddr, Shutdown, SocketAddr, SocketAddrV4, TcpListener, TcpStream, UdpSocket};
@@ -29,12 +30,18 @@ use super::pairing::{random, Attempt, Gate, Refusal};
 pub struct Limits {
     /// How long a device that has not shown its key has for each request.
     pub stranger_wait: Duration,
+    /// How long a connection may stay open without showing a key at all.
+    /// A code is typed before the device connects, so this need not be long.
+    pub stranger_life: Duration,
     /// The same for a paired device, which may be busy writing to its card.
     pub paired_wait: Duration,
     /// How long one piece of a reply may take to send.
     pub send_wait: Duration,
     pub connections: usize,
     pub per_address: usize,
+    /// Of `connections`, how many only an address that has shown a paired
+    /// device's key may take.
+    pub reserved: usize,
     /// Requests without a tag on one connection.
     pub stranger_requests: u8,
 }
@@ -43,10 +50,12 @@ impl Default for Limits {
     fn default() -> Self {
         Self {
             stranger_wait: Duration::from_secs(10),
+            stranger_life: Duration::from_secs(15),
             paired_wait: Duration::from_secs(120),
             send_wait: Duration::from_secs(60),
             connections: 8,
             per_address: 3,
+            reserved: 2,
             stranger_requests: 4,
         }
     }
@@ -73,6 +82,8 @@ struct Shared {
     limits: Limits,
     /// The open connections, to count them and to close them on stop.
     open: Mutex<Vec<(u64, IpAddr, TcpStream)>>,
+    /// Addresses that have shown a paired device's key since the start.
+    known: Mutex<HashSet<IpAddr>>,
 }
 
 impl Shared {
@@ -120,6 +131,7 @@ impl Server {
             port: address.port(),
             limits: options.limits,
             open: Mutex::new(Vec::new()),
+            known: Mutex::new(HashSet::new()),
         });
         let mut server = Self {
             shared: shared.clone(),
@@ -233,6 +245,15 @@ fn accept(shared: &Arc<Shared>, listener: &TcpListener) {
             if open.len() >= shared.limits.connections {
                 continue;
             }
+            // Unknown addresses cannot fill the places kept for paired ones.
+            let known = lock(&shared.known);
+            if !known.contains(&peer.ip()) {
+                let unknown = open.iter().filter(|c| !known.contains(&c.1)).count();
+                if unknown + shared.limits.reserved >= shared.limits.connections {
+                    continue;
+                }
+            }
+            drop(known);
             let Ok(handle) = stream.try_clone() else {
                 continue;
             };
@@ -276,6 +297,8 @@ struct Connection<'a> {
     device: Option<Device>,
     /// The device has sent a request tagged with its key.
     paired: bool,
+    /// When an unpaired connection is closed, whatever it is doing.
+    stranger_until: Instant,
     out: [u8; MAX_REPLY],
 }
 
@@ -293,6 +316,7 @@ impl<'a> Connection<'a> {
             pairing: None,
             device: None,
             paired: false,
+            stranger_until: Instant::now() + shared.limits.stranger_life,
             out: [0; MAX_REPLY],
         })
     }
@@ -352,12 +376,11 @@ impl<'a> Connection<'a> {
         let limits = &self.shared.limits;
         let mut stranger_requests = limits.stranger_requests;
         loop {
-            let wait = if self.paired {
-                limits.paired_wait
+            let deadline = if self.paired {
+                Instant::now() + limits.paired_wait
             } else {
-                limits.stranger_wait
+                (Instant::now() + limits.stranger_wait).min(self.stranger_until)
             };
-            let deadline = Instant::now() + wait;
             let mut head = [0; HEADER_LEN];
             self.receive(&mut head, deadline)?;
             // Not this protocol: say nothing.
@@ -410,7 +433,10 @@ impl<'a> Connection<'a> {
             .open(head, body)
             .ok_or(ErrorCode::Unauthorized)?;
         self.welcome()?;
-        self.paired = true;
+        if !self.paired {
+            self.paired = true;
+            lock(&self.shared.known).insert(self.peer);
+        }
         Ok(len)
     }
 
@@ -464,6 +490,7 @@ impl<'a> Connection<'a> {
                 );
                 match done {
                     Ok(confirm) => {
+                        lock(&self.shared.known).insert(self.peer);
                         self.send(Reply::Paired(confirm))?;
                         Ok(Next::Go)
                     }
@@ -506,7 +533,7 @@ impl<'a> Connection<'a> {
         let library = &self.shared.library;
         // The first page looks again, so a build made just now is there.
         let builds = if start == 0 {
-            library.rescan()
+            library.refresh()
         } else {
             library.builds()
         };
