@@ -106,6 +106,7 @@ impl Hunt {
     /// alive this way forfeits the hunt.
     pub fn confirm_exit(&mut self) {
         if self.show_exit() && self.exit_time == 0 {
+            self.note_leave(true);
             // A survival ends at once; a hunt is evacuated in 4 s.
             let wait = if self.survival.is_some() {
                 1
@@ -120,6 +121,7 @@ impl Hunt {
     /// Calls off an evacuation that has just been confirmed (a session's exit
     /// is refused away from its extraction points).
     pub fn cancel_exit(&mut self) {
+        self.note_leave(false);
         self.exit_time = 0;
         self.exit_prompt = false;
     }

@@ -39,6 +39,7 @@ use c2_formats::mission::{DinoPin, Kill, MissionKind, RosterFilter, TrophyFinish
 
 mod loadout;
 mod place;
+mod target;
 mod waves;
 
 pub use waves::{WaveState, ALIVE_MAX};
@@ -146,6 +147,9 @@ pub struct MissionPlay {
     pub wave_cap: usize,
     /// Time the hunter has stood in the zone without a break, ms.
     pub hold_ms: i32,
+    /// Whether the confirmed leave was from a marked place (none: no leave
+    /// confirmed).
+    pub left_from_target: Option<bool>,
 }
 
 impl MissionPlay {
@@ -192,6 +196,7 @@ impl Hunt {
             waves: WaveState::default(),
             wave_cap,
             hold_ms: 0,
+            left_from_target: None,
         }));
     }
 
@@ -385,7 +390,8 @@ impl Hunt {
     }
 
     /// Leaving by the exit prompt before the mission is done fails it,
-    /// unless the mission allows the normal escape.
+    /// unless the mission allows the normal escape or the hunter leaves from
+    /// a marked place.
     pub(super) fn mission_forfeits(&self) -> bool {
         self.mission().is_some_and(|m| {
             !m.plan.escape_normal && !matches!(m.result, Some(MissionResult::Complete(_)))
@@ -393,10 +399,13 @@ impl Hunt {
     }
 
     /// Whether the hunter left the mission by the normal escape, before it
-    /// was done.
+    /// was done. Leaving from a marked place is not this: it keeps the
+    /// trophies.
     fn mission_left_early(&self) -> bool {
-        self.mission()
-            .is_some_and(|m| m.plan.escape_normal && m.result.is_none())
+        !self.leaving_from_target()
+            && self
+                .mission()
+                .is_some_and(|m| m.plan.escape_normal && m.result.is_none())
     }
 
     /// Whether the trophy room is saved when the hunt is left alive:
@@ -427,7 +436,9 @@ impl Hunt {
     /// How the mission ended, for the record: none when this is no mission.
     pub fn mission_end(&self) -> Option<MissionEnd> {
         let m = self.mission()?;
-        if self.mission_left_early() {
+        // An unfinished mission left from a marked place is no failed try.
+        let unfinished = self.mission().is_some_and(|m| m.result.is_none());
+        if self.mission_left_early() || (unfinished && self.leaving_from_target()) {
             return None;
         }
         let seconds = match m.result {

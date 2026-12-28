@@ -296,11 +296,88 @@ fn an_extract_marks_its_zone_or_else_its_exits() {
             radius: EXIT_RADIUS,
         }]
     );
-    let (_, h) = hunt_with(trophy(None, vec![[5.0, 6.0]], None));
+}
+
+/// A trophy mission that ends at an exit marks it, radar or not; one that
+/// finishes on its kills has nowhere to send the hunter.
+#[test]
+fn a_trophy_marks_the_exits_it_ends_at_with_or_without_radar() {
+    for finish in [None, Some(TrophyFinish::KillAndExtract)] {
+        let (_, mut h) = hunt_with(trophy(finish, vec![[5.0, 6.0]], None));
+        for radar in [false, true] {
+            h.opts.radar = radar;
+            assert_eq!(h.mission_marks().len(), 1, "{finish:?} radar {radar}");
+        }
+    }
+    let (_, h) = hunt_with(trophy(Some(TrophyFinish::OnKill), vec![[5.0, 6.0]], None));
+    assert!(h.mission_marks().is_empty());
+}
+
+#[test]
+fn the_waypoint_is_the_nearest_mark_and_prompts_inside_it() {
+    let (_, mut h) = hunt_with(trophy(None, vec![[100.0, 100.0], [400.0, 400.0]], None));
+    stand_at(&mut h, 390.0, 390.0);
+    assert_eq!(h.mission_waypoint().map(|m| m.x), Some(400.0 * CELL));
+    assert!(!h.in_mission_target() && !h.mission_escape_offered());
+    stand_at(&mut h, 101.0, 100.0);
+    assert_eq!(h.mission_waypoint().map(|m| m.x), Some(100.0 * CELL));
+    assert!(h.mission_escape_offered());
+    h.press_escape();
     assert!(
-        h.mission_marks().is_empty(),
-        "a trophy's exits are not marked"
+        h.show_exit() && !h.mission_escape_offered(),
+        "asked already"
     );
+    h.health = 0;
+    assert_eq!(h.mission_waypoint(), None);
+}
+
+/// Leaving from the marked place keeps the trophies though the kills are not
+/// met; leaving anywhere else still forfeits.
+#[test]
+fn escape_at_the_mark_leaves_alive_and_keeps_the_trophies() {
+    for escape_normal in [false, true] {
+        let plan = MissionPlan {
+            kills: vec![Kill {
+                name: "Rex".into(),
+                count: 2,
+            }],
+            trophies: true,
+            escape_normal,
+            ..trophy(None, vec![[100.0, 100.0]], None)
+        };
+        let (area, mut h) = hunt_with(plan);
+        h.kills.push(kill(0));
+        stand_at(&mut h, 100.0, 100.0);
+        ticks(&mut h, &area, 10);
+        assert!(!h.exit_forfeits());
+        h.press_escape();
+        h.confirm_exit();
+        // Walking on during the countdown changes nothing.
+        stand_at(&mut h, 300.0, 300.0);
+        assert!(!h.exit_forfeits());
+        ticks(&mut h, &area, 6_000);
+        assert_eq!(h.outcome(), Some(Outcome::Exited));
+        assert!(h.saves_room(), "escape_normal {escape_normal}");
+        assert!(h.mission_end().is_none(), "not a failed try");
+    }
+}
+
+#[test]
+fn escape_away_from_the_mark_still_forfeits() {
+    let (area, mut h) = hunt_with(trophy(None, vec![[100.0, 100.0]], None));
+    stand_at(&mut h, 300.0, 300.0);
+    assert!(h.exit_forfeits());
+    h.press_escape();
+    h.confirm_exit();
+    stand_at(&mut h, 100.0, 100.0);
+    assert!(h.exit_forfeits(), "decided where it was confirmed");
+    h.cancel_exit();
+    assert!(!h.exit_forfeits(), "called off: as he stands now");
+    stand_at(&mut h, 300.0, 300.0);
+    h.press_escape();
+    h.confirm_exit();
+    ticks(&mut h, &area, 6_000);
+    assert_eq!(h.outcome(), Some(Outcome::Died));
 }
 
 #[test]
