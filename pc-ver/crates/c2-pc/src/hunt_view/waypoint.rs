@@ -16,12 +16,37 @@ const BLUE: [f32; 4] = [0.25, 0.65, 1.0, 1.0];
 /// A far beacon stands this share of the view range away, inside the far
 /// plane, in the direction of its place.
 const REACH: f32 = 0.9;
+/// The beam's colour: brighter than the blue of the marker and the map, so
+/// it reads against a daylight sky.
+const BEAM: [f32; 4] = [0.6, 0.85, 1.0, 1.0];
 /// The beam's width at its foot and top (two units are the frame's height).
-const WIDTHS: (f32, f32) = (0.09, 0.05);
+const WIDTHS: (f32, f32) = (0.18, 0.1);
 /// The marker sits this high above the ground at the place.
 const MARKER_LIFT: f32 = 256.0;
 /// The smallest circle on the map, in map pixels.
 const CIRCLE_MIN: f32 = 4.0;
+
+/// What the waypoint draws this frame. The open map keeps the escape prompt,
+/// which says how to leave the zone, but hides the marker, which belongs to
+/// the world's view. A pause, the exit prompt or a dialog hides both.
+#[derive(Debug, PartialEq, Eq)]
+struct Layers {
+    prompt: bool,
+    marker: bool,
+}
+
+fn waypoint_layers(blocked: bool, prompt_offered: bool, map_open: bool) -> Layers {
+    if blocked {
+        return Layers {
+            prompt: false,
+            marker: false,
+        };
+    }
+    Layers {
+        prompt: prompt_offered,
+        marker: !map_open,
+    }
+}
 
 /// Where the beacon stands on the ground plane: on its place, or when that
 /// is farther than `range` from the eye, `range` away towards it.
@@ -80,7 +105,7 @@ impl HuntView {
             wa: WIDTHS.0,
             b: [x, foot + range, z],
             wb: WIDTHS.1,
-            colour: BLUE,
+            colour: BEAM,
         };
         let globals = self.view.globals();
         self.beacon
@@ -100,13 +125,15 @@ impl HuntView {
         let Some(mark) = h.mission_waypoint() else {
             return;
         };
-        if h.paused || h.show_exit() || h.map_mode || self.dialog_open() {
-            return;
-        }
+        let layers = waypoint_layers(
+            h.paused || h.show_exit() || self.dialog_open(),
+            h.mission_escape_offered(),
+            h.map_mode,
+        );
         let (sw, sh) = (screen.0 as f32, screen.1 as f32);
         let scale = scale.max(1.0);
         let px = 8.0 * scale;
-        if h.mission_escape_offered() {
+        if layers.prompt {
             let t = self.escape_prompt();
             let w = self.hud.label_width(px * 1.5, &t);
             let (x, y, pad) = ((sw - w) / 2.0, sh * 0.2, 4.0 * scale);
@@ -119,6 +146,9 @@ impl HuntView {
                 [0.0, 0.0, 0.0, 0.65],
             ));
             out.extend(self.hud.label(x, y, px * 1.5, BLUE, &t));
+        }
+        if !layers.marker {
+            return;
         }
         let far = self.view.radius as f32 * CELL * 1.5;
         let proj = crate::camera::projection(sw / sh.max(1.0), far, self.view.zoom);
@@ -213,6 +243,16 @@ mod tests {
         assert_eq!(beacon_spot((0.0, 0.0), (30.0, 40.0), 100.0), (30.0, 40.0));
         let (x, z) = beacon_spot((0.0, 0.0), (300.0, 400.0), 100.0);
         assert!((x - 60.0).abs() < 0.001 && (z - 80.0).abs() < 0.001);
+    }
+
+    #[test]
+    fn the_open_map_keeps_the_escape_prompt_and_hides_the_marker() {
+        let shown = |prompt, marker| Layers { prompt, marker };
+        assert_eq!(waypoint_layers(false, true, true), shown(true, false));
+        assert_eq!(waypoint_layers(false, true, false), shown(true, true));
+        assert_eq!(waypoint_layers(false, false, false), shown(false, true));
+        assert_eq!(waypoint_layers(true, true, true), shown(false, false));
+        assert_eq!(waypoint_layers(true, true, false), shown(false, false));
     }
 
     #[test]
