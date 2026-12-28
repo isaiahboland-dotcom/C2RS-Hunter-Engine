@@ -416,8 +416,13 @@ fn read_res(
                 ..r
             };
             let h = mee_hunt(setup);
-            // Picked roaming add-ons hunt by their menu slots.
-            let roamers = crate::menu::roamer_slots(huntdat, &r);
+            // Picked roaming add-ons and wildlife hunt by their menu slots.
+            // A survival's mask of everything picks no wildlife.
+            let roamers = if setup.survival.is_some() {
+                crate::menu::roamer_slots(huntdat, &r)
+            } else {
+                crate::menu::pickable_slots(huntdat, &r)
+            };
             let m = c2_core::mee::read_hunt(&r, &h, &roamers);
             (m.res, Some(m.tables))
         }

@@ -218,7 +218,7 @@ fn hunt_options(setup: &Setup, o: Options, trophy: bool) -> HuntOptions {
         scuba: false,
         distant_every: crate::settings::distant_every(),
         path_checks: c2_core::dino::PathChecks::Quick,
-        no_call_bonus: setup.roamers.iter().map(|r| r.slot + 10).collect(),
+        no_call_bonus: setup.roamers.iter().map(|r| r.target).collect(),
         session: false,
     }
 }

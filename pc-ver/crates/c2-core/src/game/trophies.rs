@@ -56,8 +56,12 @@ impl Hunt {
     /// and wary flyer from 30 on, and its engine counts one of those only
     /// with a score or a trophy spot (`registerDamage`): without either it
     /// is wildlife. A land ambient (`AI < 10`) counts only with "allow all
-    /// dinos to be trophies" and a trophy spot.
+    /// dinos to be trophies" and a trophy spot. Wildlife picked for the hunt
+    /// ("All dinos huntable") counts as the menu's own animals do.
     pub(super) fn counts_as_trophy(&self, c: &crate::dino::Character) -> bool {
+        if self.is_picked_wildlife(c) {
+            return true;
+        }
         if c.ai < 10 {
             return self.opts.all_trophies && self.has_trophy_spot(c);
         }

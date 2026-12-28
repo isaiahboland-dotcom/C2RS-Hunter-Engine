@@ -578,6 +578,52 @@ fn a_land_ambient_with_a_spot_is_a_trophy_only_with_the_setting() {
     assert_eq!(kill(true, true), (1, true));
 }
 
+/// "All dinos huntable": an ambient picked for the hunt is a target, and its
+/// kill is a hunting success like a menu animal's; unpicked, it is wildlife.
+#[test]
+fn a_picked_land_ambient_is_a_target_and_its_kill_counts() {
+    let kill = |targets: Bits, tune: fn(&mut Species), session: bool| {
+        let (area, mut h, _) = setup(false);
+        h.opts.targets = targets;
+        h.opts.session = session;
+        h.herd.species[1].info.ai = ai::MOSH;
+        h.herd.species[1].info.base_score = 7.0;
+        tune(&mut h.herd.species[1]);
+        h.herd.chars[0].ai = ai::MOSH;
+        let target = h.is_target(&h.herd.chars[0]);
+        h.debug_bag(&area, 0, &mut Vec::new());
+        (target, h.successes, h.room.score)
+    };
+    let plain: fn(&mut Species) = |_| {};
+    // An original game's ambient: its own AI bit.
+    assert_eq!(kill(Bits::bit(1), plain, false), (true, 1, 7));
+    assert_eq!(kill(Bits::bit(11), plain, false), (false, 0, 0));
+    // A session's bits are not AI numbers.
+    assert_eq!(kill(Bits::bit(1), plain, true).1, 0);
+    // A Modder's Edition game's: the slot its pick gave it.
+    let picked: fn(&mut Species) = |s| {
+        s.tuning.menu_slot = Some(20);
+        s.tuning.picked = true;
+    };
+    assert_eq!(kill(Bits::bit(30), picked, false), (true, 1, 7));
+    assert_eq!(kill(Bits::bit(10), picked, false), (false, 0, 0));
+    // One that only shares a menu animal's `callNo` stays wildlife.
+    let shares: fn(&mut Species) = |s| s.tuning.menu_slot = Some(0);
+    assert_eq!(kill(Bits::bit(10), shares, false), (true, 0, 0));
+}
+
+/// A survival's targets are a mask of everything: no ambient was picked.
+#[test]
+fn a_survival_picks_no_ambient() {
+    let (_, mut h, _) = setup(false);
+    h.herd.species[1].info.ai = ai::MOSH;
+    h.herd.chars[0].ai = ai::MOSH;
+    h.opts.targets = Bits::bit(1);
+    assert!(h.is_picked_wildlife(&h.herd.chars[0]));
+    h.opts.targets = Bits::ALL;
+    assert!(!h.is_picked_wildlife(&h.herd.chars[0]));
+}
+
 /// A hunt whose first 23 stands are taken, with stand `locked` (and any
 /// after it in the list) locked; the stand the next kill takes.
 fn full_room_kill(locked: &[usize], free_last: bool) -> (Hunt, Option<usize>) {

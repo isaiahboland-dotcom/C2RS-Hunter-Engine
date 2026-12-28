@@ -255,21 +255,26 @@ fn ecosystem(
 /// Logs how many of each selected target were placed (a warning for none).
 fn log_targets(herd: &Herd, setup: &HuntSetup) {
     for (i, sp) in herd.species.iter().enumerate() {
-        let slot = sp
-            .tuning
-            .menu_slot
-            .or_else(|| {
-                sp.mee
-                    .as_ref()
-                    .filter(|m| (10..30).contains(&m.ai))
-                    .map(|m| m.call_no)
-            })
-            .unwrap_or(sp.info.ai - 10);
-        if slot < 0 || !setup.targets.has(10 + slot as usize) {
+        // The target bit, as `Hunt::species_call` has it.
+        let slot = sp.tuning.menu_slot.or_else(|| {
+            sp.mee
+                .as_ref()
+                .filter(|m| (10..30).contains(&m.ai))
+                .map(|m| m.call_no)
+        });
+        let bit = match slot {
+            Some(slot) if slot < 0 => continue,
+            Some(slot) => slot + 10,
+            None => sp.info.ai,
+        };
+        // Bit 0 is the hunter's: with it set (a survival's mask of
+        // everything), the ambients' bits name no picks.
+        let none = bit <= 0 || bit < 10 && setup.targets.has(0);
+        if none || !setup.targets.has(bit as usize) {
             continue;
         }
         let count = herd.chars.iter().filter(|c| c.ctype == i).count();
-        tracing::info!(species = %sp.info.name, model = %sp.info.file, slot, count, "hunt target placement");
+        tracing::info!(species = %sp.info.name, model = %sp.info.file, bit, count, "hunt target placement");
         if count == 0 {
             tracing::warn!(species = %sp.info.name, "selected target has no placed animals on this map");
         }

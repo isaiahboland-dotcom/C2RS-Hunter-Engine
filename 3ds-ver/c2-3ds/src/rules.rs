@@ -53,6 +53,48 @@ pub struct Roam {
     pub char: usize,
     pub slot: usize,
     pub donor: Option<usize>,
+    /// Its hunt target bit: 10 + `slot`, or an original game's ambient's AI
+    /// number (`slot` is then unused).
+    pub target: usize,
+    /// Wildlife "All dinos huntable" adds (`c2_core::all_huntable`): never
+    /// one of a survival's animals.
+    pub wild: bool,
+}
+
+/// The animals picked by a target bit past the menu's own, in list order:
+/// the `roamers` (character, slot, donor), then the wildlife, numbered after
+/// them. The poacher is never one (`c2_core::all_huntable::is_poacher`).
+fn past_menu(
+    raw: Option<&ResTxt>,
+    res: &ResData,
+    first: usize,
+    roamers: Vec<(usize, usize, Option<usize>)>,
+) -> Vec<Roam> {
+    let next = roamers.last().map_or(first, |r| r.1 + 1);
+    let poacher = |char: usize| {
+        res.characters.get(char).is_some_and(|d| {
+            c2_core::all_huntable::is_poacher(d.ai.unwrap_or(0), d.file.as_deref().unwrap_or(""))
+        })
+    };
+    let wildlife = c2_core::all_huntable::wildlife(raw, res, next);
+    roamers
+        .into_iter()
+        .filter(|r| !poacher(r.0))
+        .map(|(char, slot, donor)| Roam {
+            char,
+            slot,
+            donor,
+            target: slot + 10,
+            wild: false,
+        })
+        .chain(wildlife.into_iter().map(|w| Roam {
+            char: w.char,
+            slot: w.target.saturating_sub(10),
+            donor: None,
+            target: w.target,
+            wild: true,
+        }))
+        .collect()
 }
 
 /// One hunt's characters and weapons.
@@ -173,9 +215,10 @@ impl Rules {
         self.hunt_with(area, time, targets, &[])
     }
 
-    /// The roaming add-ons the menu offers, in `_RES.TXT` order, each with
-    /// its call slot and donor (see [`Roam`]), from a hunt with everything
-    /// picked (`neutral`).
+    /// The animals the menu offers past its own with "All dinos huntable"
+    /// on: the roaming add-ons in `_RES.TXT` order, each with its call slot
+    /// and donor (see [`Roam`]), then the wildlife, from a hunt with
+    /// everything picked (`neutral`).
     pub fn roams(&self, neutral: &HuntRules) -> Vec<Roam> {
         // A roamer with no model on this pack's hunts is not shown; the slots
         // are numbered before that check, so the others keep theirs.
@@ -218,18 +261,19 @@ impl Rules {
                 _ => None,
             })
             .fold(ROAM_SLOT0, usize::max);
-        roamers
-            .zip(first..Targets::LEN - 10)
-            .filter(|&(char, _)| shown(char))
-            .map(|(char, slot)| Roam {
-                char,
-                slot,
-                donor: neutral.roles.iter().enumerate().find_map(|(j, r)| match r {
-                    Role::Slot(k) if ai(j).is_some() && ai(j) == ai(char) => Some(*k),
-                    _ => None,
-                }),
+        let donor = |char: usize| {
+            neutral.roles.iter().enumerate().find_map(|(j, r)| match r {
+                Role::Slot(k) if ai(j).is_some() && ai(j) == ai(char) => Some(*k),
+                _ => None,
             })
-            .collect()
+        };
+        let roamers = roamers
+            .zip(first..Targets::LEN - 10)
+            .map(|(char, slot)| (char, slot, donor(char)))
+            .collect();
+        let mut out = past_menu(raw, &neutral.res, first, roamers);
+        out.retain(|r| shown(r.char));
+        out
     }
 
     /// [`Rules::hunt`] as played: picked animals (and picked roamers) come
@@ -311,5 +355,60 @@ impl Rules {
             roles,
             keys,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The names and target bits "All dinos huntable" adds to the game `res`.
+    fn added(res: &str) -> Vec<(String, usize)> {
+        let mut mem = c2_vfs::MemBackend::new();
+        mem.insert("HUNTDAT/_RES.TXT", res.as_bytes().to_vec());
+        let mut vfs = Vfs::new();
+        vfs.push("game", Box::new(mem));
+        let rules = Rules::load(&vfs).unwrap_or_else(|e| panic!("{e}"));
+        let neutral = rules.hunt_with("AREA1", TimeOfDay::Day, Targets::ALL, &[]);
+        rules
+            .roams(&neutral)
+            .into_iter()
+            .map(|r| {
+                let name = neutral.res.characters[r.char].name.clone();
+                (name.unwrap_or_default(), r.target)
+            })
+            .collect()
+    }
+
+    fn entry(name: &str, file: &str, ai: i32, extra: &str) -> String {
+        format!("{{\n name = '{name}'\n file = '{file}'\n ai = {ai}\n{extra}\n}}\n")
+    }
+
+    #[test]
+    fn an_original_games_ambients_are_offered_by_their_ai_bit() {
+        let res = format!(
+            "characters {{\n{}{}{}{}}}\n",
+            entry("Hunter", "hunter1.car", 0, ""),
+            entry("Moschops", "mosh.car", 1, ""),
+            entry("Raptor", "raptor.car", 10, ""),
+            entry("Poacher", "poacher.car", 5, ""),
+        );
+        assert_eq!(added(&res), [("Moschops".to_string(), 1)]);
+    }
+
+    #[test]
+    fn wildlife_follows_the_roamers_and_the_poacher_is_not_offered() {
+        let res = format!(
+            "spawntable {{\n}}\ncharacters {{\n{}{}{}{}{}}}\n",
+            entry("Hunter", "hunter.car", 0, ""),
+            entry("Moschops", "mosh.car", 1, ""),
+            entry("Raptor", "raptor.car", 13, " callNo = 0"),
+            entry("Poacher", "poacher_a.car", 16, ""),
+            entry("Roamer", "roamer.car", 14, ""),
+        );
+        let slots = ROAM_SLOT0 + 10;
+        // The poacher's slot stays empty: no other roamer's number moves.
+        let want = [("Roamer", slots + 1), ("Moschops", slots + 2)];
+        assert_eq!(added(&res), want.map(|(n, b)| (n.to_string(), b)));
     }
 }

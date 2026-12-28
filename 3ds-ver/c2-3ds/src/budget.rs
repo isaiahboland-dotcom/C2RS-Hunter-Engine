@@ -341,8 +341,10 @@ impl<'a> Spend<'a> {
 fn picked(req: &Request, c: usize, role: Role) -> bool {
     match role {
         Role::Slot(k) => req.targets.has(k + 10),
-        Role::Roamer => req.roamers.contains(&c),
-        _ => false,
+        Role::Hunter => false,
+        // A roaming add-on, or wildlife picked with "All dinos huntable",
+        // whatever its role: an original game's ambient stays one.
+        _ => req.roamers.contains(&c),
     }
 }
 
@@ -698,7 +700,7 @@ fn unplanned(info: &PackInfo, rules: &HuntRules, req: &Request, budget: Kb) -> P
         let k = rules.keys[c].as_str();
         match role {
             Role::Hunter => max[c] = Some(usize::MAX),
-            Role::Ambient if req.ambient_max > 0 => {
+            Role::Ambient if req.ambient_max > 0 && !picked(req, c, role) => {
                 if req.ambient_only.as_ref().is_some_and(|o| !o.contains(&c)) {
                     continue;
                 }

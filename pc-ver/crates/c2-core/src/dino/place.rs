@@ -37,6 +37,13 @@ pub struct PlaceOptions {
     pub max_ambient: Option<i32>,
 }
 
+/// `PlaceCharacters`: an ambient of these AIs starts in the air.
+fn raise_flyer(c: &mut Character) {
+    if matches!(c.ai, ai::DIMET | ai::PTERA) {
+        c.pos[1] += 2048.0;
+    }
+}
+
 /// Where an animal can be put down.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Habitat {
@@ -304,9 +311,7 @@ impl Herd {
             let Some(pos) = pos else { continue };
             if self.spawn(ctype, pos, rng, o.opt_agres) {
                 if let Some(last) = self.chars.last_mut() {
-                    if matches!(last.ai, ai::DIMET | ai::PTERA) {
-                        last.pos[1] += 2048.0;
-                    }
+                    raise_flyer(last);
                 }
             }
         }
@@ -335,7 +340,18 @@ impl Herd {
         // Main population: the first 4 (or all, with no targets chosen) are
         // random among the 7 species from AI 10 on; the rest cycle the targets
         // (extra AI numbers too: a patched exe's, an APK-built game's).
-        let targets: Vec<i32> = (10..30).filter(|&a| o.targets.has(a as usize)).collect();
+        // Ambients picked with "All dinos huntable" come with the targets,
+        // the brachiosaurs above apart: they need water. Bit 0 (the
+        // hunter's) is set only in a mask that names no picks (a survival's).
+        let ambient = if o.targets.has(ai::HUNTER as usize) {
+            0..0
+        } else {
+            ai::MOSH..ai::BRACH
+        };
+        let targets: Vec<i32> = ambient
+            .chain(10..30)
+            .filter(|&a| o.targets.has(a as usize))
+            .collect();
         let first_main = self.by_ai(10);
         let mc = 8 + o.density / 30 + rng.r_rand(6);
         let mut tr = 0;
@@ -374,7 +390,13 @@ impl Herd {
             };
             let Some(pos) = pos else { continue };
             if let Some(ct) = ctype.filter(|&t| t < self.species.len()) {
-                self.spawn(ct, pos, rng, o.opt_agres);
+                let ai = self.species[ct].info.ai;
+                let ambient = ai < 10 && targets.contains(&ai);
+                if self.spawn(ct, pos, rng, o.opt_agres) && ambient {
+                    if let Some(last) = self.chars.last_mut() {
+                        raise_flyer(last);
+                    }
+                }
             }
         }
     }

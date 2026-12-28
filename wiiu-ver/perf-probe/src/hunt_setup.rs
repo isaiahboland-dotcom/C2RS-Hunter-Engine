@@ -420,7 +420,7 @@ fn select(install: &Install, choice: &HuntChoice, area_file: &str, shown: &[usiz
         (Bits::NONE, Vec::new())
     } else {
         install.targets(if choice.mode == MODE_SURVIVAL {
-            PickMask::ALL
+            install.survival_mask()
         } else {
             choice.animals
         })
@@ -441,6 +441,8 @@ fn select(install: &Install, choice: &HuntChoice, area_file: &str, shown: &[usiz
         .map(|(i, r)| match r {
             Role::Hunter => true,
             _ if trophy => shown.contains(&i),
+            // A picked roamer or picked wildlife, whatever its role.
+            _ if picked_past_menu(&roamers, i) => true,
             Role::Ambient => choice.ambient != 0,
             Role::Slot(k) => targets.has(10 + k),
             Role::Roamer | Role::Off => false,
@@ -463,6 +465,12 @@ fn select(install: &Install, choice: &HuntChoice, area_file: &str, shown: &[usiz
     }
 }
 
+/// Whether character `i` is picked past the menu's own animals (a roaming
+/// add-on, or wildlife with "All dinos huntable").
+fn picked_past_menu(roamers: &[Roam], i: usize) -> bool {
+    roamers.iter().any(|r| r.char == i)
+}
+
 /// The actor atlas slots a hunt cannot do without: its weapons and their
 /// muzzle flash, and each character it must have (not the ambient animals,
 /// which come while slots last, as secret animals and roamers do) whose
@@ -476,7 +484,7 @@ fn slots_needed(install: &Install, s: &Selection) -> usize {
         .enumerate()
         .filter(|&(i, d)| {
             s.keep[i]
-                && s.rules.roles[i] != Role::Ambient
+                && (s.rules.roles[i] != Role::Ambient || picked_past_menu(&s.roamers, i))
                 && install
                     .vfs
                     .resolve(&format!(
@@ -590,7 +598,7 @@ pub fn load_mission(
     };
     let mut budget = MODEL_SLOTS - carried.len() - usize::from(wants_muzzle);
     for (i, r) in rules.roles.iter().enumerate() {
-        if keep[i] && *r != Role::Ambient {
+        if keep[i] && (*r != Role::Ambient || picked_past_menu(&roamers, i)) {
             budget = budget.saturating_sub(1);
         }
     }
@@ -622,7 +630,7 @@ pub fn load_mission(
         }
     }
     for (i, r) in rules.roles.iter().enumerate() {
-        if keep[i] && *r == Role::Ambient {
+        if keep[i] && *r == Role::Ambient && !picked_past_menu(&roamers, i) {
             if budget == 0 {
                 keep[i] = false;
             } else {
@@ -635,7 +643,7 @@ pub fn load_mission(
             .roles
             .iter()
             .enumerate()
-            .any(|(i, r)| keep[i] && matches!(r, Role::Slot(_)))
+            .any(|(i, r)| keep[i] && (matches!(r, Role::Slot(_)) || picked_past_menu(&roamers, i)))
     {
         return Err(-10);
     }
@@ -930,7 +938,7 @@ fn new_hunt(
             teleport: choice.teleport != 0,
             distant_every: 4,
             path_checks: c2_core::dino::PathChecks::Quick,
-            no_call_bonus: roamers.iter().map(|r| r.slot + 10).collect(),
+            no_call_bonus: roamers.iter().map(|r| r.target).collect(),
             // No buttons left for the dialect's reload and rack.
             auto_chamber: true,
             ..Default::default()
@@ -971,11 +979,7 @@ fn place(
         .filter(|&i| loaded(&herd.species[i]) && herd.species[i].info.ai < 10)
         .collect();
     let hunted: Vec<usize> = (0..herd.species.len())
-        .filter(|&i| {
-            loaded(&herd.species[i])
-                && herd.species[i].info.ai >= 10
-                && targets.has(herd.species[i].info.ai as usize)
-        })
+        .filter(|&i| loaded(&herd.species[i]) && targets.has(herd.species[i].info.ai as usize))
         .collect();
     if hunted.is_empty() {
         return Err(-10);

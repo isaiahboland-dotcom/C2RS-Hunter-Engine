@@ -2504,7 +2504,7 @@ shadows_desc = "Schatten unter jedem Tier wie am PC. Kann bei großen Mods Leist
 # width limit
 secret_radar_desc = "An: unmarkierte jagdbare und vom Mod versteckte Tiere blau. Aus: Original-Radar."
 # Shown on: Wii U
-all_huntable_desc = "Add-ons, die nur auf eigenen Karten leben, erscheinen auch in der Tierliste."
+all_huntable_desc = "Jedes Tier im Spiel steht in der Tierliste, auch die kleinen Wildtiere. Nur der Wilderer fehlt."
 # Shown on: Wii U
 # width limit
 hint = "A: ändern   Links/Rechts: Lauftempo   B: zurück (wird gespeichert)"

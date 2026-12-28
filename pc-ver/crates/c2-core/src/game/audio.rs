@@ -94,7 +94,9 @@ impl Hunt {
             }
         }
         let targets = self.opts.targets;
-        if input.change_call && !targets.is_empty() {
+        // Wildlife is picked by an AI bit under 10, which has no call.
+        let callable = targets.iter().any(|t| t >= 10);
+        if input.change_call && callable {
             if self.call_icon_time > 0 {
                 for _ in 0..MAX_CALL {
                     self.target_call += 1;
@@ -109,7 +111,7 @@ impl Hunt {
             self.call_icon_time = 2048;
         }
         if !input.call
-            || targets.is_empty()
+            || !callable
             || self.player.underwater
             || self.opts.observer
             || self.opts.trophy

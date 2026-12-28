@@ -97,7 +97,7 @@ impl Setup {
     /// Whether call id `id` can be called: roamers' slots can't (their
     /// add-ons supply no call; they score +10% instead).
     pub fn callable(&self, id: i32) -> bool {
-        !self.roamers.iter().any(|r| r.slot as i32 + 10 == id) && !self.silent_calls.contains(&id)
+        !self.roamers.iter().any(|r| r.target as i32 == id) && !self.silent_calls.contains(&id)
     }
 
     pub fn carried(&self) -> Vec<usize> {

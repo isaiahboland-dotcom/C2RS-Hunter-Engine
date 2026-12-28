@@ -534,6 +534,14 @@ pub fn is_huntable(ai_id: i32) -> bool {
     matches!(ai_id, 10..=17 | 19..=27)
 }
 
+/// Whether a file name is the placeholder model (`blank.car`), not a model.
+pub(crate) fn is_placeholder(file: &str) -> bool {
+    file.trim()
+        .trim_matches('\'')
+        .to_ascii_lowercase()
+        .ends_with("blank.car")
+}
+
 /// AIs whose dialect behaviour is ported (the others run as an original
 /// family for now, `crate::mee::family`).
 pub fn is_ported(ai_id: i32) -> bool {

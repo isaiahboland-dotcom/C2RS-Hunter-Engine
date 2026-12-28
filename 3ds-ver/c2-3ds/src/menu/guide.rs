@@ -18,7 +18,7 @@ use c2_formats::bits::Bits;
 use c2_vfs::Vfs;
 
 use super::guide_layout::{self as gl, Hit};
-use super::{Keys, Menu, Step};
+use super::{Keys, Menu, Pick, Step};
 use crate::gpu::Texture;
 use crate::ui::load;
 
@@ -69,6 +69,8 @@ impl FieldGuide {
     fn build(vfs: &Vfs, m: &Menu) -> Self {
         let shown: Vec<usize> = (0..m.dinos.len())
             .filter(|&i| !m.hidden_dinos.has(i))
+            // The guide has wildlife of its own, under its own heading.
+            .filter(|&i| !matches!(m.dinos[i].0, Pick::Roamer(r) if r.wild))
             .collect();
         // The hunt menu's items, which keep their menu-order keys.
         let cat = Catalog {

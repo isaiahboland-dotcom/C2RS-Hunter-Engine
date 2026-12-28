@@ -5,6 +5,18 @@
 
 use super::*;
 
+/// What the animal list's rows are: the menu's own animals, the roaming
+/// add-ons, then the wildlife "All dinos huntable" adds.
+#[derive(Default)]
+pub(super) struct AnimalRows {
+    /// Each row's hunt target bit.
+    pub bits: Vec<usize>,
+    /// The first row of the wildlife.
+    pub wildlife_from: usize,
+    /// The poacher's names (lower case), which are never listed.
+    pub poachers: Vec<String>,
+}
+
 /// What [`Lists::read`] builds from the game's files.
 pub(super) struct Lists {
     /// Stock animals are present, so Classic survival can be offered.
@@ -15,6 +27,7 @@ pub(super) struct Lists {
     pub fog_text: Vec<String>,
     pub observe_text: Vec<String>,
     pub menu_animals: usize,
+    pub animals: AnimalRows,
     pub areas: Vec<PathBuf>,
     pub specimens: specimens::Specimens,
     /// Species metadata indexed by `ctype` for the Trophy Hub.
@@ -54,6 +67,7 @@ impl Lists {
             fog_text: Vec::new(),
             observe_text: Vec::new(),
             menu_animals: 0,
+            animals: AnimalRows::default(),
             areas: Vec::new(),
             specimens: Default::default(),
             trophy_species: Vec::new(),
@@ -241,10 +255,43 @@ impl Lists {
             texts: area_texts.clone(),
             texts_us: area_texts.clone(),
         });
+        // What the game's own lists decide, before the wildlife joins them.
+        let start_points = menu.start_points();
+        let homes = hunt_homes(huntdat, &menu, &areas);
+        let mut dino_texts_m = dino_texts(&menu.huntables, txt.as_deref(), false);
+        let mut dino_texts_us = dino_texts(&menu.huntables, txt.as_deref(), true);
+        let wildlife_from = menu.huntables.len();
+        let mut bits: Vec<usize> = (0..wildlife_from).map(|k| k + 10).collect();
+        let wildlife = c2_core::all_huntable::wildlife(dialect.as_ref(), &data, wildlife_from);
+        let resolved = dialect.as_ref().map(|res| {
+            let h = c2_formats::mee::Hunt {
+                area: None,
+                time: 1,
+                picked: Bits::ALL,
+            };
+            let chars: Vec<usize> = wildlife.iter().map(|w| w.char).collect();
+            c2_core::mee::read_picked_anywhere(res, &h, &chars).res
+        });
+        let characters = &resolved.as_ref().unwrap_or(&data).characters;
+        for w in wildlife {
+            let Some((item, file)) = wildlife_item(w, characters) else {
+                continue;
+            };
+            drawn.push(file.and_then(|f| model_picture(&mut *hud, gpu, huntdat, &f)));
+            dino_texts_m.push(c2_core::fallback_text::lines(&item, false));
+            dino_texts_us.push(c2_core::fallback_text::lines(&item, true));
+            menu.huntables.push(item);
+            bits.push(w.target);
+        }
+        let animals = AnimalRows {
+            bits,
+            wildlife_from,
+            poachers: c2_core::all_huntable::poacher_names(characters),
+        };
+        let mut view =
+            |name: String| menu_picture(&mut *hud, gpu, game_dir, pics_dir.as_deref(), &name);
         // Huntables by menu slot (slot n = `DINOn+1.TGA` unless `pic` says).
         let dinos: Vec<String> = menu.huntables.iter().map(|d| d.name.clone()).collect();
-        let dino_texts_m = dino_texts(&menu.huntables, txt.as_deref(), false);
-        let dino_texts_us = dino_texts(&menu.huntables, txt.as_deref(), true);
         cols.push(Column {
             scroll: 0,
             order: Vec::new(),
@@ -381,7 +428,6 @@ impl Lists {
         }
         // Where each comes from (combined games: an animal's own game's
         // maps). Picked, it comes on any map (`spawn_picked_anywhere`).
-        let homes = hunt_homes(huntdat, &menu, &areas);
         if let (Some(h), Some(c)) = (&homes, cols.get_mut(1)) {
             let area_names: Vec<String> = area_list
                 .iter()
@@ -417,6 +463,7 @@ impl Lists {
             menu: &menu,
             dialect: dialect.as_ref(),
             menu_animals,
+            wildlife_from: animals.wildlife_from,
             scores: &scores,
             homes: homes.as_deref(),
             areas: &areas,
@@ -546,11 +593,12 @@ impl Lists {
             fog_text,
             observe_text,
             menu_animals,
+            animals,
             areas,
             specimens,
             trophy_species,
             trophy_skin_tokens,
-            start_points: menu.start_points(),
+            start_points,
         })
     }
 }

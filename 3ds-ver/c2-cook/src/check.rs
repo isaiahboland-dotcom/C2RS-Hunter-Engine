@@ -59,7 +59,7 @@ pub fn check(pack: &Path, bench: Option<&str>) -> Result<()> {
         rules.menu.huntables.len(),
         rules.menu.weapons.len()
     );
-    // Each menu animal, then each roamer, alone on the first area.
+    // Each menu animal, then each one "All dinos huntable" adds, alone.
     let mut picks: Vec<(String, Bits, Vec<Roam>)> = rules
         .menu
         .huntables
@@ -67,12 +67,13 @@ pub fn check(pack: &Path, bench: Option<&str>) -> Result<()> {
         .enumerate()
         .map(|(k, d)| (d.name.clone(), Bits::bit(k + 10), Vec::new()))
         .collect();
-    for r in Rules::roams(&neutral) {
+    for r in rules.roams(&neutral) {
         let name = neutral.res.characters[r.char]
             .name
             .clone()
             .unwrap_or_default();
-        picks.push((format!("{name} (roams)"), Bits::bit(r.slot + 10), vec![r]));
+        let kind = if r.wild { "wildlife" } else { "roams" };
+        picks.push((format!("{name} ({kind})"), Bits::bit(r.target), vec![r]));
     }
     if let Some(name) = bench {
         picks.retain(|p| {
@@ -299,12 +300,16 @@ impl Pick<'_> {
     ) -> Placed {
         let (targets, roamers) = (self.targets, self.roamers);
         let hr = rules.hunt_with(self.area_name, time, targets, roamers);
+        let past_menu = |i: usize| roamers.iter().any(|r| r.char == i);
         let keep = |i: usize| match hr.roles.get(i) {
             Some(Role::Hunter | Role::Ambient) => true,
             Some(Role::Slot(k)) => targets.has(k + 10),
-            Some(Role::Roamer) => roamers.iter().any(|r| r.char == i),
-            Some(Role::Off | Role::Aquatic) => false,
+            Some(Role::Roamer | Role::Off | Role::Aquatic) => past_menu(i),
             None => false,
+        };
+        // A slot's or a roamer's character, or wildlife picked by itself.
+        let is_pick = |i: usize| {
+            matches!(hr.roles.get(i), Some(Role::Slot(_) | Role::Roamer)) || past_menu(i)
         };
         let (mut species, cars) = c2_core::load::species_with(vfs, &hr.res, &keep);
         let mut missing = Vec::new();
@@ -341,9 +346,9 @@ impl Pick<'_> {
             let still = sp
                 .mee
                 .as_ref()
-                .is_some_and(|m| m.run_speed <= 0.0 && m.walk_speed <= 0.0);
-            let picked = matches!(hr.roles.get(i), Some(Role::Slot(_) | Role::Roamer));
-            if still && picked && !sp.ani_time.is_empty() {
+                // A flyer has a flying speed instead.
+                .is_some_and(|m| m.run_speed.max(m.walk_speed).max(m.fly_speed) <= 0.0);
+            if still && is_pick(i) && !sp.ani_time.is_empty() {
                 // Both speeds written as zero: a prop the mod placed on
                 // purpose (corpses, sound objects). Unwritten: a data fault.
                 let written = |k: &str| {
@@ -360,7 +365,7 @@ impl Pick<'_> {
             }
         }
         let wanted: Vec<usize> = (0..hr.roles.len())
-            .filter(|&i| keep(i) && matches!(hr.roles[i], Role::Slot(_) | Role::Roamer))
+            .filter(|&i| keep(i) && is_pick(i))
             .collect();
         let loads = (wanted.iter())
             .filter_map(|&i| hr.res.characters.get(i)?.name.clone())

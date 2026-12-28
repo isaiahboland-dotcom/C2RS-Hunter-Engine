@@ -2504,7 +2504,7 @@ shadows_desc = "Un'ombra sotto ogni animale, come su PC. Può rallentare i gioch
 # width limit
 secret_radar_desc = "Sì: gli animali cacciabili non segnati, e quelli scelti nascosti dal mod, appaiono blu. No: radar originale."
 # Shown on: Wii U
-all_huntable_desc = "Gli add-on che vagano solo sulle proprie mappe compaiono anche nella lista animali."
+all_huntable_desc = "Tutti gli animali del gioco sono nella lista, anche la fauna ambientale. Manca solo il bracconiere."
 # Shown on: Wii U
 # width limit
 hint = "A: cambia   Sx/Dx: velocità corsa   B: indietro (salvataggio automatico)"

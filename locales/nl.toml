@@ -2504,7 +2504,7 @@ shadows_desc = "Een schaduw onder elk dier, zoals op de PC. Kan prestaties verla
 # width limit
 secret_radar_desc = "Aan: ongemarkeerde bejaagbare en verborgen mod-dieren tonen blauw. Uit: originele radar."
 # Shown on: Wii U
-all_huntable_desc = "Add-ons die alleen op hun eigen kaarten zwerven staan ook in de dierenlijst."
+all_huntable_desc = "Elk dier in het spel staat in de dierenlijst, ook de kleine wilde dieren. Alleen de stroper niet."
 # Shown on: Wii U
 # width limit
 hint = "A: wijzigen   Links/Rechts: rensnelheid   B: terug (opgeslagen)"

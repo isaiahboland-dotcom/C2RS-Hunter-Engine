@@ -117,7 +117,12 @@ impl Menu {
         // Cheapest first, left to right and top to bottom (equal prices
         // keep their order: the game's, then add-ons).
         // Animals the instance keeps off the menu go last, hidden (`hide`).
-        let hide = |d: &(Pick, Item)| inst.hides(&names, d.1.place);
+        // The poacher is never offered.
+        let poachers = c2_core::all_huntable::poacher_names(&neutral.res.characters);
+        let hide = |d: &(Pick, Item)| {
+            inst.hides(&names, d.1.place)
+                || poachers.contains(&d.1.name.trim().to_ascii_lowercase())
+        };
         dinos.sort_by_key(|d| {
             (
                 hide(d),
@@ -360,7 +365,7 @@ impl Menu {
             match d.0 {
                 Pick::Slot(s) => targets.set(s + 10),
                 Pick::Roamer(r) => {
-                    targets.set(r.slot + 10);
+                    targets.set(r.target);
                     roamers.push(r);
                 }
             }

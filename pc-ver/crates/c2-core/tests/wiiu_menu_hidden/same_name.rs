@@ -144,3 +144,32 @@ fn a_roaming_add_on_is_numbered_after_the_menus_own() {
     assert_eq!(names(&game("hide Raptor #2\n")), ["Raptor"]);
     assert_eq!(names(&game("hide Raptor\n")), ["raptor"]);
 }
+
+/// "All dinos huntable" lists an original game's ambient too, after the
+/// menu's own; never the poacher. A survival's mask leaves the ambient out.
+#[test]
+fn all_dinos_huntable_adds_the_ambient_and_never_the_poacher() {
+    let entry = |name: &str, file: &str, ai: i32| {
+        format!("{{\n name = '{name}'\n file = '{file}'\n ai = {ai}\n price = 5\n}}\n")
+    };
+    for poacher_ai in [5, 12] {
+        let res = format!(
+            "weapons {{\n{{\n name = 'Pistol'\n}}\n}}\ncharacters {{\n{}{}{}}}\n",
+            entry("Moschops", "mosh.car", 1),
+            entry("Raptor", "raptor.car", 10),
+            entry("Poacher", "poacher.car", poacher_ai),
+        );
+        let inst = install_of(&[("_RES.TXT", res)], &[]);
+        let shown: Vec<&str> = inst.animals[..inst.animals.len() - inst.hidden]
+            .iter()
+            .map(|a| a.name.as_str())
+            .collect();
+        assert_eq!(shown, ["Raptor", "Moschops"], "AI {poacher_ai}");
+        assert_eq!(inst.menu_animals, 1, "listed with the setting off");
+        let (targets, roamers) = inst.targets(crate::pick_mask::PickMask::from_u64(0b10));
+        assert_eq!(targets, c2_formats::bits::Bits::bit(1));
+        assert_eq!(roamers.len(), 1);
+        let survival = inst.survival_mask();
+        assert!(survival.has(0) && !survival.has(1));
+    }
+}
