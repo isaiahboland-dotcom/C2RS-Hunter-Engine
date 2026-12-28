@@ -1,4 +1,58 @@
-# Sending games to consoles over the local network
+# Local network: gameplay sessions and console transfers
+
+This page covers two features that use your local network. [Gameplay sessions](#gameplay-sessions) let players
+hunt together on PC and Android. [Sending games to consoles](#sending-games-to-consoles) moves games and app
+updates from the PC launcher to a 3DS, Wii U or Android device.
+
+## Gameplay sessions
+
+Up to 8 players can hunt together in one session on PC and Android. A session is for one local network. To
+play over the internet, use a VPN such as Tailscale, and read [Security model](#security-model) first.
+
+### Defaults
+
+Hosting starts on a bind interface, chosen with **Bind** in the game's Multiplayer menu, on the launcher's
+**Host** page, or with `--mp-bind` on the command line. Each interface has its own defaults:
+
+| Bind interface | Who can connect | `lan_only` | Default authentication |
+|---|---|---|---|
+| `0.0.0.0` (All LAN interfaces) | LAN and loopback addresses only | on | PIN: a random 6-digit number, shown on the host's screen. **Regenerate** makes another. |
+| A private LAN address (10/8, 172.16/12, 192.168/16) | LAN and loopback addresses only | on | PIN |
+| Tailscale (`100.64.0.0/10`, or an interface named `tailscale*`) | Any address that reaches the interface | off | Password, typed by the host |
+| Another VPN, tunnel or virtual interface | Any address that reaches the interface | off | Password, typed by the host |
+| `127.0.0.1` (Localhost) | This computer only | on | YOLO: no password |
+
+With `lan_only` on, connections from other addresses are refused. The PIN is sent to the session as its
+password, so a player types the same six digits to join.
+
+The command line differs from the menu. `--mp-host` binds `0.0.0.0` with `lan_only` on, unless
+`--mp-allow-non-lan` is given. Without `--mp-password` it starts with no password (YOLO), on every bind address.
+Pass `--mp-password` to set one. The default port is 29170.
+
+Players join by choosing the host in the LAN list or typing its address. A password is asked for when the
+session has one.
+
+### Security model
+
+- **Session traffic is not encrypted.** Anyone on the same network who can capture packets can read the session.
+- **Reconnect keys are not encrypted either.** A captured reconnect key lets someone else rejoin as that player.
+- **Password proofs are unsalted.** Someone who captures a proof can test guesses against it offline. The PIN is
+  a password, so a captured proof can be tested against all 900,000 PINs. Choose a long password that you do not
+  use anywhere else.
+- **`lan_only` limits who can connect; it does not protect the traffic.** A PIN or password keeps out peers who
+  have not been given it; it does not stop someone who can capture the network.
+
+For play outside one room, use Tailscale or another VPN, which encrypts the traffic between your devices, and
+choose a password rather than YOLO. Do not forward the session port (29170) on a router, and do not host with
+YOLO on a network you do not control. Only the people in your VPN can reach the host.
+
+### Host authority
+
+The host decides kills and scores. Each client sends its shots and kill reports to the host, which accepts or
+refuses them. The scores and the kill feed come from the host's decisions, and a client does not settle a kill
+on its own view.
+
+## Sending games to consoles
 
 The PC launcher can send the 3DS packs, Wii U installs and Android games it built to a console or phone on the
 same network, and the 3DS, Wii U and Android apps can download them. The 3DS and Wii U apps can also update
@@ -70,10 +124,10 @@ Apps older than this feature have no **Update this app**: copy the new app to th
 
 | | |
 |---|---|
-| Wire format and protocol client | `c2_formats::net::lan` (feature `lan`; no `std` needed, no allocation) |
+| Wire format and protocol client | `c2_net::lan` (feature `lan`; no `std` needed) |
 | The client's screens, download and install | `c2_core::from_pc` (feature `lan`; `no_std` with `alloc`) |
 | Server, pairing, file list | `pc-ver/crates/c2-launcher/src/lan/` |
-| Replacing the running app | `c2_core::from_pc` (`update.rs`), `c2_formats::net::app` |
+| Replacing the running app | `c2_core::from_pc` (`update.rs`), `c2_net::app` |
 | The launcher reading app versions | `pc-ver/crates/c2-launcher/src/console_app.rs` |
 | 3DS, Wii U, Android platform code | `3ds-ver/c2-3ds/src/get.rs`, `wiiu-ver/perf-probe/src/from_pc.rs` and `from_pc.h`, `pc-ver/crates/c2-pc/src/from_pc.rs` |
 | End-to-end tests over loopback | `pc-ver/crates/c2-launcher/src/lan/tests.rs` and `tests/client.rs` (the whole client flow) |
@@ -84,7 +138,7 @@ An app uses `c2_core::from_pc`: implement `Platform` (card, sockets, a screen an
 does everything below and the installing. The steps are what it does, for a client that cannot use it.
 
 ```toml
-c2-formats = { path = "...", default-features = false, features = ["lan"] }  # add "std" where there is one
+c2-net = { path = "...", default-features = false, features = ["lan"] }  # add "std" where there is one
 ```
 
 1. **Find the PC.** Broadcast the datagram from `lan::encode_discover` to UDP port `lan::DISCOVERY_PORT`;
@@ -226,7 +280,7 @@ Kind `0xFF`: `u8` code, `u8` tries left (with code 6). The launcher closes the c
 ## Pairing and limits
 
 Pairing is SPAKE2 ([RFC 9382](https://www.rfc-editor.org/rfc/rfc9382)) on edwards25519 with SHA-256, HKDF and
-HMAC, in `c2_formats::net::lan::pake`; the curve arithmetic is `curve25519-dalek`'s. The code is never sent.
+HMAC, in `c2_net::lan::pake`; the curve arithmetic is `curve25519-dalek`'s. The code is never sent.
 Both ends come away with a 32-byte key. Recording the exchange reveals neither the code nor the key, and taking
 part without the code allows one guess per attempt. The device sends its confirmation first, so the launcher
 has counted a guess before it reveals whether it was right.

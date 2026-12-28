@@ -102,7 +102,7 @@ The core game is the original Carnivores 2. These optional features go beyond it
 - **Multi ammo, advanced observer and map zoom:** PC options for tranquilizer splits, free-flying observer hunts and a zoomable map. See [PC options](docs/PLAYING.md#pc-options).
 - **3DS handheld settings:** "3DS friendly" animal detection range and a dinosaur run-speed slider. See [3DS](#nintendo-3ds).
 - **Script mods (Lua):** optional Lua 5.4 mods using The Herbivores Project's script API 1, run by the PC launcher and on Android from a `scripts/` folder. See [Script mods](docs/MODDING.md#script-mods-lua).
-- **Multiplayer (groundwork):** builds record a content fingerprint and a network protocol version, and the engine can host remote players internally as non-AI "puppet" hunters. There is no multiplayer play yet; it is planned for v0.12.0. See the [roadmap](docs/ROADMAP.md).
+- **Multiplayer:** gameplay sessions of up to 8 players on PC and Android, over your local network, with a PIN or password. Turn on **Enable multiplayer** for an instance. Read [Gameplay sessions](docs/LAN.md#gameplay-sessions) for the defaults and the security model before you play over a VPN. Official releases include the full multiplayer library; public source builds use stubs (see [CONTRIBUTING](CONTRIBUTING.md#build-and-check)).
 - **Sending games over the local network:** games and app updates can be sent from the PC launcher to the 3DS, Wii U and Android. See [Sending games to consoles](docs/LAN.md).
 - **Multi-Trophy Room & Archive (opt-in):** keep several trophy rooms, with an Archive for trophies that do not fit, on PC, Android, 3DS and Wii U. Off by default; back up your saves before you turn it on or off.
 
