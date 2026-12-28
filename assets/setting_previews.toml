@@ -33,10 +33,9 @@ storage = "c2rs_cfg_and_recipe_lock"
 platforms = ["pc", "android"]
 title_key = "setting_previews.advanced_observer_title"
 description_key = "setting_previews.advanced_observer_desc"
-mode = "toggle"
+mode = "showcase"
 variants = [
-  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/advanced_observer_off.webp" },
-  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/advanced_observer_on.webp" },
+  { id = "showcase", badge = "Showcase", badge_key = "setting_previews.badge_showcase", media = "assets/setting_previews/advanced_observer_on.webp" },
 ]
 
 # 3. All Dinos Huntable
@@ -123,10 +122,9 @@ storage = "recipe_toml"
 platforms = ["pc"]
 title_key = "setting_previews.dhc_os_terminal_rules_title"
 description_key = "setting_previews.dhc_os_terminal_rules_desc"
-mode = "toggle"
+mode = "showcase"
 variants = [
-  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/dhc_os_terminal_rules_off.webp" },
-  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/dhc_os_terminal_rules_on.webp" },
+  { id = "showcase", badge = "Showcase", badge_key = "setting_previews.badge_showcase", media = "assets/setting_previews/dhc_os_terminal_rules_on.webp" },
 ]
 
 # 9. Missions
@@ -154,10 +152,9 @@ storage = "recipe_toml_and_c2rs_cfg"
 platforms = ["pc", "android"]
 title_key = "setting_previews.survival_mode_title"
 description_key = "setting_previews.survival_mode_desc"
-mode = "toggle"
+mode = "showcase"
 variants = [
-  { id = "off", badge = "OFF", badge_key = "setting_previews.badge_off", media = "assets/setting_previews/survival_mode_off.webp" },
-  { id = "on", badge = "ON", badge_key = "setting_previews.badge_on", media = "assets/setting_previews/survival_mode_on.webp" },
+  { id = "showcase", badge = "Showcase", badge_key = "setting_previews.badge_showcase", media = "assets/setting_previews/survival_mode_on.webp" },
 ]
 
 # 11. DHC OS Terminal
