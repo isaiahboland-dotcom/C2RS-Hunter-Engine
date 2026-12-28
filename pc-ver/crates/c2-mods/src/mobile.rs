@@ -1268,8 +1268,7 @@ mod tests {
             .unwrap_or_else(|e| panic!("{e}"));
         zip.start_file("assets/models/weapons/huntdat.3dn", opts)
             .unwrap_or_else(|e| panic!("{e}"));
-        zip.write_all(&vec![0u8; 48])
-            .unwrap_or_else(|e| panic!("{e}"));
+        zip.write_all(&[0u8; 48]).unwrap_or_else(|e| panic!("{e}"));
         zip.finish().unwrap_or_else(|e| panic!("{e}"));
 
         let mut mem = c2_vfs::MemBackend::new();
