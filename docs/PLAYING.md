@@ -606,6 +606,10 @@ To complete a mission, make the kills it asks for, then walk to one of its exit 
 time fails it, and so does leaving early unless the mission allows it. You can try again as often as you like.
 The list marks completed missions green and failed ones red, and each hunter's best time is kept.
 
+The map circles the mission's exit or extraction zone in blue, with or without the radar. PC and Android also show a
+beacon of light and an "X" with the distance there. Inside the circle, pressing Esc (the pad's leave button, or MENU by
+touch) leaves without forfeiting: your trophies and points are kept even if the mission is unfinished.
+
 During a mission the 3DS and Wii U have a **MISSION** touch button that shows the kills, the time left and
 whether the exit is open. PC and Android have no such screen yet. Making missions:
 [MODDING.md](MODDING.md#missions).

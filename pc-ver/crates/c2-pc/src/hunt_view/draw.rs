@@ -47,6 +47,7 @@ impl HuntView {
         if !self.blacked_out() {
             self.draw_world(gpu, pass, aspect);
             self.draw_weather(gpu, pass);
+            self.draw_mission_beacon(gpu, pass);
             if let Some(drops) = self
                 .wet
                 .drops()
@@ -118,6 +119,7 @@ impl HuntView {
         self.draw_survival(sprites, ammo_end, screen, scale);
         part.part("survive", &self.hud, sprites);
         self.draw_mission(sprites, ammo_end, scale);
+        self.draw_mission_waypoint(screen, scale, sprites);
         self.draw_teleport_countdown(screen, scale, sprites);
         part.part("evacuation", &self.hud, sprites);
         self.draw_hardcore(screen, scale, sprites);

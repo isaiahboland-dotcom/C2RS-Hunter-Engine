@@ -261,6 +261,7 @@ impl HuntView {
             weather,
             exit_img,
             map_img,
+            beacon: None,
             map_at,
             map_heading: setup.pc.map_heading != 0,
             map_mobile: setup.pc.map_mobile != 0 || kit.is_some(),
