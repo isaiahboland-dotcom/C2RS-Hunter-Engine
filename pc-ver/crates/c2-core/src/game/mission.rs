@@ -48,8 +48,10 @@ use super::{GameEvent, Hunt, MissionEnd};
 use crate::area::Area;
 use crate::CELL;
 
-/// How near an exit's centre the hunter must be, world units.
-pub const EXIT_RADIUS: f32 = 6.0 * CELL;
+/// How near an exit's centre the hunter must be, world units. It is also the
+/// radius the map draws for the exit, so the circle is where reaching the
+/// exit counts.
+pub const EXIT_RADIUS: f32 = 16.0 * CELL;
 
 /// A mission's extraction zone as the hunt plays it.
 #[derive(Debug, Clone, Copy, PartialEq)]
