@@ -1533,6 +1533,30 @@ failed_notice = "Mission gescheitert: in Missionen neu starten"
 [multiplayer]
 # Shown on: PC, Android
 c2rs_hunt = "C2RS-Jagd"
+# Shown on: PC
+bind_interface_label = "Netzwerkschnittstelle (zum Wechseln klicken)"
+# Shown on: PC
+auth_mode_label = "Zugangsmodus"
+# Shown on: PC
+auth_pin = "PIN"
+# Shown on: PC
+auth_password = "Passwort"
+# Shown on: PC
+auth_yolo = "YOLO (ohne Passwort)"
+# Shown on: PC
+session_pin = "Sitzungs-PIN"
+# Shown on: PC
+regenerate = "Neu erzeugen"
+# Shown on: PC
+no_password_note = "Kein Passwort nötig: Jeder über die Schnittstelle kann beitreten."
+# Shown on: PC
+all_lan_interfaces = "Alle LAN-Schnittstellen (0.0.0.0)"
+# Shown on: PC
+# Arguments: {0} = {v4:}
+bind_lan_only = "{0} (nur LAN)"
+# Shown on: PC
+# Arguments: {0} = {v4:}
+bind_non_lan_allowed = "{0} (Nicht-LAN erlaubt)"
 # Shown on: PC, Android
 pick_a_lan_host_or_enter_an_address = "LAN-Host wählen oder Adresse eingeben."
 # Shown on: PC, Android

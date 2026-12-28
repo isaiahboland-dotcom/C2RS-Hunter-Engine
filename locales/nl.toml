@@ -1533,6 +1533,30 @@ failed_notice = "Missie mislukt: probeer opnieuw via Missies"
 [multiplayer]
 # Shown on: PC, Android
 c2rs_hunt = "C2RS-jacht"
+# Shown on: PC
+bind_interface_label = "Netwerkinterface (klik om te wisselen)"
+# Shown on: PC
+auth_mode_label = "Toegangsmodus"
+# Shown on: PC
+auth_pin = "PIN"
+# Shown on: PC
+auth_password = "Wachtwoord"
+# Shown on: PC
+auth_yolo = "YOLO (zonder wachtwoord)"
+# Shown on: PC
+session_pin = "Sessie-pincode"
+# Shown on: PC
+regenerate = "Opnieuw maken"
+# Shown on: PC
+no_password_note = "Geen wachtwoord nodig: iedereen op de interface kan meedoen."
+# Shown on: PC
+all_lan_interfaces = "Alle LAN-interfaces (0.0.0.0)"
+# Shown on: PC
+# Arguments: {0} = {v4:}
+bind_lan_only = "{0} (alleen LAN)"
+# Shown on: PC
+# Arguments: {0} = {v4:}
+bind_non_lan_allowed = "{0} (niet-LAN toegestaan)"
 # Shown on: PC, Android
 pick_a_lan_host_or_enter_an_address = "Kies een LAN-host of voer een adres in."
 # Shown on: PC, Android

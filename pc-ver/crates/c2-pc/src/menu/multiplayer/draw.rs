@@ -141,7 +141,7 @@ impl Menu {
             MP_BIND_BTN.1 - 18.0,
             12.0,
             label_col,
-            "Bind interface (click to cycle)",
+            c2_core::text::tr(c2_core::text::Key::MultiplayerBindInterfaceLabel),
         );
         self.mp_button(out, MP_BIND_BTN, self.mp.current_bind_label(), false);
 
@@ -151,24 +151,24 @@ impl Menu {
             MP_AUTH_PIN_BTN.1 - 18.0,
             12.0,
             label_col,
-            "Auth mode",
+            c2_core::text::tr(c2_core::text::Key::MultiplayerAuthModeLabel),
         );
         self.mp_button(
             out,
             MP_AUTH_PIN_BTN,
-            HostAuthMode::Pin.label(),
+            auth_mode_text(HostAuthMode::Pin),
             self.mp.auth_mode == HostAuthMode::Pin,
         );
         self.mp_button(
             out,
             MP_AUTH_PASS_BTN,
-            HostAuthMode::Password.label(),
+            auth_mode_text(HostAuthMode::Password),
             self.mp.auth_mode == HostAuthMode::Password,
         );
         self.mp_button(
             out,
             MP_AUTH_YOLO_BTN,
-            HostAuthMode::Yolo.label(),
+            auth_mode_text(HostAuthMode::Yolo),
             self.mp.auth_mode == HostAuthMode::Yolo,
         );
 
@@ -177,11 +177,16 @@ impl Menu {
                 self.mp_field(
                     out,
                     MP_HOST_PIN_RECT,
-                    "Session PIN",
+                    c2_core::text::tr(c2_core::text::Key::MultiplayerSessionPin),
                     &self.mp.pin,
                     false,
                 );
-                self.mp_button(out, MP_HOST_PIN_REGEN_BTN, "Regenerate", false);
+                self.mp_button(
+                    out,
+                    MP_HOST_PIN_REGEN_BTN,
+                    c2_core::text::tr(c2_core::text::Key::MultiplayerRegenerate),
+                    false,
+                );
             }
             HostAuthMode::Password => {
                 self.mp_field(
@@ -199,7 +204,7 @@ impl Menu {
                     404.0,
                     14.0,
                     info_col,
-                    "No password required — anyone on the bind interface can join.",
+                    c2_core::text::tr(c2_core::text::Key::MultiplayerNoPasswordNote),
                 );
             }
         }
@@ -488,5 +493,15 @@ impl Menu {
             SAND
         };
         self.text(out, r.0 + 8.0, r.1 + 9.0, 14.0, text_col, &shown);
+    }
+}
+
+/// Button text for an authentication mode, in the player's language.
+fn auth_mode_text(mode: HostAuthMode) -> &'static str {
+    use c2_core::text::{tr, Key};
+    match mode {
+        HostAuthMode::Pin => tr(Key::MultiplayerAuthPin),
+        HostAuthMode::Password => tr(Key::MultiplayerAuthPassword),
+        HostAuthMode::Yolo => tr(Key::MultiplayerAuthYolo),
     }
 }

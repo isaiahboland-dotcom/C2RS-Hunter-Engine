@@ -1533,6 +1533,30 @@ failed_notice = "Missione fallita: riprova dalla pagina Missioni"
 [multiplayer]
 # Shown on: PC, Android
 c2rs_hunt = "Caccia C2RS"
+# Shown on: PC
+bind_interface_label = "Interfaccia di rete (clic per cambiare)"
+# Shown on: PC
+auth_mode_label = "Modalità di accesso"
+# Shown on: PC
+auth_pin = "PIN"
+# Shown on: PC
+auth_password = "Password"
+# Shown on: PC
+auth_yolo = "YOLO (senza password)"
+# Shown on: PC
+session_pin = "PIN della sessione"
+# Shown on: PC
+regenerate = "Genera di nuovo"
+# Shown on: PC
+no_password_note = "Nessuna password richiesta: chiunque sull'interfaccia può entrare."
+# Shown on: PC
+all_lan_interfaces = "Tutte le interfacce LAN (0.0.0.0)"
+# Shown on: PC
+# Arguments: {0} = {v4:}
+bind_lan_only = "{0} (solo LAN)"
+# Shown on: PC
+# Arguments: {0} = {v4:}
+bind_non_lan_allowed = "{0} (non LAN consentito)"
 # Shown on: PC, Android
 pick_a_lan_host_or_enter_an_address = "Scegli un host LAN o inserisci un indirizzo."
 # Shown on: PC, Android

@@ -1551,6 +1551,30 @@ failed_notice = "Mission failed: try again from the Missions page"
 [multiplayer]
 # Shown on: PC, Android
 c2rs_hunt = "C2RS Hunt"
+# Shown on: PC
+bind_interface_label = "Bind interface (click to cycle)"
+# Shown on: PC
+auth_mode_label = "Auth mode"
+# Shown on: PC
+auth_pin = "PIN"
+# Shown on: PC
+auth_password = "Password"
+# Shown on: PC
+auth_yolo = "YOLO (No Password)"
+# Shown on: PC
+session_pin = "Session PIN"
+# Shown on: PC
+regenerate = "Regenerate"
+# Shown on: PC
+no_password_note = "No password required — anyone on the bind interface can join."
+# Shown on: PC
+all_lan_interfaces = "All LAN interfaces (0.0.0.0)"
+# Shown on: PC
+# Arguments: {0} = {v4:}
+bind_lan_only = "{0} (LAN only)"
+# Shown on: PC
+# Arguments: {0} = {v4:}
+bind_non_lan_allowed = "{0} (non-LAN allowed)"
 # Shown on: PC, Android
 pick_a_lan_host_or_enter_an_address = "Pick a LAN host or enter an address."
 # Shown on: PC, Android

@@ -1533,6 +1533,30 @@ failed_notice = "Missão falhou: tente de novo na tela de Missões"
 [multiplayer]
 # Shown on: PC, Android
 c2rs_hunt = "Caçada C2RS"
+# Shown on: PC
+bind_interface_label = "Interface de rede (clique para trocar)"
+# Shown on: PC
+auth_mode_label = "Modo de acesso"
+# Shown on: PC
+auth_pin = "PIN"
+# Shown on: PC
+auth_password = "Senha"
+# Shown on: PC
+auth_yolo = "YOLO (sem senha)"
+# Shown on: PC
+session_pin = "PIN da sessão"
+# Shown on: PC
+regenerate = "Gerar outro"
+# Shown on: PC
+no_password_note = "Nenhuma senha exigida: qualquer pessoa na interface pode entrar."
+# Shown on: PC
+all_lan_interfaces = "Todas as interfaces LAN (0.0.0.0)"
+# Shown on: PC
+# Arguments: {0} = {v4:}
+bind_lan_only = "{0} (somente LAN)"
+# Shown on: PC
+# Arguments: {0} = {v4:}
+bind_non_lan_allowed = "{0} (fora da LAN permitido)"
 # Shown on: PC, Android
 pick_a_lan_host_or_enter_an_address = "Escolha um host LAN ou digite um endereço."
 # Shown on: PC, Android
