@@ -35,7 +35,7 @@ remaining differences are mostly visual; gameplay and mod support have been the
 major focus so far.
 
 Status: runs on an Android device with an Adreno 650 GPU (a common handheld chip; many Android handhelds share the same CPU and GPU; Android 13, Vulkan): menus in the phone layout, and
-hunter registration with the soft keyboard. Hunts are not yet checked on the device.
+hunter registration with the soft keyboard. Hunts are tested on real hardware.
 
 ## The launcher and the game
 

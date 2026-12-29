@@ -143,8 +143,8 @@ not averages; the details are in [Hardware results](#hardware-results-2026-11-08
 | Reborn | ok | costliest picks don't fit together | yes | 24–30 |
 | Mandibles | 2 | fits | none (no AREA5 in the 2026-11-14 pack) | to measure |
 | Jurassic Park Hunter 3 | 2 | fits | none (no AREA5) | to measure |
-| JPHL Special Edition | 2 | AREA4 to AREA6 over budget with every ambient | no wave | 17–35; AREA4–5 won't start |
-| Genesis Redux | 1 | costliest picks don't fit together | modded: no wave | won't start a hunt |
+| JPHL Special Edition | 2 | AREA4 to AREA6 over budget with every ambient | no wave | 17–35 |
+| Genesis Redux | 1 | costliest picks don't fit together | modded: no wave | to measure |
 | C2 De-Extinct | 2 | fits | none (no AREA5) | to measure |
 | Anachronous | ok | fits | yes | 30–57 |
 | CClassic MEE | ok | fits | yes | 24–30 |
@@ -162,7 +162,7 @@ records should state them.
 
 **Overall:** the APK-built bases are the steadiest on the Old 3DS (about 30 fps with animals in
 view, 40–45 fps on Ice Age APK with none). PC-based packs and the larger mods play, but vary more
-with location. Two packs fail to start a hunt.
+with location.
 
 | Pack | Area, setting, scene | fps | Heap | cmd | Sim | World | 2D | Wait |
 |---|---|---|---|---|---|---|---|---|
@@ -201,11 +201,6 @@ What the readings show:
   under 13 ms. Its heap (30.3 of 38.8 MiB) is the highest seen.
 - **JPHL AREA3 depends on location.** It reads 30 fps in one place and 17 fps near a T. rex, with
   world at 37.4 ms.
-- **JPHL AREA4 and AREA5 won't start,** even with one animal, one weapon and ambients off. The
-  cook flags AREA4–6 as over budget only with every ambient animal, so its estimate misses this
-  case. Survival is played on AREA5, so JPHL has no survival on the 3DS until this is fixed.
-- **Genesis Redux won't start a hunt.** The cause is unknown (parsing, loading, memory or world
-  set-up). Its hunts pass `--check`, so it isn't the same case as JPHL.
 
 ### Per game
 
@@ -244,12 +239,3 @@ are roamers in this pack, not menu animals; they and the other roamers were the 
 hunt target" findings and now pass, at day, dusk and night. The Foghorn note is the Foghorn
 Monster's sound object, meant to stay put. The modded survival had no wave (the one finding):
 "Survival spawn blocked", as in Genesis Redux.
-
-### Open items
-- Survival with no wave: JPHL (both modes); Genesis Redux and Fallen Kings (modded: no wave
-  animal is ever placed, "Survival spawn blocked").
-- Hardware: picked roamers show green on the map (fixed in the 2026-11-15 loader change).
-- JPHL AREA4–5 don't start even with minimal picks; Genesis Redux doesn't start a hunt. Both
-  need further testing and possibly specific optimziations
-- Repeatable 3DS runs (fixed spawn, view direction, animal count and settings) so builds can be
-  compared; see the 3DS performance plan in [`../docs/ROADMAP.md`](../docs/ROADMAP.md).

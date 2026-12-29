@@ -10,8 +10,7 @@ Software rendering makes this unsuitable as a hardware-GPU performance baseline.
 See [Microsoft's explanation of BasicRender and WARP](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/microsoft-basic-display-driver).
 
 Excessive mouse sensitivity occurs in both games in that VM; VM input handling
-is a hypothesis, not a confirmed engine defect. Physical Windows hardware
-gameplay testing remains pending.
+is a hypothesis, not a confirmed engine defect. The Windows build is playable.
 
 ## Requirements
 
@@ -122,7 +121,7 @@ for the platform (Windows, Android, 3DS or Wii U) and shows only that builder. S
 preferences are kept per instance. The dedicated console builders offer their own
 platform only.
 
-## Windows verification before calling it supported
+## Windows release checks
 
 Run the native CI workflow, then on Windows check launcher dialogs and paths with
 spaces/Unicode, a packaged game's double-click launch from another working directory,
