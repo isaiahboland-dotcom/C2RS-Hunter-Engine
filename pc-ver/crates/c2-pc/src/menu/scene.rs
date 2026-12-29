@@ -53,7 +53,7 @@ impl Scene for Menu {
 
     fn before_update(&mut self, input: &mut Input) {
         // The terminal is driven by the D-pad, not by a pointer arrow.
-        input.pad_nav = self.terminal_style();
+        input.pad_nav = self.terminal_shown();
         // Script mods see the keys first.
         #[cfg(feature = "lua")]
         crate::scripts::input(input, None);
@@ -99,7 +99,7 @@ impl Scene for Menu {
         } else if input.last_pressed.is_some() || input.clicked {
             self.ui.finger = false;
         }
-        if self.terminal_style() {
+        if self.terminal_shown() {
             self.gesture_frame(input, dt);
         } else {
             self.ui.gesture = Default::default();

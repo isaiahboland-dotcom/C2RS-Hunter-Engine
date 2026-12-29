@@ -85,6 +85,8 @@ pub(super) struct TermView {
     pub(super) skin_first: usize,
     skin_seen: Option<usize>,
     pub(super) skin_pics: Vec<(String, Option<usize>)>,
+    /// The Missions list's scroll.
+    pub(super) missions_scroll: option_scroll::Scroll,
     /// The Advanced DHC OS UI's stage and carousels, and its map previews.
     pub(super) prep: Prep,
     /// The item sheet's first description line shown, and the stage and
@@ -136,6 +138,12 @@ impl Menu {
     /// It overrides the phone (APK) menus when its option is on.
     pub(super) fn terminal_style(&self) -> bool {
         terminal_look(&self.pc)
+    }
+
+    /// Whether the terminal's look or one of its screens is up: the original
+    /// menu's Missions is a terminal screen, driven and sized as one.
+    pub(super) fn terminal_shown(&self) -> bool {
+        self.terminal_style() || self.screen == Screen::Terminal
     }
 
     /// Whether the terminal stands in for the main menu now.
@@ -300,6 +308,7 @@ impl Menu {
             skin_first: 0,
             skin_seen: None,
             skin_pics: Vec::new(),
+            missions_scroll: Default::default(),
             prep: Prep::default(),
             info_scroll: 0,
             info_for: None,

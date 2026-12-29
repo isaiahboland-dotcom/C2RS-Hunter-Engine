@@ -59,6 +59,7 @@ impl Menu {
         let g = self.geom();
         let page_rows = match self.term.as_ref().map(|v| v.term.screen) {
             Some(TScreen::Specimens) => g.index_rows(),
+            Some(TScreen::Missions) => self.mission_shown(),
             _ => g.list_rows(),
         }
         .saturating_sub(1);
@@ -284,6 +285,10 @@ impl Menu {
         let (tab, before) = (t.tab.index(), t.rows[t.tab.index()]);
         let (screen_before, index_before) = (t.screen, (t.index_tab(), t.index_row()));
         let (file_before, link_before) = (t.open_file_ref(), t.file_link());
+        let mission_before = (t.mission_hard(), t.mission_row());
+        // Keys that move along the list bring the focus back into view, even
+        // at its ends.
+        let stepped = acts.iter().any(|a| matches!(a, Action::Up | Action::Down));
         // One beep a frame: the last action's that made one.
         let mut beep = None;
         for a in acts {
@@ -330,8 +335,20 @@ impl Menu {
         self.drag_scroll();
         let g = self.geom();
         let (rows_vis, index_vis) = (g.list_rows(), g.index_rows());
+        let mission_shown = self.mission_shown();
         let Some(v) = &mut self.term else { return };
         let t = &mut v.term;
+        // The missions: the same, and back from a briefing they stay put.
+        if t.screen == TScreen::Missions {
+            let max = t.mission_rows().len().saturating_sub(mission_shown);
+            let at = (t.mission_hard(), t.mission_row());
+            let scroll = &mut v.missions_scroll;
+            if stepped || at != mission_before || screen_before == TScreen::Main {
+                scroll.show(at.1, mission_shown);
+            }
+            scroll.wheel(input.scroll, max);
+            scroll.first = scroll.first.min(max);
+        }
         // Keep a focus the keys moved in view; the wheel scrolls apart.
         if t.screen == TScreen::Setup {
             // The list's rows leave out what the area hides.

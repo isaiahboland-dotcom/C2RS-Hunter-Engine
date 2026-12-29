@@ -19,6 +19,7 @@ use crate::scene::Scene;
 mod briefing;
 mod compact;
 mod hunt;
+mod missions;
 mod pad;
 mod touch;
 mod trophies;

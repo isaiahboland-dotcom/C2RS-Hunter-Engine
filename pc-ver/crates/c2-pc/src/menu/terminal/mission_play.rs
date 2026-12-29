@@ -56,6 +56,8 @@ impl Menu {
         }
         self.refresh_missions();
         let Some(v) = &mut self.term else { return };
+        // Opened afresh: at the top, as the focus is.
+        v.missions_scroll = Default::default();
         let t = &mut v.term;
         if t.screen != c2_core::dhc::terminal::Screen::Main {
             t.act(Action::Back);

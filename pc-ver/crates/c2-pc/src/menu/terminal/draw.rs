@@ -57,9 +57,9 @@ impl Menu {
                     (self.mission_tab(false), Hit::MissionTab(false)),
                     (self.mission_tab(true), Hit::MissionTab(true)),
                 ]);
-                out.extend(
-                    (0..t.mission_rows().len()).map(|i| (self.mission_row_rect(i), Hit::Row(i))),
-                );
+                let first = v.missions_scroll.first;
+                let end = t.mission_rows().len().min(first + self.mission_shown());
+                out.extend((first..end).map(|i| (self.mission_row_rect(i - first), Hit::Row(i))));
             }
             TScreen::Setup => {
                 out.extend(

@@ -41,7 +41,7 @@ impl Menu {
     /// Takes the sizes for the screen and settings as they are now. The
     /// options keep their tab and row.
     pub(in crate::menu) fn refresh_metrics(&mut self) {
-        let compact = self.terminal_style() && self.wants_compact();
+        let compact = self.terminal_shown() && self.wants_compact();
         if compact != self.ui.compact {
             self.term_opt_tab = super::option_rows::tab_in(self.term_opt_tab, compact);
             self.ui.compact = compact;

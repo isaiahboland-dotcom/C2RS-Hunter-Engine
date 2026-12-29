@@ -10,7 +10,7 @@ pub(super) struct Scroll {
     grab: Option<f32>,
 }
 impl Scroll {
-    fn wheel(&mut self, delta: f32, max: usize) {
+    pub(super) fn wheel(&mut self, delta: f32, max: usize) {
         if !delta.is_finite() {
             return;
         }
@@ -24,6 +24,16 @@ impl Scroll {
         if (self.first == 0 && delta > 0.0) || (self.first == max && delta < 0.0) {
             self.remainder = 0.0;
         }
+    }
+
+    /// Moves by whole rows (a drag's), positive scrolling on.
+    pub(super) fn by(&mut self, rows: isize, max: usize) {
+        self.first = self.first.saturating_add_signed(rows).min(max);
+    }
+
+    /// Scrolls no further than it takes to show `row` of the `shown` rows.
+    pub(super) fn show(&mut self, row: usize, shown: usize) {
+        self.first = self.first.clamp((row + 1).saturating_sub(shown), row);
     }
 }
 /// The rows the phone-style screen's scrolling tabs show at once.

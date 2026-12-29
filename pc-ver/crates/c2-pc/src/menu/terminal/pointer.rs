@@ -110,6 +110,8 @@ impl Menu {
         let line = self.sized(files::LINE_H, 36.0);
         let (_, tile) = self.skin_tile_size();
         let skin_vis = self.skin_rows_visible();
+        let (missions, mission_pitch) = (self.mission_list(), self.mission_pitch());
+        let mission_shown = self.mission_shown();
         let Some(v) = &mut self.term else { return };
         let t = &v.term;
         let gesture = &mut self.ui.gesture;
@@ -124,6 +126,11 @@ impl Menu {
                 let rows = gesture.rows(g.list(), g.row());
                 let max = n.saturating_sub(g.list_rows());
                 moved(&mut v.first[t.tab.index()], rows, max);
+            }
+            TScreen::Missions => {
+                let max = t.mission_rows().len().saturating_sub(mission_shown);
+                let rows = gesture.rows(missions, mission_pitch);
+                v.missions_scroll.by(rows, max);
             }
             TScreen::Specimens => {
                 let tab = t.index_tab();
