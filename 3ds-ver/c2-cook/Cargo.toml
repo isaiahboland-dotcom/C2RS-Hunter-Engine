@@ -20,4 +20,4 @@ c2-core.workspace = true
 font8x8.workspace = true
 
 [dev-dependencies]
-zip = { version = "=9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
