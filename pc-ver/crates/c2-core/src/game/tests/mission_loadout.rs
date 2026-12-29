@@ -229,7 +229,7 @@ fn a_weapon_limit_on_a_gun_the_hunter_lacks_is_skipped() {
         ..MissionPlan::default()
     });
     assert_eq!(h.weapons.rounds(0), base.weapons.rounds(0));
-    assert!(h.weapons.info[0].allow_tranq);
+    assert!(!h.weapons.info[0].allow_tranq, "unset is no");
 }
 
 #[test]
@@ -312,7 +312,8 @@ fn the_missions_answer_decides_the_darts_whatever_the_hunters_option() {
         (Some(true), true, true),
         (Some(true), false, true),
         (Some(false), true, false),
-        (None, true, true),
+        // Unset is no.
+        (None, true, false),
         (None, false, false),
     ];
     for (answer, own, darts) in cases {

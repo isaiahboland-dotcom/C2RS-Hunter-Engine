@@ -99,7 +99,6 @@ mod tests {
             weapons: &[],
             starts: &[],
             exits: &[],
-            restrictions: &[],
         };
         let mut seen = None;
         let ctx = egui::Context::default();

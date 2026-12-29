@@ -2,7 +2,8 @@
 //! rounds and tranquilizer setting, the roster and ambients, and the
 //! dinosaurs pinned to exact cells.
 //!
-//! The mission alone says which weapons fire darts. The hunter's tranquilizer
+//! The mission alone says which weapons fire darts: only those it sets to,
+//! so an unset weapon fires lethal rounds. The hunter's tranquilizer
 //! option does not apply; multi ammo's Half tranq still splits the load of a
 //! weapon that fires them.
 //!
@@ -39,6 +40,7 @@ impl Hunt {
         // Whole loads first: what a weapon's darts are is known only once
         // the mission's settings are in.
         self.weapons.rejoin();
+        self.weapons.bar_darts();
         for limit in &plan.weapon_limits {
             self.limit_weapon(limit);
         }
@@ -118,6 +120,13 @@ impl Weapons {
     fn carried_named(&self, name: &str) -> Option<usize> {
         (0..self.info.len().min(Bits::LEN))
             .find(|&i| self.present.has(i) && same(&self.info[i].name, name))
+    }
+
+    /// No weapon fires darts until the mission's settings say so.
+    fn bar_darts(&mut self) {
+        for w in &mut self.info {
+            w.allow_tranq = false;
+        }
     }
 
     /// Whether carried weapon `i` may fire tranquilizers.

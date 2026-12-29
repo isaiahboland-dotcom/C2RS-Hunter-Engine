@@ -127,10 +127,7 @@ impl Rules {
             .into_iter()
             .map(|d| {
                 d.map(WeaponInfo::from_def)
-                    .map_or(GunFacts::default(), |w| GunFacts {
-                        rounds: w.shots,
-                        tranq: w.allow_tranq,
-                    })
+                    .map_or(GunFacts::default(), |w| GunFacts { rounds: w.shots })
             })
             .collect();
         Some(if c2_formats::mee::is_dialect(&raw) {

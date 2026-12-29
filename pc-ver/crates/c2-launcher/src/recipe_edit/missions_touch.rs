@@ -316,7 +316,6 @@ fn editor(
         weapons: &o.names.weapons,
         starts: &starts,
         exits: &exits,
-        restrictions: o.restrictions,
     };
     mission_kind::start_ui(ui, k, m, &lists, &mut phone_pick);
     mission_kind::dinos_ui(ui, k, m, &lists, &mut phone_pick);
@@ -596,7 +595,6 @@ mod tests {
             ids: &ids,
             spawns: &spawns,
             extractions: &[],
-            restrictions: &[],
             groups: &[],
             game: &BuiltGame::default(),
         };
@@ -723,7 +721,6 @@ mod tests {
             ids: &ids,
             spawns: &[],
             extractions: &[],
-            restrictions: &[],
             groups: &[],
             game: &c2_mods::map_group::BuiltGame::default(),
         };

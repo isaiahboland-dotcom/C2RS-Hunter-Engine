@@ -17,7 +17,6 @@ use c2_mods::mission::kind::{
     Boss, Defend, Dino, Horde, Kind, Pool, Roster, Shape, Trophy, WeaponLimit,
 };
 use c2_mods::mission::Mission;
-use c2_mods::weapon_rules::{allows_tranq, WeaponRule};
 use c2_mods::world::Marker;
 use eframe::egui::{self, RichText};
 
@@ -33,14 +32,12 @@ pub(super) type Pick<'a> =
     dyn FnMut(&mut egui::Ui, String, &mut Vec<String>, &[String], &str) -> bool + 'a;
 
 /// What the forms offer a mission: the animals its area leaves, the area's
-/// start points (ids) and exit points, the game's weapons and the recipe's
-/// restrictions on them.
+/// start points (ids) and exit points, and the game's weapons.
 pub(super) struct Lists<'a> {
     pub animals: &'a [String],
     pub weapons: &'a [String],
     pub starts: &'a [String],
     pub exits: &'a [Marker],
-    pub restrictions: &'a [WeaponRule],
 }
 
 /// The middle of the map, the default of a new cell.
@@ -469,7 +466,7 @@ pub(super) fn weapons_ui(
             prune_limits(m);
         }
         for name in m.weapons.clone() {
-            limit_row(ui, m, &name, allows_tranq(lists.restrictions, &name));
+            limit_row(ui, m, &name);
         }
         if m.weapons.is_empty() {
             ui.label(RichText::new(tr(Key::MissionEditorWeaponsHint)).color(theme::dim()));
@@ -477,14 +474,14 @@ pub(super) fn weapons_ui(
     });
 }
 
-/// The value stored for a tranquilizer answer: none when it is the weapon's
-/// own, so the mission goes on following the weapon.
-pub(super) fn tranq_value(on: bool, own: bool) -> Option<bool> {
-    (on != own).then_some(on)
+/// The value stored for a tranquilizer answer: none for no, which an unset
+/// weapon already means.
+pub(super) fn tranq_value(on: bool) -> Option<bool> {
+    on.then_some(true)
 }
 
 /// One weapon's limit row: rounds (a checkbox and a count) and tranquilizers.
-fn limit_row(ui: &mut egui::Ui, m: &mut Mission, name: &str, own_tranq: bool) {
+fn limit_row(ui: &mut egui::Ui, m: &mut Mission, name: &str) {
     let idx = limit_index(m, name);
     let mut lim = idx
         .map(|i| m.weapon_limits[i].clone())
@@ -508,13 +505,13 @@ fn limit_row(ui: &mut egui::Ui, m: &mut Mission, name: &str, own_tranq: bool) {
         }
         ui.label(tr(Key::MissionEditorTranqEnabled))
             .on_hover_text(tr(Key::MissionEditorTranqTip));
-        let now = lim.tranq.unwrap_or(own_tranq);
+        let now = lim.tranq == Some(true);
         for (on, text) in [
             (true, tr(Key::MissionEditorYes)),
             (false, tr(Key::MissionEditorNo)),
         ] {
             if ui.radio(now == on, text).clicked() && now != on {
-                lim.tranq = tranq_value(on, own_tranq);
+                lim.tranq = tranq_value(on);
             }
         }
     });

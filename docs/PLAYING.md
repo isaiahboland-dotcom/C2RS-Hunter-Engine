@@ -621,6 +621,7 @@ there.
 
 Tranquilizers: the mission decides, gun by gun, on every platform; your own tranquilizer option does not matter
 there and is not changed. A gun the briefing marks **Tranq on** fires only darts and **Tranq off** only lethal rounds.
+A mission fires darts only from the guns it sets to fire them.
 With multi ammo on and set to Half tranq, a gun with darts shows **Half tranq**: half its rounds are darts, and you
 swap them as in a hunt. An animal you tranquilize does not count toward the kills a trophy mission asks for.
 

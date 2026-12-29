@@ -391,25 +391,6 @@ fn a_missions_hunt_keeps_multi_ammo_but_not_the_players_tranquilizer() {
     }
 }
 
-#[test]
-fn a_guns_own_dart_setting_is_read_for_the_briefing() {
-    let mut mem = c2_vfs::MemBackend::new();
-    mem.insert(
-        "HUNTDAT/_RES.TXT",
-        b"weapons {\n{\n name = 'Pistol'\n shots = 8\n}\n{\n name = 'Rifle'\n c2rs_allow_tranq = 0\n}\n}\ncharacters {\n}\n"
-            .to_vec(),
-    );
-    let mut vfs = c2_vfs::Vfs::new();
-    vfs.push("game", Box::new(mem));
-    let rules = install::Rules::load(&vfs).expect("rules");
-    let facts = |k| {
-        let f = rules.gun_facts(k);
-        (f.rounds, f.tranq)
-    };
-    assert_eq!(facts(0), (8, true));
-    assert!(!facts(1).1);
-}
-
 /// A mission with several dinosaurs, guns, points and rules.
 const FULL: &str = "area area1\n\
     mission e1\ntitle Old rivals\nanimal Dodo\nanimal Raptor\nweapon Pistol\nweapon Rifle\n\

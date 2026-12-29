@@ -18,21 +18,10 @@ use crate::game::MissionPlan;
 use crate::text::{tr, trf, Key};
 
 /// What a gun of the catalog has of its own, as the platform read it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct GunFacts {
     /// Rounds of a full load (0: not known).
     pub rounds: i32,
-    /// `c2rs_allow_tranq`: may fire darts.
-    pub tranq: bool,
-}
-
-impl Default for GunFacts {
-    fn default() -> Self {
-        Self {
-            rounds: 0,
-            tranq: true,
-        }
-    }
 }
 
 /// How a gun of the mission fires.
@@ -233,8 +222,7 @@ pub fn shows(missions: &Missions, i: usize, cat: &Catalog, extra: &[Extra]) -> V
 }
 
 /// The rounds and tranquilizer setting gun `name` starts with: what
-/// `Hunt::start_mission` gives it. The mission's setting counts, else the
-/// gun's own; `half`: multi ammo splits the loads that have darts.
+/// `Hunt::start_mission` gives it. Only the mission's setting arms darts; `half`: multi ammo splits the loads that have darts.
 fn gun(
     plan: &MissionPlan,
     item: usize,
@@ -244,7 +232,7 @@ fn gun(
     half: bool,
 ) -> Gun {
     let limit = plan.limit_for(name);
-    let tranq = match limit.and_then(|l| l.tranq).unwrap_or(own.tranq) {
+    let tranq = match limit.and_then(|l| l.tranq) == Some(true) {
         false => Tranq::Off,
         true if half => Tranq::Half,
         true => Tranq::On,

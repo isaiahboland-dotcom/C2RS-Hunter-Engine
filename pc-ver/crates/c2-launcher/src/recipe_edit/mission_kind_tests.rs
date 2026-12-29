@@ -178,7 +178,6 @@ fn draw_all(m: &mut Mission, kind: Kind) -> Mission {
         weapons: &weapons,
         starts: &entries,
         exits: &exits,
-        restrictions: &[],
     };
     let before = m.clone();
     let mut pick = |_: &mut egui::Ui, _: String, _: &mut Vec<String>, _: &[String], _: &str| false;
@@ -254,9 +253,7 @@ fn a_new_horde_draws_its_defaults_without_being_written_until_changed() {
 }
 
 #[test]
-fn a_tranquilizer_answer_that_is_the_weapons_own_is_not_stored() {
-    assert_eq!(tranq_value(true, true), None);
-    assert_eq!(tranq_value(false, true), Some(false));
-    assert_eq!(tranq_value(false, false), None);
-    assert_eq!(tranq_value(true, false), Some(true));
+fn a_tranquilizer_answer_of_no_is_not_stored() {
+    assert_eq!(tranq_value(true), Some(true));
+    assert_eq!(tranq_value(false), None);
 }

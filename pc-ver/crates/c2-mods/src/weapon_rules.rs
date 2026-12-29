@@ -25,23 +25,6 @@ fn set(block: &mut Block, key: &str, enabled: bool) {
     }
 }
 
-/// Whether `weapon` may fire tranquilizer darts when nothing else says:
-/// the recipe's restriction on it, else yes. A rule for `Name #1` is the
-/// first weapon of that name, as `Name` is.
-pub fn allows_tranq(rules: &[WeaponRule], weapon: &str) -> bool {
-    let weapon = weapon.trim();
-    rules
-        .iter()
-        .filter(|r| {
-            let name = r.name.trim();
-            let name = name.strip_suffix("#1").map_or(name, str::trim_end);
-            name.eq_ignore_ascii_case(weapon)
-        })
-        .filter_map(|r| r.allow_tranq)
-        .next_back()
-        .unwrap_or(true)
-}
-
 pub fn push(vfs: &mut Vfs, rules: &[WeaponRule]) -> Result<(), ModError> {
     if rules.is_empty() {
         return Ok(());
@@ -165,17 +148,5 @@ mod tests {
             r.settings.weapon_restrictions
         );
         assert_eq!(back.settings.weapon_restrictions[0].name, "Revolver #2");
-    }
-
-    #[test]
-    fn a_weapon_may_fire_darts_unless_a_restriction_says_not() {
-        let rules = [WeaponRule {
-            name: "Revolver #1".into(),
-            allow_tranq: Some(false),
-            allow_trophy: None,
-        }];
-        assert!(!allows_tranq(&rules, "revolver"));
-        assert!(allows_tranq(&rules, "Rifle"));
-        assert!(allows_tranq(&[], "Revolver"));
     }
 }

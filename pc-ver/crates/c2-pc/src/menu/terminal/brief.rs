@@ -264,10 +264,7 @@ impl Menu {
             let arm = v.map[Tab::Arms.index()]
                 .get(k)
                 .and_then(|&ci| self.specimens.arms.get(ci));
-            arm.map_or(GunFacts::default(), |a| GunFacts {
-                rounds: a.rounds,
-                tranq: a.tranq,
-            })
+            arm.map_or(GunFacts::default(), |a| GunFacts { rounds: a.rounds })
         })
     }
 

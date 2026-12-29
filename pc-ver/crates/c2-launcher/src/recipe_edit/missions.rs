@@ -20,7 +20,6 @@ use c2_mods::map_group::{animals_on, BuiltGame, MapGroup};
 use c2_mods::mission::{Kill, Mission};
 use c2_mods::recipe::Recipe;
 use c2_mods::validate::Names;
-use c2_mods::weapon_rules::WeaponRule;
 use c2_mods::world::{Marker, World};
 use eframe::egui::{self, RichText};
 
@@ -220,8 +219,6 @@ pub(super) struct Offer<'a> {
     pub(super) ids: &'a [String],
     pub(super) spawns: &'a [Marker],
     pub(super) extractions: &'a [Marker],
-    /// The recipe's restrictions on weapons (their own tranquilizer setting).
-    pub(super) restrictions: &'a [WeaponRule],
     /// The recipe's Worlds: they decide which animals a map allows.
     pub(super) groups: &'a [MapGroup],
     /// The built game the Worlds are resolved against.
@@ -312,7 +309,6 @@ fn mission_ui(
         weapons: &o.names.weapons,
         starts: &starts,
         exits: &exits,
-        restrictions: o.restrictions,
     };
     mission_kind::start_ui(ui, k, m, &lists, &mut names_pick);
     mission_kind::dinos_ui(ui, k, m, &lists, &mut names_pick);
@@ -471,7 +467,6 @@ impl Extras {
             ids: &ids,
             spawns: &spawns,
             extractions: &extractions,
-            restrictions: &r.settings.weapon_restrictions.clone(),
         };
         if crate::touch::phone() {
             // The touch form: cards and stacked fields (`missions_touch`).
@@ -660,7 +655,6 @@ mod tests {
             ids: &ids,
             spawns: &w.spawns.clone(),
             extractions: &w.extractions.clone(),
-            restrictions: &[],
             groups: &[],
             game: &BuiltGame::default(),
         };

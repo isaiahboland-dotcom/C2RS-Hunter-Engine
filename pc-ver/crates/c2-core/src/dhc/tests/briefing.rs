@@ -28,10 +28,10 @@ fn cat() -> Catalog {
     }
 }
 
-/// The Shotgun holds 8 and fires darts, the Rifle 5 and does not.
+/// The Shotgun holds 8, the Rifle 5.
 fn facts(k: usize) -> GunFacts {
-    [(8, true), (5, false)]
-        .map(|(rounds, tranq)| GunFacts { rounds, tranq })
+    [8, 5]
+        .map(|rounds| GunFacts { rounds })
         .get(k)
         .copied()
         .unwrap_or_default()
@@ -165,10 +165,11 @@ fn tranq(lines: &str, half: bool) -> Vec<Tranq> {
 #[test]
 fn a_gun_fires_darts_when_the_mission_or_else_the_gun_says_so() {
     use Tranq::*;
-    assert_eq!(tranq("", false), [On, Off]);
-    assert_eq!(tranq("tranq on Rifle\n", false), [On, On]);
+    assert_eq!(tranq("", false), [Off, Off]);
+    assert_eq!(tranq("", true), [Off, Off]);
+    assert_eq!(tranq("tranq on Rifle\n", false), [Off, On]);
     assert_eq!(tranq("tranq off Shotgun\n", false), [Off, Off]);
-    assert_eq!(tranq("tranq on Rifle\n", true), [Half, Half]);
+    assert_eq!(tranq("tranq on Rifle\n", true), [Off, Half]);
     assert_eq!(tranq("tranq off Shotgun\n", true), [Off, Off]);
 }
 
