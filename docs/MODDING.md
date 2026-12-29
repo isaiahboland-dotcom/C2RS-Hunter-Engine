@@ -1608,7 +1608,7 @@ These keys apply to every kind, in the mission's own table (`[[settings.world.mi
   set. The roster does not filter wave animals or pins.
 - `weapon_limits = [{ name = "...", ammo = 1..9999, tranq = true | false }]`: sets
   the weapon's total rounds at the start, keeping any chambered round; the spare
-  magazine is emptied. `tranq` sets whether it may fire darts in the mission; unset, the weapon's own setting applies. A `name` that is not one of
+  magazine is emptied. `tranq` sets whether it fires darts in the mission, whatever the hunter's own tranquilizer option: `true` darts (half of the rounds with multi ammo's Half tranq), `false` lethal rounds. Unset, the weapon's own setting applies, and that is darts unless a weapon restriction bars them. A tranquilized animal does not count toward `kills`, so give a trophy mission a gun with `tranq = false`. A `name` that is not one of
   the mission's `weapons` is ignored with a warning, and a limit on a weapon the
   hunter does not carry is skipped.
 - `zone = { at = [x, z], radius = 1..64, hold = 0..600 }`: an exit point with its own size and hold time.

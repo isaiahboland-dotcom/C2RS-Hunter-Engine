@@ -107,7 +107,7 @@ Keys shared by every kind, in the mission's own table:
 | `start_at` | `[x, z]`, the hunter's cell | the first entry |
 | `dinos` | `[{ at = [x, z], species = "..." }]`, pinned at the centre of the cell | none |
 | `ambients` | `true` or `false` (`false` removes the ambient animals) | the roster decides |
-| `weapon_limits` | `[{ name = "...", ammo = 1 to 9999, tranq = true or false }]` | the game's own rounds and dart setting |
+| `weapon_limits` | `[{ name = "...", ammo = 1 to 9999, tranq = true or false }]` | the game's own rounds; darts, unless a weapon restriction bars them |
 | `roster` | `{ whitelist = [...] }` or `{ blacklist = [...] }`; the whitelist wins when both are set | no filter: the map's own wildlife |
 | `zone` | `{ at = [x, z], radius = 1 to 64, hold = 0 to 600 }` (radius in cells, default 6; hold in seconds, default 0) | no zone; the `exits` are the exit points |
 

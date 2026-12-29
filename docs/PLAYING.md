@@ -616,9 +616,10 @@ there.
 - **Wii U:** the TV and the GamePad show the same page, and the GamePad's buttons answer to touch. The map
   appears a moment after the page opens.
 
-Tranquilizers: a gun fires them only if the mission allows it *and* your own tranquilizer option is on. The
-briefing says when only your option is missing. The Wii U plays missions without tranquilizers. An animal you
-tranquilize does not count toward the mission's kills.
+Tranquilizers: the mission decides, gun by gun, on every platform; your own tranquilizer option does not matter
+there and is not changed. A gun the briefing marks **Tranq on** fires only darts and **Tranq off** only lethal rounds.
+With multi ammo on and set to Half tranq, a gun with darts shows **Half tranq**: half its rounds are darts, and you
+swap them as in a hunt. An animal you tranquilize does not count toward the kills a trophy mission asks for.
 
 A mission begins at one of its start points. To complete it, make the kills it asks for, then walk to one of its exit points (some missions are won by the clock, a kill count or by holding an area instead). Dying or running out of
 time fails it, and so does leaving early unless the mission allows it. You can try again as often as you like.
