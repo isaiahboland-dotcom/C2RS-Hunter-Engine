@@ -1,8 +1,8 @@
 # 3DS port
 
-> Status: nearly complete. The whole game in one pack, a touch menu, hunts
-> with sound, saves, add-on and standalone packs. Bugs mostly show up with
-> many add-ons in one pack; the Old 3DS performance pass is still to come.
+> Status: complete. The whole game in one pack, a touch menu, hunts with
+> sound, saves, add-on and standalone packs. Bugs mostly show up with many
+> add-ons in one pack.
 
 ## What you need
 - devkitPro with devkitARM, libctru and citro3d (`$DEVKITPRO=/opt/devkitpro`;
@@ -40,7 +40,7 @@ cargo 3ds build --release -p c2-3ds
 #    -> target/armv6k-nintendo-3ds/release/c2-3ds.3dsx
 ```
 3. On the SD card: `c2-3ds.3dsx` in `/3ds/`, the pack in `/3ds/c2rs/`
-   (any name ending `.c2pk`; the first one alphabetically is used).
+   (any name ending `.c2pk`; with two or more, the app asks which to play).
 4. Start it from the Homebrew Launcher. To send just the app over Wi-Fi:
    press Y in the Homebrew Launcher, then `3dslink target/.../c2-3ds.3dsx`.
 
@@ -526,5 +526,5 @@ event plays what, and at what left/right level, is `c2_core::sound`, shared
 with the PC. 16 voices as the original, plus two channels to crossfade the
 ambience and one for the ship's engine.
 
-## Not yet (M7)
-Stereo 3D, an Old 3DS performance pass.
+## Not included
+Stereo 3D.

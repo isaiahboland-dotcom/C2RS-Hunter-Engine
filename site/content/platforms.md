@@ -11,6 +11,11 @@ your Carnivores&nbsp;2 folder and check that **Play** works on PC.
 Then press **Build** on the instance and pick a platform. The launcher packages the same game,
 with the same mods, for that device.
 
+The 3DS and Wii U apps are not in the release downloads. Build them first and point the launcher's
+tools folder at them; the
+[README quick starts](https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine#get-started-on-3ds-or-wii-u)
+show how, with or without the launcher.
+
 <nav class="platform-jump" aria-label="On this page">
   <a href="#android">Android</a>
   <a href="#nintendo-3ds">Nintendo 3DS</a>
@@ -38,7 +43,7 @@ Full guide: [Android](https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine/
 
 ## Nintendo 3DS
 
-**Status:** playable homebrew for the Old and New 3DS, with MEE mods, touch menus, saves and a
+**Status:** complete homebrew port for the Old and New 3DS, with MEE mods, touch menus, saves and a
 trophy room. You need a 3DS that can run homebrew.
 
 1. Press **Build** > **3DS**. The launcher writes the app and a game pack made from your own files.
@@ -56,7 +61,7 @@ Full guide: [Nintendo 3DS](https://github.com/isaiahboland-dotcom/C2RS-Hunter-En
 GamePad, all five maps and the GamePad map. It runs on real hardware under Aroma, and in Cemu.
 
 1. Press **Build** > **Wii U**. The launcher writes a `.wuhb` app with your game.
-2. Copy it to the SD card's `wiiu/apps/` folder, or use **Connect to PC** (X twice on the title
+2. Copy the whole `wiiu/apps/<name>/` folder it writes to the SD card's `wiiu/apps/`, or use **Connect to PC** (X twice on the title
    screen) with sending games over your network turned on.
 
 Each game can be installed as its own Wii U Menu entry.

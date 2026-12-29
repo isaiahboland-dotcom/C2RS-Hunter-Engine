@@ -59,8 +59,8 @@ current completion status.
   byte order does not by itself guarantee correct GPU byte order. The `C2PK`
   index uses 32-bit offsets, so pack-size limits also need verification.
 - The Rust/WUT boot probe has been built with the devkitPro Docker image and
-  its message was confirmed in Cemu. Real hardware and HOME exit are still
-  unverified. See [the Wii U gameplan](../wiiu-ver/gameplan.md) and
+  its message was confirmed in Cemu. A playable hunt has since been confirmed on
+  real hardware under Aroma. See [the Wii U gameplan](../wiiu-ver/gameplan.md) and
   [local investigation archive information](../wiiu-ver/README.md#local-archives-and-captures).
 
 ## Toolchain and platform research

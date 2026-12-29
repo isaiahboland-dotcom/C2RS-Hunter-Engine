@@ -21,6 +21,8 @@ Point the launcher at your own Carnivores 2 or Ice Age folder, or use a standalo
 
 **v0.11.0:** [Download Windows ZIP or Linux TAR](https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine/releases/latest) · [Release notes](docs/releases/v0.11.0.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md)
 
+**Homebrew:** [3DS quick start](#3ds-quick-start) · [Wii U quick start](#wii-u-quick-start)
+
 **Also:** [Project site and recipe directory](https://isaiahboland-dotcom.github.io/C2RS-Hunter-Engine/) · [Previous release notes (v0.10.1)](docs/releases/v0.10.1.md)
 
 ---
@@ -40,6 +42,62 @@ If a hunt cannot start, the game reports why instead of closing.
 The download contains no game or mod files. Installation details, the launcher, the command line, controls and PC options are in [Playing on PC](docs/PLAYING.md). Windows specifics are in [Windows builds](docs/WINDOWS.md).
 
 To build from source, install stable Rust and run `cargo run --release -p c2-launcher --bin c2-launcher` from `pc-ver/`. Linux needs the ALSA and udev development packages; see [Playing on PC](docs/PLAYING.md#build-from-source).
+
+---
+
+## Get started on 3DS or Wii U
+
+You do not need the PC launcher or the section above: each console has its own route from a game folder to the SD card. Releases do **not** include the 3DS or Wii U app, so you build it from this repository. The commands below are for Linux.
+
+For both you need a clone of this repository, [Rust](https://rustup.rs/) and a game folder that contains `HUNTDAT/` (your own Carnivores 2, or a standalone full-conversion mod).
+
+### 3DS quick start
+
+1. Install [devkitPro](https://devkitpro.org/wiki/Getting_Started) with devkitARM, libctru and citro3d, plus `libclang` and `cargo-3ds` (`cargo install cargo-3ds`). The nightly Rust version is selected by `3ds-ver/rust-toolchain.toml`; it needs the `rust-src` component.
+2. From `3ds-ver/`, turn your game into a pack, then build the app:
+
+   ```sh
+   cargo run --release -p c2-cook -- --game "PATH/TO/Carnivores 2" --target o3ds --out c2rs.c2pk
+
+   export DEVKITPRO=/opt/devkitpro DEVKITARM=/opt/devkitpro/devkitARM
+   cargo 3ds build --release -p c2-3ds
+   ```
+
+3. Copy to the SD card:
+   - `3ds-ver/target/armv6k-nintendo-3ds/release/c2-3ds.3dsx` to `/3ds/`
+   - `3ds-ver/c2rs.c2pk` to `/3ds/c2rs/`
+4. Start it from the Homebrew Launcher.
+
+Sound needs `/3ds/dspfirm.cdc` on the card; if it is missing, run the **DSP1** homebrew app once. An `o3ds` pack runs on every model. Add-ons, New 3DS packs, controls and the `.cia` installer are in [3DS](docs/3DS.md).
+
+### Wii U quick start
+
+For a Wii U running Aroma, or Cemu. The packaging step also needs the ALSA and udev development packages.
+
+1. Install Docker, the nightly toolchain (`rustup toolchain install nightly --component rust-src`) and the third-party tools listed in [wiiu-ver/tools](wiiu-ver/tools/README.md). For a Wii U Menu entry you also need `wuhbtool` (devkitPro `wut-tools`).
+2. From the repository root, build the app and the cooker:
+
+   ```sh
+   cargo +nightly build --release \
+     --manifest-path wiiu-ver/perf-probe/Cargo.toml \
+     --target wiiu-ver/perf-probe/powerpc-wiiu.json \
+     -Z json-target-spec -Z build-std=core,alloc,compiler_builtins
+   docker run --rm --user "$(id -u):$(id -g)" \
+     -v "$(pwd)/wiiu-ver/perf-probe:/src" -w /src devkitpro/devkitppc \
+     sh -c '/opt/devkitpro/devkitPPC/bin/powerpc-eabi-objcopy --remove-section .note.GNU-stack target/powerpc-wiiu/release/libc2_wiiu_terrain_probe.a target/wiiu-terrain.a && /opt/devkitpro/portlibs/wiiu/bin/powerpc-eabi-cmake -S . -B build && cmake --build build'
+   cargo build --release --manifest-path 3ds-ver/Cargo.toml -p c2-cook
+   ```
+
+3. Package your game. `--sd` is the SD card, or a folder to copy onto it:
+
+   ```sh
+   cargo run --release --manifest-path pc-ver/Cargo.toml -p c2-launcher --bin c2-wiiu-builder -- \
+     --install carnivores2 --title "Carnivores 2" --sd SD -- --game "PATH/TO/Carnivores 2"
+   ```
+
+4. Copy the whole `SD/wiiu/apps/carnivores2/` folder to `wiiu/apps/` on the card and start it from the Wii U Menu. Without `wuhbtool`, add `--rpx` before the lone `--` and start it from the Homebrew Launcher.
+
+Controls are in [Wii U](docs/WIIU.md#controls-and-debug-overlay); add-ons and the other build options in the [Wii U build notes](wiiu-ver/perf-probe/README.md#build-and-install).
 
 ---
 
@@ -111,7 +169,7 @@ This page describes the current `main` branch. Some of it is newer than v0.11.0 
   </tr>
   <tr>
     <td width="40%"><img src="assets/platform-comparison/3ds.png" alt="Carnivores 2 Rust rewrite gameplay on Nintendo 3DS" width="100%"></td>
-    <td><b>Nintendo 3DS (homebrew)</b><br><i>Playable, with MEE mod support</i><br><br>Full hunts, touch menus, bottom-screen map, sound, saves, trophy room, add-on and standalone packs, <code>.cia</code> installs. Tested on real 3DS and 2DS hardware. Expect 30 fps or more depending on mods, with vanilla closer to 50 fps on the Old 3DS.<br><b>Limits:</b><ul><li>Dinosaurs: 3 per hunt</li><li>Guns: 3 per hunt</li><li>Maps: limited by memory per area</li><li>Menus: paged grids</li></ul></td>
+    <td><b>Nintendo 3DS (homebrew)</b><br><i>Complete, with MEE mod support</i><br><br>Full hunts, touch menus, bottom-screen map, sound, saves, trophy room, add-on and standalone packs, <code>.cia</code> installs. Tested on real 3DS and 2DS hardware. Expect 30 fps or more depending on mods, with vanilla closer to 50 fps on the Old 3DS.<br><b>Limits:</b><ul><li>Dinosaurs: 3 per hunt</li><li>Guns: 3 per hunt</li><li>Maps: limited by memory per area</li><li>Menus: paged grids</li></ul></td>
   </tr>
   <tr>
     <td width="40%"><img src="assets/platform-comparison/wiiu.png" alt="Carnivores 2 Rust rewrite gameplay on Wii U" width="100%"></td>
@@ -169,17 +227,16 @@ Recipe steps, verification (`c2-pc recipe verify`) and how to make your own are 
 
 ### Nintendo 3DS
 
-Homebrew for the Old and New 3DS, built from your own files. Build steps, the menu, controls and the `.cia` installer are in [3DS](docs/3DS.md). Two optional settings on the title screen help with handheld play:
+Homebrew for the Old and New 3DS, built from your own files. See the [3DS quick start](#3ds-quick-start); the menu, controls and the `.cia` installer are in [3DS](docs/3DS.md). Two optional entries under **Settings** help with handheld play:
 
 - **3DS friendly:** animals notice and chase you from 60% of the original distance (within 42 cells), so a far-off animal is not a few pixels to snipe. Off by default.
 - **Dinosaur run speed:** a slider from 50% to 100% that slows every species equally. 100% is the original speed.
 
-With both at their defaults, the hunt plays as the original does at the mobile view range (76 cells). The New 3DS draws all of it; the Old 3DS draws 56 cells.
+With both at their defaults, the hunt plays as the original does at the mobile view range (76 cells). A pack cooked for `n3ds` draws all of it on a New 3DS; an `o3ds` pack draws 56 cells.
 
 ### Wii U
 
-Runs in Cemu and on real hardware under Aroma. Build steps are in
-[`wiiu-ver/perf-probe/README.md`](wiiu-ver/perf-probe/README.md#build-and-install).
+Runs in Cemu and on real hardware under Aroma. See the [Wii U quick start](#wii-u-quick-start).
 Controls, the debug overlay and v-sync: [Wii U](docs/WIIU.md#controls-and-debug-overlay).
 
 ### Android and PC VR

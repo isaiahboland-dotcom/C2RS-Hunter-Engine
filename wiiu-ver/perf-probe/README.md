@@ -116,8 +116,8 @@ logging** on in Settings (default off). Turn it on before following any step bel
 Run `build/c2-wiiu-perf-probe.rpx` in Cemu. Game data is not bundled: the app
 reads an install, a game cooked by `c2-cook --target wiiu` into
 `wiiu/apps/<name>/` (`FILES.TXT`, `INFO.TXT`, the `HUNTDAT` tree). A `.wuhb`
-names its folder in `/vol/content/install.txt`; an `.rpx` reads
-`wiiu/apps/carnivores-probe/`. `c2-wiiu-builder --install` (see the main
+names its folder in `/vol/content/install.txt`; an `.rpx` reads the folder
+it is started from under `wiiu/apps/`. `c2-wiiu-builder --install` (see the main
 README) cooks the game and packages its `.wuhb` with art from the game's menu
 picture. Any game c2-cook takes works: the base game, the Modder's Edition
 with add-ons, standalones (Triassic, Mandibles). `C2_AUTOHUNT=ON` (CMake)
@@ -780,7 +780,7 @@ Everything after `--` goes to `c2-cook` (`--game`, `--overlay`, `--mods`, `--rec
 `--accept-overlay`, `--balance`). With `--recipe`, `--game` must be the recipe's base game unless
 `--accept-base` is given, and a pinned overlay must match unless `--accept-overlay ID` is given for the
 folder named with `--mods ID=FOLDER`.
-Add `--rpx` for a Homebrew Launcher build instead of a `.wuhb` (it reads `wiiu/apps/carnivores-probe/`).
+Add `--rpx` for a Homebrew Launcher build instead of a `.wuhb` (it is written into the same folder).
 To run it in Cemu, cook into Cemu's SD card (`c2-cook --target wiiu --out
 ~/.local/share/Cemu/sdcard/wiiu/apps/carnivores-probe ...`) and start the `.rpx`. Hardware frame-time
 captures and session results are kept locally in the ignored `wiiu-ver/perf-probe/hardware-logs/` directory.

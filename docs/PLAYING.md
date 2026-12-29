@@ -3,8 +3,8 @@
 This guide covers installing the PC build, the launcher, the command line, controls and the
 optional PC settings. For the project overview, see the [README](../README.md).
 
-You need your own Carnivores 2 install: the folder that contains `HUNTDAT/`. The bundles and
-the source tree contain no game or mod files.
+You need a game folder that contains `HUNTDAT/`: your own Carnivores 2 or Ice Age, or a standalone
+full-conversion mod. The bundles and the source tree contain no game or mod files.
 
 ## Install
 
