@@ -293,17 +293,17 @@ impl Launcher {
         let Some(out) = self.cfg.wiiu.out.clone() else {
             return hard(NO_SD);
         };
-        let wuhbtool = if self.cfg.wiiu.format == crate::config::WiiUFormat::Wuhb {
-            match find_tool(crate::wiiu::WUHB_TOOL, tools.as_deref()) {
-                Some(tool) => Some(tool),
-                None => return hard(
-                    "WUHB output needs wuhbtool from devkitPro wut-tools (install it or set the tools folder in Settings).",
-                ),
-            }
-        } else {
-            None
-        };
         let mut steps = Vec::new();
+        let wuhb = self.cfg.wiiu.format == crate::config::WiiUFormat::Wuhb;
+        let wuhbtool = wuhb
+            .then(|| find_tool(crate::wiiu::WUHB_TOOL, tools.as_deref()))
+            .flatten();
+        if wuhb && wuhbtool.is_none() {
+            steps.push(Step::Task(Box::new(|job| {
+                job.log(crate::wiiu::RPX_INSTEAD);
+                Ok(())
+            })));
+        }
         if let Some(r) = self.active_recipe().filter(|_| self.cfg.wiiu.addons) {
             let games = self.recipe_game_with_overlays(r);
             if games.is_empty() {

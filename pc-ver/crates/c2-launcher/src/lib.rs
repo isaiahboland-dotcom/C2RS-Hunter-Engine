@@ -425,7 +425,11 @@ pub fn wiiu_cli(args: &[String]) -> Result<std::path::PathBuf, String> {
     let wuhbtool = if own.iter().any(|a| a == "--rpx") {
         None
     } else {
-        Some(tool(wiiu::WUHB_TOOL)?)
+        let found = find_tool(wiiu::WUHB_TOOL, tools.as_deref());
+        if found.is_none() {
+            eprintln!("{}", wiiu::RPX_INSTEAD);
+        }
+        found
     };
     let art = get("--art-from")
         .map(PathBuf::from)

@@ -19,6 +19,10 @@ use crate::jobs::Step;
 /// The Wii U app as the Wii U build makes it (`wiiu-ver/perf-probe`).
 pub const APP: &str = "c2-wiiu-perf-probe.rpx";
 pub const WUHB_TOOL: &str = "wuhbtool";
+/// Said when a WUHB is wanted and [`WUHB_TOOL`] is not found.
+pub const RPX_INSTEAD: &str = "wuhbtool not found: making an .rpx, which starts from the Homebrew \
+     Launcher. For a Wii U Menu entry (.wuhb), install devkitPro wut-tools or put wuhbtool in the \
+     tools folder.";
 
 /// One game for the Wii U.
 pub struct Install<'a> {

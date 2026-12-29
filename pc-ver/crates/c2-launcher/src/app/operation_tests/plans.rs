@@ -88,6 +88,32 @@ fn every_single_build_runs_the_same_steps() {
     }
 }
 
+/// WUHB is the default format; without its packager the build still makes an
+/// install, for the Homebrew Launcher, and says so.
+#[test]
+fn a_wuhb_without_wuhbtool_is_built_as_an_rpx() {
+    if find_tool("wuhbtool", None).is_some() {
+        // Installed on this machine, so it can't be missing here.
+        return;
+    }
+    let t = crate::publish::tests::Temp::new();
+    let mut app = ready(&t);
+    assert_eq!(app.cfg.wiiu.format, crate::config::WiiUFormat::Wuhb);
+    std::fs::remove_file(t.0.join("tools/wuhbtool")).unwrap();
+    let got = ran(&t, &mut app, Launcher::build_wiiu);
+    let last = got.lines().last().unwrap_or_default();
+    assert_eq!(
+        last,
+        "Copied $T/tools/c2-wiiu-perf-probe.rpx -> $T/wiiu-sd/wiiu/apps/r/r.rpx"
+    );
+    assert!(!got.contains("wuhbtool"), "{got}");
+    assert_eq!(app.job.result(), Some(true));
+    let lines = app.job.current().unwrap().lines();
+    assert!(lines.iter().any(|l| l == crate::wiiu::RPX_INSTEAD));
+    // The choice is kept for when the tool is there.
+    assert_eq!(app.cfg.wiiu.format, crate::config::WiiUFormat::Wuhb);
+}
+
 #[test]
 fn the_benchmark_cooks_and_names_the_instance_in_use() {
     let t = crate::publish::tests::Temp::new();

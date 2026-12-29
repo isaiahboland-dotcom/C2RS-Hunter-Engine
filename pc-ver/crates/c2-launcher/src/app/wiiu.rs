@@ -133,7 +133,7 @@ impl Launcher {
                         );
                     }
                     None => {
-                        ui.label(RichText::new("wuhbtool not found (install devkitPro wut-tools or set the tools folder in Settings)").color(theme::red()));
+                        ui.label(RichText::new(crate::wiiu::RPX_INSTEAD).color(theme::red()));
                     }
                 }
                 help(
