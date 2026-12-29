@@ -69,6 +69,8 @@
       <div class="step-visual">
         {%- if s.photo %}
         <img src="{{ page.permalink }}{{ s.photo }}" width="800" height="440" alt="{{ s.title }}" loading="lazy">
+        {%- elif s.visual == "base" and page.extra.base == "standalone" %}
+        <div class="step-diagram mono" aria-hidden="true">📁 Standalone mod/<br>&nbsp;&nbsp;├── 📁 HUNTDAT/ <span class="ok">← inside the folder to pick</span><br>&nbsp;&nbsp;└── …<br><span class="dim"># your own download, never uploaded</span></div>
         {%- elif s.visual == "base" %}
         <div class="step-diagram mono" aria-hidden="true">📁 Carnivores 2/<br>&nbsp;&nbsp;├── 📁 HUNTDAT/ <span class="ok">← this folder</span><br>&nbsp;&nbsp;└── …<br><span class="dim"># your own copy, never uploaded</span></div>
         {%- elif s.visual == "downloads" %}

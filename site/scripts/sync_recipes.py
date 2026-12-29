@@ -35,6 +35,8 @@ BASE_NOTES = {
     "fallen-kings": "the Carnivores Fallen Kings standalone download",
     "jphl": "the JPHL Special Edition standalone download",
     "triassic-mee": "the Triassic MEE standalone download",
+    # Recipes with an empty `base`: the mod folder is the whole game.
+    "standalone": "the standalone full-conversion mod's own game folder",
 }
 
 # Short display names for cards and headings, keyed by recipe file stem (without the
@@ -267,7 +269,7 @@ def parse(file: str, raw: str) -> dict:
             feats.append({"name": name, "note": note, "pc": pc, "wiiu": wiiu, "n3ds": n3ds, "android": android})
     return {
         "stem": stem, "file": file, "raw": raw, "free": free,
-        "name": recipe.get("name", stem), "base": recipe.get("base", "?"),
+        "name": recipe.get("name", stem), "base": recipe.get("base", "?") or "standalone",
         "schema": recipe.get("schema", d.get("schema", "")),
         "components": components, "category": category,
         "counts": {k: sum(1 for c in components if c["kind"] == v)
@@ -276,7 +278,7 @@ def parse(file: str, raw: str) -> dict:
         "file_count": sum(c["files"] for c in components),
         "commands": parse_commands(head, file, stem),
         "links": links,
-        "base_game": base_game(recipe.get("base", "?"), links, recipe.get("name", stem) if not components else ""),
+        "base_game": base_game(recipe.get("base", "?") or "standalone", links, recipe.get("name", stem) if not components else ""),
         "description": describe(head, free),
         "features": feats,
         "hands_tweaked": "hands" in settings,

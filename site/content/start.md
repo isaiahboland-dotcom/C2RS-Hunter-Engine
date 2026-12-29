@@ -1,12 +1,10 @@
 +++
 title = "Get started"
-description = "Install the C2RS launcher on Windows or Linux, point it at your own Carnivores 2 folder and start hunting. Mods and consoles come after."
+description = "Install the C2RS launcher on Windows or Linux, point it at your game folder and start hunting. Mods and consoles come after."
 template = "page.html"
 +++
 
-C2RS is free and open source, but it does not include the game. You need your own copy of
-Carnivores&nbsp;2 (or Ice Age): the folder that contains `HUNTDAT`. Nothing from the game or any mod
-is hosted on this site or in the downloads.
+C2RS is free and open source. Point the launcher at your own Carnivores 2 or Ice Age folder, or use a standalone full-conversion mod made for Carnivores 2, Ice Age, or MEE—such as the tested bases like *Carnivores: Fallen Kings* or *Anachronous*. If you merge multiple mods into a single instance, the launcher detects conflicts between them, applies automated fixes where possible, and flags anything that needs human review. The launcher download itself contains no game or mod files.
 
 ## 1. Download the launcher
 
@@ -30,7 +28,7 @@ the launcher needs the files and the `recipes` folder that come beside it.
 ## 3. Point it at your game
 
 1. Press **+ New** in the **New instance** box, give the instance a name and press **OK**.
-2. On the **Base game** page, press **Choose game folder...** and pick your Carnivores&nbsp;2 folder.
+2. On the **Base game** page, press **Choose game folder...** and pick your game folder: Carnivores&nbsp;2, Ice Age, or a standalone full-conversion mod.
    If you own the Android game instead, **Build from my APK...** builds the base game from your APK.
 3. Press **Save and exit**.
 
@@ -39,7 +37,7 @@ missing or from a different version.
 
 ## 4. Play
 
-Press **Play** on the instance. That's the original game, running on the new engine.
+Press **Play** on the instance. That's your game, running on the new engine.
 
 ---
 

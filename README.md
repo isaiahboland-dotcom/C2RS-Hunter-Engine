@@ -17,7 +17,7 @@
 
 **C2RS-Hunter-Engine** (short name **C2RS**) is an unofficial, fan-made, ground-up Rust rewrite of **Carnivores 2** (Action Forms, 1999), with a mod system that combines community add-ons automatically, and ports to **Android**, the **Nintendo 3DS**, **Wii U** and **PC VR** (early).
 
-You need your own copy of Carnivores 2. This project contains **no game files and no mod files**: only code, documentation and recipes (credits, download links and file hashes).
+Point the launcher at your own Carnivores 2 or Ice Age folder, or use a standalone full-conversion mod made for Carnivores 2, Ice Age, or MEE—such as the tested bases like *Carnivores: Fallen Kings* or *Anachronous*. If you merge multiple mods into a single instance, the launcher detects conflicts between them, applies automated fixes where possible, and flags anything that needs human review. The launcher download itself contains no game or mod files.
 
 **v0.11.0:** [Download Windows ZIP or Linux TAR](https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine/releases/latest) · [Release notes](docs/releases/v0.11.0.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -33,7 +33,7 @@ You need your own copy of Carnivores 2. This project contains **no game files an
    or [Linux (x86-64)](https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine/releases/latest/download/linux.tar).
 2. Extract the **whole archive** into a writable folder and keep its files together.
 3. Open `c2-launcher.exe` (Windows) or run `./c2-launcher` (Linux).
-4. Press **+ New**, name the instance, choose your own game folder on the **Base game** page (the folder that contains `HUNTDAT/`, or a game built from your own Android APK with **Build from my APK...**), press **Save and exit**, then press **Play**.
+4. Press **+ New**, name the instance, choose a game folder on the **Base game** page (the folder that contains `HUNTDAT/`: your own Carnivores 2 or Ice Age, or a standalone full-conversion mod; or a game built from your own Android APK with **Build from my APK...**), press **Save and exit**, then press **Play**.
 
 If a hunt cannot start, the game reports why instead of closing.
 
