@@ -58,9 +58,72 @@ jobs:
             echo "::notice::$TAG already has its archives attached; the bundle and attach jobs are skipped"
           fi
           echo "attached=$attached" >> "$GITHUB_OUTPUT"
-  bundle:
+  consoles:
+    # The 3DS and Wii U apps that go into both archives, built as consoles.yml
+    # builds them (tools/test_release_toolchain.py keeps the pins equal), with
+    # the in-repo multiplayer stubs: this job has no secrets.
     needs: check-inputs
     if: needs.check-inputs.outputs.attached != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DEVKITPRO: /opt/devkitpro
+      DEVKITARM: /opt/devkitpro/devkitARM
+      DEVKITARM_IMAGE: devkitpro/devkitarm@sha256:116afba8df8453961de2936ffab20dd441edf4d682856c1ec8b0e53d7ed0bbf5
+      DEVKITPPC_IMAGE: devkitpro/devkitppc@sha256:04bab308c032848c1ca5a09c02b4aaa4d505efd7996aab05b9a4eb15231b2868
+      # Both apps: the version in 3ds-ver/rust-toolchain.toml.
+      RUSTUP_TOOLCHAIN: nightly-2026-12-18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          persist-credentials: false
+      - name: devkitARM
+        shell: bash
+        run: |
+          # tar, not `docker cp`: the image has a pacman symlink that points
+          # outside /opt/devkitpro, which `docker cp` refuses.
+          docker run --rm --entrypoint tar "$DEVKITARM_IMAGE" -C /opt -cf - devkitpro | sudo tar -C /opt -xf -
+          test -d "$DEVKITPRO/libctru/lib"
+          echo "$DEVKITARM/bin" >> "$GITHUB_PATH"
+          echo "$DEVKITPRO/tools/bin" >> "$GITHUB_PATH"
+      # libclang for ctru-sys's bindgen.
+      - run: sudo apt-get update && sudo apt-get install -y libclang-dev
+      - run: echo "LIBCLANG_PATH=$(dirname "$(ls /usr/lib/llvm-*/lib/libclang.so | sort -V | tail -n 1)")" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable action; nightly selected below
+        with:
+          toolchain: nightly-2026-12-18
+          components: rust-src
+      - run: cargo install cargo-3ds --version 0.1.5 --locked
+      - name: Build c2-3ds.3dsx and c2-3ds.elf
+        working-directory: 3ds-ver
+        run: cargo 3ds build --release -p c2-3ds --locked
+      - name: Build c2-wiiu-perf-probe.rpx
+        shell: bash
+        run: |
+          cargo build --locked --release --manifest-path wiiu-ver/perf-probe/Cargo.toml --target wiiu-ver/perf-probe/powerpc-wiiu.json -Z json-target-spec -Z build-std=core,alloc,compiler_builtins
+          docker run --rm --user "$(id -u):$(id -g)" -v "$(pwd)/wiiu-ver/perf-probe:/src" -w /src "$DEVKITPPC_IMAGE" sh -c '/opt/devkitpro/devkitPPC/bin/powerpc-eabi-objcopy --remove-section .note.GNU-stack target/powerpc-wiiu/release/libc2_wiiu_terrain_probe.a target/wiiu-terrain.a && /opt/devkitpro/portlibs/wiiu/bin/powerpc-eabi-cmake -S . -B build && cmake --build build'
+      - name: Collect the apps and their license notices
+        shell: bash
+        run: |
+          mkdir -p out/consoles
+          cp 3ds-ver/target/armv6k-nintendo-3ds/release/c2-3ds.3dsx 3ds-ver/target/armv6k-nintendo-3ds/release/c2-3ds.elf wiiu-ver/perf-probe/build/c2-wiiu-perf-probe.rpx out/consoles/
+          python3 tools/third_party_notices.py out/consoles/THIRD-PARTY-NOTICES-CONSOLES.txt
+      - name: Only the apps are in them
+        run: python3 -I tools/check_console_apps.py out/consoles
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          # Not named release-*: the attach job takes those.
+          name: console-apps
+          path: out/consoles/*
+          if-no-files-found: error
+  bundle:
+    needs: [check-inputs, consoles]
+    if: needs.check-inputs.outputs.attached != 'true'
+    permissions:
+      # To download the console apps of this run.
+      actions: read
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -118,9 +181,17 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev
       - run: python -m unittest discover -s tools -p test_release_bundle.py
       - run: python -m unittest discover -s tools -p test_third_party_notices.py
+      - run: python -m unittest discover -s tools -p test_check_console_apps.py
+      - name: Download the console apps
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: gh run download "$RUN_ID" --name console-apps --dir out/consoles
       - run: cargo build --locked --release --manifest-path pc-ver/Cargo.toml --target ${{ matrix.target }} -p c2-pc -p c2-launcher -p c2-vr --features c2-pc/lua,c2-pc/multiplayer
       - run: cargo +${{ env.RELEASE_RUST }} build --locked --release --manifest-path 3ds-ver/Cargo.toml --target ${{ matrix.target }} -p c2-cook
-      - run: python tools/release_bundle.py --platform ${{ matrix.platform }} --pc pc-ver/target/${{ matrix.target }}/release --cooker 3ds-ver/target/${{ matrix.target }}/release --output out/bundles
+      - run: python tools/release_bundle.py --platform ${{ matrix.platform }} --pc pc-ver/target/${{ matrix.target }}/release --cooker 3ds-ver/target/${{ matrix.target }}/release --consoles out/consoles --output out/bundles
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-${{ matrix.platform }}

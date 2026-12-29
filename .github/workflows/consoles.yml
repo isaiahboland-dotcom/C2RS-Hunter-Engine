@@ -128,7 +128,8 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y xvfb imagemagick
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable action; nightly selected below
         with:
-          toolchain: nightly
+          # Pinned: the release builds the Wii U app with this one too.
+          toolchain: nightly-2026-12-18
           components: rust-src
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
@@ -136,7 +137,7 @@ jobs:
       # The build in wiiu-ver/perf-probe/README.md, with the image pinned.
       - name: Build c2-wiiu-perf-probe.rpx
         run: |
-          cargo +nightly build --release --manifest-path wiiu-ver/perf-probe/Cargo.toml --target wiiu-ver/perf-probe/powerpc-wiiu.json -Z json-target-spec -Z build-std=core,alloc,compiler_builtins
+          cargo +nightly-2026-12-18 build --locked --release --manifest-path wiiu-ver/perf-probe/Cargo.toml --target wiiu-ver/perf-probe/powerpc-wiiu.json -Z json-target-spec -Z build-std=core,alloc,compiler_builtins
           docker run --rm --user "$(id -u):$(id -g)" -v "$(pwd)/wiiu-ver/perf-probe:/src" -w /src "$DEVKITPPC_IMAGE" sh -c '/opt/devkitpro/devkitPPC/bin/powerpc-eabi-objcopy --remove-section .note.GNU-stack target/powerpc-wiiu/release/libc2_wiiu_terrain_probe.a target/wiiu-terrain.a && /opt/devkitpro/portlibs/wiiu/bin/powerpc-eabi-cmake -S . -B build && cmake --build build'
           test -s wiiu-ver/perf-probe/build/c2-wiiu-perf-probe.rpx
       # Cemu runs inside the Azahar image, which has the Mesa and X libraries it

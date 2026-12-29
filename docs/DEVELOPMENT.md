@@ -374,7 +374,9 @@ The Consoles workflow (`.github/workflows/consoles.yml`) builds the 3DS `.3dsx` 
 `.rpx` and boots each one headless (Xvfb, Mesa software GL): the `.3dsx` in Azahar, the `.rpx`
 in Cemu. With no game data, each app must reach its "No compatible pack found" screen while the
 emulator keeps running and logs no crash. That proves the build links and starts, not that a hunt
-plays. The apps, screenshots and emulator logs are uploaded as artifacts.
+plays. The apps, screenshots and emulator logs are uploaded as artifacts. The release workflow builds the
+apps with the same pinned tools and puts them in the desktop bundles
+([RELEASING.md](RELEASING.md#desktop-bundles)).
 
 Tests named `real_*` in `c2-mods` read game installs under `source/`, which are never in the
 repository, so public CI cannot run them. Without the assets such a test calls

@@ -15,7 +15,7 @@
    [SECURITY-HARDENING.md](SECURITY-HARDENING.md).
 4. Commit the release preparation and push it to `main`; a pull request runs the
    same workflows beforehand, and pushes to other branches run none. Require the
-   CI, Windows and Audit workflows to pass for the exact revision to be tagged.
+   CI, Windows, Audit and Consoles workflows to pass for the exact revision to be tagged.
    Review any untested hardware/runtime paths in the notes. Never include game/mod
    assets, private logs or machine identifiers.
 5. Only then create an annotated `vX.Y.Z` tag on that validated revision, push the
@@ -115,8 +115,19 @@ media (`assets/`), the README, the playing and
 platform guides, the notes for the workspace version (the build fails without
 `docs/releases/vX.Y.Z.md`), third-party license notices generated from the
 lockfiles and a SHA-256 manifest. It never copies `source/`, a whole build directory or private
-recipe instances. Console payloads and third-party tools remain separate;
-[the bundle guide](BUNDLE.md) lists their requirements.
+recipe instances. Third-party console tools (`makerom`, `bannertool`, `wuhbtool`) remain the user's
+own downloads; [the bundle guide](BUNDLE.md) lists what each is for.
+
+**Console apps.** The `consoles` job builds `c2-3ds.3dsx`, `c2-3ds.elf` and `c2-wiiu-perf-probe.rpx` once,
+at the same revision, and both archives carry them beside the launcher. It uses the devkitPro images and
+the nightly Rust that `consoles.yml` boots in the emulators (`tools/test_release_toolchain.py` keeps them
+equal), the lockfiles as committed and the in-repo multiplayer stubs, and has no secrets.
+`tools/check_console_apps.py` refuses any other file, an attached RomFS, an app over its size limit or of
+another version than the workspace, and one holding the marks of a pack, a game file, a picture or a sound.
+It cannot recognise every kind of game file by content; the size limits cover areas and packs.
+`tools/third_party_notices.py` writes `THIRD-PARTY-NOTICES-CONSOLES.txt` in the same job: the crates of both
+apps, and the static libraries with the texts in `tools/licenses/`. When an image or a library changes, check
+those texts against the upstream project.
 
 Before publication, run **Release bundles** manually with the existing tag and
 `attach` disabled. Download both workflow artifacts and validate their enclosed
@@ -137,7 +148,7 @@ the notes and changelog do not repeat it:
    devkitPro or remembered c2rs settings. Use an extraction path containing spaces.
 2. Check the manifest hashes and inspect archive contents for assets/private files.
    On Windows inspect PE imports: no non-system runtime DLL may be missing.
-   On Linux use `ldd` on all six binaries: no `not found`; verify the documented
+   On Linux use `ldd` on all six host programs: no `not found`; verify the documented
    system runtime packages suffice. Graphics/audio drivers must work.
 3. Start the launcher by double-click (Windows) or `./c2-launcher` (Linux), with a
    working directory outside the extracted folder. Confirm bundled recipes appear.
@@ -145,8 +156,10 @@ the notes and changelog do not repeat it:
    Check a wrong base is rejected, then choose the matching base and press Play.
 5. Register/select a hunter, enter a hunt, move/aim/fire, check sound, return to the
    menu and restart. Confirm settings/saves persist and the base is unchanged.
-6. Exercise cooker/builders with separately supplied console applications/tools
-   where advertised; distinguish unavailable optional tools from desktop failures.
+6. With no tools folder set, build a 3DS and a Wii U install with the apps in the
+   archive, first without and then with the optional tools (`.cia`, `.wuhb`).
+   Start each on real hardware (Old 3DS, New 3DS and Wii U), check its name and icon,
+   and play a hunt. The Consoles workflow only boots apps in emulators, without a game.
 
 Automated archive tests and build success do not establish fresh-machine startup
 or playable-hunt acceptance. Do not mark RELEASE-BUNDLES complete without those
@@ -155,11 +168,13 @@ change README GUI installation to recommend the Releases page with `windows.zip`
 and `linux.tar`, their runtime requirements and launch steps; retain manual build
 instructions. Until then retain the current installation recommendation.
 
-To package already-built host tools locally (Windows: use the target-specific
+To package already-built host tools and console apps locally (`CONSOLES` holds the three apps and
+the notices that `python3 tools/third_party_notices.py CONSOLES/THIRD-PARTY-NOTICES-CONSOLES.txt`
+writes with the nightly Rust; Windows: use the target-specific
 release directories and `--platform windows`):
 
 ```sh
 python tools/release_bundle.py --platform linux \
   --pc pc-ver/target/release --cooker 3ds-ver/target/release \
-  --output out/bundles
+  --consoles CONSOLES --output out/bundles
 ```

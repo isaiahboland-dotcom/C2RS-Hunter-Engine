@@ -37,6 +37,21 @@ class ReleaseToolchainTests(unittest.TestCase):
         for name in PINNED:
             self.assertNotIn('+stable', read(name), name)
 
+    def test_the_released_console_apps_are_built_as_the_ones_ci_boots(self):
+        toolchain = (WORKFLOWS.parent.parent / '3ds-ver/rust-toolchain.toml').read_text()
+        nightly, = re.findall(r'^channel = "(nightly-\d{4}-\d{2}-\d{2})"', toolchain, re.M)
+        built = {}
+        for name in ('consoles.yml', 'release-bundles.yml'):
+            text = read(name)
+            # No moving nightly, and the 3DS project's own.
+            self.assertEqual(set(re.findall(r'nightly(?:-\d{4}-\d{2}-\d{2})?(?=\s|$)', re.sub(r'#.*', '', text), re.M)),
+                             {nightly}, name)
+            images = dict(re.findall(r'^\s*(DEVKIT\w+_IMAGE): (\S+@sha256:[0-9a-f]{64})$', text, re.M))
+            self.assertEqual(set(images), {'DEVKITARM_IMAGE', 'DEVKITPPC_IMAGE'}, name)
+            built[name] = (images, re.findall(r'cargo install cargo-3ds .*', text),
+                           re.findall(r'docker run .* sh -c .*', text))
+        self.assertEqual(*built.values())
+
     def test_branches_other_than_main_run_through_a_pull_request(self):
         for name in ('ci.yml', 'windows.yml', 'audit.yml'):
             self.assertIn('on:\n  push:\n    branches: [main]\n  pull_request:\n', read(name), name)

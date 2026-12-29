@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -43,9 +44,14 @@ class BundleTests(unittest.TestCase):
         for name in (*bundle.TOOLS, 'c2-cook'):
             for suffix in ('', '.exe'):
                 (self.pc / (name + suffix)).write_bytes(b'synthetic binary')
+        self.consoles = self.root / 'consoles'
+        self.consoles.mkdir()
+        for name in (*bundle.CONSOLE_APPS, bundle.CONSOLE_NOTICES):
+            (self.consoles / name).write_text(f'synthetic {name}')
+        (self.consoles / 'private.c2pk').write_text('must not distribute')
 
     def pack(self, platform):
-        return bundle.package(self.root, self.pc, self.pc, platform, self.root / 'out',
+        return bundle.package(self.root, self.pc, self.pc, self.consoles, platform, self.root / 'out',
                               b'synthetic notices')
 
     def test_archives_exclude_private_content_and_preserve_executables(self):
@@ -60,12 +66,29 @@ class BundleTests(unittest.TestCase):
                     names = packed.getnames()
                     manifest = json.load(packed.extractfile('manifest.json'))
                     self.assertEqual(packed.getmember('c2-launcher').mode, 0o755)
+                    self.assertEqual(packed.getmember('c2-cook').mode, 0o755)
+                    # Not programs for this computer.
+                    for name in bundle.CONSOLE_APPS:
+                        self.assertEqual(packed.getmember(name).mode, 0o644)
             self.assertEqual(set(manifest['sha256']), set(names) - {'manifest.json'})
             self.assertFalse(any('private' in name or 'source/' in name for name in names))
             self.assertIn('recipes/bases/c2-vanilla.toml', names)
             for name in ('README.md', 'LICENSE', 'docs/PLAYING.md', 'docs/RECIPES.md', NOTES,
-                         'THIRD-PARTY-NOTICES.txt', MANIFEST, PREVIEW):
+                         'THIRD-PARTY-NOTICES.txt', MANIFEST, PREVIEW, 'c2-3ds.3dsx',
+                         'c2-3ds.elf', 'c2-wiiu-perf-probe.rpx', 'THIRD-PARTY-NOTICES-CONSOLES.txt'):
                 self.assertIn(name, names)
+            for name in bundle.CONSOLE_APPS:
+                self.assertEqual(manifest['sha256'][name],
+                                 hashlib.sha256(f'synthetic {name}'.encode()).hexdigest())
+
+    def test_a_missing_console_app_or_its_notices_fail(self):
+        for name in (*bundle.CONSOLE_APPS, bundle.CONSOLE_NOTICES):
+            with self.subTest(name=name):
+                data = (self.consoles / name).read_bytes()
+                (self.consoles / name).unlink()
+                with self.assertRaisesRegex(ValueError, name):
+                    self.pack('windows')
+                (self.consoles / name).write_bytes(data)
 
     def test_missing_release_notes_fail(self):
         (self.root / NOTES).unlink()
@@ -90,7 +113,7 @@ class BundleTests(unittest.TestCase):
         except OSError:
             self.skipTest('symlinks unavailable')
         with self.assertRaisesRegex(ValueError, 'symlinked'):
-            bundle.collect(self.root, self.pc, self.pc, 'linux')
+            bundle.collect(self.root, self.pc, self.pc, self.consoles, 'linux')
 
 
 if __name__ == '__main__':
