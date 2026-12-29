@@ -121,6 +121,47 @@ pub(crate) fn read_instance(i: Instance) -> Result<super::Completion, String> {
     Ok(super::Completion::RecipeBalance(Box::new((values, game))))
 }
 
+/// The dinosaurs two of the instance's add-ons both bring, as (add-on,
+/// name). Read from the source entries: merging discards duplicate names. An
+/// add-on or base that cannot be read brings none (Play says what is wrong).
+pub(crate) fn read_collisions(i: Instance) -> Result<super::Completion, String> {
+    use c2_mods::res_merge::{block_id, Change};
+    let mut names = Vec::new();
+    if let Ok(base) = c2_mods::pack::vanilla(&i.bases) {
+        for (id, dir) in i.mod_ids.iter().zip(&i.mods) {
+            for path in c2_mods::pack::expand_addons(dir) {
+                let Ok(source) = c2_mods::pack::load_mod(&base, &path) else {
+                    continue;
+                };
+                for change in &source.res_changes {
+                    if let Change::Add { section, block } | Change::Modify { section, block, .. } =
+                        change
+                    {
+                        if section.eq_ignore_ascii_case("characters") {
+                            if let Some(name) = block_id(block) {
+                                names.push((id.clone(), name));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Ok(super::Completion::AddonCollisions(repeated(names)))
+}
+
+/// The entries whose name appears more than once, sorted.
+fn repeated(mut names: Vec<(String, String)>) -> Vec<(String, String)> {
+    let mut counts = std::collections::HashMap::new();
+    for (_, name) in &names {
+        *counts.entry(name.clone()).or_insert(0usize) += 1;
+    }
+    names.retain(|(_, name)| counts[name] > 1);
+    names.sort();
+    names.dedup();
+    names
+}
+
 /// The instance's weapons for the hands editor, in menu order, each with
 /// its model file's hash and the game's own hand rules for it.
 #[cfg(feature = "hands-editor")]
@@ -188,6 +229,13 @@ mod tests {
     use super::*;
 
     /// The overview comes from the area's own files, with no build.
+    #[test]
+    fn only_names_brought_twice_are_reported() {
+        let n = |id: &str, name: &str| (id.to_string(), name.to_string());
+        let names = vec![n("b", "Rex"), n("a", "Moa"), n("a", "Rex"), n("a", "Rex")];
+        assert_eq!(repeated(names), vec![n("a", "Rex"), n("b", "Rex")]);
+    }
+
     #[test]
     fn overview_reads_without_building_the_game() {
         let root =

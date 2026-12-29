@@ -368,6 +368,10 @@ impl Editor {
         self.extras.catalog_read(catalog);
     }
 
+    pub(crate) fn collisions_read(&mut self, names: Vec<(String, String)>) {
+        self.extras.collisions_read(names);
+    }
+
     pub(crate) fn overview_read(&mut self, area: String, rgba: Vec<u8>) {
         self.extras.overview_read(area, rgba);
     }

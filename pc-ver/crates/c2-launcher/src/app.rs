@@ -314,6 +314,11 @@ impl Launcher {
                         editor.catalog_read(*catalog);
                     }
                 }
+                Ok(crate::jobs::Completion::AddonCollisions(names)) => {
+                    if let Some(editor) = &mut self.ui.recipe_edit {
+                        editor.collisions_read(names);
+                    }
+                }
                 Ok(crate::jobs::Completion::AreaOverview(picture)) => {
                     if let Some(editor) = &mut self.ui.recipe_edit {
                         let (area, rgba) = *picture;

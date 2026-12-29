@@ -189,7 +189,7 @@ impl Launcher {
             }
             Tab::AddOns => {
                 heading(ui, "Add-ons");
-                ui.add_enabled_ui(!e.working(), |ui| e.addons_ui(ui));
+                ui.add_enabled_ui(!e.working(), |ui| e.addons_ui(ui, &mut self.job));
                 ui.add_space(6.0);
                 self.importers_ui(ui);
                 ui.add_space(6.0);

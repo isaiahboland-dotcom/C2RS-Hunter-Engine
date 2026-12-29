@@ -9,7 +9,7 @@ use crate::app::{help, panel};
 
 impl Editor {
     /// The Add-ons page.
-    pub fn addons_ui(&mut self, ui: &mut egui::Ui) {
+    pub fn addons_ui(&mut self, ui: &mut egui::Ui, handle: &mut crate::jobs::Handle) {
         help(
             ui,
             &format!(
@@ -36,6 +36,7 @@ impl Editor {
             &self.recipe,
             &self.draft.game_dirs(),
             &self.draft.folders,
+            handle,
         );
         if !collisions.is_empty() {
             ui.label(

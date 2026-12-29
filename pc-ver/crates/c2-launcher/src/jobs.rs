@@ -46,6 +46,8 @@ pub(crate) enum Completion {
     HandsWeapons(Vec<c2_mods::hands_list::HandsWeapon>),
     /// The recipe editor's variant choices (`variants::catalog`).
     VariantCatalog(Box<c2_mods::variants::Catalog>),
+    /// The dinosaurs two add-ons both bring (`balance::read_collisions`).
+    AddonCollisions(Vec<(String, String)>),
     /// The map editor's picture of an area: its name and RGBA8 pixels
     /// (`balance::read_overview`).
     AreaOverview(Box<(String, Vec<u8>)>),
