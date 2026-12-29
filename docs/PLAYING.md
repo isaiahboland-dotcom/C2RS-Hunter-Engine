@@ -602,8 +602,11 @@ otherwise. The price is paid once, for good, and the game warns you first; **Hid
 off for that hunter. An unlock that would leave too few points for the cheapest map, animal and weapon is
 refused. Playing, failing and replaying never cost points, and completing a mission awards none.
 
-Choosing a mission opens its briefing. It shows a dinosaur of the mission (its boss, the ones you must hunt or
-the ones placed for it; step through them with the arrows, or a swipe on a phone), each gun with its rounds and
+Choosing a mission opens its briefing. It shows the dinosaurs you can meet in the hunt, one at a time: step through
+them with the arrows, or a swipe on a phone. The mission's boss and the ones you must hunt come first. Dinosaurs
+that you have no license for but that can turn up are marked **UNLICENSED**. Ambient animals, sea birds and fish are
+left out, and a mission may hide some or all of the others; a dinosaur you must hunt is always shown. Which of
+the unlicensed ones come is drawn when the hunt starts. The briefing also shows each gun with its rounds and
 whether it fires tranquilizers, the map with the start points in yellow and the exit points in blue, and the
 rules: the goal, the time limit, the equipment and what leaving early does. **Start mission** begins the hunt
 and **Go back** returns to the list. A locked mission can be read there too, and one with a price is unlocked

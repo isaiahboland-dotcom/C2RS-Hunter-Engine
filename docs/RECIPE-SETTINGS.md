@@ -109,6 +109,8 @@ Keys shared by every kind, in the mission's own table:
 | `ambients` | `true` or `false` (`false` removes the ambient animals) | the roster decides |
 | `weapon_limits` | `[{ name = "...", ammo = 1 to 9999, tranq = true or false }]` | the game's own rounds; darts, unless a weapon restriction bars them |
 | `roster` | `{ whitelist = [...] }` or `{ blacklist = [...] }`; the whitelist wins when both are set | no filter: the map's own wildlife |
+| `hidden_dinos` | `["..."]`: dinosaurs left out of the mission's briefing; those of a trophy mission's `kills` show all the same | none hidden |
+| `hide_all_dinos` | `true` or `false`; `true` leaves out all but those of the `kills` | `false` |
 | `zone` | `{ at = [x, z], radius = 1 to 64, hold = 0 to 600 }` (radius in cells, default 6; hold in seconds, default 0) | no zone; the `exits` are the exit points |
 
 Play Vanilla leaves missions out with the rest of `[settings.world]`.

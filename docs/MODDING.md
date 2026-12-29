@@ -1611,6 +1611,12 @@ These keys apply to every kind, in the mission's own table (`[[settings.world.mi
   magazine is emptied. `tranq` sets whether it fires darts in the mission, whatever the hunter's own tranquilizer option: `true` darts (half of the rounds with multi ammo's Half tranq), `false` lethal rounds. Unset, the weapon's own setting applies, and that is darts unless a weapon restriction bars them. A tranquilized animal does not count toward `kills`, so give a trophy mission a gun with `tranq = false`. A `name` that is not one of
   the mission's `weapons` is ignored with a warning, and a limit on a weapon the
   hunter does not carry is skipped.
+- `hidden_dinos = ["..."]`, `hide_all_dinos = true`: dinosaurs the briefing does not show, or all of them.
+  Unset, it shows every dinosaur the hunt may bring but ambient animals, sea birds and fish: the ones the mission
+  names, and the ones that come unpicked (the original's random wildlife, a Modder's Edition game's spawn
+  tables, the instance's secret animals), marked as unlicensed. Hidden ones are not counted in its "1/N" either.
+  The animals of a trophy mission's `kills` are always shown; a kill of "any" animal covers all of `animals`. A
+  boss and wave animals can be hidden. The hunt itself does not change.
 - `zone = { at = [x, z], radius = 1..64, hold = 0..600 }`: an exit point with its own size and hold time.
   `radius` is in cells (default 6) and `hold` in seconds. The hunter must stay in
   the zone for `hold` seconds, and leaving it restarts the hold. A zone wins over
@@ -1642,7 +1648,8 @@ point** use the point under the click or add one there; with no tool chosen, a
 click uses or drops a point already drawn. **Exit point** is offered only where
 reaching it counts, and the form says why otherwise. With one exit point chosen,
 its size and hold time can be changed. Each weapon has its rounds and **Tranq
-enabled?** (Yes or No). A collapsible **Rules on every mission** section above
+enabled?** (Yes or No). **Mission briefing** hides chosen dinosaurs from the briefing,
+or all; those needed to win are listed as always shown. A collapsible **Rules on every mission** section above
 the list holds the `mission_rules` switches, prices and colours. Each mission
 lists what the validator finds wrong with it. The panel warns when the DHC OS
 terminal is off, because the instance's missions would then be hidden.
