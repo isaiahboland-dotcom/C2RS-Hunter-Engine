@@ -94,7 +94,7 @@ This page describes the current `main` branch. Some of it is newer than v0.11.0 
 - **Benchmark (PC and Android):** a 1 minute or 5 minute scripted run that reports frame rates for your video settings. See [Benchmark](docs/BENCHMARK.md).
 - **Languages:** the game's own text is available in nine languages on PC, Android, 3DS and Wii U. The launcher and some Wii U screens are English only, and the translations have not had a native review. See [Localization](docs/LOCALIZATION.md).
 - **Sending games over the local network:** games and app updates can be sent from the PC launcher to the 3DS, Wii U and Android. See [Sending games to consoles](docs/LAN.md).
-- **Multi-Trophy Room & Archive (opt-in):** keep several trophy rooms, with an Archive for trophies that do not fit, on PC, Android, 3DS and Wii U. Off by default; back up your saves before you turn it on or off.
+- **Multi-Trophy Room & Archive (opt-in):** keep several trophy rooms, with an Archive for trophies that do not fit, on PC, Android, 3DS and Wii U. Off by default. Turning it off hides the other rooms and the Archive until you turn it on again.
 
 ---
 
