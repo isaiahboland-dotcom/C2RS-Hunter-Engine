@@ -363,6 +363,8 @@ pub struct Menu {
     /// The Missions page while it is open, and what a mission start keeps.
     missions: Option<alloc::boxed::Box<missions::Board>>,
     mission_start: missions::Start,
+    /// The maps of the briefings read so far.
+    mission_maps: missions::briefing::Maps,
 }
 
 // What decides which parts of the screen an input changed.
@@ -565,6 +567,7 @@ impl Menu {
             boot: None,
             guide: None,
             mission_list: None,
+            mission_maps: Default::default(),
             missions: None,
             mission_start: missions::Start::default(),
         }
@@ -643,6 +646,7 @@ impl Menu {
         self.texts = texts;
         self.bases = b;
         self.mission_list = missions::offered(&install);
+        self.mission_maps = Default::default();
         self.install = Some(install);
         self.clamp_choice();
         self.full = true;
@@ -785,10 +789,10 @@ impl Menu {
         c2_core::dhc::terminal::boot_log(&cat, &rules)
     }
 
-    /// One frame of the boot log: returns whether the screen changed.
+    /// One frame of the boot log, or of a mission's briefing: returns whether the screen changed.
     pub fn tick(&mut self) -> bool {
         let Some((lines, frames)) = self.boot.as_mut() else {
-            return false;
+            return self.tick_briefing();
         };
         *frames += 1;
         let shown = *frames / BOOT_LINE_FRAMES;

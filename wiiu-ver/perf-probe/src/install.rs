@@ -102,6 +102,8 @@ pub struct Rules {
     raw: Option<ResTxt>,
     vanilla: Option<ResData>,
     pub menu: MenuData,
+    /// Rounds of each weapon as `menu` lists them.
+    shots: Vec<Option<i32>>,
 }
 
 fn parse(vfs: &Vfs, path: &str) -> Option<ResTxt> {
@@ -118,17 +120,24 @@ impl Rules {
             Some(m) => MenuData::from_res(&m),
             None => MenuData::from_res(&raw),
         };
+        let shots = menu
+            .weapon_defs(&raw.to_data())
+            .iter()
+            .map(|w| w.and_then(|w| w.shots))
+            .collect();
         Some(if c2_formats::mee::is_dialect(&raw) {
             Self {
                 raw: Some(raw),
                 vanilla: None,
                 menu,
+                shots,
             }
         } else {
             Self {
                 vanilla: Some(raw.to_data()),
                 raw: None,
                 menu,
+                shots,
             }
         })
     }
@@ -136,6 +145,11 @@ impl Rules {
     /// Whether the rules are the Modder's Edition's.
     pub fn dialect(&self) -> bool {
         self.raw.is_some()
+    }
+
+    /// The rounds of listed weapon `k`'s full load, if the file says.
+    pub fn shots(&self, k: usize) -> Option<i32> {
+        self.shots.get(k).copied().flatten()
     }
 
     /// The dialect `_RES.TXT` as written (its spawn tables).

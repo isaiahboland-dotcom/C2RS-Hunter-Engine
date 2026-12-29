@@ -262,6 +262,15 @@ pub fn area_with(vfs: &Vfs, name: &str, time: TimeOfDay, lean: bool) -> Result<A
     Ok(a)
 }
 
+/// The overview picture of `HUNTDAT/AREAS/<name>` ([`c2_formats::overview`])
+/// without a hunt: both files are read in pieces and dropped again.
+pub fn overview(vfs: &Vfs, name: &str) -> Result<Vec<u16>, LoadError> {
+    let light = Some(TimeOfDay::Day as usize);
+    let m = area_map(vfs, &format!("HUNTDAT/AREAS/{name}.MAP"), light)?;
+    let r = area_rsc(vfs, &format!("HUNTDAT/AREAS/{name}.RSC"))?;
+    Ok(c2_formats::overview::image(&m, &r))
+}
+
 /// The `.MAP` at `path`, without holding the whole file in memory: on a 3DS
 /// no free block may be left that is as large as it.
 fn area_map(vfs: &Vfs, path: &str, light: Option<usize>) -> Result<map::Map, LoadError> {

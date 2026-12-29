@@ -4,7 +4,8 @@
 //! terminal's (`c2_core::dhc::terminal`, over `c2_core::dhc::missions`),
 //! driven here by the pad and by touch; this file reads the game's missions,
 //! draws them, starts a mission's hunt and stores an unlock in the hunter's
-//! files (`menu_profile.rs`).
+//! files (`menu_profile.rs`). Choosing a row opens its briefing
+//! (`menu_briefing.rs`), which starts it.
 //!
 //! The Wii U keeps every mission whose map, animals and weapons the game
 //! lists: the 3DS's memory skip (`c2-cook`) does not apply here.
@@ -20,6 +21,9 @@ use c2_core::dhc::terminal::{unlock_warning, Action as Act, Outcome, Screen, Ter
 use c2_core::dhc::{Catalog, Item, Loadout, Rules};
 use c2_core::game::{HuntRecord, MissionPlan, MissionUnlock};
 use c2_core::save_file::Disk;
+
+#[path = "menu_briefing.rs"]
+pub mod briefing;
 
 /// Rows on one screen, and where they are.
 const VISIBLE: usize = 5;
@@ -70,6 +74,11 @@ pub enum Hit {
     Unlock,
     Cancel,
     Hide,
+    /// The briefing's: the next (or the one before) of its dinosaurs, the
+    /// next page of its text, its start button.
+    Show(bool),
+    More,
+    Start,
 }
 
 /// The game's lists as the terminal reads them: the install's areas, its
@@ -344,7 +353,13 @@ impl Menu {
             return false;
         };
         b.term.notice = None;
-        let Some(h) = hit(x, y, b.term.unlock_ask().is_some()) else {
+        let asking = b.term.unlock_ask().is_some();
+        let h = if b.term.screen == Screen::Briefing && !asking {
+            self.briefing_hit(x, y)
+        } else {
+            hit(x, y, asking)
+        };
+        let (Some(h), Some(b)) = (h, self.missions.as_mut()) else {
             return false;
         };
         let first = b.first;
@@ -367,6 +382,9 @@ impl Menu {
             Hit::Unlock => self.mission_act(Act::Pick(0)),
             Hit::Cancel => self.mission_act(Act::Pick(1)),
             Hit::Hide => self.mission_act(Act::Pick(2)),
+            Hit::Show(next) => self.mission_act(if next { Act::Right } else { Act::Left }),
+            Hit::More => self.mission_act(Act::Down),
+            Hit::Start => self.mission_act(Act::Confirm),
         }
         self.full = true;
         true
@@ -378,7 +396,7 @@ impl Menu {
             return;
         };
         b.term.act(a);
-        if b.term.screen != Screen::Missions {
+        if !matches!(b.term.screen, Screen::Missions | Screen::Briefing) {
             return self.close_missions();
         }
         // The focused row stays on the screen.
@@ -396,6 +414,7 @@ impl Menu {
             }
             _ => {}
         }
+        self.lay_out_briefing();
     }
 
     /// Starts mission `index`: its locked loadout as the hunt's choice, its
@@ -482,6 +501,13 @@ impl Menu {
         };
         let t = self.theme();
         let term = &b.term;
+        if term.screen == Screen::Briefing {
+            self.draw_briefing(c, b);
+            if let Some(ask) = term.unlock_ask() {
+                self.draw_unlock(c, ask.cost, ask.hide, term.score);
+            }
+            return;
+        }
         self.header(c, c2_core::text::tr(c2_core::text::Key::MissionsHeader2));
         let hard = term.mission_hard();
         for (r, label, on) in [
@@ -680,9 +706,6 @@ impl Menu {
             ink,
             &hint,
         );
-        if let Some(ask) = term.unlock_ask() {
-            self.draw_unlock(c, ask.cost, ask.hide, term.score);
-        }
     }
 
     /// The menu pictures of a mission's animals (its list, then the animals

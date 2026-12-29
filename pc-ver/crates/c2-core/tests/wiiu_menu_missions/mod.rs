@@ -128,13 +128,18 @@ fn a_hard_mission_waits_for_the_easy_ones_and_an_unlock_is_refused_below_the_flo
     let mut m = open(WORLD, 205);
     page(&mut m);
     m.input(RIGHT);
+    // A locked mission's briefing can be read, not started.
+    m.input(A);
+    assert_eq!(term(&m).screen, Screen::Briefing);
     m.input(A);
     assert_eq!(term(&m).notice, Some(Notice::MissionLocked));
     m.record.missions.complete("e1", 30);
     m.record.missions.complete("e2", 40);
     m.input(B);
+    m.input(B);
     page(&mut m);
     m.input(RIGHT);
+    m.input(A);
     // 205 - 200 = 5, under the cheapest animal (10): refused, nothing paid.
     m.input(A);
     assert_eq!(term(&m).notice, Some(Notice::MissionFloor(10)));
@@ -150,6 +155,7 @@ fn an_unlock_asks_first_pays_once_and_hides_the_warning_per_hunter() {
     m.record.missions.complete("e2", 40);
     page(&mut m);
     m.input(RIGHT);
+    m.input(A);
     m.input(A);
     let ask = term(&m).unlock_ask().expect("the warning");
     assert_eq!(ask.cost, 200);
@@ -199,6 +205,7 @@ fn an_unlock_asks_first_pays_once_and_hides_the_warning_per_hunter() {
     page(&mut other);
     other.input(RIGHT);
     other.input(A);
+    other.input(A);
     assert!(term(&other).unlock_ask().is_none());
     assert_eq!(other.room.score, 300);
 }
@@ -210,6 +217,8 @@ fn a_mission_starts_with_its_locked_loadout_and_gives_the_choice_back() {
     let own = m.choice;
     page(&mut m);
     m.input(DOWN);
+    m.input(A);
+    assert_eq!(m.action, Action::None);
     m.input(A);
     assert_eq!(m.action, Action::Hunt);
     // Second: area AREA1, the Raptor (cheapest first: Dodo 0, Raptor 1), Shotgun, radar.
@@ -354,6 +363,7 @@ fn the_unlock_question_draws() {
     page(&mut m);
     m.input(RIGHT);
     m.input(A);
+    m.input(A);
     assert!(term(&m).unlock_ask().is_some());
     let (w, h) = (ui::WIDTH as usize, ui::HEIGHT as usize);
     for surface in [Surface::Tv, Surface::GamePad] {
@@ -361,4 +371,89 @@ fn the_unlock_question_draws() {
         m.draw(&mut ui::Canvas::new(&mut px, w, w, h), surface);
         assert!(px.iter().any(|&b| b != 0));
     }
+}
+
+/// A mission with several dinosaurs, guns, points and rules.
+const FULL: &str = "area area1\n\
+    mission e1\ntitle Old rivals\nanimal Dodo\nanimal Raptor\nweapon Pistol\nweapon Rifle\n\
+    equipment Radar\nkill 2 Raptor\nkill 1 Dodo\nlimit 600\nstart 300 300\nextraction 700 650 12\n";
+
+#[test]
+fn the_briefing_shows_each_dinosaur_and_starts_by_touch() {
+    let mut m = open(FULL, 300);
+    page(&mut m);
+    m.touch(600.0, 170.0);
+    assert_eq!(term(&m).screen, Screen::Briefing);
+    assert_eq!(m.action, Action::None);
+    m.touch(840.0, 300.0);
+    assert_eq!(term(&m).brief_show(), 1);
+    m.touch(440.0, 300.0);
+    m.input(LEFT);
+    assert_eq!(term(&m).brief_show(), 1);
+    super::shot(&m, "briefing");
+    let mut classic = open(FULL, 300);
+    classic.load_settings("dhc_terminal=0\n");
+    page(&mut classic);
+    classic.input(A);
+    super::shot(&classic, "briefing-classic");
+    // Go back returns to the list, Start mission begins the hunt.
+    m.touch(60.0, 670.0);
+    assert_eq!(term(&m).screen, Screen::Missions);
+    assert_eq!(m.page, Page::Missions);
+    m.input(A);
+    m.touch(1100.0, 670.0);
+    assert_eq!(m.action, Action::Hunt);
+    assert_eq!(m.take_mission_plan().map(|p| p.id), Some("e1".into()));
+}
+
+#[test]
+fn a_briefing_touch_only_answers_what_is_shown() {
+    use menu::missions::{briefing::hit, Hit};
+    assert_eq!(hit(440.0, 300.0, 1, 1), None);
+    assert_eq!(hit(440.0, 300.0, 2, 1), Some(Hit::Show(false)));
+    assert_eq!(hit(1000.0, 590.0, 1, 1), None);
+    assert_eq!(hit(1000.0, 590.0, 1, 2), Some(Hit::More));
+    assert_eq!(hit(1000.0, 670.0, 1, 1), Some(Hit::Start));
+    assert_eq!(hit(60.0, 670.0, 1, 1), Some(Hit::Back));
+}
+
+/// Each mission of a game with its own files (C2_ORIGINAL_HUNTDAT with a
+/// `_WORLD.TXT` added), with its map read, in both looks.
+#[test]
+fn the_briefings_of_a_real_game_draw() {
+    let Some(mut m) = super::terminal_menu() else {
+        return;
+    };
+    m.open_title();
+    m.input(B);
+    if !m.items().iter().any(|(id, _)| *id == Id::Missions) {
+        return;
+    }
+    page(&mut m);
+    for look in ["", "-classic"] {
+        for i in 0..term(&m).mission_rows().len() {
+            m.input(A);
+            for _ in 0..30 {
+                m.tick();
+            }
+            super::shot(&m, &format!("briefing-{i}{look}"));
+            m.input(B);
+            m.input(DOWN);
+        }
+        m.load_settings("dhc_terminal=0\n");
+    }
+}
+
+/// The map is read once, a moment after the page opened; without the area's
+/// files the page stays as it is and does not try again.
+#[test]
+fn the_briefing_reads_its_map_once() {
+    let mut m = open(FULL, 300);
+    page(&mut m);
+    assert!(!(0..60).any(|_| m.tick()));
+    m.input(A);
+    assert_eq!((0..60).filter(|_| m.tick()).count(), 1);
+    m.input(B);
+    m.input(A);
+    assert!(!(0..60).any(|_| m.tick()));
 }

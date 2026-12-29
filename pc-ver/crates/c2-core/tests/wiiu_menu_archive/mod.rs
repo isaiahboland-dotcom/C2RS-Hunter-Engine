@@ -238,6 +238,7 @@ fn a_mission_waits_for_the_choice_too() {
     m.focus = Id::Missions;
     m.input(A);
     m.input(A);
+    m.input(A);
     assert_eq!((m.page, m.action), (Page::Archive, Action::None));
     press(&mut m, &mut card, A);
     press(&mut m, &mut card, B);
