@@ -1,8 +1,16 @@
-"""Third-party license notices for the desktop bundle, read from the lockfiles.
+"""Third-party license notices for the release bundles, read from the lockfiles.
 
 Covers every external crate that the bundled executables depend on for one
 target platform, with the license files each crate ships.
+
+    python3 tools/third_party_notices.py OUT
+
+writes the notices of the 3DS and Wii U apps to OUT: their crates and the
+static libraries linked into them. Run it where the apps are built, with the
+nightly Rust that builds them: it must see the same lockfiles, and the Wii U
+target is a JSON file, which only nightly cargo reads.
 """
+import argparse
 from collections import Counter
 import json
 from pathlib import Path
@@ -24,6 +32,31 @@ COMPILED_IN = {'lua-src': 'lua-5.4.*/lua.h'}
 # author whose license text covers them (nothing else may borrow a text).
 SHARES_LICENSE_WITH = {'mlua-sys': 'mlua'}
 TARGETS = {'linux': 'x86_64-unknown-linux-gnu', 'windows': 'x86_64-pc-windows-msvc'}
+# The console apps: (workspace, package, target, more cargo arguments).
+CONSOLES = (
+    ('3ds-ver', 'c2-3ds', 'armv6k-nintendo-3ds', ()),
+    ('wiiu-ver/perf-probe', 'c2-wiiu-terrain-probe', 'wiiu-ver/perf-probe/powerpc-wiiu.json',
+     ('-Z', 'json-target-spec')),
+)
+LICENSES = 'tools/licenses/'
+# The toolchain's libraries linked into the console apps: (name, which app,
+# license, source, license files under the repository). The files are the
+# upstream projects' own texts.
+STATIC_LIBRARIES = (
+    ('libctru', '3DS', 'Zlib', 'https://github.com/devkitPro/libctru',
+     (LICENSES + 'libctru.txt',)),
+    ('citro3d', '3DS', 'Zlib', 'https://github.com/devkitPro/citro3d',
+     (LICENSES + 'citro3d.txt',)),
+    ('devkitarm-crtls (startup code)', '3DS', 'MPL-2.0',
+     'https://github.com/devkitPro/devkitarm-crtls', (LICENSES + 'MPL-2.0.txt',)),
+    ('wut', 'Wii U', 'Zlib', 'https://github.com/devkitPro/wut',
+     ('wiiu-ver/perf-probe/WUT-LICENSE.txt',)),
+    ('newlib and libgloss', '3DS and Wii U', 'see the license files',
+     'https://github.com/devkitPro/newlib',
+     (LICENSES + 'newlib.txt', LICENSES + 'libgloss.txt')),
+    ('libgcc', '3DS and Wii U', 'GPL-3.0-or-later WITH GCC-exception-3.1', 'https://gcc.gnu.org/',
+     (LICENSES + 'GCC-exception-3.1.txt', LICENSES + 'GPL-3.0.txt')),
+)
 LICENSE_FILE = re.compile(r'(?i)^(un)?(licen[cs]e|copying|copyright|notice|ofl|ufl)([-_.].*)?$')
 SOURCE_SUFFIXES = ('.rs', '.py', '.c', '.h', '.js', '.json', '.toml', '.png', '.svg')
 APACHE_END = 'END OF TERMS AND CONDITIONS'
@@ -64,6 +97,13 @@ def license_texts(package):
     files = {path for path in folder.rglob('*')
              if path.is_file() and LICENSE_FILE.match(path.name)
              and path.suffix.lower() not in SOURCE_SUFFIXES}
+    if (not files and not package.get('license_file')
+            and (package['source'] or '').startswith('git+') and (folder.parent / '.git').exists()):
+        # A crate of a git workspace: the license file is at the repository's top.
+        folder = folder.parent
+        files = {path for path in folder.iterdir()
+                 if path.is_file() and LICENSE_FILE.match(path.name)
+                 and path.suffix.lower() not in SOURCE_SUFFIXES}
     if package.get('license_file'):
         files.add(folder / package['license_file'])
     texts = []
@@ -96,7 +136,16 @@ def borrowed_from(package, packages, found):
     return None
 
 
-def render(packages):
+INTRO = ('Third-party notices\n\nThe executables in this archive include the following '
+         'Rust crates. Each entry\nnames its license and the license texts, '
+         'numbered below, that the crate ships.')
+CONSOLE_INTRO = ('Third-party notices for the console apps\n\nThe 3DS app (c2-3ds.3dsx, c2-3ds.elf) and '
+                 'the Wii U app (c2-wiiu-perf-probe.rpx)\ninclude the following Rust crates, and '
+                 'the static libraries listed after them.\nEach entry names its license and the '
+                 'license texts, numbered below, that the\ncrate ships.')
+
+
+def render(packages, intro=INTRO):
     """The notices document; fails if a package's terms cannot be included."""
     packages = sorted({(p['name'], p['version']): p for p in packages}.values(),
                       key=lambda p: (p['name'], p['version']))
@@ -134,9 +183,7 @@ def render(packages):
         entries.append('\n'.join(lines))
 
     rule = '=' * 72
-    parts = ['Third-party notices\n\nThe executables in this archive include the following '
-             'Rust crates. Each entry\nnames its license and the license texts, '
-             'numbered below, that the crate ships.']
+    parts = [intro]
     parts.extend(entries)
     if needs_standard:
         parts.append(f'{rule}\nAppendix: Apache License 2.0\n\n{standard}')
@@ -155,8 +202,50 @@ def font_notices(root):
                    for name, path in FONTS).encode()
 
 
+def static_library_notices(root):
+    """The static libraries' entries; fails without their license texts."""
+    rule = '=' * 72
+    parts = []
+    for name, apps, expression, source, files in STATIC_LIBRARIES:
+        texts = []
+        for file in files:
+            text = (root / file).read_text(encoding='utf-8').strip()
+            if not text:
+                raise ValueError(f'Empty license text for {name}: {file}')
+            texts.append(text)
+        parts.append(f'\n{rule}\nStatic library: {name}\nIn: {apps}\nLicense: {expression}\n'
+                     f'Source: {source}\n\n' + '\n\n'.join(texts) + '\n')
+    return ''.join(parts).encode()
+
+
+def collect_consoles(root):
+    packages = []
+    for workspace, package, target, extra in CONSOLES:
+        target = str(root / target) if target.endswith('.json') else target
+        metadata = json.loads(subprocess.check_output(
+            ['cargo', 'metadata', '--locked', '--format-version', '1', *extra,
+             '--filter-platform', target,
+             '--manifest-path', str(root / workspace / 'Cargo.toml')]))
+        packages.extend(dependencies(metadata, (package,)))
+    return render(packages, CONSOLE_INTRO) + static_library_notices(root)
+
+
 def collect(root, platform):
     packages = []
     for workspace, roots in BINARIES.items():
         packages.extend(dependencies(cargo_metadata(root, workspace, platform), roots))
     return render(packages) + font_notices(root)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument('output', type=Path, help='where to write the console apps\' notices')
+    args = parser.parse_args()
+    notices = collect_consoles(args.root.resolve())
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_bytes(notices)
+
+
+if __name__ == '__main__':
+    main()

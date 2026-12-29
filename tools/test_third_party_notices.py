@@ -101,6 +101,43 @@ class NoticesTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'mlua-sys'):
             notices.render([dict(sys, license='Apache-2.0'), mlua])
 
+    def test_the_console_libraries_come_with_their_license_texts(self):
+        root = Path(__file__).resolve().parents[1]
+        text = notices.static_library_notices(root).decode()
+        for name, apps, expression, source, files in notices.STATIC_LIBRARIES:
+            self.assertIn(f'Static library: {name}\nIn: {apps}\nLicense: {expression}', text)
+            self.assertTrue(files, name)
+        # A phrase of each text.
+        for phrase in ('fincs', 'wut Authors', 'Mozilla Public License Version 2.0',
+                       'GCC RUNTIME LIBRARY EXCEPTION', 'Version 3, 29 June 2007', 'Red Hat'):
+            self.assertIn(phrase, text)
+        # Without them nothing is written.
+        with self.assertRaises(FileNotFoundError):
+            notices.static_library_notices(self.root)
+        for *_, files in notices.STATIC_LIBRARIES:
+            for file in files:
+                (self.root / file).parent.mkdir(parents=True, exist_ok=True)
+                (self.root / file).write_text(' \n')
+        with self.assertRaisesRegex(ValueError, 'libctru'):
+            notices.static_library_notices(self.root)
+
+    def test_a_git_crate_uses_the_license_at_its_repositorys_top(self):
+        crate = self.package('crate', 'Zlib', source='git+https://example.invalid/repo#0')
+        (self.root / 'LICENSE').write_text('synthetic repository terms')
+        # Not a repository's top.
+        with self.assertRaisesRegex(ValueError, 'crate'):
+            notices.render([crate])
+        (self.root / '.git').mkdir()
+        self.assertIn('synthetic repository terms', notices.render([crate]).decode())
+        with self.assertRaisesRegex(ValueError, 'crate'):
+            notices.render([dict(crate, source='registry')])
+
+    def test_the_introduction_names_the_apps(self):
+        crate = self.package('crate', 'MIT', [('LICENSE', 'synthetic terms')])
+        self.assertIn('in this archive', notices.render([crate]).decode())
+        self.assertIn('c2-wiiu-perf-probe.rpx',
+                      notices.render([crate], notices.CONSOLE_INTRO).decode())
+
     def test_crate_whose_terms_cannot_be_included_fails(self):
         for name, license in (('mit', 'MIT'), ('apache', 'Apache-2.0')):
             with self.assertRaisesRegex(ValueError, name):
