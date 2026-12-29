@@ -228,7 +228,7 @@ pub fn height_ratio(points: &[[f32; 3]]) -> Option<f32> {
         }
     }
     let (h, len) = (hi[1] - lo[1], (hi[0] - lo[0]).max(hi[2] - lo[2]));
-    (h.is_finite() && len.is_finite() && h > 0.0 && len > 0.0).then(|| h / len)
+    (h.is_finite() && len.is_finite() && h > 0.0 && len > 0.0).then_some(h / len)
 }
 
 /// The field manual's archive for files of `kind` (an area's survey, an

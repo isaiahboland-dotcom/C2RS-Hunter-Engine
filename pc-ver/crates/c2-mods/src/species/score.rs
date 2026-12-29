@@ -145,7 +145,7 @@ pub fn scale(
     let out = variants
         .iter()
         .map(|v| {
-            let author_multiplier = (default_source > 0.0).then(|| v.source / default_source);
+            let author_multiplier = (default_source > 0.0).then_some(v.source / default_source);
             let (raw, origin) = if let Some(&pin) = settings.pins.get(&v.id) {
                 (pin, Origin::Pinned)
             } else if let Some(t) = settings.target {

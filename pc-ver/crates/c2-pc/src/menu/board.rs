@@ -179,6 +179,18 @@ impl Board {
 /// 1080p screen letterboxed at 1.8x (about 0.12 mm per canvas px).
 pub(super) const TOUCH_REACH: f32 = 20.0;
 
+/// The classic MORE page (`patch.rs`): the main board's art with every
+/// button's wording erased, and the wording of each as sprites drawn over it.
+#[derive(Default)]
+pub(super) struct MorePage {
+    pub(super) board: Board,
+    /// Region, wording, canvas box, idle and hover sprite of each button's
+    /// lettering.
+    pub(super) labels: Vec<(u8, &'static str, Rect, usize, usize)>,
+    /// Buttons whose art could not be read: region and box, to be badged.
+    pub(super) badges: Vec<(u8, Rect)>,
+}
+
 #[cfg(test)]
 mod snap_tests {
     use super::*;
@@ -258,16 +270,4 @@ mod snap_tests {
         assert_eq!(b.region(Some(b.snap(p, TOUCH_REACH, |_| true))), 6);
         assert_eq!(b.snap(p, TOUCH_REACH, page_slots), p);
     }
-}
-
-/// The classic MORE page (`patch.rs`): the main board's art with every
-/// button's wording erased, and the wording of each as sprites drawn over it.
-#[derive(Default)]
-pub(super) struct MorePage {
-    pub(super) board: Board,
-    /// Region, wording, canvas box, idle and hover sprite of each button's
-    /// lettering.
-    pub(super) labels: Vec<(u8, &'static str, Rect, usize, usize)>,
-    /// Buttons whose art could not be read: region and box, to be badged.
-    pub(super) badges: Vec<(u8, Rect)>,
 }

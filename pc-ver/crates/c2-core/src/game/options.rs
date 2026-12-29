@@ -259,35 +259,6 @@ impl HuntOptions {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn max_call_covers_the_top_menu_slot() {
-        // Slot 1013 is call id 1023, the last the target set holds.
-        assert_eq!(MAX_CALL, 1024);
-        let mut t = Bits::NONE;
-        t.set(1023);
-        assert!(t.has(MAX_CALL as usize - 1) && !t.has(MAX_CALL as usize));
-    }
-
-    #[test]
-    fn content_locks_fix_blood_and_the_death_animation_only() {
-        let off = Rules::parse(b"lock blood 0\nlock death_animation 0\nlock teleport 1\n");
-        let mut o = HuntOptions::default();
-        o.apply_content_locks(&off);
-        assert!(!o.blood && !o.death_anim && !o.teleport);
-        let on = Rules::parse(b"lock blood 1\nlock death_animation 1\n");
-        o.apply_content_locks(&on);
-        assert!(o.blood && o.death_anim);
-        // Unlocked: the player's own stays.
-        o.blood = false;
-        o.apply_content_locks(&Rules::default());
-        assert!(!o.blood && o.death_anim);
-    }
-}
-
 /// Call ids are `10 + menu slot` (the original's AI number); one past the
 /// last the target set (`Bits`) can hold.
 pub const MAX_CALL: i32 = Bits::LEN as i32;
@@ -341,5 +312,34 @@ impl Aim {
         let [x, y, z] = self.dir;
         let flat = (x * x + z * z).sqrt();
         (x.atan2(-z), (-y).atan2(flat))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn max_call_covers_the_top_menu_slot() {
+        // Slot 1013 is call id 1023, the last the target set holds.
+        assert_eq!(MAX_CALL, 1024);
+        let mut t = Bits::NONE;
+        t.set(1023);
+        assert!(t.has(MAX_CALL as usize - 1) && !t.has(MAX_CALL as usize));
+    }
+
+    #[test]
+    fn content_locks_fix_blood_and_the_death_animation_only() {
+        let off = Rules::parse(b"lock blood 0\nlock death_animation 0\nlock teleport 1\n");
+        let mut o = HuntOptions::default();
+        o.apply_content_locks(&off);
+        assert!(!o.blood && !o.death_anim && !o.teleport);
+        let on = Rules::parse(b"lock blood 1\nlock death_animation 1\n");
+        o.apply_content_locks(&on);
+        assert!(o.blood && o.death_anim);
+        // Unlocked: the player's own stays.
+        o.blood = false;
+        o.apply_content_locks(&Rules::default());
+        assert!(!o.blood && o.death_anim);
     }
 }

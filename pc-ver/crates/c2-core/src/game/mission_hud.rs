@@ -122,7 +122,7 @@ impl Hunt {
             return None;
         }
         let left_ms = zone.hold_s as i32 * 1000 - m.hold_ms;
-        (left_ms > 0).then(|| ((left_ms + 999) / 1000) as u32)
+        (left_ms > 0).then_some(((left_ms + 999) / 1000) as u32)
     }
 
     /// Whether the HUD button shows: in a mission hunt that is still going
