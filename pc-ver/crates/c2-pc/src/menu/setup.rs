@@ -41,11 +41,16 @@ impl Menu {
     }
 
     pub(super) fn can_hunt(&self) -> bool {
+        self.remaining() >= 0 && self.can_play()
+    }
+
+    /// [`Self::can_hunt`] without the account's say: a mission's loadout is
+    /// the mission's, and playing it costs nothing.
+    pub(super) fn can_play(&self) -> bool {
         self.choice.area < self.areas.len()
             && (self.choice.observer
                 || (!self.choice.dinos.is_empty() || self.choice.survival.is_some())
                     && !self.choice.weapons.is_empty())
-            && self.remaining() >= 0
             && self.within_picks()
             && !self.island_forbids()
     }

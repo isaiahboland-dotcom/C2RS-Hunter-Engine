@@ -103,9 +103,9 @@ impl Terminal {
     pub(super) fn ask_unlock(&mut self, row: &Row) {
         let floor = Missions::spending_floor(&self.cat);
         if self.score < row.cost {
-            self.notice = Some(Notice::Funds);
+            self.refuse(Notice::Funds);
         } else if self.score - row.cost < floor {
-            self.notice = Some(Notice::MissionFloor(floor));
+            self.refuse(Notice::MissionFloor(floor));
         } else if self.mission_state.hide_warning {
             self.outcome = Some(Outcome::MissionUnlock {
                 index: row.index,

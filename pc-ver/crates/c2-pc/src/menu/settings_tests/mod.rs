@@ -16,6 +16,7 @@ use super::*;
 use crate::pad_cursor::PadCursor;
 use crate::scene::Scene;
 
+mod briefing;
 mod compact;
 mod hunt;
 mod pad;

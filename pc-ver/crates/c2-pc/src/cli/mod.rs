@@ -29,7 +29,7 @@ pub fn has_balance_file() -> bool {
 
 const USAGE: &str = "usage:
   c2-pc play  <GAME_DIR> [--overlay DIR]... [--standalone GAME_DIR]... [--mod MOD_DIR]... [--recipe RECIPE.toml --mods DIR... [--accept-base] [--accept-overlay ID]... [--classic] [--species-registry | --species-registry-active | --no-species-registry]] [--balance FILE] [--offer-survival] [--survival-waves FILE]
-              [--screen main|stats|hunt|options|credits|register|quit|loading|terminal|terminal-hunt|terminal-prep|terminal-prep-hints|terminal-login|terminal-waiver|terminal-delete|terminal-options|terminal-quit|terminal-manual|terminal-manual-3d]
+              [--screen main|stats|hunt|options|credits|register|quit|loading|terminal|terminal-hunt|terminal-prep|terminal-prep-hints|terminal-login|terminal-waiver|terminal-delete|terminal-options|terminal-quit|terminal-manual|terminal-manual-3d|terminal-mission|terminal-mission-advanced]
               [--script 'X,Y;'TEXT;enter;esc;up;down;left;right'] [--shot out.png] [--script-mod MOD_DIR]...
   c2-pc script-test <TEST_DIR> <GAME_DIR | --synthetic> [--hunt] [--timeout SECONDS] [--seed N] [play's game options]
                                         (a script API conformance test, headless; exit code 1 when it fails;

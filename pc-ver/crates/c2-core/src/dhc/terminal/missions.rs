@@ -1,16 +1,12 @@
 //! The terminal's Missions screen: two tabs (easy and hard) of rows, each
 //! a mission with its lock, price and the hunter's record. Offered only
 //! when the platform gives the terminal the pack's missions
-//! ([`Terminal::offer_missions`]). A mission with a price is unlocked once,
-//! for good ([`Outcome::MissionUnlock`], after the warning unless the
-//! hunter hid it); an open one ends with [`Outcome::Mission`], and the
-//! platform starts the hunt with the mission's locked loadout
-//! ([`Terminal::mission_loadout`]). Playing, replaying and failing cost
-//! nothing.
+//! ([`Terminal::offer_missions`]). Choosing a row opens the mission's
+//! briefing (`briefing.rs`), which starts it.
 
 use alloc::vec::Vec;
 
-use super::{Action, Notice, Outcome, Screen, Terminal};
+use super::{Action, Screen, Terminal};
 use crate::dhc::missions::{Lock, Missions, State};
 use crate::game::mission_hud::kind_label;
 
@@ -95,9 +91,6 @@ impl Terminal {
     }
 
     pub(super) fn act_missions(&mut self, a: Action) {
-        if self.unlock_ask.is_some() {
-            return self.act_unlock_ask(a);
-        }
         let rows = self.mission_rows();
         let n = rows.len();
         match a {
@@ -113,23 +106,13 @@ impl Terminal {
             Action::Focus(i) if i < n => self.mission_row = i,
             Action::Pick(i) if i < n => {
                 self.mission_row = i;
-                self.start_mission(&rows[i]);
+                self.open_briefing(rows[i].index);
             }
             Action::Confirm | Action::Deploy if n > 0 => {
-                self.start_mission(&rows[self.mission_row.min(n - 1)]);
+                self.open_briefing(rows[self.mission_row.min(n - 1)].index);
             }
             Action::Back => self.go(Screen::Main),
             _ => {}
-        }
-    }
-
-    fn start_mission(&mut self, row: &Row) {
-        if row.lock.is_some() {
-            self.notice = Some(Notice::MissionLocked);
-        } else if row.cost > 0 {
-            self.ask_unlock(row);
-        } else {
-            self.outcome = Some(Outcome::Mission { index: row.index });
         }
     }
 }

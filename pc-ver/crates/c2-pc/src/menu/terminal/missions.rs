@@ -51,7 +51,7 @@ fn gear_line(e: &Entry) -> String {
     }
 }
 
-fn status(row: &MissionRow) -> String {
+pub(super) fn status(row: &MissionRow) -> String {
     match &row.lock {
         Some(Lock::EasyFirst) => {
             c2_core::text::tr(c2_core::text::Key::MissionsLockedClearEveryEasyMission).into()

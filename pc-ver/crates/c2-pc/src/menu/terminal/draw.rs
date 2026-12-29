@@ -33,13 +33,16 @@ impl Menu {
         };
         let t = &v.term;
         let g = self.geom();
-        if t.screen == TScreen::Missions && t.unlock_ask().is_some() {
+        if t.unlock_ask().is_some() {
             let (_, rects) = self.unlock_rects();
             return rects
                 .into_iter()
                 .enumerate()
                 .map(|(i, r)| (r, Hit::Row(i)))
                 .collect();
+        }
+        if t.screen == TScreen::Briefing {
+            return self.brief_hits();
         }
         let mut out = vec![(self.back_rect(), Hit::Back)];
         match t.screen {
@@ -154,10 +157,16 @@ impl Menu {
             TScreen::Specimen => self.draw_term_file(out, v),
             TScreen::Deploy => self.draw_term_deploy(out, t),
             TScreen::Survival => self.draw_term_survival(out, t),
-            TScreen::Missions => {
-                self.draw_term_missions(out, v);
+            TScreen::Missions => self.draw_term_missions(out, v),
+            TScreen::Briefing => {
+                self.draw_brief(out, v);
                 if let Some(ask) = t.unlock_ask() {
                     self.draw_unlock_dialog(out, t, ask);
+                }
+                // Compact, its own buttons take the status bar's place.
+                if self.ui.compact {
+                    self.crt_frame.set(true);
+                    return;
                 }
             }
         }
@@ -185,6 +194,12 @@ impl Menu {
             }
             (TScreen::Missions, true) => {
                 c2_core::text::tr(c2_core::text::Key::DhcOsBBackLRTabDPadMoveAStart)
+            }
+            (TScreen::Briefing, false) => {
+                c2_core::text::tr(c2_core::text::Key::MissionsBriefHintKeys)
+            }
+            (TScreen::Briefing, true) => {
+                c2_core::text::tr(c2_core::text::Key::MissionsBriefHintPad)
             }
             (TScreen::Setup, false) if files => {
                 c2_core::text::tr(c2_core::text::Key::DhcOsEscBackLR14TabsEnterPickVF)

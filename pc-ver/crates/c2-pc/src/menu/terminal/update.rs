@@ -49,10 +49,7 @@ impl Menu {
             return;
         }
         let advanced = self.advanced_ui();
-        if let Some(v) = &mut self.term {
-            // Off the carousel stages, nothing is previewed.
-            v.previews.update(gpu, dt, &[], None);
-        }
+        self.update_brief(gpu, dt);
         // The pad's search keyboard takes all the input while it shows.
         if self.search_keyboard(input) {
             return;
@@ -68,6 +65,7 @@ impl Menu {
         let tranq = self.tranq();
         let hits = self.terminal_hits();
         let pic = self.geom().file_pic();
+        let dinosaur = self.brief_geom().show;
         let skin_vis = self.skin_rows_visible();
         let (s, ox, oy) = self.canvas();
         // The pointer, or a finger (which a desktop gives no cursor).
@@ -116,6 +114,20 @@ impl Menu {
                 let canvas = |p: (f32, f32)| Some(((p.0 - ox) / s, (p.1 - oy) / s));
                 let across = dx.abs() > prep::SWIPE * s && dx.abs() >= dy.abs() * 1.5;
                 if across && !inside(canvas(f.start), pic) && !picker {
+                    acts.push(if dx < 0.0 {
+                        Action::Right
+                    } else {
+                        Action::Left
+                    });
+                }
+            }
+        }
+        // A finger's swipe across the briefing's dinosaur looks at the next.
+        if t.screen == TScreen::Briefing {
+            for f in &input.lifted {
+                let dx = f.at.0 - f.start.0;
+                let start = Some(((f.start.0 - ox) / s, (f.start.1 - oy) / s));
+                if dx.abs() > prep::SWIPE * s && inside(start, dinosaur) {
                     acts.push(if dx < 0.0 {
                         Action::Right
                     } else {
@@ -260,6 +272,9 @@ impl Menu {
                     Hit::Tranq => Action::ToggleTranq,
                     Hit::Observer => Action::ToggleObserver,
                     Hit::Deploy => Action::Deploy,
+                    Hit::BriefPrev => Action::Left,
+                    Hit::BriefNext => Action::Right,
+                    Hit::BriefMore => Action::Down,
                     Hit::Back => Action::Back,
                     Hit::Skins => Action::Inspect,
                     Hit::Filter(a) => a,

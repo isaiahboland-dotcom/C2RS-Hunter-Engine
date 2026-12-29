@@ -72,6 +72,9 @@ struct Seen {
     link: Option<usize>,
     /// The shown skin and the skin box's focus.
     skin: (Option<usize>, Option<usize>),
+    /// The missions: the hard tab, the focused row, and the briefing's
+    /// dinosaur and page.
+    mission: (bool, usize, usize, usize),
     loadout: super::Loadout,
     refusals: u32,
 }
@@ -90,6 +93,12 @@ fn seen(t: &Terminal) -> Seen {
         files: t.files().iter().map(|f| (f.kind, f.i)).collect(),
         link: t.file_link(),
         skin: (t.file_skin(), t.skin_picker()),
+        mission: (
+            t.mission_hard(),
+            t.mission_row(),
+            t.brief_show(),
+            t.brief_page(),
+        ),
         loadout: t.loadout(),
         refusals: t.refusals(),
     }
@@ -112,6 +121,7 @@ impl Terminal {
                 Screen::Deploy => Beep::Deploy,
                 Screen::Main if before.screen != Screen::Boot => Beep::Back,
                 _ if before.screen == Screen::Specimen => Beep::Back,
+                Screen::Missions if before.screen == Screen::Briefing => Beep::Back,
                 Screen::Setup if before.screen == Screen::Deploy && !self.has_outcome() => {
                     Beep::Back
                 }
@@ -129,8 +139,10 @@ impl Terminal {
         if self.has_outcome() && !had_outcome || after.loadout != before.loadout {
             return Some(Beep::Select);
         }
-        let moved =
-            after.focus != before.focus || after.link != before.link || after.skin != before.skin;
+        let moved = after.focus != before.focus
+            || after.link != before.link
+            || after.skin != before.skin
+            || after.mission != before.mission;
         if moved && !matches!(a, Action::Focus(_)) {
             return Some(Beep::Tick);
         }

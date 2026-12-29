@@ -518,7 +518,9 @@ impl Menu {
             | "terminal-options"
             | "terminal-quit"
             | "terminal-manual"
-            | "terminal-manual-3d" => {
+            | "terminal-manual-3d"
+            | "terminal-mission"
+            | "terminal-mission-advanced" => {
                 self.show_terminal(screen);
                 return Ok(());
             }

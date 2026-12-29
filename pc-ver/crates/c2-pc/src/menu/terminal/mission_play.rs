@@ -76,7 +76,7 @@ impl Menu {
         };
         let Some(plan) = m.plan(index) else { return };
         self.missions_from_classic = false;
-        self.deploy(&l);
+        self.deploy(&l, true);
         if let Some(setup) = &mut self.launch {
             setup.mission = Some(plan);
         }

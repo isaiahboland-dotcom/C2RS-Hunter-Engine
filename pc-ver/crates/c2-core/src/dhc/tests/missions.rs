@@ -233,7 +233,11 @@ mod screen {
         let rows = t.mission_rows();
         assert_eq!(rows.len(), 2);
         assert_eq!(rows[1].lock, Some(Lock::Requires("e1".into())));
+        // Its briefing can be read, but not started.
         t.act(Action::Pick(1));
+        assert_eq!(t.screen, Screen::Briefing);
+        assert_eq!(t.briefed().map(|r| r.index), Some(1));
+        t.act(Action::Confirm);
         assert_eq!(t.notice, Some(Notice::MissionLocked));
         assert!(!t.has_outcome());
     }
@@ -245,10 +249,13 @@ mod screen {
         done
     }
 
+    /// The hard tab's first mission, its briefing open.
     fn hard_tab(t: &mut Terminal) {
         open(t);
         t.act(Action::Right);
         assert!(t.mission_hard());
+        t.act(Action::Confirm);
+        assert_eq!(t.screen, Screen::Briefing);
     }
 
     #[test]
@@ -257,8 +264,13 @@ mod screen {
         t.offer_missions(Missions::from_world(&world()), cleared());
         open(&mut t);
         t.act(Action::Pick(0));
+        assert!(!t.has_outcome(), "the briefing first");
+        t.act(Action::Confirm);
         assert_eq!(t.take_outcome(), Some(Outcome::Mission { index: 0 }));
+        t.act(Action::Back);
+        assert_eq!(t.screen, Screen::Missions);
         t.act(Action::Right);
+        t.act(Action::Confirm);
         t.act(Action::Confirm);
         assert_eq!(t.notice, Some(Notice::Funds));
         assert!(t.unlock_ask().is_none() && !t.has_outcome());
@@ -337,6 +349,7 @@ mod screen {
             Some(Outcome::MissionUnlock { cost: 250, .. })
         ));
         t.apply_unlock(2, 250, false);
+        assert_eq!(t.screen, Screen::Briefing);
         assert_eq!(t.mission_rows()[0].cost, 0);
         // It plays now: no dialog, no cost, again and again.
         for _ in 0..2 {

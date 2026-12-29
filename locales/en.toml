@@ -1358,7 +1358,7 @@ locked_clear_every_easy_mission = "LOCKED: CLEAR EVERY EASY MISSION"
 # Shown on: PC, Android
 # Arguments: {0} = {:}
 locked_complete_first = "LOCKED: COMPLETE {0} FIRST"
-# Shown on: PC, Android
+# Shown on: PC, Android, 3DS, Wii U
 # Arguments: {0} = {:}
 unlock_pts = "UNLOCK {0} PTS"
 # Shown on: PC, Android
@@ -1485,7 +1485,7 @@ l_back = "L BACK"
 up = "UP"
 # Shown on: 3DS
 down = "DOWN"
-# Shown on: 3DS
+# Shown on: PC, Android, 3DS, Wii U
 locked = "LOCKED"
 # Shown on: 3DS
 # width limit
@@ -1549,6 +1549,112 @@ complete = "Mission complete in {0}"
 # Shown on: Wii U
 # width limit
 failed_notice = "Mission failed: try again from the Missions page"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit
+brief_start = "START MISSION"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit
+brief_go_back = "GO BACK"
+# Shown on: PC, Android, 3DS, Wii U
+brief_guns = "GUNS"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = page, {1} = pages
+brief_more = "MORE {0}/{1}"
+# Shown on: PC, Android, 3DS, Wii U
+# The map's legend, width limit
+brief_start_point = "START"
+# Shown on: PC, Android, 3DS, Wii U
+# The map's legend, width limit
+brief_exit_point = "EXIT"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit
+brief_boss = "BOSS"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit
+# Arguments: {0} = how many
+brief_target = "TARGET x{0}"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit
+brief_target_any = "TARGET"
+# Shown on: PC, Android, 3DS, Wii U
+# A dinosaur the mission puts at a set place; width limit
+brief_placed = "PLACED"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit
+brief_waves = "IN WAVES"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit
+brief_wildlife = "WILDLIFE"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit
+# Arguments: {0} = rounds
+brief_rounds = "{0} rounds"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit
+brief_full_load = "Full load"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit
+brief_tranq_on = "Tranq on"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit
+brief_tranq_off = "Tranq off"
+# Shown on: PC, Android, 3DS, Wii U
+# width limit
+brief_tranq_half = "Half tranq"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = how many, {1} = the animal
+brief_hunt = "Hunt {0}: {1}"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = how many
+brief_hunt_any = "Hunt any {0} of its animals"
+# Shown on: PC, Android, 3DS, Wii U
+brief_then_exit = "Then leave by an exit"
+# Shown on: PC, Android, 3DS, Wii U
+brief_ends_on_kills = "Ends once they are taken"
+# Shown on: PC, Android, 3DS, Wii U
+brief_reach_exit = "Reach an exit to win"
+# Shown on: PC, Android, 3DS, Wii U
+brief_defend = "Defend the area until time is up"
+# Shown on: PC, Android, 3DS, Wii U
+brief_survive = "Survive until time is up"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = how many
+brief_kill_waves = "Hunt {0} animals of the waves"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = seconds
+brief_hold = "Stay at the exit for {0} s"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = time (m:ss)
+brief_limit = "Time limit {0}"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = time (m:ss)
+brief_wave_every = "A wave every {0}"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = time (m:ss)
+brief_resupply_every = "Resupply every {0}"
+# Shown on: PC, Android, 3DS, Wii U
+# Arguments: {0} = dawn, day or night
+brief_time = "Time of day: {0}"
+# Shown on: PC, Android, 3DS, Wii U
+brief_no_gear = "No equipment"
+# Shown on: PC, Android, 3DS, Wii U
+brief_escape_normal = "You may leave early"
+# Shown on: PC, Android, 3DS, Wii U
+brief_escape_fails = "Leaving early fails it"
+# Shown on: PC, Android, 3DS, Wii U
+brief_trophies_kept = "Trophies and points are kept"
+# Shown on: PC, Android, 3DS, Wii U
+brief_trophies_not = "No trophies or points"
+# Shown on: PC, Android, 3DS, Wii U
+brief_tranq_no_count = "Tranquilized animals do not count"
+# Shown on: PC, Android, 3DS, Wii U
+brief_tranq_option_off = "Your own tranquilizer option is off"
+# Shown on: PC, Android
+brief_hint_keys = "[ESC] GO BACK   [ENTER] START   LEFT/RIGHT DINOSAUR   UP/DOWN MORE"
+# Shown on: PC, Android
+brief_hint_pad = "[B] GO BACK   [A] START   D-PAD L/R DINOSAUR   D-PAD U/D MORE"
+# Shown on: 3DS, Wii U
+brief_hint_console = "A start  B back  Left/Right dinosaur"
 
 [multiplayer]
 # Shown on: PC, Android

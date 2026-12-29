@@ -327,7 +327,7 @@ impl Menu {
         let out = v.term.take_outcome();
         self.term = Some(v);
         if let Some(TOutcome::Deploy(l)) = out {
-            self.deploy(&l);
+            self.deploy(&l, false);
         }
         let equip = self.choice.equip;
         self.launch.take().map(|h| Started::of(&h, equip))
@@ -400,7 +400,7 @@ impl Menu {
         let out = v.term.take_outcome();
         self.pc.dhc_advanced = 0;
         if let Some(TOutcome::Deploy(l)) = out {
-            self.deploy(&l);
+            self.deploy(&l, false);
         }
         let equip = self.choice.equip;
         (self.launch.take().map(|h| Started::of(&h, equip)), built)

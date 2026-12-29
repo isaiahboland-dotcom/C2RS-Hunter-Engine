@@ -22,6 +22,8 @@ use c2_core::dhc::{Dhc, Item, Limits, Loadout, Rules, Tab};
 use super::*;
 
 pub(super) mod beeps;
+mod brief;
+mod brief_draw;
 mod catalog;
 mod compact_setup;
 pub(super) mod crt;
@@ -90,6 +92,8 @@ pub(super) struct TermView {
     pub(super) info_scroll: usize,
     pub(super) info_for: Option<(Stage, usize)>,
     pub(super) previews: previews::Previews,
+    /// The maps' pictures, for the missions' briefings.
+    maps: brief::MapPictures,
 }
 
 /// The game's `_DHC.TXT`, when the recipe has one (never in Play Vanilla).
@@ -300,6 +304,7 @@ impl Menu {
             info_scroll: 0,
             info_for: None,
             previews: Default::default(),
+            maps: Default::default(),
         }
     }
 
@@ -307,7 +312,9 @@ impl Menu {
     /// `terminal-boot`, `terminal-hunt` (the setup's targets, two picks),
     /// `terminal-manual` (the field manual's index of animals;
     /// `--script 'enter;enter'` opens the first file, `left` / `right`
-    /// change the list), `terminal-manual-3d` (with 3D models).
+    /// change the list), `terminal-manual-3d` (with 3D models),
+    /// `terminal-mission` and `terminal-mission-advanced` (the first
+    /// mission's briefing, in the plain and the advanced look).
     pub(super) fn show_terminal(&mut self, which: &str) {
         self.pc.dhc_terminal = 1;
         if which.starts_with("terminal-prep") {
@@ -360,6 +367,20 @@ impl Menu {
                 v.previews.inline = true;
             }
         }
+        if which.starts_with("terminal-mission") {
+            self.pc.dhc_advanced = i32::from(which == "terminal-mission-advanced");
+            self.refresh_missions();
+            if let Some(v) = &mut self.term {
+                v.previews.inline = true;
+                let t = &mut v.term;
+                t.step(1.0);
+                let at = t.main_items().iter().position(|&m| m == MainItem::Missions);
+                if let Some(at) = at {
+                    t.act(Action::Pick(at));
+                    t.act(Action::Confirm);
+                }
+            }
+        }
         if which == "terminal-hunt" {
             if let Some(v) = &mut self.term {
                 let t = &mut v.term;
@@ -379,7 +400,7 @@ impl Menu {
 
     fn terminal_outcome(&mut self, o: Outcome) {
         match o {
-            Outcome::Deploy(l) => self.deploy(&l),
+            Outcome::Deploy(l) => self.deploy(&l, false),
             Outcome::TrophyRoom => {
                 if self.pc.multi_trophy_room != 0 {
                     self.open_trophy_hub();
@@ -460,7 +481,8 @@ impl Menu {
     }
 
     /// Starts the hunt `l` describes, through the original menu's start.
-    pub(super) fn deploy(&mut self, l: &Loadout) {
+    /// `free`: a mission's, which needs no points.
+    pub(super) fn deploy(&mut self, l: &Loadout, free: bool) {
         let Some(v) = &self.term else { return };
         let v_log = v.term.deploy_log();
         let col = |tab: usize, i: usize| v.map[tab].get(i).copied();
@@ -482,7 +504,7 @@ impl Menu {
         }
         // The original menu's checks still apply (a refusal stays put).
         self.choice = c;
-        if self.can_hunt() {
+        if self.can_hunt() || free && self.can_play() {
             self.launch_hunt();
             if self.screen == Screen::Loading {
                 self.term_loading = Some(v_log);
@@ -506,6 +528,10 @@ pub(super) enum Hit {
     Observer,
     Deploy,
     Back,
+    /// The briefing: the dinosaur before or after, the text's next page.
+    BriefPrev,
+    BriefNext,
+    BriefMore,
     /// The skin box's button (open, or close it).
     Skins,
     /// The field manual index's search box, filter chip or clear button.

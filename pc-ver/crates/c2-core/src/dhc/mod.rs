@@ -19,6 +19,7 @@ pub use c2_formats::dhc::{Dhc, Discovery, Island, MapGroup, WORLD_GREEN};
 pub mod armoury;
 pub mod beep;
 pub mod book;
+pub mod briefing;
 pub mod filter;
 pub mod guide;
 #[cfg(any(feature = "std", feature = "portable-hunt"))]

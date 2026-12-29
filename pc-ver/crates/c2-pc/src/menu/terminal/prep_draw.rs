@@ -249,7 +249,8 @@ impl Menu {
     /// rectangle, window x range of the panel it is cut to, and light.
     pub(in crate::menu) fn prep_view_rects(&self) -> Vec<PrepView> {
         let Some(v) = self.term.as_ref().filter(|_| self.prep_shown()) else {
-            return Vec::new();
+            // A mission's briefing has one, in its middle.
+            return self.brief_view().into_iter().collect();
         };
         let (s, ox, oy) = self.canvas();
         let pg = self.prep_geom();

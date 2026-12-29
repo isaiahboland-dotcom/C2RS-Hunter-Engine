@@ -14,6 +14,7 @@ use super::missions::{Missions, State};
 use super::{Catalog, Limits, Loadout, Rules, Tab};
 
 mod boot;
+mod briefing;
 mod deploy;
 mod filter;
 mod menu;
@@ -43,6 +44,8 @@ pub enum Screen {
     Survival,
     /// The missions, in an easy and a hard tab ([`Terminal::mission_rows`]).
     Missions,
+    /// One mission's briefing, before its hunt ([`Terminal::briefed`]).
+    Briefing,
     /// The field manual as the database: an index of the areas, the
     /// animals or the weapons ([`Terminal::index_tab`]).
     Specimens,
@@ -241,6 +244,7 @@ pub struct Terminal {
     mission_state: State,
     mission_hard: bool,
     mission_row: usize,
+    brief: briefing::Brief,
     pub(super) unlock_ask: Option<UnlockAsk>,
     /// The limits of a regular hunt, and of a hardcore one (none: the
     /// recipe leaves the hardcore hunt off and the menu has no entry).
@@ -313,6 +317,7 @@ impl Terminal {
             mission_state: State::default(),
             mission_hard: false,
             mission_row: 0,
+            brief: briefing::Brief::default(),
             unlock_ask: None,
             hardcore_limits: None,
             survival_row: 0,
@@ -425,6 +430,7 @@ impl Terminal {
             Screen::Setup => self.act_setup(a),
             Screen::Survival => self.act_survival(a),
             Screen::Missions => self.act_missions(a),
+            Screen::Briefing => self.act_briefing(a),
             Screen::Specimens => self.act_specimens(a),
             Screen::Specimen => self.act_specimen(a),
         }
