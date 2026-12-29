@@ -47,6 +47,11 @@ mod bench_modes;
 #[path = "../../c2-3ds/src/bodies.rs"]
 #[allow(dead_code)]
 mod bodies;
+/// The 3DS mission briefing's places and lines, tested here on the host.
+#[cfg(test)]
+#[path = "../../c2-3ds/src/menu/briefing_view.rs"]
+#[allow(dead_code)]
+mod briefing_view;
 /// The 3DS's memory plan, for `--plan` and its tests (the app itself only
 /// builds for the console).
 #[path = "../../c2-3ds/src/budget.rs"]

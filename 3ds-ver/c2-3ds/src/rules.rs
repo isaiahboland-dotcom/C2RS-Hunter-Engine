@@ -4,7 +4,9 @@
 
 use anyhow::Result;
 use c2_core::area::TimeOfDay;
+use c2_core::dhc::briefing::GunFacts;
 use c2_core::dino::DinoInfo;
+use c2_core::game::WeaponInfo;
 use c2_formats::mee::Tables;
 use c2_formats::menu_txt::MenuData;
 use c2_formats::res_txt::{c_atoi, ResData, ResTxt};
@@ -202,6 +204,25 @@ impl Rules {
     /// Whether the pack's rules are the Modder's Edition's (modded games).
     pub fn dialect(&self) -> bool {
         self.raw.is_some()
+    }
+
+    /// What each weapon has of its own, as the menu lists them.
+    pub fn gun_facts(&self) -> Vec<GunFacts> {
+        let parsed = self.raw.as_ref().map(ResTxt::to_data);
+        let Some(data) = parsed.as_ref().or(self.vanilla.as_ref()) else {
+            return Vec::new();
+        };
+        self.menu
+            .weapon_defs(data)
+            .into_iter()
+            .map(|d| {
+                d.map(WeaponInfo::from_def)
+                    .map_or(GunFacts::default(), |w| GunFacts {
+                        rounds: w.shots,
+                        tranq: w.allow_tranq,
+                    })
+            })
+            .collect()
     }
 
     /// The dialect `_RES.TXT` as written (its spawn tables).

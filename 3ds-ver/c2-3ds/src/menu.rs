@@ -29,6 +29,8 @@ use crate::rules::{Roam, Rules};
 mod archive;
 mod archive_draw;
 mod bench_picks;
+mod briefing;
+mod briefing_view;
 mod dhc_screens;
 mod draw;
 mod guide;

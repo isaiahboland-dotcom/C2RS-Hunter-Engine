@@ -4,6 +4,7 @@
 //! the decisions are `missions_view`, tested on the host). The bottom
 //! screen lists the rows; the top screen shows the focused mission's
 //! animal (greyed once completed), its guns and equipment, and its goal.
+//! Choosing a row opens its briefing (`briefing`), which starts it.
 //!
 //! A hard mission is paid for once, from the hunter's points, after a
 //! warning the hunter may hide (kept per hunter); playing and failing cost
@@ -48,6 +49,8 @@ pub(super) struct Screen {
     pub notice: Option<String>,
     /// The picture shown: its path (empty: none) and the texture of it.
     pub pic: Option<(String, Option<Texture>)>,
+    /// The focused mission's briefing, while it is open.
+    pub brief: Option<super::briefing::Open>,
 }
 
 impl Screen {
@@ -59,6 +62,7 @@ impl Screen {
             ask: None,
             notice: None,
             pic: None,
+            brief: None,
         }
     }
 }
@@ -70,6 +74,25 @@ fn lock_text(l: &Lock) -> String {
             c2_core::text::Key::MissionsLockRequires,
             &[&id.to_uppercase()],
         ),
+    }
+}
+
+/// Where the hunter stands with a mission: its best time, failed, or not
+/// done yet.
+pub(super) fn status(row: &RowView) -> (String, Rgba) {
+    use c2_core::text::{tr, trf, Key};
+    match (&row.lock, row.done, row.bar) {
+        (Some(l), ..) => (lock_text(l), LO()),
+        (_, true, _) if row.best > 0 => (
+            trf(
+                Key::MissionsDoneTime,
+                &[&(row.best / 60), &format_args!("{:02}", row.best % 60)],
+            ),
+            GREEN,
+        ),
+        (_, true, _) => (tr(Key::MissionsDone).into(), GREEN),
+        (_, _, Bar::Red) => (tr(Key::MissionsStatusFailed).into(), RED),
+        _ => (tr(Key::MissionsStatusNotDone).into(), LO()),
     }
 }
 
@@ -125,10 +148,12 @@ impl Menu {
             return;
         };
         let rows = self.mission_rows(s.hard);
-        let want = rows
-            .get(s.focus)
-            .map(|r| self.mission_pic(r.index))
+        let row = rows.get(s.focus).cloned();
+        let want = self
+            .briefing_pic()
+            .or_else(|| row.as_ref().map(|r| self.mission_pic(r.index)))
             .unwrap_or_default();
+        self.briefing_sync(vfs, row.as_ref());
         let Some(s) = self.mission_screen.as_deref_mut() else {
             return;
         };
@@ -160,6 +185,11 @@ impl Menu {
             .contains(&true);
         if pressed {
             s.notice = None;
+        }
+        if s.brief.is_some() {
+            let focus = s.focus;
+            let row = self.mission_rows(hard).into_iter().nth(focus);
+            return self.briefing_input(row, k, tap);
         }
         let mut pick = None;
         if k.b || k.l {
@@ -212,11 +242,12 @@ impl Menu {
         s.top = mv::scroll(s.top, s.focus, n_now);
         let (hard, i) = (s.hard, pick?);
         let row = self.mission_rows(hard).into_iter().nth(i)?;
-        self.choose_mission(&row)
+        self.open_briefing(&row);
+        None
     }
 
-    /// A row was picked: refused, asked about, paid for, or started.
-    fn choose_mission(&mut self, row: &RowView) -> Option<Setup> {
+    /// The briefing's mission is to start: refused, asked about, paid for, or started.
+    pub(super) fn choose_mission(&mut self, row: &RowView) -> Option<Setup> {
         if let Some(l) = &row.lock {
             self.mission_note(lock_text(l));
             return None;
@@ -344,14 +375,6 @@ impl Menu {
         c.rect([0.0, 0.0, TOP_W as f32, 240.0], BG());
         c.rect([0.0, 15.0, TOP_W as f32, 1.0], LINE());
         c.flush(gpu);
-        c.text(
-            gpu,
-            4.0,
-            4.0,
-            1.0,
-            HI(),
-            c2_core::text::tr(c2_core::text::Key::MissionsHeader),
-        );
         self.missions_top(&mut c, gpu);
         c.flush(gpu);
         gpu.begin_2d(Some([BG()[0], BG()[1], BG()[2]]));
@@ -366,6 +389,17 @@ impl Menu {
             return;
         };
         let rows = self.mission_rows(s.hard);
+        if let (Some(_), Some(row)) = (&s.brief, rows.get(s.focus)) {
+            return self.briefing_top(c, gpu, s, row);
+        }
+        c.text(
+            gpu,
+            4.0,
+            4.0,
+            1.0,
+            HI(),
+            c2_core::text::tr(c2_core::text::Key::MissionsHeader),
+        );
         let Some(row) = rows.get(s.focus) else {
             c.text_c(
                 gpu,
@@ -422,27 +456,7 @@ impl Menu {
             HI(),
             &mv::fit(&mv::titled(row).to_uppercase(), 27),
         );
-        let status: (String, Rgba) = match (row.done, row.bar) {
-            (true, _) if row.best > 0 => (
-                c2_core::text::trf(
-                    c2_core::text::Key::MissionsDoneTime,
-                    &[&(row.best / 60), &format_args!("{:02}", row.best % 60)],
-                ),
-                GREEN,
-            ),
-            (true, _) => (
-                c2_core::text::tr(c2_core::text::Key::MissionsDone).into(),
-                GREEN,
-            ),
-            (_, Bar::Red) => (
-                c2_core::text::tr(c2_core::text::Key::MissionsStatusFailed).into(),
-                RED,
-            ),
-            _ => (
-                c2_core::text::tr(c2_core::text::Key::MissionsStatusNotDone).into(),
-                LO(),
-            ),
-        };
+        let status = status(row);
         c.text(gpu, x, line(1), 1.0, status.1, &status.0);
         let time = if m.time_limit > 0 {
             c2_core::text::trf(
@@ -500,6 +514,15 @@ impl Menu {
         let Some(s) = self.mission_screen.as_deref() else {
             return;
         };
+        if s.brief.is_some() {
+            if let Some(row) = self.mission_rows(s.hard).get(s.focus) {
+                self.briefing_bottom(c, gpu, s, row);
+            }
+            if let Some(ask) = s.ask {
+                Self::unlock_dialog(c, gpu, ask);
+            }
+            return;
+        }
         c.text(
             gpu,
             4.0,
@@ -571,9 +594,6 @@ impl Menu {
         }
         if let Some(n) = &s.notice {
             c.text_c(gpu, 160.0, mv::MESSAGE_Y, 1.0, AMBER, n);
-        }
-        if let Some(ask) = s.ask {
-            Self::unlock_dialog(c, gpu, ask);
         }
     }
 
