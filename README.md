@@ -71,13 +71,17 @@ The original behaviour is the target. Any difference is either a bug or a docume
 
 ## Features
 
-The core game is the original Carnivores 2. These optional features go beyond it. Most are off by default.
+The core game is the original Carnivores 2. These features go beyond it, and most are optional.
+
+This page describes the current `main` branch. Some of it is newer than v0.11.0 and arrives with 1.0.0, which is not released yet; see the [changelog](CHANGELOG.md).
 
 - **Modern graphics:** optional looks from the modernized Modder's Edition Engine (MEE) on PC and Android, each with its own switch: animated waves, depth-tinted water, sun and moon glow, pretty water (reflections), sun through fog and desaturated night. See [PC options](docs/PLAYING.md#pc-options).
+- **Overhauled graphics (PC and Android, experimental):** a moving sun and moon, animated fog, rain and dust, cascaded and contact shadows, and light shafts. Off by default, turned on in the launcher under Settings > Advanced. Needs Vulkan; performance on lower-end hardware is not tested.
 - **HD skins (PC and Android):** `.glb` character models can carry 512 or 1024 pixel textures. See [PC options](docs/PLAYING.md#pc-options).
 - **DHC OS terminal:** the hunter list, main menu and hunt setup as a DinoHunt Corp terminal, with the game's pictures and prices, a field manual, optional CRT effects and UI beeps. Also on the 3DS and Wii U. See [Playing on PC](docs/PLAYING.md#with-the-dhc-os-terminal).
 - **Advanced DHC OS UI:** an optional preparation screen for hunt setup on PC and Android, with a carousel of areas drawn in 3D relief, then dinosaur, gun and equipment stages. **Worlds** (map groups) are named sets of maps with their own exclusive animals and weapons, and the screen opens on a World stage. See [PC options](docs/PLAYING.md#pc-options) and [Worlds](docs/MODDING.md#worlds-map-groups).
 - **Spawn ecosystem (experimental):** recipe-driven rules for which animals appear in which zone, how many, and how readily, with spawn-safety distances and per-species caps. Opt-in and off by default, on PC and Android. See [Modding](docs/MODDING.md#spawn-ecosystem).
+- **Missions:** fixed challenges on one area, with Easy and Hard types, in games whose recipe defines them, and a mission editor in the launcher. See [Missions](docs/PLAYING.md#missions).
 - **Dynamic time:** an optional 60-minute day/night cycle, with night vision and a flashlight as equipment. See [Dynamic time](docs/DYNAMIC_TIME.md).
 - **Advanced Dinosaur Behavior and AI:** an advanced setting, every part opt-in: predation (carnivores hunt herbivores), awareness, creature archetypes, senses, friend and foe lists, herds, and an optional hunter-trust slice. See [Predation](docs/MODDING.md#predation-carnivores-hunt-herbivores), [Modding](docs/MODDING.md#advanced-dinosaur-behavior-and-ai) and the [design](docs/BEHAVIOR.md).
 - **Survival:** Classic and Modded wave modes, and an optional hardcore night. See [Playing on PC](docs/PLAYING.md#survival).
@@ -86,6 +90,9 @@ The core game is the original Carnivores 2. These optional features go beyond it
 - **3DS handheld settings:** "3DS friendly" animal detection range and a dinosaur run-speed slider. See [3DS](#nintendo-3ds).
 - **Script mods (Lua):** optional Lua 5.4 mods using The Herbivores Project's script API 1, run by the PC launcher and on Android from a `scripts/` folder. See [Script mods](docs/MODDING.md#script-mods-lua).
 - **Multiplayer:** gameplay sessions of up to 8 players on PC and Android, over your local network, with a PIN or password. Turn on **Enable multiplayer** for an instance. Read [Gameplay sessions](docs/LAN.md#gameplay-sessions) for the defaults and the security model before you play over a VPN. Official releases include the full multiplayer library; public source builds use stubs (see [CONTRIBUTING](CONTRIBUTING.md#build-and-check)).
+- **Android launcher:** the app opens a touch launcher for instances and add-ons, and can get a built game from the PC. See [the launcher and the game](android-ver/README.md#the-launcher-and-the-game).
+- **Benchmark (PC and Android):** a 1 minute or 5 minute scripted run that reports frame rates for your video settings. See [Benchmark](docs/BENCHMARK.md).
+- **Languages:** the game's own text is available in nine languages on PC, Android, 3DS and Wii U. The launcher and some Wii U screens are English only, and the translations have not had a native review. See [Localization](docs/LOCALIZATION.md).
 - **Sending games over the local network:** games and app updates can be sent from the PC launcher to the 3DS, Wii U and Android. See [Sending games to consoles](docs/LAN.md).
 - **Multi-Trophy Room & Archive (opt-in):** keep several trophy rooms, with an Archive for trophies that do not fit, on PC, Android, 3DS and Wii U. Off by default; back up your saves before you turn it on or off.
 
@@ -100,7 +107,7 @@ The core game is the original Carnivores 2. These optional features go beyond it
   </tr>
   <tr>
     <td width="40%"><img src="assets/platform-comparison/android.png" alt="Carnivores 2 Rust rewrite gameplay on Android, medium settings" width="100%"></td>
-    <td><b>Android</b><br><i>Playable, feature-rich, with MEE mod support</i><br><br>The PC game in an APK, from your PC Carnivores 2 install or a game built from your own mobile APK (Dinosaur Hunter or Ice Age). Controller and touch controls work. Some v0.9.0 touch options are host-tested only. Not yet 1:1 with the mobile game: the differences are mostly visual. See <a href="android-ver/README.md"><code>android-ver/README.md</code></a>.<br><b>Limits:</b><ul><li>Dinosaurs: 256 by default, up to 1014</li><li>Guns: 8 per hunt, up to 1024 per instance</li><li>Maps: 1024 tiles and 256 items per kind</li><li>Menus: the phone layout shows 12 rows</li></ul></td>
+    <td><b>Android</b><br><i>Playable, feature-rich, with MEE mod support</i><br><br>The PC game in an APK with a touch launcher, playing your PC Carnivores 2 install or a game built from your own mobile APK (Dinosaur Hunter or Ice Age). Controller and touch controls work. Some v0.9.0 touch options are host-tested only. Not yet 1:1 with the mobile game: the differences are mostly visual. See <a href="android-ver/README.md"><code>android-ver/README.md</code></a>.<br><b>Limits:</b><ul><li>Dinosaurs: 256 by default, up to 1014</li><li>Guns: 8 per hunt, up to 1024 per instance</li><li>Maps: 1024 tiles and 256 items per kind</li><li>Menus: the phone layout shows 12 rows</li></ul></td>
   </tr>
   <tr>
     <td width="40%"><img src="assets/platform-comparison/3ds.png" alt="Carnivores 2 Rust rewrite gameplay on Nintendo 3DS" width="100%"></td>
@@ -111,7 +118,7 @@ The core game is the original Carnivores 2. These optional features go beyond it
     <td><b>Wii U (homebrew)</b><br><i>Playable, with MEE mod support</i><br><br>HD menus on the TV and GamePad, all five maps, nine animals, six weapons, calls, radar and GamePad map. Runs on real hardware under Aroma (<code>.wuhb</code>) and exits to the HOME menu. Any game can be installed as its own Wii U Menu entry.<br><b>Limits:</b><ul><li>Dinosaurs: 24 listed, 63 model slots</li><li>Guns: 8</li><li>Maps: 12 areas</li></ul></td>
   </tr>
   <tr>
-    <td><b>PC VR (OpenXR)</b><br><i>Early first draft</i><br><br>Menus, hunt setup and walking the areas, with animals that hunt you. No weapons yet. Tested with a PS VR2 on Linux through Monado.</td>
+    <td><b>PC VR (OpenXR)</b><br><i>Early first draft</i><br><br>Menus, hunt setup and walking the areas, with animals that hunt you. Guns with 3D models can be held and fired; no reloading yet. The menus and movement were tried with a PS VR2 on Linux through Monado; the guns have not been tried in a headset.</td>
   </tr>
 </table>
 
@@ -127,6 +134,10 @@ The core game is the original Carnivores 2. These optional features go beyond it
 | Lua script mods | ✅ | ✅ | — | — |
 | Modern graphics (MEE looks) | ✅ | ✅ | — | — |
 | HD skins | ✅ | ✅ | — | — |
+| Overhauled graphics (experimental) | ✅ | ✅ | — | — |
+| Benchmark | ✅ | ✅ | — | — |
+| Multiplayer (local network) | ✅ | ✅ | — | — |
+| Multi-Trophy Room & Archive | ✅ | ✅ | ✅ | ✅ |
 | Spawn ecosystem | ✅ | ✅ | — | — |
 | Advanced observer | ✅ | ✅ | ✅ | ✅ |
 | DHC OS terminal | ✅ | ✅ | ✅ default | ✅ default |
