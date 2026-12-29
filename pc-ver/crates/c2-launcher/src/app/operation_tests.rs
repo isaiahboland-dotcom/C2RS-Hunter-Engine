@@ -775,3 +775,44 @@ fn a_game_that_fails_marks_the_job_failed_and_opens_its_log() {
         ));
     }
 }
+
+/// The phone's Back key, as one frame sees it.
+fn press_back(app: &mut Launcher, ctx: &egui::Context) {
+    let input = egui::RawInput {
+        events: vec![egui::Event::Key {
+            key: egui::Key::BrowserBack,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Default::default(),
+        }],
+        ..Default::default()
+    };
+    let mut out = ctx.run_ui(input, |ui| app.back_key(ui.ctx()));
+    out.textures_delta.clear();
+}
+
+#[test]
+fn back_leaves_the_editor_and_never_drops_edits_unasked() {
+    let t = crate::publish::tests::Temp::new();
+    let path = t.0.join("inst.toml");
+    std::fs::write(&path, "[recipe]\nid = 'inst'\nname = 'Inst'\n").unwrap();
+    let mut app = launcher();
+    let ctx = egui::Context::default();
+    app.edit_recipe(&path);
+    press_back(&mut app, &ctx);
+    assert!(app.ui.recipe_edit.is_none(), "nothing changed: it leaves");
+    assert_eq!(app.ui.tab, Tab::Instances);
+
+    app.edit_recipe(&path);
+    let e = app.ui.recipe_edit.as_mut().unwrap();
+    e.recipe.recipe.name = "Renamed".into();
+    press_back(&mut app, &ctx);
+    assert!(matches!(app.ui.dialog, Some(home::Dialog::LeaveEdit)));
+    // A second Back is "keep editing".
+    press_back(&mut app, &ctx);
+    assert!(app.ui.dialog.is_none());
+    let e = app.ui.recipe_edit.as_ref().unwrap();
+    assert_eq!(e.recipe.recipe.name, "Renamed");
+    assert!(std::fs::read_to_string(&path).unwrap().contains("'Inst'"));
+}

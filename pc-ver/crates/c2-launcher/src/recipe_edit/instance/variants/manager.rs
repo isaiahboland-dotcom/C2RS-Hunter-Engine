@@ -40,6 +40,13 @@ pub(super) struct State {
     cards: HashMap<String, needs::Card>,
 }
 
+impl State {
+    /// Closes the Fix or Add variant window; whether one was open.
+    pub(super) fn close_window(&mut self) -> bool {
+        self.fix.take().is_some() || self.view.add.take().is_some()
+    }
+}
+
 /// A source's name for people: the catalog's, the base game's, else its
 /// ID.
 pub(super) fn source_name(names: &[(String, String)], id: &str) -> String {

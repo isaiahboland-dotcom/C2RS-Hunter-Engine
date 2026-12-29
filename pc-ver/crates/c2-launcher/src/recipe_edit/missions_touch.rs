@@ -442,6 +442,31 @@ fn kills(ui: &mut egui::Ui, k: usize, m: &mut Mission, offered: &[String]) {
 pub(super) type MapSection<'a> =
     dyn FnMut(&mut egui::Ui, &mut World, usize, &mut Mission, &[String]) + 'a;
 
+/// Where [`phone_ui`] notes the pass it last drew an open mission in, and
+/// where Back asks it to close it.
+fn back_ids() -> (egui::Id, egui::Id) {
+    (
+        egui::Id::unique("missions-open-pass"),
+        egui::Id::unique("missions-close"),
+    )
+}
+
+/// Goes back to the mission list, if a mission was on show in the last
+/// frame; whether one was.
+pub(crate) fn close_open_mission(ctx: &egui::Context) -> bool {
+    let (open, close) = back_ids();
+    let now = ctx.cumulative_pass_nr();
+    let shown = ctx.data_mut(|d| {
+        let pass: Option<u64> = d.get_temp(open);
+        d.remove::<u64>(open);
+        pass.is_some_and(|p| p + 1 >= now)
+    });
+    if shown {
+        ctx.data_mut(|d| d.insert_temp(close, true));
+    }
+    shown
+}
+
 /// The phone's mission editor. `map` draws a mission's map section.
 pub(super) fn phone_ui(
     ui: &mut egui::Ui,
@@ -453,13 +478,24 @@ pub(super) fn phone_ui(
 ) {
     let id = ui.make_persistent_id("missions-touch");
     let mut view: View = ui.data(|d| d.get_temp(id)).unwrap_or_default();
-    if view.open.is_some_and(|i| i >= w.missions.len()) {
+    let (open, close) = back_ids();
+    if ui.data_mut(|d| d.remove_temp::<bool>(close)).is_some()
+        || view.open.is_some_and(|i| i >= w.missions.len())
+    {
         view.open = None;
     }
     match view.open {
         Some(k) => open_mission(ui, &mut view, w, names, o, k, map),
         None => list(ui, &mut view, w, names, area),
     }
+    let pass = ui.ctx().cumulative_pass_nr();
+    ui.data_mut(|d| {
+        if view.open.is_some() {
+            d.insert_temp(open, pass);
+        } else {
+            d.remove::<u64>(open);
+        }
+    });
     ui.data_mut(|d| d.insert_temp(id, view));
 }
 
@@ -605,6 +641,49 @@ mod tests {
         });
         out.textures_delta.clear();
         assert_eq!(m, before, "drawing changes nothing");
+    }
+
+    #[test]
+    fn back_closes_the_open_mission() {
+        let mut w = World {
+            missions: vec![mission("night", "Night run")],
+            ..World::default()
+        };
+        let names = Names::default();
+        let offer = Offer {
+            names: &names,
+            ids: &[],
+            spawns: &[],
+            extractions: &[],
+            groups: &[],
+            game: &BuiltGame::default(),
+        };
+        let ctx = egui::Context::default();
+        let mut open = false;
+        let mut frame = |set: bool| {
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                let id = ui.make_persistent_id("missions-touch");
+                if set {
+                    let view = View {
+                        open: Some(0),
+                        ..View::default()
+                    };
+                    ui.data_mut(|d| d.insert_temp(id, view));
+                }
+                phone_ui(ui, &mut w, &names, &offer, "", &mut |_, _, _, _, _| {});
+                open = ui
+                    .data(|d| d.get_temp::<View>(id))
+                    .is_some_and(|v| v.open.is_some());
+            });
+            out.textures_delta.clear();
+            open
+        };
+        assert!(!frame(false));
+        assert!(!close_open_mission(&ctx), "the list: nothing to close");
+        assert!(frame(true));
+        assert!(close_open_mission(&ctx));
+        assert!(!frame(false));
+        assert!(!close_open_mission(&ctx));
     }
 
     fn mission(id: &str, name: &str) -> Mission {

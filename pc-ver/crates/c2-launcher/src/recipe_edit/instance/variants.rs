@@ -27,6 +27,13 @@ pub(super) struct Editor {
     preview: preview::State,
 }
 
+impl Editor {
+    /// Closes the open window, as its Cancel would; whether there was one.
+    pub(super) fn close_window(&mut self) -> bool {
+        self.maps_open.take().is_some() || self.manager.close_window()
+    }
+}
+
 /// What the page knows about the instance's dinosaurs and maps.
 pub(super) struct Dinos<'a> {
     pub catalog: Option<&'a Catalog>,

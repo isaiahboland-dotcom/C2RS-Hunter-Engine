@@ -163,6 +163,11 @@ impl Extras {
         }
     }
 
+    /// Closes the Variant manager's open window, if any.
+    pub(super) fn close_window(&mut self) -> bool {
+        self.variants.close_window()
+    }
+
     /// The instance's values or the map editor's picture are being read.
     pub(super) fn reading(&self) -> bool {
         self.reading

@@ -351,16 +351,109 @@ impl Launcher {
             self.discard_edit();
         }
         if exit {
-            let closed = self.ui.recipe_edit.take().filter(|_| cancel);
-            self.save();
-            self.ui.instances.refresh(&self.cfg);
-            self.go_home();
-            if let Some((path, written, data_dir)) =
-                closed.and_then(|e| Some((e.path, e.unsaved_file?, e.unsaved_data_dir)))
-            {
-                self.remove_unsaved(&path, &written, data_dir.as_deref());
-            }
+            self.close_edit(cancel);
         }
+    }
+
+    /// Leaves the editor; `cancel` also removes an instance never saved.
+    fn close_edit(&mut self, cancel: bool) {
+        let closed = self.ui.recipe_edit.take().filter(|_| cancel);
+        self.save();
+        self.ui.instances.refresh(&self.cfg);
+        self.go_home();
+        if let Some((path, written, data_dir)) =
+            closed.and_then(|e| Some((e.path, e.unsaved_file?, e.unsaved_data_dir)))
+        {
+            self.remove_unsaved(&path, &written, data_dir.as_deref());
+        }
+    }
+
+    /// Takes down the launcher's open dialog, as its Cancel would; whether
+    /// there was one.
+    pub(super) fn cancel_dialog(&mut self) -> bool {
+        match self.ui.dialog.take() {
+            None => false,
+            Some(home::Dialog::ApkFolder(build)) => {
+                self.cancel_apk_folder(&build);
+                true
+            }
+            Some(_) => true,
+        }
+    }
+
+    /// Back while editing, with no launcher dialog open.
+    pub(super) fn back_in_editor(&mut self, ctx: &egui::Context) {
+        let tab = self.ui.tab;
+        let Some(e) = &mut self.ui.recipe_edit else {
+            return;
+        };
+        if e.close_dialog(tab == Tab::BaseGame, tab == Tab::AddOns)
+            || crate::recipe_edit::close_open_mission(ctx)
+        {
+            return;
+        }
+        // A dialog this does not know how to cancel stays, and so does
+        // the editor under it; nor is it left while folders are pinned.
+        if ctx.memory(|m| m.top_modal_layer()).is_some() || e.working() {
+            return;
+        }
+        if e.changed() || e.unsaved_file.is_some() {
+            self.ui.dialog = Some(home::Dialog::LeaveEdit);
+        } else {
+            self.close_edit(false);
+        }
+    }
+
+    /// The question Back asks over unsaved changes; whether it has been
+    /// answered.
+    pub(super) fn leave_edit_dialog(&mut self, ctx: &egui::Context) -> bool {
+        let Some(e) = &self.ui.recipe_edit else {
+            return true;
+        };
+        let new_file = e.unsaved_file.is_some();
+        let (mut save, mut discard, mut keep) = (false, false, false);
+        egui::Modal::new(egui::Id::unique("leave-edit-dialog")).show(ctx, |ui| {
+            ui.set_width((ctx.content_rect().width() - 48.0).clamp(200.0, 420.0));
+            ui.label(
+                RichText::new("Save your changes?")
+                    .color(theme::sand())
+                    .strong(),
+            );
+            help(
+                ui,
+                if new_file {
+                    "This instance is new. If you discard it, it is removed. Your game and mod \
+                     folders are not touched."
+                } else {
+                    "If you discard them, changes since the last save are lost."
+                },
+            );
+            let size = egui::vec2(ui.available_width(), crate::touch::TOUCH);
+            for (answer, label) in [
+                (&mut save, "Save and exit"),
+                (&mut discard, "Discard changes"),
+                (&mut keep, "Keep editing"),
+            ] {
+                *answer = ui.add(egui::Button::new(label).min_size(size)).clicked();
+            }
+        });
+        if save {
+            let hands_unused = self
+                .ui
+                .recipe_edit
+                .as_ref()
+                .is_some_and(|e| e.hands_unused());
+            if self.save_edit() {
+                if hands_unused {
+                    self.ui.note = Some((crate::touch::HANDS_UNSAVED.get().into(), theme::gold()));
+                }
+                self.close_edit(false);
+            }
+        } else if discard {
+            self.discard_edit();
+            self.close_edit(true);
+        }
+        save || discard || keep
     }
 
     /// Writes the instance; whether it was saved.

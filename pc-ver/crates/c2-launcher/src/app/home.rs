@@ -17,6 +17,8 @@ pub(super) enum Dialog {
     /// A name for a copy of the instance.
     Clone(PathBuf, String),
     Delete(PathBuf),
+    /// Back pressed in the editor over unsaved changes (`edit.rs`).
+    LeaveEdit,
     /// The phone's More menu of the instance.
     More(PathBuf),
     /// An imported recipe's advanced sections, to keep or take out.
@@ -348,6 +350,12 @@ impl Launcher {
             }
             return;
         }
+        if let Dialog::LeaveEdit = d {
+            if !self.leave_edit_dialog(ctx) {
+                self.ui.dialog = Some(d);
+            }
+            return;
+        }
         if let Dialog::ApkRepair(question) = &d {
             if !self.apk_repair_dialog(ctx, question) {
                 self.ui.dialog = Some(d);
@@ -416,7 +424,8 @@ impl Launcher {
         egui::Modal::new(egui::Id::unique("instance-dialog")).show(ctx, |ui| {
             ui.set_width(420.0);
             match &mut d {
-                Dialog::Review(_)
+                Dialog::LeaveEdit
+                | Dialog::Review(_)
                 | Dialog::Picture(_)
                 | Dialog::Other(_)
                 | Dialog::More(_)
@@ -543,6 +552,7 @@ impl Launcher {
             Dialog::Animals => self.animals_warning_ok(),
             Dialog::DeleteOther(id) if !id.is_empty() => self.delete_other(&id),
             Dialog::Delete(_)
+            | Dialog::LeaveEdit
             | Dialog::Review(_)
             | Dialog::Picture(_)
             | Dialog::Other(_)

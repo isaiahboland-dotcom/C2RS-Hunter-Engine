@@ -64,16 +64,26 @@ impl Launcher {
         }
     }
 
-    fn back_key(&mut self, ctx: &egui::Context) {
-        // The phone's Back key closes the preview sheet first, then the
-        // chooser, then the first-run page.
-        if ctx.input(|i| i.key_pressed(egui::Key::BrowserBack)) {
-            if self.ui.previews.has_modal() {
-                self.ui.previews.dismiss_all();
-            } else if self.ui.chooser.take().is_none() {
-                self.leave_sources();
-            }
+    /// The phone's Back key closes the topmost thing: the preview sheet,
+    /// the chooser, an open list, a dialog, a window or an open mission of
+    /// the editor, then the editor itself (asking first about unsaved
+    /// changes), else the first-run page.
+    pub(super) fn back_key(&mut self, ctx: &egui::Context) {
+        if !ctx.input(|i| i.key_pressed(egui::Key::BrowserBack)) {
+            return;
         }
+        if self.ui.previews.has_modal() {
+            self.ui.previews.dismiss_all();
+        } else if self.ui.chooser.take().is_some() {
+        } else if egui::Popup::is_any_open(ctx) {
+            egui::Popup::close_all(ctx);
+        } else if self.cancel_dialog() {
+        } else if self.ui.recipe_edit.is_some() && self.ui.tab.editing() {
+            self.back_in_editor(ctx);
+        } else {
+            self.leave_sources();
+        }
+        ctx.request_repaint();
     }
 
     /// Dropped files go to the welcome page while it shows.

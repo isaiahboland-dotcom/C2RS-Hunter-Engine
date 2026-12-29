@@ -34,6 +34,7 @@ mod hands_view;
 mod hunt;
 mod instance;
 pub(crate) use instance::bases as play_bases;
+pub(crate) use missions_touch::close_open_mission;
 mod mission_brief;
 mod mission_exit;
 mod mission_kind;
@@ -312,6 +313,18 @@ impl Editor {
     /// Reading the instance's values (the editor stays usable).
     pub fn reading(&self) -> bool {
         self.extras.reading() || matches!(self.base_match, BaseMatch::Checking(_))
+    }
+
+    /// Cancels the editor's open dialog or window, if it has one on show
+    /// (`base`, `add_ons`: which page is); whether it did.
+    pub(crate) fn close_dialog(&mut self, base: bool, add_ons: bool) -> bool {
+        if base && std::mem::take(&mut self.confirm_remove) {
+            return true;
+        }
+        if self.close_reuse() {
+            return true;
+        }
+        add_ons && self.extras.close_window()
     }
 
     /// The saved recipe's settings (to put the launcher back on discard).

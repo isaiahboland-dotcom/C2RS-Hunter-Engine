@@ -89,6 +89,15 @@ impl Editor {
         }
     }
 
+    /// Cancels the Choose from list dialog; whether it was open.
+    pub(super) fn close_reuse(&mut self) -> bool {
+        let open = self.reuse.take().is_some();
+        if open {
+            self.checks.queue.clear();
+        }
+        open
+    }
+
     /// The dialog, while it is open.
     pub fn reuse_modal(&mut self, ctx: &egui::Context) {
         let Some(mut d) = self.reuse.take() else {

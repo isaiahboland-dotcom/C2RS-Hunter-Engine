@@ -95,14 +95,18 @@ impl Launcher {
                 false
             }
             Some(Answer::Cancel) => {
-                self.ui.apk_keep = None;
-                if matches!(build.purpose, BuildFor::Instance(_)) {
-                    // The other APKs of the first-run screen still wait.
-                    self.ui.dialog = None;
-                    self.next_apk_instance();
-                }
+                self.cancel_apk_folder(build);
                 true
             }
+        }
+    }
+
+    pub(super) fn cancel_apk_folder(&mut self, build: &ApkBuild) {
+        self.ui.apk_keep = None;
+        if matches!(build.purpose, BuildFor::Instance(_)) {
+            // The other APKs of the first-run screen still wait.
+            self.ui.dialog = None;
+            self.next_apk_instance();
         }
     }
 
