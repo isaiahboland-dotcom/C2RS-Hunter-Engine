@@ -23,13 +23,20 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
 
 ### PC game
 
-- **Overhauled graphics** (off by default, launcher Settings > Advanced, PC only, marked work in progress): a
-  moving sun and moon, animated fog, rain and dust, cascaded and contact shadows, and light shafts.
+- **Overhauled graphics** (off by default, launcher Settings > Advanced, PC and Android, marked experimental): a
+  moving sun and moon, animated fog, rain and dust, cascaded, contact and flashlight shadows, and light shafts. It
+  needs Vulkan or the platform's native API.
 - A **Benchmark** with 1 minute and 5 minute passes (PC and Android).
 - HD skins (PC and Android): `.glb` character models with 512 or 1024 pixel textures.
 - Field Guide groups, aquatic selection, and **Allow all dinos to be trophies** (off by default).
 - In the original menu, **OPTIONS** becomes **MORE**, with Survival, Settings and Missions.
-- The game writes a log file in its data folder and keeps the previous run's.
+- The game writes a log file in its data folder and keeps the previous run's. The desktop build records frame
+  times in it, as Android does.
+- **All dinos huntable** lists every animal in the game except the poacher, including ambient wildlife and the
+  mobile-game animals. The setting is on PC, Android, 3DS and Wii U; the Wii U list still stops at 24.
+- The binoculars identify an animal close up by its whole body.
+- The launcher's balance editor can change each animal's walk and run speed.
+- A placeholder animal with no model is no longer placed in a hunt or offered in the menu.
 - **Multi-Trophy Room & Archive** (opt-in): a 100-slot archive beside the single Trophy Room, with swaps between them.
 - The **Advanced DHC OS trophy hub** is laid out like the hunt menu, with per-dinosaur actions.
 - **Setting previews:** an interactive preview and info bubbles beside each setting.
@@ -41,6 +48,7 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
   signer, and opens Android's installer, which asks to confirm.
 - A PC game plays on the original menu board, with a one-time touch advisory.
 - Touch control themes (a sprite sheet in the data folder) and drawn default buttons.
+- The launcher app has the C2RS logo as its icon, as does the PC launcher's window.
 - The release workflow builds a signed `c2rs-vX.Y.Z-arm64.apk`.
 - Revamped settings switches, with an interactive preview sheet.
 
@@ -53,7 +61,6 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
 ### Wii U
 
 - A **Missions** page on the title and a mission status screen on the GamePad.
-- Animal and weapon menus hold 512 slots, matching the 3DS animal limit.
 - Hunts run in Cemu 2.6, and the hunt freeze is fixed. The opt-in Trophy Archive is also here.
 
 ### Multiplayer
@@ -69,6 +76,8 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
 
 - Fixed challenges on one area with Easy and Hard types, on PC, Android, 3DS and Wii U. A hard mission is unlocked
   once for points.
+- On PC and Android a beacon and marker show the mission's exit, and leaving from a marked trophy-mission exit keeps
+  the trophies and points.
 - A recipe mission editor, in touch form on the phone, with map checks for water, steep ground and animals the area
   never places.
 
@@ -77,6 +86,7 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
 - Variant manager: **Not in the hunt menu** and **Add a secret animal** per dinosaur.
 - Lua pattern functions have a step budget, and the script sandbox refuses `__gc` and `__close` explicitly.
 - Mod folders no longer follow links that lead outside them; packs built from archives stop at 8 GiB unpacked.
+- Tighter checks on untrusted input in APK conversion, LAN sharing, multiplayer, self-update and backup removal.
 - PC VR: held 3D guns in the hunt.
 - Two bundled Android Ice Age recipes are removed.
 
