@@ -65,6 +65,7 @@ fn both_looks(root: &Path) {
 }
 
 #[test]
+#[ignore = "requires an available wgpu adapter"]
 fn a_mission_opens_its_briefing_in_both_looks_and_sizes() {
     in_child(
         concat!(
@@ -97,6 +98,7 @@ fn touch(root: &Path) {
 }
 
 #[test]
+#[ignore = "requires an available wgpu adapter"]
 fn a_finger_browses_goes_back_and_starts() {
     in_child(
         concat!(module_path!(), "::a_finger_browses_goes_back_and_starts"),
@@ -138,6 +140,7 @@ fn locked(root: &Path) {
 }
 
 #[test]
+#[ignore = "requires an available wgpu adapter"]
 fn a_locked_mission_can_be_read_and_a_priced_one_unlocked_there() {
     in_child(
         concat!(
@@ -164,6 +167,7 @@ fn from_the_original_menu(root: &Path) {
 }
 
 #[test]
+#[ignore = "requires an available wgpu adapter"]
 fn the_original_menus_missions_have_the_plain_briefing() {
     in_child(
         concat!(
@@ -257,6 +261,7 @@ fn everything_in_the_hunt(root: &Path) {
 }
 
 #[test]
+#[ignore = "requires an available wgpu adapter"]
 fn the_showcase_has_every_animal_the_hunt_may_bring() {
     in_child(
         concat!(
@@ -288,6 +293,7 @@ fn nothing_to_show(root: &Path) {
 }
 
 #[test]
+#[ignore = "requires an available wgpu adapter"]
 fn a_briefing_that_hides_every_dinosaur_says_so() {
     in_child(
         concat!(
