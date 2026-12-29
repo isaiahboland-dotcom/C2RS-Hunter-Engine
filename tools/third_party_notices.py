@@ -54,6 +54,8 @@ STATIC_LIBRARIES = (
     ('newlib and libgloss', '3DS and Wii U', 'see the license files',
      'https://github.com/devkitPro/newlib',
      (LICENSES + 'newlib.txt', LICENSES + 'libgloss.txt')),
+    ('Rust standard library', '3DS and Wii U', 'MIT OR Apache-2.0', 'https://www.rust-lang.org/',
+     (LICENSES + 'rust-std.txt',)),
     ('libgcc', '3DS and Wii U', 'GPL-3.0-or-later WITH GCC-exception-3.1', 'https://gcc.gnu.org/',
      (LICENSES + 'GCC-exception-3.1.txt', LICENSES + 'GPL-3.0.txt')),
 )
