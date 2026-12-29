@@ -5140,7 +5140,7 @@ pick = "Pilih"
 # width limit: 34 characters
 console_ask_title = "Aktifkan Arsip Trofi?"
 # Shown on: 3DS, Wii U
-console_ask_body = "Salin file simpanan Anda dari kartu SD terlebih dahulu. Tidak ada jaminan trofi Anda akan berfungsi saat ini aktif."
+console_ask_body = "Jika dimatikan, ruang lain dan Arsip disembunyikan. Sebaiknya cadangkan simpanan."
 # Shown on: PC, Android
 replace = "Ganti"
 # Shown on: PC, Android
@@ -5324,7 +5324,7 @@ launcher_toggle_help = "Fitur opsional (mati secara bawaan) khusus untuk instanc
 # Shown on: Launcher
 launcher_enable_title = "Aktifkan Multi Ruang Trofi & Arsip?"
 # Shown on: Launcher
-launcher_enable_note = "Cadangkan simpanan Anda sebelum mengaktifkan ini. Tidak ada jaminan trofi Anda akan berfungsi saat aktif."
+launcher_enable_note = "Jika nanti dimatikan, ruang lain dan Arsip akan disembunyikan sampai diaktifkan lagi. Mencadangkan simpanan tetap disarankan."
 # Shown on: Launcher
 launcher_enable_backup = "Kami menyarankan klon cadangan: salinan instance ini beserta simpanannya sendiri. Jika terjadi masalah, Anda dapat kembali ke klon tersebut. Jika nanti dimatikan, cadangkan lagi."
 # Arguments: {0} = instance name, {1} = path, {2} = files
@@ -5348,7 +5348,7 @@ launcher_disabled_reminder = "Multi Ruang Trofi & Arsip mati. Cadangkan simpanan
 # Shown on: Launcher
 launcher_disable_title = "Matikan Multi Ruang Trofi & Arsip?"
 # Shown on: Launcher
-launcher_disable_note = "Cadangkan simpanan Anda sebelum mematikannya, dan lagi sesudahnya. Game hanya akan menampilkan ruang terakhir yang Anda gunakan. Tidak ada jaminan trofi Anda akan terbawa."
+launcher_disable_note = "Game hanya akan menampilkan ruang terakhir yang Anda gunakan. Ruang lain dan Arsip tetap tersimpan, dan muncul kembali saat ini diaktifkan lagi."
 # Shown on: Launcher
 launcher_disable = "Matikan"
 # Arguments: {0} = path, {1} = files

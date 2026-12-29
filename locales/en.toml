@@ -3028,7 +3028,7 @@ pick = "Pick"
 # width limit: 34 characters
 console_ask_title = "Turn on the Trophy Archive?"
 # Shown on: 3DS, Wii U
-console_ask_body = "Copy your save files off the SD card first. There's no guarantee your trophies will work with this on."
+console_ask_body = "Turning this off later hides other rooms and the Archive. A save backup is a good idea."
 # Shown on: PC, Android
 replace = "Replace"
 # Shown on: PC, Android
@@ -3235,7 +3235,7 @@ launcher_toggle_help = "Opt-in feature (off by default) for this instance only. 
 # Shown on: Launcher
 launcher_enable_title = "Enable Multi-Trophy Room & Archive?"
 # Shown on: Launcher
-launcher_enable_note = "Back up your saves before you turn this on. There's no guarantee your trophies will work with it enabled."
+launcher_enable_note = "Turning this off later hides your other rooms and the Archive until you turn it on again. A backup of your saves is still a good idea."
 # Shown on: Launcher
 launcher_enable_backup = "We recommend a backup clone: a copy of this instance with its own saves. If something goes wrong, you can go back to the clone. If you turn this off later, back up again."
 # Shown on: Launcher
@@ -3264,7 +3264,7 @@ launcher_disabled_reminder = "Multi-Trophy Room & Archive is off. Back up your s
 # Shown on: Launcher
 launcher_disable_title = "Disable Multi-Trophy Room & Archive?"
 # Shown on: Launcher
-launcher_disable_note = "Back up your saves before you turn this off, and again after. The game will only show the last room you used. There's no guarantee your trophies will carry over."
+launcher_disable_note = "The game will only show the last room you used. Your other rooms and the Archive are kept, and come back when you turn this on again."
 # Shown on: Launcher
 launcher_disable = "Disable"
 # Shown on: Launcher

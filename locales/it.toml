@@ -5140,7 +5140,7 @@ pick = "Scegli"
 # width limit: 34 characters
 console_ask_title = "Attivare l'Archivio Trofei?"
 # Shown on: 3DS, Wii U
-console_ask_body = "Copia prima i salvataggi dalla scheda SD. Non c'è garanzia che i tuoi trofei funzionino con questa opzione attiva."
+console_ask_body = "Disattivandola, le altre sale e l'Archivio restano nascosti. Meglio fare un backup."
 # Shown on: PC, Android
 replace = "Sostituisci"
 # Shown on: PC, Android
@@ -5324,7 +5324,7 @@ launcher_toggle_help = "Funzione opzionale (disattiva di default) solo per quest
 # Shown on: Launcher
 launcher_enable_title = "Attivare Sale Trofei multiple & Archivio?"
 # Shown on: Launcher
-launcher_enable_note = "Fai il backup dei salvataggi prima di attivare questa funzione. Non c'è garanzia che i trofei funzionino con essa attiva."
+launcher_enable_note = "Se la disattivi in seguito, le altre sale e l'Archivio restano nascosti finché non la riattivi. Un backup dei salvataggi è comunque consigliato."
 # Shown on: Launcher
 launcher_enable_backup = "Consigliamo un clone di backup: una copia di questa istanza con i suoi salvataggi. Se qualcosa va storto, puoi tornare al clone. Se in seguito la disattivi, fai di nuovo il backup."
 # Arguments: {0} = instance name, {1} = path, {2} = files
@@ -5348,7 +5348,7 @@ launcher_disabled_reminder = "Sale Trofei multiple & Archivio è disattivata. Fa
 # Shown on: Launcher
 launcher_disable_title = "Disattivare Sale Trofei multiple & Archivio?"
 # Shown on: Launcher
-launcher_disable_note = "Fai il backup dei salvataggi prima di disattivarla, e anche dopo. Il gioco mostrerà solo l'ultima sala usata. Non c'è garanzia che i tuoi trofei vengano mantenuti."
+launcher_disable_note = "Il gioco mostrerà solo l'ultima sala usata. Le altre sale e l'Archivio vengono conservati e tornano quando la riattivi."
 # Shown on: Launcher
 launcher_disable = "Disattiva"
 # Arguments: {0} = path, {1} = files
