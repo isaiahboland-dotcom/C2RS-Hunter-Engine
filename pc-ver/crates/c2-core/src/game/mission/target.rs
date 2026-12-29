@@ -9,9 +9,9 @@ use crate::portable_math::FloatMath;
 #[allow(unused_imports)]
 use alloc::vec::Vec;
 
-use c2_formats::mission::{HordeFinish, MissionKind, TrophyFinish};
+use c2_formats::mission::{HordeFinish, MissionKind, TrophyFinish, WeaponLimit};
 
-use super::{Hunt, MissionPlan};
+use super::{same, Hunt, MissionPlan, MissionZone, EXIT_RADIUS_CELLS};
 use crate::game::radar::MissionMark;
 
 impl MissionPlan {
@@ -27,6 +27,33 @@ impl MissionPlan {
                     ..
                 }
         ) || matches!(self.kind, MissionKind::Trophy { finish } if finish != Some(TrophyFinish::OnKill))
+    }
+
+    /// The exit points the hunt marks, each with its size and hold time:
+    /// the mission's own zone alone when it has one, else every exit when
+    /// reaching one is part of winning. Empty: the mission marks no exit.
+    /// The start points are [`MissionPlan::entries`].
+    pub fn exit_points(&self) -> Vec<MissionZone> {
+        if let Some(zone) = self.zone {
+            return alloc::vec![zone];
+        }
+        if !self.exits_win() {
+            return Vec::new();
+        }
+        self.exits
+            .iter()
+            .map(|&cell| MissionZone {
+                cell,
+                radius: EXIT_RADIUS_CELLS as f32,
+                hold_s: 0,
+            })
+            .collect()
+    }
+
+    /// The rounds and tranquilizer setting of `weapon`; none: the weapon's
+    /// own.
+    pub fn limit_for(&self, weapon: &str) -> Option<&WeaponLimit> {
+        self.weapon_limits.iter().find(|l| same(&l.name, weapon))
     }
 }
 

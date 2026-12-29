@@ -1,6 +1,6 @@
 //! The recipe editor's Advanced page: the map editor for world zones
 //! (`[settings.world]`, `c2_mods::world`). Zones (circles and polygons),
-//! player starts and extraction points are drawn on an area's overview
+//! start points and exit points are drawn on an area's overview
 //! picture, the one the game's map screen shows. It writes only the recipe;
 //! the picture is read from the instance's game off the UI thread. The edits
 //! themselves are in [`super::world_edit`].
@@ -53,10 +53,10 @@ impl Tool {
             "Polygon",
             "Click each corner in turn; click the first corner again (or Finish) to close it.",
         ),
-        (Tool::Start, "Player start", "Click where a hunt may begin."),
+        (Tool::Start, "Start point", "Click where a hunt may begin."),
         (
             Tool::Extraction,
-            "Extraction point",
+            "Exit point",
             "Click where the hunter may be picked up.",
         ),
     ];
@@ -208,10 +208,10 @@ impl Extras {
         );
         help(
             ui,
-            "Draw zones, player starts and extraction points on an area's map. They are saved \
+            "Draw zones, start points and exit points on an area's map. They are saved \
              in the recipe, in map cells, and built into the game. Select a zone to choose \
              which animals spawn in it (only those the map allows); the area's own rules fix \
-             where hunts begin and end. Missions use the starts and extraction points too.",
+             where hunts begin and end. Missions use the start and exit points too.",
         );
         ui.checkbox(&mut w.enabled, "Build these into the game");
         gap_ui(ui, &mut w);
@@ -325,7 +325,7 @@ fn count_on(w: &World, area: &str) -> usize {
 fn gap_ui(ui: &mut egui::Ui, w: &mut World) {
     ui.horizontal(|ui| {
         let mut on = w.min_extraction_gap.is_some();
-        ui.checkbox(&mut on, "Keep extraction points away from player starts");
+        ui.checkbox(&mut on, "Keep exit points away from start points");
         match (on, &mut w.min_extraction_gap) {
             (true, None) => w.min_extraction_gap = Some(0.25),
             (false, gap) => *gap = None,
@@ -408,12 +408,12 @@ fn list_ui(ui: &mut egui::Ui, s: &mut State, w: &mut World) {
     };
     for (i, m) in w.spawns.iter().enumerate() {
         if edit::same_area(&m.area, &s.area) {
-            rows.push((Target::Spawn(i), marker(m, "Player start")));
+            rows.push((Target::Spawn(i), marker(m, "Start point")));
         }
     }
     for (i, m) in w.extractions.iter().enumerate() {
         if edit::same_area(&m.area, &s.area) {
-            rows.push((Target::Extraction(i), marker(m, "Extraction point")));
+            rows.push((Target::Extraction(i), marker(m, "Exit point")));
         }
     }
     if rows.is_empty() {

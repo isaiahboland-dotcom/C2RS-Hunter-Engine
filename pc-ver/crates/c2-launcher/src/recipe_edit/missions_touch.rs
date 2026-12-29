@@ -3,9 +3,8 @@
 //! button. Every control is as tall as a touch button, lists are picked from
 //! tick rows in place of pop-up menus (no hover, no small targets), numbers
 //! change by drag or tap, and the validator's findings are text under the
-//! fields. The data is the PC editor's ([`super::missions`]); the entry and
-//! exit points are drawn in the map editor, which stays on the PC, so the
-//! phone picks among the points already in the recipe.
+//! fields. The data is the PC editor's ([`super::missions`]); start and exit
+//! points are placed on the mission's map or picked from the recipe's.
 
 use c2_core::text::{tr, trf, Key};
 use c2_formats::mission as fmt;
@@ -18,7 +17,7 @@ use c2_mods::world::World;
 use eframe::egui::{self, RichText};
 
 use super::mission_kind::{self, Lists};
-use super::missions::{duplicate, faults, ids_on, new_mission, remove, Offer};
+use super::missions::{duplicate, faults, ids_on, new_mission, points_on, remove, Offer};
 use super::pick::{set, summary};
 use super::rules::with_missing;
 use crate::app::phone_size;
@@ -309,13 +308,14 @@ fn editor(
         }
     });
     map(ui, m, &animals_here);
-    let entries = ids_on(o.spawns, &m.area);
-    let exits = ids_on(o.extractions, &m.area);
+    let starts = ids_on(o.spawns, &m.area);
+    let exits = points_on(o.extractions, &m.area);
     let lists = Lists {
         animals: &animals_here,
         weapons: &o.names.weapons,
-        entries: &entries,
+        starts: &starts,
         exits: &exits,
+        restrictions: o.restrictions,
     };
     mission_kind::start_ui(ui, k, m, &lists, &mut phone_pick);
     mission_kind::dinos_ui(ui, k, m, &lists, &mut phone_pick);
@@ -594,6 +594,7 @@ mod tests {
             ids: &ids,
             spawns: &spawns,
             extractions: &[],
+            restrictions: &[],
             groups: &[],
             game: &BuiltGame::default(),
         };
@@ -720,6 +721,7 @@ mod tests {
             ids: &ids,
             spawns: &[],
             extractions: &[],
+            restrictions: &[],
             groups: &[],
             game: &c2_mods::map_group::BuiltGame::default(),
         };

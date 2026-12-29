@@ -96,7 +96,7 @@ fn laid_out(m: &mut Mission, w: &mut World) {
     out.textures_delta.clear();
     assert_eq!(*m, before, "drawing changes nothing without a click");
     assert_eq!(map.state.area, "Ravan");
-    assert_eq!(map.sel.put, Put::Pick);
+    assert_eq!(map.sel.put, Put::Points);
 }
 
 #[test]

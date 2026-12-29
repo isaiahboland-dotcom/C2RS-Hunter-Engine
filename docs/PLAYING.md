@@ -602,11 +602,11 @@ otherwise. The price is paid once, for good, and the game warns you first; **Hid
 off for that hunter. An unlock that would leave too few points for the cheapest map, animal and weapon is
 refused. Playing, failing and replaying never cost points, and completing a mission awards none.
 
-To complete a mission, make the kills it asks for, then walk to one of its exit points. Dying or running out of
+A mission begins at one of its start points. To complete it, make the kills it asks for, then walk to one of its exit points (some missions are won by the clock, a kill count or by holding an area instead). Dying or running out of
 time fails it, and so does leaving early unless the mission allows it. You can try again as often as you like.
 The list marks completed missions green and failed ones red, and each hunter's best time is kept.
 
-The map circles the mission's exit or extraction zone in blue, with or without the radar. PC and Android also show a
+The map circles the mission's exit points in blue, with or without the radar. PC and Android also show a
 beacon of light and an "X" with the distance there. Inside the circle, pressing Esc (the pad's leave button, or MENU by
 touch) leaves without forfeiting: your trophies and points are kept even if the mission is unfinished.
 

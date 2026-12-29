@@ -48,7 +48,7 @@ Treatments:
 | `[settings.behavior]` | Advanced Dinosaur Behavior and AI: awareness ([MODDING.md](MODDING.md#awareness-suspicion-investigating-searching)) | **Off** (no `_BEHAVIOR.TXT`) |
 | `[settings.hunt]` | hardcore hunt ruleset, a separate DHC OS entry ([HARDCORE-HUNT.md](HARDCORE-HUNT.md)); its knife is experimental and needs `experimental_knife = true` as well | **Off** (no `hunt` lines in `_RULES.TXT`) |
 | `[settings.dhc]` | DHC OS terminal rules: discovery, licence costs, island allow-lists, map groups (Worlds) and their exclusive animals and weapons ([MODDING.md](MODDING.md#dhc-os-terminal-rules)) | **Off** (no `_DHC.TXT`; the terminal never shows) |
-| `[settings.world]` | zones, player starts and extraction points on the maps ([MODDING.md](MODDING.md#map-rules-zones-player-starts-and-extraction-points)) | **Off** (no `_WORLD.TXT`) |
+| `[settings.world]` | zones, start points and exit points on the maps ([MODDING.md](MODDING.md#map-rules-zones-start-points-and-exit-points)) | **Off** (no `_WORLD.TXT`) |
 | `[settings.world.ecosystem]` | which animals appear in which zone, caps and containment ([MODDING.md](MODDING.md#spawn-ecosystem)) | **Off** (no `eco` lines in `_WORLD.TXT`) |
 | `[[settings.world.missions]]` | fixed challenges, easy or hard, on those points; `type` picks trophy, horde, extract or defend ([Mission kinds](#mission-kinds), [MODDING.md](MODDING.md#missions)) | **Off** (with `[settings.world]`) |
 | `[settings.world.mission_rules]` | unlock, price, trophy, escape and colour rules on every mission | Hard after easy, hard price 200, easy free, trophies per mission, leaving early fails |
@@ -109,7 +109,7 @@ Keys shared by every kind, in the mission's own table:
 | `ambients` | `true` or `false` (`false` removes the ambient animals) | the roster decides |
 | `weapon_limits` | `[{ name = "...", ammo = 1 to 9999, tranq = true or false }]` | the game's own rounds and dart setting |
 | `roster` | `{ whitelist = [...] }` or `{ blacklist = [...] }`; the whitelist wins when both are set | no filter: the map's own wildlife |
-| `zone` | `{ at = [x, z], radius = 1 to 64, hold = 0 to 600 }` (radius in cells, default 6; hold in seconds, default 0) | no zone; exits serve as the extraction |
+| `zone` | `{ at = [x, z], radius = 1 to 64, hold = 0 to 600 }` (radius in cells, default 6; hold in seconds, default 0) | no zone; the `exits` are the exit points |
 
 Play Vanilla leaves missions out with the rest of `[settings.world]`.
 
@@ -276,7 +276,7 @@ target lacks (`c2_mods::validate`).
 | Hardcore hunt (`hunt` lines in `_RULES.TXT`) | Yes | Yes (the PC game; no touch buttons) | No: regular hunts | No: regular hunts | No: regular hunts |
 | Variants | Yes | Yes (the PC game) | No: the cooker refuses them | No: refused at install | Not checked |
 | DHC OS terminal (`_DHC.TXT`) | Yes, with its option on; island rules in the original menu too | Untested (the PC game; no touch layout yet); island rules in the phone pages | Yes, with Settings > DHC on (hunt setup pages); island rules in the hexagon menu too (untested on hardware) | No terminal; island rules in the original menu (untested) | No |
-| Map rules (`_WORLD.TXT`) | Zones: spawn ecosystem. Starts and extraction points: missions and multiplayer | As PC | Missions only | Missions only | Not used |
+| Map rules (`_WORLD.TXT`) | Zones: spawn ecosystem. Start and exit points: missions and multiplayer | As PC | Missions only | Missions only | Not used |
 | Spawn ecosystem (`eco` lines in `_WORLD.TXT`) | Yes (not in survival or the trophy room) | Yes (the PC game) | Not yet: validator warns | Not yet: validator warns | Not yet: validator warns |
 | Missions (`mission` entries in `_WORLD.TXT`) | Terminal list, original-menu `MISSIONS` entry and play | As PC | Title-page list and play; the cooker leaves out missions the memory plan cannot hold (untested on hardware) | Title-page list and play (untested on hardware) | Hidden: no list (validator warns) |
 

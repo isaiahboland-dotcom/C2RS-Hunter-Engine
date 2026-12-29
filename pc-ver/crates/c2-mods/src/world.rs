@@ -420,14 +420,14 @@ pub(crate) fn check(w: &World, areas: Option<&[String]>, warn: &mut dyn FnMut(St
             {
                 warn(
                     format!("{at}.fixed_start"),
-                    format!("{id:?} is not a player start on this area; hunts start anywhere"),
+                    format!("{id:?} is not a start point on this area; hunts start anywhere"),
                 );
             }
         }
         if r.fixed_exit && !w.extractions.iter().any(|m| on(&m)) {
             warn(
                 format!("{at}.fixed_exit"),
-                "the area has no extraction point to pick up at; ignored".into(),
+                "the area has no exit point to pick up at; ignored".into(),
             );
         }
     }
@@ -468,7 +468,7 @@ pub(crate) fn check(w: &World, areas: Option<&[String]>, warn: &mut dyn FnMut(St
             warn(
                 format!("{AT}.min_extraction_gap"),
                 format!(
-                    "on {:?} no player start is {gap} cells or more from an extraction point",
+                    "on {:?} no start point is {gap} cells or more from an exit point",
                     s.area.trim()
                 ),
             );

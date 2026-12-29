@@ -14,8 +14,9 @@ use c2_mods::world::World;
 use eframe::egui::{self, Color32, Pos2, Rect, RichText, Stroke, Vec2};
 
 use super::instance::Extras;
-use super::mission_kind::{kind_of, species_combo};
+use super::mission_kind::{kind_of, species_combo, ZONE_DEFAULT};
 use super::mission_place::{self as place, is_circle, Put, Selection};
+use super::mission_points as points;
 use super::world::State;
 use super::world_edit::{self as edit, View};
 use super::world_map::{paint_picture, EXIT, START};
@@ -147,15 +148,21 @@ pub(super) fn mission_map_ui(
     map.sel.follow_pins(m.dinos.len());
     let puts = Put::offered(m);
     if !puts.contains(&map.sel.put) {
-        map.sel.put = Put::Pick;
+        map.sel.put = Put::Points;
     }
     ui.horizontal_wrapped(|ui| {
         for p in puts {
             let (name, tip) = p.describe();
-            ui.selectable_value(&mut map.sel.put, p, name)
-                .on_hover_text(tip);
+            let on = map.sel.put == p;
+            // A second click on the chosen tool puts it down.
+            if ui.selectable_label(on, name).on_hover_text(tip).clicked() {
+                map.sel.put = if on { Put::Points } else { p };
+            }
         }
     });
+    if map.sel.put == Put::Points {
+        ui.label(RichText::new(Put::Points.describe().1).color(theme::gold()));
+    }
     let side = ui.available_width().clamp(128.0, MAX_SIDE);
     let (rect, resp) =
         ui.allocate_exact_size(egui::vec2(side, side), egui::Sense::click_and_drag());
@@ -259,10 +266,20 @@ fn draw(painter: &egui::Painter, area: &str, w: &World, m: &Mission, view: View,
             painter.add(egui::Shape::closed_line(pts, stroke));
         }
     }
-    for (list, mine, base) in [
-        (&w.spawns, &m.entries, START),
-        (&w.extractions, &m.exits, EXIT),
-    ] {
+    // A start typed as a cell, and an exit with its own size, take the
+    // place of the points, which are then drawn dim.
+    let unused: &[String] = &[];
+    let starts = if m.start_at.is_none() {
+        m.entries.as_slice()
+    } else {
+        unused
+    };
+    let exits = if m.zone.is_none() && points::no_exit(m).is_none() {
+        m.exits.as_slice()
+    } else {
+        unused
+    };
+    for (list, mine, base) in [(&w.spawns, starts, START), (&w.extractions, exits, EXIT)] {
         for p in list.iter().filter(|p| edit::same_area(&p.area, area)) {
             let Some(at) = p.at else { continue };
             let used = mine
@@ -302,10 +319,13 @@ fn own_cells(
         painter.rect_filled(Rect::from_center_size(p, Vec2::splat(9.0)), 0.0, START);
         label(p, tr(Key::MissionEditorMapMarkerStart), START);
     }
-    if let Some(z) = place::shown_zone(m) {
-        if let (Some(c), Some(r)) = (z.at, z.radius) {
-            let stroke = Stroke::new(1.5, theme::sand());
+    // Drawn whatever wins the mission: the hunt marks it.
+    if let Some(z) = m.zone.as_ref() {
+        if let Some(c) = z.at {
+            let r = z.radius.unwrap_or(ZONE_DEFAULT);
+            let stroke = Stroke::new(1.5, EXIT);
             painter.circle_stroke(pos(c), view.points(f64::from(r)), stroke);
+            label(pos(c), tr(Key::MissionEditorMapMarkerExit), EXIT);
         }
     }
     let boss: Option<&Boss> = match kind_of(m) {

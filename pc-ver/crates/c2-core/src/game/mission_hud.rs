@@ -96,7 +96,7 @@ impl Hunt {
             time_left: m.seconds_left(),
             limit_s: p.limit_s,
             entries: p.entries.len(),
-            exits: p.exits.len(),
+            exits: p.exit_points().len(),
             weapons: p.weapons.clone(),
             equipment: p.equipment.clone(),
             exit_open: self.mission_kills_met(),

@@ -78,7 +78,7 @@ pub(super) fn fixed_start_ui(ui: &mut egui::Ui, w: &mut World, area: &str, id: &
         .is_some_and(|f| f.eq_ignore_ascii_case(id));
     if ui
         .checkbox(&mut on, "Every hunt on this map begins here")
-        .on_hover_text("Instead of a random player start. Shown ringed in gold on the map.")
+        .on_hover_text("Instead of a random start point. Shown ringed in gold on the map.")
         .changed()
     {
         rule.fixed_start = on.then(|| id.to_string());
@@ -109,7 +109,7 @@ pub(super) fn area_rules_ui(ui: &mut egui::Ui, w: &mut World, area: &str) {
             rule.fixed_start = starts.first().cloned();
         }
         if starts.is_empty() {
-            ui.label(RichText::new("draw a player start first").color(theme::dim()));
+            ui.label(RichText::new("draw a start point first").color(theme::dim()));
         } else if let Some(id) = &mut rule.fixed_start {
             egui::ComboBox::from_id_salt("area-fixed-start")
                 .selected_text(id.clone())
@@ -124,11 +124,11 @@ pub(super) fn area_rules_ui(ui: &mut egui::Ui, w: &mut World, area: &str) {
         ui.add_enabled_ui(!exits.is_empty() || rule.fixed_exit, |ui| {
             ui.checkbox(
                 &mut rule.fixed_exit,
-                "Pick up only at the extraction points drawn here",
+                "Pick up only at the exit points drawn here",
             );
         });
         if exits.is_empty() {
-            ui.label(RichText::new("draw an extraction point first").color(theme::dim()));
+            ui.label(RichText::new("draw an exit point first").color(theme::dim()));
         }
     });
     if rule != was {

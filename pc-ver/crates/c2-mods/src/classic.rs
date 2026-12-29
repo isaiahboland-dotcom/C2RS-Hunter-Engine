@@ -78,9 +78,7 @@ impl Advanced {
             Advanced::Dhc => {
                 "DHC OS terminal rules (licences, discovery, island restrictions)".into()
             }
-            Advanced::World => {
-                "World zones, player starts, extraction points and spawn ecosystem".into()
-            }
+            Advanced::World => "World zones, start points, exit points and spawn ecosystem".into(),
             Advanced::AreaCaps => "Huntable animals capped per area".into(),
             Advanced::Secrets => "Secret animals per area".into(),
             Advanced::ScubaGear => "Scuba gear (equipment)".into(),

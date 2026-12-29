@@ -14,11 +14,14 @@ use c2_core::text::{tr, trf, Key};
 use c2_formats::map::MAP_SIZE;
 use c2_formats::mission as fmt;
 use c2_mods::mission::kind::{
-    Boss, Defend, Dino, Horde, Kind, Pool, Roster, Shape, Trophy, WeaponLimit, Zone,
+    Boss, Defend, Dino, Horde, Kind, Pool, Roster, Shape, Trophy, WeaponLimit,
 };
 use c2_mods::mission::Mission;
+use c2_mods::weapon_rules::{allows_tranq, WeaponRule};
+use c2_mods::world::Marker;
 use eframe::egui::{self, RichText};
 
+use super::mission_exit::exit_ui;
 use super::rules::with_missing;
 use crate::app::phone_size;
 use crate::theme;
@@ -29,13 +32,15 @@ use crate::theme;
 pub(super) type Pick<'a> =
     dyn FnMut(&mut egui::Ui, String, &mut Vec<String>, &[String], &str) -> bool + 'a;
 
-/// What the forms offer a mission: the animals its area leaves, the ids of
-/// its entry and exit points, and the game's weapons.
+/// What the forms offer a mission: the animals its area leaves, the area's
+/// start points (ids) and exit points, the game's weapons and the recipe's
+/// restrictions on them.
 pub(super) struct Lists<'a> {
     pub animals: &'a [String],
     pub weapons: &'a [String],
-    pub entries: &'a [String],
-    pub exits: &'a [String],
+    pub starts: &'a [String],
+    pub exits: &'a [Marker],
+    pub restrictions: &'a [WeaponRule],
 }
 
 /// The middle of the map, the default of a new cell.
@@ -48,7 +53,7 @@ const KILLS_DEFAULT: u32 = 10;
 pub(super) const GUARD_DEFAULT: u32 = 30;
 /// A new spawn spot's radius, cells.
 pub(super) const SPAWN_DEFAULT: u32 = 10;
-/// A new extraction zone's radius, cells (the format's default).
+/// The radius of a zone that names none, cells (the format's default).
 pub(super) const ZONE_DEFAULT: u32 = 6;
 /// A new weapon limit's rounds.
 const AMMO_DEFAULT: u32 = 10;
@@ -191,7 +196,7 @@ fn horde_finish_is(h: &Horde, word: &str) -> bool {
 
 // ---- widgets ---------------------------------------------------------------
 
-fn title(ui: &mut egui::Ui, text: &str) {
+pub(super) fn title(ui: &mut egui::Ui, text: &str) {
     ui.label(RichText::new(text).color(theme::text()));
 }
 
@@ -201,15 +206,6 @@ fn cell_widgets(ui: &mut egui::Ui, c: &mut [i32; 2]) -> bool {
     let x = ui.add(egui::DragValue::new(&mut c[0]).range(0..=max).prefix("x "));
     let z = ui.add(egui::DragValue::new(&mut c[1]).range(0..=max).prefix("z "));
     x.changed() || z.changed()
-}
-
-/// A new extraction zone at `at`, with the default radius and no hold.
-pub(super) fn new_zone(at: [i32; 2]) -> Zone {
-    Zone {
-        at: Some(at),
-        radius: Some(ZONE_DEFAULT),
-        hold: None,
-    }
 }
 
 /// A new boss of the area's first animal, with no cell yet.
@@ -296,7 +292,8 @@ pub(super) fn type_ui(ui: &mut egui::Ui, m: &mut Mission) {
     });
 }
 
-/// The start: an entry point, or a cell typed in (which closes the picker).
+/// The start points: the map's starts the hunter may begin at. A start
+/// typed as a cell (an older recipe) is shown in their place.
 pub(super) fn start_ui(
     ui: &mut egui::Ui,
     k: usize,
@@ -306,28 +303,30 @@ pub(super) fn start_ui(
 ) {
     title(ui, tr(Key::MissionEditorHeadingStart));
     phone_size(ui, |ui| {
-        ui.horizontal(|ui| {
-            let by_cell = m.start_at.is_some();
-            if ui
-                .radio(!by_cell, tr(Key::MissionEditorStartEntryPoint))
-                .clicked()
-            {
+        if m.start_at.is_some() {
+            let mut gone = false;
+            ui.horizontal_wrapped(|ui| {
+                ui.label(tr(Key::MissionEditorPutStart));
+                cell_edit(ui, &mut m.start_at);
+                gone = ui
+                    .small_button("✕")
+                    .on_hover_text(tr(Key::MissionEditorRemove))
+                    .clicked();
+            });
+            if gone {
                 m.start_at = None;
             }
-            if ui.radio(by_cell, tr(Key::MissionEditorStartCell)).clicked() && !by_cell {
-                m.start_at = Some(CENTRE);
-            }
-        });
-        if m.start_at.is_some() {
-            ui.horizontal(|ui| cell_edit(ui, &mut m.start_at));
         } else {
             pick(
                 ui,
                 format!("mission-entries-{k}"),
                 &mut m.entries,
-                lists.entries,
+                lists.starts,
                 tr(Key::MissionEditorHintNoneStart),
             );
+            if m.entries.len() > 1 {
+                ui.label(RichText::new(tr(Key::MissionEditorStartRandom)).color(theme::dim()));
+            }
         }
     });
 }
@@ -470,7 +469,7 @@ pub(super) fn weapons_ui(
             prune_limits(m);
         }
         for name in m.weapons.clone() {
-            limit_row(ui, m, &name);
+            limit_row(ui, m, &name, allows_tranq(lists.restrictions, &name));
         }
         if m.weapons.is_empty() {
             ui.label(RichText::new(tr(Key::MissionEditorWeaponsHint)).color(theme::dim()));
@@ -478,8 +477,14 @@ pub(super) fn weapons_ui(
     });
 }
 
+/// The value stored for a tranquilizer answer: none when it is the weapon's
+/// own, so the mission goes on following the weapon.
+pub(super) fn tranq_value(on: bool, own: bool) -> Option<bool> {
+    (on != own).then_some(on)
+}
+
 /// One weapon's limit row: rounds (a checkbox and a count) and tranquilizers.
-fn limit_row(ui: &mut egui::Ui, m: &mut Mission, name: &str) {
+fn limit_row(ui: &mut egui::Ui, m: &mut Mission, name: &str, own_tranq: bool) {
     let idx = limit_index(m, name);
     let mut lim = idx
         .map(|i| m.weapon_limits[i].clone())
@@ -501,14 +506,17 @@ fn limit_row(ui: &mut egui::Ui, m: &mut Mission, name: &str) {
         if let Some(a) = lim.ammo.as_mut() {
             number(ui, a, fmt::AMMO_RANGE, "");
         }
-        ui.label(tr(Key::MissionEditorHeadingTranquilizers));
-        ui.radio_value(&mut lim.tranq, None, tr(Key::MissionEditorTranqDefault));
-        ui.radio_value(
-            &mut lim.tranq,
-            Some(true),
-            tr(Key::MissionEditorTranqAllowed),
-        );
-        ui.radio_value(&mut lim.tranq, Some(false), tr(Key::MissionEditorNone));
+        ui.label(tr(Key::MissionEditorTranqEnabled))
+            .on_hover_text(tr(Key::MissionEditorTranqTip));
+        let now = lim.tranq.unwrap_or(own_tranq);
+        for (on, text) in [
+            (true, tr(Key::MissionEditorYes)),
+            (false, tr(Key::MissionEditorNo)),
+        ] {
+            if ui.radio(now == on, text).clicked() && now != on {
+                lim.tranq = tranq_value(on, own_tranq);
+            }
+        }
     });
     if lim == before {
         return;
@@ -525,7 +533,8 @@ fn limit_row(ui: &mut egui::Ui, m: &mut Mission, name: &str) {
 
 /// The win of the mission's kind, drawn last. A trophy's finish comes first,
 /// then its kills (drawn by the form through `kills`), its trophies toggle,
-/// and its exits and zone. Each kind's settings follow.
+/// and its exit points. Each kind's settings follow, then its exit points, or
+/// why it has none.
 pub(super) fn win_ui(
     ui: &mut egui::Ui,
     k: usize,
@@ -535,19 +544,17 @@ pub(super) fn win_ui(
     kills: &mut dyn FnMut(&mut egui::Ui, &mut Mission),
 ) {
     match kind_of(m) {
-        Kind::Trophy => trophy_win(ui, k, m, lists, pick, kills),
-        Kind::Horde => horde_win(ui, k, m, lists, pick),
-        Kind::Extract => extract_win(ui, k, m, lists, pick),
+        Kind::Trophy => trophy_win(ui, m, kills),
+        Kind::Horde => horde_win(ui, k, m, lists),
+        Kind::Extract => extract_win(ui, k, m, lists),
         Kind::Defend => defend_win(ui, k, m, lists),
     }
+    exit_ui(ui, k, m, lists, pick);
 }
 
 fn trophy_win(
     ui: &mut egui::Ui,
-    k: usize,
     m: &mut Mission,
-    lists: &Lists,
-    pick: &mut Pick,
     kills: &mut dyn FnMut(&mut egui::Ui, &mut Mission),
 ) {
     title(ui, tr(Key::MissionEditorHeadingWonBy));
@@ -575,22 +582,9 @@ fn trophy_win(
     phone_size(ui, |ui| {
         ui.checkbox(&mut m.trophies, tr(Key::MissionEditorTrophiesCount));
     });
-    if trophy_leaves(m) {
-        zone_ui(ui, &mut m.zone);
-        exits_ui(ui, k, m, lists, pick);
-    }
 }
 
-/// Whether a trophy can be ended by leaving: its finish is not its kills
-/// alone. Only then does its form show the zone and the exits.
-pub(super) fn trophy_leaves(m: &Mission) -> bool {
-    m.trophy
-        .as_ref()
-        .and_then(|t| t.finish.as_deref())
-        .is_none_or(|f| f != "on_kill")
-}
-
-fn horde_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists, pick: &mut Pick) {
+fn horde_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists) {
     let h = m.horde.get_or_insert_with(Horde::default);
     title(ui, tr(Key::MissionEditorHeadingWonBy));
     phone_size(ui, |ui| {
@@ -617,13 +611,9 @@ fn horde_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists, pick: 
     waves_ui(ui, &mut h.wave_every, &mut h.resupply);
     pool_ui(ui, ("horde", k), &mut h.pool, lists.animals);
     boss_ui(ui, ("horde", k), &mut h.boss, lists.animals);
-    if horde_finish_is(h, "extract") {
-        zone_ui(ui, &mut m.zone);
-        exits_ui(ui, k, m, lists, pick);
-    }
 }
 
-fn extract_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists, pick: &mut Pick) {
+fn extract_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists) {
     title(ui, tr(Key::MissionEditorHeadingWonByExit));
     let mut boss = m.extract.as_ref().and_then(|e| e.boss.clone());
     let before = boss.clone();
@@ -631,8 +621,6 @@ fn extract_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists, pick
     if boss != before {
         m.extract.get_or_insert_with(Default::default).boss = boss;
     }
-    zone_ui(ui, &mut m.zone);
-    exits_ui(ui, k, m, lists, pick);
 }
 
 fn defend_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists) {
@@ -655,20 +643,6 @@ fn defend_win(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists) {
             &mut d.spawn,
             SPAWN_DEFAULT,
             fmt::DEFEND_RADIUS_RANGE,
-        );
-    });
-}
-
-/// The exit points (named in the map editor) and the zone that counts as
-/// leaving; a zone wins over the exits when both are set.
-fn exits_ui(ui: &mut egui::Ui, k: usize, m: &mut Mission, lists: &Lists, pick: &mut Pick) {
-    phone_size(ui, |ui| {
-        pick(
-            ui,
-            format!("mission-exits-{k}"),
-            &mut m.exits,
-            lists.exits,
-            tr(Key::MissionEditorHintNoneExtract),
         );
     });
 }
@@ -794,31 +768,6 @@ fn boss_ui(ui: &mut egui::Ui, salt: (&str, usize), boss: &mut Option<Boss>, anim
                 if number(ui, &mut pct, (lo, hi), " %") {
                     b.health_pct = Some(pct);
                 }
-            }
-        });
-    });
-}
-
-/// The extraction zone: a cell, a radius and the hold inside it.
-fn zone_ui(ui: &mut egui::Ui, zone: &mut Option<Zone>) {
-    phone_size(ui, |ui| {
-        let mut on = zone.is_some();
-        if ui
-            .checkbox(&mut on, tr(Key::MissionEditorExtractionZoneCheckbox))
-            .changed()
-        {
-            *zone = on.then(|| new_zone(CENTRE));
-        }
-        let Some(z) = zone.as_mut() else { return };
-        ui.horizontal_wrapped(|ui| {
-            cell_edit(ui, &mut z.at);
-            let mut r = z.radius.unwrap_or(ZONE_DEFAULT);
-            if number(ui, &mut r, fmt::ZONE_RADIUS_RANGE, " cells from the centre") {
-                z.radius = Some(r);
-            }
-            let mut hold = z.hold.unwrap_or(0);
-            if number(ui, &mut hold, (0, fmt::HOLD_MAX), " s to hold") {
-                z.hold = Some(hold);
             }
         });
     });

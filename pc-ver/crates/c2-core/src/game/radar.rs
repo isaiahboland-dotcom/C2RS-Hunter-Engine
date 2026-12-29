@@ -21,7 +21,6 @@
 #[cfg(not(feature = "std"))]
 use alloc::{vec, vec::Vec};
 
-use super::mission::EXIT_RADIUS;
 use crate::dino::Character;
 use crate::game::Hunt;
 use crate::CELL;
@@ -243,31 +242,20 @@ pub struct MissionMark {
 
 impl Hunt {
     /// The mission's marks on the map, shown with or without the radar: its
-    /// extraction zone; with no zone, each exit that is part of winning (an
-    /// extract, a horde that ends at its extraction, a trophy mission that
-    /// does not finish on its kills). Nothing for other missions and free
-    /// hunts.
+    /// exit points ([`MissionPlan::exit_points`]). Nothing for free hunts.
+    ///
+    /// [`MissionPlan::exit_points`]: crate::game::MissionPlan::exit_points
     pub fn mission_marks(&self) -> Vec<MissionMark> {
         let Some(m) = self.mission() else {
             return Vec::new();
         };
-        if let Some(zone) = m.plan.zone {
-            return vec![MissionMark {
-                x: zone.cell[0] * CELL,
-                z: zone.cell[1] * CELL,
-                radius: zone.radius * CELL,
-            }];
-        }
-        if !m.plan.exits_win() {
-            return Vec::new();
-        }
         m.plan
-            .exits
+            .exit_points()
             .iter()
             .map(|e| MissionMark {
-                x: e[0] * CELL,
-                z: e[1] * CELL,
-                radius: EXIT_RADIUS,
+                x: e.cell[0] * CELL,
+                z: e.cell[1] * CELL,
+                radius: e.radius * CELL,
             })
             .collect()
     }

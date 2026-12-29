@@ -1,9 +1,9 @@
 //! The recipe editor's Advanced page: the mission editor
 //! (`[[settings.world.missions]]`, `c2_mods::mission`). A mission is a fixed
 //! challenge: an area, a time of day, the animals on the map, the weapons
-//! and equipment carried, the player starts the hunter may enter by, the
-//! extraction points he may leave by, and the kills asked of him. Entries
-//! and exits are the points drawn in the map editor ([`super::world`]).
+//! and equipment carried, the start points the hunter may begin at, the exit
+//! points he may leave by ([`super::mission_points`]), and the kills asked of
+//! him. Both are points drawn on the map ([`super::world`]).
 //!
 //! Missions are listed by the DHC OS terminal only, so the panel warns when
 //! the terminal is off.
@@ -20,6 +20,7 @@ use c2_mods::map_group::{animals_on, BuiltGame, MapGroup};
 use c2_mods::mission::{Kill, Mission};
 use c2_mods::recipe::Recipe;
 use c2_mods::validate::Names;
+use c2_mods::weapon_rules::WeaponRule;
 use c2_mods::world::{Marker, World};
 use eframe::egui::{self, RichText};
 
@@ -43,6 +44,14 @@ pub(super) fn ids_on(list: &[Marker], area: &str) -> Vec<String> {
         .filter(|m| same_area(&m.area, area))
         .map(|m| m.id.trim().to_string())
         .filter(|id| !id.is_empty())
+        .collect()
+}
+
+/// `list`'s points on `area`.
+pub(super) fn points_on(list: &[Marker], area: &str) -> Vec<Marker> {
+    list.iter()
+        .filter(|m| same_area(&m.area, area))
+        .cloned()
         .collect()
 }
 
@@ -210,6 +219,8 @@ pub(super) struct Offer<'a> {
     pub(super) ids: &'a [String],
     pub(super) spawns: &'a [Marker],
     pub(super) extractions: &'a [Marker],
+    /// The recipe's restrictions on weapons (their own tranquilizer setting).
+    pub(super) restrictions: &'a [WeaponRule],
     /// The recipe's Worlds: they decide which animals a map allows.
     pub(super) groups: &'a [MapGroup],
     /// The built game the Worlds are resolved against.
@@ -293,13 +304,14 @@ fn mission_ui(
             ui.end_row();
         });
     map(ui, m, &animals_here);
-    let entries = ids_on(o.spawns, &m.area);
-    let exits = ids_on(o.extractions, &m.area);
+    let starts = ids_on(o.spawns, &m.area);
+    let exits = points_on(o.extractions, &m.area);
     let lists = Lists {
         animals: &animals_here,
         weapons: &o.names.weapons,
-        entries: &entries,
+        starts: &starts,
         exits: &exits,
+        restrictions: o.restrictions,
     };
     mission_kind::start_ui(ui, k, m, &lists, &mut names_pick);
     mission_kind::dinos_ui(ui, k, m, &lists, &mut names_pick);
@@ -457,6 +469,7 @@ impl Extras {
             ids: &ids,
             spawns: &spawns,
             extractions: &extractions,
+            restrictions: &r.settings.weapon_restrictions.clone(),
         };
         if crate::touch::phone() {
             // The touch form: cards and stacked fields (`missions_touch`).
@@ -645,6 +658,7 @@ mod tests {
             ids: &ids,
             spawns: &w.spawns.clone(),
             extractions: &w.extractions.clone(),
+            restrictions: &[],
             groups: &[],
             game: &BuiltGame::default(),
         };

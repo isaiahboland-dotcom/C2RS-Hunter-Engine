@@ -1150,12 +1150,12 @@ max_distance = 40        # unset keys inherit the global value, then the default
 - Carnivores that are chasing are never limited; fish, flyers and
   brachiosaurs keep their own movement.
 
-### Map rules: zones, player starts and extraction points
+### Map rules: zones, start points and exit points
 
 `[settings.world]` holds shapes and points drawn on the areas' maps: zones
-(circles and polygons), player starts and extraction points. It is an advanced
+(circles and polygons), start points and exit points (`spawns` and `extractions` in the file). It is an advanced
 setting, opt-in and not part of the original game. Zones are used by the
-[spawn ecosystem](#spawn-ecosystem); player starts and extraction points are
+[spawn ecosystem](#spawn-ecosystem); start and exit points are
 used by [missions](#missions) and multiplayer. Regular and hardcore
 single-player hunts do not read them.
 ```toml
@@ -1308,7 +1308,7 @@ left out).
 - **Circle**: press at the centre and drag out to the rim.
 - **Polygon**: click each corner in turn; click the first corner again, or
   **Finish**, to close it. An outline whose edges cross is refused.
-- **Player start**, **Extraction point**: click the spot.
+- **Start point**, **Exit point**: click the spot.
 - **Select / move**: click an entry to select it, then drag its squares (a
   circle's centre and rim, a polygon's corners) or the point itself.
   - Drag inside a polygon to move the whole of it; it stops at the map's
@@ -1329,9 +1329,21 @@ A mission is a fixed challenge on one area: the recipe sets the time of day,
 the animals on the map, the weapons and the equipment, and the mission's `type`
 says what wins it (`trophy`, `horde`, `extract` or `defend`; see
 [Mission kinds](#mission-kinds)). The default, a trophy mission, has the hunter
-enter by one of the mission's entry points, make the kills it asks for and
+begin at one of the mission's start points, make the kills it asks for and
 leave by one of its exit points. Missions are part of `[settings.world]` and
-use its player starts and extraction points.
+use its points.
+
+**Start and exit points.** A mission has these two kinds of point.
+
+| Point | In the recipe |
+|---|---|
+| Start point | `entries`: ids of `[[settings.world.spawns]]`; the hunt picks one at random. Or one cell, `start_at`, which overrides them. |
+| Exit point | `exits`: ids of `[[settings.world.extractions]]`, each 16 cells in radius. An exit with its own size or hold time is the mission's `zone`, which replaces them. |
+
+An exit point counts for an `extract`, for a horde with `finish = "extract"` and for a trophy whose finish is not
+`on_kill`. Such a mission marks it in the hunt (a blue circle on the map; on PC and Android also a beacon). A horde won
+by its clock or a kill count and a `defend` have no exit point. A `zone` set on one of them is still marked and keeps
+trophies when the hunter leaves from it, but does not win.
 
 **Where they play.** PC and Android list missions in the DHC OS terminal (Missions entry, an Easy and a Hard
 tab of rows) and in the original PC menu under `MORE` (a button below the others, then a page with `MISSIONS` and `BACK`); the 3DS and the Wii U have a `MISSIONS` entry on their title pages, in both looks, with the same tabs and rows (touch on the 3DS; D-pad or GamePad touch on the Wii U); each is offered only when the pack has a mission this build can play. A row shows the mission's dinosaur pictures (the game's menu pictures; none: the name
@@ -1347,7 +1359,7 @@ time" box kept per hunter. DHC OS hunts are unaffected: their points are a per-h
 are the same on every platform. Per hunter and mission, the record keeps unlocked, completed, tried-and-failed and the
 best time (in the hunter's record file beside the save).
 
-**How a trophy mission plays.** The hunter starts at one of the mission's entry points, with only the mission's weapons
+**How a trophy mission plays.** The hunter starts at one of the mission's start points, with only the mission's weapons
 and equipment (none listed: none). Kills count against the `kills` list: a named requirement counts that animal, an unnamed
 one counts any of the mission's animals; an animal the mission does not list never counts, and tranquilized animals do
 not. Once the kills are met, walking to one of the mission's exit points completes it (a mission without kills
@@ -1363,7 +1375,7 @@ time-limit rules apply to every kind.
 **The mission HUD.** The 3DS and the Wii U show a **Mission** touch button during a mission hunt only (on the 3DS at
 the top right of the bottom screen's map; on the Wii U at the top of the GamePad's map). It swaps the bottom screen
 (3DS) or the GamePad (Wii U) for a status screen: the mission's name; the kills so far against each requirement ("any
-of its animals" for an unnamed one); the time left against the limit, or "no limit"; the number of entries and exits;
+of its animals" for an unnamed one); the time left against the limit, or "no limit"; the number of start and exit points;
 the locked guns and equipment; and whether the exit is open (the kills are met). **Back** returns to the ordinary
 screen. The hunt and the time limit run while the status screen is open (the limit still stops with the pause), and the
 top screen (3DS) and the TV (Wii U) are unchanged. A normal hunt has no button.
@@ -1391,8 +1403,9 @@ kills = [
 ```
 - The lists are the mission's whole loadout: the player does not pick. A mission whose area, animals or weapons the
   built game does not list is not offered.
-- A mission needs at least one usable entry and one usable exit on its own
-  area; without them, on an area the game lacks, or with an id that is not one
+- A trophy needs at least one usable start point (in `entries`) and, unless it
+  has a `zone` or finishes `on_kill`, one usable exit point on its own area;
+  without them, on an area the game lacks, or with an id that is not one
   word or is used before, it is left out of the build and warned about.
 - Also warned about and kept: an unknown time, animal, weapon or equipment
   name; no animals or weapons; no kill required (reaching an exit then
@@ -1403,8 +1416,8 @@ kills = [
   a count or
   time limit out of range (clamped); a requirement that names no mission,
   itself, or a mission that requires it back; every mission requiring another
-  (none offered at the start); with `min_extraction_gap`, no exit far enough
-  from an entry; missions with `[settings.world]` off.
+  (none offered at the start); with `min_extraction_gap`, no exit point far enough
+  from a start point; missions with `[settings.world]` off.
 - Play Vanilla leaves the section out.
 - `[settings.world.mission_rules]` sets the rules on every mission; every key
   is optional:
@@ -1440,7 +1453,7 @@ kills = [
   starts (each mission, its area and why), with Build without them and Cancel;
   when nothing is skipped the build starts as usual.
 - Pre-hunt checks (warnings when the recipe is validated against a built
-  game): an entry or exit point on water, or on ground steeper than a
+  game): a start or exit point on water, or on ground steeper than a
   character can stand on (a height step of 4 or more to a neighbouring cell),
   and a kill of an animal the area's spawn tables never place (games with the
   spawn-table dialect only). They name the mission and the point or kill, and
@@ -1450,7 +1463,7 @@ kills = [
   `fixed_exit = true`) records where hunts on a course-style map should begin
   and end. It is saved and built into `_WORLD.TXT`; multiplayer reads it, and
   single-player missions use the same resolution (`c2_formats::placement`) for
-  their own entry and exit points. Regular and hardcore single-player hunts do
+  their own start and exit points. Regular and hardcore single-player hunts do
   not read it yet.
 
 #### Mission kinds
@@ -1464,16 +1477,16 @@ older build refuses a schema 4 recipe as a whole, naming both numbers.
 
 | `type` | Won by | Its table | Clock |
 |---|---|---|---|
-| `trophy` (default) | Its `kills`. With `finish` unset: the kills, and an exit when the mission has one. `finish = "on_kill"`: the kills alone, exits ignored. `finish = "kill_and_extract"`: the kills and the extraction (the zone, or an exit). | `[...missions.trophy]` | `time_limit`, if set; 0 is no limit |
-| `horde` | Its `finish`: the clock (`timer`, the default), a count of kills (`kills`), or its extraction (`extract`). | `[...missions.horde]`, with an optional `[...missions.horde.boss]` | `time_limit`; unset or 0: 300 seconds |
-| `extract` | Reaching its extraction: the zone, held for its `hold` seconds, or an exit when there is no zone. The zone wins when both exist. | `[...missions.extract]`, with an optional `[...missions.extract.boss]` | `time_limit`, if set; 0 is no limit |
+| `trophy` (default) | Its `kills`. With `finish` unset: the kills, and an exit when the mission has one. `finish = "on_kill"`: the kills alone, exits ignored. `finish = "kill_and_extract"`: the kills and an exit point. | `[...missions.trophy]` | `time_limit`, if set; 0 is no limit |
+| `horde` | Its `finish`: the clock (`timer`, the default), a count of kills (`kills`), or an exit point (`extract`). | `[...missions.horde]`, with an optional `[...missions.horde.boss]` | `time_limit`; unset or 0: 300 seconds |
+| `extract` | Reaching an exit point: the `zone`, held for its `hold` seconds, or one of the `exits` when there is no zone. The zone wins when both exist. | `[...missions.extract]`, with an optional `[...missions.extract.boss]` | `time_limit`, if set; 0 is no limit |
 | `defend` | Its clock: the hunter holds the guarded area until it runs out. | `[...missions.defend]` with `guard` and an optional `spawn` | `time_limit`; unset or 0: 300 seconds |
 
 A kind's table is ignored, with a warning, when `type` names another kind. A
-trophy needs an entry. A trophy with no zone and a `kill_and_extract` or unset
+trophy needs a start point in `entries`. A trophy with no zone and a `kill_and_extract` or unset
 finish needs an exit; an `on_kill` trophy and a trophy with a zone do not. An
-extract needs a zone or an exit, and a defend needs a `guard`; without them the
-mission is skipped. A horde's `finish = "extract"` needs an exit or a zone, and
+extract needs an exit point, and a defend needs a `guard`; without them the
+mission is skipped. A horde's `finish = "extract"` needs an exit point, and
 otherwise the clock wins.
 
 - **Horde.** Wave `n` comes at `n × wave_every` seconds (5 to 600, default 30),
@@ -1581,7 +1594,7 @@ spawn = { shape = "polygon", points = [[40, 40], [60, 40], [60, 60]] }   # optio
 These keys apply to every kind, in the mission's own table (`[[settings.world.missions]]`).
 
 - `start_at = [x, z]`: the hunter starts on this cell, snapped to dry ground as an
-  entry is, instead of at an entry. Unset, the first entry is used. A cell off the
+  start point is, instead of at one of `entries`. Unset, a start point is picked. A cell off the
   map is ignored.
 - `dinos = [{ at = [x, z], species = "..." }]`: each animal is placed at the centre
   of its cell when the mission starts, after the roster, and the roster does not
@@ -1595,10 +1608,10 @@ These keys apply to every kind, in the mission's own table (`[[settings.world.mi
   set. The roster does not filter wave animals or pins.
 - `weapon_limits = [{ name = "...", ammo = 1..9999, tranq = true | false }]`: sets
   the weapon's total rounds at the start, keeping any chambered round; the spare
-  magazine is emptied. `tranq` sets whether it may fire darts. A `name` that is not one of
+  magazine is emptied. `tranq` sets whether it may fire darts in the mission; unset, the weapon's own setting applies. A `name` that is not one of
   the mission's `weapons` is ignored with a warning, and a limit on a weapon the
   hunter does not carry is skipped.
-- `zone = { at = [x, z], radius = 1..64, hold = 0..600 }`: the extraction zone.
+- `zone = { at = [x, z], radius = 1..64, hold = 0..600 }`: an exit point with its own size and hold time.
   `radius` is in cells (default 6) and `hold` in seconds. The hunter must stay in
   the zone for `hold` seconds, and leaving it restarts the hold. A zone wins over
   exits when a mission has both.
@@ -1621,13 +1634,18 @@ zone = { at = [150, 95], radius = 6, hold = 5 }
 
 **The mission editor.** Recipe editor, Advanced page, **Missions**: add a
 mission (it starts on the area the map editor shows, with every start and
-extraction point drawn there), then set its kind, name, area, time, entry and exit
-points, animals, weapons, equipment, time limit, the missions that unlock it,
+exit point drawn there), then set its kind, name, area, time, start points,
+animals, weapons, equipment, time limit, the missions that unlock it,
 its kill requirements (trophy missions), its tier (easy or hard) and whether
-its kills count as trophies. A collapsible **Rules on every mission** section above the list
-holds the `mission_rules` switches, prices and colours. Each mission lists what
-the validator finds wrong with it. The panel warns when the DHC OS terminal is
-off, because the instance's missions would then be hidden.
+its kills count as trophies. On the mission's map, **Start point** and **Exit
+point** use the point under the click or add one there; with no tool chosen, a
+click uses or drops a point already drawn. **Exit point** is offered only where
+reaching it counts, and the form says why otherwise. With one exit point chosen,
+its size and hold time can be changed. Each weapon has its rounds and **Tranq
+enabled?** (Yes or No). A collapsible **Rules on every mission** section above
+the list holds the `mission_rules` switches, prices and colours. Each mission
+lists what the validator finds wrong with it. The panel warns when the DHC OS
+terminal is off, because the instance's missions would then be hidden.
 
 ### Weapon restrictions
 

@@ -1,5 +1,8 @@
 use super::*;
-use c2_mods::mission::kind::{Boss, Defend, Extract, Horde, Pool, Roster, Trophy, WeaponLimit};
+use c2_mods::mission::kind::{
+    Boss, Defend, Extract, Horde, Pool, Roster, Trophy, WeaponLimit, Zone,
+};
+use c2_mods::world::Marker;
 use eframe::egui;
 
 fn names(list: &[&str]) -> Vec<String> {
@@ -153,12 +156,16 @@ fn full_mission() -> Mission {
     m
 }
 
-fn lists() -> (Vec<String>, Vec<String>, Vec<String>, Vec<String>) {
+fn lists() -> (Vec<String>, Vec<String>, Vec<String>, Vec<Marker>) {
     (
         names(&["Rex", "Moa"]),
         names(&["Rifle", "Shotgun"]),
         names(&["beach"]),
-        names(&["pad"]),
+        vec![Marker {
+            id: "pad".into(),
+            area: "Ravan".into(),
+            at: Some([700.0, 100.0]),
+        }],
     )
 }
 
@@ -169,8 +176,9 @@ fn draw_all(m: &mut Mission, kind: Kind) -> Mission {
     let lists = Lists {
         animals: &animals,
         weapons: &weapons,
-        entries: &entries,
+        starts: &entries,
         exits: &exits,
+        restrictions: &[],
     };
     let before = m.clone();
     let mut pick = |_: &mut egui::Ui, _: String, _: &mut Vec<String>, _: &[String], _: &str| false;
@@ -243,4 +251,12 @@ fn a_new_horde_draws_its_defaults_without_being_written_until_changed() {
     draw_all(&mut m, Kind::Horde);
     assert_eq!(m.horde, table);
     assert_eq!(m.horde, Some(Horde::default()));
+}
+
+#[test]
+fn a_tranquilizer_answer_that_is_the_weapons_own_is_not_stored() {
+    assert_eq!(tranq_value(true, true), None);
+    assert_eq!(tranq_value(false, true), Some(false));
+    assert_eq!(tranq_value(false, false), None);
+    assert_eq!(tranq_value(true, false), Some(true));
 }

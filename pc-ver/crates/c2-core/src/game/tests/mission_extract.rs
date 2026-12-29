@@ -14,7 +14,7 @@ use crate::game::{
 use crate::CELL;
 #[cfg(not(feature = "std"))]
 use alloc::{string::String, vec, vec::Vec};
-use c2_formats::mission::{BossDino, Kill, MissionKind, TrophyFinish};
+use c2_formats::mission::{BossDino, HordeFinish, Kill, MissionKind, TrophyFinish};
 
 fn ticks(h: &mut Hunt, area: &Area, ms: i32) {
     let mut ev: Vec<GameEvent> = Vec::new();
@@ -403,4 +403,31 @@ fn the_status_shows_the_zone_hold_only_inside_the_zone() {
     ticks(&mut h, &area, 10);
     assert_eq!(h.mission_status().unwrap().zone_hold_s, None);
     assert!(!lines(&h).iter().any(|l| l.starts_with("Extract in")));
+}
+
+#[test]
+fn a_plan_names_its_exit_points_before_the_hunt() {
+    let zone = MissionZone {
+        cell: [10.0, 20.0],
+        radius: 6.0,
+        hold_s: 5,
+    };
+    assert_eq!(
+        extract(Some(zone), vec![[1.0, 2.0]], 0).exit_points(),
+        [zone]
+    );
+    let points = extract(None, vec![[1.0, 2.0]], 0).exit_points();
+    assert_eq!(
+        (points.len(), points[0].radius, points[0].hold_s),
+        (1, EXIT_RADIUS / CELL, 0)
+    );
+    let mut timer = extract(None, vec![[1.0, 2.0]], 0);
+    timer.kind = MissionKind::Horde {
+        wave_s: 30,
+        pool: Vec::new(),
+        resupply_s: 0,
+        finish: HordeFinish::Timer,
+        boss: None,
+    };
+    assert!(timer.exit_points().is_empty(), "the clock wins: no exit");
 }

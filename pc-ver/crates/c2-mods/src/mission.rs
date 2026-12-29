@@ -35,6 +35,8 @@
 use serde::{Deserialize, Serialize};
 
 mod area;
+#[cfg(test)]
+mod exit_tests;
 pub mod kind;
 
 use c2_formats::mission as fmt;
@@ -243,6 +245,19 @@ impl Mission {
     }
 }
 
+/// Whether a trophy mission is left out without an exit point.
+fn needs_exit_point(m: &Mission) -> bool {
+    kind::convert(m).is_none_or(|c| {
+        c.extract_zone.is_none()
+            && !matches!(
+                c.kind,
+                fmt::MissionKind::Trophy {
+                    finish: Some(fmt::TrophyFinish::OnKill)
+                }
+            )
+    })
+}
+
 /// Puts `w`'s missions in `out` (which holds the zones and points already);
 /// `map` gives an area name's map. Left out: a mission on an area the game
 /// lacks, with an unusable or repeated id, or without a usable entry and
@@ -425,8 +440,8 @@ pub fn check(w: &World, names: Option<&Names>, warn: &mut dyn FnMut(String, Stri
             );
         }
         for (key, ids, points, what) in [
-            ("entries", &m.entries, &w.spawns, "player start"),
-            ("exits", &m.exits, &w.extractions, "extraction point"),
+            ("entries", &m.entries, &w.spawns, "start point"),
+            ("exits", &m.exits, &w.extractions, "exit point"),
         ] {
             for (j, id) in ids.iter().enumerate() {
                 if !on(points, &m.area, id) {
@@ -436,10 +451,18 @@ pub fn check(w: &World, names: Option<&Names>, warn: &mut dyn FnMut(String, Stri
                     );
                 }
             }
-            if trophy && !ids.iter().any(|id| on(points, &m.area, id)) {
+            // A trophy won on its kills, or left by its own zone, needs no
+            // exit point (see `to_format`).
+            let needed = trophy && (key == "entries" || needs_exit_point(m));
+            if needed && !ids.iter().any(|id| on(points, &m.area, id)) {
+                let cell = if key == "entries" && m.start_at.is_some() {
+                    " (click its start cell on the map to make it a start point)"
+                } else {
+                    ""
+                };
                 warn(
                     format!("{at}.{key}"),
-                    format!("no usable {what}; the mission is skipped"),
+                    format!("no usable {what}; the mission is skipped{cell}"),
                 );
             }
         }

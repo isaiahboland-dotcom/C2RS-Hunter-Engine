@@ -527,7 +527,7 @@ fn check_trophy(m: &Mission, at: &str, warn: &mut dyn FnMut(String, String)) {
             if m.exits.is_empty() && m.zone.is_none() {
                 warn(
                     format!("{at}.trophy.finish"),
-                    "kill_and_extract needs an exit or a zone; the kills alone win".into(),
+                    "kill_and_extract needs an exit point; the kills alone win".into(),
                 );
             }
         }
@@ -626,7 +626,7 @@ fn check_horde(m: &Mission, at: &str, warn: &mut dyn FnMut(String, String)) {
     if finish.as_deref() == Some("extract") && m.exits.is_empty() && m.zone.is_none() {
         warn(
             format!("{at}.horde.finish"),
-            "finish = \"extract\" needs an exit or a zone; the clock wins instead".into(),
+            "finish = \"extract\" needs an exit point; the clock wins instead".into(),
         );
     }
     if let Some(0) = m.time_limit {
@@ -644,7 +644,7 @@ fn check_extract(m: &Mission, at: &str, warn: &mut dyn FnMut(String, String)) {
     if m.zone.is_none() && m.exits.is_empty() {
         warn(
             format!("{at}.extract"),
-            "an extract needs an extraction zone or an exit; the mission is skipped".into(),
+            "an extract needs an exit point; the mission is skipped".into(),
         );
     }
     if let Some(b) = m.extract.as_ref().and_then(|e| e.boss.as_ref()) {
@@ -827,7 +827,7 @@ fn check_shared(
         match z.at {
             None => warn(
                 format!("{at}.zone.at"),
-                "an extraction zone needs a cell; ignored".into(),
+                "an exit with its own size needs a cell; ignored".into(),
             ),
             Some(c) if !on_map(c) => warn(
                 format!("{at}.zone.at"),

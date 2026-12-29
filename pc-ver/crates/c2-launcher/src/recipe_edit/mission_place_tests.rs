@@ -1,5 +1,6 @@
+use super::super::mission_points::{self as points, NoExit};
 use super::*;
-use c2_mods::mission::kind::{Horde, Shape, Trophy};
+use c2_mods::mission::kind::{Horde, Shape, Trophy, Zone};
 use c2_mods::world::Marker;
 
 fn world() -> World {
@@ -35,34 +36,98 @@ fn tap(w: &mut World, m: &mut Mission, sel: &mut Selection, put: Put, at: [f64; 
 }
 
 #[test]
-fn a_click_picks_and_drops_the_point_under_it() {
+fn with_no_tool_a_click_uses_and_drops_the_point_under_it() {
     let (mut w, mut m, mut sel) = (world(), mission("trophy"), Selection::default());
-    tap(&mut w, &mut m, &mut sel, Put::Pick, [101.0, 103.0]);
+    tap(&mut w, &mut m, &mut sel, Put::Points, [101.0, 103.0]);
     assert_eq!(m.entries, ["beach"]);
-    tap(&mut w, &mut m, &mut sel, Put::Pick, [701.0, 103.0]);
+    tap(&mut w, &mut m, &mut sel, Put::Points, [701.0, 103.0]);
     assert_eq!(m.exits, ["pad"]);
-    tap(&mut w, &mut m, &mut sel, Put::Pick, [100.0, 103.0]);
+    tap(&mut w, &mut m, &mut sel, Put::Points, [100.0, 103.0]);
     assert!(m.entries.is_empty(), "a second click drops it");
-    tap(&mut w, &mut m, &mut sel, Put::Pick, [250.0, 103.0]);
+    tap(&mut w, &mut m, &mut sel, Put::Points, [250.0, 103.0]);
     assert!(m.entries.is_empty() && m.exits == ["pad"], "nothing there");
+    assert_eq!(
+        (w.spawns.len(), w.extractions.len()),
+        (2, 1),
+        "adds nothing"
+    );
 }
 
 #[test]
-fn the_new_point_tools_add_to_the_map_and_the_mission() {
+fn the_start_and_exit_tools_use_a_point_or_add_one() {
     let (mut w, mut m, mut sel) = (world(), mission("trophy"), Selection::default());
-    tap(&mut w, &mut m, &mut sel, Put::NewEntry, [50.0, 60.0]);
+    tap(&mut w, &mut m, &mut sel, Put::Start, [101.0, 100.0]);
+    assert_eq!((m.entries.len(), w.spawns.len()), (1, 2), "the point there");
+    tap(&mut w, &mut m, &mut sel, Put::Start, [50.0, 60.0]);
     assert_eq!(w.spawns.len(), 3);
-    assert_eq!(m.entries, [w.spawns[2].id.clone()]);
-    tap(&mut w, &mut m, &mut sel, Put::NewExit, [60.0, 70.0]);
+    assert_eq!(m.entries, ["beach".to_string(), w.spawns[2].id.clone()]);
+    tap(&mut w, &mut m, &mut sel, Put::Exit, [60.0, 70.0]);
     assert_eq!((w.extractions.len(), m.exits.len()), (2, 1));
+    tap(&mut w, &mut m, &mut sel, Put::Exit, [60.0, 70.0]);
+    assert_eq!((w.extractions.len(), m.exits.len()), (2, 0), "dropped");
 }
 
 #[test]
 fn a_click_off_the_map_sets_nothing() {
     let (mut w, mut m, mut sel) = (world(), mission("trophy"), Selection::default());
     tap(&mut w, &mut m, &mut sel, Put::Start, [-0.4, 500.0]);
-    tap(&mut w, &mut m, &mut sel, Put::NewEntry, [1024.0, 5.0]);
-    assert!(m.start_at.is_none() && w.spawns.len() == 2);
+    tap(&mut w, &mut m, &mut sel, Put::Exit, [1024.0, 5.0]);
+    assert!(m.entries.is_empty() && m.exits.is_empty() && w.spawns.len() == 2);
+}
+
+#[test]
+fn a_typed_start_cell_becomes_a_start_point_in_the_same_place() {
+    let (mut w, mut m, mut sel) = (world(), mission("trophy"), Selection::default());
+    m.entries = vec!["beach".into()];
+    m.start_at = Some([300, 40]);
+    // A click elsewhere with no tool changes nothing.
+    tap(&mut w, &mut m, &mut sel, Put::Points, [600.0, 600.0]);
+    assert_eq!(m.start_at, Some([300, 40]));
+    // A click on it only makes it a point; the unused entry goes.
+    tap(&mut w, &mut m, &mut sel, Put::Points, [301.0, 40.0]);
+    assert_eq!(m.start_at, None);
+    assert_eq!(w.spawns[2].at, Some([300.0, 40.0]));
+    assert_eq!(m.entries, [w.spawns[2].id.clone()]);
+
+    m.start_at = Some([100, 100]);
+    points::adopt_start_cell(&mut w, &mut m);
+    assert_eq!(m.entries, ["beach"], "the point already there is used");
+    assert_eq!(w.spawns.len(), 3);
+}
+
+#[test]
+fn an_exit_with_its_own_size_is_moved_and_the_other_points_left_alone() {
+    let (mut w, mut m, mut sel) = (world(), mission("extract"), Selection::default());
+    m.zone = Some(Zone {
+        at: Some([200, 210]),
+        radius: Some(6),
+        hold: Some(30),
+    });
+    tap(&mut w, &mut m, &mut sel, Put::Points, [700.0, 100.0]);
+    assert!(m.exits.is_empty());
+    tap(&mut w, &mut m, &mut sel, Put::Exit, [220.0, 230.0]);
+    let z = m.zone.expect("a zone");
+    assert_eq!(
+        (z.at, z.radius, z.hold),
+        (Some([220, 230]), Some(6), Some(30))
+    );
+    assert_eq!(w.extractions.len(), 1);
+}
+
+#[test]
+fn only_a_single_chosen_exit_can_be_given_a_size() {
+    let w = world();
+    let mut m = mission("extract");
+    assert_eq!(points::single_exit(&m, &w.extractions), None);
+    m.exits = vec!["PAD".into()];
+    assert_eq!(points::single_exit(&m, &w.extractions), Some([700, 100]));
+    let mut two = w.extractions.clone();
+    two.push(Marker {
+        id: "other".into(),
+        ..two[0].clone()
+    });
+    m.exits.push("other".into());
+    assert_eq!(points::single_exit(&m, &two), None);
 }
 
 #[test]
@@ -72,28 +137,6 @@ fn cells_round_and_stay_on_the_map() {
     assert_eq!(cell_of([1023.7, 0.0]), Some([1023, 0]));
     assert_eq!(cell_of([1024.0, 0.0]), None);
     assert_eq!(cell_of([f64::NAN, 0.0]), None);
-}
-
-#[test]
-fn the_start_cell_is_set_by_a_click() {
-    let (mut w, mut m, mut sel) = (world(), mission("trophy"), Selection::default());
-    tap(&mut w, &mut m, &mut sel, Put::Start, [300.2, 40.0]);
-    assert_eq!(m.start_at, Some([300, 40]));
-}
-
-#[test]
-fn a_zone_is_made_by_its_first_click_and_moved_by_the_next() {
-    let (mut w, mut m, mut sel) = (world(), mission("extract"), Selection::default());
-    tap(&mut w, &mut m, &mut sel, Put::Zone, [200.0, 210.0]);
-    let z = m.zone.clone().expect("a zone");
-    assert_eq!((z.at, z.radius), (Some([200, 210]), Some(6)));
-    m.zone.as_mut().unwrap().hold = Some(30);
-    tap(&mut w, &mut m, &mut sel, Put::Zone, [220.0, 230.0]);
-    let z = m.zone.expect("a zone");
-    assert_eq!(
-        (z.at, z.radius, z.hold),
-        (Some([220, 230]), Some(6), Some(30))
-    );
 }
 
 #[test]
@@ -122,46 +165,35 @@ fn a_moving_pin_goes_where_the_next_click_is() {
 }
 
 #[test]
-fn a_trophy_offers_a_zone_unless_its_finish_is_its_kills_alone() {
+fn an_exit_is_offered_only_where_reaching_it_counts() {
     let mut m = mission("trophy");
-    assert!(
-        Put::offered(&m).contains(&Put::Zone),
-        "no finish: an exit may end it"
-    );
-    m.trophy = Some(Trophy {
-        finish: Some("kill_and_extract".into()),
-    });
-    assert!(Put::offered(&m).contains(&Put::Zone));
-    m.trophy = Some(Trophy {
-        finish: Some("on_kill".into()),
-    });
-    assert!(!Put::offered(&m).contains(&Put::Zone));
-}
-
-#[test]
-fn a_trophy_zone_is_made_and_moved_by_the_map() {
-    let (mut w, mut m, mut sel) = (world(), mission("trophy"), Selection::default());
-    m.trophy = Some(Trophy {
-        finish: Some("kill_and_extract".into()),
-    });
-    tap(&mut w, &mut m, &mut sel, Put::Zone, [200.0, 210.0]);
-    assert_eq!(m.zone.as_ref().and_then(|z| z.at), Some([200, 210]));
-    assert!(m.exits.is_empty(), "the zone needs no exit");
-}
-
-#[test]
-fn an_on_kill_trophy_with_a_zone_set_neither_draws_nor_offers_it() {
-    let (mut w, mut m, mut sel) = (world(), mission("trophy"), Selection::default());
-    tap(&mut w, &mut m, &mut sel, Put::Zone, [200.0, 210.0]);
-    assert!(shown_zone(&m).is_some(), "no finish: the zone is drawn");
-    for (finish, shown) in [("kill_and_extract", true), ("on_kill", false)] {
+    assert!(Put::offered(&m).contains(&Put::Exit), "no finish");
+    for (finish, offered) in [("kill_and_extract", true), ("on_kill", false)] {
         m.trophy = Some(Trophy {
             finish: Some(finish.into()),
         });
-        assert_eq!(shown_zone(&m).is_some(), shown, "{finish}");
-        assert_eq!(Put::offered(&m).contains(&Put::Zone), shown, "{finish}");
+        assert_eq!(Put::offered(&m).contains(&Put::Exit), offered, "{finish}");
     }
-    assert!(m.zone.is_some(), "hiding the zone keeps it");
+    let mut horde = mission("horde");
+    assert_eq!(points::no_exit(&horde), Some(NoExit::Clock));
+    for (finish, why) in [("kills", Some(NoExit::Kills)), ("extract", None)] {
+        horde.horde = Some(Horde {
+            finish: Some(finish.into()),
+            ..Horde::default()
+        });
+        assert_eq!(points::no_exit(&horde), why, "{finish}");
+    }
+    assert_eq!(points::no_exit(&mission("extract")), None);
+    assert_eq!(points::no_exit(&mission("defend")), Some(NoExit::Defend));
+}
+
+#[test]
+fn where_an_exit_does_not_count_the_map_places_none() {
+    let (mut w, mut m, mut sel) = (world(), mission("horde"), Selection::default());
+    tap(&mut w, &mut m, &mut sel, Put::Exit, [60.0, 70.0]);
+    tap(&mut w, &mut m, &mut sel, Put::Points, [700.0, 100.0]);
+    assert!(m.exits.is_empty() && m.zone.is_none());
+    assert_eq!(w.extractions.len(), 1);
 }
 
 #[test]
@@ -264,26 +296,21 @@ fn a_spawn_circle_is_made_with_its_own_default_radius() {
 }
 
 #[test]
-fn each_kind_offers_the_cells_it_uses() {
-    let trophy = Put::offered(&mission("trophy"));
-    assert_eq!(trophy.len(), 6, "points, start, pins and the zone");
-    assert!(!trophy.contains(&Put::Boss));
-
-    let mut horde = mission("horde");
-    assert!(
-        !Put::offered(&horde).contains(&Put::Zone),
-        "a clock horde has no zone"
+fn each_kind_offers_the_tools_it_uses() {
+    assert_eq!(
+        Put::offered(&mission("trophy")),
+        [Put::Start, Put::Exit, Put::Pin]
     );
-    assert!(Put::offered(&horde).contains(&Put::Boss));
-    horde.horde = Some(Horde {
-        finish: Some("extract".into()),
-        ..Horde::default()
-    });
-    assert!(Put::offered(&horde).contains(&Put::Zone));
-
-    let extract = Put::offered(&mission("extract"));
-    assert!(extract.contains(&Put::Zone) && extract.contains(&Put::Boss));
-    let defend = Put::offered(&mission("defend"));
-    assert!(defend.contains(&Put::Guard) && defend.contains(&Put::Spawn));
-    assert!(!defend.contains(&Put::Boss));
+    assert_eq!(
+        Put::offered(&mission("horde")),
+        [Put::Start, Put::Pin, Put::Boss]
+    );
+    assert_eq!(
+        Put::offered(&mission("extract")),
+        [Put::Start, Put::Exit, Put::Pin, Put::Boss]
+    );
+    assert_eq!(
+        Put::offered(&mission("defend")),
+        [Put::Start, Put::Pin, Put::Guard, Put::Spawn]
+    );
 }

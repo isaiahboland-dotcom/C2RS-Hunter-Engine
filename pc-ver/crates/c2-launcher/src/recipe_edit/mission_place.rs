@@ -1,37 +1,30 @@
-//! What a click on the mission map sets: the mission's own cells (the start,
-//! a pinned dinosaur, the zone, the boss, the guarded area and the spawn) and
-//! its entry and exit points, which are the map's player starts and
-//! extraction points ([`super::world_edit`]). Pure: the map draws and
-//! routes the pointer, and calls [`click`] with the cell under it.
+//! What a click on the mission map sets: the mission's start and exit points
+//! ([`super::mission_points`], which also owns the map's points) and its own
+//! cells (a pinned dinosaur, the boss, the guarded area and the spawn). Pure:
+//! the map draws and routes the pointer, and calls [`click`] with the cell
+//! under it.
 
 use c2_core::text::{tr, Key};
 use c2_formats::map::MAP_SIZE;
-use c2_mods::mission::kind::{Boss, Defend, Dino, Extract, Horde, Kind, Shape, Zone};
+use c2_mods::mission::kind::{Boss, Defend, Dino, Extract, Horde, Kind, Shape};
 use c2_mods::mission::Mission;
-use c2_mods::world::{Marker, World};
+use c2_mods::world::World;
 
-use super::mission_kind::{
-    kind_of, new_boss, new_circle, new_zone, trophy_leaves, GUARD_DEFAULT, SPAWN_DEFAULT,
-};
-use super::pick;
-use super::world_edit::{self as edit, Grip, Target};
+use super::mission_kind::{kind_of, new_boss, new_circle, GUARD_DEFAULT, SPAWN_DEFAULT};
+use super::mission_points as points;
 
 /// What a click does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub(super) enum Put {
-    /// Picks the map's point under the click as an entry or an exit.
+    /// No tool: uses or drops the start or exit point under the click.
     #[default]
-    Pick,
-    /// Adds a player start to the map and to the mission's entries.
-    NewEntry,
-    /// Adds an extraction point to the map and to the mission's exits.
-    NewExit,
-    /// The hunter's own cell (`start_at`).
+    Points,
+    /// A start point.
     Start,
+    /// An exit point.
+    Exit,
     /// Selects the pinned dinosaur under the click, or pins a new one.
     Pin,
-    /// The extraction zone's centre.
-    Zone,
     /// The boss's cell.
     Boss,
     /// The guarded circle's centre.
@@ -73,54 +66,34 @@ impl Selection {
 }
 
 impl Put {
-    /// The puts a mission offers, in the order the map shows them: the
-    /// points, then the cells its kind uses.
+    /// The tools a mission offers, in the order the map shows them. An exit
+    /// point is offered only where reaching it counts.
     pub(super) fn offered(m: &Mission) -> Vec<Put> {
-        let mut out = vec![Put::Pick, Put::NewEntry, Put::NewExit, Put::Start, Put::Pin];
+        let mut out = vec![Put::Start];
+        if points::no_exit(m).is_none() {
+            out.push(Put::Exit);
+        }
+        out.push(Put::Pin);
         match kind_of(m) {
-            Kind::Trophy => {
-                if trophy_leaves(m) {
-                    out.push(Put::Zone);
-                }
-            }
-            Kind::Horde => {
-                if m.horde.as_ref().and_then(|h| h.finish.as_deref()) == Some("extract") {
-                    out.push(Put::Zone);
-                }
-                out.push(Put::Boss);
-            }
-            Kind::Extract => out.extend([Put::Zone, Put::Boss]),
+            Kind::Trophy => {}
+            Kind::Horde | Kind::Extract => out.push(Put::Boss),
             Kind::Defend => out.extend([Put::Guard, Put::Spawn]),
         }
         out
     }
 
-    /// The button's name and its tip.
+    /// The tool's button name and its tip.
     pub(super) fn describe(self) -> (&'static str, &'static str) {
         let (name, tip) = match self {
-            Put::Pick => (
-                Key::MissionEditorPickPoints,
-                Key::MissionEditorPickPointsTip,
+            Put::Points => (
+                Key::MissionEditorMapHeading,
+                Key::MissionEditorMapPointsHint,
             ),
-            Put::NewEntry => (
-                Key::MissionEditorPutEntryPoint,
-                Key::MissionEditorPutEntryPointTip,
-            ),
-            Put::NewExit => (
-                Key::MissionEditorPutExitPoint,
-                Key::MissionEditorPutExitPointTip,
-            ),
-            Put::Start => (
-                Key::MissionEditorPutHunterCell,
-                Key::MissionEditorPutHunterCellTip,
-            ),
+            Put::Start => (Key::MissionEditorPutStart, Key::MissionEditorPutStartTip),
+            Put::Exit => (Key::MissionEditorPutExit, Key::MissionEditorPutExitTip),
             Put::Pin => (
                 Key::MissionEditorPutDinosaur,
                 Key::MissionEditorPutDinosaurTip,
-            ),
-            Put::Zone => (
-                Key::MissionEditorPutExtractionZone,
-                Key::MissionEditorPutExtractionZoneTip,
             ),
             Put::Boss => (Key::MissionEditorPutBoss, Key::MissionEditorPutBossTip),
             Put::Guard => (
@@ -134,13 +107,6 @@ impl Put {
         };
         (tr(name), tr(tip))
     }
-}
-
-/// The extraction zone the map draws: none for a trophy its kills alone
-/// end, whose form hides the zone ([`trophy_leaves`]).
-pub(super) fn shown_zone(m: &Mission) -> Option<&Zone> {
-    let hidden = kind_of(m) == Kind::Trophy && !trophy_leaves(m);
-    m.zone.as_ref().filter(|_| !hidden)
 }
 
 /// The map cell a click at `at` names (rounded), or `None` off the map.
@@ -167,16 +133,21 @@ pub(super) fn click(
     animals: &[String],
 ) {
     let Some(cell) = cell_of(at) else { return };
+    // The points belong to the mission's area.
+    debug_assert_eq!(m.area, area);
     match sel.put {
-        Put::Pick => pick_point(w, m, area, at, reach),
-        Put::NewEntry => add_point(w, m, area, at, true),
-        Put::NewExit => add_point(w, m, area, at, false),
-        Put::Start => m.start_at = Some(cell),
+        Put::Points => {
+            // The nearer of a start and an exit under the click.
+            let start = points::nearest(&w.spawns, area, at, reach).map(|p| p.1);
+            let exit = points::nearest(&w.extractions, area, at, reach).map(|p| p.1);
+            let exit_first = exit.is_some_and(|e| start.is_none_or(|s| e < s));
+            if !(exit_first && points::toggle_exit(w, m, at, reach)) {
+                points::toggle_start(w, m, at, reach);
+            }
+        }
+        Put::Start => points::click_start(w, m, at, reach),
+        Put::Exit => points::click_exit(w, m, at, reach),
         Put::Pin => pin(m, sel, cell, reach, animals),
-        Put::Zone => match m.zone.as_mut() {
-            Some(z) => z.at = Some(cell),
-            None => m.zone = Some(new_zone(cell)),
-        },
         Put::Boss => {
             if let Some(b) = boss_of(m, animals) {
                 b.at = Some(cell);
@@ -192,43 +163,6 @@ pub(super) fn click(
             cell,
             SPAWN_DEFAULT,
         ),
-    }
-}
-
-/// Picks or drops the map point under `at`, as the mission's entry or exit.
-fn pick_point(w: &mut World, m: &mut Mission, area: &str, at: [f64; 2], reach: f64) {
-    let Some(g) = edit::nearest_point(w, area, at, reach) else {
-        return;
-    };
-    let Some((id, start)) = point_of(w, g) else {
-        return;
-    };
-    let list = if start { &mut m.entries } else { &mut m.exits };
-    let has = list.iter().any(|x| x.trim().eq_ignore_ascii_case(&id));
-    pick::set(list, &id, !has);
-}
-
-/// Adds a player start (`start`) or an extraction point at `at` to the map
-/// and to the mission's entries or exits.
-fn add_point(w: &mut World, m: &mut Mission, area: &str, at: [f64; 2], start: bool) {
-    let t = edit::add_marker(w, area, at, start);
-    let (Target::Spawn(i) | Target::Extraction(i)) = t else {
-        return;
-    };
-    let list = if start { &w.spawns } else { &w.extractions };
-    let Some(id) = list.get(i).map(|p| p.id.trim().to_string()) else {
-        return;
-    };
-    pick::set(if start { &mut m.entries } else { &mut m.exits }, &id, true);
-}
-
-/// The id of the point `g` names, and whether it is a start.
-fn point_of(w: &World, g: Grip) -> Option<(String, bool)> {
-    let get = |l: &[Marker], i: usize| l.get(i).map(|m| m.id.trim().to_string());
-    match g {
-        Grip::Spawn(i) => get(&w.spawns, i).map(|id| (id, true)),
-        Grip::Extraction(i) => get(&w.extractions, i).map(|id| (id, false)),
-        _ => None,
     }
 }
 
