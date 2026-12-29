@@ -26,7 +26,7 @@ fn enable_modal_warns_shows_save_path_and_cancel_leaves_off() {
             // Modal is open and feature is still OFF.
             assert!(!crate::game_cfg::multi_trophy_room("r"));
             assert!(w.shows("Enable Multi-Trophy Room & Archive?"));
-            assert!(w.shows("There's no guarantee your trophies will work with it enabled."));
+            assert!(w.shows("Turning this off later hides your other rooms and the Archive until you turn it on again. A backup of your saves is still a good idea."));
             assert!(w.shows(&sav_path.display().to_string()));
             assert!(w.shows("Create a Backup Clone"));
             assert!(w.shows("Proceed Anyway"));
