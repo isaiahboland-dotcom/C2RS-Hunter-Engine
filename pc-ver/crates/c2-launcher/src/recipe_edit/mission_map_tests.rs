@@ -39,6 +39,16 @@ fn one_map_is_owned_at_a_time_and_a_change_of_list_forgets_it() {
 }
 
 #[test]
+fn the_first_mission_opened_takes_the_map() {
+    let mut map = Map::default();
+    assert!(map.claim(1));
+    assert!(!map.claim(2), "another mission keeps it");
+    map.own(2);
+    assert!(map.claim(2));
+    assert!(!map.claim(1));
+}
+
+#[test]
 fn a_zoom_keeps_the_point_under_the_pointer_in_place() {
     let origin = Pos2::new(10.0, 20.0);
     let at = Pos2::new(210.0, 220.0);

@@ -60,6 +60,7 @@ impl Default for Map {
 
 impl Map {
     /// The mission whose map is shown, by its index.
+    #[cfg(test)]
     pub(super) fn owner(&self) -> Option<usize> {
         self.owner
     }
@@ -69,6 +70,15 @@ impl Map {
         self.owner = Some(k);
         self.sel = Selection::default();
         self.fit();
+    }
+
+    /// Gives mission `k` the map when no mission has it, and reports whether
+    /// the map is now that mission's.
+    pub(super) fn claim(&mut self, k: usize) -> bool {
+        if self.owner.is_none() {
+            self.own(k);
+        }
+        self.owner == Some(k)
     }
 
     /// Forgets the owner when the list's length changed, since the indices
@@ -359,9 +369,9 @@ pub(super) struct Who<'a> {
 }
 
 impl Extras {
-    /// The map section of a mission: a button to show its map here when
-    /// another mission's map is shown, or the map with the picture read for
-    /// this mission's area when it owns the map.
+    /// The map section of a mission: the map with the picture read for this
+    /// mission's area, or a button to show it here when another mission's map
+    /// is shown. The first mission opened takes the map.
     pub(super) fn mission_section(
         &mut self,
         ui: &mut egui::Ui,
@@ -371,7 +381,7 @@ impl Extras {
         handle: &mut Handle,
     ) {
         let Who { k, animals, inst } = who;
-        if self.mission_map.owner() != Some(k) {
+        if !self.mission_map.claim(k) {
             if ui
                 .button(tr(Key::MissionEditorShowMissionMap))
                 .on_hover_text(tr(Key::MissionEditorOneMapAtATime))

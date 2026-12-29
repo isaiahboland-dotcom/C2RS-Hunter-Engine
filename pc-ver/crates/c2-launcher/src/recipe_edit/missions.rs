@@ -509,9 +509,11 @@ impl Extras {
                         &mut |ui: &mut egui::Ui, m: &mut Mission, animals: &[String]| {
                             egui::CollapsingHeader::new(
                                 RichText::new(tr(Key::MissionEditorMapHeading))
-                                    .color(theme::text()),
+                                    .color(theme::sand())
+                                    .strong(),
                             )
                             .id_salt(("mission-map", k))
+                            .default_open(true)
                             .show(ui, |ui| {
                                 let who = Who {
                                     k,
