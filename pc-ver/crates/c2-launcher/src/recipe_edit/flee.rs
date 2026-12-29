@@ -4,6 +4,7 @@
 //! globally or per animal) and always shows what the original game does, as a
 //! starting point.
 
+use crate::number_field::NumberField;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -61,11 +62,7 @@ pub(super) fn limit_ui(
     };
     let mut clear = false;
     ui.horizontal(|ui| {
-        ui.add(
-            egui::DragValue::new(x)
-                .range(range.0..=range.1)
-                .suffix(unit),
-        );
+        ui.add(NumberField::new(x).range(range.0..=range.1).suffix(unit));
         clear = ui.small_button("✕").on_hover_text("Inherit").clicked();
     });
     if clear {

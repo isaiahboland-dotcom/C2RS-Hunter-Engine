@@ -6,6 +6,7 @@
 
 use super::*;
 use crate::game_cfg::{animals_per_hunt, set_animals_per_hunt, ANIMALS_MAX, ANIMALS_MIN};
+use crate::number_field::NumberField;
 
 /// Shown beside the setting (as visible text, so the phone has it too).
 pub(super) const SETTING_HELP: &str = "256 is the default. Performance can suffer when setting \
@@ -30,7 +31,7 @@ impl Launcher {
             let mut n: i32 = ui.data(|d| d.get_temp(id)).unwrap_or_else(animals_per_hunt);
             let r = phone_size(ui, |ui| {
                 ui.add(
-                    egui::DragValue::new(&mut n)
+                    NumberField::new(&mut n)
                         .range(ANIMALS_MIN..=ANIMALS_MAX)
                         .speed(2.0),
                 )

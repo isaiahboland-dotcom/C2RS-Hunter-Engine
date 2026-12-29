@@ -2,6 +2,7 @@
 //! (`[settings.hunt]`, `c2_mods::hunt`): an opt-in ruleset for hunts, each
 //! rule on its own. Regular hunts and Hardcore survival are not changed.
 
+use crate::number_field::NumberField;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -34,7 +35,7 @@ fn number(ui: &mut egui::Ui, v: &mut Option<u32>, default: u32, range: (u32, u32
     let mut x = v.unwrap_or(default);
     if ui
         .add(
-            egui::DragValue::new(&mut x)
+            NumberField::new(&mut x)
                 .range(range.0..=range.1)
                 .suffix(unit),
         )
@@ -237,7 +238,7 @@ fn rules_ui(ui: &mut egui::Ui, h: &mut Hunt) {
                 *n = 2;
             }
             ui.add(
-                egui::DragValue::new(n)
+                NumberField::new(n)
                     .range(1..=fmt::FIREARMS_RANGE.1)
                     .suffix(" weapons"),
             );
@@ -295,7 +296,7 @@ fn rules_ui(ui: &mut egui::Ui, h: &mut Hunt) {
                 *n = 3;
             }
             ui.add(
-                egui::DragValue::new(n)
+                NumberField::new(n)
                     .range(1..=fmt::DROPS_RANGE.1)
                     .suffix(" per hunt"),
             );
@@ -316,7 +317,7 @@ fn rules_ui(ui: &mut egui::Ui, h: &mut Hunt) {
             ui.horizontal(|ui| {
                 ui.label("Circles for");
                 ui.add(
-                    egui::DragValue::new(s)
+                    NumberField::new(s)
                         .range(fmt::SECONDS_RANGE.0..=fmt::SECONDS_RANGE.1)
                         .suffix(" s"),
                 );

@@ -4,6 +4,7 @@
 //! ([`super::world`]): nothing spawns there, a cap, containment, the
 //! animals allowed and how readily each appears.
 
+use crate::number_field::NumberField;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -111,7 +112,7 @@ fn cap_ui(ui: &mut egui::Ui, label: &str, value: &mut Option<u32>, start: u32) {
             *value = on.then_some(start);
         }
         if let Some(n) = value {
-            ui.add(egui::DragValue::new(n).range(CAP_RANGE.0..=CAP_RANGE.1));
+            ui.add(NumberField::new(n).range(CAP_RANGE.0..=CAP_RANGE.1));
         }
     });
 }
@@ -127,7 +128,7 @@ fn caps_ui(ui: &mut egui::Ui, e: &mut Ecosystem, animals: &[String]) {
     for (i, s) in e.species.iter_mut().enumerate() {
         ui.horizontal(|ui| {
             ui.label("At most");
-            ui.add(egui::DragValue::new(&mut s.max).range(CAP_RANGE.0..=CAP_RANGE.1));
+            ui.add(NumberField::new(&mut s.max).range(CAP_RANGE.0..=CAP_RANGE.1));
             animal_combo(ui, ("eco-species", i, 0), &mut s.name, animals);
             ui.label("alive at once");
             if ui.small_button("✕").on_hover_text("Remove").clicked() {
@@ -213,7 +214,7 @@ pub(super) fn zone_ui(
             animal_combo(ui, ("eco-weight", k, j), &mut w.name, &offered);
             ui.label("appears");
             ui.add(
-                egui::DragValue::new(&mut w.weight)
+                NumberField::new(&mut w.weight)
                     .range(f64::from(WEIGHT_RANGE.0)..=f64::from(WEIGHT_RANGE.1))
                     .speed(0.05)
                     .suffix(" ×"),
@@ -284,7 +285,7 @@ fn distance_ui(ui: &mut egui::Ui, label: &str, value: &mut Option<u32>) {
         match value {
             Some(n) => {
                 ui.add(
-                    egui::DragValue::new(n)
+                    NumberField::new(n)
                         .range(DISTANCE_RANGE.0..=DISTANCE_RANGE.1)
                         .suffix(" cells"),
                 );
@@ -319,7 +320,7 @@ fn safety_ui(ui: &mut egui::Ui, e: &mut Ecosystem, animals: &[String]) {
             animal_combo(ui, ("eco-safety", i, 0), &mut x.name, animals);
             ui.label("at least");
             ui.add(
-                egui::DragValue::new(&mut x.distance)
+                NumberField::new(&mut x.distance)
                     .range(DISTANCE_RANGE.0..=DISTANCE_RANGE.1)
                     .suffix(" cells"),
             );
@@ -399,7 +400,7 @@ fn time_ui(ui: &mut egui::Ui, t: usize, slot: &mut Option<TimeOverride>, zones: 
                 z.max = on.then_some(4);
             }
             if let Some(n) = &mut z.max {
-                ui.add(egui::DragValue::new(n).range(CAP_RANGE.0..=CAP_RANGE.1));
+                ui.add(NumberField::new(n).range(CAP_RANGE.0..=CAP_RANGE.1));
                 ui.label("inside");
             }
         });

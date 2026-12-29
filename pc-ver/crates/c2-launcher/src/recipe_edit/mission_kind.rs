@@ -10,6 +10,7 @@
 //! controls and writes the mission only when a control changes. Lists are
 //! picked through the form's own control ([`Pick`]).
 
+use crate::number_field::NumberField;
 use c2_core::text::{tr, trf, Key};
 use c2_formats::map::MAP_SIZE;
 use c2_formats::mission as fmt;
@@ -200,8 +201,8 @@ pub(super) fn title(ui: &mut egui::Ui, text: &str) {
 /// A cell's x and z, typed or dragged. True when either changed.
 fn cell_widgets(ui: &mut egui::Ui, c: &mut [i32; 2]) -> bool {
     let max = MAP_SIZE as i32 - 1;
-    let x = ui.add(egui::DragValue::new(&mut c[0]).range(0..=max).prefix("x "));
-    let z = ui.add(egui::DragValue::new(&mut c[1]).range(0..=max).prefix("z "));
+    let x = ui.add(NumberField::new(&mut c[0]).range(0..=max).prefix("x "));
+    let z = ui.add(NumberField::new(&mut c[1]).range(0..=max).prefix("z "));
     x.changed() || z.changed()
 }
 
@@ -263,7 +264,7 @@ pub(super) fn species_combo(
 
 /// A whole number of `lo..=hi` with a unit after it; true when it changed.
 fn number(ui: &mut egui::Ui, value: &mut u32, (lo, hi): (u32, u32), unit: &str) -> bool {
-    ui.add(egui::DragValue::new(value).range(lo..=hi).suffix(unit))
+    ui.add(NumberField::new(value).range(lo..=hi).suffix(unit))
         .changed()
 }
 
@@ -675,7 +676,7 @@ fn pool_ui(ui: &mut egui::Ui, salt: (&str, usize), pool: &mut Vec<Pool>, animals
             ui.horizontal(|ui| {
                 ui.label(tr(Key::MissionEditorFromWave));
                 ui.add(
-                    egui::DragValue::new(&mut p.from_wave)
+                    NumberField::new(&mut p.from_wave)
                         .range(fmt::POOL_WAVE_RANGE.0..=fmt::POOL_WAVE_RANGE.1),
                 );
                 species_combo(

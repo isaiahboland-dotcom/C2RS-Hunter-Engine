@@ -1,6 +1,7 @@
 //! The map settings window of one variant: its percentage on each map that
 //! differs from its default, with each such map's total.
 
+use crate::number_field::NumberField;
 use c2_mods::recipe::Recipe;
 use c2_mods::variants::{distributions, weight_on, Catalog, TOTAL};
 use eframe::egui::{self, RichText};
@@ -99,7 +100,7 @@ fn content(ui: &mut egui::Ui, r: &mut Recipe, gi: usize, mi: usize, catalog: &Ca
                         }
                     });
                 ui.add(
-                    egui::DragValue::new(&mut m.map_weights[k].weight)
+                    NumberField::new(&mut m.map_weights[k].weight)
                         .range(0.0..=TOTAL)
                         .speed(0.5)
                         .suffix("%"),

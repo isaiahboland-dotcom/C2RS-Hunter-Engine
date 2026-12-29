@@ -2,6 +2,7 @@
 //! ([`super::mission_kind::win_ui`]): the exit points, the size and hold time
 //! of a single one, or why the mission has none.
 
+use crate::number_field::NumberField;
 use c2_core::text::{tr, Key};
 use c2_formats::mission as fmt;
 use c2_mods::mission::kind::Zone;
@@ -100,13 +101,13 @@ fn exit_size_ui(ui: &mut egui::Ui, m: &mut Mission, single: Option<[i32; 2]>) {
         ui.label(tr(Key::MissionEditorExitSize));
         let cells = format!(" {}", tr(Key::MissionEditorExitCells));
         ui.add(
-            egui::DragValue::new(&mut new_radius)
+            NumberField::new(&mut new_radius)
                 .range(fmt::ZONE_RADIUS_RANGE.0..=fmt::ZONE_RADIUS_RANGE.1)
                 .suffix(cells),
         );
         ui.label(tr(Key::MissionEditorExitHold));
         ui.add(
-            egui::DragValue::new(&mut new_hold)
+            NumberField::new(&mut new_hold)
                 .range(0..=fmt::HOLD_MAX)
                 .suffix(" s"),
         );

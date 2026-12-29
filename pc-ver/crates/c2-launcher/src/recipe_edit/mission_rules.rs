@@ -3,6 +3,7 @@
 //! hard missions unlock, what each tier costs, whether mission kills can be
 //! trophies, and the colours of the mission list's bar and glow.
 
+use crate::number_field::NumberField;
 use c2_formats::mission as fmt;
 use c2_mods::mission::Rules;
 use eframe::egui::{self, RichText};
@@ -23,7 +24,7 @@ fn cost(ui: &mut egui::Ui, value: &mut Option<u32>, default: u32, label: &str) {
         ui.label(label);
         if ui
             .add(
-                egui::DragValue::new(&mut v)
+                NumberField::new(&mut v)
                     .range(0..=fmt::COST_MAX)
                     .suffix(" pts"),
             )

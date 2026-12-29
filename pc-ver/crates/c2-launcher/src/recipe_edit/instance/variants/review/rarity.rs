@@ -2,6 +2,7 @@
 //! distribution's percentages, and maps with their own weights. Weights are
 //! by skin, or by morph keeping the mod's male/female split (D1).
 
+use crate::number_field::NumberField;
 use c2_mods::species::review::SpeciesReview;
 use c2_mods::species::settings::{MapWeights, RarityChoice, SpeciesSettings, Weights};
 use eframe::egui::{self, RichText};
@@ -25,7 +26,7 @@ pub(super) fn weights_ui(ui: &mut egui::Ui, rows: &[(String, String)], w: &mut W
             ui.label(RichText::new(label).color(theme::text()));
             let v = w.entry(id.clone()).or_insert(0.0);
             ui.add(
-                egui::DragValue::new(v)
+                NumberField::new(v)
                     .range(0.0..=100.0)
                     .speed(1.0)
                     .suffix(" %"),

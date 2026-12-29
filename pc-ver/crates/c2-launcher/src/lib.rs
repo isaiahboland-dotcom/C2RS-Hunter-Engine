@@ -25,6 +25,7 @@ mod jobs;
 mod lan;
 mod link;
 mod logo;
+mod number_field;
 mod other_games;
 mod phone;
 mod pick;

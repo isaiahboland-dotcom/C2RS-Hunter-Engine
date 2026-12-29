@@ -4,6 +4,7 @@
 //! Whether the terminal is shown is the player's own switch (the launcher's
 //! Menu panel, the game's Options); these rules apply when it is.
 
+use crate::number_field::NumberField;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -85,11 +86,7 @@ fn defaults_ui(ui: &mut egui::Ui, d: &mut Dhc) {
             let mut cost = d.licence_cost.unwrap_or(fmt::DEFAULT_LICENCE_COST);
             let (lo, hi) = fmt::LICENCE_RANGE;
             if ui
-                .add(
-                    egui::DragValue::new(&mut cost)
-                        .range(lo..=hi)
-                        .suffix(" points"),
-                )
+                .add(NumberField::new(&mut cost).range(lo..=hi).suffix(" points"))
                 .changed()
             {
                 d.licence_cost = (cost != fmt::DEFAULT_LICENCE_COST).then_some(cost);
@@ -137,7 +134,7 @@ fn animals_ui(ui: &mut egui::Ui, d: &mut Dhc, animals: &[String]) {
                     }
                     if let Some(c) = &mut now.1 {
                         let (lo, hi) = fmt::LICENCE_RANGE;
-                        ui.add(egui::DragValue::new(c).range(lo..=hi).suffix(" points"));
+                        ui.add(NumberField::new(c).range(lo..=hi).suffix(" points"));
                     }
                 });
                 ui.end_row();

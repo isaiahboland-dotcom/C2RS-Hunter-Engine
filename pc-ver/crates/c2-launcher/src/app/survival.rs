@@ -3,6 +3,7 @@
 //! `c2_mods::rules`), and its waves file.
 
 use super::*;
+use crate::number_field::NumberField;
 use c2_formats::rules::{SurvivalAnimals, SurvivalWaves};
 
 impl Launcher {
@@ -109,7 +110,7 @@ impl Launcher {
             changed |= ui
                 .add_enabled(
                     !scripted,
-                    egui::DragValue::new(&mut self.cfg.survival_budget)
+                    NumberField::new(&mut self.cfg.survival_budget)
                         .range(0..=1_000_000)
                         .speed(10),
                 )

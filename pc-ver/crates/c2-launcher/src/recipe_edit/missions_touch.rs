@@ -6,6 +6,7 @@
 //! fields. The data is the PC editor's ([`super::missions`]); start and exit
 //! points are placed on the mission's map or picked from the recipe's.
 
+use crate::number_field::NumberField;
 use c2_core::text::{tr, trf, Key};
 use c2_formats::mission as fmt;
 use c2_formats::rules::TIMES;
@@ -369,7 +370,7 @@ fn editor(
         if let Some(s) = &mut m.time_limit {
             let (lo, hi) = fmt::LIMIT_RANGE;
             phone_size(ui, |ui| {
-                ui.add(egui::DragValue::new(s).range(lo..=hi).suffix(" s"))
+                ui.add(NumberField::new(s).range(lo..=hi).suffix(" s"))
             });
             ui.label(RichText::new(format!("{}:{:02}", *s / 60, *s % 60)).color(theme::dim()));
         }
@@ -387,7 +388,7 @@ fn kills(ui: &mut egui::Ui, k: usize, m: &mut Mission, offered: &[String]) {
                 let (lo, hi) = fmt::KILL_RANGE;
                 phone_size(ui, |ui| {
                     ui.add(
-                        egui::DragValue::new(&mut kill.count)
+                        NumberField::new(&mut kill.count)
                             .range(lo..=hi)
                             .suffix(" ×"),
                     )

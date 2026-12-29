@@ -8,6 +8,7 @@
 //! Missions are listed by the DHC OS terminal only, so the panel warns when
 //! the terminal is off.
 
+use crate::number_field::NumberField;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -175,7 +176,7 @@ fn kills_ui(ui: &mut egui::Ui, k: usize, m: &mut Mission, animals: &[String]) {
         ui.horizontal(|ui| {
             let (lo, hi) = fmt::KILL_RANGE;
             ui.add(
-                egui::DragValue::new(&mut kill.count)
+                NumberField::new(&mut kill.count)
                     .range(lo..=hi)
                     .suffix(" ×"),
             );
@@ -385,7 +386,7 @@ fn mission_ui(
                 match &mut m.time_limit {
                     Some(s) => {
                         let (lo, hi) = fmt::LIMIT_RANGE;
-                        ui.add(egui::DragValue::new(s).range(lo..=hi).suffix(" s"));
+                        ui.add(NumberField::new(s).range(lo..=hi).suffix(" s"));
                         ui.label(
                             RichText::new(format!("{}:{:02}", *s / 60, *s % 60))
                                 .color(theme::dim()),

@@ -4,6 +4,7 @@
 //! recipe's `[settings.rules]` `secrets`, `hidden` and `offered`,
 //! by the record names of the dinosaur's species.
 
+use crate::number_field::NumberField;
 use c2_mods::rules::{Rules, SecretRule};
 use eframe::egui::{self, RichText};
 
@@ -119,11 +120,7 @@ pub(super) fn ui(
         ui.horizontal_wrapped(|ui| {
             ui.add_space(16.0);
             ui.label(RichText::new(&s.animal).color(theme::dim()));
-            ui.add(
-                egui::DragValue::new(&mut s.count)
-                    .range(1..=32)
-                    .prefix("× "),
-            );
+            ui.add(NumberField::new(&mut s.count).range(1..=32).prefix("× "));
             ui.push_id(("secret-areas", k), |ui| areas_menu(ui, s, areas));
         });
     }

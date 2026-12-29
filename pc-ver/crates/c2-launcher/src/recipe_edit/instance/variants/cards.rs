@@ -5,6 +5,7 @@
 //! straight into the recipe, which saves them. The rules are in `model`;
 //! map settings open in `window`; a card converts to a link in `convert`.
 
+use crate::number_field::NumberField;
 use c2_mods::recipe::Recipe;
 use c2_mods::variants::{distributions, Catalog, Dino, TOTAL};
 use eframe::egui::{self, RichText};
@@ -236,7 +237,7 @@ fn card(ui: &mut egui::Ui, r: &mut Recipe, gi: usize, catalog: &Catalog, acts: &
                         }
                         ui.label("Spawn");
                         ui.add(
-                            egui::DragValue::new(&mut g.members[oi].weight)
+                            NumberField::new(&mut g.members[oi].weight)
                                 .range(0.0..=TOTAL)
                                 .speed(0.5)
                                 .suffix("%"),
@@ -262,7 +263,7 @@ fn card(ui: &mut egui::Ui, r: &mut Recipe, gi: usize, catalog: &Catalog, acts: &
                                 acts.push(Act::SetVariant(gi, mi, d));
                             }
                             ui.add(
-                                egui::DragValue::new(&mut g.members[mi].weight)
+                                NumberField::new(&mut g.members[mi].weight)
                                     .range(0.0..=TOTAL)
                                     .speed(0.5)
                                     .suffix("%"),

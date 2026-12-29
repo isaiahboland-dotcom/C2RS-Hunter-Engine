@@ -5,6 +5,7 @@
 //! skin. Answers go into `[settings.species]` and
 //! act at the next build; the panel only reads the built game.
 
+use crate::number_field::NumberField;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
@@ -421,7 +422,7 @@ fn score_ui(ui: &mut egui::Ui, ctx: &Ctx<'_>, sp: &SpeciesReview, acts: &mut Vec
             c.target = on.then_some(sd);
         }
         if let Some(t) = c.target.as_mut() {
-            ui.add(egui::DragValue::new(t).speed(1.0));
+            ui.add(NumberField::new(t).speed(1.0));
         }
         if several && c.target.is_some() {
             egui::ComboBox::from_id_salt("score-policy")
@@ -470,7 +471,7 @@ fn score_ui(ui: &mut egui::Ui, ctx: &Ctx<'_>, sp: &SpeciesReview, acts: &mut Vec
                         }
                     }
                     if let Some(p) = c.pins.get_mut(&v.id) {
-                        ui.add(egui::DragValue::new(p).speed(1.0));
+                        ui.add(NumberField::new(p).speed(1.0));
                     }
                 });
             });

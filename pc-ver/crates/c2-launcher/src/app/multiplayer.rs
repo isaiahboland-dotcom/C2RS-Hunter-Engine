@@ -1,5 +1,6 @@
 //! Multiplayer launch arguments for `c2-pc` (`--mp-host`, `--mp-join`, `--mp-observe`).
 
+use crate::number_field::NumberField;
 use std::net::Ipv4Addr;
 
 use c2_net::lan::host_bind::{detect_bind_presets, generate_pin, HostAuthMode};
@@ -201,7 +202,7 @@ impl super::Launcher {
                     } => {
                         ui.horizontal(|ui| {
                             ui.label("Port:");
-                            ui.add(egui::DragValue::new(port).range(1..=u16::MAX));
+                            ui.add(NumberField::new(port).range(1..=u16::MAX));
                             ui.label("Session:");
                             ui.text_edit_singleline(session_name);
                         });

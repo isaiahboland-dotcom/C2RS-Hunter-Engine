@@ -4,6 +4,7 @@
 //! and the picked animals allowed per area (secret animals and animals kept
 //! off the hunt menu are the Variant manager's); and extra equipment (scuba gear). Nothing set: the game is as it was.
 
+use crate::number_field::NumberField;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -253,7 +254,7 @@ pub(super) fn locks_ui(
                         } else {
                             1_000_000
                         };
-                        ui.add(egui::DragValue::new(n).range(0..=max));
+                        ui.add(NumberField::new(n).range(0..=max));
                     } else {
                         ui.label(RichText::new("player's choice").color(theme::dim()));
                     }
@@ -385,7 +386,7 @@ fn area_caps_ui(ui: &mut egui::Ui, r: &mut Rules, areas: &[String]) {
                 match (i, capped) {
                     (Some(i), true) => {
                         if let Some(n) = &mut r.areas[i].max_huntable {
-                            ui.add(egui::DragValue::new(n).range(0..=64).suffix(" at most"));
+                            ui.add(NumberField::new(n).range(0..=64).suffix(" at most"));
                         }
                     }
                     (None, true) if changed => {

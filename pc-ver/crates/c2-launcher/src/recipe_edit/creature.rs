@@ -4,6 +4,7 @@
 //! each animal, read-only, until auto mode exists (`docs/BEHAVIOR.md`,
 //! phase 6).
 
+use crate::number_field::NumberField;
 use c2_formats::behavior::{self as fmt, Archetype, Capability};
 use c2_mods::balance::Balance;
 use c2_mods::behavior::{Animal, Behavior};
@@ -45,12 +46,7 @@ fn factor_ui(ui: &mut egui::Ui, label: &str, v: &mut Option<f32>) {
     let hi = fmt::SENSE_RANGE.1 as f32 / 100.0;
     let mut clear = false;
     ui.horizontal(|ui| {
-        ui.add(
-            egui::DragValue::new(x)
-                .range(lo..=hi)
-                .speed(0.01)
-                .prefix("×"),
-        );
+        ui.add(NumberField::new(x).range(lo..=hi).speed(0.01).prefix("×"));
         clear = ui.small_button("✕").on_hover_text("Its own").clicked();
     });
     if clear {
@@ -74,7 +70,7 @@ fn cap_ui(ui: &mut egui::Ui, label: &str, v: &mut Option<u32>) {
     let (lo, hi) = fmt::DETECT_RANGE;
     let mut clear = false;
     ui.horizontal(|ui| {
-        ui.add(egui::DragValue::new(x).range(lo..=hi).suffix(" cells"));
+        ui.add(NumberField::new(x).range(lo..=hi).suffix(" cells"));
         clear = ui.small_button("✕").on_hover_text("No cap").clicked();
     });
     if clear {
@@ -250,7 +246,7 @@ fn juveniles_ui(ui: &mut egui::Ui, own: &mut Animal, all: &[String]) {
         if let Some(v) = &mut own.juvenile_scale {
             let (lo, hi) = fmt::JUVENILE_SCALE_RANGE;
             ui.add(
-                egui::DragValue::new(v)
+                NumberField::new(v)
                     .range(lo..=hi)
                     .prefix("under ")
                     .suffix("% of its largest"),

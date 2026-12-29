@@ -5,6 +5,7 @@
 //! the picture is read from the instance's game off the UI thread. The edits
 //! themselves are in [`super::world_edit`].
 
+use crate::number_field::NumberField;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -332,7 +333,7 @@ fn gap_ui(ui: &mut egui::Ui, w: &mut World) {
             (true, Some(g)) => {
                 let (lo, hi) = (f64::from(GAP_RANGE.0), f64::from(GAP_RANGE.1));
                 ui.add(
-                    egui::DragValue::new(g)
+                    NumberField::new(g)
                         .range(lo..=hi)
                         .speed(0.01)
                         .fixed_decimals(2),
@@ -445,7 +446,7 @@ fn list_ui(ui: &mut egui::Ui, s: &mut State, w: &mut World) {
 fn point_ui(ui: &mut egui::Ui, p: &mut [f64; 2]) {
     for (v, name) in p.iter_mut().zip(["x ", "z "]) {
         ui.add(
-            egui::DragValue::new(v)
+            NumberField::new(v)
                 .range(0.0..=SIDE)
                 .speed(0.5)
                 .fixed_decimals(1)
@@ -509,7 +510,7 @@ fn zone_numbers_ui(ui: &mut egui::Ui, z: &mut Zone) {
             ui.label("Centre");
             point_ui(ui, c);
             ui.add(
-                egui::DragValue::new(r)
+                NumberField::new(r)
                     .range(f64::from(RADIUS_RANGE.0)..=f64::from(RADIUS_RANGE.1))
                     .speed(0.5)
                     .fixed_decimals(1)

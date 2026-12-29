@@ -4,6 +4,7 @@
 //! pass that file on (`--balance`); only values that differ from the game's
 //! are kept in it, by name, so it survives add-ons being reordered.
 
+use crate::number_field::NumberField;
 use std::path::{Path, PathBuf};
 
 use c2_mods::balance::{Balance, Item};
@@ -416,7 +417,7 @@ impl Editor {
             ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new("New hunter's points").color(theme::section()));
                 let mut v = self.edits.start.unwrap_or(game_start);
-                let r = number(ui, egui::DragValue::new(&mut v).range(0..=1_000_000));
+                let r = number(ui, NumberField::new(&mut v).range(0..=1_000_000));
                 if r.changed() {
                     self.edits.start = (v != game_start).then_some(v);
                     changed = true;
@@ -453,7 +454,7 @@ impl Editor {
         let mut v = edit
             .and_then(|e| e.shots)
             .map_or(game, |v| v.round() as i32);
-        let r = number(ui, egui::DragValue::new(&mut v).range(1..=999));
+        let r = number(ui, NumberField::new(&mut v).range(1..=999));
         let changed = r.changed();
         hover_or_note(
             ui,
@@ -498,7 +499,7 @@ impl Editor {
             return false;
         };
         let mut v = edit.and_then(|e| e.price).unwrap_or(game);
-        let r = number(ui, egui::DragValue::new(&mut v).range(0..=1_000_000));
+        let r = number(ui, NumberField::new(&mut v).range(0..=1_000_000));
         let changed = r.changed();
         hover_or_note(ui, r, &format!("game: {game}"));
         if changed {
@@ -521,7 +522,7 @@ impl Editor {
         let mut v = edit.and_then(|e| e.score).unwrap_or(game);
         let r = number(
             ui,
-            egui::DragValue::new(&mut v)
+            NumberField::new(&mut v)
                 .range(0.0..=100_000.0)
                 .speed(0.1)
                 .max_decimals(1),
@@ -574,7 +575,7 @@ impl Editor {
         let mut v = edit.and_then(|e| e.health).unwrap_or(game);
         let r = number(
             ui,
-            egui::DragValue::new(&mut v)
+            NumberField::new(&mut v)
                 .range(1.0..=100_000.0)
                 .speed(1.0)
                 .max_decimals(1),
@@ -607,7 +608,7 @@ impl Editor {
         let mut v = edit.and_then(get).unwrap_or(game);
         let r = number(
             ui,
-            egui::DragValue::new(&mut v)
+            NumberField::new(&mut v)
                 .range(0.0..=10.0)
                 .speed(0.01)
                 .max_decimals(3),
@@ -800,9 +801,8 @@ fn detail(d: &[(usize, f64, f64)]) -> String {
         .join(", ")
 }
 
-/// A number field: a drag changes it, a tap types it. On the phone it is as
-/// tall as a touch button.
-fn number(ui: &mut egui::Ui, field: egui::DragValue<'_>) -> egui::Response {
+/// A number field ([`NumberField`]), as tall as a touch button on the phone.
+fn number<N: egui::emath::Numeric>(ui: &mut egui::Ui, field: NumberField<'_, N>) -> egui::Response {
     phone_size(ui, |ui| ui.add(field))
 }
 
