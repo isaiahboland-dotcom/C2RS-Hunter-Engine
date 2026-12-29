@@ -2,7 +2,6 @@
 //! (a game built from an APK) or any standalone game's own (owner request
 //! 2026-11-05: an instance with several standalones and/or an APK picks
 //! whose menu screens it shows). The 3DS takes the title art only.
-use super::cache::Fact;
 use super::*;
 use c2_mods::packaged_menu::frames;
 
@@ -12,7 +11,7 @@ impl Launcher {
     pub(super) fn has_phone_base(&self) -> bool {
         self.game_layers()
             .first()
-            .is_some_and(|g| self.cache.folder(Fact::PhoneGame, g))
+            .is_some_and(|g| crate::folder_facts::phone_game(g))
     }
 
     /// Some layer of the game played has the phone's menus: a base built
@@ -20,7 +19,7 @@ impl Launcher {
     pub(super) fn has_phone_menus(&self) -> bool {
         self.game_layers()
             .iter()
-            .any(|g| self.cache.folder(Fact::PhoneKit, g))
+            .any(|g| crate::folder_facts::phone_kit(g))
     }
 
     /// The folders of the game played: its base, then every overlay.
@@ -123,7 +122,7 @@ impl Launcher {
             .chain(&self.cfg.remembered)
             .filter(|u| vanilla(u))
             .filter_map(|u| u.game.clone())
-            .find(|g| describe_game(g).is_some())
+            .find(|g| crate::folder_facts::describe(g).is_some())
     }
 
     /// The game folder the menu's frames come from, when not the game's own.
@@ -379,7 +378,7 @@ impl Launcher {
                 .cfg
                 .ice_age
                 .as_deref()
-                .is_some_and(|p| describe_game(p).is_some());
+                .is_some_and(|p| crate::folder_facts::describe(p).is_some());
             ui.label(RichText::new(shown).color(if ok { theme::path() } else { theme::red() }));
             if ui.button("Browse...").clicked() {
                 if let Some(p) = crate::pick::FileDialog::new().pick_folder() {

@@ -33,7 +33,6 @@ impl eframe::App for Launcher {
         if self.busy() {
             ctx.request_repaint_after(std::time::Duration::from_millis(200));
         }
-        self.cache.begin_frame();
         self.bars(ui, &ctx);
         self.action_bar(ui);
         self.central(ui);
@@ -41,7 +40,6 @@ impl eframe::App for Launcher {
         if self.ui.mode == Mode::Phone {
             self.ui.keyboard.watch(&ctx);
         }
-        self.cache.end_frame();
     }
 }
 

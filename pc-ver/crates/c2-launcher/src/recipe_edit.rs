@@ -439,9 +439,8 @@ impl Editor {
         let Some(game) = &self.draft.game else {
             return false;
         };
-        if crate::recipe_page::holds_game(game) {
-            return crate::config::find_ci(game, c2_mods::mobile_base::SOURCE_APK).is_some()
-                || crate::config::is_phone_game(game);
+        if let Some(apk) = crate::folder_facts::apk_game(game) {
+            return apk;
         }
         let id = &self.recipe.recipe.base;
         if self.apk_base.as_ref().is_none_or(|(seen, _)| seen != id) {
@@ -454,6 +453,7 @@ impl Editor {
 
     /// An answer to one of the editor's pick requests.
     pub fn picked(&mut self, intent: crate::pick::Intent, mut paths: Vec<PathBuf>) {
+        crate::folder_facts::forget();
         use crate::pick::Intent;
         match intent {
             Intent::BaseFolder => {

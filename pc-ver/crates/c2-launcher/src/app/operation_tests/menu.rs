@@ -232,12 +232,10 @@ fn drawing_the_menu_choices_parses_the_recipe_once() {
     app.edit_recipe(&path);
     let ctx = egui::Context::default();
     let frame = |app: &mut Launcher| {
-        app.cache.begin_frame();
         let mut out = ctx.run_ui(Default::default(), |ui| {
             egui::CentralPanel::default().show(ui, |ui| app.page(ui));
         });
         out.textures_delta.clear();
-        app.cache.end_frame();
     };
     for _ in 0..3 {
         frame(&mut app);
@@ -259,9 +257,11 @@ fn drawing_the_menu_choices_parses_the_recipe_once() {
     let text = std::fs::read_to_string(&path).unwrap() + &entry;
     std::fs::write(&path, text).unwrap();
     assert_eq!(app.menu_games().len(), 1);
-    // So is a base that gains the phone's menus, on the next frame.
+    // So is a base that gains the phone's menus, once the folder answers
+    // lapse.
     assert!(!app.has_phone_menus());
     std::fs::create_dir_all(game.join("HUNTDAT/MOBILE")).unwrap();
+    crate::folder_facts::forget();
     frame(&mut app);
     assert!(app.has_phone_menus());
 }

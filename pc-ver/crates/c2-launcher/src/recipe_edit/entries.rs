@@ -316,7 +316,7 @@ fn folder_cell(ui: &mut egui::Ui, folder: Option<&PathBuf>) {
                 || f.display().to_string(),
                 |n| n.to_string_lossy().into_owned(),
             );
-            if f.is_dir() {
+            if crate::folder_facts::is_dir(f) {
                 (
                     format!("from {name}"),
                     theme::dim(),

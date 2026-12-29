@@ -18,6 +18,7 @@ mod config;
 mod console;
 mod console_app;
 mod console_stale;
+mod folder_facts;
 mod game_cfg;
 mod hands;
 mod instances;

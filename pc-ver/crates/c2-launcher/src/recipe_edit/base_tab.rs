@@ -93,7 +93,7 @@ impl Editor {
             .draft
             .game
             .as_deref()
-            .is_some_and(crate::config::is_phone_game)
+            .is_some_and(crate::folder_facts::phone_game)
             || self
                 .recipe
                 .overlays
@@ -163,7 +163,7 @@ impl Editor {
         };
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(game.display().to_string()).color(theme::sand()));
-            match crate::config::describe_game(&game) {
+            match crate::folder_facts::describe(&game) {
                 Some(kind) => ui.label(RichText::new(kind).color(theme::text())),
                 None => ui.label(RichText::new("no HUNTDAT folder there").color(theme::red())),
             };
