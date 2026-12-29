@@ -47,6 +47,7 @@ mod hands_offer {
 }
 mod home;
 mod job_log;
+mod keyboard;
 mod lan;
 mod menu;
 mod multi_trophy;
@@ -185,6 +186,8 @@ struct View {
     previews: crate::setting_previews_ui::SettingPreviewUi,
     /// Last active tab, used to dismiss previews when navigating away.
     last_tab: Tab,
+    /// The phone's on-screen keyboard.
+    keyboard: keyboard::Keyboard,
     /// Last active Settings section, used to dismiss previews when switching.
     last_settings_section: settings::Section,
     /// Whether the recipe editor was open on the previous frame.
@@ -224,6 +227,7 @@ impl View {
             sources: Default::default(),
             batch: Default::default(),
             previews: crate::setting_previews_ui::SettingPreviewUi::load_default(),
+            keyboard: Default::default(),
             last_tab: Tab::Instances,
             last_settings_section: Default::default(),
             had_recipe_edit: false,

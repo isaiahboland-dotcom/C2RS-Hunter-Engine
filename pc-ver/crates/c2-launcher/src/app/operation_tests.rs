@@ -39,6 +39,7 @@ pub(super) fn launcher() -> Launcher {
             sources: Default::default(),
             batch: Default::default(),
             previews: crate::setting_previews_ui::SettingPreviewUi::empty(),
+            keyboard: Default::default(),
             last_tab: Tab::Instances,
             last_settings_section: Default::default(),
             had_recipe_edit: false,

@@ -38,6 +38,9 @@ impl eframe::App for Launcher {
         self.action_bar(ui);
         self.central(ui);
         self.windows_over(&ctx);
+        if self.ui.mode == Mode::Phone {
+            self.ui.keyboard.watch(&ctx);
+        }
         self.cache.end_frame();
     }
 }
@@ -164,6 +167,15 @@ impl Launcher {
             top: (8.0 + top).round().min(127.0) as i8,
             bottom: (8.0 + bottom).round().min(127.0) as i8,
         };
+        // The room under the window (the navigation bar, or the on-screen
+        // keyboard, taller than a margin holds) is a panel of its own.
+        if pad_bottom > 0.0 {
+            egui::Panel::bottom("system-inset")
+                .exact_size(pad_bottom)
+                .show_separator_line(false)
+                .frame(egui::Frame::new().fill(theme::panel()))
+                .show(ui, |_| {});
+        }
         egui::Panel::top("tabs")
             .frame(
                 egui::Frame::new()
@@ -175,7 +187,7 @@ impl Launcher {
             .frame(
                 egui::Frame::new()
                     .fill(theme::panel())
-                    .inner_margin(margin(0.0, pad_bottom)),
+                    .inner_margin(margin(0.0, 0.0)),
             )
             .show(ui, |ui| {
                 if let Some((n, c)) = &self.ui.note {
@@ -235,6 +247,9 @@ impl Launcher {
                     .auto_shrink(false)
                     .show(ui, |ui| {
                         self.sources_page(ui);
+                        if self.ui.mode == Mode::Phone {
+                            self.ui.keyboard.follow(ui);
+                        }
                     });
                 return;
             }
@@ -248,6 +263,9 @@ impl Launcher {
                 .auto_shrink(false)
                 .show(ui, |ui| {
                     ui.add_enabled_ui(enabled, |ui| self.page(ui));
+                    if self.ui.mode == Mode::Phone {
+                        self.ui.keyboard.follow(ui);
+                    }
                 });
         });
     }

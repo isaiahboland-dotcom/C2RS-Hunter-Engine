@@ -96,6 +96,18 @@ pub(crate) fn system_insets() -> Option<Insets> {
     None
 }
 
+/// Asks for the on-screen keyboard. winit asks only when a field first takes
+/// focus, so one the player put away would not come back.
+#[cfg(target_os = "android")]
+pub(crate) fn show_keyboard() {
+    if let Some(app) = APP.get() {
+        app.show_soft_input(false);
+    }
+}
+
+#[cfg(not(target_os = "android"))]
+pub(crate) fn show_keyboard() {}
+
 /// Ends a JNI call made by the launcher: a Java exception still pending is
 /// cleared (the next JNI call on this thread would otherwise misbehave), and
 /// its text, or `fallback`, is the error.
