@@ -115,12 +115,20 @@ pub(super) fn remove(w: &mut World, i: usize) {
 
 /// The validator's findings for mission `i`, without their key's prefix.
 pub(super) fn faults(w: &World, names: &Names, i: usize) -> Vec<String> {
-    let prefix = format!("settings.world.missions[{i}]");
-    let mut out = Vec::new();
+    all_faults(w, names).into_iter().nth(i).unwrap_or_default()
+}
+
+/// [`faults`] of every mission, from one run of the validator.
+pub(super) fn all_faults(w: &World, names: &Names) -> Vec<Vec<String>> {
+    let mut out = vec![Vec::new(); w.missions.len()];
     c2_mods::mission::check(w, Some(names), &mut |key, message| {
-        if let Some(rest) = key.strip_prefix(&prefix) {
+        let found = key
+            .strip_prefix("settings.world.missions[")
+            .and_then(|k| k.split_once(']'))
+            .and_then(|(i, rest)| Some((out.get_mut(i.parse::<usize>().ok()?)?, rest)));
+        if let Some((list, rest)) = found {
             let what = rest.trim_start_matches('.');
-            out.push(if what.is_empty() {
+            list.push(if what.is_empty() {
                 message
             } else {
                 format!("{what}: {message}")
@@ -623,6 +631,7 @@ mod tests {
             ..Names::default()
         };
         let f = faults(&w, &names, 0);
+        assert_eq!(all_faults(&w, &names), std::slice::from_ref(&f));
         assert!(
             f.iter()
                 .all(|x| x.starts_with("animals") || x.starts_with("weapons")),

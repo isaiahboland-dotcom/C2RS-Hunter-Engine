@@ -18,7 +18,9 @@ use eframe::egui::{self, RichText};
 
 use super::mission_brief;
 use super::mission_kind::{self, Lists};
-use super::missions::{duplicate, faults, ids_on, new_mission, points_on, remove, Offer};
+use super::missions::{
+    all_faults, duplicate, faults, ids_on, new_mission, points_on, remove, Offer,
+};
 use super::pick::{set, summary};
 use super::rules::with_missing;
 use crate::app::phone_size;
@@ -538,8 +540,14 @@ fn list(ui: &mut egui::Ui, view: &mut View, w: &mut World, names: &Names, area: 
         ui.label(RichText::new(tr(Key::MissionEditorNoMissionMatches)).color(theme::dim()));
     }
     let (mut copy, mut gone) = (None, None);
+    // Checked once for all the cards, not per card.
+    let found_in = if rows.is_empty() {
+        Vec::new()
+    } else {
+        all_faults(w, names)
+    };
     for k in rows {
-        let found = faults(w, names, k).len();
+        let found = found_in.get(k).map_or(0, Vec::len);
         ui.group(|ui| {
             ui.set_width(ui.available_width());
             let title = label(&w.missions[k]);
