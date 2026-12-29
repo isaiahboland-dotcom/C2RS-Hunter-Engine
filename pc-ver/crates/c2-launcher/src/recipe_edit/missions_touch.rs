@@ -16,6 +16,7 @@ use c2_mods::validate::Names;
 use c2_mods::world::World;
 use eframe::egui::{self, RichText};
 
+use super::mission_brief;
 use super::mission_kind::{self, Lists};
 use super::missions::{duplicate, faults, ids_on, new_mission, points_on, remove, Offer};
 use super::pick::{set, summary};
@@ -321,6 +322,7 @@ fn editor(
     mission_kind::dinos_ui(ui, k, m, &lists, &mut phone_pick);
     mission_kind::roster_ui(ui, k, m, &lists, &mut phone_pick);
     mission_kind::ambients_ui(ui, m);
+    mission_brief::briefing_ui(ui, k, m, &lists, &mut phone_pick);
     mission_kind::weapons_ui(ui, k, m, &lists, &mut phone_pick);
     picks(
         ui,

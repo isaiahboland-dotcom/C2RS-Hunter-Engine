@@ -34,6 +34,7 @@ mod hands_view;
 mod hunt;
 mod instance;
 pub(crate) use instance::bases as play_bases;
+mod mission_brief;
 mod mission_exit;
 mod mission_kind;
 mod mission_map;

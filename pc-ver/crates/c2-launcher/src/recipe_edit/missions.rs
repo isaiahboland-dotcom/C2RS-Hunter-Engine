@@ -25,6 +25,7 @@ use c2_mods::world::{Marker, World};
 use eframe::egui::{self, RichText};
 
 use super::instance::{instance, Extras};
+use super::mission_brief;
 use super::mission_kind::{self, Lists};
 use super::mission_map::Who;
 use super::pick::names_menu;
@@ -317,6 +318,7 @@ fn mission_ui(
     mission_kind::dinos_ui(ui, k, m, &lists, &mut names_pick);
     mission_kind::roster_ui(ui, k, m, &lists, &mut names_pick);
     mission_kind::ambients_ui(ui, m);
+    mission_brief::briefing_ui(ui, k, m, &lists, &mut names_pick);
     mission_kind::weapons_ui(ui, k, m, &lists, &mut names_pick);
     egui::Grid::new(("mission-rules-grid", k))
         .num_columns(2)
