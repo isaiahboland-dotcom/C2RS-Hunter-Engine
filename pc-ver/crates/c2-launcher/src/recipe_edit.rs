@@ -312,7 +312,9 @@ impl Editor {
 
     /// Reading the instance's values (the editor stays usable).
     pub fn reading(&self) -> bool {
-        self.extras.reading() || matches!(self.base_match, BaseMatch::Checking(_))
+        self.extras.reading()
+            || self.checks.running()
+            || matches!(self.base_match, BaseMatch::Checking(_))
     }
 
     /// Cancels the editor's open dialog or window, if it has one on show
@@ -398,6 +400,7 @@ impl Editor {
 
     pub(crate) fn failed(&mut self, error: &str) {
         self.extras.failed(error);
+        self.checks.failed();
         if let BaseMatch::Checking(g) = &self.base_match {
             self.base_match = BaseMatch::Done(g.clone(), None);
         }
@@ -498,6 +501,7 @@ impl Editor {
         if let Some((key, entry)) = self.checks.next() {
             let task = move |_: &crate::jobs::Job| crate::jobs::recipe_edit::verify(key, entry);
             if let Err(e) = handle.start_task("Checking a mod folder", task) {
+                self.checks.failed();
                 self.note = Some((e, theme::red()));
             }
         }

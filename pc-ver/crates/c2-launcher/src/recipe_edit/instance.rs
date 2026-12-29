@@ -171,6 +171,7 @@ impl Extras {
     /// The instance's values or the map editor's picture are being read.
     pub(super) fn reading(&self) -> bool {
         self.reading
+            || self.catalog_reading
             || self.hands_reading()
             || self.world.reading()
             || self.mission_map.state.reading()

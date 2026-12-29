@@ -23,16 +23,31 @@ pub struct Reuse {
 pub struct Checks {
     done: BTreeMap<Key, Verdict>,
     queue: VecDeque<(Key, RecipeMod)>,
+    /// A folder handed out by [`Self::next`] has not been answered yet.
+    running: bool,
 }
 
 impl Checks {
     /// The next folder to check, off the UI thread.
     pub fn next(&mut self) -> Option<(Key, RecipeMod)> {
-        self.queue.pop_front()
+        let next = self.queue.pop_front();
+        self.running |= next.is_some();
+        next
+    }
+
+    /// A folder is being checked.
+    pub fn running(&self) -> bool {
+        self.running
+    }
+
+    /// The check's job ended without a verdict.
+    pub fn failed(&mut self) {
+        self.running = false;
     }
 
     pub fn finished(&mut self, key: Key, verdict: Verdict) {
         self.done.insert(key, verdict);
+        self.running = false;
     }
 
     fn want(&mut self, c: &Candidate) {
@@ -349,6 +364,20 @@ mod tests {
 
     /// A verified download of another instance is added without its folder
     /// path reaching the saved recipe; a changed folder is not verified.
+    /// A check in progress leaves the editor's page usable.
+    #[test]
+    fn a_running_check_counts_as_reading() {
+        let mut checks = Checks::default();
+        assert!(checks.next().is_none() && !checks.running());
+        checks
+            .queue
+            .push_back((Key::default(), RecipeMod::default()));
+        let (key, _) = checks.next().unwrap();
+        assert!(checks.running());
+        checks.finished(key, Verdict::Verified(1));
+        assert!(!checks.running());
+    }
+
     #[test]
     fn verified_entry_is_added_and_the_path_stays_out_of_the_recipe() {
         let t = crate::publish::tests::Temp::new();
