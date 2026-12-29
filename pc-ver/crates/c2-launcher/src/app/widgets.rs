@@ -73,6 +73,7 @@ pub(super) fn art_picker(
     ui: &mut egui::Ui,
     label: &str,
     size: (u32, u32),
+    not_picked: &str,
     slot: &mut Option<std::path::PathBuf>,
 ) -> bool {
     let mut changed = false;
@@ -91,7 +92,7 @@ pub(super) fn art_picker(
                     }
                 }
             }
-            None => help(ui, "from the game's menu picture"),
+            None => help(ui, not_picked),
         }
         if ui.button("Browse...").clicked() {
             if let Some(p) = crate::pick::FileDialog::new()

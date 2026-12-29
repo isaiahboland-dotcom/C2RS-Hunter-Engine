@@ -1,6 +1,6 @@
 //! The C2RS logo (`assets/logo-icon.png`): the launcher's window and taskbar
-//! icon, and the optional home-menu icon of the 3DS and Wii U builds (picked
-//! in the 3DS and Wii U tabs, then used in place of a picked icon).
+//! icon, and the default home-menu art of the 3DS and Wii U builds (a game's
+//! own art or the user's files can be picked in the 3DS and Wii U tabs).
 
 use eframe::egui;
 
@@ -70,6 +70,23 @@ pub fn png(side: u32) -> Vec<u8> {
     cia::png(side, side, &out)
 }
 
+/// The logo in the middle of a white `w` x `h` PNG (the logo's own
+/// background): a home-menu banner or start screen.
+pub fn centred((w, h): (u32, u32)) -> Vec<u8> {
+    let Some((mw, px)) = master() else {
+        return placeholder((w, h));
+    };
+    let (side, mw) = (w.min(h), mw as usize);
+    let logo = scaled(&px, mw, (0, 0, mw, mw), (side, side));
+    let mut out = vec![255; (w * h * 4) as usize];
+    let (x, y) = ((w - side) / 2, (h - side) / 2);
+    for (row, line) in logo.chunks_exact((side * 4) as usize).enumerate() {
+        let at = (((y + row as u32) * w + x) * 4) as usize;
+        out[at..at + line.len()].copy_from_slice(line);
+    }
+    cia::png(w, h, &out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -95,5 +112,21 @@ mod tests {
     fn home_menu_icons_are_pngs_of_the_asked_size() {
         assert_eq!(size_of(&png(48)), Some((48, 48)));
         assert_eq!(size_of(&png(128)), Some((128, 128)));
+    }
+
+    #[test]
+    fn the_centred_logo_has_its_ink_in_the_middle() {
+        for size in [cia::BANNER, cia::WIIU_TV, cia::WIIU_DRC, (32, 64)] {
+            let (w, h, px) = c2_mods::mobile::decode_png(&centred(size)).unwrap_or_default();
+            assert_eq!((w as u32, h as u32), size);
+            let side = w.min(h);
+            let middle = |i: usize| {
+                (i % w).abs_diff(w / 2) <= side / 2 && (i / w).abs_diff(h / 2) <= side / 2
+            };
+            let ink = |p: &[u8]| p[0] < 128;
+            let pixels = px.as_chunks::<4>().0;
+            assert!(pixels.iter().enumerate().all(|(i, p)| !ink(p) || middle(i)));
+            assert!(pixels.iter().any(|p| ink(p)));
+        }
     }
 }

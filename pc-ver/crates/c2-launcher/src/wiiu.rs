@@ -3,11 +3,12 @@
 //! reads it (`c2-cook --target wiiu`: the original formats, upper-case
 //! names, `INFO.TXT`, `FILES.TXT`), its saves and logs, and `<name>.wuhb`,
 //! a home-menu entry of its own. The `.wuhb` bundles `install.txt` (the
-//! folder's name, which the app reads from its `/vol/content`) and art cut
-//! from the game's own menu picture (`cia::wiiu_art`), so several games sit
-//! side by side on the Wii U Menu (say Triassic, Mandibles, and Carnivores
-//! 2 with the Modder's Edition and add-ons). An `.rpx` (Homebrew Launcher)
-//! uses its executable's parent folder, with `carnivores-probe` as a fallback.
+//! folder's name, which the app reads from its `/vol/content`) and its art:
+//! the C2RS logo, the game's own menu picture (`cia::wiiu_art`) or the user's
+//! files. So several games sit side by side on the Wii U Menu (say Triassic,
+//! Mandibles, and Carnivores 2 with the Modder's Edition and add-ons). An
+//! `.rpx` (Homebrew Launcher), also made when there is no `wuhbtool`, uses its
+//! executable's parent folder, with `carnivores-probe` as a fallback.
 
 use std::path::{Path, PathBuf};
 
@@ -33,10 +34,11 @@ pub struct Install<'a> {
     /// `c2-cook`'s arguments for the game (`--game`, `--overlay`, `--mod`,
     /// `--recipe` ...), without `--target` and `--out`.
     pub cook_args: Vec<String>,
-    /// The game folder whose menu picture the home-menu art is cut from.
+    /// The game folder whose menu picture the home-menu art is cut from;
+    /// without one (or without a picture) the art is the C2RS logo.
     pub art_from: Option<&'a Path>,
     /// The user's own icon, TV and GamePad start screens (PNGs), each used
-    /// instead of the cut one.
+    /// instead of that one.
     pub own_art: [Option<&'a Path>; 3],
     /// The C2RS logo as the icon, in place of the icon picked in `own_art`.
     pub logo_icon: bool,
@@ -116,24 +118,27 @@ pub fn steps(i: &Install, t: &Tools, sd: &Path, work: &Path) -> Vec<Step> {
         "--author=C2RS".into(),
         format!("--content={}", content.display()),
     ];
-    let cut = i.art_from.and_then(crate::cia::wiiu_art);
-    let mut cut: [Option<Vec<u8>>; 3] = match cut {
-        Some([a, b, c]) => [Some(a), Some(b), Some(c)],
-        None => [None, None, None],
-    };
+    let logo = || crate::logo::png(crate::cia::WIIU_ICON.0);
+    let mut art = i
+        .art_from
+        .and_then(crate::cia::wiiu_art)
+        .unwrap_or_else(|| {
+            let [tv, drc] = [crate::cia::WIIU_TV, crate::cia::WIIU_DRC].map(crate::logo::centred);
+            [logo(), tv, drc]
+        });
     let mut own = i.own_art;
     if i.logo_icon {
         own[0] = None;
-        cut[0] = Some(crate::logo::png(crate::cia::WIIU_ICON.0));
+        art[0] = logo();
     }
-    for ((made, own), (file, flag)) in cut.into_iter().zip(own).zip([
+    for ((bytes, own), (file, flag)) in art.into_iter().zip(own).zip([
         ("icon.png", "--icon"),
         ("tv.png", "--tv-image"),
         ("drc.png", "--drc-image"),
     ]) {
         if let Some(p) = own {
             args.push(format!("{flag}={}", p.display()));
-        } else if let Some(bytes) = made {
+        } else {
             let path = work.join(file);
             args.push(format!("{flag}={}", path.display()));
             steps.push(Step::Write { path, bytes });
@@ -263,8 +268,14 @@ mod tests {
         };
         assert!(args.contains(&"--icon=my-icon.png".to_string()));
         assert!(args.contains(&"--drc-image=pad.png".to_string()));
-        // No game picture to cut the TV's from: none given.
-        assert!(!args.iter().any(|a| a.starts_with("--tv-image")));
+        // The TV's is not picked: the logo.
+        let tv = Path::new("w").join("tv.png");
+        assert!(args.contains(&format!("--tv-image={}", tv.display())));
+        let written = steps.iter().find_map(|s| match s {
+            Step::Write { path, bytes } if *path == tv => Some(bytes),
+            _ => None,
+        });
+        assert_eq!(written, Some(&crate::logo::centred(crate::cia::WIIU_TV)));
     }
 
     #[test]

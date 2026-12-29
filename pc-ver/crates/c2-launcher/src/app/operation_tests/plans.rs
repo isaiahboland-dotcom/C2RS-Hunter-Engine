@@ -81,7 +81,8 @@ fn every_single_build_runs_the_same_steps() {
              --out $T/wiiu-sd/wiiu/apps/r\n\
              > $T/tools/wuhbtool $T/tools/c2-wiiu-perf-probe.rpx \
              $T/wiiu-sd/wiiu/apps/r/r.wuhb --name= --short-name= --author=C2RS \
-             --content=$D/wiiu/r/content",
+             --content=$D/wiiu/r/content --icon=$D/wiiu/r/icon.png \
+             --tv-image=$D/wiiu/r/tv.png --drc-image=$D/wiiu/r/drc.png",
         ),
     ] {
         assert_eq!(ran(&t, &mut app, build), want, "{name}");

@@ -5,9 +5,8 @@
 //! reads to find its `sdmc:/3ds/<name>/` folder.
 //!
 //! The home-menu icon, banner and banner sound are the user's own files;
-//! until they are set, the icon and banner are made from a game's own main
-//! menu picture on the player's machine ([`game_art`]), else plain
-//! placeholders (no artwork in this project).
+//! until they are set, the icon and banner are the C2RS logo, or are made from
+//! a game's own main menu picture on the player's machine ([`game_art`]).
 
 use std::path::{Path, PathBuf};
 
@@ -21,6 +20,14 @@ pub const BANNERTOOL_URL: &str = "https://github.com/carstene1ns/3ds-bannertool/
 pub const ICON: (u32, u32) = (48, 48);
 pub const BANNER: (u32, u32) = (256, 128);
 
+/// The publisher the home menu and the Homebrew Launcher show.
+const PUBLISHER: &str = "c2rs";
+
+/// An install's description on the home menu and in the Homebrew Launcher.
+fn long_title(name: &str) -> String {
+    format!("C2RS (homebrew) - {name}")
+}
+
 /// What a `.cia` build needs.
 pub struct Cia<'a> {
     /// The install name (`install_name`): title, RomFS name, file name.
@@ -30,18 +37,43 @@ pub struct Cia<'a> {
     pub makerom: PathBuf,
     pub bannertool: PathBuf,
     /// The user's icon (48x48 PNG), banner (256x128 PNG) and banner sound
-    /// (WAV or OGG, up to 3 s); placeholders if not set.
+    /// (WAV or OGG, up to 3 s); `art_from` and silence if not set.
     pub icon: Option<&'a Path>,
     pub banner: Option<&'a Path>,
     pub sound: Option<&'a Path>,
     /// The C2RS logo as the icon, in place of `icon`.
     pub logo_icon: bool,
-    /// A game folder to take the icon and banner from when they aren't
-    /// set ([`game_art`]); placeholders without one.
-    pub art_from: Option<&'a Path>,
+    /// Where the icon and banner come from when they aren't set.
+    pub art_from: ArtSource<'a>,
     /// Where the build's files go.
     pub work: PathBuf,
     pub out: PathBuf,
+}
+
+/// Where home-menu art comes from when no file is picked.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArtSource<'a> {
+    /// The C2RS logo.
+    Logo,
+    /// A game folder's main menu picture ([`game_art`]); the logo if it has none.
+    Game(&'a Path),
+    /// Plain placeholders.
+    Plain,
+}
+
+impl ArtSource<'_> {
+    /// The 3DS icon and banner, as PNGs.
+    pub fn icon_and_banner(self) -> (Vec<u8>, Vec<u8>) {
+        let (icon, banner) = match self {
+            Self::Logo => (None, None),
+            Self::Game(game) => game_art(game),
+            Self::Plain => (Some(placeholder(ICON)), Some(placeholder(BANNER))),
+        };
+        (
+            icon.unwrap_or_else(|| crate::logo::png(ICON.0)),
+            banner.unwrap_or_else(|| crate::logo::centred(BANNER)),
+        )
+    }
 }
 
 /// A title ID's unique part from the install name (FNV-1a), in
@@ -359,7 +391,7 @@ fn silence() -> Vec<u8> {
     w
 }
 
-/// The build's steps: placeholders and the spec, the icon and banner
+/// The build's steps: the art not picked and the spec, the icon and banner
 /// (`bannertool`), then the `.cia` (`makerom`) into `out`.
 pub fn steps(c: &Cia<'_>) -> Vec<Step> {
     let w = &c.work;
@@ -384,21 +416,13 @@ pub fn steps(c: &Cia<'_>) -> Vec<Step> {
             w.join(made)
         }
     };
-    let (art_icon, art_banner) = c.art_from.map(game_art).unwrap_or_default();
+    let (art_icon, art_banner) = c.art_from.icon_and_banner();
     let icon = if c.logo_icon {
         file(None, "icon.png", crate::logo::png(ICON.0))
     } else {
-        file(
-            c.icon,
-            "icon.png",
-            art_icon.unwrap_or_else(|| placeholder(ICON)),
-        )
+        file(c.icon, "icon.png", art_icon)
     };
-    let banner = file(
-        c.banner,
-        "banner.png",
-        art_banner.unwrap_or_else(|| placeholder(BANNER)),
-    );
+    let banner = file(c.banner, "banner.png", art_banner);
     let sound = file(c.sound, "banner.wav", silence());
     let bt = c.bannertool.clone();
     steps.push(Step::Run {
@@ -408,9 +432,9 @@ pub fn steps(c: &Cia<'_>) -> Vec<Step> {
             "-s".into(),
             c.name.into(),
             "-l".into(),
-            format!("C2RS (homebrew) - {}", c.name),
+            long_title(c.name),
             "-p".into(),
-            "c2rs".into(),
+            PUBLISHER.into(),
             "-i".into(),
             s(&icon),
             "-o".into(),
@@ -469,6 +493,49 @@ pub fn steps(c: &Cia<'_>) -> Vec<Step> {
         c2_net::app::AppForm::Cia,
     ));
     steps
+}
+
+/// Gives the `.3dsx` at `app` the install's name and `icon` (a PNG) in the
+/// Homebrew Launcher, as a `.cia` has them on the home menu.
+fn brand_3dsx(app: &Path, name: &str, icon: &[u8]) -> Result<(), String> {
+    let (width, height, rgba) =
+        c2_mods::mobile::decode_png_console(icon).ok_or("the icon is not a PNG")?;
+    let title = crate::smdh::Title {
+        short: name,
+        long: &long_title(name),
+        publisher: PUBLISHER,
+    };
+    let picture = crate::smdh::Picture {
+        width,
+        height,
+        rgba: &rgba,
+    };
+    let error = |e: std::io::Error| format!("{}: {e}", app.display());
+    let mut data = std::fs::read(app).map_err(error)?;
+    crate::smdh::patch(&mut data, &title, &picture)?;
+    crate::safe_file::replace(app, &data).map_err(error)
+}
+
+/// The step after the `.3dsx` is copied to `app`: its name and icon
+/// ([`brand_3dsx`]). The game plays the same without them, so an app or icon
+/// that can't be used is logged and the app stays as it was built.
+pub fn brand_step(app: PathBuf, name: String, t: &crate::config::ThreeDs, base: PathBuf) -> Step {
+    let (picked, logo_icon) = (t.icon.clone(), t.logo_icon);
+    let art_from = t.art_from.clone();
+    Step::Task(Box::new(move |job| {
+        let icon = match picked {
+            _ if logo_icon => Ok(crate::logo::png(ICON.0)),
+            Some(p) => std::fs::read(&p).map_err(|e| format!("{}: {e}", p.display())),
+            None => Ok(art_from.source(&base).icon_and_banner().0),
+        };
+        match icon.and_then(|icon| brand_3dsx(&app, &name, &icon)) {
+            Ok(()) => job.log(format!("Homebrew Launcher title and icon set for {name}")),
+            Err(e) => job.log(format!(
+                "The Homebrew Launcher shows the app's own title and icon: {e}"
+            )),
+        }
+        Ok(())
+    }))
 }
 
 /// The title's spec for `makerom`: the usual homebrew application layout
@@ -744,6 +811,55 @@ mod tests {
             (&[255, 0, 0][..], &[0, 200, 0][..])
         );
         assert!(wiiu_art(&dir).is_some());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_logo_is_the_art_unless_another_source_is_chosen() {
+        let logo = (crate::logo::png(ICON.0), crate::logo::centred(BANNER));
+        assert_eq!(ArtSource::Logo.icon_and_banner(), logo);
+        // A game with no menu picture.
+        let none = ArtSource::Game(Path::new("no such game"));
+        assert_eq!(none.icon_and_banner(), logo);
+        let plain = (placeholder(ICON), placeholder(BANNER));
+        assert_eq!(ArtSource::Plain.icon_and_banner(), plain);
+    }
+
+    #[test]
+    fn a_3dsx_install_gets_its_name_and_icon_and_a_bad_one_is_kept() {
+        let dir = std::env::temp_dir().join(format!("c2rs-cia-brand-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let run = |data: &[u8], t: &crate::config::ThreeDs| {
+            let app = dir.join("mine.3dsx");
+            let _ = std::fs::write(&app, data);
+            let step = brand_step(app.clone(), "mine".into(), t, dir.clone());
+            let job = crate::jobs::Job::start("brand", vec![step]);
+            while job.result().is_none() {
+                std::thread::yield_now();
+            }
+            assert_eq!(job.result(), Some(true));
+            std::fs::read(&app).unwrap_or_default()
+        };
+        let built = crate::smdh::tests::app(b"");
+        let mut t = crate::config::ThreeDs::default();
+        let logo = run(&built, &t);
+        let block = &logo[logo.len() - crate::smdh::LEN..];
+        assert_eq!(crate::smdh::tests::text(&block[8..0x88]), "mine");
+        // The logo has black ink on white.
+        let icon = block[0x24C0..].as_chunks::<2>().0;
+        assert!(icon.contains(&[0, 0]) && icon.contains(&[0xFF, 0xFF]));
+        // A picked icon, unless the logo is asked for over it.
+        let picked = dir.join("icon.png");
+        let _ = std::fs::write(&picked, png(48, 48, &[255, 0, 0, 255].repeat(48 * 48)));
+        t.icon = Some(picked);
+        assert!(run(&built, &t).ends_with(&[0, 0xF8]));
+        t.logo_icon = true;
+        assert_eq!(run(&built, &t), logo);
+        // An app or an icon that can't be used leaves the app as it was built.
+        assert_eq!(run(b"app", &t), b"app");
+        t.logo_icon = false;
+        t.icon = Some(dir.join("gone.png"));
+        assert_eq!(run(&built, &t), built);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

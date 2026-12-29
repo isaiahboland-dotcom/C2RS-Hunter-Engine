@@ -194,6 +194,12 @@ impl Launcher {
             from: app.clone(),
             to: installed.clone(),
         });
+        steps.push(crate::cia::brand_step(
+            installed.clone(),
+            name.clone(),
+            t,
+            base.clone(),
+        ));
         steps.push(crate::console_app::record_step(
             app,
             installed,
@@ -219,11 +225,7 @@ impl Launcher {
                 banner: t.banner.as_deref(),
                 sound: t.banner_sound.as_deref(),
                 logo_icon: t.logo_icon,
-                art_from: match &t.art_from {
-                    crate::config::ArtFrom::Base => Some(base.as_path()),
-                    crate::config::ArtFrom::Game(g) => Some(g.as_path()),
-                    crate::config::ArtFrom::Plain => None,
-                },
+                art_from: t.art_from.source(&base),
                 work: crate::config::data_dir().join("cia").join(&name),
                 out: out.join("cia").join(format!("{name}.cia")),
             }));
@@ -325,8 +327,8 @@ impl Launcher {
             }
         }
         for (name, title, cook_args) in self.wiiu_installs() {
-            let art = crate::wiiu::art_source(&cook_args);
             let own = self.cfg.wiiu.art.get(&name).cloned().unwrap_or_default();
+            let art = crate::wiiu::art_source(&cook_args).filter(|_| own.game_art);
             let cook = cook.clone();
             let app = app.clone();
             let wuhbtool = wuhbtool.clone();

@@ -8,9 +8,8 @@ impl Launcher {
         help(
             ui,
             "Puts each game on the SD card as its own Wii U Menu entry, in wiiu/apps/<name>/: the \
-             original game, the game with your overlays and add-ons, and each standalone game. Its \
-             icon and start screens are cut from the game's own menu picture. Choose WUHB for \
-             Aroma's Wii U Menu or RPX for the Homebrew Launcher.",
+             original game, the game with your overlays and add-ons, and each standalone game. \
+             Choose WUHB for Aroma's Wii U Menu or RPX for the Homebrew Launcher.",
         );
         ui.add_space(6.0);
         let mut changed = false;
@@ -173,17 +172,17 @@ impl Launcher {
         }
     }
 
-    /// Each Wii U install's own art (owner, 2026-11-01): icon, and the TV's
-    /// and GamePad's start screens (shown while it loads); any not picked
-    /// is cut from the game's menu picture.
+    /// Each Wii U install's own art: icon, and the TV's and GamePad's start
+    /// screens (shown while it loads); any not picked is the C2RS logo, or
+    /// cut from the game's menu picture.
     pub(super) fn wiiu_art_ui(&mut self, ui: &mut egui::Ui) -> bool {
         use crate::cia::{WIIU_DRC, WIIU_ICON, WIIU_TV};
         let mut changed = false;
-        ui.label(RichText::new("Wii U Menu art (your own)").color(theme::section()));
+        ui.label(RichText::new("Wii U Menu art").color(theme::section()));
         help(
             ui,
             "Per install: the icon, and the start screens on the TV and the GamePad while it \
-             loads. Not picked: cut from the game's own menu picture.",
+             loads. Not picked: the C2RS logo. An RPX has no art.",
         );
         for (name, title, _) in self.wiiu_installs() {
             let art = self.cfg.wiiu.art.entry(name.clone()).or_default();
@@ -193,15 +192,26 @@ impl Launcher {
                     changed |= ui
                         .checkbox(
                             &mut art.logo_icon,
-                            "Icon: the C2RS logo (used instead of a picked icon)",
+                            "Icon: always the C2RS logo (used instead of a picked icon)",
                         )
                         .changed();
+                    changed |= ui
+                        .checkbox(
+                            &mut art.game_art,
+                            "Not picked: cut from the game's own menu picture",
+                        )
+                        .changed();
+                    let from = if art.game_art {
+                        "from the game's menu picture"
+                    } else {
+                        "the C2RS logo"
+                    };
                     for (label, size, slot) in [
                         ("Icon", WIIU_ICON, &mut art.icon),
                         ("TV start screen", WIIU_TV, &mut art.tv),
                         ("GamePad start screen", WIIU_DRC, &mut art.drc),
                     ] {
-                        changed |= art_picker(ui, label, size, slot);
+                        changed |= art_picker(ui, label, size, from, slot);
                     }
                 });
         }

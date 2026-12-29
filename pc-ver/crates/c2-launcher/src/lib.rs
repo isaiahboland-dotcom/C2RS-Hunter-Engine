@@ -38,6 +38,7 @@ mod scripts;
 pub mod setting_previews;
 pub mod setting_previews_ui;
 mod skip_list;
+mod smdh;
 #[cfg(test)]
 mod source_strings;
 mod source_text;
@@ -279,6 +280,8 @@ pub fn find_tool(name: &str, tools: Option<&std::path::Path>) -> Option<PathBuf>
 /// [--art-from GAME] [--icon PNG] [--banner PNG] [--sound WAV]`: the
 /// `.cia` build without the window (the packs are `c2-cook`'s). Writes
 /// `OUT/cia/NAME.cia`; `TOOLS` holds `c2-3ds.elf`, `makerom`, `bannertool`.
+/// The icon and banner are the C2RS logo, or `--art-from`'s menu picture,
+/// or the files given.
 pub fn cia_cli(args: &[String]) -> Result<std::path::PathBuf, String> {
     use std::path::PathBuf;
     let get = |k: &str| {
@@ -316,7 +319,9 @@ pub fn cia_cli(args: &[String]) -> Result<std::path::PathBuf, String> {
         banner: banner.as_deref(),
         sound: sound.as_deref(),
         logo_icon: false,
-        art_from: art.as_deref(),
+        art_from: art
+            .as_deref()
+            .map_or(cia::ArtSource::Logo, cia::ArtSource::Game),
         work: config::data_dir().join("cia").join(&name),
         out: out.join("cia").join(format!("{name}.cia")),
     });
@@ -393,8 +398,10 @@ pub fn benchmark_cli(args: &[String]) -> Result<std::path::PathBuf, String> {
 /// -- COOK_ARGS...`: one Wii U install without
 /// the window: `c2-cook --target wiiu` with `COOK_ARGS` (`--game`,
 /// `--overlay`, `--mod`, `--recipe`...) into `SD/wiiu/apps/NAME/`, and
-/// `NAME.wuhb` (its own Wii U Menu entry; `--rpx`: the Homebrew Launcher's
-/// named install). The tools are found as the window finds them.
+/// `NAME.wuhb` (its own Wii U Menu entry). With `--rpx`, or without
+/// `wuhbtool`, it is `NAME.rpx`, for the Homebrew Launcher. The icon and
+/// start screens are the C2RS logo, or `--art-from`'s menu picture, or the
+/// files given. The tools are found as the window finds them.
 /// `c2-wiiu-builder --benchmark --sd DIR -- --game GAME` makes the
 /// benchmark install (`wiiu/apps/benchmark/`, listed as "benchmark").
 pub fn wiiu_cli(args: &[String]) -> Result<std::path::PathBuf, String> {
@@ -431,9 +438,7 @@ pub fn wiiu_cli(args: &[String]) -> Result<std::path::PathBuf, String> {
         }
         found
     };
-    let art = get("--art-from")
-        .map(PathBuf::from)
-        .or_else(|| wiiu::art_source(cook_args));
+    let art = get("--art-from").map(PathBuf::from);
     let work = config::data_dir().join("wiiu").join(&name);
     let own: Vec<Option<PathBuf>> = ["--icon", "--tv-image", "--drc-image"]
         .iter()

@@ -83,6 +83,8 @@ impl Launcher {
         changed |= panel(ui, |ui| self.menu_style_ui(ui, true) | self.pictures_ui(ui));
         ui.add_space(8.0);
         changed |= self.cia_panel(ui);
+        ui.add_space(8.0);
+        changed |= self.art_panel(ui);
         if changed {
             self.save();
         }
@@ -145,10 +147,9 @@ impl Launcher {
         }
     }
 
-    /// The `.cia` options: the tools (with where to get them) and the
-    /// user's home-menu art.
+    /// The `.cia` options: the tools, with where to get them.
     pub(super) fn cia_panel(&mut self, ui: &mut egui::Ui) -> bool {
-        use crate::cia::{png_size, unique_id, BANNER, BANNERTOOL_URL, ICON, MAKEROM_URL};
+        use crate::cia::{unique_id, BANNERTOOL_URL, MAKEROM_URL};
         let tools = self.cfg.tools.clone();
         let mut changed = false;
         panel(ui, |ui| {
@@ -199,12 +200,27 @@ impl Launcher {
                  launcher or in the tools folder (Settings). On Linux and macOS, make them \
                  executable (chmod +x).",
             );
-            ui.add_space(6.0);
-            ui.label(RichText::new("Home menu art (your own)").color(theme::section()));
+        });
+        changed
+    }
+
+    /// The install's icon, and a `.cia`'s banner and banner sound: the C2RS
+    /// logo, a game's own art or the user's files.
+    fn art_panel(&mut self, ui: &mut egui::Ui) -> bool {
+        use crate::cia::{png_size, BANNER, ICON};
+        let mut changed = false;
+        panel(ui, |ui| {
+            ui.label(RichText::new("Icon and banner").color(theme::section()));
+            help(
+                ui,
+                "The icon shows in the Homebrew Launcher and, with a .cia, on the home menu with \
+                 the banner.",
+            );
+            let t = &mut self.cfg.three_ds;
             changed |= ui
                 .checkbox(
                     &mut t.logo_icon,
-                    "Icon: the C2RS logo (used instead of a picked icon)",
+                    "Icon: always the C2RS logo (used instead of a picked icon)",
                 )
                 .changed();
             for (label, size, slot, filter) in [
@@ -217,6 +233,10 @@ impl Launcher {
                     &["wav", "ogg"][..],
                 ),
             ] {
+                // Only the home menu has a banner.
+                if label != "Icon" && !t.cia {
+                    continue;
+                }
                 ui.horizontal(|ui| {
                     let want = match size {
                         Some((w, h)) => format!("{w}x{h} PNG"),
@@ -241,7 +261,8 @@ impl Launcher {
                                 }
                             }
                         }
-                        None => help(ui, "from the game below"),
+                        None if size.is_none() => help(ui, "silent"),
+                        None => help(ui, "from the choice below"),
                     }
                     if ui.button("Browse...").clicked() {
                         if let Some(p) = crate::pick::FileDialog::new()
@@ -261,14 +282,15 @@ impl Launcher {
             // Not picked: from a game's own menu pictures.
             use crate::config::ArtFrom;
             let label = |a: &ArtFrom| match a {
-                ArtFrom::Base => "the base game".to_string(),
+                ArtFrom::Logo => "the C2RS logo".to_string(),
+                ArtFrom::Base => "the base game's menu picture".to_string(),
                 ArtFrom::Plain => "plain placeholders".to_string(),
                 ArtFrom::Game(g) => g.file_name().map_or_else(
                     || g.display().to_string(),
                     |n| n.to_string_lossy().into_owned(),
                 ),
             };
-            let mut choices = vec![ArtFrom::Base];
+            let mut choices = vec![ArtFrom::Logo, ArtFrom::Base];
             choices.extend(
                 self.cfg
                     .standalones
@@ -290,8 +312,8 @@ impl Launcher {
             });
             help(
                 ui,
-                "Made from that game's main menu picture on this computer: the banner its top \
-                 (logo and dinosaur), the icon its dinosaur.",
+                "A game's art is made from its main menu picture on this computer: the banner its \
+                 top (logo and dinosaur), the icon its dinosaur.",
             );
         });
         changed

@@ -181,7 +181,7 @@ pub struct ThreeDs {
     /// Also a `.cia` (needs `makerom` and `bannertool`).
     pub cia: bool,
     /// The user's home-menu icon (48x48 PNG), banner (256x128 PNG) and
-    /// banner sound (WAV/OGG); plain placeholders if not set.
+    /// banner sound (WAV/OGG); from `art_from` and silent if not set.
     pub icon: Option<PathBuf>,
     pub banner: Option<PathBuf>,
     pub banner_sound: Option<PathBuf>,
@@ -189,21 +189,35 @@ pub struct ThreeDs {
     pub logo_icon: bool,
     /// The title screen: Ice Age's art instead of Carnivores 2's.
     pub ice_age_title: bool,
-    /// Icon and banner not set: taken from this game's menu pictures
-    /// (`ArtFrom`).
+    /// Where an icon and banner not set come from.
     pub art_from: ArtFrom,
 }
 
-/// Where a `.cia`'s icon and banner come from when not picked.
+/// Where a 3DS install's icon and banner come from when not picked.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
 pub enum ArtFrom {
-    /// The base game's menu pictures.
+    /// The C2RS logo.
     #[default]
+    Logo,
+    /// The base game's menu pictures.
     Base,
     /// A standalone game's (its folder).
     Game(PathBuf),
     /// Plain placeholders.
     Plain,
+}
+
+impl ArtFrom {
+    /// The art itself, for an install of the game in `base`.
+    pub fn source<'a>(&'a self, base: &'a Path) -> crate::cia::ArtSource<'a> {
+        use crate::cia::ArtSource;
+        match self {
+            Self::Logo => ArtSource::Logo,
+            Self::Base => ArtSource::Game(base),
+            Self::Game(game) => ArtSource::Game(game),
+            Self::Plain => ArtSource::Plain,
+        }
+    }
 }
 
 impl Default for ThreeDs {
@@ -221,7 +235,7 @@ impl Default for ThreeDs {
             banner_sound: None,
             logo_icon: false,
             ice_age_title: false,
-            art_from: ArtFrom::Base,
+            art_from: ArtFrom::default(),
         }
     }
 }
@@ -243,13 +257,13 @@ pub struct WiiU {
     pub addons: bool,
     /// One install per standalone game.
     pub standalones: bool,
-    /// The user's own Wii U Menu art, by install name (its SD folder); any
-    /// not picked is cut from the game's menu picture.
+    /// The Wii U Menu art, by install name (its SD folder).
     pub art: std::collections::BTreeMap<String, WiiUArt>,
 }
 
 /// A Wii U install's own art: icon (128x128), and the start screens shown
 /// while it loads, the TV's (1280x720) and the GamePad's (854x480); PNGs.
+/// Any not picked is the C2RS logo.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 #[serde(default)]
 pub struct WiiUArt {
@@ -258,6 +272,8 @@ pub struct WiiUArt {
     pub logo_icon: bool,
     pub tv: Option<PathBuf>,
     pub drc: Option<PathBuf>,
+    /// Those not picked are cut from the game's menu picture instead.
+    pub game_art: bool,
 }
 
 impl WiiUArt {
