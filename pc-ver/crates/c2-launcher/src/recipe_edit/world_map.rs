@@ -16,12 +16,38 @@ const REACH: f32 = 8.0;
 const MAX_SIDE: f32 = 640.0;
 pub(super) const START: Color32 = Color32::from_rgb(90, 220, 110);
 pub(super) const EXIT: Color32 = Color32::from_rgb(110, 190, 255);
+/// The room a phone keeps clear on each side of a map, to scroll the page by
+/// (the map takes the drags that start on it), points.
+const PHONE_MARGIN: f32 = 40.0;
+/// The most of the screen's height a map takes on a phone.
+const PHONE_HEIGHT: f32 = 0.5;
+
+/// The square of a map's picture, at most `max` points across. On a phone it
+/// also leaves the page room to scroll by, beside it and under it.
+pub(super) fn map_square(ui: &mut egui::Ui, max: f32, sense: egui::Sense) -> egui::Response {
+    let wide = ui.available_width();
+    if !crate::touch::phone() {
+        let side = wide.clamp(128.0, max);
+        return ui.allocate_exact_size(egui::vec2(side, side), sense).1;
+    }
+    let side = phone_side(wide, ui.ctx().content_rect().height(), max);
+    ui.horizontal(|ui| {
+        ui.add_space(((wide - side) / 2.0).max(0.0));
+        ui.allocate_exact_size(egui::vec2(side, side), sense).1
+    })
+    .inner
+}
+
+fn phone_side(wide: f32, screen_height: f32, max: f32) -> f32 {
+    (wide - 2.0 * PHONE_MARGIN)
+        .min(screen_height * PHONE_HEIGHT)
+        .clamp(128.0, max)
+}
 
 /// The picture with the area's entries over it, and the pointer's edits.
 pub(super) fn map_ui(ui: &mut egui::Ui, s: &mut State, w: &mut World) {
-    let side = ui.available_width().clamp(128.0, MAX_SIDE);
-    let (rect, resp) =
-        ui.allocate_exact_size(egui::vec2(side, side), egui::Sense::click_and_drag());
+    let resp = map_square(ui, MAX_SIDE, egui::Sense::click_and_drag());
+    let (rect, side) = (resp.rect, resp.rect.width());
     let view = View {
         min: [rect.min.x, rect.min.y],
         side,
@@ -280,5 +306,18 @@ fn draw_entries(painter: &egui::Painter, s: &State, w: &World, view: View) {
         }
         points.extend(pointer);
         painter.add(egui::Shape::line(points, draft));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_phones_map_leaves_room_to_scroll_by() {
+        // Upright: the margins. On its side: half the screen's height.
+        assert_eq!(phone_side(400.0, 800.0, 480.0), 320.0);
+        assert_eq!(phone_side(800.0, 400.0, 480.0), 200.0);
+        assert_eq!(phone_side(100.0, 100.0, 480.0), 128.0);
     }
 }

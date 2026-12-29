@@ -19,7 +19,7 @@ use super::mission_place::{self as place, is_circle, Put, Selection};
 use super::mission_points as points;
 use super::world::State;
 use super::world_edit::{self as edit, View};
-use super::world_map::{paint_picture, EXIT, START};
+use super::world_map::{map_square, paint_picture, EXIT, START};
 use crate::jobs::balance::Instance;
 use crate::jobs::Handle;
 use crate::theme;
@@ -163,9 +163,14 @@ pub(super) fn mission_map_ui(
     if map.sel.put == Put::Points {
         ui.label(RichText::new(Put::Points.describe().1).color(theme::gold()));
     }
-    let side = ui.available_width().clamp(128.0, MAX_SIDE);
-    let (rect, resp) =
-        ui.allocate_exact_size(egui::vec2(side, side), egui::Sense::click_and_drag());
+    // Unzoomed there is nothing to pan, so a phone's swipe scrolls the page.
+    let sense = if crate::touch::phone() && map.zoom <= ZOOM.0 {
+        egui::Sense::click()
+    } else {
+        egui::Sense::click_and_drag()
+    };
+    let resp = map_square(ui, MAX_SIDE, sense);
+    let (rect, side) = (resp.rect, resp.rect.width());
     map.view_input(ui, &resp, rect.min, side);
     let shown = Rect::from_min_size(rect.min + map.pan, Vec2::splat(side * map.zoom));
     let view = View {

@@ -120,25 +120,32 @@ impl Editor {
             // Tall enough for the rows wherever the page is scrolled to (by
             // default a nested list shrinks to the space left on screen).
             let rows_h = (n as f32 * 52.0).min(420.0);
+            let mut rows = |ui: &mut egui::Ui| {
+                for (i, m) in list.iter_mut().enumerate() {
+                    let act = entry_row(ui, kind, i, n, m, folders.get(&m.id));
+                    match act {
+                        Some(RowAct::Remove) => remove = Some(m.id.clone()),
+                        Some(RowAct::Shift(by)) => shift = Some((m.id.clone(), by)),
+                        Some(RowAct::Browse) => browse = Some(m.id.clone()),
+                        None => {}
+                    }
+                    ui.add_space(3.0);
+                }
+                if kind == Kind::Standalone {
+                    extras.parts_ui(ui, &mut list, folders);
+                }
+            };
+            // A phone scrolls the page alone: a list scrolling inside it
+            // takes the swipes meant for the page.
+            if crate::touch::phone() {
+                rows(ui);
+                return;
+            }
             egui::ScrollArea::vertical()
                 .max_height(420.0)
                 .min_scrolled_height(rows_h)
                 .id_salt(("recipe-edit-rows", kind as u8))
-                .show(ui, |ui| {
-                    for (i, m) in list.iter_mut().enumerate() {
-                        let act = entry_row(ui, kind, i, n, m, folders.get(&m.id));
-                        match act {
-                            Some(RowAct::Remove) => remove = Some(m.id.clone()),
-                            Some(RowAct::Shift(by)) => shift = Some((m.id.clone(), by)),
-                            Some(RowAct::Browse) => browse = Some(m.id.clone()),
-                            None => {}
-                        }
-                        ui.add_space(3.0);
-                    }
-                    if kind == Kind::Standalone {
-                        extras.parts_ui(ui, &mut list, folders);
-                    }
-                });
+                .show(ui, rows);
         });
         if let Some(id) = remove {
             self.remove(&id);
