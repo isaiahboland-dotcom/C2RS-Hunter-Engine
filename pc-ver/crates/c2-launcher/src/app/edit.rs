@@ -369,7 +369,9 @@ impl Launcher {
         let Some(e) = &mut self.ui.recipe_edit else {
             return false;
         };
-        if let Err(err) = e.save() {
+        let saved = e.save();
+        self.cache.forget_recipes();
+        if let Err(err) = saved {
             self.ui.note = Some((format!("Not saved: {err}"), theme::red()));
             return false;
         }

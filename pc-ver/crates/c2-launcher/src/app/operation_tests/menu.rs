@@ -206,3 +206,62 @@ fn a_pinned_phone_overlay_offers_android() {
     assert_eq!(app.menu_style(), MenuStyle::Mobile);
     assert!(app.play_args().iter().any(|a| a == "--mobile-menu"));
 }
+
+/// The Base game page's menu choices are asked for many times a frame: the
+/// recipe is parsed once, not per question, and again after it changes.
+#[test]
+fn drawing_the_menu_choices_parses_the_recipe_once() {
+    let t = crate::publish::tests::Temp::new();
+    let (game, sa) = (t.0.join("game"), t.0.join("sa"));
+    for dir in [&game, &sa] {
+        std::fs::create_dir_all(dir.join("HUNTDAT")).unwrap();
+        std::fs::write(dir.join("HUNTDAT/_RES.TXT"), "characters {\n}\n.\n").unwrap();
+    }
+    let path = t.0.join("r.toml");
+    std::fs::write(&path, "[recipe]\nid = 'r'\nname = 'R'\n").unwrap();
+    let mut app = launcher();
+    let used = RecipeUse {
+        path: path.clone(),
+        game: Some(game.clone()),
+        folders: [("triassic".to_string(), sa)].into_iter().collect(),
+        on: true,
+        ..Default::default()
+    };
+    app.cfg.remembered.push(used.clone());
+    app.cfg.recipe = Some(used);
+    app.edit_recipe(&path);
+    let ctx = egui::Context::default();
+    let frame = |app: &mut Launcher| {
+        app.cache.begin_frame();
+        let mut out = ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| app.page(ui));
+        });
+        out.textures_delta.clear();
+        app.cache.end_frame();
+    };
+    for _ in 0..3 {
+        frame(&mut app);
+    }
+    let parses = app.cache.parses();
+    assert!(parses <= 2, "{parses} parses in three frames");
+    for _ in 0..3 {
+        frame(&mut app);
+    }
+    assert_eq!(app.cache.parses(), parses, "an unchanged recipe");
+    assert!(app.menu_games().is_empty());
+
+    // A standalone added and saved is offered at once.
+    let entry = format!(
+        "\n[[standalones]]\nid = 'triassic'\ncredit = ''\nurl = ''\nfolder = 'sa'\n\n\
+         [standalones.files]\n\"HUNTDAT/_RES.TXT\" = \"sha256:{}\"\n",
+        "0".repeat(64)
+    );
+    let text = std::fs::read_to_string(&path).unwrap() + &entry;
+    std::fs::write(&path, text).unwrap();
+    assert_eq!(app.menu_games().len(), 1);
+    // So is a base that gains the phone's menus, on the next frame.
+    assert!(!app.has_phone_menus());
+    std::fs::create_dir_all(game.join("HUNTDAT/MOBILE")).unwrap();
+    frame(&mut app);
+    assert!(app.has_phone_menus());
+}

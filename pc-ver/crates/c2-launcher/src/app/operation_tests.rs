@@ -49,6 +49,7 @@ pub(super) fn launcher() -> Launcher {
                 .join(format!("c2-launcher-no-scripts-{}", std::process::id())),
         },
         job: Default::default(),
+        cache: Default::default(),
         update: Default::default(),
     }
 }

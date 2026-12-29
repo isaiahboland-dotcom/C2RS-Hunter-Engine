@@ -60,6 +60,7 @@ impl Launcher {
                 ..View::blank(self.ui.mode)
             },
             job: Default::default(),
+            cache: Default::default(),
             update: Default::default(),
         }
     }

@@ -33,10 +33,12 @@ impl eframe::App for Launcher {
         if self.busy() {
             ctx.request_repaint_after(std::time::Duration::from_millis(200));
         }
+        self.cache.begin_frame();
         self.bars(ui, &ctx);
         self.action_bar(ui);
         self.central(ui);
         self.windows_over(&ctx);
+        self.cache.end_frame();
     }
 }
 

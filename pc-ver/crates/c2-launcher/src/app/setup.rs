@@ -299,8 +299,10 @@ impl Launcher {
     /// them saved into such an instance by earlier versions are dropped too.
     pub(super) fn recipe_game_with_overlays(&self, r: &RecipeUse) -> Vec<PathBuf> {
         let mut g = self.recipe_game(r);
-        if let Ok(rc) = c2_mods::recipe::Recipe::load(&r.path) {
-            let apk = c2_mods::recipe::load_base(&r.path, &rc)
+        if let Some(rc) = self.cache.recipe(&r.path) {
+            let apk = self
+                .cache
+                .base(&r.path)
                 .is_some_and(|base| !base.base.apk.is_empty());
             let c2_base = matches!(rc.recipe.base.as_str(), "" | "c2-vanilla");
             let inherited =

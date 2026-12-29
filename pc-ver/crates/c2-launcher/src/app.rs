@@ -26,6 +26,7 @@ mod apk_target;
 mod backup;
 mod batch;
 mod builds;
+mod cache;
 mod console_stale;
 mod dhc_hint;
 mod edit;
@@ -124,6 +125,7 @@ pub struct Launcher {
     cfg: Config,
     ui: View,
     job: crate::jobs::Handle,
+    cache: cache::Cache,
     /// The update check's state (`app/update.rs`).
     update: update::Stage,
 }
@@ -275,6 +277,7 @@ impl Launcher {
             cfg,
             ui,
             job: Default::default(),
+            cache: Default::default(),
             update,
         }
     }

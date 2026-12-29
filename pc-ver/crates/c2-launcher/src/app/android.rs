@@ -237,7 +237,7 @@ impl Launcher {
 
     /// The folders of the recipe's pinned overlays that this instance has.
     pub(super) fn recipe_overlay_folders(&self, r: &RecipeUse) -> Vec<PathBuf> {
-        let Ok(rc) = c2_mods::recipe::Recipe::load(&r.path) else {
+        let Some(rc) = self.cache.recipe(&r.path) else {
             return Vec::new();
         };
         rc.overlays

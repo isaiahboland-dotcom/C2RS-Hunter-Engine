@@ -2,6 +2,7 @@
 //! (a game built from an APK) or any standalone game's own (owner request
 //! 2026-11-05: an instance with several standalones and/or an APK picks
 //! whose menu screens it shows). The 3DS takes the title art only.
+use super::cache::Fact;
 use super::*;
 use c2_mods::packaged_menu::frames;
 
@@ -11,7 +12,7 @@ impl Launcher {
     pub(super) fn has_phone_base(&self) -> bool {
         self.game_layers()
             .first()
-            .is_some_and(|g| crate::config::is_phone_game(g))
+            .is_some_and(|g| self.cache.folder(Fact::PhoneGame, g))
     }
 
     /// Some layer of the game played has the phone's menus: a base built
@@ -19,7 +20,7 @@ impl Launcher {
     pub(super) fn has_phone_menus(&self) -> bool {
         self.game_layers()
             .iter()
-            .any(|g| crate::android::has_phone_kit(g))
+            .any(|g| self.cache.folder(Fact::PhoneKit, g))
     }
 
     /// The folders of the game played: its base, then every overlay.
@@ -49,7 +50,9 @@ impl Launcher {
     pub(super) fn menu_games(&self) -> Vec<(String, PathBuf)> {
         let root = |p: &Path| c2_mods::pack::find_game_root(p).unwrap_or_else(|| p.to_path_buf());
         match self.active_recipe() {
-            Some(u) => c2_mods::recipe::Recipe::load(&u.path)
+            Some(u) => self
+                .cache
+                .recipe(&u.path)
                 .map(|r| {
                     r.standalones
                         .iter()
@@ -111,7 +114,9 @@ impl Launcher {
     /// left there).
     pub(super) fn original_c2(&self) -> Option<PathBuf> {
         let vanilla = |u: &RecipeUse| {
-            c2_mods::recipe::Recipe::load(&u.path).is_ok_and(|r| r.recipe.base == "c2-vanilla")
+            self.cache
+                .recipe(&u.path)
+                .is_some_and(|r| r.recipe.base == "c2-vanilla")
         };
         self.active_recipe()
             .into_iter()
