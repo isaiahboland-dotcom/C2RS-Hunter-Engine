@@ -519,7 +519,9 @@ per animal in each hunt. It is not drawn otherwise, and it can still attack.
 
 ## Sound
 Sounds play on the DSP, which needs the console's DSP firmware dump at
-`sdmc:/3ds/dspfirm.cdc`. Most homebrew setups have it; if not, run the
+`sdmc:/3ds/dspfirm.cdc`. Most homebrew setups have it. If not, dump it with
+Rosalina's *Dump DSP firmware* option, as described in
+[Finalizing Setup](https://3ds.hacks.guide/finalizing-setup), or run the
 **DSP1** homebrew app once. Without it the game runs silently and says so
 on the bottom screen. In Azahar, any file at that path works (it emulates
 the DSP).

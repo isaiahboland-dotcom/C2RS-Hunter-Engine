@@ -61,7 +61,7 @@ First, for either console:
 3. If you chose a folder, copy its `3ds` folder to the root of the SD card.
 4. Start it from the Homebrew Launcher.
 
-Sound needs `/3ds/dspfirm.cdc` on the card; if it is missing, run the **DSP1** homebrew app once. For a HOME Menu entry (`.cia`), also download `makerom` and `bannertool`; the 3DS page of the launcher links to both. Add-ons, controls and the `.cia` installer are in [3DS](docs/3DS.md).
+Sound needs `/3ds/dspfirm.cdc` on the card. If it is missing, dump it with Rosalina's *Dump DSP firmware* option, as described in [Finalizing Setup](https://3ds.hacks.guide/finalizing-setup), or run the **DSP1** homebrew app once. For a HOME Menu entry (`.cia`), also download `makerom` and `bannertool`; the 3DS page of the launcher links to both. Add-ons, controls and the `.cia` installer are in [3DS](docs/3DS.md).
 
 ### Wii U quick start
 
