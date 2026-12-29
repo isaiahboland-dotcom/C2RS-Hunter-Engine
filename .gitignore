@@ -52,6 +52,9 @@ bannertool (*)
 *.bnr
 *.cxi
 
+# 3DS DSP firmware dump (console firmware, never committed)
+*.cdc
+
 # --- Local roadmap / status (owner's working list) ---
 /TODO.md
 /todo/
