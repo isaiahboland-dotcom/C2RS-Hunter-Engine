@@ -1,10 +1,11 @@
 //! The console apps the launcher puts in installs, and which version each one
 //! is, so a console can be updated over the network (`docs/LAN.md`).
 //!
-//! The apps are built separately and are not part of the desktop bundle, so a
-//! newer launcher does not bring newer apps with it. The launcher reads the
-//! version stamp in the app a build uses, writes it beside what it built, and
-//! says when the apps in the tools folder are not its own version.
+//! The desktop bundle has the apps beside the launcher. The launcher's own
+//! update replaces only the launcher, and a tools folder set in Settings can
+//! hold older ones. So the launcher reads the version stamp in the app a build
+//! uses, writes it beside what it built, and says when the apps it finds are
+//! not its own version.
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -185,9 +186,9 @@ pub fn advice(tools: &[ToolApp], installs: &[(&str, &str, &str)]) -> Vec<String>
                  Replace it with the {APP_VERSION} app and build your installs again."
             )),
             Some(v) if parse_version(v) < mine => out.push(format!(
-                "{what} is version {v}, older than this launcher ({APP_VERSION}). A new launcher \
-                 does not bring new console apps: put the {APP_VERSION} app in the tools folder \
-                 and build your installs again."
+                "{what} is version {v}, older than this launcher ({APP_VERSION}). Updating the \
+                 launcher does not replace it: take the app from the {APP_VERSION} launcher \
+                 download, put it in its place and build your installs again."
             )),
             Some(v) if parse_version(v) > mine => out.push(format!(
                 "{what} is version {v}, newer than this launcher ({APP_VERSION}). Update the \

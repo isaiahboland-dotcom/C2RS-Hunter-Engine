@@ -190,7 +190,7 @@ impl Launcher {
             }
             if find_tool("c2-3ds.elf", tools.as_deref()).is_none() {
                 ui.label(
-                    RichText::new("c2-3ds.elf: not found (it comes with c2-3ds.3dsx)")
+                    RichText::new("c2-3ds.elf: not found (it comes with c2-3ds.3dsx in the launcher download)")
                         .color(theme::red()),
                 );
             }

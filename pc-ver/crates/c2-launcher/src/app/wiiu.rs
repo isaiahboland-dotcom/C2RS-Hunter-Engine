@@ -98,8 +98,8 @@ impl Launcher {
                 None => {
                     ui.label(
                         RichText::new(format!(
-                            "{}: not found (build wiiu-ver/perf-probe, or set the tools folder \
-                             in Settings)",
+                            "{}: not found (it comes with the launcher download: keep it beside \
+                             the launcher or in the tools folder set in Settings)",
                             crate::wiiu::APP
                         ))
                         .color(theme::red()),

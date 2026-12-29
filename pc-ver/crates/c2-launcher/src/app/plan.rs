@@ -6,6 +6,10 @@ use super::*;
 /// greyed out then).
 pub(super) const NO_SD: &str = "choose the SD card (or a folder) above";
 
+/// What the 3DS planners say without the cooker or the app.
+const NO_3DS_APP: &str = "c2-cook or c2-3ds.3dsx not found: they come with the launcher download. \
+     Keep them beside the launcher, or set the tools folder in Settings.";
+
 /// Why a build can't start.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Blocker {
@@ -65,7 +69,7 @@ impl Launcher {
             find_tool("c2-cook", tools.as_deref()),
             find_tool("c2-3ds.3dsx", tools.as_deref()),
         ) else {
-            return hard("c2-cook or c2-3ds.3dsx not found: set the tools folder in Settings.");
+            return hard(NO_3DS_APP);
         };
         let recipe = self.active_recipe().cloned();
         let recipe_game = recipe.as_ref().map(|r| self.recipe_game_with_overlays(r));
@@ -249,7 +253,7 @@ impl Launcher {
             find_tool("c2-cook", tools.as_deref()),
             find_tool("c2-3ds.3dsx", tools.as_deref()),
         ) else {
-            return hard("c2-cook or c2-3ds.3dsx not found: set the tools folder in Settings.");
+            return hard(NO_3DS_APP);
         };
         let Some(r) = self.active_recipe() else {
             return hard("Choose a saved instance first.");
@@ -288,7 +292,8 @@ impl Launcher {
             find_tool(crate::wiiu::APP, tools.as_deref()),
         ) else {
             return hard(format!(
-                "c2-cook or {} not found: set the tools folder in Settings.",
+                "c2-cook or {} not found: they come with the launcher download. Keep them beside \
+                 the launcher, or set the tools folder in Settings.",
                 crate::wiiu::APP
             ));
         };
