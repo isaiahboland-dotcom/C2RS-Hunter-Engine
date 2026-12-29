@@ -602,6 +602,24 @@ otherwise. The price is paid once, for good, and the game warns you first; **Hid
 off for that hunter. An unlock that would leave too few points for the cheapest map, animal and weapon is
 refused. Playing, failing and replaying never cost points, and completing a mission awards none.
 
+Choosing a mission opens its briefing. It shows a dinosaur of the mission (its boss, the ones you must hunt or
+the ones placed for it; step through them with the arrows, or a swipe on a phone), each gun with its rounds and
+whether it fires tranquilizers, the map with the start points in yellow and the exit points in blue, and the
+rules: the goal, the time limit, the equipment and what leaving early does. **Start mission** begins the hunt
+and **Go back** returns to the list. A locked mission can be read there too, and one with a price is unlocked
+there.
+
+- **PC and Android:** with the Advanced DHC OS UI on, the briefing shows the dinosaur as a 3D model in the middle,
+  the guns on the left and the map and rules on the right. With it off, the same details come as a plain page
+  with the dinosaur's menu picture.
+- **3DS:** the pictures and the map are on the top screen, the guns, rules and touch buttons on the bottom one.
+- **Wii U:** the TV and the GamePad show the same page, and the GamePad's buttons answer to touch. The map
+  appears a moment after the page opens.
+
+Tranquilizers: a gun fires them only if the mission allows it *and* your own tranquilizer option is on. The
+briefing says when only your option is missing. The Wii U plays missions without tranquilizers. An animal you
+tranquilize does not count toward the mission's kills.
+
 A mission begins at one of its start points. To complete it, make the kills it asks for, then walk to one of its exit points (some missions are won by the clock, a kill count or by holding an area instead). Dying or running out of
 time fails it, and so does leaving early unless the mission allows it. You can try again as often as you like.
 The list marks completed missions green and failed ones red, and each hunter's best time is kept.
