@@ -40,8 +40,8 @@ saves.
 In a hunt, DHC OS (on by default) has a field menu and end-of-hunt recaps; with it off, the
 original-style pause and leave prompt: [controls](../docs/3DS.md#controls-hunting).
 
-**The launcher does all of this for you:** its **Build > 3DS** tab cooks the pack, builds the
-app and installs under a name of your choosing (`sdmc:/3ds/<name>/`), so several installs can sit
+**The launcher does all of this for you:** its download has the app (from version 1.0.0), and its
+**Build > 3DS** tab cooks the pack and installs under a name of your choosing (`sdmc:/3ds/<name>/`), so several installs can sit
 side by side. It can also make a `.cia` for the home menu (see below). The 3DS side alone is the
 `c2-3ds-builder` binary in `../pc-ver/`.
 
@@ -57,13 +57,13 @@ them executable (`chmod +x makerom bannertool`). Then use **Build > 3DS** in the
 command line (from `../pc-ver/target/release/`):
 
 ```sh
-c2-3ds-builder --cia NAME --tools DIR --out SD_DIR [--target o3ds|n3ds] [--icon PNG] [--banner PNG] [--sound WAV]
+c2-3ds-builder --cia NAME --tools DIR --out SD_DIR [--target o3ds|n3ds] [--art-from GAME_DIR] [--icon PNG] [--banner PNG] [--sound WAV]
 ```
 
-The `.cia` is built from `c2-3ds.elf`. Each install name gets its own title ID and reads its packs
+The `.cia` is built from `c2-3ds.elf`, which comes with the launcher download. Each install name gets its own title ID and reads its packs
 and saves from `sdmc:/3ds/NAME/`. The home-menu icon (48x48 PNG), banner (256x128 PNG) and banner
-sound (WAV/OGG, up to 3 s) are your own files. Without them, they're made from the game's menu
-picture.
+sound (WAV/OGG, up to 3 s) are your own files. Without them, the icon and banner are the C2RS logo,
+or a game's menu picture if you choose it.
 
 ## Performance
 

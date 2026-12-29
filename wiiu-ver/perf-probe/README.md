@@ -780,7 +780,10 @@ Everything after `--` goes to `c2-cook` (`--game`, `--overlay`, `--mods`, `--rec
 `--accept-overlay`, `--balance`). With `--recipe`, `--game` must be the recipe's base game unless
 `--accept-base` is given, and a pinned overlay must match unless `--accept-overlay ID` is given for the
 folder named with `--mods ID=FOLDER`.
-Add `--rpx` for a Homebrew Launcher build instead of a `.wuhb` (it is written into the same folder).
+Add `--rpx` for a Homebrew Launcher build instead of a `.wuhb` (it is written into the same folder); without
+`wuhbtool` that is what you get. The icon and start screens are the C2RS logo; `--art-from GAME_DIR` cuts them from that
+game's menu picture, and `--icon`, `--tv-image` and `--drc-image` take your own files. Releases build the app with nightly
+2026-12-18.
 To run it in Cemu, cook into Cemu's SD card (`c2-cook --target wiiu --out
 ~/.local/share/Cemu/sdcard/wiiu/apps/carnivores-probe ...`) and start the `.rpx`. Hardware frame-time
 captures and session results are kept locally in the ignored `wiiu-ver/perf-probe/hardware-logs/` directory.

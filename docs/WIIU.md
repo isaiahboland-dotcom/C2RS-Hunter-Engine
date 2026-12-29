@@ -5,6 +5,10 @@ The native Wii U frontend runs on physical hardware under Aroma and in Cemu. See
 and limitations, and the [port overview](../wiiu-ver/README.md) for current
 build entry points. Users supply their own game and mod files.
 
+The launcher download has the app in it (from version 1.0.0): **Build > Wii U** writes the SD card folder. It makes a
+`.wuhb` (a Wii U Menu entry) when `wuhbtool` is found, else an `.rpx` for the Homebrew Launcher. See
+[the bundle guide](BUNDLE.md#3ds-and-wii-u).
+
 ## Controls and debug overlay
 
 A hunt starts with the debug overlay hidden and with v-sync on. On the GamePad or a

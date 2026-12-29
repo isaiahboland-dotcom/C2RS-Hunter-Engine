@@ -23,6 +23,11 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
   has files.
 - A DHC OS theme API: `[settings.dhc.theme]` in a recipe sets menu colours, edited beside a live viewer on the
   recipe editor's Advanced page.
+- The launcher download includes the 3DS and Wii U apps, so console builds need no compiler. `makerom`, `bannertool`
+  and `wuhbtool` stay optional downloads.
+- A Wii U build without `wuhbtool` makes an `.rpx` for the Homebrew Launcher instead of stopping.
+- The C2RS logo is the default icon, banner and start screen of 3DS and Wii U installs; a game's art or your own files can
+  be chosen. A `.3dsx` install shows its own name and icon in the Homebrew Launcher.
 - DHC OS hue, touch colour and the terminal switch are kept per instance.
 - Backup clones share no storage with the instance they copy, and a backup refuses a folder inside its own copy.
 

@@ -16,17 +16,36 @@ Vulkan/OpenGL drivers and desktop file picker support. Ubuntu:
 sudo apt install libasound2 libudev1 libx11-6 libxcursor1 libxi6 libxrandr2 libxkbcommon0 libwayland-client0 libegl1 libgl1 libvulkan1 xdg-desktop-portal
 ```
 
-VR additionally needs an installed OpenXR runtime. Console packaging requires
-separately built console applications and third-party tools: `c2-3ds.3dsx` (and
-`c2-3ds.elf` for CIA), `makerom`/`bannertool` for CIA, or
-`c2-wiiu-perf-probe.rpx` and `wuhbtool` for Wii U. Set their folder under
-**Settings > tools**. These console payloads/toolchains are not in the desktop
-bundle; see the included platform guides. Android requires its separately built
-APK and Android SDK tools. The host builder executables alone do not supply these.
+VR additionally needs an installed OpenXR runtime. Android builds from the PC
+launcher need the separately built APK and Android SDK tools.
 
-A new desktop bundle therefore does not bring new console apps. To update a console, put the new app in the
-tools folder, build the install again and update from the console ([LAN.md](LAN.md)); the launcher says when
-the app in the tools folder is not its own version.
+## 3DS and Wii U
+
+The apps are in the bundle, beside the launcher: `c2-3ds.3dsx`, `c2-3ds.elf`
+(only used to make a `.cia`) and `c2-wiiu-perf-probe.rpx`. They hold no game
+data. Use **Build > 3DS** or **Build > Wii U** in the launcher: it checks the
+game, makes the pack and writes the SD card folder with the app in it. No
+compiler, devkitPro or Docker is needed. Do not copy the apps to the console by
+hand: without a pack they only say that none was found.
+
+These tools are optional, are not part of the bundle and are your own download.
+Put them beside the launcher or in the folder set under **Settings > Tools folder**:
+
+| Tool | For | Without it |
+|---|---|---|
+| `makerom` ([Project_CTR](https://github.com/3DSGuy/Project_CTR/releases)) and `bannertool` ([3ds-bannertool](https://github.com/carstene1ns/3ds-bannertool/releases)) | A `.cia`, which shows on the 3DS HOME Menu | The `.3dsx` starts from the Homebrew Launcher |
+| `wuhbtool` (devkitPro `wut-tools`) | A `.wuhb`, which shows on the Wii U Menu | The launcher makes an `.rpx` for the Homebrew Launcher |
+
+An install's icon is the C2RS logo unless you pick a game's art or your own file.
+An `.rpx` has no icon.
+
+The apps are built by the release workflow. What was checked on real consoles is
+listed in the release notes.
+
+To update a console, extract the new bundle, build the install again and update from the console
+([LAN.md](LAN.md)). The launcher's own update replaces only the launcher, not the apps beside it. If a tools
+folder is set, its apps are used before the ones beside the launcher. The launcher says when the app it finds
+is not its own version.
 
 `manifest.json` records the build revision and SHA-256 of every packaged file.
 Recipes contain credits, download links and hashes; download their content from
@@ -34,7 +53,8 @@ the authors and select your own base game. The archive contains no `source/`,
 personal instances, game data or mod data.
 
 `THIRD-PARTY-NOTICES.txt` lists the Rust crates inside the executables with their
-license texts. `README.md`, the [playing guide](PLAYING.md), the
+license texts; `THIRD-PARTY-NOTICES-CONSOLES.txt` does the same for the 3DS and
+Wii U apps and the libraries linked into them. `README.md`, the [playing guide](PLAYING.md), the
 [recipe format reference](RECIPES.md) and this version's
 release notes (`docs/releases/`) are included; links in them to files that are not
 in the archive refer to the repository.

@@ -4,7 +4,11 @@
 > sound, saves, add-on and standalone packs. Bugs mostly show up with many
 > add-ons in one pack.
 
-## What you need
+The launcher download has the app in it (from version 1.0.0): **Build > 3DS** makes the pack and the SD card
+folder, so most players need nothing on this page before [the menu](#the-menu). The next two sections are for
+building the app and packs from source.
+
+## What you need to build from source
 - devkitPro with devkitARM, libctru and citro3d (`$DEVKITPRO=/opt/devkitpro`;
   `picasso`, `3dsxtool`, `smdhtool` come with it)
 - Rust nightly with `rust-src` (`3ds-ver/rust-toolchain.toml` selects it;
@@ -267,6 +271,8 @@ c2-3ds-builder --cia NAME --tools DIR --out SD_DIR [--target o3ds|n3ds] [--art-f
 ```
 `DIR` holds `c2-3ds.elf`, `makerom` and `bannertool`; the result is
 `SD_DIR/cia/NAME.cia`. Installed, it reads its packs from `sdmc:/3ds/NAME/`.
+The icon and banner are the C2RS logo, unless `--art-from` names a game folder to
+take them from (its main menu picture) or `--icon` and `--banner` give your own.
 
 ## Testing in an emulator
 Azahar runs the `.3dsx` directly (`azahar c2-3ds.3dsx`); put the pack in its

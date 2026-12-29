@@ -47,11 +47,40 @@ To build from source, install stable Rust and run `cargo run --release -p c2-lau
 
 ## Get started on 3DS or Wii U
 
-You do not need the PC launcher or the section above: each console has its own route from a game folder to the SD card. Releases do **not** include the 3DS or Wii U app, so you build it from this repository. The commands below are for Linux.
+You need a console that runs homebrew, a Windows or Linux PC, and a game folder that contains `HUNTDAT/` (your own Carnivores 2, or a standalone full-conversion mod). From version 1.0.0 the launcher download has the 3DS and Wii U apps in it, so there is nothing to compile. The PC launcher builds the SD card folder from your game; you do not have to play on the PC. With an older release, [build the apps from source](#build-the-console-apps-from-source).
 
-For both you need a clone of this repository, [Rust](https://rustup.rs/) and a game folder that contains `HUNTDAT/` (your own Carnivores 2, or a standalone full-conversion mod).
+First, for either console:
+
+1. Download the launcher ([Windows](https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine/releases/latest/download/windows.zip) or [Linux](https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine/releases/latest/download/linux.tar)), extract the **whole archive** and open `c2-launcher`.
+2. Press **+ New**, name the instance, choose your game folder on the **Base game** page and press **Save and exit**.
 
 ### 3DS quick start
+
+1. Press **Build** on the instance and pick **3DS**. Choose **Old 3DS / 2DS** or **New 3DS** (an Old 3DS build runs on every model) and the SD card, or a folder to copy from.
+2. Build. The launcher checks that the game fits the console's memory and writes `3ds/<name>/` with the app and your game.
+3. If you chose a folder, copy its `3ds` folder to the root of the SD card.
+4. Start it from the Homebrew Launcher.
+
+Sound needs `/3ds/dspfirm.cdc` on the card; if it is missing, run the **DSP1** homebrew app once. For a HOME Menu entry (`.cia`), also download `makerom` and `bannertool`; the 3DS page of the launcher links to both. Add-ons, controls and the `.cia` installer are in [3DS](docs/3DS.md).
+
+### Wii U quick start
+
+For a Wii U running Aroma, or Cemu.
+
+1. Press **Build** on the instance and pick **Wii U**. Choose the SD card, or a folder to copy from.
+2. Build. The launcher writes `wiiu/apps/<name>/` with the app and your game.
+3. If you chose a folder, copy its `wiiu` folder to the root of the SD card.
+4. Start it from the Homebrew Launcher.
+
+For a Wii U Menu entry (`.wuhb`), install `wuhbtool` (devkitPro `wut-tools`) before you build. Without it the launcher makes an `.rpx`, which starts from the Homebrew Launcher.
+
+Controls are in [Wii U](docs/WIIU.md#controls-and-debug-overlay); add-ons and the other build options in the [Wii U build notes](wiiu-ver/perf-probe/README.md#build-and-install).
+
+### Build the console apps from source
+
+Only needed to change the apps, or with a release older than 1.0.0. You need a clone of this repository and [Rust](https://rustup.rs/). The commands are for Linux.
+
+**3DS**
 
 1. Install [devkitPro](https://devkitpro.org/wiki/Getting_Started) with devkitARM, libctru and citro3d, plus `libclang` and `cargo-3ds` (`cargo install cargo-3ds`). The nightly Rust version is selected by `3ds-ver/rust-toolchain.toml`; it needs the `rust-src` component.
 2. From `3ds-ver/`, turn your game into a pack, then build the app:
@@ -66,13 +95,8 @@ For both you need a clone of this repository, [Rust](https://rustup.rs/) and a g
 3. Copy to the SD card:
    - `3ds-ver/target/armv6k-nintendo-3ds/release/c2-3ds.3dsx` to `/3ds/`
    - `3ds-ver/c2rs.c2pk` to `/3ds/c2rs/`
-4. Start it from the Homebrew Launcher.
 
-Sound needs `/3ds/dspfirm.cdc` on the card; if it is missing, run the **DSP1** homebrew app once. An `o3ds` pack runs on every model. Add-ons, New 3DS packs, controls and the `.cia` installer are in [3DS](docs/3DS.md).
-
-### Wii U quick start
-
-For a Wii U running Aroma, or Cemu. The packaging step also needs the ALSA and udev development packages.
+**Wii U** (the packaging step also needs the ALSA and udev development packages)
 
 1. Install Docker, the nightly toolchain (`rustup toolchain install nightly --component rust-src`) and the third-party tools listed in [wiiu-ver/tools](wiiu-ver/tools/README.md). For a Wii U Menu entry you also need `wuhbtool` (devkitPro `wut-tools`).
 2. From the repository root, build the app and the cooker:
@@ -95,9 +119,7 @@ For a Wii U running Aroma, or Cemu. The packaging step also needs the ALSA and u
      --install carnivores2 --title "Carnivores 2" --sd SD -- --game "PATH/TO/Carnivores 2"
    ```
 
-4. Copy the whole `SD/wiiu/apps/carnivores2/` folder to `wiiu/apps/` on the card and start it from the Wii U Menu. Without `wuhbtool`, add `--rpx` before the lone `--` and start it from the Homebrew Launcher.
-
-Controls are in [Wii U](docs/WIIU.md#controls-and-debug-overlay); add-ons and the other build options in the [Wii U build notes](wiiu-ver/perf-probe/README.md#build-and-install).
+4. Copy the whole `SD/wiiu/apps/carnivores2/` folder to `wiiu/apps/` on the card and start it from the Wii U Menu. Without `wuhbtool` the result is an `.rpx`: start it from the Homebrew Launcher.
 
 ---
 

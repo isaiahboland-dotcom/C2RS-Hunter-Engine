@@ -93,11 +93,13 @@ A pack is about 180–225 MB, an estimated five minutes to a 3DS.
 
 ## Updating the console app
 
-Consoles update only from your own PC, never from the internet. The launcher does not come with the console
-apps, so first give it the new one:
+Consoles update only from your own PC, never from the internet. The launcher download has the console apps
+beside the launcher (from version 1.0.0), but the launcher's own update replaces only the launcher. So first
+give it the new ones:
 
-1. Put the new `c2-3ds.3dsx` (and `c2-3ds.elf` for `.cia` installs) or `c2-wiiu-perf-probe.rpx` in the tools
-   folder (**Settings > tools**). The launcher says when one of these is older than itself.
+1. Download and extract the new launcher bundle and use the launcher in it. If a tools folder is set
+   (**Settings > Tools folder**), its apps are used first: copy the new `c2-3ds.3dsx`, `c2-3ds.elf` and
+   `c2-wiiu-perf-probe.rpx` there too, or press **Reset**. The launcher says when an app is older than itself.
 2. **Build the install again** under the same name. The new build keeps its name, title ID and art.
 3. Turn sharing on. On the console, press X twice on the title screen, connect, and pick **Update this app**.
 4. When it says **Updated**, close the app and start it again.
