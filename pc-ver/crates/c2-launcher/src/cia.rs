@@ -15,7 +15,7 @@ use crate::config::Target;
 use crate::jobs::Step;
 
 pub const MAKEROM_URL: &str = "https://github.com/3DSGuy/Project_CTR/releases";
-pub const BANNERTOOL_URL: &str = "https://github.com/Steveice10/bannertool/releases";
+pub const BANNERTOOL_URL: &str = "https://github.com/carstene1ns/3ds-bannertool/releases";
 
 /// Icon and banner sizes the home menu uses.
 pub const ICON: (u32, u32) = (48, 48);

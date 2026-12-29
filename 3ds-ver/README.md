@@ -49,7 +49,7 @@ side by side. It can also make a `.cia` for the home menu (see below). The 3DS s
 A `.cia` is installed with FBI or a similar title manager, so the game shows on the home menu.
 It needs two tools that are **not part of this project**; download them yourself:
 - **makerom**, from Project_CTR: <https://github.com/3DSGuy/Project_CTR/releases>
-- **bannertool**: <https://github.com/Steveice10/bannertool/releases>
+- **bannertool**, from 3ds-bannertool: <https://github.com/carstene1ns/3ds-bannertool/releases>
 
 Put both beside the launcher, or in the tools folder set in the launcher's Settings (working from
 the source tree, its top folder works too; the files are ignored by git). On Linux and macOS, make
