@@ -2,6 +2,7 @@
 
 use super::super::super::terminal::palette::{DINO, HI, LO, MD};
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 impl Menu {
     pub(super) fn draw_advanced_archive_carousel(&self, out: &mut Vec<Sprite>, theme: &HubTheme) {
@@ -111,7 +112,7 @@ impl Menu {
                 theme.body
             };
             self.text(out, info.0 + value_x, sy, 12.0, vc, &value);
-            self.fill(out, (info.0 + 14.0, sy + 20.0, 250.0, 1.0), theme.border_lo);
+            self.ui_rule(out, (info.0 + 14.0, sy + 20.0, 250.0, 1.0), theme.border_lo);
             sy += 27.0;
         }
 
@@ -268,7 +269,7 @@ impl Menu {
     /// borderless.
     pub(super) fn draw_adv_panels(&self, out: &mut Vec<Sprite>, ag: AdvGeom) {
         self.term_panel(out, ag.carousel);
-        self.fill(out, ag.info, palette::BG());
+        self.ui_under(out, ag.info);
         self.term_panel(out, ag.info);
         self.term_panel(out, ag.strip);
     }
@@ -309,6 +310,9 @@ impl Menu {
     fn draw_chevrons(&self, out: &mut Vec<Sprite>, ag: AdvGeom, prev: bool, next: bool) {
         for (r, label, shown) in [(ag.prev(), "<", prev), (ag.next(), ">", next)] {
             if !shown {
+                continue;
+            }
+            if self.ui_arrow(out, label, r) {
                 continue;
             }
             let c = if inside(self.cursor, r) { HI() } else { MD() };
@@ -396,7 +400,7 @@ impl Menu {
         count: usize,
         cap: usize,
     ) {
-        self.hub_panel(out, theme, bar_r, theme.bar_track, true);
+        self.hub_skin(out, theme, Slot::BarTrack, bar_r, theme.bar_track, true);
         let frac = if cap > 0 {
             (count as f32 / cap as f32).clamp(0.0, 1.0)
         } else {
@@ -408,8 +412,14 @@ impl Menu {
             } else {
                 theme.bar_fill
             };
-            self.fill(
+            let slot = if count >= cap {
+                Slot::BarFillFull
+            } else {
+                Slot::BarFill
+            };
+            self.ui_fill(
                 out,
+                slot,
                 (
                     bar_r.0 + 1.0,
                     bar_r.1 + 1.0,

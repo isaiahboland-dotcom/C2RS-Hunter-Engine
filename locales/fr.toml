@@ -3085,6 +3085,12 @@ dhc_os_terminal = "Terminal DHC-OS"
 # Shown on: PC, Android
 dhc_os_colour_theme = "Thème couleur DHC-OS"
 # Shown on: PC, Android
+menu_theme = "Thème des menus DHC OS"
+# Shown on: PC, Android
+menu_theme_default = "Par défaut"
+# Shown on: PC, Android
+menu_theme_help = "Les images et couleurs de texte des menus : un dossier de themes."
+# Shown on: PC, Android
 dhc_os_3d_specimens = "Spécimens 3D DHC-OS"
 # Shown on: PC, Android
 dhc_os_crt_effects = "Effets CRT DHC-OS"

@@ -56,6 +56,7 @@ mod scene;
 #[cfg(test)]
 mod settings_tests;
 mod setup;
+mod skin;
 mod specimens;
 mod stats_panel;
 mod terminal;
@@ -385,6 +386,8 @@ pub struct Menu {
     /// screen is one of the terminal's (its status bar was drawn).
     crt: Option<terminal::crt::Crt>,
     crt_frame: std::cell::Cell<bool>,
+    /// The DHC OS menus' theme (`skin.rs`).
+    skins: skin::Skins,
     /// Opened over a hunt as its settings ([`Menu::open_settings`]): only
     /// the options screen, which never writes the save and, leaving, sets
     /// `settings_done` instead of going to the main menu.

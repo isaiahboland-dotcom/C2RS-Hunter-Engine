@@ -1,6 +1,7 @@
 //! The hub's modals, in every look.
 
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 impl Menu {
     pub(super) fn draw_trophy_hub_modal(
@@ -9,11 +10,11 @@ impl Menu {
         theme: &HubTheme,
         modal: &HubModal,
     ) {
-        self.fill(out, (0.0, 0.0, CW, CH), [0.0, 0.0, 0.0, 0.64]);
+        self.ui_scrim(out, (0.0, 0.0, CW, CH), 0.64);
         match modal {
             HubModal::RoomChoice { room_id } => {
                 let r = room_choice_rect();
-                self.hub_panel(out, theme, r, theme.panel_bg, false);
+                self.hub_skin(out, theme, Slot::Modal, r, theme.panel_bg, false);
                 let (name, occ, can_delete) = self
                     .trophy_hub
                     .collection
@@ -52,7 +53,7 @@ impl Menu {
             }
             HubModal::RenameRoom { draft, .. } => {
                 let r = rename_modal_rect();
-                self.hub_panel(out, theme, r, theme.panel_bg, false);
+                self.hub_skin(out, theme, Slot::Modal, r, theme.panel_bg, false);
                 self.text(
                     out,
                     r.0 + 32.0,
@@ -62,7 +63,7 @@ impl Menu {
                     tr(Key::TrophyArchiveRenameTitle),
                 );
                 let inp = rename_input_rect();
-                self.hub_panel(out, theme, inp, theme.well_bg, true);
+                self.hub_skin(out, theme, Slot::FieldFocus, inp, theme.well_bg, true);
                 let caret = if (self.frame_time() * 2.0) as i32 % 2 == 0 {
                     "_"
                 } else {
@@ -82,7 +83,7 @@ impl Menu {
             }
             HubModal::ConfirmDeleteRoom { room_id, count } => {
                 let r = confirm_modal_rect();
-                self.hub_panel(out, theme, r, theme.panel_bg, false);
+                self.hub_skin(out, theme, Slot::Modal, r, theme.panel_bg, false);
                 let name = self
                     .trophy_hub
                     .collection
@@ -234,7 +235,7 @@ impl Menu {
         line: String,
     ) {
         let r = confirm_modal_rect();
-        self.hub_panel(out, theme, r, theme.panel_bg, false);
+        self.hub_skin(out, theme, Slot::Modal, r, theme.panel_bg, false);
         self.text(out, r.0 + 26.0, r.1 + 22.0, 16.0, theme.err_txt, title);
         let name = self.confirm_name(trophy);
         self.text(out, r.0 + 26.0, r.1 + 58.0, 13.0, theme.heading, &name);
@@ -291,7 +292,7 @@ impl Menu {
         t: &Trophy,
         room_id: Option<RoomId>,
     ) {
-        self.hub_panel(out, theme, r, theme.panel_bg, false);
+        self.hub_skin(out, theme, Slot::Modal, r, theme.panel_bg, false);
         self.fill(out, (r.0 + 2.0, r.1 + 2.0, r.2 - 4.0, 3.0), theme.accent);
         self.text(out, r.0 + 24.0, r.1 + 18.0, 14.0, theme.body, heading);
         if let Some(id) = room_id {
@@ -304,7 +305,7 @@ impl Menu {
 
         // Larger framed menu picture.
         let pic_r = (r.0 + 24.0, r.1 + 50.0, 204.0, 152.0);
-        self.hub_panel(out, theme, pic_r, theme.well_bg, true);
+        self.hub_skin(out, theme, Slot::Panel, pic_r, theme.well_bg, true);
         if let Some(id) = self.trophy_species_pic(t) {
             self.image(
                 out,
@@ -338,7 +339,7 @@ impl Menu {
                 theme.body
             };
             self.text(out, sx + 96.0, sy, 13.0, val_col, &truncate_label(&v, 24));
-            self.fill(out, (sx, sy + 20.0, 300.0, 1.0), theme.border_lo);
+            self.ui_rule(out, (sx, sy + 20.0, 300.0, 1.0), theme.border_lo);
             sy += 24.0;
         }
     }
@@ -351,7 +352,7 @@ impl Menu {
         scroll: usize,
     ) {
         let r = picker_modal_rect();
-        self.hub_panel(out, theme, r, theme.panel_bg, false);
+        self.hub_skin(out, theme, Slot::Modal, r, theme.panel_bg, false);
         self.text(
             out,
             r.0 + 26.0,
@@ -403,17 +404,12 @@ impl Menu {
             {
                 let rr = picker_row_rect(row);
                 let hovered = inside(self.cursor, rr);
-                self.hub_panel(
-                    out,
-                    theme,
-                    rr,
-                    if hovered {
-                        theme.row_hover
-                    } else {
-                        theme.card_bg
-                    },
-                    false,
-                );
+                let (slot, bg) = if hovered {
+                    (Slot::RowHover, theme.row_hover)
+                } else {
+                    (Slot::Row, theme.card_bg)
+                };
+                self.hub_skin(out, theme, slot, rr, bg, false);
                 let label = format!("{} ({}/{})", truncate_label(name, 30), occ, ROOM_SLOTS);
                 let text_col = if hovered && theme.is_dhc {
                     theme.inv_txt
@@ -469,7 +465,7 @@ impl Menu {
         scroll: usize,
     ) {
         let r = picker_modal_rect();
-        self.hub_panel(out, theme, r, theme.panel_bg, false);
+        self.hub_skin(out, theme, Slot::Modal, r, theme.panel_bg, false);
         self.text(
             out,
             r.0 + 26.0,
@@ -529,17 +525,12 @@ impl Menu {
             {
                 let rr = picker_row_rect(row);
                 let hovered = inside(self.cursor, rr);
-                self.hub_panel(
-                    out,
-                    theme,
-                    rr,
-                    if hovered {
-                        theme.row_hover
-                    } else {
-                        theme.card_bg
-                    },
-                    false,
-                );
+                let (slot, bg) = if hovered {
+                    (Slot::RowHover, theme.row_hover)
+                } else {
+                    (Slot::Row, theme.card_bg)
+                };
+                self.hub_skin(out, theme, slot, rr, bg, false);
                 let trophy = self.trophy_at(cand);
                 if let Some(t) = trophy {
                     let prefix = match cand {

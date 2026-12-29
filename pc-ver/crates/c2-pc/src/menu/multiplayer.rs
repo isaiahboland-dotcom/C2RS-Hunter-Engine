@@ -1115,8 +1115,9 @@ impl Menu {
             } else {
                 self.fill(out, self.cover(), palette::BG());
             }
-            self.term_box(
+            self.ui_box(
                 out,
+                c2_formats::ui_theme::Slot::Panel,
                 (36.0, 38.0, 728.0, 536.0),
                 palette::PANEL(),
                 palette::LINE(),

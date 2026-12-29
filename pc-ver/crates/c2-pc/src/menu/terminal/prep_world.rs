@@ -17,6 +17,7 @@ use super::draw::{PX, SMALL};
 use super::palette::*;
 use super::prep_draw::{world_colour, PrepGeom};
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 /// The globe's tilt towards the viewer (radians) and its spin (radians a
 /// second, the centred World only).
@@ -142,6 +143,9 @@ impl Menu {
             }
         }
         for (r, label) in [(pg.prev(), "<"), (pg.next(), ">")] {
+            if self.ui_arrow(out, label, r) {
+                continue;
+            }
             let col = if inside(self.cursor, r) { HI() } else { MD() };
             let lx = r.0 + (r.2 - self.text_width(PX, label)) / 2.0;
             self.text(out, lx, r.1 + (r.3 - 16.0) / 2.0, PX, col, label);
@@ -417,14 +421,10 @@ impl Menu {
             Some((id, dw, dh)) => {
                 let (px, py) = (r.0 + (r.2 - dw) / 2.0, r.1 + (r.3 - dh) / 2.0);
                 self.image(out, Some(id), (px, py, dw, dh));
-                self.term_box(
-                    out,
-                    (px - 1.0, py - 1.0, dw + 2.0, dh + 2.0),
-                    [0.0; 4],
-                    LINE(),
-                );
+                let frame = (px - 1.0, py - 1.0, dw + 2.0, dh + 2.0);
+                self.ui_box(out, Slot::PictureFrame, frame, [0.0; 4], LINE());
             }
-            None => self.term_box(out, r, [0.0, 0.0, 0.0, 0.3], FAINT()),
+            None => self.ui_box(out, Slot::PictureFrame, r, [0.0, 0.0, 0.0, 0.3], FAINT()),
         }
     }
 }

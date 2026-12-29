@@ -190,6 +190,7 @@ impl Scene for Menu {
         self.screen_size = screen;
         self.refresh_metrics();
         self.crt_frame.set(false);
+        self.sync_skin(gpu);
         let out = self.compose();
         self.hud.draw(gpu, pass, screen, &out);
         // The field manual's 3D specimen, in its panel under the CRT layers.
@@ -271,6 +272,7 @@ impl Menu {
         let mut out = Vec::new();
         let p = self.cursor;
         super::palette::set_theme(self.pc.dhc_theme);
+        self.skin_begin();
         match self.screen {
             Screen::Register | Screen::Waiver | Screen::Delete if self.terminal_style() => {
                 self.draw_term_login(&mut out)
@@ -315,6 +317,7 @@ impl Menu {
         if self.tranq_ask && matches!(self.screen, Screen::Setup | Screen::Terminal) {
             self.draw_tranq_ask(&mut out);
         }
+        self.skin_end();
         out
     }
 }

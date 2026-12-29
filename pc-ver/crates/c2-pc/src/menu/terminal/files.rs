@@ -7,9 +7,11 @@ use c2_core::dhc::specimen::archive;
 use c2_core::dhc::terminal::{Action, Terminal, INDEX_TABS};
 use c2_core::dhc::Tab;
 
+use super::super::skin::{hot, tab_slot, Button};
 use super::draw::*;
 use super::geom::Geom;
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 /// A fact's line in the normal sizes.
 pub(super) const LINE_H: f32 = 17.0;
@@ -93,17 +95,20 @@ impl Menu {
                 let (dw, dh) = (pw * k, ph * k);
                 let px = x + (w - dw) / 2.0;
                 self.image(out, Some(id), (px, y, dw, dh));
-                self.term_box(
-                    out,
-                    (px - 1.0, y - 1.0, dw + 2.0, dh + 2.0),
-                    [0.0; 4],
-                    LINE(),
-                );
+                let frame = (px - 1.0, y - 1.0, dw + 2.0, dh + 2.0);
+                self.ui_box(out, Slot::PictureFrame, frame, [0.0; 4], LINE());
                 dh
             }
             _ => {
                 let h = max_h.min(120.0);
-                self.term_box(out, (x, y, w, h), [0.0, 0.0, 0.0, 0.3], FAINT());
+                let empty = (x, y, w, h);
+                self.ui_box(
+                    out,
+                    Slot::PictureFrame,
+                    empty,
+                    [0.0, 0.0, 0.0, 0.3],
+                    FAINT(),
+                );
                 let s = c2_core::text::tr(c2_core::text::Key::DhcOsNoImageOnFile);
                 let tx = x + (w - self.text_width(SMALL, s)) / 2.0;
                 self.text(out, tx, y + h / 2.0 - 6.0, SMALL, FAINT(), s);
@@ -175,20 +180,23 @@ impl Menu {
             let label = format!("{} {}", i + 1, index_label(tab));
             let on = tab == kind;
             let line = if inside(self.cursor, r) { HI() } else { LINE() };
-            self.term_box(out, r, if on { MD() } else { PANEL() }, line);
+            let slot = tab_slot(on, inside(self.cursor, r));
+            self.ui_box(out, slot, r, if on { MD() } else { PANEL() }, line);
             let x = r.0 + (r.2 - self.text_width(PX, &label)) / 2.0;
             let y = self.row_text_y(r, PX, 6.0);
             self.text(out, x, y, PX, if on { INV() } else { MD() }, &label);
         }
         let list = g.index_list();
-        self.term_box(out, list, PANEL(), LINE());
+        self.ui_box(out, Slot::Panel, list, PANEL(), LINE());
         let focus = t.index_row();
         self.draw_index_bar(out, v);
         if let Some(a) = self.bar_focus() {
             let r = self.bar_rect(a);
-            self.term_box(out, r, [0.0; 4], HI());
-            let inner = (r.0 + 2.0, r.1 + 2.0, r.2 - 4.0, r.3 - 4.0);
-            self.term_box(out, inner, [0.0; 4], HI());
+            if !self.ui_sprite(out, Slot::FocusFrame, r, 1.0) {
+                self.term_box(out, r, [0.0; 4], HI());
+                let inner = (r.0 + 2.0, r.1 + 2.0, r.2 - 4.0, r.3 - 4.0);
+                self.term_box(out, inner, [0.0; 4], HI());
+            }
             let y = self.row_text_y(r, SMALL, 5.0);
             self.text(out, r.0 - 3.0, y, SMALL, AMBER(), ">");
         }
@@ -209,7 +217,7 @@ impl Menu {
                 (what, n) => c2_core::text::trf(c2_core::text::Key::DhcOsText2, &[&n, &what]),
             };
             let (c, rc) = if at == focus {
-                self.fill(out, r, LO());
+                self.ui_fill(out, Slot::RowFocus, r, LO());
                 (INV(), INV())
             } else {
                 (MD(), LO())
@@ -249,7 +257,7 @@ impl Menu {
         }
         // The focused item: its picture and the file's headline.
         let d = g.index_detail();
-        self.term_box(out, d, PANEL(), LINE());
+        self.ui_box(out, Slot::Panel, d, PANEL(), LINE());
         let Some((focus, it)) = items.get(focus).map(|(i, it)| (*i, it)) else {
             return;
         };
@@ -304,11 +312,16 @@ impl Menu {
         let t = &v.term;
         let g = self.geom();
         let f = t.index_filter();
-        let hot = |r: Rect| if inside(self.cursor, r) { HI() } else { LINE() };
+        let lit = |r: Rect| if inside(self.cursor, r) { HI() } else { LINE() };
         if t.index_search {
             let r = g.index_search();
             let typing = t.index_searching();
-            self.term_box(out, r, PANEL(), if typing { HI() } else { hot(r) });
+            let slot = if typing {
+                Slot::FieldFocus
+            } else {
+                Slot::Field
+            };
+            self.ui_box(out, slot, r, PANEL(), if typing { HI() } else { lit(r) });
             let cursor = if typing && ((t.clock() * 2.0) as u32).is_multiple_of(2) {
                 "_"
             } else {
@@ -328,7 +341,8 @@ impl Menu {
             let y = self.row_text_y(r, SMALL, 5.0);
             self.term_text(out, r.0 + 6.0, y, SMALL, c, &text, r.2 - 12.0);
             let x = g.index_clear();
-            self.term_box(out, x, PANEL(), hot(x));
+            let slot = Button::Neutral.slot(hot(inside(self.cursor, x)));
+            self.ui_box(out, slot, x, PANEL(), lit(x));
             let c = if f.active() { MD() } else { FAINT() };
             let (tx, ty) = (x.0 + self.sized(10.0, 20.0), self.row_text_y(x, SMALL, 5.0));
             self.text(out, tx, ty, SMALL, c, "X");
@@ -355,7 +369,8 @@ impl Menu {
         ];
         for (i, (label, value, on)) in chips.iter().enumerate() {
             let r = g.index_chip(i);
-            self.term_box(out, r, if *on { MD() } else { PANEL() }, hot(r));
+            let slot = tab_slot(*on, inside(self.cursor, r));
+            self.ui_box(out, slot, r, if *on { MD() } else { PANEL() }, lit(r));
             let s = if label.is_empty() {
                 value.clone()
             } else {
@@ -378,9 +393,10 @@ impl Menu {
         }
         let p = (t.clock() / c2_core::dhc::specimen::RETRIEVE_S).clamp(0.0, 1.0);
         let bar = (200.0, 400.0, 400.0, 14.0);
-        self.term_box(out, bar, PANEL(), LINE());
-        self.fill(
+        self.ui_box(out, Slot::BarTrack, bar, PANEL(), LINE());
+        self.ui_fill(
             out,
+            Slot::BarFill,
             (bar.0 + 2.0, bar.1 + 2.0, (bar.2 - 4.0) * p, bar.3 - 4.0),
             HI(),
         );

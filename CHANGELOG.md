@@ -5,6 +5,11 @@
 The first release the project calls stable. This entry lists the work since 0.11.0; the 0.10.0, 0.10.1 and 0.11.0
 entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0.md`.
 
+### Menu themes
+
+- DHC OS menu themes (PC and Android): replace the menus' art and text colours from a `themes/<id>/` folder, with
+  separate sheets for the regular and Advanced UI and a starter template ([guide](docs/UI-THEMES.md)).
+
 ### Launcher
 
 - A first-run page finds game folders and APKs, and a what's-new pop-up greets existing users.

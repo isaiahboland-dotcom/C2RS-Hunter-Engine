@@ -1,0 +1,510 @@
+# A DHC OS menu theme (docs/UI-THEMES.md). Paint over a guide and save the
+# result beside this file:
+#   ui_atlas_template.png          -> ui_atlas.png           (regular DHC OS)
+#   ui_atlas_advanced_template.png -> ui_atlas_advanced.png  (Advanced DHC OS UI)
+# Either atlas alone is a whole theme. The Advanced UI uses the regular
+# sprite for whatever its own sheet leaves out. A sprite removed here, or
+# left fully transparent, keeps the built-in look.
+format = 1
+# Atlas pixels to one unit of the menus' 800x600 canvas.
+pixels_per_unit = 2.0
+
+# Text colours. Uncomment to change; the values shown are the default
+# green look's. Each also colours the accents drawn in the same ink.
+[palette]
+# text_primary = "#54d98a"  # body text, menu rows, item names
+# text_muted = "#2b9457"  # captions and hints
+# text_heading = "#94ffbf"  # titles and dinosaur names
+# text_active = "#02140a"  # text on a selected row, tab or button
+# text_warning = "#ffc247"  # notices and cautions
+# The dim layer behind dialogs, 0 to 1 (each dialog's own by default).
+# scrim_alpha = 0.65
+
+# Single menu colours, by the recipe's keys (docs/RECIPE-SETTINGS.md).
+[colors]
+# bg = "#010603"
+# panel = "#05180d"
+# line = "#12401f"
+# hi = "#94ffbf"
+# md = "#54d98a"
+# lo = "#2b9457"
+# faint = "#17633b"
+# inv = "#02140a"
+# amber = "#ffc247"
+# red = "#ff5e5e"
+# blue = "#73b8ff"
+# white = "#edf5f0"
+# yellow = "#ffdb4d"
+# orange = "#ff9e33"
+# ok = "#40e666"
+# button = "#9e2121"
+# button_hi = "#c73333"
+# probe = "#8c6b14"
+# probe_hi = "#b88c1f"
+
+# rect = [x, y, w, h], slice = [left, top, right, bottom], atlas pixels.
+# tint = "#rrggbb" (or a colour key such as "hi") multiplies the sprite.
+
+[sprites.background]
+rect = [8, 8, 512, 384]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[sprites.vignette]
+rect = [528, 8, 512, 384]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[sprites.scrim]
+rect = [528, 600, 128, 128]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[sprites.top_bar]
+rect = [872, 600, 512, 68]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.footer_bar]
+rect = [1392, 600, 512, 68]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.divider]
+rect = [1600, 880, 256, 16]
+slice = [16, 0, 16, 0]
+tint = "#ffffff"
+
+[sprites.panel]
+rect = [1048, 8, 192, 192]
+slice = [24, 24, 24, 24]
+tint = "#ffffff"
+
+[sprites.modal]
+rect = [1248, 8, 192, 192]
+slice = [32, 32, 32, 32]
+tint = "#ffffff"
+
+[sprites.specimen_card]
+rect = [1448, 8, 192, 192]
+slice = [32, 32, 32, 32]
+tint = "#ffffff"
+
+[sprites.weapon_card]
+rect = [1648, 8, 192, 192]
+slice = [24, 24, 24, 24]
+tint = "#ffffff"
+
+[sprites.minimap_card]
+rect = [1848, 8, 192, 192]
+slice = [24, 24, 24, 24]
+tint = "#ffffff"
+
+[sprites.picture_frame]
+rect = [8, 400, 192, 192]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.focus_frame]
+rect = [8, 880, 192, 64]
+slice = [12, 12, 12, 12]
+tint = "#ffffff"
+
+[sprites.field]
+rect = [8, 736, 256, 64]
+slice = [12, 12, 12, 12]
+tint = "#ffffff"
+
+[sprites.field_focus]
+rect = [272, 736, 256, 64]
+slice = [12, 12, 12, 12]
+tint = "#ffffff"
+
+[sprites.tab]
+rect = [208, 880, 192, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.tab_hover]
+rect = [408, 880, 192, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.tab_active]
+rect = [608, 880, 192, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.row]
+rect = [536, 736, 256, 64]
+slice = [12, 12, 12, 12]
+tint = "#ffffff"
+
+[sprites.row_alt]
+rect = [800, 736, 256, 64]
+slice = [12, 12, 12, 12]
+tint = "#ffffff"
+
+[sprites.row_hover]
+rect = [1064, 736, 256, 64]
+slice = [12, 12, 12, 12]
+tint = "#ffffff"
+
+[sprites.row_focus]
+rect = [1328, 736, 256, 64]
+slice = [12, 12, 12, 12]
+tint = "#ffffff"
+
+[sprites.mission_row]
+rect = [1136, 400, 512, 128]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.mission_row_focus]
+rect = [8, 600, 512, 128]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.card]
+rect = [208, 400, 192, 192]
+slice = [24, 24, 24, 24]
+tint = "#ffffff"
+
+[sprites.card_hover]
+rect = [408, 400, 192, 192]
+slice = [24, 24, 24, 24]
+tint = "#ffffff"
+
+[sprites.button_primary]
+rect = [1592, 736, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.button_primary_hover]
+rect = [8, 808, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.button_primary_disabled]
+rect = [272, 808, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.button_secondary]
+rect = [536, 808, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.button_secondary_hover]
+rect = [800, 808, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.button_neutral]
+rect = [1064, 808, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.button_neutral_hover]
+rect = [1328, 808, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.button_neutral_disabled]
+rect = [1592, 808, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[sprites.bar_track]
+rect = [808, 880, 256, 32]
+slice = [8, 8, 8, 8]
+tint = "#ffffff"
+
+[sprites.bar_fill]
+rect = [1072, 880, 256, 32]
+slice = [8, 8, 8, 8]
+tint = "#ffffff"
+
+[sprites.bar_fill_full]
+rect = [1336, 880, 256, 32]
+slice = [8, 8, 8, 8]
+tint = "#ffffff"
+
+[sprites.scroll_track]
+rect = [1024, 400, 48, 192]
+slice = [0, 12, 0, 12]
+tint = "#ffffff"
+
+[sprites.scroll_thumb]
+rect = [1080, 400, 48, 192]
+slice = [0, 12, 0, 12]
+tint = "#ffffff"
+
+[sprites.arrow_left]
+rect = [608, 400, 96, 192]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[sprites.arrow_left_hover]
+rect = [712, 400, 96, 192]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[sprites.arrow_right]
+rect = [816, 400, 96, 192]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[sprites.arrow_right_hover]
+rect = [920, 400, 96, 192]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[sprites.arrow_up]
+rect = [664, 600, 96, 96]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[sprites.arrow_down]
+rect = [768, 600, 96, 96]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+# The Advanced DHC OS UI's sheet.
+[advanced]
+pixels_per_unit = 2.0
+
+[advanced.sprites.background]
+rect = [8, 8, 512, 384]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[advanced.sprites.vignette]
+rect = [528, 8, 512, 384]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[advanced.sprites.scrim]
+rect = [1048, 600, 128, 128]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[advanced.sprites.top_bar]
+rect = [1392, 600, 512, 68]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.footer_bar]
+rect = [8, 736, 512, 68]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.divider]
+rect = [272, 956, 256, 16]
+slice = [16, 0, 16, 0]
+tint = "#ffffff"
+
+[advanced.sprites.panel]
+rect = [1440, 8, 192, 192]
+slice = [24, 24, 24, 24]
+tint = "#ffffff"
+
+[advanced.sprites.panel_plain]
+rect = [1640, 8, 192, 192]
+slice = [24, 24, 24, 24]
+tint = "#ffffff"
+
+[advanced.sprites.modal]
+rect = [1840, 8, 192, 192]
+slice = [32, 32, 32, 32]
+tint = "#ffffff"
+
+[advanced.sprites.specimen_card]
+rect = [8, 400, 192, 192]
+slice = [32, 32, 32, 32]
+tint = "#ffffff"
+
+[advanced.sprites.weapon_card]
+rect = [208, 400, 192, 192]
+slice = [24, 24, 24, 24]
+tint = "#ffffff"
+
+[advanced.sprites.minimap_card]
+rect = [408, 400, 192, 192]
+slice = [24, 24, 24, 24]
+tint = "#ffffff"
+
+[advanced.sprites.picture_frame]
+rect = [608, 400, 192, 192]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.focus_frame]
+rect = [536, 884, 192, 64]
+slice = [12, 12, 12, 12]
+tint = "#ffffff"
+
+[advanced.sprites.stand]
+rect = [1048, 8, 384, 384]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[advanced.sprites.field]
+rect = [528, 736, 256, 64]
+slice = [12, 12, 12, 12]
+tint = "#ffffff"
+
+[advanced.sprites.field_focus]
+rect = [792, 736, 256, 64]
+slice = [12, 12, 12, 12]
+tint = "#ffffff"
+
+[advanced.sprites.tab]
+rect = [736, 884, 192, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.tab_hover]
+rect = [936, 884, 192, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.tab_active]
+rect = [1136, 884, 192, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.row]
+rect = [1056, 736, 256, 64]
+slice = [12, 12, 12, 12]
+tint = "#ffffff"
+
+[advanced.sprites.row_alt]
+rect = [1320, 736, 256, 64]
+slice = [12, 12, 12, 12]
+tint = "#ffffff"
+
+[advanced.sprites.row_hover]
+rect = [1584, 736, 256, 64]
+slice = [12, 12, 12, 12]
+tint = "#ffffff"
+
+[advanced.sprites.row_focus]
+rect = [8, 812, 256, 64]
+slice = [12, 12, 12, 12]
+tint = "#ffffff"
+
+[advanced.sprites.mission_row]
+rect = [8, 600, 512, 128]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.mission_row_focus]
+rect = [528, 600, 512, 128]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.card]
+rect = [808, 400, 192, 192]
+slice = [24, 24, 24, 24]
+tint = "#ffffff"
+
+[advanced.sprites.card_hover]
+rect = [1008, 400, 192, 192]
+slice = [24, 24, 24, 24]
+tint = "#ffffff"
+
+[advanced.sprites.button_primary]
+rect = [272, 812, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.button_primary_hover]
+rect = [536, 812, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.button_primary_disabled]
+rect = [800, 812, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.button_secondary]
+rect = [1064, 812, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.button_secondary_hover]
+rect = [1328, 812, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.button_neutral]
+rect = [1592, 812, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.button_neutral_hover]
+rect = [8, 884, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.button_neutral_disabled]
+rect = [272, 884, 256, 64]
+slice = [16, 16, 16, 16]
+tint = "#ffffff"
+
+[advanced.sprites.bar_track]
+rect = [1336, 884, 256, 32]
+slice = [8, 8, 8, 8]
+tint = "#ffffff"
+
+[advanced.sprites.bar_fill]
+rect = [1600, 884, 256, 32]
+slice = [8, 8, 8, 8]
+tint = "#ffffff"
+
+[advanced.sprites.bar_fill_full]
+rect = [8, 956, 256, 32]
+slice = [8, 8, 8, 8]
+tint = "#ffffff"
+
+[advanced.sprites.scroll_track]
+rect = [1624, 400, 48, 192]
+slice = [0, 12, 0, 12]
+tint = "#ffffff"
+
+[advanced.sprites.scroll_thumb]
+rect = [1680, 400, 48, 192]
+slice = [0, 12, 0, 12]
+tint = "#ffffff"
+
+[advanced.sprites.arrow_left]
+rect = [1208, 400, 96, 192]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[advanced.sprites.arrow_left_hover]
+rect = [1312, 400, 96, 192]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[advanced.sprites.arrow_right]
+rect = [1416, 400, 96, 192]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[advanced.sprites.arrow_right_hover]
+rect = [1520, 400, 96, 192]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[advanced.sprites.arrow_up]
+rect = [1184, 600, 96, 96]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"
+
+[advanced.sprites.arrow_down]
+rect = [1288, 600, 96, 96]
+slice = [0, 0, 0, 0]
+tint = "#ffffff"

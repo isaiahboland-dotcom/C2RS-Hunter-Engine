@@ -12,9 +12,11 @@
 
 use c2_core::dhc::terminal::SKIN_COLS;
 
+use super::super::skin::Button;
 use super::draw::*;
 use super::geom::TOUCH;
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 pub(super) const TILE_GAP: f32 = 6.0;
 const BUTTON_H: f32 = 26.0;
@@ -117,7 +119,9 @@ impl Menu {
         let found = slots.iter().flatten().count();
         let r = self.skin_button();
         let hot = inside(self.cursor, r);
-        self.term_box(out, r, if hot { LO() } else { [0.0, 0.0, 0.0, 0.3] }, MD());
+        let slot = Button::Neutral.slot(super::super::skin::hot(hot));
+        let fill = if hot { LO() } else { [0.0, 0.0, 0.0, 0.3] };
+        self.ui_box(out, slot, r, fill, MD());
         let label = c2_core::text::trf(c2_core::text::Key::DhcOsViewSkins, &[&found, &slots.len()]);
         let w = self.text_width(SMALL, &label);
         let c = if hot { INV() } else { HI() };
@@ -137,13 +141,14 @@ impl Menu {
         let d = self.geom().file_text();
         let slots = t.file_slots();
         let focus = t.skin_picker();
-        self.term_box(out, d, PANEL(), LINE());
+        self.ui_box(out, Slot::Panel, d, PANEL(), LINE());
         let found = slots.iter().flatten().count();
         let head = c2_core::text::trf(c2_core::text::Key::DhcOsSkinsFound, &[&found, &slots.len()]);
         self.text(out, d.0 + 10.0, d.1 + 10.0, SMALL, HI(), &head);
         let c = self.skin_close();
         let hot = inside(self.cursor, c);
-        self.term_box(out, c, if hot { LO() } else { [0.0; 4] }, MD());
+        let slot = Button::Neutral.slot(super::super::skin::hot(hot));
+        self.ui_box(out, slot, c, if hot { LO() } else { [0.0; 4] }, MD());
         let w = self.text_width(SMALL, c2_core::text::tr(c2_core::text::Key::DhcOsClose2));
         let ink = if hot { INV() } else { HI() };
         let y = self.row_text_y(c, SMALL, 6.0);
@@ -195,8 +200,11 @@ impl Menu {
                 (_, true) => HI(),
                 _ => LINE(),
             };
-            self.term_box(out, r, [0.0; 4], line);
-            if focus == Some(i) {
+            let framed = focus == Some(i) && self.ui_sprite(out, Slot::FocusFrame, r, 1.0);
+            if !framed {
+                self.term_box(out, r, [0.0; 4], line);
+            }
+            if focus == Some(i) && !framed {
                 self.term_box(
                     out,
                     (r.0 + 1.0, r.1 + 1.0, r.2 - 2.0, r.3 - 2.0),
@@ -237,7 +245,7 @@ impl Menu {
             );
         }
         // What the focus is on, and what a pick does.
-        self.fill(
+        self.ui_rule(
             out,
             (d.0 + 8.0, d.1 + d.3 - self.skin_detail(), d.2 - 16.0, 1.0),
             LINE(),

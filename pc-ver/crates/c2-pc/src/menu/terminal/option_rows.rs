@@ -73,6 +73,7 @@ pub(super) fn label_of(o: &Opt) -> Option<&'static str> {
         | Opt::Toggle(n, _, _)
         | Opt::PcSlider(n, _)
         | Opt::PcToggle(n, _)
+        | Opt::MenuTheme(n)
         | Opt::Header(n) => Some(n),
         Opt::ClearTrophies | Opt::GetFromPc | Opt::Benchmark(_) => None,
     }
@@ -130,7 +131,7 @@ pub(super) fn game_rows(pc: &PcSettings, dhc: bool, classic: bool, in_hunt: bool
         .into_iter()
         .filter(|o| match o {
             Opt::PcToggle(n, _) | Opt::PcSlider(n, _) if is_control_row(n) => false,
-            Opt::PcToggle(n, _) | Opt::PcSlider(n, _) => is_dhc_row(n) == dhc,
+            Opt::PcToggle(n, _) | Opt::PcSlider(n, _) | Opt::MenuTheme(n) => is_dhc_row(n) == dhc,
             _ => !dhc,
         })
         .collect();

@@ -5,9 +5,11 @@
 
 use c2_core::dhc::terminal::Terminal;
 
+use super::super::skin::{hot, Button, Look};
 use super::draw::{item_status, times, PX};
 use super::palette::*;
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 impl Menu {
     pub(super) fn draw_compact_side(
@@ -19,7 +21,7 @@ impl Menu {
         let t = &v.term;
         let g = self.geom();
         let d = g.detail();
-        self.term_box(out, d, PANEL(), LINE());
+        self.ui_box(out, Slot::Panel, d, PANEL(), LINE());
         let (x, w) = (d.0 + 10.0, d.2 - 20.0);
         let ti = t.tab.index();
         if let Some((focus, &ci)) = focus.and_then(|f| Some((f, v.map[ti].get(f)?))) {
@@ -56,7 +58,8 @@ impl Menu {
             ),
         ] {
             let hover = inside(self.cursor, r);
-            self.term_box(out, r, PANEL(), if hover { HI() } else { LINE() });
+            let slot = Button::Neutral.slot(hot(hover));
+            self.ui_box(out, slot, r, PANEL(), if hover { HI() } else { LINE() });
             for (line, dy, c) in [
                 (label, 8.0, LO()),
                 (value, 31.0, if on { AMBER() } else { MD() }),
@@ -71,7 +74,17 @@ impl Menu {
             true => (MD(), HI(), INV()),
             false => (PANEL(), LINE(), FAINT()),
         };
-        self.term_box(out, r, fill, line);
+        let look = match ready {
+            false => Look::Disabled,
+            true => hot(inside(self.cursor, r)),
+        };
+        let slot = Button::Primary.slot(look);
+        let ink = if ready && self.ui_has(slot) {
+            WHITE()
+        } else {
+            ink
+        };
+        self.ui_box(out, slot, r, fill, line);
         let label = if self.pad_used {
             c2_core::text::tr(c2_core::text::Key::DhcOsStartDeploy)
         } else {

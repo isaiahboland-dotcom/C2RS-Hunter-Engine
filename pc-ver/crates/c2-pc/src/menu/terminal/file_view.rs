@@ -12,6 +12,7 @@ use super::files::LINE_H;
 use super::geom::{Geom, TOUCH};
 use super::skin_box::{has_box, STRIP, STRIP_COMPACT};
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 /// The first fact line's top, below the file's name.
 const FACTS_Y: f32 = 42.0;
@@ -276,7 +277,7 @@ impl Menu {
         // The picture panel: the 3D model (drawn after the sprites,
         // `viewer.rs`) or the picture.
         let p = g.file_pic();
-        self.term_box(out, p, PANEL(), LINE());
+        self.ui_box(out, Slot::Panel, p, PANEL(), LINE());
         let strip = self.model_strip(v);
         if self.viewer.is_some() {
             self.fill(
@@ -306,7 +307,7 @@ impl Menu {
             self.draw_skin_box(out, v);
         } else {
             let d = g.file_text();
-            self.term_box(out, d, PANEL(), LINE());
+            self.ui_box(out, Slot::Panel, d, PANEL(), LINE());
             self.text(out, d.0 + 10.0, d.1 + 8.0, SMALL, HI(), notes_head);
             let us = self.us_units();
             let sp = &self.specimens;
@@ -329,14 +330,14 @@ impl Menu {
         }
         // The facts, scrolled.
         let f = g.file_facts();
-        self.term_box(out, f, PANEL(), LINE());
+        self.ui_box(out, Slot::Panel, f, PANEL(), LINE());
         let (x, w) = (f.0 + 12.0, f.2 - 24.0);
         let head = c2_core::text::trf(
             c2_core::text::Key::DhcOsText5,
             &[&title, &name.to_uppercase()],
         );
         self.term_text(out, x, f.1 + 10.0, PX, HI(), &head, w);
-        self.fill(out, (x, f.1 + 32.0, w, 1.0), LINE());
+        self.ui_rule(out, (x, f.1 + 32.0, w, 1.0), LINE());
         let lines = self.file_lines(v);
         let first = self.file_first(v, false);
         let focus = t.file_link();
@@ -353,8 +354,10 @@ impl Menu {
                 Line::Item(s) => self.term_text(out, x + 8.0, y, SMALL, MD(), s, w - 8.0),
                 Line::Link(k, s) => {
                     let c = if focus == Some(*k) {
-                        self.fill(out, r, LO());
-                        self.term_box(out, r, [0.0; 4], HI());
+                        if !self.ui_sprite(out, Slot::RowFocus, r, 1.0) {
+                            self.fill(out, r, LO());
+                            self.term_box(out, r, [0.0; 4], HI());
+                        }
                         INV()
                     } else {
                         HI()

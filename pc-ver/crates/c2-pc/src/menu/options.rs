@@ -17,6 +17,9 @@ pub(super) enum Opt {
     PcToggle(&'static str, fn(&mut PcSettings) -> &mut i32),
     /// Removes every trophy not locked (asked first: a second click).
     ClearTrophies,
+    /// The DHC OS menus' theme: steps through the installed themes
+    /// (`skin.rs`).
+    MenuTheme(&'static str),
     /// Android only: opens the "Get from PC" download screen.
     GetFromPc,
     /// Runs a benchmark pass (PC and Android; asks twice, not over a hunt).
@@ -25,7 +28,7 @@ pub(super) enum Opt {
     Header(&'static str),
 }
 
-pub(super) const GAME_OPTS: [Opt; 41] = [
+pub(super) const GAME_OPTS: [Opt; 42] = [
     Opt::Slider("Aggressiveness", |s| &mut s.options.agres),
     Opt::Slider("Density", |s| &mut s.options.dens),
     Opt::Slider("Sensitivity", |s| &mut s.options.sens),
@@ -64,6 +67,7 @@ pub(super) const GAME_OPTS: [Opt; 41] = [
     Opt::PcToggle("DHC OS CRT effects", |p| &mut p.dhc_crt),
     Opt::PcToggle("DHC OS sounds", |p| &mut p.dhc_beeps),
     Opt::PcToggle(DHC_THEME, |p| &mut p.dhc_theme),
+    Opt::MenuTheme(DHC_MENU_THEME),
     Opt::PcToggle(DHC_MODELS, |p| &mut p.dhc_models),
     Opt::PcToggle(ADVANCED_DHC_UI, |p| &mut p.dhc_advanced),
     Opt::PcToggle("Remember last hunt", |p| &mut p.remember_hunt),
@@ -102,6 +106,18 @@ pub(super) const DHC_TERMINAL: &str = "DHC OS terminal";
 
 /// The terminal's colour theme: steps through `palette::THEMES`.
 pub(crate) const DHC_THEME: &str = "DHC OS colour theme";
+
+/// What the menu theme's row shows: the folder's name.
+pub(super) fn theme_word(id: &str) -> &str {
+    if id.is_empty() || id == "default" {
+        c2_core::text::tr(c2_core::text::Key::DhcOsMenuThemeDefault)
+    } else {
+        id
+    }
+}
+
+/// The DHC OS menus' art theme (`themes/`).
+pub(super) const DHC_MENU_THEME: &str = "DHC OS menu theme";
 
 /// The theme words, in the order of `palette::THEMES`.
 pub(crate) fn theme_names() -> [&'static str; 5] {
@@ -612,6 +628,7 @@ impl Menu {
                         self.open_from_pc = true;
                     }
                     Opt::Benchmark(pass) => self.benchmark_press(*pass),
+                    Opt::MenuTheme(_) => self.pc.ui_theme = super::skin::next(self.pc.ui_theme),
                     Opt::ClearTrophies | Opt::Header(_) => {}
                 }
             }
@@ -723,6 +740,10 @@ impl Menu {
                 }
                 Opt::PcToggle(name, f) => {
                     let v = toggle_word(name, *f(&mut self.pc.clone()));
+                    self.toggle_row(out, r, color, value_c, row_text(name), v);
+                }
+                Opt::MenuTheme(name) => {
+                    let v = theme_word(self.pc.ui_theme.as_str());
                     self.toggle_row(out, r, color, value_c, row_text(name), v);
                 }
                 Opt::GetFromPc => self.text(

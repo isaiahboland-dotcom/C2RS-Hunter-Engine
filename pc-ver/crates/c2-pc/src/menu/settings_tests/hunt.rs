@@ -8,6 +8,7 @@ use super::*;
 fn rows(r: &mut Rig, terminal: bool) -> Vec<&'static str> {
     let name = |o: Opt| match o {
         Opt::Slider(n, _) | Opt::Toggle(n, _, _) | Opt::PcSlider(n, _) | Opt::PcToggle(n, _) => n,
+        Opt::MenuTheme(n) => n,
         Opt::ClearTrophies => "clear",
         Opt::GetFromPc => "get from pc",
         Opt::Benchmark(crate::benchmark::Pass::Fast) => "benchmark fast",

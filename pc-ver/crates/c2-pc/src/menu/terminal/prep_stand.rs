@@ -8,6 +8,7 @@ use std::f32::consts::TAU;
 
 use super::palette::themed_rgb;
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 /// The stand's colours: the terminal's green and an aqua for the rims.
 const DISC: [f32; 3] = [0.12, 0.85, 0.5];
@@ -38,6 +39,17 @@ impl Menu {
         on: f32,
         time: f32,
     ) {
+        // A theme's pedestal, in place of the whole hologram: only while
+        // it is inside the panel it slides through.
+        if self.ui_has(Slot::Stand) {
+            let mid = r.0 + r.2 / 2.0;
+            if mid > clip.0 && mid < clip.1 {
+                let (w, h) = (r.2 * SPAN * 2.0, r.2 * SPAN * 2.0);
+                let at = (mid - w / 2.0, r.1 + r.3 * FEET - h / 2.0, w, h);
+                self.ui_fitted(out, Slot::Stand, at, lit);
+            }
+            return;
+        }
         let (cx, cy) = (r.0 + r.2 / 2.0, r.1 + r.3 * FEET);
         let rx = r.2 * SPAN;
         let ry = rx * FLAT;

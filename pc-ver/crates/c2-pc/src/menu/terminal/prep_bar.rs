@@ -8,6 +8,7 @@
 use c2_core::dhc::prep::Stage;
 use c2_core::dhc::terminal::Terminal;
 
+use super::super::skin::{hot, Button, Look};
 use super::draw::{PX, SMALL};
 use super::palette::*;
 use super::prep_draw::{points_colour, PrepGeom};
@@ -109,7 +110,8 @@ impl Menu {
                 self.prep_button(out, pg.button(stage), ok, label, key("(SPACE)", "(A)"));
                 if let Some(n) = pg.side_button(stage) {
                     let hot = inside(self.cursor, n);
-                    self.term_box(out, n, if hot { PANEL() } else { BG() }, MD());
+                    let slot = Button::Neutral.slot(super::super::skin::hot(hot));
+                    self.ui_box(out, slot, n, if hot { PANEL() } else { BG() }, MD());
                     let c = if hot { HI() } else { WHITE() };
                     self.button_label(
                         out,
@@ -135,12 +137,10 @@ impl Menu {
                     } else {
                         c2_core::text::tr(c2_core::text::Key::DhcOsBeginObserverMode)
                     };
-                    let fill = if inside(self.cursor, p) {
-                        PROBE_HI()
-                    } else {
-                        PROBE()
-                    };
-                    self.term_box(out, p, fill, YELLOW());
+                    let over = inside(self.cursor, p);
+                    let fill = if over { PROBE_HI() } else { PROBE() };
+                    let slot = Button::Secondary.slot(hot(over));
+                    self.ui_box(out, slot, p, fill, YELLOW());
                     self.button_label(out, p, label, key("(O)", "(Y)"), WHITE());
                 }
             }
@@ -161,7 +161,12 @@ impl Menu {
             (true, true) => BUTTON_HI(),
             (true, false) => BUTTON(),
         };
-        self.term_box(out, b, fill, if ok { RED() } else { LINE() });
+        let look = match ok {
+            false => Look::Disabled,
+            true => hot(inside(self.cursor, b)),
+        };
+        let line = if ok { RED() } else { LINE() };
+        self.ui_box(out, Button::Primary.slot(look), b, fill, line);
         self.button_label(out, b, label, hint, if ok { WHITE() } else { FAINT() });
     }
 

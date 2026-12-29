@@ -12,10 +12,12 @@ use c2_core::dhc::missions::{Entry, Lock};
 use c2_core::dhc::terminal::MissionRow;
 use c2_formats::mission::MissionRules;
 
+use super::super::skin::tab_slot;
 use super::draw::PX;
 use super::geom::TOUCH;
 use super::palette::{FAINT, HI, INV, LINE, LO, MD, PANEL};
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 /// A row's height and the gap under it; compact, the least height.
 const ROW_H: f32 = 64.0;
@@ -201,7 +203,8 @@ impl Menu {
         ] {
             let r = self.mission_tab(hard);
             let on = t.mission_hard() == hard;
-            self.term_box(out, r, if on { MD() } else { PANEL() }, LINE());
+            let slot = tab_slot(on, false);
+            self.ui_box(out, slot, r, if on { MD() } else { PANEL() }, LINE());
             self.text(
                 out,
                 r.0 + 12.0,
@@ -214,8 +217,7 @@ impl Menu {
         let rows = t.mission_rows();
         let first = v.missions_scroll.first;
         if let Some((track, thumb)) = self.mission_scrollbar(first, rows.len()) {
-            self.fill(out, track, LINE());
-            self.fill(out, thumb, MD());
+            self.ui_scrollbar(out, (track, LINE()), (thumb, MD()));
         }
         let shown = rows.iter().enumerate().skip(first);
         for (n, row) in shown.take(self.mission_shown()) {
@@ -228,13 +230,32 @@ impl Menu {
             let (full, colour) = bar(&m.rules, row);
             // The glow of a mission tried and failed: a red frame.
             let frame = if row.failed { colour } else { LINE() };
-            self.term_box(out, r, if focus { FAINT() } else { PANEL() }, frame);
-            let dim = if row.done || row.lock.is_some() {
+            let slot = if focus {
+                Slot::MissionRowFocus
+            } else {
+                Slot::MissionRow
+            };
+            let fill = if focus { FAINT() } else { PANEL() };
+            let skinned = self.ui_has(slot);
+            self.ui_box(out, slot, r, fill, frame);
+            // The failed mission's red frame stays over a skinned row.
+            if skinned && row.failed {
+                self.term_box(out, r, [0.0; 4], colour);
+            }
+            // On a skinned focused row everything is in `text_active`'s ink.
+            let lit = focus && skinned;
+            let dim = if lit {
+                INV()
+            } else if row.done || row.lock.is_some() {
                 LO()
             } else {
                 MD()
             };
-            let name = if focus { HI() } else { dim };
+            let name = match (focus, lit) {
+                (true, false) => HI(),
+                _ => dim,
+            };
+            let note = if lit { INV() } else { LO() };
             // The dinosaurs' pictures, greyed once the mission is done.
             let pics = self.mission_pictures(v, e);
             for (k, &id) in pics.iter().enumerate() {
@@ -247,7 +268,7 @@ impl Menu {
             let mut tx = r.0 + 10.0 + pics.len() as f32 * 54.0;
             // A horde or a defend: its kind before the name.
             if let Some(kind) = row.kind {
-                self.text(out, tx, r.1 + name_y, PX, LO(), kind);
+                self.text(out, tx, r.1 + name_y, PX, note, kind);
                 tx += self.text_width(PX, kind) + 12.0;
             }
             let st = status(row);
@@ -260,12 +281,13 @@ impl Menu {
                 r.0 + 10.0,
                 r.1 + gear_y,
                 self.text_size(super::draw::SMALL),
-                LO(),
+                note,
                 &gear_line(e),
                 r.2 - 20.0,
             );
             let track = (r.0 + 10.0, r.1 + r.3 - 10.0, r.2 - 20.0, 6.0);
-            self.fill(out, track, LINE());
+            self.ui_fill(out, Slot::BarTrack, track, LINE());
+            // Its colour says done or failed, so the fill is not skinned.
             if full {
                 self.fill(out, track, colour);
             }

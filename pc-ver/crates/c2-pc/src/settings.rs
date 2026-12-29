@@ -140,6 +140,9 @@ pub struct PcSettings {
     /// The touch buttons' theme (`touch_theme`): empty = unset, else a theme
     /// id or `default`.
     pub touch_theme: crate::touch_theme::ThemeKey,
+    /// The DHC OS menus' theme (`menu/skin.rs`, `docs/UI-THEMES.md`): a
+    /// folder of `themes/`; empty = the built-in look.
+    pub ui_theme: crate::touch_theme::ThemeKey,
     /// The PC key (a Windows virtual-key code, as the hunter's key map
     /// holds) that flips `hide_hud` in a hunt; H by default. Kept here, not
     /// in the hunter's save, whose key table is the original's.
@@ -329,6 +332,7 @@ impl Default for PcSettings {
             crosshair_dot: 0,
             touch: crate::settings_touch::TouchPrefs::default(),
             touch_theme: crate::touch_theme::ThemeKey::default(),
+            ui_theme: crate::touch_theme::ThemeKey::default(),
             hide_hud_key: DEFAULT_HIDE_HUD_KEY,
             dismiss_key: DEFAULT_DISMISS_KEY,
             beam_key: DEFAULT_BEAM_KEY,
@@ -517,6 +521,10 @@ impl PcSettings {
                 if let Some(m) = c2_pad::PadMap::from_text(v) {
                     s.pad_map = m;
                 }
+                continue;
+            }
+            if k.trim() == "ui_theme" {
+                s.ui_theme = crate::touch_theme::ThemeKey::parse(v);
                 continue;
             }
             if k.trim() == "touch_theme" {
@@ -731,6 +739,10 @@ impl PcSettings {
         )
             + &s.touch.to_text()
             + &s.touch_theme.to_text()
+            + &match s.ui_theme.as_str() {
+                "" => String::new(),
+                id => format!("ui_theme = {id}\n"),
+            }
     }
 
     /// Cells out to which objects are models, given the cells drawn

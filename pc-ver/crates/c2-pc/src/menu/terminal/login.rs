@@ -6,10 +6,12 @@
 
 use c2_core::dhc::terminal::{Action, Screen as TScreen};
 
+use super::super::skin::{hot, Button, Look};
 use super::draw::{AMBER, FAINT, HI, INV, LINE, LO, MD, PANEL, PX, RED, SMALL};
 use super::keyboard::{Field, Keyboard};
 use super::prompt;
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 /// The waiver, ours (the original's is a picture).
 fn waiver() -> [&'static str; 10] {
@@ -385,8 +387,8 @@ impl Menu {
     ) {
         // Over the whole window: the terminal's screens reach past the 4:3
         // canvas on a wide one.
-        self.fill(out, self.cover(), [0.0, 0.0, 0.0, 0.6]);
-        self.term_box(out, panel, INV(), HI());
+        self.ui_scrim(out, self.cover(), 0.6);
+        self.ui_box(out, Slot::Modal, panel, INV(), HI());
         let title = c2_core::text::tr(c2_core::text::Key::InHuntTranquilizerAmmo2);
         let x = panel.0 + (panel.2 - self.text_width(PX, title)) / 2.0;
         self.text(out, x, panel.1 + 16.0, PX, HI(), title);
@@ -452,7 +454,19 @@ impl Menu {
             (true, false, true) => (PANEL(), RED(), RED()),
             (true, false, false) => (MD(), HI(), INV()),
         };
-        self.term_box(out, r, fill, line);
+        // A confirming button is an action, a removing one a warning.
+        let kind = match (on, danger) {
+            (false, _) => Button::Neutral,
+            (true, true) => Button::Primary,
+            (true, false) => Button::Secondary,
+        };
+        let slot = kind.slot(if on { hot(hover) } else { Look::Disabled });
+        let tc = if on && danger && self.ui_has(slot) {
+            super::palette::WHITE()
+        } else {
+            tc
+        };
+        self.ui_box(out, slot, r, fill, line);
         let x = r.0 + (r.2 - self.text_width(PX, label)) / 2.0;
         self.text(out, x, r.1 + (r.3 - PX) / 2.0, PX, tc, label);
     }
@@ -471,7 +485,7 @@ impl Menu {
                 c2_core::text::tr(c2_core::text::Key::DhcOsHunterAuthentication),
             );
         }
-        self.term_box(out, records, PANEL(), LINE());
+        self.ui_box(out, Slot::Panel, records, PANEL(), LINE());
         self.text(
             out,
             records.0 + 10.0,
@@ -491,7 +505,7 @@ impl Menu {
             };
             let hover = inside(self.cursor, r);
             let c = if picked {
-                self.fill(out, r, MD());
+                self.ui_fill(out, Slot::RowFocus, r, MD());
                 INV()
             } else if hover {
                 HI()
@@ -514,7 +528,7 @@ impl Menu {
         if let Some(r) = new {
             let on = focus == Some(Focus::New);
             if on {
-                self.fill(out, r, MD());
+                self.ui_fill(out, Slot::RowFocus, r, MD());
             }
             let c = if on { INV() } else { MD() };
             let t = if on {
@@ -530,7 +544,7 @@ impl Menu {
             self.text(out, records.0 + 10.0, records.1 + 40.0, SMALL, FAINT(), t);
         }
         // The ID field and what it will do.
-        self.term_box(out, id_panel, PANEL(), LINE());
+        self.ui_box(out, Slot::Panel, id_panel, PANEL(), LINE());
         self.text(
             out,
             id_panel.0 + 12.0,
@@ -539,7 +553,7 @@ impl Menu {
             LO(),
             c2_core::text::tr(c2_core::text::Key::DhcOsHunterId),
         );
-        self.term_box(out, field, [0.0, 0.0, 0.0, 0.5], HI());
+        self.ui_box(out, Slot::FieldFocus, field, [0.0, 0.0, 0.0, 0.5], HI());
         let caret = if (self.frame_time() * 2.0) as i32 % 2 == 0 {
             "_"
         } else {
@@ -659,7 +673,7 @@ impl Menu {
     ) {
         let g = self.geom();
         let r = g.prompt_panel();
-        self.term_box(out, r, PANEL(), LINE());
+        self.ui_box(out, Slot::Modal, r, PANEL(), LINE());
         // The title on its own line, the rest wrapped to the box.
         let w = r.2 - 40.0;
         let mut y = r.1 + self.sized(24.0, 18.0);

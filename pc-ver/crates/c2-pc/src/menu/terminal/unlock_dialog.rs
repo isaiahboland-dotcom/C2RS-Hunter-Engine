@@ -8,6 +8,7 @@ use c2_core::dhc::terminal::{unlock_warning, Terminal, UnlockAsk};
 use super::draw::PX;
 use super::palette::{FAINT, HI, INV, LINE, MD, PANEL};
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 /// Characters to a line of the warning.
 const WRAP: usize = 46;
@@ -49,8 +50,8 @@ impl Menu {
         ask: UnlockAsk,
     ) {
         let (panel, [pay, cancel, hide]) = self.unlock_rects();
-        self.fill(out, (0.0, 0.0, 1024.0, 768.0), [0.0, 0.0, 0.0, 0.55]);
-        self.term_box(out, panel, PANEL(), LINE());
+        self.ui_scrim(out, (0.0, 0.0, 1024.0, 768.0), 0.55);
+        self.ui_box(out, Slot::Modal, panel, PANEL(), LINE());
         for (i, l) in lines(unlock_warning(), WRAP).iter().enumerate() {
             self.text(
                 out,
@@ -67,7 +68,7 @@ impl Menu {
         );
         self.text(out, panel.0 + 20.0, panel.1 + 96.0, PX, MD(), &price);
         let mark = if ask.hide { "[X]" } else { "[ ]" };
-        self.term_box(out, hide, FAINT(), LINE());
+        self.ui_box(out, Slot::Neutral, hide, FAINT(), LINE());
         self.text(
             out,
             hide.0 + 8.0,
@@ -83,8 +84,19 @@ impl Menu {
                 c2_core::text::tr(c2_core::text::Key::MissionsCancel),
             ),
         ] {
-            self.term_box(out, r, MD(), LINE());
-            self.text(out, r.0 + 16.0, r.1 + 9.0, PX, INV(), label);
+            // Paying is the action; the other goes back.
+            let slot = if r == pay {
+                Slot::Secondary
+            } else {
+                Slot::Neutral
+            };
+            let ink = if r != pay && self.ui_has(slot) {
+                MD()
+            } else {
+                INV()
+            };
+            self.ui_box(out, slot, r, MD(), LINE());
+            self.text(out, r.0 + 16.0, r.1 + 9.0, PX, ink, label);
         }
     }
 }

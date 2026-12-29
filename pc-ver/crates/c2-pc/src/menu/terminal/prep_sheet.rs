@@ -14,6 +14,7 @@ use super::draw::{PX, SMALL};
 use super::palette::*;
 use super::prep_draw::PrepGeom;
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 /// The picture's slot, so the text starts at the same place on every sheet.
 const PIC_H: f32 = 104.0;
@@ -232,17 +233,17 @@ impl Menu {
     /// A thin scrollbar in the panel's right margin.
     fn sheet_scrollbar(&self, out: &mut Vec<Sprite>, s: &Sheet, p: Rect) {
         let track = (p.0 + p.2 - 7.0, s.top, 3.0, s.rows as f32 * LINE_H);
-        self.fill(out, track, LINE());
+        self.ui_fill(out, Slot::ScrollTrack, track, LINE());
         let total = s.lines.len() as f32;
         let th = (track.3 * s.rows as f32 / total).max(8.0);
         let ty = track.1 + (track.3 - th) * s.first as f32 / s.max_scroll() as f32;
-        self.fill(out, (track.0, ty, track.2, th), MD());
+        self.ui_fill(out, Slot::ScrollThumb, (track.0, ty, track.2, th), MD());
     }
 
     /// The sense section: a bar for each of sight, scent and hearing, as
     /// full as the animal is sensitive among all the animals listed.
     fn sense_bars(&self, out: &mut Vec<Sprite>, (x, y, w): (f32, f32, f32), s: &Senses) {
-        self.fill(out, (x, y, w, 1.0), LINE());
+        self.ui_rule(out, (x, y, w, 1.0), LINE());
         self.text(
             out,
             x,
@@ -263,7 +264,7 @@ impl Menu {
             let ry = y + 20.0 + i as f32 * BAR_ROW;
             self.text(out, x, ry, SMALL, MD(), sense.label());
             let track = (x + LABEL_W, ry + 2.0, w - LABEL_W, 9.0);
-            self.term_box(out, track, [0.0, 0.0, 0.0, 0.4], LINE());
+            self.ui_box(out, Slot::BarTrack, track, [0.0, 0.0, 0.0, 0.4], LINE());
             let level = ranges.level(sense, s);
             let fill = ((track.2 - 4.0) * level).max(3.0);
             self.fill(

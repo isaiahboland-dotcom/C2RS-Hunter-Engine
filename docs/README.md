@@ -15,6 +15,7 @@ repository.
 - [Nintendo 3DS](3DS.md): building, installing, controls and the memory budget.
 - [Android](../android-ver/README.md): the APK build, install and touch controls.
 - [Touch control themes](TOUCH-THEMES.md): restyling the on-screen touch buttons with a sprite sheet.
+- [DHC OS menu themes](UI-THEMES.md): replacing the menus' art and text colours.
 - [Wii U](WIIU.md): controls, the debug overlay and v-sync.
 - [Dynamic time](DYNAMIC_TIME.md): the day and night cycle.
 - [Sending games to consoles](LAN.md): the launcher's local network sharing, and its protocol.

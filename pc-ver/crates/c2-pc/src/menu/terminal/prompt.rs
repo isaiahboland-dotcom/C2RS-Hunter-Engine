@@ -82,6 +82,7 @@ impl Menu {
         focused: bool,
         danger: bool,
     ) {
+        use super::super::skin::{hot, Button};
         use super::draw::PX;
         use super::palette::*;
         let accent = if danger { RED() } else { HI() };
@@ -90,8 +91,16 @@ impl Menu {
             (false, true) => (PANEL(), RED(), RED()),
             (false, false) => (PANEL(), LINE(), MD()),
         };
-        self.term_box(out, r, fill, line);
-        if focused {
+        let kind = if danger {
+            Button::Primary
+        } else {
+            Button::Neutral
+        };
+        let slot = kind.slot(hot(focused));
+        let skinned = self.ui_has(slot);
+        let ink = if skinned && danger { WHITE() } else { ink };
+        self.ui_box(out, slot, r, fill, line);
+        if focused && !skinned {
             let inner = (r.0 + 3.0, r.1 + 3.0, r.2 - 6.0, r.3 - 6.0);
             self.term_box(out, inner, [0.0; 4], INV());
         }

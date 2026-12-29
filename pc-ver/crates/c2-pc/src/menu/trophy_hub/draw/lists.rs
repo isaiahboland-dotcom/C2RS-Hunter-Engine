@@ -2,6 +2,7 @@
 //! DHC OS).
 
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 impl Menu {
     pub(super) fn draw_rooms_grid(&self, out: &mut Vec<Sprite>, theme: &HubTheme) {
@@ -48,7 +49,8 @@ impl Menu {
                 } else {
                     theme.card_bg
                 };
-                self.hub_panel(out, theme, r, bg, false);
+                let slot = if hovered { Slot::CardHover } else { Slot::Card };
+                self.hub_skin(out, theme, slot, r, bg, false);
                 if is_active {
                     self.fill(out, (r.0 + 2.0, r.1 + 2.0, r.2 - 4.0, 3.0), theme.accent);
                 }
@@ -130,7 +132,8 @@ impl Menu {
                 } else {
                     theme.tab_idle
                 };
-                self.hub_panel(out, theme, r, bg, false);
+                let slot = if hovered { Slot::CardHover } else { Slot::Card };
+                self.hub_skin(out, theme, slot, r, bg, false);
                 let plus = "+";
                 let pw = self.text_width(36.0, plus);
                 self.text(
@@ -308,7 +311,7 @@ impl Menu {
     ) {
         let hr = (LIST_X, LIST_Y - 24.0, LIST_W, 20.0);
         self.fill(out, hr, theme.panel_bg);
-        self.fill(out, (hr.0, hr.1 + hr.3 - 1.0, hr.2, 1.0), theme.border_hi);
+        self.ui_rule(out, (hr.0, hr.1 + hr.3 - 1.0, hr.2, 1.0), theme.border_hi);
         let name_x = if with_slot {
             LIST_X + 114.0
         } else {
@@ -367,7 +370,12 @@ impl Menu {
         } else {
             theme.row_odd
         };
-        self.hub_panel(out, theme, r, bg, false);
+        let art = match (hovered, row.is_multiple_of(2)) {
+            (true, _) => Slot::RowHover,
+            (false, true) => Slot::Row,
+            (false, false) => Slot::RowAlt,
+        };
+        self.hub_skin(out, theme, art, r, bg, false);
         if hovered && !theme.is_dhc {
             self.fill(out, (r.0 + 1.0, r.1 + 1.0, 3.0, r.3 - 2.0), theme.accent);
         }
@@ -416,7 +424,7 @@ impl Menu {
 
         // Small framed dino menu picture.
         let thumb = (pic_x, r.1 + 4.0, 48.0, r.3 - 8.0);
-        self.hub_panel(out, theme, thumb, theme.bar_track, true);
+        self.hub_skin(out, theme, Slot::Panel, thumb, theme.bar_track, true);
         if let Some(id) = self.trophy_species_pic(t) {
             self.image(
                 out,
@@ -470,12 +478,20 @@ impl Menu {
         let track_y = LIST_UP_BTN.1 + LIST_UP_BTN.3 + 4.0;
         let track_h = (LIST_DOWN_BTN.1 - 4.0 - track_y).max(20.0);
         let track_r = (LIST_UP_BTN.0 + 8.0, track_y, 10.0, track_h);
-        self.hub_panel(out, theme, track_r, theme.bar_track, true);
+        self.hub_skin(
+            out,
+            theme,
+            Slot::ScrollTrack,
+            track_r,
+            theme.bar_track,
+            true,
+        );
         let frac = (LIST_VISIBLE_ROWS as f32 / total.max(1) as f32).clamp(0.12, 1.0);
         let thumb_h = track_h * frac;
         let thumb_y = track_y + (track_h - thumb_h) * (first as f32 / max_s as f32);
-        self.fill(
+        self.ui_fill(
             out,
+            Slot::ScrollThumb,
             (
                 track_r.0 + 2.0,
                 thumb_y + 1.0,

@@ -39,6 +39,7 @@ pub(super) fn row_text(name: &'static str) -> &'static str {
         "Disable tranq notice" => Key::SettingsDisableTranqNotice,
         "DHC OS terminal" => Key::DhcOsDhcOsTerminal,
         "DHC OS colour theme" => Key::DhcOsDhcOsColourTheme,
+        "DHC OS menu theme" => Key::DhcOsMenuTheme,
         "DHC OS 3D specimens" => Key::DhcOsDhcOs3dSpecimens,
         "DHC OS CRT effects" => Key::DhcOsDhcOsCrtEffects,
         "DHC OS sounds" => Key::DhcOsDhcOsSounds,

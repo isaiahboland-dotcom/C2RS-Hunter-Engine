@@ -9,11 +9,13 @@ use c2_core::dhc::prep::Stage;
 use c2_core::dhc::terminal::Terminal;
 use c2_core::dhc::Tab;
 
+use super::super::skin::Button;
 use super::draw::{PX, SMALL};
 use super::palette::*;
 use super::prep::PrepHit;
 use super::prep_draw::PrepGeom;
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 const HEAD: f32 = 30.0;
 const ROW_H: f32 = 32.0;
@@ -104,7 +106,7 @@ impl Menu {
             );
             let focus = k == h;
             if focus {
-                self.fill(out, r, LO());
+                self.ui_fill(out, Slot::RowFocus, r, LO());
             }
             let (text_c, price_c) = match (focus, allowed, afford) {
                 (true, _, _) => (INV(), INV()),
@@ -156,8 +158,9 @@ impl Menu {
             let hint = if self.ui.finger { &"" } else { hint };
             let r = pg.gear_chip(i);
             let hot = inside(self.cursor, r);
-            self.term_box(
+            self.ui_box(
                 out,
+                Button::Neutral.slot(super::super::skin::hot(hot)),
                 r,
                 if hot { PANEL() } else { BG() },
                 if hot { HI() } else { LINE() },

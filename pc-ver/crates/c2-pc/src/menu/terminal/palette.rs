@@ -9,10 +9,12 @@
 //! settings by [`set_theme`].
 #![allow(non_snake_case)]
 
+use std::cell::Cell;
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::RwLock;
 
-use c2_formats::dhc_theme::{self as slots, Theme};
+use c2_formats::dhc_theme::{self as slots, Group, Theme};
+use c2_formats::ui_theme::Palette;
 
 static CURRENT: AtomicU8 = AtomicU8::new(0);
 
@@ -27,10 +29,38 @@ pub(crate) fn set_overrides(t: Theme) {
     }
 }
 
+thread_local! {
+    /// The menu theme's `[palette]` and `[colors]`, while a menu is being
+    /// composed on this thread (`menu/skin.rs`). It wins over the recipe's.
+    static SKIN: Cell<Option<(Palette, Theme)>> = const { Cell::new(None) };
+}
+
+pub(crate) fn set_skin(skin: Option<(Palette, Theme)>) {
+    SKIN.with(|s| s.set(skin));
+}
+
+/// The menu theme's colour for slot `i` (`key`): its `[colors]`, else the
+/// `[palette]` ink the slot is drawn in.
+fn skin_of(i: usize, key: &str) -> Option<[u8; 3]> {
+    let (p, colors) = SKIN.with(Cell::get)?;
+    colors.get(i).or_else(|| match key {
+        "md" | "white" => p.text_primary,
+        "lo" => p.text_muted,
+        // A step dimmer than the captions, as it is in the built-in look.
+        "faint" => p
+            .text_muted
+            .map(|c| c.map(|v| (u16::from(v) * 2 / 3) as u8)),
+        "hi" | "blue" => p.text_heading,
+        "inv" => p.text_active,
+        "amber" | "orange" => p.text_warning,
+        _ => None,
+    })
+}
+
 /// Slot `key`'s override as a colour with `alpha`.
 fn override_of(key: &str, alpha: f32) -> Option<[f32; 4]> {
     let i = slots::find(key)?;
-    let [r, g, b] = OVERRIDES.read().ok()?.get(i)?;
+    let [r, g, b] = skin_of(i, key).or_else(|| OVERRIDES.read().ok()?.get(i))?;
     Some([
         f32::from(r) / 255.0,
         f32::from(g) / 255.0,
@@ -103,8 +133,27 @@ pub(crate) fn themed(base: [f32; 4]) -> [f32; 4] {
     [r, g, b, base[3]]
 }
 
-/// A base RGB colour in the chosen theme.
+/// The colour of slot `i` of the recipe's keys (a sprite's tint).
+pub(crate) fn by_index(i: usize) -> [f32; 4] {
+    let Some(s) = slots::SLOTS.get(i) else {
+        return [1.0; 4];
+    };
+    let base = s.default.map(|c| f32::from(c) / 255.0);
+    let base = [base[0], base[1], base[2], 1.0];
+    if s.group == Group::Base {
+        slot(s.key, base)
+    } else {
+        fixed(s.key, base)
+    }
+}
+
+/// A base RGB colour in the chosen theme (the models' pedestal and other
+/// holograms): in a menu theme's heading ink when it names one.
 pub(crate) fn themed_rgb(c: [f32; 3]) -> [f32; 3] {
+    if let Some(ink) = SKIN.with(Cell::get).and_then(|(p, _)| p.text_heading) {
+        let k = c[0].max(c[1]).max(c[2]);
+        return ink.map(|v| f32::from(v) / 255.0 * k);
+    }
     let [r, g, b, _] = themed([c[0], c[1], c[2], 1.0]);
     [r, g, b]
 }
@@ -236,6 +285,23 @@ mod tests {
     }
 
     /// The theme is a process-wide setting: one test sets and checks all.
+    #[test]
+    fn a_menu_theme_recolours_the_inks_only_while_it_is_set() {
+        let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
+        let plain = (MD(), FAINT(), RED());
+        let palette = Palette {
+            text_primary: Some([200, 180, 140]),
+            text_muted: Some([90, 60, 30]),
+            ..Palette::default()
+        };
+        set_skin(Some((palette, Default::default())));
+        assert_eq!(MD()[0], 200.0 / 255.0);
+        assert_eq!(FAINT()[0], 60.0 / 255.0);
+        assert_eq!(RED(), plain.2);
+        set_skin(None);
+        assert_eq!((MD(), FAINT(), RED()), plain);
+    }
+
     #[test]
     fn themes_keep_contrast_and_default_is_green() {
         let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());

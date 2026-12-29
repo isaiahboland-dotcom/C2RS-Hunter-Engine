@@ -4,9 +4,11 @@
 use c2_core::dhc::terminal::{MainItem, Screen as TScreen, Terminal};
 use c2_core::dhc::Tab;
 
+use super::super::skin::{hot, tab_slot, Button, Look};
 use super::geom::Geom;
 pub(super) use super::palette::*;
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 pub(super) const PX: f32 = 14.0;
 pub(super) const SMALL: f32 = 12.0;
@@ -107,14 +109,17 @@ impl Menu {
     /// A borderless panel: the Advanced DHC OS UI's panels sit on the
     /// terminal's background with no outline, so the stages read as one.
     pub(in crate::menu) fn term_panel(&self, out: &mut Vec<Sprite>, r: Rect) {
-        self.fill(out, r, PANEL());
+        self.ui_fill(out, Slot::PanelPlain, r, PANEL());
     }
 
     /// Marks a focused row already filled: a frame and a `>` at its left,
     /// so the focus is not told by colour alone.
     pub(super) fn term_mark(&self, out: &mut Vec<Sprite>, r: Rect, y: f32, px: f32) {
-        let inner = (r.0 + 1.0, r.1 + 1.0, r.2 - 2.0, r.3 - 2.0);
-        self.term_box(out, inner, [0.0; 4], INV());
+        // A skinned row draws its own frame.
+        if !self.ui_has(Slot::RowFocus) {
+            let inner = (r.0 + 1.0, r.1 + 1.0, r.2 - 2.0, r.3 - 2.0);
+            self.term_box(out, inner, [0.0; 4], INV());
+        }
         self.text(out, r.0 + 4.0, y, px, INV(), ">");
     }
 
@@ -281,11 +286,14 @@ impl Menu {
     /// The background and the top bar: the corporation, the hunter.
     pub(in crate::menu) fn term_frame(&self, out: &mut Vec<Sprite>) {
         let g = self.geom();
-        self.fill(out, self.cover(), BG());
+        self.ui_backdrop(out);
+        let win = self.window_rect();
+        let top = (win.0, win.1, win.2, 34.0 - win.1);
+        self.ui_sprite(out, Slot::TopBar, top, 1.0);
         // Over the Advanced UI's stages the compact Back button is at the
         // top left, and the stages' names take the rest of the line.
         if g.compact && self.prep_shown() {
-            self.fill(out, g.rule(34.0), LINE());
+            self.ui_rule(out, g.rule(34.0), LINE());
             return;
         }
         if !self.hub_tabs_cover_corp() {
@@ -325,7 +333,7 @@ impl Menu {
             // The trophy hub has nothing else on the line below, at the right.
             self.text(out, g.right() - w, 46.0, SMALL, LO(), &who);
         }
-        self.fill(out, g.rule(34.0), LINE());
+        self.ui_rule(out, g.rule(34.0), LINE());
     }
 
     /// The status bar (key hints left, `right` at the right), then the
@@ -351,7 +359,10 @@ impl Menu {
         // The Advanced UI's stages reach down to the normal bar.
         let bar = g.compact && !self.prep_shown();
         let y = if bar { g.status_y() } else { 568.0 };
-        self.fill(out, g.rule(y), LINE());
+        let win = self.window_rect();
+        let foot = (win.0, y, win.2, win.1 + win.3 - y);
+        self.ui_sprite(out, Slot::FooterBar, foot, 1.0);
+        self.ui_rule(out, g.rule(y), LINE());
         let w = self.text_width(SMALL, right);
         let hc = if !g.compact && inside(self.cursor, g.back()) {
             HI()
@@ -447,7 +458,7 @@ impl Menu {
             let label = format!("[{}] {}", i + 1, t.main_label(*item));
             let y = self.row_text_y(r, PX, 8.0);
             if i == t.main_row {
-                self.fill(out, r, MD());
+                self.ui_fill(out, Slot::RowFocus, r, MD());
                 self.term_mark(out, r, y, PX);
                 self.text(out, main_x, y, PX, INV(), &label);
             } else {
@@ -456,7 +467,7 @@ impl Menu {
         }
         // The hunter's file and the corporate rules in force.
         let panel = g.file_panel();
-        self.term_box(out, panel, PANEL(), LINE());
+        self.ui_box(out, Slot::Panel, panel, PANEL(), LINE());
         let mut lines: Vec<(String, [f32; 4])> = Vec::new();
         if let Some(p) = self.me() {
             let rank = [
@@ -572,7 +583,7 @@ impl Menu {
             let text = format!("[{}] {label}", i + 1);
             let y = self.row_text_y(r, PX, 8.0);
             if i == t.survival_row() {
-                self.fill(out, r, MD());
+                self.ui_fill(out, Slot::RowFocus, r, MD());
                 self.term_mark(out, r, y, PX);
                 self.text(out, g.main_x(), y, PX, INV(), &text);
             } else {
@@ -592,9 +603,10 @@ impl Menu {
             self.text(out, 60.0, 120.0 + i as f32 * 28.0, PX, MD(), l);
         }
         let bar = (200.0, 400.0, 400.0, 14.0);
-        self.term_box(out, bar, PANEL(), LINE());
-        self.fill(
+        self.ui_box(out, Slot::BarTrack, bar, PANEL(), LINE());
+        self.ui_fill(
             out,
+            Slot::BarFill,
             (bar.0 + 2.0, bar.1 + 2.0, bar.2 - 4.0, bar.3 - 4.0),
             HI(),
         );
@@ -609,9 +621,10 @@ impl Menu {
             self.text(out, 60.0, 120.0 + i as f32 * 28.0, PX, MD(), l);
         }
         let bar = (200.0, 400.0, 400.0, 14.0);
-        self.term_box(out, bar, PANEL(), LINE());
-        self.fill(
+        self.ui_box(out, Slot::BarTrack, bar, PANEL(), LINE());
+        self.ui_fill(
             out,
+            Slot::BarFill,
             (bar.0 + 2.0, bar.1 + 2.0, (bar.2 - 4.0) * p, bar.3 - 4.0),
             HI(),
         );
@@ -626,8 +639,9 @@ impl Menu {
             let label = format!("{} {}", i + 1, tab.title());
             let on = *tab == t.tab;
             let hover = inside(self.cursor, r);
-            self.term_box(
+            self.ui_box(
                 out,
+                tab_slot(on, hover),
                 r,
                 if on { MD() } else { PANEL() },
                 if hover { HI() } else { LINE() },
@@ -647,7 +661,7 @@ impl Menu {
             );
         }
         // The list: [x] name ... price, or why it can't be picked.
-        self.term_box(out, list_r, PANEL(), LINE());
+        self.ui_box(out, Slot::Panel, list_r, PANEL(), LINE());
         let list = t.cat.list(t.tab);
         // What the area hides takes no row.
         let shown = t.listed(t.tab);
@@ -679,7 +693,7 @@ impl Menu {
                 (MD(), it.price.to_string())
             };
             let (text_c, right_c) = if Some(i) == focus {
-                self.fill(out, r, LO());
+                self.ui_fill(out, Slot::RowFocus, r, LO());
                 (INV(), INV())
             } else {
                 (text_c, if allowed && !afford { RED() } else { text_c })
@@ -722,7 +736,7 @@ impl Menu {
     fn draw_term_detail(&self, out: &mut Vec<Sprite>, v: &TermView, focus: Option<usize>) {
         let t = &v.term;
         let detail = self.geom().detail();
-        self.term_box(out, detail, PANEL(), LINE());
+        self.ui_box(out, Slot::Panel, detail, PANEL(), LINE());
         let ti = t.tab.index();
         let Some((focus, &ci)) = focus.and_then(|f| Some((f, v.map[ti].get(f)?))) else {
             return;
@@ -757,7 +771,7 @@ impl Menu {
         let (budget, meter) = (g.budget(), g.meter());
         let (time_r, tranq_r, observer_r, deploy_r) =
             (g.time(), g.tranq(), g.observer(), g.deploy());
-        self.term_box(out, budget, PANEL(), LINE());
+        self.ui_box(out, Slot::Panel, budget, PANEL(), LINE());
         let (score, spent, left) = (t.score, t.spent(), t.remaining());
         let line = c2_core::text::trf(
             c2_core::text::Key::DhcOsAccountPermitsBalance,
@@ -766,7 +780,7 @@ impl Menu {
         let c = if left < 0 { RED() } else { MD() };
         self.term_text(out, g.l + 12.0, 486.0, PX, c, &line, g.w - 24.0);
         // The budget meter: the share of the account spent.
-        self.term_box(out, meter, [0.0, 0.0, 0.0, 0.4], LINE());
+        self.ui_box(out, Slot::BarTrack, meter, [0.0, 0.0, 0.0, 0.4], LINE());
         let share = if score > 0 {
             (spent as f32 / score as f32).clamp(0.0, 1.0)
         } else if spent > 0 {
@@ -781,16 +795,25 @@ impl Menu {
         } else {
             MD()
         };
-        self.fill(
-            out,
-            (
-                meter.0 + 2.0,
-                meter.1 + 2.0,
-                (meter.2 - 4.0) * share,
-                meter.3 - 4.0,
-            ),
-            c,
-        );
+        let fill = if left < 0 || share > 0.85 {
+            Slot::BarFillFull
+        } else {
+            Slot::BarFill
+        };
+        // Nothing spent: no sliver of the sprite's ends.
+        if share > 0.0 {
+            self.ui_fill(
+                out,
+                fill,
+                (
+                    meter.0 + 2.0,
+                    meter.1 + 2.0,
+                    (meter.2 - 4.0) * share,
+                    meter.3 - 4.0,
+                ),
+                c,
+            );
+        }
         let k = t.earnings();
         let earn = if (k - 1.0).abs() < 1e-4 {
             c2_core::text::tr(c2_core::text::Key::DhcOsEarningsX100).to_string()
@@ -860,7 +883,16 @@ impl Menu {
             (true, false) => (MD(), HI(), INV()),
             (false, _) => (PANEL(), LINE(), FAINT()),
         };
-        self.term_box(out, deploy_r, fill, line);
+        let look = if ready { hot(hover) } else { Look::Disabled };
+        let slot = Button::Primary.slot(look);
+        // On a skinned red button the label is written as the other red
+        // buttons' are.
+        let tc = if ready && self.ui_has(slot) {
+            WHITE()
+        } else {
+            tc
+        };
+        self.ui_box(out, slot, deploy_r, fill, line);
         let label = self.key_label(c2_core::text::tr(c2_core::text::Key::DhcOsFDeploy));
         let x = deploy_r.0 + (deploy_r.2 - self.text_width(PX, label)) / 2.0;
         self.text(out, x, deploy_r.1 + 20.0, PX, tc, label);

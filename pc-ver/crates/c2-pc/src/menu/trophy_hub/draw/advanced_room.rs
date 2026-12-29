@@ -5,6 +5,7 @@ use c2_core::trophy_collection::TrophyRoom;
 
 use super::super::super::terminal::palette::DINO;
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 impl Menu {
     /// The room's name, `status` and how full it is.
@@ -106,7 +107,13 @@ impl Menu {
                 theme.row_odd
             };
             let line = if lit { theme.accent } else { theme.border_lo };
-            self.term_box(out, rr, bg, line);
+            let slot = match (lit, hovered, row.is_multiple_of(2)) {
+                (true, ..) => Slot::RowFocus,
+                (_, true, _) => Slot::RowHover,
+                (_, _, true) => Slot::Row,
+                _ => Slot::RowAlt,
+            };
+            self.ui_box(out, slot, rr, bg, line);
             let (name, ..) = self.trophy_meta(&trophy);
             let (name_col, score_col) = if lit || hovered {
                 (theme.inv_txt, theme.inv_txt)

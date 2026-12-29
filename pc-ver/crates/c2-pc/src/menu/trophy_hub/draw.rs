@@ -12,10 +12,12 @@ mod advanced_room;
 mod lists;
 mod modals;
 
+use super::super::skin::{hot, tab_slot, Button};
 use super::super::terminal::palette;
 use super::label_text::hub_label;
 use super::previews::PreviewState;
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 // Classic Carnivores charcoal / olive-slate palette.
 const CLASSIC_SCRIM: [f32; 4] = [0.03, 0.04, 0.03, 0.88];
@@ -247,7 +249,7 @@ impl Menu {
                 HubTab::Archive => self.draw_advanced_archive_carousel(out, &theme),
             }
         } else {
-            self.hub_panel(out, &theme, WELL_RECT, theme.well_bg, true);
+            self.hub_skin(out, &theme, Slot::Panel, WELL_RECT, theme.well_bg, true);
             match self.trophy_hub.tab {
                 HubTab::Rooms => {
                     if let Some(edit) = self.trophy_hub.room_edit {
@@ -287,7 +289,7 @@ impl Menu {
             // An answer refused is said over the box's shade.
             if let Some((why, true)) = &self.trophy_hub.notice {
                 let strip = self.hub_status_strip();
-                self.hub_panel(out, &theme, strip, theme.panel_bg, true);
+                self.hub_skin(out, &theme, Slot::Modal, strip, theme.panel_bg, true);
                 self.text(
                     out,
                     strip.0 + 14.0,
@@ -302,7 +304,7 @@ impl Menu {
 
     /// In place of the lists: the collection can't be read, and why.
     fn draw_closed(&self, out: &mut Vec<Sprite>, theme: &HubTheme, why: &str) {
-        self.hub_panel(out, theme, WELL_RECT, theme.well_bg, true);
+        self.hub_skin(out, theme, Slot::Panel, WELL_RECT, theme.well_bg, true);
         let (x, mut y) = (WELL_RECT.0 + 22.0, WELL_RECT.1 + 32.0);
         let width = WELL_RECT.2 - 44.0;
         let mut line = String::new();
@@ -354,6 +356,21 @@ impl Menu {
         self.fill(out, (r.0 + r.2 - 1.0, r.1, 1.0, r.3), br);
     }
 
+    /// [`Menu::hub_panel`], or the theme's `slot` in the terminal's look.
+    pub(super) fn hub_skin(
+        &self,
+        out: &mut Vec<Sprite>,
+        theme: &HubTheme,
+        slot: Slot,
+        r: Rect,
+        bg: [f32; 4],
+        sunken: bool,
+    ) {
+        if !(theme.is_dhc && self.ui_sprite(out, slot, r, 1.0)) {
+            self.hub_panel(out, theme, r, bg, sunken);
+        }
+    }
+
     pub(super) fn hub_tab(
         &self,
         out: &mut Vec<Sprite>,
@@ -370,7 +387,7 @@ impl Menu {
         } else {
             theme.tab_idle
         };
-        self.hub_panel(out, theme, r, bg, !active);
+        self.hub_skin(out, theme, tab_slot(active, hovered), r, bg, !active);
         if active && !theme.is_dhc {
             self.fill(out, (r.0 + 1.0, r.1 + 1.0, r.2 - 2.0, 2.0), theme.accent);
         }
@@ -414,7 +431,16 @@ impl Menu {
         } else {
             theme.btn_bg
         };
-        self.hub_panel(out, theme, r, bg, false);
+        // A scroll button is its arrow alone when the theme draws one.
+        if theme.is_dhc && matches!(label, "^" | "v") && self.ui_arrow(out, label, r) {
+            return;
+        }
+        let kind = match (danger, active) {
+            (true, _) => Button::Primary,
+            (false, true) => Button::Secondary,
+            (false, false) => Button::Neutral,
+        };
+        self.hub_skin(out, theme, kind.slot(hot(hovered)), r, bg, false);
         let col = if danger {
             if hovered {
                 theme.hover_txt

@@ -102,6 +102,7 @@ pub(super) fn option_help(name: &str) -> &'static str {
         "DHC OS colour theme" => {
             c2_core::text::tr(c2_core::text::Key::DhcOsTheTerminalSColourGreenOrangeR)
         }
+        "DHC OS menu theme" => c2_core::text::tr(c2_core::text::Key::DhcOsMenuThemeHelp),
         "DHC OS 3D specimens" => {
             c2_core::text::tr(c2_core::text::Key::DhcOsFieldGuideFilesShowATurning3d)
         }
@@ -240,7 +241,8 @@ mod tests {
                 Opt::Slider(n, _)
                 | Opt::Toggle(n, _, _)
                 | Opt::PcSlider(n, _)
-                | Opt::PcToggle(n, _) => n,
+                | Opt::PcToggle(n, _)
+                | Opt::MenuTheme(n) => n,
                 Opt::Header(_) | Opt::ClearTrophies | Opt::GetFromPc | Opt::Benchmark(_) => {
                     continue
                 }

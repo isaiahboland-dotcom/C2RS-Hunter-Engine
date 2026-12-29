@@ -1,6 +1,8 @@
 //! Drawing for the multiplayer join, host and lobby tabs, and their button and field widgets.
 
+use super::super::skin::{hot, Button};
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 impl Menu {
     pub(super) fn draw_mp_join(&self, out: &mut Vec<Sprite>) {
@@ -24,8 +26,9 @@ impl Menu {
             let r = (60.0, 160.0 + i as f32 * 34.0, 680.0, 30.0);
             let selected = self.mp.selected_lan == Some(i) || inside(self.cursor, r);
             if dhc {
-                self.term_box(
+                self.ui_box(
                     out,
+                    if selected { Slot::RowFocus } else { Slot::Row },
                     r,
                     if selected {
                         palette::MD()
@@ -231,7 +234,8 @@ impl Menu {
 
         let roster = self.lobby_roster();
         if dhc {
-            self.term_box(out, MP_ROSTER_RECT, palette::BG(), palette::LINE());
+            let at = MP_ROSTER_RECT;
+            self.ui_box(out, Slot::Panel, at, palette::BG(), palette::LINE());
         } else {
             self.fill(out, MP_ROSTER_RECT, [0.04, 0.06, 0.04, 0.85]);
         }
@@ -268,22 +272,14 @@ impl Menu {
             } else {
                 [0.35, 0.38, 0.34, 0.7]
             };
-            self.text(
-                out,
-                MP_ROSTER_UP_BTN.0 + 4.0,
-                MP_ROSTER_UP_BTN.1 + 4.0,
-                12.0,
-                up_col,
-                "^",
-            );
-            self.text(
-                out,
-                MP_ROSTER_DOWN_BTN.0 + 4.0,
-                MP_ROSTER_DOWN_BTN.1 + 4.0,
-                12.0,
-                dn_col,
-                "v",
-            );
+            if !self.ui_arrow(out, "^", MP_ROSTER_UP_BTN) {
+                let (x, y) = (MP_ROSTER_UP_BTN.0 + 4.0, MP_ROSTER_UP_BTN.1 + 4.0);
+                self.text(out, x, y, 12.0, up_col, "^");
+            }
+            if !self.ui_arrow(out, "v", MP_ROSTER_DOWN_BTN) {
+                let (x, y) = (MP_ROSTER_DOWN_BTN.0 + 4.0, MP_ROSTER_DOWN_BTN.1 + 4.0);
+                self.text(out, x, y, 12.0, dn_col, "v");
+            }
         }
         let sep_rect = (
             MP_ROSTER_RECT.0 + 8.0,
@@ -291,7 +287,7 @@ impl Menu {
             MP_ROSTER_RECT.2 - 16.0,
             1.0,
         );
-        self.fill(
+        self.ui_rule(
             out,
             sep_rect,
             if dhc {
@@ -344,8 +340,9 @@ impl Menu {
             let total = roster.len().max(1) as f32;
             let thumb_h = (track_h * (MP_ROSTER_VISIBLE_ROWS as f32 / total)).clamp(18.0, track_h);
             let thumb_y = track_y + (track_h - thumb_h) * (first as f32 / max_scroll as f32);
-            self.fill(
+            self.ui_fill(
                 out,
+                Slot::ScrollTrack,
                 (track_x, track_y, 3.0, track_h),
                 if dhc {
                     palette::LINE()
@@ -353,8 +350,9 @@ impl Menu {
                     [0.12, 0.16, 0.12, 0.7]
                 },
             );
-            self.fill(
+            self.ui_fill(
                 out,
+                Slot::ScrollThumb,
                 (track_x, thumb_y, 3.0, thumb_h),
                 if dhc { palette::HI() } else { HOVER },
             );
@@ -362,7 +360,8 @@ impl Menu {
 
         let chat_box = (284.0, 152.0, 456.0, 260.0);
         if dhc {
-            self.term_box(out, chat_box, palette::BG(), palette::LINE());
+            let c = (palette::BG(), palette::LINE());
+            self.ui_box(out, Slot::Panel, chat_box, c.0, c.1);
         } else {
             self.fill(out, chat_box, [0.04, 0.06, 0.04, 0.85]);
         }
@@ -411,7 +410,12 @@ impl Menu {
             } else {
                 (palette::BG(), palette::LINE(), palette::MD())
             };
-            self.term_box(out, r, bg, line);
+            let kind = if active {
+                Button::Secondary
+            } else {
+                Button::Neutral
+            };
+            self.ui_box(out, kind.slot(hot(hovered)), r, bg, line);
             col
         } else {
             let bg = if active {
@@ -451,8 +455,13 @@ impl Menu {
             label,
         );
         if dhc {
-            self.term_box(
+            self.ui_box(
                 out,
+                if focused {
+                    Slot::FieldFocus
+                } else {
+                    Slot::Field
+                },
                 r,
                 if focused {
                     palette::LINE()

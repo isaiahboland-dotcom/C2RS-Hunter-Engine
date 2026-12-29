@@ -7,6 +7,7 @@ use c2_core::dhc::terminal::MissionRow;
 use c2_core::dhc::Tab;
 use c2_core::text::{tr, trf, Key};
 
+use super::super::skin::{hot, Button};
 use super::brief::{BriefGeom, BriefText};
 use super::draw::{PX, SMALL};
 use super::geom::COMPACT_TEXT;
@@ -14,6 +15,7 @@ use super::missions::status;
 use super::palette::*;
 use super::previews::State;
 use super::*;
+use c2_formats::ui_theme::Slot;
 
 /// The exit points' blue, as the hunt's own map draws them.
 const EXIT: [f32; 4] = [0.25, 0.65, 1.0, 1.0];
@@ -71,7 +73,20 @@ impl Menu {
         let advanced = self.advanced_ui();
         let text = self.brief_text(&b, &bg);
         self.brief_title(out, &b, &bg, &row);
-        for r in [bg.show, bg.guns, bg.map, bg.rules] {
+        let rules = if advanced {
+            Slot::PanelPlain
+        } else {
+            Slot::Panel
+        };
+        for (r, slot) in [
+            (bg.show, Slot::SpecimenCard),
+            (bg.guns, Slot::WeaponCard),
+            (bg.map, Slot::MinimapCard),
+            (bg.rules, rules),
+        ] {
+            if self.ui_sprite(out, slot, r, 1.0) {
+                continue;
+            }
             if advanced {
                 self.term_panel(out, r);
             } else {
@@ -141,8 +156,14 @@ impl Menu {
         if b.shows.len() > 1 {
             let head = format!("{}/{}", at + 1, b.shows.len());
             line(out, p.1 + 6.0, SMALL, LO(), &head);
-            for (r, s) in [(bg.prev, "<"), (bg.next, ">")] {
+            for (r, s, idle, lit) in [
+                (bg.prev, "<", Slot::ArrowLeft, Slot::ArrowLeftHover),
+                (bg.next, ">", Slot::ArrowRight, Slot::ArrowRightHover),
+            ] {
                 let on = inside(self.cursor, r);
+                if self.ui_fitted(out, if on { lit } else { idle }, r, 1.0) {
+                    continue;
+                }
                 self.term_box(out, r, PANEL(), if on { HI() } else { LINE() });
                 let c = if on { HI() } else { MD() };
                 let tx = r.0 + (r.2 - self.text_width(PX, s)) / 2.0;
@@ -239,7 +260,7 @@ impl Menu {
         }
         let r = bg.more(p, self.ui.compact);
         let on = inside(self.cursor, r);
-        self.fill(out, (r.0 + 1.0, r.1, r.2 - 2.0, 1.0), LINE());
+        self.ui_rule(out, (r.0 + 1.0, r.1, r.2 - 2.0, 1.0), LINE());
         let s = trf(Key::MissionsBriefMore, &[&(page + 1), &n]);
         let x = r.0 + (r.2 - self.text_width(SMALL, &s)) / 2.0;
         let y = r.1 + (r.3 - self.text_size(SMALL)) / 2.0;
@@ -322,7 +343,8 @@ impl Menu {
     /// with a refusal between them.
     fn brief_buttons(&self, out: &mut Vec<Sprite>, v: &TermView, bg: &BriefGeom, row: &MissionRow) {
         let on = inside(self.cursor, bg.back);
-        self.term_box(out, bg.back, PANEL(), if on { HI() } else { LINE() });
+        let slot = Button::Neutral.slot(hot(on));
+        self.ui_box(out, slot, bg.back, PANEL(), if on { HI() } else { LINE() });
         let (back_key, start_key) = if self.pad_used {
             ("(B)", "(A)")
         } else {

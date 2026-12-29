@@ -300,6 +300,7 @@ impl Menu {
             beeper: None,
             crt: None,
             crt_frame: Default::default(),
+            skins: Default::default(),
             settings_only: false,
             open_from_pc: false,
             bench_armed: None,

@@ -373,7 +373,7 @@ impl Menu {
         // carousel sideways, the equipment up from below, the survey
         // down from above as the last one goes up.
         self.term_panel(out, pg.carousel);
-        self.fill(out, pg.info, BG());
+        self.ui_under(out, pg.info);
         self.term_panel(out, pg.info);
         for (stage, d) in prep.shown() {
             // One goes before the other comes: each is only there for
@@ -640,6 +640,9 @@ impl Menu {
             tag.0,
         );
         for (r, label) in [(pg.prev(), "<"), (pg.next(), ">")] {
+            if self.ui_arrow(out, label, r) {
+                continue;
+            }
             let c = if inside(self.cursor, r) { HI() } else { MD() };
             self.text(
                 out,
@@ -689,7 +692,7 @@ impl Menu {
     /// before each dinosaur and gun takes it out of the hunt.
     fn prep_record(&self, out: &mut Vec<Sprite>, v: &TermView, r: Rect) {
         let t = &v.term;
-        self.fill(out, r, BG());
+        self.ui_under(out, r);
         self.term_panel(out, r);
         let (x, w) = (r.0 + 10.0, r.2 - 20.0);
         let head = if self.ui.finger {
@@ -706,7 +709,7 @@ impl Menu {
                         self.term_text(out, x, line.y, SMALL, *c, name, w);
                     }
                 }
-                Line::Rule => self.fill(out, (x, line.y, w, 1.0), LINE()),
+                Line::Rule => self.ui_rule(out, (x, line.y, w, 1.0), LINE()),
                 Line::Head(h) => self.text(out, x, line.y, SMALL, LO(), h),
                 Line::Pending => self.text(
                     out,

@@ -21,6 +21,7 @@ mod compact;
 mod hunt;
 mod missions;
 mod pad;
+mod skin;
 mod touch;
 mod trophies;
 

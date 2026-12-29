@@ -300,7 +300,7 @@ impl Menu {
                 *v = pc_slider_step(name, *v, dir);
                 focus
             }
-            target @ Target::Row(Opt::Toggle(..) | Opt::PcToggle(..)) => {
+            target @ Target::Row(Opt::Toggle(..) | Opt::PcToggle(..) | Opt::MenuTheme(_)) => {
                 self.term_option_activate(target);
                 focus
             }
@@ -324,6 +324,9 @@ impl Menu {
                 let v = f(&mut self.pc);
                 *v = toggle_next(name, *v);
                 self.offer_animals();
+            }
+            Target::Row(Opt::MenuTheme(_)) => {
+                self.pc.ui_theme = crate::menu::skin::next(self.pc.ui_theme);
             }
             Target::Row(Opt::ClearTrophies) => {
                 if self.unlocked_trophies() > 0 {

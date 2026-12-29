@@ -72,6 +72,7 @@ pub(super) fn hidden_in_hunt(o: &Opt) -> bool {
         ),
         // The benchmark is a run of its own, never started over a hunt.
         Opt::ClearTrophies | Opt::GetFromPc | Opt::Benchmark(_) => true,
+        Opt::MenuTheme(_) => true,
         Opt::Header(n) => *n == super::options::BENCHMARK,
         Opt::Toggle(..) => false,
     }
@@ -100,6 +101,7 @@ pub(super) fn shown_in(opts: &[Opt], pc: &PcSettings, classic: bool, in_hunt: bo
                     && !(is_rt_covered_row(n) && crate::rt::hides_covered_rows(pc))
             }
             Opt::Toggle(n, ..) => !(is_rt_covered_row(n) && crate::rt::hides_covered_rows(pc)),
+            Opt::MenuTheme(_) => !classic,
             Opt::GetFromPc => cfg!(target_os = "android"),
             _ => true,
         })
@@ -463,6 +465,7 @@ mod tests {
             HARDCORE_SURVIVAL,
             DHC_TERMINAL,
             ADVANCED_DHC_UI,
+            DHC_MENU_THEME,
             "clear trophies",
             "Remember last hunt",
             "Classic texture filter",
@@ -521,6 +524,7 @@ mod tests {
             | Opt::Toggle(n, _, _)
             | Opt::PcSlider(n, _)
             | Opt::PcToggle(n, _)
+            | Opt::MenuTheme(n)
             | Opt::Header(n) => n,
             Opt::ClearTrophies => "clear trophies",
             Opt::GetFromPc => "get from pc",

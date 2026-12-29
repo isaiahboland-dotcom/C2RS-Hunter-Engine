@@ -1317,6 +1317,9 @@ impl Menu {
                         *v = toggle_next(name, *v);
                         self.offer_animals();
                     }
+                    KitRow::Opt(Opt::MenuTheme(_)) => {
+                        self.pc.ui_theme = super::skin::next(self.pc.ui_theme);
+                    }
                     KitRow::Opt(Opt::GetFromPc) => {
                         self.store_me();
                         self.pc.store();
@@ -1374,6 +1377,7 @@ impl Menu {
         }
         for (r, _) in rows {
             match *r {
+                KitRow::Opt(Opt::MenuTheme(_)) => self.pc.ui_theme = pc_default.ui_theme,
                 KitRow::Opt(Opt::PcSlider(_, f) | Opt::PcToggle(_, f)) => {
                     *f(&mut self.pc) = *f(&mut pc_default);
                 }
@@ -1522,6 +1526,11 @@ impl Menu {
                 KitRow::Opt(Opt::PcToggle(n, f)) => {
                     label(out, row_text(n));
                     value(out, toggle_word(n, *f(&mut pc)), PALE);
+                }
+                KitRow::Opt(Opt::MenuTheme(n)) => {
+                    label(out, row_text(n));
+                    let v = super::options::theme_word(pc.ui_theme.as_str());
+                    value(out, v, PALE);
                 }
                 KitRow::Opt(Opt::Header(n)) => label(out, row_text(n)),
                 KitRow::Opt(Opt::GetFromPc) => label(

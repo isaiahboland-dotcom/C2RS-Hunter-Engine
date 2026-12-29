@@ -60,6 +60,8 @@ pub mod tga;
 pub mod three_df;
 #[cfg(feature = "touch-theme")]
 pub mod touch_theme;
+#[cfg(feature = "ui-theme")]
+pub mod ui_theme;
 pub mod wav;
 pub mod weather_zone;
 pub mod world;

@@ -6,6 +6,7 @@
 //! fixed layout in place of the keys. How it is operated is
 //! `options_input.rs`.
 
+use super::super::skin::tab_slot;
 use super::draw::{PX, SMALL};
 use super::help;
 use super::option_rows::{self, Item, Placed};
@@ -13,6 +14,7 @@ use super::options_input::{slider_track, Target};
 use super::palette::*;
 use super::*;
 use crate::menu::option_text::row_text;
+use c2_formats::ui_theme::Slot;
 
 /// The tab keys, from `1`.
 const TAB_KEYS: [KeyCode; 5] = [
@@ -104,8 +106,9 @@ impl Menu {
             };
             let on = i == self.term_opt_tab;
             let hover = inside(self.cursor, r);
-            self.term_box(
+            self.ui_box(
                 out,
+                tab_slot(on, hover),
                 r,
                 if on { MD() } else { PANEL() },
                 if hover { HI() } else { LINE() },
@@ -114,7 +117,7 @@ impl Menu {
             let y = self.row_text_y(r, PX, 6.0);
             self.text(out, x, y, PX, if on { INV() } else { MD() }, &label);
         }
-        self.term_box(out, g.opt_panel(), PANEL(), LINE());
+        self.ui_box(out, Slot::Panel, g.opt_panel(), PANEL(), LINE());
     }
 
     /// The options screen: the shown tab's rows, the focused one marked,
@@ -163,8 +166,8 @@ impl Menu {
             self.draw_binding(out, control_label(&self.pc, a));
         }
         if let Some(remove) = self.ui.clear_confirm {
-            self.fill(out, self.cover(), [0.0, 0.0, 0.0, 0.75]);
-            self.fill(out, self.geom().prompt_panel(), INV());
+            self.ui_scrim(out, self.cover(), 0.75);
+            self.ui_fill(out, Slot::Modal, self.geom().prompt_panel(), INV());
             let n = self.unlocked_trophies();
             let lines = [
                 c2_core::text::tr(c2_core::text::Key::SettingsRemoveUnlockedTrophies2).to_string(),
@@ -189,7 +192,7 @@ impl Menu {
     /// alone.
     pub(in crate::menu) fn term_focus_row(&self, out: &mut Vec<Sprite>, r: Rect) {
         let outer = (r.0 - 16.0, r.1, r.2 + 20.0, r.3);
-        self.term_box(out, outer, alpha(LO(), 0.35), HI());
+        self.ui_box(out, Slot::FocusFrame, outer, alpha(LO(), 0.35), HI());
         let y = r.1 + (r.3 - self.text_size(SMALL)) / 2.0 - 1.0;
         self.text(out, r.0 - 12.0, y, SMALL, HI(), ">");
     }
@@ -213,9 +216,13 @@ impl Menu {
         let track = slider_track(self.geom(), r);
         let (x0, w) = (track.0, track.2);
         let h = self.sized(10.0, 20.0);
-        self.term_box(out, (x0, r.1 + y + 1.0, w, h), [0.0, 0.0, 0.0, 0.4], LINE());
+        let track = (x0, r.1 + y + 1.0, w, h);
+        self.ui_box(out, Slot::BarTrack, track, [0.0, 0.0, 0.0, 0.4], LINE());
         let filled = (w - 4.0) * v.clamp(0, 255) as f32 / 255.0;
-        self.fill(out, (x0 + 2.0, r.1 + y + 3.0, filled, h - 4.0), MD());
+        let fill = (x0 + 2.0, r.1 + y + 3.0, filled, h - 4.0);
+        if filled > 0.0 {
+            self.ui_fill(out, Slot::BarFill, fill, MD());
+        }
     }
 
     /// One option row: its label, and its value or slider at the right
@@ -261,6 +268,13 @@ impl Menu {
             Opt::PcToggle(name, f) => {
                 label(out, row_text(name));
                 value(out, toggle_word(name, *f(&mut self.pc.clone())));
+            }
+            Opt::MenuTheme(name) => {
+                label(out, row_text(name));
+                value(
+                    out,
+                    crate::menu::options::theme_word(self.pc.ui_theme.as_str()),
+                );
             }
             Opt::ClearTrophies => label(
                 out,
@@ -318,9 +332,9 @@ impl Menu {
 
     /// "Press a key", over the options.
     fn draw_binding(&self, out: &mut Vec<Sprite>, action: &str) {
-        self.fill(out, self.cover(), [0.0, 0.0, 0.0, 0.75]);
+        self.ui_scrim(out, self.cover(), 0.75);
         let p = BIND_PANEL;
-        self.term_box(out, p, INV(), HI());
+        self.ui_box(out, Slot::Modal, p, INV(), HI());
         let pad = self.pc.pad_controls != 0;
         for (line, dy, c) in [
             (
