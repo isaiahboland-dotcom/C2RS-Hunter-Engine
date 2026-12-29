@@ -173,3 +173,127 @@ fn the_original_menus_missions_have_the_plain_briefing() {
         from_the_original_menu,
     );
 }
+
+/// Each dinosaur the open briefing cycles through, as "1/3 NAME LABEL".
+fn cycle(r: &mut Rig) -> Vec<(String, String)> {
+    let count = r.m.briefing().expect("open").shows.len();
+    (0..count)
+        .map(|_| {
+            let b = r.m.briefing().unwrap();
+            let s = &b.shows[r.term().brief_show()];
+            let (name, role) = (s.name.clone(), s.role.label());
+            assert!(r.shows(&name.to_uppercase()), "{name}: {:?}", r.text());
+            r.key(KeyCode::ArrowRight);
+            (name, role)
+        })
+        .collect()
+}
+
+/// The made-up game with models, so its animals can come unpicked.
+fn with_models(root: &Path, lines: &str, secret_dinos: i32) -> Rig {
+    let mut r = list(root, true, &[]);
+    let huntdat = root.join("game/HUNTDAT");
+    let characters: String = (0..ANIMALS)
+        .map(|i| {
+            let file = format!("a{i:02}.car");
+            std::fs::write(huntdat.join(&file), []).unwrap();
+            let ai = 10 + i;
+            format!("{{\n name = 'Animal {i:02}'\n file = '{file}'\n ai = {ai}\n price = 1\n}}\n")
+        })
+        .collect();
+    std::fs::write(
+        huntdat.join("_RES.TXT"),
+        format!("weapons {{\n}}\ncharacters {{\n{characters}}}\nprices {{\n area = 0\n}}\n"),
+    )
+    .unwrap();
+    let world = c2_formats::world::World::parse(
+        format!("area area1\nspawn s 300 300\nextraction x 700 700\nmission e1\n{lines}")
+            .as_bytes(),
+    );
+    r.m.pc.secret_dinos = secret_dinos;
+    let t = &mut r.m.term.as_mut().unwrap().term;
+    t.offer_missions(
+        c2_core::dhc::missions::Missions::from_world(&world),
+        c2_core::dhc::missions::State::default(),
+    );
+    r.key(KeyCode::Enter);
+    assert_eq!(r.term().screen, TScreen::Briefing);
+    r
+}
+
+const TARGET: &str = "animal Animal 01\nweapon Pistol\nkill 2 Animal 01\n";
+
+fn everything_in_the_hunt(root: &Path) {
+    let mut r = with_models(root, TARGET, 1);
+    assert!(r.shows("1/7"), "{:?}", r.text());
+    r.key(KeyCode::ArrowRight);
+    r.snapshot("briefing-unlicensed");
+    r.key(KeyCode::ArrowLeft);
+    let all = cycle(&mut r);
+    // An original game draws from its first seven species.
+    let names: Vec<&str> = all.iter().map(|a| a.0.as_str()).collect();
+    assert_eq!(
+        names,
+        [
+            "Animal 01",
+            "Animal 00",
+            "Animal 02",
+            "Animal 03",
+            "Animal 04",
+            "Animal 05",
+            "Animal 06"
+        ]
+    );
+    assert_eq!(all[0].1, "TARGET x2");
+    assert!(all[1..].iter().all(|a| a.1 == "UNLICENSED"), "{all:?}");
+    // "Secret dinosaurs" at none: the hunt brings only the targets.
+    let mut r = with_models(root, TARGET, 0);
+    assert_eq!(cycle(&mut r).len(), 1);
+    assert!(!r.text().iter().any(|l| l == "1/1"), "{:?}", r.text());
+    // Hidden ones are not counted, the target is shown all the same.
+    let hide = "brief_hide Animal 01\nbrief_hide Animal 03\n";
+    let mut r = with_models(root, &format!("{TARGET}{hide}"), 1);
+    assert!(r.shows("1/6") && !cycle(&mut r).iter().any(|a| a.0 == "Animal 03"));
+}
+
+#[test]
+fn the_showcase_has_every_animal_the_hunt_may_bring() {
+    in_child(
+        concat!(
+            module_path!(),
+            "::the_showcase_has_every_animal_the_hunt_may_bring"
+        ),
+        everything_in_the_hunt,
+    );
+}
+
+fn nothing_to_show(root: &Path) {
+    for advanced in [0, 1] {
+        let lines = "kind extract\nanimal Animal 01\nweapon Pistol\nbrief_hide_all on\n";
+        let mut r = with_models(root, lines, 1);
+        r.m.pc.dhc_advanced = advanced;
+        r.frame();
+        assert!(r.m.briefing().unwrap().shows.is_empty());
+        assert!(r.shows("NOT REVEALED"), "{:?}", r.text());
+        assert!(!r
+            .text()
+            .iter()
+            .any(|l| l.contains("ANIMAL 0") || l == "0/0"));
+        r.snapshot(&format!("briefing-hidden-{advanced}"));
+        r.key(KeyCode::ArrowRight);
+        r.key(KeyCode::ArrowLeft);
+        r.key(KeyCode::Enter);
+        assert!(r.m.launch.is_some(), "it still starts");
+    }
+}
+
+#[test]
+fn a_briefing_that_hides_every_dinosaur_says_so() {
+    in_child(
+        concat!(
+            module_path!(),
+            "::a_briefing_that_hides_every_dinosaur_says_so"
+        ),
+        nothing_to_show,
+    );
+}

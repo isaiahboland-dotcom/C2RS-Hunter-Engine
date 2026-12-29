@@ -411,6 +411,7 @@ impl Menu {
         if let Some(o) = t.take_outcome() {
             self.terminal_outcome(o);
         }
+        self.find_brief_extra();
         // Back from the Missions screen opened from the original menu.
         if self.missions_from_classic
             && self

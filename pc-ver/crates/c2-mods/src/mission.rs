@@ -108,6 +108,12 @@ pub struct Mission {
     pub ambients: Option<bool>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub weapon_limits: Vec<kind::WeaponLimit>,
+    /// The briefing shows no dinosaur but the ones the kills ask for.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub hide_all_dinos: bool,
+    /// Dinosaurs the briefing does not show, unless the kills ask for them.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub hidden_dinos: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub zone: Option<kind::Zone>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -126,6 +132,14 @@ impl Mission {
     /// Whether this mission uses a key that needs schema 4.
     pub fn uses_kinds(&self) -> bool {
         kind::uses_kinds(self)
+    }
+
+    /// Whether the player must know animal `name` to win, so the briefing
+    /// always shows it ([`fmt::must_know`]).
+    pub fn must_know(&self, name: &str) -> bool {
+        let trophy = matches!(Kind::parse(&self.kind), None | Some(Kind::Trophy));
+        let kills = self.kills.iter().filter(|k| trophy && k.count > 0);
+        fmt::must_know(kills.map(|k| k.name.as_str()), &self.animals, name)
     }
 }
 
@@ -335,6 +349,7 @@ pub(crate) fn to_format(
             roster: conv.roster,
             ambients: conv.ambients,
             weapon_limits: conv.weapon_limits,
+            hidden: conv.hidden,
         });
     }
     // A requirement on a mission that was left out can never be met.

@@ -5,7 +5,9 @@
 use c2_formats::bits::Bits;
 
 use super::{times, Menu, Pick};
-use crate::rules::Role;
+use crate::budget::Plan;
+use crate::hunt::Setup;
+use crate::rules::{HuntRules, Role};
 
 /// What the plan gives the picks, and what the console has (KiB: linear,
 /// then main memory, each used and in all).
@@ -59,26 +61,7 @@ impl Menu {
             }
         }
         let i = &self.info;
-        let setup = self.setup();
-        let rules = self.rules.hunt_with(
-            &setup.area,
-            times()[self.time].0,
-            setup.targets,
-            &setup.roamers,
-        );
-        // "Random ambients" draws its four species when the hunt loads:
-        // the first four stand in for them here.
-        let ambients = setup.random_ambients.then(|| {
-            (0..rules.roles.len())
-                .filter(|&c| rules.roles[c] == Role::Ambient)
-                .take(4)
-                .collect()
-        });
-        let inst = crate::instance_rules::get();
-        // The hunt's seed is drawn when it loads: what fits does not depend
-        // on it, the counts here are for the skins in file order.
-        let dens = self.save.options.dens;
-        let plan = setup.plan(i, &rules, &inst, dens, ambients, None);
+        let (_, rules, plan) = self.hunt_plan();
         // The pick to drop, as the menu lists it.
         let drop = plan.drop.and_then(|c| {
             self.dinos.iter().position(|d| match d.0 {
@@ -100,6 +83,31 @@ impl Menu {
         };
         self.mem.set(Some((key, m)));
         m
+    }
+
+    /// The hunt the picks set up, its rules and its memory plan.
+    pub(super) fn hunt_plan(&self) -> (Setup, HuntRules, Plan) {
+        let setup = self.setup();
+        let rules = self.rules.hunt_with(
+            &setup.area,
+            times()[self.time].0,
+            setup.targets,
+            &setup.roamers,
+        );
+        // "Random ambients" draws its four species when the hunt loads:
+        // the first four stand in for them here.
+        let ambients = setup.random_ambients.then(|| {
+            (0..rules.roles.len())
+                .filter(|&c| rules.roles[c] == Role::Ambient)
+                .take(4)
+                .collect()
+        });
+        let inst = crate::instance_rules::get();
+        // The hunt's seed is drawn when it loads: what fits does not depend
+        // on it, the counts here are for the skins in file order.
+        let dens = self.save.options.dens;
+        let plan = setup.plan(&self.info, &rules, &inst, dens, ambients, None);
+        (setup, rules, plan)
     }
 
     /// The top screen's line for a hunt that fits: the plan, or for a

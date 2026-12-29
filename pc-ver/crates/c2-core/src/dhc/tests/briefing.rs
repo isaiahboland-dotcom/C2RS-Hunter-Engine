@@ -38,7 +38,7 @@ fn facts(k: usize) -> GunFacts {
 }
 
 fn brief(lines: &str, half: bool) -> Briefing {
-    Briefing::new(&missions(lines), 0, &cat(), half, &facts).expect("playable")
+    Briefing::new(&missions(lines), 0, &cat(), &[], half, &facts).expect("playable")
 }
 
 fn names(b: &Briefing) -> Vec<&str> {
@@ -51,7 +51,8 @@ fn the_showcase_leads_with_the_boss_then_targets_then_placed() {
         "mission m\nanimal Moa\nanimal Rex\nanimal Raptor\nweapon Rifle\nkill 2 Rex\ndino 5 6 Raptor\ndino 7 8 Rex\n",
         false,
     );
-    assert_eq!(names(&b), ["Rex", "Raptor"]);
+    assert_eq!(names(&b), ["Rex", "Raptor", "Moa"]);
+    assert_eq!(b.shows[2].role, Role::default());
     assert!(b.shows[0].role.placed && b.shows[0].role.kills == 2);
     assert_eq!(b.shows[0].role.label(), "TARGET x2 / PLACED");
     let b = brief(
@@ -73,6 +74,70 @@ fn a_mission_that_names_no_dinosaur_shows_its_animals() {
         false,
     );
     assert!(b.shows.iter().all(|s| s.role.any));
+}
+
+fn extra(name: &str, own: &str) -> Extra {
+    Extra {
+        name: name.into(),
+        own: own.into(),
+    }
+}
+
+fn shown(lines: &str, extra: &[Extra]) -> Vec<(String, String)> {
+    shows(&missions(lines), 0, &cat(), extra)
+        .into_iter()
+        .map(|s| (s.name, s.role.label()))
+        .collect()
+}
+
+#[test]
+fn the_hunts_other_animals_are_shown_as_unlicensed() {
+    let m = "mission m\nanimal Rex\nweapon Rifle\nkill 1 Rex\n";
+    let more = [
+        extra("Rex", "Rex (M)"),
+        extra("Kraken", "Kraken"),
+        extra("Moa", "Moa"),
+    ];
+    let pair = |n: &str, l: &str| (n.to_string(), l.to_string());
+    assert_eq!(
+        shown(m, &more),
+        [
+            pair("Rex", "TARGET x1"),
+            pair("Moa", "UNLICENSED"),
+            pair("Kraken", "UNLICENSED"),
+        ]
+    );
+}
+
+#[test]
+fn a_roster_keeps_its_animals_out_of_the_showcase_too() {
+    let m = "mission m\nkind extract\nanimal Rex\nanimal Moa\nanimal Raptor\nweapon Rifle\n\
+             dino 5 6 Raptor\nroster blacklist Moa\nroster blacklist Raptor\n";
+    let names: Vec<String> = shown(m, &[]).into_iter().map(|s| s.0).collect();
+    assert_eq!(names, ["Raptor", "Rex"], "a placed one stays");
+}
+
+#[test]
+fn hidden_dinosaurs_are_left_out_but_never_the_ones_to_kill() {
+    let base = "mission m\nanimal Rex\nanimal Moa\nanimal Raptor\nweapon Rifle\n";
+    let more = [extra("Titan", "Titan (blue)"), extra("Kraken", "Kraken")];
+    let names = |lines: &str| -> Vec<String> {
+        let all = shown(&format!("{base}{lines}"), &more);
+        all.into_iter().map(|s| s.0).collect()
+    };
+    let some = "kill 1 Rex\nbrief_hide rex\nbrief_hide Moa\nbrief_hide Titan (blue)\n";
+    assert_eq!(names(some), ["Rex", "Raptor", "Kraken"]);
+    assert_eq!(names("kill 1 Rex\nbrief_hide_all on\n"), ["Rex"]);
+    // Each animal that counts for "any of them" is one to know.
+    assert_eq!(
+        names("kill 2\nbrief_hide_all on\n"),
+        ["Rex", "Moa", "Raptor"]
+    );
+    // Nothing to kill: nothing is left, and the briefing still opens.
+    assert!(names("brief_hide_all on\n").is_empty());
+    assert!(brief(&format!("{base}brief_hide_all on\n"), false)
+        .shows
+        .is_empty());
 }
 
 #[test]
@@ -122,7 +187,9 @@ fn rounds_are_the_missions_or_the_guns_own_load() {
     // Split or not, the rounds are the whole load.
     assert_eq!(rounds("tranq off Shotgun\n", true), [Some(8), Some(5)]);
     assert_eq!(rounds("ammo 6 Shotgun\n", true), [Some(6), Some(5)]);
-    let unknown = Briefing::new(&missions(GUNS), 0, &cat(), false, &|_| GunFacts::default());
+    let unknown = Briefing::new(&missions(GUNS), 0, &cat(), &[], false, &|_| {
+        GunFacts::default()
+    });
     assert_eq!(unknown.unwrap().guns[0].ammo(), "Full load");
 }
 
@@ -182,6 +249,13 @@ fn the_terminal_browses_the_showcase_and_pages_and_goes_back() {
     assert_eq!(t.brief_show(), 2);
     t.act(Action::Right);
     assert_eq!(t.brief_show(), 0);
+    // The hunt's other animals, once the platform tells them.
+    assert_eq!(t.brief_wants_extra(), Some(0));
+    t.set_brief_extra(vec![extra("Kraken", "Kraken")]);
+    assert_eq!(t.brief_wants_extra(), None);
+    assert_eq!(t.briefing(false, &facts).unwrap().shows.len(), 4);
+    t.act(Action::Left);
+    assert_eq!(t.brief_show(), 3);
     t.act(Action::Focus(1));
     t.act(Action::Focus(9));
     assert_eq!(t.brief_show(), 1);
@@ -199,8 +273,10 @@ fn the_terminal_browses_the_showcase_and_pages_and_goes_back() {
     use crate::dhc::beep::Beep;
     assert_eq!(t.act_beep(Action::Back), Some(Beep::Back));
     assert_eq!(t.screen, Screen::Missions);
+    assert_eq!(t.brief_wants_extra(), None);
     // A mission opened again starts on its first dinosaur.
     t.act(Action::Confirm);
+    assert_eq!(t.brief_wants_extra(), Some(0));
     assert_eq!(t.brief_show(), 0);
 }
 
@@ -210,6 +286,6 @@ fn an_unknown_mission_has_no_briefing() {
         list: vec![],
         ..Missions::default()
     };
-    assert!(Briefing::new(&m, 0, &cat(), false, &facts).is_none());
-    assert!(shows(&m, 3, &cat()).is_empty());
+    assert!(Briefing::new(&m, 0, &cat(), &[], false, &facts).is_none());
+    assert!(shows(&m, 3, &cat(), &[]).is_empty());
 }

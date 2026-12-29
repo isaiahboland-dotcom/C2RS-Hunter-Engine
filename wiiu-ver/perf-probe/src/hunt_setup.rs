@@ -7,6 +7,7 @@ use alloc::{format, string::String, vec::Vec};
 use c2_core::{
     area::Area,
     dino::{self, Character, Herd, Species},
+    game::mission::strays::{characters, Ground, Stray},
     game::{Hunt, HuntOptions, MissionPlan, SurvivalKind, SurvivalOptions, WeaponInfo, Weapons},
     load,
     player::Player,
@@ -530,6 +531,118 @@ pub fn load(
     load_mission(install, choice, room, seed, None)
 }
 
+/// The models `s` loads in the end: with its picks the animals that come
+/// unpicked, while the model slots last.
+fn settled(install: &Install, choice: &HuntChoice, area_file: &str, s: Selection) -> Selection {
+    let Selection {
+        targets,
+        roamers,
+        rules,
+        carried,
+        mut keep,
+        wants_muzzle,
+    } = s;
+    let hunting = !choice.trophy() && choice.mode == MODE_HUNT;
+    // Roaming add-ons not picked whose tables put them on this map come
+    // too (after the picks, before ambient animals, if there's room).
+    let natives: Vec<usize> = match &rules.tables {
+        Some(t) if hunting => (0..rules.roles.len())
+            .filter(|&i| {
+                rules.roles[i] == Role::Roamer && t.characters.get(i).is_some_and(|c| c.spawns())
+            })
+            .collect(),
+        _ => Vec::new(),
+    };
+    let mut budget = MODEL_SLOTS - carried.len() - usize::from(wants_muzzle);
+    for (i, r) in rules.roles.iter().enumerate() {
+        if keep[i] && (*r != Role::Ambient || picked_past_menu(&roamers, i)) {
+            budget = budget.saturating_sub(1);
+        }
+    }
+    // The instance's secret animals for this area (`_RULES.TXT`), before
+    // roamers and ambient animals, while model slots last.
+    if hunting {
+        let names: Vec<String> = rules
+            .res
+            .characters
+            .iter()
+            .map(|d| c2_core::dino::DinoInfo::from_def(d).name)
+            .collect();
+        for s in install.inst.secrets_on(area_file) {
+            let Some(i) = c2_core::game::index_named(names.iter().map(String::as_str), &s.name)
+            else {
+                continue;
+            };
+            if !keep[i] && budget > 0 {
+                keep[i] = true;
+                budget -= 1;
+            }
+        }
+    }
+    for &i in &natives {
+        if budget > 0 {
+            keep[i] = true;
+            budget -= 1;
+        }
+    }
+    for (i, r) in rules.roles.iter().enumerate() {
+        if keep[i] && *r == Role::Ambient && !picked_past_menu(&roamers, i) {
+            if budget == 0 {
+                keep[i] = false;
+            } else {
+                budget -= 1;
+            }
+        }
+    }
+    Selection {
+        targets,
+        roamers,
+        rules,
+        carried,
+        keep,
+        wants_muzzle,
+    }
+}
+
+/// The animals the mission `plan` started with `choice` may bring besides
+/// its own, for its briefing: of the models [`load_mission`] loads.
+pub fn strays(install: &Install, choice: &HuntChoice, plan: &MissionPlan) -> Vec<Stray> {
+    let Ok(choice) = &effective(install, choice) else {
+        return Vec::new();
+    };
+    let Some(area) = install.areas.get(choice.area as usize) else {
+        return Vec::new();
+    };
+    let selection = select(install, choice, &area.file, &[]);
+    let Selection {
+        targets,
+        rules,
+        keep,
+        ..
+    } = settled(install, choice, &area.file, selection);
+    let loaded = |i: usize| keep.get(i).copied().unwrap_or(false);
+    let mut species = characters(&rules.res, loaded);
+    if let Some(t) = &rules.tables {
+        c2_core::mee::tune(&mut species, t);
+    }
+    if let Some(reg) = load::species_registry(&install.vfs).and_then(Result::ok) {
+        let area = c2_formats::mee::area_of(&area.file);
+        c2_core::dino::registry::apply(&mut species, &reg, area);
+        c2_core::dino::registry::keep_loaded(&mut species, loaded);
+    }
+    Ground {
+        species,
+        tables: rules.tables.as_ref(),
+        targets,
+        unpicked: true,
+        rules: &install.inst,
+        stem: &area.file,
+        eco: None,
+        placed: &[],
+    }
+    .strays(plan)
+}
+
 /// [`load`], playing the mission `plan` if there is one: the hunter starts
 /// at one of its entries and the hunt runs it (`Hunt::start_mission`).
 pub fn load_mission(
@@ -588,61 +701,10 @@ pub fn load_mission(
         roamers,
         rules,
         carried,
-        mut keep,
+        keep,
         wants_muzzle,
-    } = selection;
-    // Roaming add-ons not picked whose tables put them on this map come
-    // too (after the picks, before ambient animals, if there's room).
-    let natives: Vec<usize> = match &rules.tables {
-        Some(t) if !trophy && choice.mode == MODE_HUNT => (0..rules.roles.len())
-            .filter(|&i| {
-                rules.roles[i] == Role::Roamer && t.characters.get(i).is_some_and(|c| c.spawns())
-            })
-            .collect(),
-        _ => Vec::new(),
-    };
-    let mut budget = MODEL_SLOTS - carried.len() - usize::from(wants_muzzle);
-    for (i, r) in rules.roles.iter().enumerate() {
-        if keep[i] && (*r != Role::Ambient || picked_past_menu(&roamers, i)) {
-            budget = budget.saturating_sub(1);
-        }
-    }
-    // The instance's secret animals for this area (`_RULES.TXT`), before
-    // roamers and ambient animals, while model slots last.
+    } = settled(install, choice, &area_file, selection);
     let hunting = !trophy && choice.mode == MODE_HUNT;
-    if hunting {
-        let names: Vec<String> = rules
-            .res
-            .characters
-            .iter()
-            .map(|d| c2_core::dino::DinoInfo::from_def(d).name)
-            .collect();
-        for s in install.inst.secrets_on(&area_file) {
-            let Some(i) = c2_core::game::index_named(names.iter().map(String::as_str), &s.name)
-            else {
-                continue;
-            };
-            if !keep[i] && budget > 0 {
-                keep[i] = true;
-                budget -= 1;
-            }
-        }
-    }
-    for &i in &natives {
-        if budget > 0 {
-            keep[i] = true;
-            budget -= 1;
-        }
-    }
-    for (i, r) in rules.roles.iter().enumerate() {
-        if keep[i] && *r == Role::Ambient && !picked_past_menu(&roamers, i) {
-            if budget == 0 {
-                keep[i] = false;
-            } else {
-                budget -= 1;
-            }
-        }
-    }
     if !trophy
         && !rules
             .roles

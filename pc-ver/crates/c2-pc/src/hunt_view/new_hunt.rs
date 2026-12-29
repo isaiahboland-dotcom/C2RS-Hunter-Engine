@@ -214,7 +214,7 @@ fn place_herd(
     }
     // The spawn ecosystem (`_WORLD.TXT`), before anything is placed.
     if !setup.trophy() && setup.survival.is_none() {
-        herd.eco = ecosystem(setup, &herd.species, area.time);
+        herd.eco = ecosystem(&setup.map, &herd.species, area.time);
     }
     if setup.trophy() {
         herd.place_trophies(area, room, rng);
@@ -234,18 +234,18 @@ fn place_herd(
 }
 
 /// The instance's spawn ecosystem for the hunt's map (`None`: it has none).
-fn ecosystem(
-    setup: &HuntSetup,
+pub(super) fn ecosystem(
+    map: &Path,
     species: &[c2_core::dino::Species],
     time: c2_core::area::TimeOfDay,
 ) -> Option<c2_core::dino::eco::State> {
-    let huntdat = setup.map.parent().and_then(|p| p.parent())?;
+    let huntdat = map.parent().and_then(|p| p.parent())?;
     let bytes = find_file(
         huntdat,
         c2_formats::world::PATH.trim_start_matches("HUNTDAT/"),
     )
     .and_then(|p| std::fs::read(p).ok())?;
-    let stem = setup.map.file_stem()?.to_string_lossy();
+    let stem = map.file_stem()?.to_string_lossy();
     let world = c2_formats::world::World::parse(&bytes);
     let eco = c2_core::dino::eco::State::load(&world, &stem, species, time)?;
     tracing::info!(area = %stem, "spawn ecosystem on");

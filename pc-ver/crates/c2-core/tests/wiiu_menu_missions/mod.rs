@@ -494,3 +494,87 @@ fn the_briefing_reads_its_map_once() {
     m.input(A);
     assert!(!(0..60).any(|_| m.tick()));
 }
+
+/// A Modder's Edition game: the menu's Rex, a Dodo that roams in, and small
+/// wildlife, each with a model.
+fn roaming_game(mission: &str, rules: &str) -> Menu {
+    let spawns = "spawninfo {\n spawngroup = 0\n spawnratio = 1\n }\n";
+    let character = |name: &str, ai: i32, slot: Option<i32>| {
+        let slot = slot.map_or(String::new(), |n| format!(" menuSlot = {n}\n"));
+        format!("{{\n name = '{name}'\n file = '{name}.car'\n ai = {ai}\n{slot} {spawns}}}\n")
+    };
+    let characters = [
+        character("Hunter", 0, None),
+        character("Rex", 18, Some(0)),
+        character("Dodo", 12, None),
+        character("Gull", 3, None),
+    ]
+    .concat();
+    let mut mem = c2_vfs::MemBackend::new();
+    mem.insert(
+        "HUNTDAT/_RES.TXT",
+        format!(
+            "spawntable {{\nspawngroup {{\n spawnmin = 1\n spawnmax = 2\n}}\n}}\n\
+             weapons {{\n{{\n name = 'Rifle'\n}}\n}}\ncharacters {{\n{characters}}}\n"
+        )
+        .into_bytes(),
+    );
+    mem.insert(
+        "HUNTDAT/_WORLD.TXT",
+        format!("area area1\nmission e1\nanimal Rex\nweapon Rifle\nkill 1 Rex\n{mission}")
+            .into_bytes(),
+    );
+    mem.insert("HUNTDAT/_RULES.TXT", rules.as_bytes().to_vec());
+    let mut vfs = c2_vfs::Vfs::new();
+    vfs.push("game", Box::new(mem));
+    let info = install::Info {
+        areas: vec!["AREA1".into()],
+        ..Default::default()
+    };
+    let mut m = Menu::new(font());
+    m.set_install(install::Install::open(vfs, info).expect("rules"));
+    m.open_title();
+    m.input(B);
+    page(&mut m);
+    m.input(A);
+    assert_eq!(term(&m).screen, Screen::Briefing);
+    m
+}
+
+fn shown(m: &Menu) -> Vec<(String, String)> {
+    let b = term(m)
+        .briefing(false, &|_| Default::default())
+        .expect("open");
+    let shows = b.shows.into_iter();
+    shows.map(|s| (s.name, s.role.label())).collect()
+}
+
+#[test]
+fn the_briefing_shows_what_the_hunt_loads_besides_its_targets() {
+    let pair = |n: &str, l: &str| (n.to_string(), l.to_string());
+    let mut m = roaming_game("", "");
+    let both = [pair("Rex", "TARGET x1"), pair("Dodo", "UNLICENSED")];
+    assert_eq!(shown(&m), both);
+    m.input(RIGHT);
+    assert_eq!(term(&m).brief_show(), 1);
+    super::shot(&m, "briefing-unlicensed");
+    // An animal the instance keeps off the menu still comes, and shows.
+    assert_eq!(shown(&roaming_game("", "hide Dodo\n")), both);
+    // The mission hides it; its target it cannot.
+    let hidden = roaming_game("brief_hide Dodo\nbrief_hide Rex\n", "");
+    assert_eq!(shown(&hidden), both[..1]);
+    // The roster keeps it out of the hunt.
+    let only = roaming_game("roster whitelist Rex\n", "");
+    assert_eq!(shown(&only), both[..1]);
+}
+
+#[test]
+fn a_briefing_that_hides_every_dinosaur_still_draws_and_starts() {
+    let mut m = roaming_game("kind extract\nbrief_hide_all on\n", "");
+    assert!(shown(&m).is_empty());
+    super::shot(&m, "briefing-hidden");
+    m.input(RIGHT);
+    m.input(LEFT);
+    m.input(A);
+    assert_eq!(m.action, Action::Hunt);
+}

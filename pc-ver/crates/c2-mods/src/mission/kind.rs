@@ -14,6 +14,8 @@
 //! ambients = false
 //! weapon_limits = [{ name = "Shotgun", ammo = 10, tranq = false }]
 //! dinos = [{ at = [140, 90], species = "Tyrannosaurus Rex" }]
+//! hidden_dinos = ["Moa"]         # not shown in the briefing
+//! hide_all_dinos = false         # true: none is, but the ones to kill
 //!
 //! [settings.world.missions.horde]
 //! wave_every = 30                # seconds (default 30)
@@ -228,6 +230,7 @@ pub struct Converted {
     pub roster: Option<fmt::RosterFilter>,
     pub ambients: Option<bool>,
     pub weapon_limits: Vec<fmt::WeaponLimit>,
+    pub hidden: fmt::Hidden,
 }
 
 /// Whether `m` uses any key that only the kinds bring (schema 4).
@@ -237,6 +240,8 @@ pub fn uses_kinds(m: &Mission) -> bool {
         || !m.dinos.is_empty()
         || m.ambients.is_some()
         || !m.weapon_limits.is_empty()
+        || m.hide_all_dinos
+        || !m.hidden_dinos.is_empty()
         || m.zone.is_some()
         || m.roster.is_some()
         || m.trophy.is_some()
@@ -313,6 +318,10 @@ pub fn convert(m: &Mission) -> Option<Converted> {
                 tranq: w.tranq,
             })
             .collect(),
+        hidden: fmt::Hidden {
+            all: m.hide_all_dinos,
+            species: super::clean(&m.hidden_dinos),
+        },
     })
 }
 
@@ -918,6 +927,17 @@ fn check_shared(
         }
         for n in r.whitelist.iter().chain(r.blacklist.iter()) {
             species_ok(n, key.clone(), warn);
+        }
+    }
+    for n in m.hidden_dinos.iter().filter(|n| !n.trim().is_empty()) {
+        let key = format!("{at}.hidden_dinos");
+        if m.must_know(n) {
+            warn(
+                key,
+                format!("{n:?} is needed to win, so the briefing shows it all the same"),
+            );
+        } else if names.is_some_and(|g| !g.animals.iter().any(|a| same(a, n))) {
+            warn(key, format!("the game has no animal named {n:?}"));
         }
     }
     if let Some(b) = kind_boss(m, kind) {

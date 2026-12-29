@@ -644,3 +644,33 @@ fn an_unknown_ambient_is_not_flagged_while_ambients_is_set() {
     let w = kill_warnings("ambients = false\n", None);
     assert!(w.is_empty(), "no facts, no claim: {w:?}");
 }
+
+#[test]
+fn hidden_dinosaurs_reach_the_file_and_need_schema_4() {
+    let w = world(
+        "[[settings.world.missions]]\nid = \"m\"\narea = \"Vengar\"\nanimals = [\"Moa\", \"Rex\"]\n\
+         weapons = [\"Shotgun\"]\nentries = [\"beach\"]\nexits = [\"pad\"]\n\
+         hidden_dinos = [\"Moa\", \" moa\", \"Rex\"]\nkills = [{ name = \"Rex\", count = 1 }]\n",
+    );
+    let m = &w.missions[0];
+    assert!(m.uses_kinds());
+    assert!(m.must_know("rex") && !m.must_know("Moa"));
+    let hidden = crate::mission::kind::convert(m).unwrap().hidden;
+    assert!(!hidden.all);
+    assert_eq!(hidden.species, ["Moa", "Rex"]);
+    let mut found = Vec::new();
+    crate::mission::check(&w, None, &mut |key, text| {
+        found.push(format!("{key}: {text}"))
+    });
+    let about: Vec<_> = found
+        .iter()
+        .filter(|f| f.contains("hidden_dinos"))
+        .collect();
+    assert_eq!(about.len(), 1, "{found:?}");
+    assert!(about[0].contains("Rex"));
+    let all = Mission {
+        hide_all_dinos: true,
+        ..Mission::default()
+    };
+    assert!(all.uses_kinds());
+}

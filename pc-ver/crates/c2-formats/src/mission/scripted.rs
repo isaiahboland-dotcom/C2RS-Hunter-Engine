@@ -1,6 +1,7 @@
 //! The settings every kind of mission may have: a pinned player start, a
 //! mission-owned extraction zone, scripted dinosaurs, the wildlife roster,
-//! the ambient animals, and ammunition and tranquilizers per weapon.
+//! the ambient animals, ammunition and tranquilizers per weapon, and the
+//! dinosaurs its briefing hides.
 //!
 //! ```text
 //! mission rex-hunt
@@ -12,6 +13,8 @@
 //! ambients off                  ; overrides the roster for ambient animals
 //! ammo 10 Shotgun               ; rounds the weapon starts with
 //! tranq off Shotgun             ; whether it may fire tranquilizers
+//! brief_hide Moa                ; a dinosaur the briefing does not show
+//! brief_hide_all on             ; it shows only what the kills ask for
 //! ```
 //!
 //! None of these lines changes a mission that has none of them.
@@ -65,6 +68,14 @@ pub struct WeaponLimit {
     pub name: String,
     pub ammo: Option<u32>,
     pub tranq: Option<bool>,
+}
+
+/// The dinosaurs a mission's briefing does not show. The ones its kills ask
+/// for are shown all the same ([`Mission::hides`]).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Hidden {
+    pub all: bool,
+    pub species: Vec<String>,
 }
 
 impl Mission {
@@ -142,6 +153,13 @@ impl Mission {
                     self.weapon_limit(name).tranq = Some(on);
                 }
             }
+            "brief_hide_all" => self.hidden.all = flag(rest).unwrap_or(self.hidden.all),
+            "brief_hide" => {
+                let name = rest.trim();
+                if !name.is_empty() {
+                    self.hidden.species.push(name.into());
+                }
+            }
             _ => return false,
         }
         true
@@ -206,6 +224,12 @@ impl Mission {
                     w.name
                 ));
             }
+        }
+        if self.hidden.all {
+            s.push_str("brief_hide_all on\n");
+        }
+        for n in &self.hidden.species {
+            s.push_str(&format!("brief_hide {n}\n"));
         }
     }
 }

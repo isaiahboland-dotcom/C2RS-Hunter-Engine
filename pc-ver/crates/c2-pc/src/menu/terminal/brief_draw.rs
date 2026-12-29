@@ -107,10 +107,10 @@ impl Menu {
     /// sprites, `scene.rs`) or its picture, its name and why it is here.
     fn brief_dinosaur(&self, out: &mut Vec<Sprite>, v: &TermView, b: &Briefing, bg: &BriefGeom) {
         let at = v.term.brief_show();
-        let Some(show) = b.shows.get(at) else { return };
-        let ci = show
-            .item
-            .and_then(|k| v.map[Tab::Targets.index()].get(k).copied());
+        let Some(show) = b.shows.get(at) else {
+            return self.brief_nothing(out, v, bg);
+        };
+        let ci = self.brief_item(v, show);
         let pic = ci.and_then(|ci| self.columns[Tab::Targets.index()].pics.get(ci).copied());
         let (r, p) = (bg.model, bg.show);
         let clip = (p.0, p.0 + p.2);
@@ -150,6 +150,19 @@ impl Menu {
                 self.text(out, tx, ty, PX, c, s);
             }
         }
+    }
+
+    /// No dinosaur to show, as the mission hides them all: the empty stand
+    /// (the advanced look), and a line that says so.
+    fn brief_nothing(&self, out: &mut Vec<Sprite>, v: &TermView, bg: &BriefGeom) {
+        let p = bg.show;
+        if self.advanced_ui() {
+            self.prep_stand(out, bg.model, (p.0, p.0 + p.2), 1.0, 1.0, v.term.clock());
+        }
+        let s = tr(Key::MissionsBriefNoneShown);
+        let w = self.text_width(PX, s).min(p.2 - 16.0);
+        let y = p.1 + p.3 - self.sized(46.0, 58.0);
+        self.term_text(out, p.0 + (p.2 - w) / 2.0, y, PX, LO(), s, p.2 - 16.0);
     }
 
     /// The guns: their pictures (the advanced look), then each one's name,

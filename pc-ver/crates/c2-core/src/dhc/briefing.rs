@@ -12,7 +12,7 @@ use c2_formats::mission::{HordeFinish, MissionKind, TrophyFinish};
 
 use super::missions::Missions;
 use super::{Catalog, Tab};
-use crate::game::mission::MissionZone;
+use crate::game::mission::{roster_allows, MissionZone};
 use crate::game::mission_hud::{clock, kind_label};
 use crate::game::MissionPlan;
 use crate::text::{tr, trf, Key};
@@ -44,6 +44,16 @@ pub enum Tranq {
     Half,
 }
 
+/// An animal the hunt may bring that the mission does not list, as the
+/// platform found it ([`crate::game::mission::strays`]).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Extra {
+    /// The name the platform's hunt menu has for it, else its own.
+    pub name: String,
+    /// Its character's name, which the mission may hide it by.
+    pub own: String,
+}
+
 /// Why a dinosaur is in the showcase (a species can be there for more than
 /// one reason).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -57,6 +67,9 @@ pub struct Role {
     pub placed: bool,
     /// It comes with the waves.
     pub waves: bool,
+    /// The hunter has no licence for it: the mission does not make it a
+    /// target.
+    pub unlicensed: bool,
 }
 
 /// A dinosaur the briefing can showcase.
@@ -85,7 +98,8 @@ pub struct Briefing {
     /// The kind's label (none for a trophy mission).
     pub kind: Option<&'static str>,
     pub hard: bool,
-    /// Never empty for a mission the catalog can play.
+    /// Every dinosaur the hunt may bring but background wildlife and the
+    /// ones the mission hides; empty when it hides all of them.
     pub shows: Vec<Show>,
     pub guns: Vec<Gun>,
     /// Where the hunter may start, cells (empty: the map's own start).
@@ -118,6 +132,9 @@ impl Role {
         if self.waves {
             parts.push(tr(Key::MissionsBriefWaves).into());
         }
+        if self.unlicensed {
+            parts.push(tr(Key::MissionsBriefUnlicensed).into());
+        }
         if parts.is_empty() {
             parts.push(tr(Key::MissionsBriefWildlife).into());
         }
@@ -144,25 +161,32 @@ impl Gun {
 }
 
 /// The dinosaurs mission `i` can showcase, each species once: the boss, the
-/// ones it asks for, the placed ones, then the waves'. With none of those,
-/// the mission's animals.
-pub fn shows(missions: &Missions, i: usize, cat: &Catalog) -> Vec<Show> {
+/// ones it asks for, the placed ones, the waves', the mission's other
+/// animals, then the `extra` ones its hunt may bring. Left out are the ones
+/// the mission hides ([`c2_formats::mission::Mission::hides`]) and those of
+/// its animals that its roster keeps off the map.
+pub fn shows(missions: &Missions, i: usize, cat: &Catalog, extra: &[Extra]) -> Vec<Show> {
     let Some(e) = missions.list.get(i) else {
         return Vec::new();
     };
     let m = &e.mission;
+    let licensed = missions.loadout(i, cat).map_or(Vec::new(), |l| l.animals);
     let mut out: Vec<Show> = Vec::new();
     let mut add = |name: &str, set: &dyn Fn(&mut Role)| {
-        if name.trim().is_empty() {
+        if name.trim().is_empty() || m.hides(name) {
             return;
         }
         let at = match out.iter().position(|s| same(&s.name, name)) {
             Some(at) => at,
             None => {
+                let item = cat.animals.iter().position(|a| same(&a.name, name));
                 out.push(Show {
                     name: name.trim().into(),
-                    item: cat.animals.iter().position(|a| same(&a.name, name)),
-                    role: Role::default(),
+                    item,
+                    role: Role {
+                        unlicensed: !item.is_some_and(|k| licensed.contains(&k)),
+                        ..Role::default()
+                    },
                 });
                 out.len() - 1
             }
@@ -195,17 +219,15 @@ pub fn shows(missions: &Missions, i: usize, cat: &Catalog) -> Vec<Show> {
     for e in pool {
         add(&e.species, &|r| r.waves = true);
     }
-    if out.is_empty() {
-        let mut add = |name: &String| {
-            out.push(Show {
-                name: name.trim().into(),
-                item: cat.animals.iter().position(|a| same(&a.name, name)),
-                role: Role::default(),
-            })
-        };
-        m.animals.iter().for_each(&mut add);
+    for a in &m.animals {
+        if roster_allows(m.roster.as_ref(), a) {
+            add(a, &|_| {});
+        }
     }
-    // One the menu has no picture or model of goes last.
+    for x in extra.iter().filter(|x| !m.hides(&x.own)) {
+        add(&x.name, &|_| {});
+    }
+    // One the menu does not list goes last.
     out.sort_by_key(|s| s.item.is_none());
     out
 }
@@ -334,13 +356,16 @@ fn rules(plan: &MissionPlan, exits: &[MissionZone], time: usize, guns: &[Gun]) -
 }
 
 impl Briefing {
-    /// Mission `i`'s briefing. `half`: multi ammo is on and answers Half
-    /// tranq (the hunter's tranquilizer option does not matter); `facts` tells what weapon `n` of the catalog has of its own.
+    /// Mission `i`'s briefing. `extra`: the animals its hunt may bring that
+    /// it does not list; `half`: multi ammo is on and answers Half tranq (the
+    /// hunter's tranquilizer option does not matter); `facts` tells what
+    /// weapon `n` of the catalog has of its own.
     /// `None`: no such mission, or the catalog cannot play it.
     pub fn new(
         missions: &Missions,
         i: usize,
         cat: &Catalog,
+        extra: &[Extra],
         half: bool,
         facts: &dyn Fn(usize) -> GunFacts,
     ) -> Option<Self> {
@@ -366,7 +391,7 @@ impl Briefing {
             title: plan.title.clone(),
             kind: kind_label(&plan.kind),
             hard: mission.hard,
-            shows: shows(missions, i, cat),
+            shows: shows(missions, i, cat, extra),
             guns,
             starts: plan.entries.clone(),
             exits,

@@ -47,9 +47,9 @@ SETTINGS_KEYS = {"menu", "offer_survival", "enable_multiplayer", "mobile_card_la
 # Bases of stock games with no download page (retail or own-APK installs): credit and url optional.
 STOCK_BASES = {"c2-vanilla", "ice-age", "dinosaur-hunter-apk", "ice-age-apk"}
 ENTRY_TABLES = ("mods", "overlays", "standalones")
-# Mission keys that need schema 4 (mission/kind.rs, uses_kinds). An empty list counts as unset;
+# Mission keys that need schema 4 (mission/kind.rs, uses_kinds). An empty list or false counts as unset;
 # a table or `ambients` counts whenever it is present.
-KIND_LISTS = ("dinos", "weapon_limits")
+KIND_LISTS = ("dinos", "weapon_limits", "hidden_dinos", "hide_all_dinos")
 KIND_VALUES = ("start_at", "ambients", "zone", "roster", "trophy", "horde", "extract", "defend")
 
 

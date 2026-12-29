@@ -5,14 +5,15 @@
 //! Places and lines are `briefing_view`; choosing, unlocking and starting
 //! stay in `missions`.
 
-use c2_core::dhc::briefing::{Briefing};
+use c2_core::dhc::briefing::{Briefing, Extra};
+use c2_core::game::mission::strays::{characters, Ground, Stray};
 use c2_core::text::{tr, trf, Key};
 use c2_vfs::Vfs;
 
 use super::briefing_view::{self as bv, Tap, Tone};
 use super::missions::Screen;
 use super::missions_view::{self as mv, RowView};
-use super::{Keys, Menu};
+use super::{Keys, Menu, Pick};
 use crate::dhc_look::*;
 use crate::draw2d::{Canvas, Rgba};
 use crate::gpu::{Gpu, Texture};
@@ -39,15 +40,13 @@ pub(super) struct Open {
     show: usize,
     page: usize,
     pictures: Option<Pictures>,
+    /// The pictures of the hunt's animals the menu does not list, by name.
+    unlisted: Vec<(String, String)>,
 }
 
 impl Menu {
     pub(super) fn open_briefing(&mut self, row: &RowView) {
-        let half = self.settings.splits_ammo();
-        let facts = self.rules.gun_facts();
-        let text = Briefing::new(&self.missions, row.index, &self.term.cat, half, &|k| {
-            facts.get(k).copied().unwrap_or_default()
-        });
+        let text = self.briefing_text(row.index, &[]);
         let (Some(text), Some(s)) = (text, self.mission_screen.as_deref_mut()) else {
             return;
         };
@@ -57,19 +56,106 @@ impl Menu {
             show: 0,
             page: 0,
             pictures: None,
+            unlisted: Vec::new(),
         });
+    }
+
+    fn briefing_text(&self, index: usize, extra: &[Extra]) -> Option<Briefing> {
+        let half = self.settings.splits_ammo();
+        let facts = self.rules.gun_facts();
+        Briefing::new(&self.missions, index, &self.term.cat, extra, half, &|k| {
+            facts.get(k).copied().unwrap_or_default()
+        })
+    }
+
+    /// The animals mission `index`'s hunt may bring besides its own, by the
+    /// names the menu has for them, each with its picture's path: of the
+    /// models the console's memory has room for, as the hunt loads them.
+    fn briefing_strays(&mut self, vfs: &Vfs, index: usize) -> Vec<(Extra, String)> {
+        let (Some(l), Some(mission)) = (
+            self.missions.loadout(index, &self.term.cat),
+            self.missions.plan(index),
+        ) else {
+            return Vec::new();
+        };
+        let (setup, rules, plan) = self.with_loadout(&l, |m| m.hunt_plan());
+        let mut species = characters(&rules.res, |i| plan.loads(i));
+        if let Some(t) = &rules.tables {
+            c2_core::mee::tune(&mut species, t);
+        }
+        if let Some(reg) = c2_core::load::species_registry(vfs).and_then(Result::ok) {
+            let area = c2_formats::mee::area_of(&setup.area);
+            c2_core::dino::registry::apply(&mut species, &reg, area);
+            c2_core::dino::registry::keep_loaded(&mut species, |i| plan.loads(i));
+        }
+        let aquatic: Vec<usize> = plan.aquatic.iter().map(|a| a.0).collect();
+        let found = Ground {
+            species,
+            tables: rules.tables.as_ref(),
+            targets: setup.targets,
+            unpicked: setup.secret_max > 0,
+            rules: &crate::instance_rules::get(),
+            stem: &setup.area,
+            eco: None,
+            placed: &aquatic,
+        }
+        .strays(&mission);
+        found
+            .into_iter()
+            .map(|s| self.briefing_stray(s, &rules.keys))
+            .collect()
+    }
+
+    fn briefing_stray(&self, s: Stray, keys: &[String]) -> (Extra, String) {
+        let call = s.call.and_then(|b| usize::try_from(b).ok());
+        let listed = self.dinos.iter().find(|d| match d.0 {
+            Pick::Slot(k) => call == Some(10 + k),
+            Pick::Roamer(r) => r.char == s.char,
+        });
+        let (name, pic) = match listed {
+            Some((_, item)) => (item.name.clone(), item.pic_path.clone()),
+            None => {
+                let key = keys.get(s.char).map_or("", String::as_str);
+                (s.name.clone(), format!("C2RS/MENU/R/{key}.TX"))
+            }
+        };
+        (Extra { name, own: s.name }, pic)
     }
 
     /// The picture of the dinosaur shown, while the briefing is open.
     pub(super) fn briefing_pic(&self) -> Option<String> {
         let b = self.mission_screen.as_deref()?.brief.as_ref()?;
-        let item = b.text.shows.get(b.show).and_then(|s| s.item);
-        let pic = item.and_then(|k| self.dinos.get(k));
-        Some(pic.map(|d| d.1.pic_path.clone()).unwrap_or_default())
+        let Some(show) = b.text.shows.get(b.show) else {
+            return Some(String::new());
+        };
+        let listed = show.item.and_then(|k| self.dinos.get(k));
+        let unlisted = || b.unlisted.iter().find(|u| u.0 == show.name);
+        Some(match listed {
+            Some(d) => d.1.pic_path.clone(),
+            None => unlisted().map(|u| u.1.clone()).unwrap_or_default(),
+        })
     }
 
-    /// Loads the guns' pictures and the map once per briefing.
+    /// Once per briefing: finds the hunt's other animals, and loads the guns'
+    /// pictures and the map.
     pub(super) fn briefing_sync(&mut self, vfs: &Vfs, row: Option<&RowView>) {
+        let screen = self.mission_screen.as_deref();
+        let fresh = screen
+            .and_then(|s| s.brief.as_ref())
+            .is_some_and(|b| b.pictures.is_none());
+        if !fresh {
+            return;
+        }
+        if let Some(row) = row {
+            let found = self.briefing_strays(vfs, row.index);
+            let extra: Vec<Extra> = found.iter().map(|f| f.0.clone()).collect();
+            let text = self.briefing_text(row.index, &extra);
+            let screen = self.mission_screen.as_deref_mut();
+            if let (Some(text), Some(b)) = (text, screen.and_then(|s| s.brief.as_mut())) {
+                b.text = text;
+                b.unlisted = found.into_iter().map(|(e, pic)| (e.name, pic)).collect();
+            }
+        }
         let area = row
             .and_then(|r| self.missions.loadout(r.index, &self.term.cat))
             .and_then(|l| self.areas.get(l.area))
@@ -78,18 +164,16 @@ impl Menu {
         let Some(b) = screen.and_then(|s| s.brief.as_mut()) else {
             return;
         };
-        if b.pictures.is_none() {
-            b.pictures = Some(Pictures {
-                guns: b
-                    .text
-                    .guns
-                    .iter()
-                    .take(bv::GUN_PICTURES)
-                    .map(|g| load(vfs, &weapons.get(g.item)?.pic_path))
-                    .collect(),
-                map: area.and_then(|a| load(vfs, &format!("C2RS/{a}/MAP.TX"))),
-            });
-        }
+        b.pictures = Some(Pictures {
+            guns: b
+                .text
+                .guns
+                .iter()
+                .take(bv::GUN_PICTURES)
+                .map(|g| load(vfs, &weapons.get(g.item)?.pic_path))
+                .collect(),
+            map: area.and_then(|a| load(vfs, &format!("C2RS/{a}/MAP.TX"))),
+        });
     }
 
     /// One frame of the briefing's input. A started mission is returned.
@@ -156,6 +240,15 @@ impl Menu {
             for (i, (ink, l)) in name.chain(role).enumerate() {
                 let y = bv::SHOW_NAME_Y + i as f32 * 12.0;
                 c.text_c(gpu, x, y, 1.0, ink, l);
+            }
+        }
+        if b.text.shows.is_empty() {
+            let r = bv::SHOW;
+            picture(c, gpu, None, r);
+            let lines = mv::wrap(tr(Key::MissionsBriefNoneShown), bv::SHOW_CHARS);
+            for (i, l) in lines.iter().take(4).enumerate() {
+                let y = bv::SHOW_NAME_Y + i as f32 * 12.0;
+                c.text_c(gpu, r[0] + r[2] / 2.0, y, 1.0, LO(), l);
             }
         }
         self.briefing_map(c, gpu, b);

@@ -80,7 +80,7 @@ enum TrophyPlace {
 }
 
 impl Herd {
-    fn by_ai(&self, ai_id: i32) -> Option<usize> {
+    pub(super) fn by_ai(&self, ai_id: i32) -> Option<usize> {
         if let Some(i) = self.species.iter().enumerate().position(|(i, s)| {
             s.variant.as_ref().is_some_and(|v| v.owner == i)
                 && s.tuning

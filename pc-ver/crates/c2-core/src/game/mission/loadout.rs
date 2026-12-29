@@ -24,7 +24,7 @@ use crate::area::Area;
 use crate::CELL;
 
 /// Whether `roster` lets a wildlife animal called `name` live.
-fn roster_allows(roster: Option<&RosterFilter>, name: &str) -> bool {
+pub(crate) fn roster_allows(roster: Option<&RosterFilter>, name: &str) -> bool {
     match roster {
         None => true,
         Some(RosterFilter::Whitelist(list)) => list.iter().any(|n| same(n, name)),

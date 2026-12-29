@@ -78,6 +78,7 @@ mod settings;
 #[cfg(test)]
 mod settings_tests;
 mod stick;
+pub mod strays;
 mod survival_hud;
 #[cfg(test)]
 mod tick_tests;

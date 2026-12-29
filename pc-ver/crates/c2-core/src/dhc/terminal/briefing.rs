@@ -9,9 +9,12 @@
 //! started. Playing, replaying and failing cost nothing. What the screen
 //! says is `dhc::briefing`.
 
+#[cfg(not(feature = "std"))]
+use alloc::vec::Vec;
+
 use super::missions::Row;
 use super::{Action, Notice, Outcome, Screen, Terminal};
-use crate::dhc::briefing::{self, Briefing, GunFacts};
+use crate::dhc::briefing::{self, Briefing, Extra, GunFacts};
 
 /// The briefing's place: whose, the dinosaur looked at and the text page.
 #[derive(Debug, Clone, Default)]
@@ -22,6 +25,9 @@ pub(super) struct Brief {
     page: usize,
     /// Pages the platform's layout needs ([`Terminal::set_brief_pages`]).
     pages: usize,
+    /// The animals the hunt may bring that the mission does not list; none:
+    /// the platform has not told them yet ([`Terminal::set_brief_extra`]).
+    extra: Option<Vec<Extra>>,
 }
 
 impl Terminal {
@@ -46,7 +52,26 @@ impl Terminal {
     /// What the open briefing says ([`Briefing::new`]).
     pub fn briefing(&self, half: bool, facts: &dyn Fn(usize) -> GunFacts) -> Option<Briefing> {
         let row = self.briefed()?;
-        Briefing::new(self.missions()?, row.index, &self.cat, half, facts)
+        let extra = self.brief_extra();
+        Briefing::new(self.missions()?, row.index, &self.cat, extra, half, facts)
+    }
+
+    fn brief_extra(&self) -> &[Extra] {
+        self.brief.extra.as_deref().unwrap_or_default()
+    }
+
+    /// The mission whose briefing is open and does not know yet which other
+    /// animals its hunt may bring: the platform answers with
+    /// [`Terminal::set_brief_extra`], once per opening.
+    pub fn brief_wants_extra(&self) -> Option<usize> {
+        let open = self.screen == Screen::Briefing && self.brief.extra.is_none();
+        open.then_some(self.brief.index)
+    }
+
+    /// The animals the open briefing's hunt may bring besides the ones its
+    /// mission lists ([`crate::game::mission::strays`]).
+    pub fn set_brief_extra(&mut self, extra: Vec<Extra>) {
+        self.brief.extra = Some(extra);
     }
 
     /// The dinosaur looked at, a place in [`Briefing::shows`].
@@ -73,7 +98,9 @@ impl Terminal {
         }
         let shows = self
             .missions()
-            .map_or(0, |m| briefing::shows(m, self.brief.index, &self.cat).len())
+            .map_or(0, |m| {
+                briefing::shows(m, self.brief.index, &self.cat, self.brief_extra()).len()
+            })
             .max(1);
         let pages = self.brief.pages.max(1);
         let b = &mut self.brief;

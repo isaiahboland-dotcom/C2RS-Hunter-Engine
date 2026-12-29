@@ -1586,6 +1586,12 @@ brief_waves = "IN WAVES"
 # width limit
 brief_wildlife = "WILDLIFE"
 # Shown on: PC, Android, 3DS, Wii U
+# A dinosaur of the hunt that the hunter may not take; width limit
+brief_unlicensed = "UNLICENSED"
+# Shown on: PC, Android, 3DS, Wii U
+# In place of a dinosaur's name, when the mission hides them all; width limit
+brief_none_shown = "NOT REVEALED"
+# Shown on: PC, Android, 3DS, Wii U
 # width limit
 # Arguments: {0} = rounds
 brief_rounds = "{0} rounds"
@@ -5395,6 +5401,13 @@ roster_only = "Only these"
 roster_all_but = "All but these"
 heading_ambients = "Ambient animals"
 ambients_by_roster = "By the roster"
+heading_briefing = "Mission briefing"
+hide_all_dinos = "Show no dinosaurs in it"
+hide_dinos = "Hide these dinosaurs from it:"
+hide_dinos_none = "none hidden"
+# Arguments: {0} = the dinosaurs' names
+hide_dinos_required = "Always shown, needed to win: {0}"
+hide_dinos_tip = "The briefing shows every dinosaur the hunt can bring, except ambient animals. Hidden ones are not counted either. A dinosaur the mission asks the hunter to kill is always shown."
 on = "On"
 off = "Off"
 heading_weapons = "Weapons"

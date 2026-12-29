@@ -5,22 +5,21 @@ use c2_formats::menu_txt::MenuData;
 
 /// The Modder's Edition hunt conditions for `setup` (area from the map
 /// name, dawn/day/night, the menu slots picked).
-fn mee_hunt(setup: &HuntSetup) -> c2_formats::mee::Hunt {
-    let stem = setup
-        .map
+fn mee_hunt(map: &Path, time: TimeOfDay, targets: c2_formats::bits::Bits) -> c2_formats::mee::Hunt {
+    let stem = map
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
     c2_formats::mee::Hunt {
         area: c2_formats::mee::area_of(&stem),
-        time: match setup.time {
+        time: match time {
             TimeOfDay::Dusk => 0,
             TimeOfDay::Day => 1,
             TimeOfDay::Night => 2,
         },
         // Menu slot i is target bit 10 + i, so up to 22 slots (add-ons
         // past the engine's 10 get slots of their own).
-        picked: setup.targets.down(10),
+        picked: targets.down(10),
     }
 }
 
@@ -118,7 +117,13 @@ impl HuntView {
             .and_then(|p| p.parent())
             .unwrap_or(Path::new("."))
             .to_path_buf();
-        let (res, mee) = read_res(&huntdat, &setup)?;
+        let (res, mee) = read_res(
+            &huntdat,
+            &setup.map,
+            setup.time,
+            setup.targets,
+            setup.survival.is_some(),
+        )?;
         let (mut species, cars) = load_species(&huntdat, &res)?;
         if let Some(t) = &mee {
             c2_core::mee::tune(&mut species, t);
@@ -398,9 +403,12 @@ fn survival_setup(setup: &mut HuntSetup, kind: SurvivalKind) -> Result<()> {
 
 /// The game's `_RES.TXT`. Modder's Edition data is resolved for this hunt
 /// first (per-area models, spawn tables); original data is read as it is.
-fn read_res(
+pub(super) fn read_res(
     huntdat: &Path,
-    setup: &HuntSetup,
+    map: &Path,
+    time: TimeOfDay,
+    targets: c2_formats::bits::Bits,
+    survival: bool,
 ) -> Result<(
     c2_formats::res_txt::ResData,
     Option<c2_formats::mee::Tables>,
@@ -416,10 +424,10 @@ fn read_res(
                 hunt_areas: crate::menu::install_hunt_areas(huntdat),
                 ..r
             };
-            let h = mee_hunt(setup);
+            let h = mee_hunt(map, time, targets);
             // Picked roaming add-ons and wildlife hunt by their menu slots.
             // A survival's mask of everything picks no wildlife.
-            let roamers = if setup.survival.is_some() {
+            let roamers = if survival {
                 crate::menu::roamer_slots(huntdat, &r)
             } else {
                 crate::menu::pickable_slots(huntdat, &r)

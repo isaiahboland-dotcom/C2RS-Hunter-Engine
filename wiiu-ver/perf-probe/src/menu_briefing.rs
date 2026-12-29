@@ -7,10 +7,11 @@
 //! terminal `c2_core::dhc::terminal`.
 
 use super::super::{Menu, BACK};
-use super::{clock, Board, Hit, Lock};
+use super::{clock, mission_choice, Board, Hit, Lock};
+use crate::install::Pick;
 use crate::ui::{measure, rect, wrap, Canvas, Font, Image, Rect, Rgba, WIDTH};
 use alloc::{format, string::String, vec::Vec};
-use c2_core::dhc::briefing::{Briefing, GunFacts};
+use c2_core::dhc::briefing::{Briefing, Extra, GunFacts, Show};
 use c2_core::dhc::terminal::{MissionRow as Row, Screen};
 use c2_core::text::{tr, trf, Key};
 use c2_formats::overview;
@@ -134,8 +135,55 @@ impl Menu {
         pages(rule_lines(&self.font, b).len(), b.guns.len())
     }
 
-    /// After an action: the terminal learns how many pages the text takes.
+    /// The animals mission `index`'s hunt may bring that it does not list, by
+    /// the names the menu has for them.
+    fn briefing_extra(&self, index: usize) -> Vec<Extra> {
+        let (Some(n), Some(b)) = (self.install.as_ref(), self.missions.as_deref()) else {
+            return Vec::new();
+        };
+        let (Some(l), Some(plan)) = (
+            b.term.mission_loadout(index),
+            b.term.missions().and_then(|m| m.plan(index)),
+        ) else {
+            return Vec::new();
+        };
+        let choice = mission_choice(self.mission_start.prev.unwrap_or(self.choice), &l);
+        crate::hunt_setup::strays(n, &choice, &plan)
+            .into_iter()
+            .map(|s| {
+                let call = s.call.and_then(|b| usize::try_from(b).ok());
+                let listed = n.animals.iter().find(|a| match a.pick {
+                    Pick::Slot(k) => call == Some(10 + k),
+                    Pick::Roamer(r) => r.char == s.char,
+                });
+                Extra {
+                    name: listed.map_or(&s.name, |a| &a.name).clone(),
+                    own: s.name,
+                }
+            })
+            .collect()
+    }
+
+    /// The place of a dinosaur shown among the install's animals. One the
+    /// hunt menu does not offer is found by its name.
+    fn briefing_animal(&self, s: &Show) -> Option<usize> {
+        s.item.or_else(|| {
+            let animals = &self.install.as_ref()?.animals;
+            let named = |n: &str| n.trim().eq_ignore_ascii_case(s.name.trim());
+            animals.iter().position(|a| named(&a.name))
+        })
+    }
+
+    /// After an action: the terminal learns which other animals the hunt may
+    /// bring, and how many pages the text takes.
     pub(super) fn lay_out_briefing(&mut self) {
+        let wants = self.missions.as_deref();
+        if let Some(index) = wants.and_then(|b| b.term.brief_wants_extra()) {
+            let extra = self.briefing_extra(index);
+            if let Some(b) = self.missions.as_mut() {
+                b.term.set_brief_extra(extra);
+            }
+        }
         let n = self
             .missions
             .as_deref()
@@ -280,11 +328,21 @@ impl Menu {
     fn draw_brief_show(&self, c: &mut Canvas, b: &Briefing, at: usize) {
         let t = self.theme();
         let Some(s) = b.shows.get(at) else {
+            c.frame(PICTURE, 1.0, t.edge);
+            c.text_centered(&self.font, PICTURE, 60.0, t.dim, "?");
+            let none = fit(
+                &self.font,
+                25.0,
+                MIDDLE.w - 24.0,
+                tr(Key::MissionsBriefNoneShown),
+            );
+            let line = rect(MIDDLE.x, 496.0, MIDDLE.w, 40.0);
+            c.text_centered(&self.font, line, 25.0, t.dim, &none);
             return;
         };
         let name = fit(&self.font, 36.0, MIDDLE.w - 24.0, &s.name);
-        let pictured = s
-            .item
+        let pictured = self
+            .briefing_animal(s)
             .is_some_and(|i| self.draw_brief_picture(c, self.bases.pic_dino + i, PICTURE));
         if !pictured {
             c.frame(PICTURE, 1.0, t.edge);

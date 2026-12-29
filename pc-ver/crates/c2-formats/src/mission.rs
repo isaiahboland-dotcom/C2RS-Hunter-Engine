@@ -47,8 +47,8 @@ pub use kind::{
     RESUPPLY_MAX, WAVE_DEFAULT, WAVE_RANGE,
 };
 pub use scripted::{
-    DinoPin, ExtractZone, RosterFilter, WeaponLimit, AMMO_RANGE, HOLD_MAX, ZONE_RADIUS_DEFAULT,
-    ZONE_RADIUS_RANGE,
+    DinoPin, ExtractZone, Hidden, RosterFilter, WeaponLimit, AMMO_RANGE, HOLD_MAX,
+    ZONE_RADIUS_DEFAULT, ZONE_RADIUS_RANGE,
 };
 
 /// Accepted kills per requirement.
@@ -140,6 +140,8 @@ pub struct Mission {
     pub ambients: Option<bool>,
     /// Rounds and tranquilizers per weapon (`ammo`, `tranq`).
     pub weapon_limits: Vec<WeaponLimit>,
+    /// Which dinosaurs the briefing keeps to itself (`brief_hide`).
+    pub hidden: Hidden,
 }
 
 impl Default for Mission {
@@ -166,6 +168,7 @@ impl Default for Mission {
             roster: None,
             ambients: None,
             weapon_limits: Vec::new(),
+            hidden: Hidden::default(),
         }
     }
 }
@@ -299,6 +302,29 @@ impl MissionRules {
     }
 }
 
+fn same(a: &str, b: &str) -> bool {
+    a.trim().eq_ignore_ascii_case(b.trim())
+}
+
+/// Whether a trophy mission with the kill requirements `kills` (by name;
+/// empty: any of the mission's `animals`) is passed by killing animal
+/// `name`, so the player must be told its name and look. A requirement for
+/// any animal asks for each of the mission's animals; with none listed, any
+/// animal of the hunt counts.
+pub fn must_know<'a>(
+    mut kills: impl Iterator<Item = &'a str>,
+    animals: &[String],
+    name: &str,
+) -> bool {
+    kills.any(|k| {
+        if k.trim().is_empty() {
+            animals.is_empty() || animals.iter().any(|a| same(a, name))
+        } else {
+            same(k, name)
+        }
+    })
+}
+
 fn push_id(list: &mut Vec<String>, id: &str) {
     if valid_id(id) && !list.iter().any(|x| x.eq_ignore_ascii_case(id)) {
         list.push(id.into());
@@ -378,6 +404,20 @@ impl Mission {
             .filter(|k| k.name.trim().eq_ignore_ascii_case(name.trim()))
             .map(|k| k.count)
             .sum()
+    }
+
+    /// Whether the player must know animal `name` to win ([`must_know`]).
+    pub fn must_know(&self, name: &str) -> bool {
+        let trophy = matches!(self.kind, MissionKind::Trophy { .. });
+        let kills = self.kills.iter().filter(|_| trophy);
+        must_know(kills.map(|k| k.name.as_str()), &self.animals, name)
+    }
+
+    /// Whether the briefing leaves out animal `name`. One the player must
+    /// know never is.
+    pub fn hides(&self, name: &str) -> bool {
+        (self.hidden.all || self.hidden.species.iter().any(|n| same(n, name)))
+            && !self.must_know(name)
     }
 
     /// Reads one of the mission's own lines. False: `key` is not one (bad

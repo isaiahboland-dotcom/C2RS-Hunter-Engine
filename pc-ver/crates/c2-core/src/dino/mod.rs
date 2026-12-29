@@ -42,6 +42,8 @@ mod herd;
 pub mod herding;
 pub mod hesitate;
 mod huntable;
+#[cfg(any(feature = "std", feature = "portable-load"))]
+mod may_place;
 pub mod mee;
 mod mee_ambient;
 mod mee_brachi;

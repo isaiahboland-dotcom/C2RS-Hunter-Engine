@@ -13,6 +13,7 @@
 //! own end (`c2_core::game::HuntRecord`).
 
 use c2_core::dhc::missions::Lock;
+use c2_core::dhc::Loadout;
 use c2_core::game::{HuntRecord, MissionUnlock};
 use c2_formats::bits::Bits;
 use c2_vfs::Vfs;
@@ -149,11 +150,11 @@ impl Menu {
         };
         let rows = self.mission_rows(s.hard);
         let row = rows.get(s.focus).cloned();
+        self.briefing_sync(vfs, row.as_ref());
         let want = self
             .briefing_pic()
             .or_else(|| row.as_ref().map(|r| self.mission_pic(r.index)))
             .unwrap_or_default();
-        self.briefing_sync(vfs, row.as_ref());
         let Some(s) = self.mission_screen.as_deref_mut() else {
             return;
         };
@@ -348,15 +349,7 @@ impl Menu {
             self.mission_note(c2_core::text::tr(c2_core::text::Key::MissionsCannotStart).into());
             return None;
         };
-        let bits = |v: &[usize]| v.iter().fold(Bits::NONE, |b, &i| Bits::bit(i) | b);
-        self.area = l.area;
-        self.time = l.time.min(times().len() - 1);
-        self.picked_dinos = bits(&l.animals);
-        self.picked_weapons = bits(&l.weapons);
-        self.picked_equip = bits(&l.equipment);
-        self.observer = false;
-        self.survival = None;
-        self.extra_ammo = 0;
+        self.pick_loadout(&l);
         if self.island_forbids() || !self.memory().fits {
             self.mission_note(c2_core::text::tr(c2_core::text::Key::MissionsTooMuch).into());
             return None;
@@ -369,6 +362,33 @@ impl Menu {
         // tranquilizer option (`Hunt::start_mission`).
         setup.half_tranq = self.settings.splits_ammo();
         Some(setup)
+    }
+
+    /// Makes a mission's loadout the hunt's picks.
+    fn pick_loadout(&mut self, l: &Loadout) {
+        let bits = |v: &[usize]| v.iter().fold(Bits::NONE, |b, &i| Bits::bit(i) | b);
+        self.area = l.area;
+        self.time = l.time.min(times().len() - 1);
+        self.picked_dinos = bits(&l.animals);
+        self.picked_weapons = bits(&l.weapons);
+        self.picked_equip = bits(&l.equipment);
+        self.observer = false;
+        self.survival = None;
+        self.extra_ammo = 0;
+    }
+
+    /// `read` with a mission's loadout as the picks; the player's own are
+    /// put back after it.
+    pub(super) fn with_loadout<T>(&mut self, l: &Loadout, read: impl FnOnce(&Self) -> T) -> T {
+        let (area, time, observer) = (self.area, self.time, self.observer);
+        let (survival, extra_ammo) = (self.survival, self.extra_ammo);
+        let picked = (self.picked_dinos, self.picked_weapons, self.picked_equip);
+        self.pick_loadout(l);
+        let out = read(self);
+        (self.area, self.time, self.observer) = (area, time, observer);
+        (self.survival, self.extra_ammo) = (survival, extra_ammo);
+        (self.picked_dinos, self.picked_weapons, self.picked_equip) = picked;
+        out
     }
 
     /// Both screens.

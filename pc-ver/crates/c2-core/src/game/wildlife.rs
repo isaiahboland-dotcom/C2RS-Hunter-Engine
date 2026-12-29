@@ -550,15 +550,7 @@ impl Hunt {
 
     /// [`Self::call_bit`] of species `s`.
     pub fn species_call(&self, s: usize) -> Option<i32> {
-        let sp = self.herd.species.get(s)?;
-        if let Some(slot) = sp.tuning.menu_slot {
-            return (slot >= 0).then_some(10 + slot);
-        }
-        match &sp.mee {
-            Some(m) if (10..=29).contains(&m.ai) => Some(10 + m.call_no),
-            Some(_) => None,
-            None => Some(sp.info.ai),
-        }
+        self.herd.species.get(s)?.call()
     }
 
     /// A huntable animal (a menu animal, picked or not), not an ambient,

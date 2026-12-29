@@ -369,6 +369,18 @@ impl Species {
         self.stock_ai.unwrap_or(self.info.ai)
     }
 
+    /// The target bit (call id) it is picked by (`Hunt::call_bit`).
+    pub fn call(&self) -> Option<i32> {
+        if let Some(slot) = self.tuning.menu_slot {
+            return (slot >= 0).then_some(10 + slot);
+        }
+        match &self.mee {
+            Some(m) if (10..=29).contains(&m.ai) => Some(10 + m.call_no),
+            Some(_) => None,
+            None => Some(self.info.ai),
+        }
+    }
+
     /// Whether an animal of this species can be put on a map: it has a
     /// model, an AI this build runs, and its file is not the placeholder
     /// (`blank.car`, whose values a map's `overwrite` gives). A placeholder

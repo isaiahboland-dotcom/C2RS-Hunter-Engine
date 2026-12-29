@@ -38,7 +38,10 @@ use alloc::{boxed::Box, string::String, vec::Vec};
 use c2_formats::mission::{DinoPin, Kill, MissionKind, RosterFilter, TrophyFinish, WeaponLimit};
 
 mod loadout;
+pub(crate) use loadout::roster_allows;
 mod place;
+#[cfg(any(feature = "std", feature = "portable-load"))]
+pub mod strays;
 mod target;
 mod waves;
 

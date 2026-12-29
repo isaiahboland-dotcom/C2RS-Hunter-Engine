@@ -259,6 +259,10 @@ fn every_kind_round_trips() {
                 ammo: Some(10),
                 tranq: Some(false),
             }],
+            hidden: Hidden {
+                all: true,
+                species: vec!["Tyrannosaurus Rex".into(), "Moa".into()],
+            },
             ..Mission::default()
         },
         Mission {
@@ -534,4 +538,22 @@ fn a_mission_names_every_species_it_plays() {
     assert_eq!(m.species(), ["Rex", "Moa", "Trex", "Pin"]);
     m.kind = MissionKind::default();
     assert!(m.wave_species().is_empty());
+}
+
+#[test]
+fn a_hidden_dinosaur_is_shown_when_the_kills_ask_for_it() {
+    let m = parsed(
+        "area area1\nmission a\nanimal Rex\nanimal Moa\nkill 1 Rex\nbrief_hide REX\nbrief_hide Moa\n\
+         brief_hide\n",
+    );
+    assert_eq!(m.hidden.species.len(), 2);
+    assert!(m.must_know(" rex") && !m.hides("Rex"));
+    assert!(m.hides("moa") && !m.hides("Raptor"));
+    // Any of its animals: each of them counts, and no other does.
+    let m = parsed("area area1\nmission a\nanimal Rex\nkill 2\nbrief_hide_all on\n");
+    assert!(!m.hides("Rex") && m.hides("Moa"));
+    // Only a trophy mission asks for kills.
+    let m =
+        parsed("area area1\nmission a\nkind extract\nanimal Rex\nkill 1 Rex\nbrief_hide_all on\n");
+    assert!(m.hides("Rex"));
 }

@@ -14,7 +14,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 
-use c2_core::dhc::briefing::{Briefing, GunFacts};
+use c2_core::dhc::briefing::{Briefing, Extra, GunFacts, Show};
 use c2_core::dhc::terminal::Screen as TScreen;
 use c2_core::dhc::Tab;
 
@@ -317,16 +317,83 @@ impl Menu {
         out
     }
 
-    /// The column item of the dinosaur looked at (none: the menu lacks it).
+    /// Tells a briefing just opened which other animals its hunt may bring.
+    pub(super) fn find_brief_extra(&mut self) {
+        let Some(v) = &self.term else { return };
+        let Some(index) = v.term.brief_wants_extra() else {
+            return;
+        };
+        let extra = self.brief_extra(index);
+        if let Some(v) = &mut self.term {
+            v.term.set_brief_extra(extra);
+        }
+    }
+
+    /// The animals mission `index`'s hunt may bring that it does not list,
+    /// by the names the menu has for them. The hunt is the one
+    /// `Menu::start_mission` starts.
+    fn brief_extra(&self, index: usize) -> Vec<Extra> {
+        let hunt = self.term.as_ref().and_then(|v| {
+            let l = v.term.mission_loadout(index)?;
+            let plan = v.term.missions()?.plan(index)?;
+            let at = *v.map[Tab::Area.index()].get(l.area)?;
+            let picked: Bits = l
+                .animals
+                .iter()
+                .filter_map(|&k| v.map[Tab::Targets.index()].get(k).copied())
+                .collect();
+            Some((self.areas.get(at)?, l.time, picked, plan))
+        });
+        let Some((map, time, picked, plan)) = hunt else {
+            return Vec::new();
+        };
+        let time = crate::instance_rules::get().allowed_time(time);
+        let time = [TimeOfDay::Dusk, TimeOfDay::Day, TimeOfDay::Night][time.min(2)];
+        let targets = crate::menu::roster::hunt_targets(&self.animals.bits, &picked);
+        let unpicked = self.pc.secret_dinos > 0;
+        let found = crate::hunt_view::strays::strays(map, time, targets, unpicked, &plan);
+        let names = &self.columns[Tab::Targets.index()].names;
+        found
+            .unwrap_or_else(|e| {
+                tracing::warn!("the briefing shows the mission's own animals only: {e:#}");
+                Vec::new()
+            })
+            .into_iter()
+            .map(|s| {
+                let bit = s.call.and_then(|b| usize::try_from(b).ok());
+                let row = self.animals.bits.iter().position(|&b| Some(b) == bit);
+                Extra {
+                    name: row.and_then(|r| names.get(r)).unwrap_or(&s.name).clone(),
+                    own: s.name,
+                }
+            })
+            .collect()
+    }
+
+    /// The column item of a dinosaur shown. One the hunt setup does not
+    /// offer is found by its name (none: the game's lists lack it).
+    pub(super) fn brief_item(&self, v: &TermView, s: &Show) -> Option<usize> {
+        let column = Tab::Targets.index();
+        match s.item {
+            Some(k) => v.map[column].get(k).copied(),
+            None => {
+                let names = &self.columns[column].names;
+                let named = |n: &String| n.trim().eq_ignore_ascii_case(s.name.trim());
+                names.iter().position(named)
+            }
+        }
+    }
+
+    /// The column item of the dinosaur looked at.
     fn brief_animal(&self, v: &TermView) -> Option<usize> {
         let b = self.briefing()?;
-        let k = b.shows.get(v.term.brief_show())?.item?;
-        v.map[Tab::Targets.index()].get(k).copied()
+        self.brief_item(v, b.shows.get(v.term.brief_show())?)
     }
 
     /// Keeps the briefing's map picture and 3D model coming, and the text's
     /// pages known. Off the briefing nothing is previewed.
     pub(super) fn update_brief(&mut self, gpu: &Gpu, dt: f32) {
+        self.find_brief_extra();
         let mut want: Vec<(Tab, usize, Source)> = Vec::new();
         let mut live = None;
         let mut map: Option<(usize, PathBuf)> = None;
@@ -343,11 +410,13 @@ impl Menu {
             map = area.and_then(|ci| Some((ci, self.areas.get(ci)?.clone())));
             if self.advanced_ui() {
                 live = self.brief_animal(v);
-                // The one looked at first, then the others.
-                let others = b
-                    .shows
+                // The one looked at first, then the ones after it.
+                let at = v.term.brief_show().min(b.shows.len());
+                let (before, after) = b.shows.split_at(at);
+                let others = after
                     .iter()
-                    .filter_map(|s| v.map[Tab::Targets.index()].get(s.item?).copied());
+                    .chain(before)
+                    .filter_map(|s| self.brief_item(v, s));
                 for ci in live.into_iter().chain(others).take(6) {
                     let path = self.specimens.model_path(&self.huntdat, ci);
                     want.extend(path.map(|p| (Tab::Targets, ci, Source::Animal(p))));
