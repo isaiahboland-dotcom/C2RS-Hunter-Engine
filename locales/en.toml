@@ -1647,8 +1647,6 @@ brief_trophies_kept = "Trophies and points are kept"
 brief_trophies_not = "No trophies or points"
 # Shown on: PC, Android, 3DS, Wii U
 brief_tranq_no_count = "Tranquilized animals do not count"
-# Shown on: PC, Android, 3DS, Wii U
-brief_tranq_option_off = "Your own tranquilizer option is off"
 # Shown on: PC, Android
 brief_hint_keys = "[ESC] GO BACK   [ENTER] START   LEFT/RIGHT DINOSAUR   UP/DOWN MORE"
 # Shown on: PC, Android
@@ -5522,7 +5520,7 @@ exit_none_on_kill = "No exit point: this trophy ends on its kills. To add one, c
 exit_none_defend = "No exit point: a defend is won by holding the area until the clock runs out."
 exit_still_marked = "An exit with its own size is still set. The hunt marks it and keeps trophies on leaving there, but it does not win."
 tranq_enabled = "Tranq enabled?"
-tranq_tip = "Whether this weapon can use tranquilizer darts in this mission."
+tranq_tip = "Yes: in this mission the weapon fires tranquilizer darts, whatever the hunter picked. Tranquilized animals do not count toward a trophy mission's kills. No: lethal rounds."
 yes = "Yes"
 no = "No"
 

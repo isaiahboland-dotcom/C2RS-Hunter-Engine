@@ -35,22 +35,12 @@ impl Default for GunFacts {
     }
 }
 
-/// The hunter's own tranquilizer option, which a mission's setting does not
-/// turn on: a gun fires darts only when both allow it.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum Darts {
-    #[default]
-    Off,
-    Full,
-    /// Multi ammo's Half tranq: half of each load is darts.
-    Half,
-}
-
 /// How a gun of the mission fires.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tranq {
     Off,
     On,
+    /// Multi ammo's Half tranq: half of the load is darts.
     Half,
 }
 
@@ -221,17 +211,21 @@ pub fn shows(missions: &Missions, i: usize, cat: &Catalog) -> Vec<Show> {
 }
 
 /// The rounds and tranquilizer setting gun `name` starts with: what
-/// `Hunt::start_mission` gives it, on top of the hunter's option `darts`.
-fn gun(plan: &MissionPlan, item: usize, name: &str, own: GunFacts, double: bool, d: Darts) -> Gun {
+/// `Hunt::start_mission` gives it. The mission's setting counts, else the
+/// gun's own; `half`: multi ammo splits the loads that have darts.
+fn gun(
+    plan: &MissionPlan,
+    item: usize,
+    name: &str,
+    own: GunFacts,
+    double: bool,
+    half: bool,
+) -> Gun {
     let limit = plan.limit_for(name);
-    let allowed = limit.and_then(|l| l.tranq).unwrap_or(own.tranq);
-    // Half tranq splits the loads before the mission's setting applies, so
-    // only a gun that allows darts itself has any.
-    let split = d == Darts::Half && own.tranq;
-    let tranq = match d {
-        Darts::Full if allowed => Tranq::On,
-        Darts::Half if allowed && split => Tranq::Half,
-        _ => Tranq::Off,
+    let tranq = match limit.and_then(|l| l.tranq).unwrap_or(own.tranq) {
+        false => Tranq::Off,
+        true if half => Tranq::Half,
+        true => Tranq::On,
     };
     let full = u32::try_from(own.rounds).ok().filter(|&n| n > 0).map(|n| {
         if double {
@@ -240,16 +234,10 @@ fn gun(plan: &MissionPlan, item: usize, name: &str, own: GunFacts, double: bool,
             n
         }
     });
-    let rounds = match limit.and_then(|l| l.ammo) {
-        Some(n) => Some(n),
-        // The darts put aside cannot be fired when the mission bars them.
-        None if split && !allowed => full.map(|n| n - n / 2),
-        None => full,
-    };
     Gun {
         item,
         name: name.trim().into(),
-        rounds,
+        rounds: limit.and_then(|l| l.ammo).or(full),
         tranq,
     }
 }
@@ -283,13 +271,7 @@ fn goal(plan: &MissionPlan, exits: bool, out: &mut Vec<String>) {
     }
 }
 
-fn rules(
-    plan: &MissionPlan,
-    exits: &[MissionZone],
-    time: usize,
-    guns: &[Gun],
-    darts: Darts,
-) -> Vec<String> {
+fn rules(plan: &MissionPlan, exits: &[MissionZone], time: usize, guns: &[Gun]) -> Vec<String> {
     let mut out = Vec::new();
     goal(plan, !exits.is_empty(), &mut out);
     if let Some(hold) = exits.iter().map(|z| z.hold_s).find(|&s| s > 0) {
@@ -348,25 +330,18 @@ fn rules(
     if asked && guns.iter().any(|g| g.tranq != Tranq::Off) {
         out.push(tr(Key::MissionsBriefTranqNoCount).into());
     }
-    // The mission allows darts, the hunter's own option does not.
-    let wanted = guns
-        .iter()
-        .any(|g| plan.limit_for(&g.name).and_then(|l| l.tranq) == Some(true));
-    if wanted && darts == Darts::Off {
-        out.push(tr(Key::MissionsBriefTranqOptionOff).into());
-    }
     out
 }
 
 impl Briefing {
-    /// Mission `i`'s briefing, for a hunter whose tranquilizer option is
-    /// `darts`; `facts` tells what weapon `n` of the catalog has of its own.
+    /// Mission `i`'s briefing. `half`: multi ammo is on and answers Half
+    /// tranq (the hunter's tranquilizer option does not matter); `facts` tells what weapon `n` of the catalog has of its own.
     /// `None`: no such mission, or the catalog cannot play it.
     pub fn new(
         missions: &Missions,
         i: usize,
         cat: &Catalog,
-        darts: Darts,
+        half: bool,
         facts: &dyn Fn(usize) -> GunFacts,
     ) -> Option<Self> {
         let plan = missions.plan(i)?;
@@ -382,11 +357,11 @@ impl Briefing {
             .iter()
             .filter_map(|&k| {
                 let it = cat.weapons.get(k)?;
-                Some(gun(&plan, k, &it.name, facts(k), double, darts))
+                Some(gun(&plan, k, &it.name, facts(k), double, half))
             })
             .collect();
         let exits = plan.exit_points();
-        let rules = rules(&plan, &exits, l.time, &guns, darts);
+        let rules = rules(&plan, &exits, l.time, &guns);
         Some(Briefing {
             title: plan.title.clone(),
             kind: kind_label(&plan.kind),

@@ -176,8 +176,9 @@ pub fn mission_choice(base: HuntChoice, l: &Loadout) -> HuntChoice {
     c.double_ammo = has(3);
     c.night_vision = has(4);
     c.flashlight = has(5);
+    // The mission's own setting says which weapons fire darts; multi ammo
+    // stays the player's.
     c.tranq = 0;
-    c.half_tranq = 0;
     c.observer = 0;
     c.free_observer = 0;
     c

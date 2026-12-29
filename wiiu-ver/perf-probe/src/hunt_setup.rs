@@ -215,7 +215,12 @@ impl HuntChoice {
     }
     /// Multi ammo's Half tranq for this hunt.
     pub fn half_tranq(&self) -> bool {
-        self.tranq != 0 && self.multi_ammo != 0 && self.half_tranq != 0 && self.mode == MODE_HUNT
+        self.tranq != 0 && self.splits_ammo() && self.mode == MODE_HUNT
+    }
+    /// Multi ammo is on and its answer is Half tranq, whatever the
+    /// tranquilizer option (a mission's setting stands in for it).
+    pub fn splits_ammo(&self) -> bool {
+        self.multi_ammo != 0 && self.half_tranq != 0
     }
 }
 
@@ -929,7 +934,7 @@ fn new_hunt(
             camo: choice.camo != 0,
             scent: choice.scent != 0,
             tranq: choice.tranq != 0 && choice.mode == MODE_HUNT && !choice.half_tranq(),
-            half_tranq: choice.half_tranq(),
+            half_tranq: choice.half_tranq() || (mission.is_some() && choice.splits_ammo()),
             free_observer: observer && choice.free_observer != 0,
             observer,
             dino_run_k: choice.run_pct.clamp(50, 100) as f32 / 100.0,

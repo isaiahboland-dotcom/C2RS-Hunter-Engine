@@ -10,7 +10,7 @@ use crate::draw2d::inside;
 impl Menu {
     /// This hunt's tranquilizer is multi ammo's Half tranq.
     pub(super) fn half_tranq(&self) -> bool {
-        self.save.options.tranq != 0 && self.settings.multi_ammo && self.settings.half_tranq
+        self.save.options.tranq != 0 && self.settings.splits_ammo()
     }
 
     /// A button while asking (the terminal): Half or Full.

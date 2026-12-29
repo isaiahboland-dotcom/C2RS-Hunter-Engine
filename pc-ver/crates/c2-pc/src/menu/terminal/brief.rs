@@ -14,7 +14,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 
-use c2_core::dhc::briefing::{Briefing, Darts, GunFacts};
+use c2_core::dhc::briefing::{Briefing, GunFacts};
 use c2_core::dhc::terminal::Screen as TScreen;
 use c2_core::dhc::Tab;
 
@@ -256,20 +256,11 @@ impl Menu {
         BriefGeom::new(self.geom(), self.advanced_ui())
     }
 
-    /// The hunter's tranquilizer option as a mission hunt takes it
-    /// (`hunt_view::new_hunt`).
-    fn darts(&self) -> Darts {
-        match self.tranq() {
-            false => Darts::Off,
-            true if self.pc.multi_ammo != 0 && self.pc.half_tranq != 0 => Darts::Half,
-            true => Darts::Full,
-        }
-    }
-
     /// What the open briefing says.
     pub(in crate::menu) fn briefing(&self) -> Option<Briefing> {
         let v = self.term.as_ref()?;
-        v.term.briefing(self.darts(), &|k| {
+        // As `hunt_view::new_hunt` splits a mission's loads.
+        v.term.briefing(self.pc.splits_ammo(), &|k| {
             let arm = v.map[Tab::Arms.index()]
                 .get(k)
                 .and_then(|&ci| self.specimens.arms.get(ci));

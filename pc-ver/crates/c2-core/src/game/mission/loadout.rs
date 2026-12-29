@@ -2,6 +2,10 @@
 //! rounds and tranquilizer setting, the roster and ambients, and the
 //! dinosaurs pinned to exact cells.
 //!
+//! The mission alone says which weapons fire darts. The hunter's tranquilizer
+//! option does not apply; multi ammo's Half tranq still splits the load of a
+//! weapon that fires them.
+//!
 //! The wildlife is filtered before the pins are placed, so a pinned animal
 //! is never removed by the roster. A mission with none of these settings
 //! draws no random numbers here, so its hunt starts as it always did.
@@ -32,9 +36,14 @@ impl Hunt {
     /// Applies `plan`'s loadout and wildlife on `area`. Runs after the
     /// weapons are locked to the mission's.
     pub(super) fn apply_loadout(&mut self, area: &Area, plan: &MissionPlan) {
+        // Whole loads first: what a weapon's darts are is known only once
+        // the mission's settings are in.
+        self.weapons.rejoin();
         for limit in &plan.weapon_limits {
             self.limit_weapon(limit);
         }
+        self.opts.tranq = false;
+        self.weapons.load_darts(self.opts.half_tranq);
         self.filter_wildlife(plan.roster.as_ref(), plan.ambients);
         for pin in &plan.pins {
             self.pin_dino(area, pin);

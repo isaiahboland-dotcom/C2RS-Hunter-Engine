@@ -73,6 +73,8 @@ pub struct HuntOptions {
     pub render_r: i32,
     pub camo: bool,
     pub scent: bool,
+    /// The hunter's tranquilizer. A mission sets darts per weapon instead
+    /// ([`crate::game::Hunt::start_mission`]).
     pub tranq: bool,
     /// Multi ammo's "Half tranq" (not in the original): each weapon's load
     /// is split between lethal rounds and darts ([`crate::game::Weapons::split_tranq`]).

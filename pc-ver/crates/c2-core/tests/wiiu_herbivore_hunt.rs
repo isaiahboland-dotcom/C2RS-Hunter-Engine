@@ -34,10 +34,10 @@ mod install;
 mod wiiu_common;
 use c2_core::{
     area::{Area, TimeOfDay},
-    game::{GameEvent, Hunt, HuntInput},
+    game::{GameEvent, Hunt, HuntInput, MissionPlan},
     model::PreparedModel,
 };
-use c2_formats::{car::Car, map, rsc};
+use c2_formats::{car::Car, map, mission::WeaponLimit, rsc};
 use hunt_setup::{HuntChoice, Loaded};
 
 /// This port's population for the original game's data.
@@ -631,5 +631,58 @@ fn time_of_day_data() {
             r.skies[1].len(),
             r.skies[2].len()
         );
+    }
+}
+
+/// A mission's own tranquilizer answer reaches the hunt, and its restart.
+#[test]
+fn a_mission_decides_which_weapons_fire_darts() {
+    let Some((_, inst)) = wiiu_common::original() else {
+        return;
+    };
+    let base = HuntChoice {
+        animals: wiiu_common::slots(&inst, 0b11),
+        weapons: pick_mask::PickMask::from_u64(0b101),
+        ..Default::default()
+    };
+    let barred = inst.weapons[2].clone();
+    let plan = MissionPlan {
+        weapon_limits: vec![WeaponLimit {
+            name: barred,
+            ammo: None,
+            tranq: Some(false),
+        }],
+        ..MissionPlan::default()
+    };
+    for (multi_ammo, half) in [(0, false), (1, true)] {
+        let choice = HuntChoice { multi_ammo, ..base };
+        let l = hunt_setup::load_mission(
+            Some(&inst),
+            &choice,
+            &hunt_setup::new_save(),
+            1,
+            Some(&plan),
+        )
+        .unwrap_or_else(|e| panic!("load error {e}"));
+        let again = hunt_setup::restart_mission(
+            &l.area,
+            &l.hunt,
+            &choice,
+            l.tables.as_ref(),
+            l.targets,
+            &l.roamers,
+            &hunt_setup::new_save(),
+            2,
+            Some(&plan),
+        )
+        .unwrap();
+        for hunt in [&l.hunt, &again] {
+            let w = &hunt.weapons;
+            assert_eq!(w.multi_ammo(), half);
+            assert_eq!(w.fires_darts(0), !half);
+            assert_eq!(w.kinds(0).1 > 0, half || w.fires_darts(0));
+            assert!(!w.fires_darts(1));
+            assert_eq!(w.kinds(1), (w.info[1].shots, 0));
+        }
     }
 }

@@ -293,9 +293,10 @@ pub(super) fn instance_options(o: &c2_formats::sav::Options, setup: &HuntSetup) 
 /// The hunt's options from the save's and the PC's settings.
 fn hunt_options(o: &c2_formats::sav::Options, setup: &HuntSetup) -> HuntOptions {
     let trophy = setup.trophy();
-    let half_tranq = o.tranq != 0
-        && setup.pc.multi_ammo != 0
-        && setup.pc.half_tranq != 0
+    // A mission says itself which weapons fire darts, so the hunter's
+    // tranquilizer option does not matter there (`Hunt::start_mission`).
+    let half_tranq = (o.tranq != 0 || setup.mission.is_some())
+        && setup.pc.splits_ammo()
         && setup.survival.is_none();
     let opts = HuntOptions {
         targets: setup.targets,
@@ -468,6 +469,9 @@ fn apply_instance(hunt: &mut Hunt, area: &c2_core::area::Area, setup: &HuntSetup
 
 #[cfg(test)]
 mod content_lock_tests;
+
+#[cfg(test)]
+mod tranq_tests;
 
 #[cfg(test)]
 mod radar_lock_tests {

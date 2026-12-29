@@ -277,10 +277,11 @@ static uint32_t hunt_edges(uint32_t b, int prompt, int trophy) {
     return f;
 }
 /* Advanced observer mode, and whether D-pad Left is multi ammo's ammo switch
- * or (advanced observer) fly rather than the vsync probe toggle. */
+ * (the hunt's loads are split: a mission can do that without the hunter's
+ * tranquilizer) or (advanced observer) fly rather than the vsync probe toggle. */
 static int free_observer_on(const HuntChoice *m) { return m->observer && m->free_observer && m->mode == MODE_HUNT; }
-static int left_is_extra(const HuntChoice *m) {
-    return free_observer_on(m) || (m->multi_ammo && m->tranq && m->half_tranq && m->mode == MODE_HUNT && !m->observer);
+static int left_is_extra(const HuntChoice *m, const HudState *hud) {
+    return free_observer_on(m) || hud->lethal >= 0;
 }
 /* The GamePad map's zoom button: HUD texels 448..512 x 64..128, shown at
  * 618..662 x 6..50 of the 854x480 screen. */
@@ -1342,7 +1343,7 @@ end_load:
                 uint32_t held = sample.hold | t;
                 const uint32_t metrics_chord = VPAD_BUTTON_LEFT | VPAD_BUTTON_R;
                 if ((held & metrics_chord) == metrics_chord && (t & metrics_chord)) metrics_visible = !metrics_visible;
-                if ((t & VPAD_BUTTON_LEFT) && !(held & VPAD_BUTTON_R)) { if (left_is_extra(&menu)) flags |= IN_AMMO_SWITCH; else { vsync = !vsync; GX2SetSwapInterval(vsync ? 1 : 0); } }
+                if ((t & VPAD_BUTTON_LEFT) && !(held & VPAD_BUTTON_R)) { if (left_is_extra(&menu, &hud)) flags |= IN_AMMO_SWITCH; else { vsync = !vsync; GX2SetSwapInterval(vsync ? 1 : 0); } }
                 if ((sample.trigger & VPAD_BUTTON_Y) && free_observer_on(&menu)) flags |= IN_TIME_STOP;
                 if (sample.trigger & VPAD_BUTTON_STICK_R) { if (menu.dynamic_time && !trophy_room) flags |= IN_NIGHT_VISION; else mipmaps = !mipmaps; }
                 if (sample.trigger & VPAD_BUTTON_STICK_L) { if (menu.dynamic_time && !trophy_room) flags |= IN_FLASHLIGHT; else tv_scaled = !tv_scaled; }
@@ -1412,7 +1413,7 @@ end_load:
                         uint32_t held = sample_pro.pro.hold | t;
                         const uint32_t metrics_chord = WPAD_PRO_BUTTON_LEFT | WPAD_PRO_BUTTON_R;
                         if ((held & metrics_chord) == metrics_chord && (t & metrics_chord)) metrics_visible = !metrics_visible;
-                        if ((t & WPAD_PRO_BUTTON_LEFT) && !(held & WPAD_PRO_BUTTON_R)) { if (left_is_extra(&menu)) flags |= IN_AMMO_SWITCH; else { vsync = !vsync; GX2SetSwapInterval(vsync ? 1 : 0); } }
+                        if ((t & WPAD_PRO_BUTTON_LEFT) && !(held & WPAD_PRO_BUTTON_R)) { if (left_is_extra(&menu, &hud)) flags |= IN_AMMO_SWITCH; else { vsync = !vsync; GX2SetSwapInterval(vsync ? 1 : 0); } }
                         if ((sample_pro.pro.trigger & WPAD_PRO_BUTTON_Y) && free_observer_on(&menu)) flags |= IN_TIME_STOP;
                         if (sample_pro.pro.trigger & WPAD_PRO_BUTTON_STICK_R) { if (menu.dynamic_time && !trophy_room) flags |= IN_NIGHT_VISION; else mipmaps = !mipmaps; }
                         if (sample_pro.pro.trigger & WPAD_PRO_BUTTON_STICK_L) { if (menu.dynamic_time && !trophy_room) flags |= IN_FLASHLIGHT; else tv_scaled = !tv_scaled; }

@@ -439,6 +439,12 @@ pub(crate) fn write_file(file: &Path, text: String) {
 }
 
 impl PcSettings {
+    /// Multi ammo is on and its answer is Half tranq, whatever the
+    /// tranquilizer option.
+    pub fn splits_ammo(&self) -> bool {
+        self.multi_ammo != 0 && self.half_tranq != 0
+    }
+
     /// Characters one dialect hunt may hold: [`Self::animals_per_hunt`],
     /// but a multiplayer session (`session`) always keeps the original's 256.
     pub fn hunt_chars(&self, session: bool) -> usize {

@@ -365,6 +365,9 @@ impl Menu {
         self.store_settings();
         let mut setup = self.setup();
         setup.mission = Some(plan);
+        // The mission says which weapons fire darts, whatever the hunter's
+        // tranquilizer option (`Hunt::start_mission`).
+        setup.half_tranq = self.settings.splits_ammo();
         Some(setup)
     }
 

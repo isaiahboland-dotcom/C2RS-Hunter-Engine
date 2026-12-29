@@ -204,6 +204,12 @@ fn path() -> String {
 }
 
 impl Settings {
+    /// Multi ammo is on and its answer is Half tranq, whatever the
+    /// tranquilizer option.
+    pub fn splits_ammo(&self) -> bool {
+        self.multi_ammo && self.half_tranq
+    }
+
     pub fn load() -> Self {
         let rules = crate::instance_rules::get();
         let s = crate::instance_rules::apply(Self::read(), &rules);

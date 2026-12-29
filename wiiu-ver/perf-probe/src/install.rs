@@ -7,7 +7,9 @@
 //! and where roaming add-ons spawn.
 use alloc::{collections::BTreeMap, format, string::String, vec::Vec};
 use c2_core::area::TimeOfDay;
+use c2_core::dhc::briefing::GunFacts;
 use c2_core::dino::DinoInfo;
+use c2_core::game::WeaponInfo;
 use c2_formats::bits::Bits;
 use c2_formats::item_keys::key_at;
 use c2_formats::mee::Tables;
@@ -102,8 +104,8 @@ pub struct Rules {
     raw: Option<ResTxt>,
     vanilla: Option<ResData>,
     pub menu: MenuData,
-    /// Rounds of each weapon as `menu` lists them.
-    shots: Vec<Option<i32>>,
+    /// Rounds and dart permission of each weapon as `menu` lists them.
+    guns: Vec<GunFacts>,
 }
 
 fn parse(vfs: &Vfs, path: &str) -> Option<ResTxt> {
@@ -120,24 +122,30 @@ impl Rules {
             Some(m) => MenuData::from_res(&m),
             None => MenuData::from_res(&raw),
         };
-        let shots = menu
+        let guns = menu
             .weapon_defs(&raw.to_data())
-            .iter()
-            .map(|w| w.and_then(|w| w.shots))
+            .into_iter()
+            .map(|d| {
+                d.map(WeaponInfo::from_def)
+                    .map_or(GunFacts::default(), |w| GunFacts {
+                        rounds: w.shots,
+                        tranq: w.allow_tranq,
+                    })
+            })
             .collect();
         Some(if c2_formats::mee::is_dialect(&raw) {
             Self {
                 raw: Some(raw),
                 vanilla: None,
                 menu,
-                shots,
+                guns,
             }
         } else {
             Self {
                 vanilla: Some(raw.to_data()),
                 raw: None,
                 menu,
-                shots,
+                guns,
             }
         })
     }
@@ -147,9 +155,9 @@ impl Rules {
         self.raw.is_some()
     }
 
-    /// The rounds of listed weapon `k`'s full load, if the file says.
-    pub fn shots(&self, k: usize) -> Option<i32> {
-        self.shots.get(k).copied().flatten()
+    /// What listed weapon `k` has of its own, for a mission's briefing.
+    pub fn gun_facts(&self, k: usize) -> GunFacts {
+        self.guns.get(k).copied().unwrap_or_default()
     }
 
     /// The dialect `_RES.TXT` as written (its spawn tables).

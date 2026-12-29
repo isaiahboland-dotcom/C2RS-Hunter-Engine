@@ -3,6 +3,7 @@
 //! The fixture is `setup`'s: animal 0 "Rex" (none on the map), and animal 1
 //! "Stego", the one wild animal, 2000 units from the hunter.
 
+use super::ammo_kinds::fire;
 use super::support::setup;
 use crate::area::Area;
 use crate::game::mission::ALIVE_MAX;
@@ -10,6 +11,7 @@ use crate::game::{GameEvent, Hunt, HuntInput, HuntKill, MissionPlan, TrophyFate}
 use crate::CELL;
 #[cfg(not(feature = "std"))]
 use alloc::{string::String, vec, vec::Vec};
+use c2_formats::car::Car;
 use c2_formats::mission::{DinoPin, Kill, RosterFilter, WeaponLimit};
 
 fn pin(x: i32, z: i32, species: &str) -> DinoPin {
@@ -274,4 +276,94 @@ fn a_refill_of_an_unlimited_weapon_is_its_full_load() {
     h.weapons.resupply();
     assert_eq!(h.weapons.rounds(0), full);
     assert!(full > 7, "the limit test needs a full load above 7");
+}
+
+/// The mission's own tranquilizer answer for the Rifle.
+fn tranq(on: Option<bool>, ammo: Option<u32>) -> MissionPlan {
+    MissionPlan {
+        weapon_limits: vec![WeaponLimit {
+            name: "Rifle".into(),
+            ammo,
+            tranq: on,
+        }],
+        ..MissionPlan::default()
+    }
+}
+
+/// `plan` started by a hunter with these options, as `Hunt::new` leaves
+/// him: a Half tranq hunt already has its loads split. The target dies of
+/// one hit.
+fn start_as(plan: MissionPlan, own: bool, option: bool, half: bool) -> (Area, Hunt, Car) {
+    let (area, mut h, car) = setup(true);
+    h.weapons.info[0].allow_tranq = own;
+    h.opts.tranq = option && !half;
+    h.opts.half_tranq = half;
+    if half {
+        h.weapons.split_tranq();
+    }
+    h.start_mission(&area, plan, ALIVE_MAX);
+    (area, h, car)
+}
+
+#[test]
+fn the_missions_answer_decides_the_darts_whatever_the_hunters_option() {
+    // (mission's answer, the weapon's own, darts).
+    let cases = [
+        (Some(true), true, true),
+        (Some(true), false, true),
+        (Some(false), true, false),
+        (None, true, true),
+        (None, false, false),
+    ];
+    for (answer, own, darts) in cases {
+        for option in [false, true] {
+            let case = (answer, own, option);
+            let (area, mut h, car) = start_as(tranq(answer, None), own, option, false);
+            assert_eq!(h.weapons.fires_darts(0), darts, "{case:?}");
+            assert!(!h.weapons.multi_ammo(), "{case:?}: nothing to swap");
+            let ev = fire(&mut h, &area, &car);
+            assert!(
+                ev.iter()
+                    .any(|e| matches!(e, GameEvent::Scored { tranq, .. } if *tranq == darts)),
+                "{case:?}: {ev:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn half_tranq_splits_only_what_the_mission_lets_fire_darts() {
+    let kinds = |answer, own, ammo| {
+        let (_, h, _) = start_as(tranq(answer, ammo), own, true, true);
+        (h.weapons.kinds(0), h.weapons.multi_ammo())
+    };
+    assert_eq!(kinds(Some(true), true, None), ((7, 7), true));
+    assert_eq!(kinds(Some(true), false, None), ((7, 7), true));
+    // The whole load is lethal, with nothing put aside.
+    assert_eq!(kinds(Some(false), true, None), ((14, 0), false));
+    assert_eq!(kinds(None, false, None), ((14, 0), false));
+    // The mission's rounds are the total of both kinds.
+    assert_eq!(kinds(Some(true), true, Some(10)), ((5, 5), true));
+    assert_eq!(kinds(Some(false), true, Some(10)), ((10, 0), false));
+}
+
+#[test]
+fn a_refill_keeps_the_missions_kinds() {
+    let (_, mut h, _) = start_as(tranq(Some(true), Some(10)), true, false, false);
+    drain(&mut h);
+    h.weapons.resupply();
+    assert_eq!(h.weapons.kinds(0), (0, 10));
+    let (_, mut h, _) = start_as(tranq(Some(true), Some(10)), true, true, true);
+    drain(&mut h);
+    h.weapons.resupply();
+    assert_eq!(h.weapons.kinds(0), (5, 5));
+}
+
+#[test]
+fn a_mission_leaves_the_hunters_saved_option_alone() {
+    let (area, mut h, _) = setup(false);
+    h.room.options.tranq = 1;
+    h.opts.tranq = true;
+    h.start_mission(&area, tranq(Some(false), None), ALIVE_MAX);
+    assert_eq!(h.room.options.tranq, 1);
 }

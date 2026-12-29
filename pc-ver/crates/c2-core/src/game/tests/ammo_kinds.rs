@@ -6,7 +6,7 @@ use crate::game::{GameEvent, HuntInput, WeaponAnims, Weapons};
 use alloc::{vec, vec::Vec};
 use c2_formats::bits::Bits;
 
-fn fire(
+pub(super) fn fire(
     h: &mut crate::game::Hunt,
     area: &crate::area::Area,
     car: &c2_formats::car::Car,

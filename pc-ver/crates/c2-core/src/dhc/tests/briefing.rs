@@ -37,8 +37,8 @@ fn facts(k: usize) -> GunFacts {
         .unwrap_or_default()
 }
 
-fn brief(lines: &str, darts: Darts) -> Briefing {
-    Briefing::new(&missions(lines), 0, &cat(), darts, &facts).expect("playable")
+fn brief(lines: &str, half: bool) -> Briefing {
+    Briefing::new(&missions(lines), 0, &cat(), half, &facts).expect("playable")
 }
 
 fn names(b: &Briefing) -> Vec<&str> {
@@ -49,14 +49,14 @@ fn names(b: &Briefing) -> Vec<&str> {
 fn the_showcase_leads_with_the_boss_then_targets_then_placed() {
     let b = brief(
         "mission m\nanimal Moa\nanimal Rex\nanimal Raptor\nweapon Rifle\nkill 2 Rex\ndino 5 6 Raptor\ndino 7 8 Rex\n",
-        Darts::Off,
+        false,
     );
     assert_eq!(names(&b), ["Rex", "Raptor"]);
     assert!(b.shows[0].role.placed && b.shows[0].role.kills == 2);
     assert_eq!(b.shows[0].role.label(), "TARGET x2 / PLACED");
     let b = brief(
         "mission m\nkind horde extract\nwave_every 30\npool 1 Raptor\nboss Rex\nweapon Rifle\n",
-        Darts::Off,
+        false,
     );
     assert_eq!(names(&b), ["Rex", "Raptor"]);
     assert!(b.shows[0].role.boss && b.shows[1].role.waves);
@@ -64,16 +64,13 @@ fn the_showcase_leads_with_the_boss_then_targets_then_placed() {
 
 #[test]
 fn a_mission_that_names_no_dinosaur_shows_its_animals() {
-    let b = brief(
-        "mission m\nanimal Moa\nanimal Rex\nweapon Rifle\n",
-        Darts::Off,
-    );
+    let b = brief("mission m\nanimal Moa\nanimal Rex\nweapon Rifle\n", false);
     assert_eq!(names(&b), ["Moa", "Rex"]);
     assert_eq!(b.shows[0].role.label(), "WILDLIFE");
     // Kills of any animal make each of them a target.
     let b = brief(
         "mission m\nanimal Moa\nanimal Rex\nweapon Rifle\nkill 3\n",
-        Darts::Off,
+        false,
     );
     assert!(b.shows.iter().all(|s| s.role.any));
 }
@@ -82,7 +79,7 @@ fn a_mission_that_names_no_dinosaur_shows_its_animals() {
 fn a_dinosaur_the_menu_lacks_comes_last_without_a_picture() {
     let b = brief(
         "mission m\nanimal Rex\nweapon Rifle\nkill 1 Kraken\nkill 1 Rex\n",
-        Darts::Off,
+        false,
     );
     assert_eq!(names(&b), ["Rex", "Kraken"]);
     assert_eq!(b.shows[1].item, None);
@@ -90,38 +87,24 @@ fn a_dinosaur_the_menu_lacks_comes_last_without_a_picture() {
 
 const GUNS: &str = "mission m\nanimal Rex\nweapon Shotgun\nweapon Rifle\n";
 
-fn tranq(lines: &str, d: Darts) -> Vec<Tranq> {
-    brief(&format!("{GUNS}{lines}"), d)
+fn tranq(lines: &str, half: bool) -> Vec<Tranq> {
+    brief(&format!("{GUNS}{lines}"), half)
         .guns
         .iter()
         .map(|g| g.tranq)
         .collect()
 }
 
-/// The same rule as the shot's (`Hunt::fire`): the gun must allow darts,
-/// by the mission's setting or its own, and the hunter's option be on.
+/// The hunt's rule (`Hunt::start_mission`): the mission's setting, else the
+/// gun's own.
 #[test]
-fn a_gun_fires_darts_only_when_it_and_the_hunters_option_allow() {
+fn a_gun_fires_darts_when_the_mission_or_else_the_gun_says_so() {
     use Tranq::*;
-    assert_eq!(tranq("", Darts::Off), [Off, Off]);
-    assert_eq!(tranq("", Darts::Full), [On, Off]);
-    assert_eq!(tranq("tranq on Rifle\n", Darts::Full), [On, On]);
-    assert_eq!(tranq("tranq off Shotgun\n", Darts::Full), [Off, Off]);
-    assert_eq!(tranq("tranq on Shotgun\n", Darts::Off), [Off, Off]);
-    // The load is split before the mission's setting applies.
-    assert_eq!(tranq("tranq on Rifle\n", Darts::Half), [Half, Off]);
-}
-
-#[test]
-fn a_barred_tranquilizer_option_is_said() {
-    let off = tr(Key::MissionsBriefTranqOptionOff);
-    let has = |lines: &str, d| {
-        let b = brief(&format!("{GUNS}{lines}"), d);
-        b.rules.iter().any(|r| r == off)
-    };
-    assert!(has("tranq on Shotgun\n", Darts::Off));
-    assert!(!has("tranq on Shotgun\n", Darts::Full));
-    assert!(!has("", Darts::Off));
+    assert_eq!(tranq("", false), [On, Off]);
+    assert_eq!(tranq("tranq on Rifle\n", false), [On, On]);
+    assert_eq!(tranq("tranq off Shotgun\n", false), [Off, Off]);
+    assert_eq!(tranq("tranq on Rifle\n", true), [Half, Half]);
+    assert_eq!(tranq("tranq off Shotgun\n", true), [Off, Off]);
 }
 
 #[test]
@@ -130,31 +113,27 @@ fn rounds_are_the_missions_or_the_guns_own_load() {
         let b = brief(&format!("{GUNS}{lines}"), d);
         b.guns.iter().map(|g| g.rounds).collect()
     };
-    assert_eq!(rounds("ammo 3 Rifle\n", Darts::Off), [Some(8), Some(3)]);
+    assert_eq!(rounds("ammo 3 Rifle\n", false), [Some(8), Some(3)]);
     // Double ammo doubles the full load, not the mission's count.
     assert_eq!(
-        rounds("equipment Double Ammo\nammo 3 Rifle\n", Darts::Off),
+        rounds("equipment Double Ammo\nammo 3 Rifle\n", false),
         [Some(16), Some(3)]
     );
-    // Half the load is put aside as darts the mission bars.
-    assert_eq!(
-        rounds("tranq off Shotgun\n", Darts::Half),
-        [Some(4), Some(5)]
-    );
-    let unknown = Briefing::new(&missions(GUNS), 0, &cat(), Darts::Off, &|_| {
-        GunFacts::default()
-    });
+    // Split or not, the rounds are the whole load.
+    assert_eq!(rounds("tranq off Shotgun\n", true), [Some(8), Some(5)]);
+    assert_eq!(rounds("ammo 6 Shotgun\n", true), [Some(6), Some(5)]);
+    let unknown = Briefing::new(&missions(GUNS), 0, &cat(), false, &|_| GunFacts::default());
     assert_eq!(unknown.unwrap().guns[0].ammo(), "Full load");
 }
 
 #[test]
 fn the_points_are_the_hunts_own() {
-    let b = brief(GUNS, Darts::Off);
+    let b = brief(GUNS, false);
     assert_eq!(b.starts, [[10.0, 20.0], [30.0, 40.0]]);
     assert_eq!(b.exits.len(), 2);
     let b = brief(
         &format!("{GUNS}spawn_pin 90 91\nextract_zone 300 400 9 15\n"),
-        Darts::Off,
+        false,
     );
     assert_eq!(b.starts, [[90.0, 91.0]]);
     assert_eq!((b.exits[0].cell, b.exits[0].radius), ([300.0, 400.0], 9.0));
@@ -165,7 +144,7 @@ fn the_points_are_the_hunts_own() {
 fn the_rules_start_with_the_goal_and_the_limit() {
     let b = brief(
         "mission m\nanimal Rex\nweapon Rifle\nequipment Radar\nkill 2 Rex\nlimit 90\ntime night\ntrophies on\n",
-        Darts::Off,
+        false,
     );
     assert_eq!(
         b.rules,
@@ -181,7 +160,7 @@ fn the_rules_start_with_the_goal_and_the_limit() {
     );
     let b = brief(
         "mission m\nkind defend\nwave_every 45\nresupply 120\npool 1 Rex\nguard circle 100 100 20\nweapon Rifle\nlimit 300\n",
-        Darts::Off,
+        false,
     );
     assert!(b.exits.is_empty());
     assert_eq!(b.rules[0], "Defend the area until time is up");
@@ -198,7 +177,7 @@ fn the_terminal_browses_the_showcase_and_pages_and_goes_back() {
     t.act(Action::Pick(entry.unwrap()));
     assert!(t.briefed().is_none());
     t.act(Action::Confirm);
-    assert!(t.briefing(Darts::Off, &facts).is_some());
+    assert!(t.briefing(false, &facts).is_some());
     t.act(Action::Left);
     assert_eq!(t.brief_show(), 2);
     t.act(Action::Right);
@@ -231,6 +210,6 @@ fn an_unknown_mission_has_no_briefing() {
         list: vec![],
         ..Missions::default()
     };
-    assert!(Briefing::new(&m, 0, &cat(), Darts::Off, &facts).is_none());
+    assert!(Briefing::new(&m, 0, &cat(), false, &facts).is_none());
     assert!(shows(&m, 3, &cat()).is_empty());
 }

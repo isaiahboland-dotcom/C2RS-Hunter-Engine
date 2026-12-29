@@ -2,7 +2,8 @@
 //! rounds and tranquilizer darts, one kind loaded at a time. Swapping puts
 //! the loaded kind aside and loads the other; when the loaded kind runs out
 //! the other is loaded on its own. A dart's hit puts the animal to sleep as
-//! the hunt's tranquilizer option does (`Character::darted`).
+//! the hunt's tranquilizer option does (`Character::darted`). A mission can
+//! also load a weapon with darts alone ([`Weapons::load_darts`]).
 
 use super::{Hunt, Weapons};
 use c2_formats::bits::Bits;
@@ -69,6 +70,37 @@ impl Weapons {
         self.multi = false;
         self.darts.iter_mut().for_each(|d| *d = false);
         self.stash.iter_mut().for_each(|s| *s = Stash::default());
+    }
+
+    /// Undoes [`split_tranq`](Self::split_tranq) at a hunt's start: every
+    /// carried weapon has its whole load again. Nothing without a split.
+    pub(super) fn rejoin(&mut self) {
+        if !self.multi {
+            return;
+        }
+        self.unsplit();
+        for i in 0..self.info.len().min(Bits::LEN) {
+            if self.present.has(i) {
+                self.refill(i, true);
+            }
+        }
+    }
+
+    /// Loads every carried weapon that may fire darts with them (a mission,
+    /// which sets this per weapon): half its rounds with `half`, else all.
+    pub(super) fn load_darts(&mut self, half: bool) {
+        let n = self.info.len().min(Bits::LEN);
+        let fires = |w: &Self, i: usize| w.present.has(i) && w.info[i].allow_tranq;
+        if half {
+            // With no such weapon there is nothing to swap.
+            if (0..n).any(|i| fires(self, i)) {
+                self.split_tranq();
+            }
+            return;
+        }
+        for i in 0..n {
+            self.darts[i] = fires(self, i);
+        }
     }
 
     /// Whether this hunt splits ammo between lethal rounds and darts.

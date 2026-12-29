@@ -150,8 +150,8 @@ pub struct Weapons {
     /// What `new` was given, for [`resupply`](Self::resupply).
     pub(super) present: Bits,
     pub(super) double_ammo: bool,
-    /// Multi ammo ([`split_tranq`](Self::split_tranq)): whether each
-    /// weapon has tranquilizer darts loaded, and the other kind's rounds
+    /// Multi ammo ([`split_tranq`](Self::split_tranq)) or a mission: whether
+    /// each weapon has tranquilizer darts loaded, and the other kind's rounds
     /// put aside. Not in the original.
     pub darts: Vec<bool>,
     pub(super) stash: Vec<super::ammo_kinds::Stash>,
@@ -210,7 +210,7 @@ impl Weapons {
     /// `refillWeapons`: weapon `i`'s ammo as at the start (`init`), or
     /// topped up (the dialect then leaves what is chambered where it would
     /// be reloaded or racked by hand).
-    fn refill(&mut self, i: usize, init: bool) {
+    pub(super) fn refill(&mut self, i: usize, init: bool) {
         let info = &self.info[i];
         if !info.chambers() {
             self.shots_left[i] = info.shots;

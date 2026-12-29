@@ -10,7 +10,7 @@ use super::super::{Menu, BACK};
 use super::{clock, Board, Hit, Lock};
 use crate::ui::{measure, rect, wrap, Canvas, Font, Image, Rect, Rgba, WIDTH};
 use alloc::{format, string::String, vec::Vec};
-use c2_core::dhc::briefing::{Briefing, Darts, GunFacts};
+use c2_core::dhc::briefing::{Briefing, GunFacts};
 use c2_core::dhc::terminal::{MissionRow as Row, Screen};
 use c2_core::text::{tr, trf, Key};
 use c2_formats::overview;
@@ -120,19 +120,14 @@ pub fn hit(x: f32, y: f32, shows: usize, pages: usize) -> Option<Hit> {
 }
 
 impl Menu {
-    /// The open briefing's texts. A mission never fires tranquilizers here
-    /// (`mission_choice` turns the hunter's option off).
+    /// The open briefing's texts.
     pub(super) fn mission_briefing(&self, b: &Board) -> Option<Briefing> {
-        let shots = |k: usize| {
+        let facts = |k: usize| {
             self.install
                 .as_ref()
-                .and_then(|n| n.rules.shots(k))
-                .unwrap_or(0)
+                .map_or(GunFacts::default(), |n| n.rules.gun_facts(k))
         };
-        b.term.briefing(Darts::Off, &|k| GunFacts {
-            rounds: shots(k),
-            tranq: false,
-        })
+        b.term.briefing(self.choice.splits_ammo(), &facts)
     }
 
     fn briefing_pages(&self, b: &Briefing) -> usize {

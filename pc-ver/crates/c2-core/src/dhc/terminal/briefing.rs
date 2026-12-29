@@ -11,7 +11,7 @@
 
 use super::missions::Row;
 use super::{Action, Notice, Outcome, Screen, Terminal};
-use crate::dhc::briefing::{self, Briefing, Darts, GunFacts};
+use crate::dhc::briefing::{self, Briefing, GunFacts};
 
 /// The briefing's place: whose, the dinosaur looked at and the text page.
 #[derive(Debug, Clone, Default)]
@@ -44,9 +44,9 @@ impl Terminal {
     }
 
     /// What the open briefing says ([`Briefing::new`]).
-    pub fn briefing(&self, darts: Darts, facts: &dyn Fn(usize) -> GunFacts) -> Option<Briefing> {
+    pub fn briefing(&self, half: bool, facts: &dyn Fn(usize) -> GunFacts) -> Option<Briefing> {
         let row = self.briefed()?;
-        Briefing::new(self.missions()?, row.index, &self.cat, darts, facts)
+        Briefing::new(self.missions()?, row.index, &self.cat, half, facts)
     }
 
     /// The dinosaur looked at, a place in [`Briefing::shows`].

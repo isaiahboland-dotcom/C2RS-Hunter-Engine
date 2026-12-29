@@ -373,6 +373,43 @@ fn the_unlock_question_draws() {
     }
 }
 
+/// The mission says which guns fire darts, so its hunt drops the player's
+/// tranquilizer but still splits the loads as multi ammo is set.
+#[test]
+fn a_missions_hunt_keeps_multi_ammo_but_not_the_players_tranquilizer() {
+    for (tranq, multi, splits) in [(0, 1, true), (1, 1, true), (1, 0, false)] {
+        let mut m = open(WORLD, 300);
+        (m.choice.tranq, m.choice.multi_ammo, m.choice.half_tranq) = (tranq, multi, 1);
+        let own = m.choice;
+        page(&mut m);
+        m.input(A);
+        m.input(A);
+        assert_eq!(m.action, Action::Hunt);
+        assert_eq!((m.choice.tranq, m.choice.splits_ammo()), (0, splits));
+        m.take_mission_plan();
+        assert_eq!(m.choice, own);
+    }
+}
+
+#[test]
+fn a_guns_own_dart_setting_is_read_for_the_briefing() {
+    let mut mem = c2_vfs::MemBackend::new();
+    mem.insert(
+        "HUNTDAT/_RES.TXT",
+        b"weapons {\n{\n name = 'Pistol'\n shots = 8\n}\n{\n name = 'Rifle'\n c2rs_allow_tranq = 0\n}\n}\ncharacters {\n}\n"
+            .to_vec(),
+    );
+    let mut vfs = c2_vfs::Vfs::new();
+    vfs.push("game", Box::new(mem));
+    let rules = install::Rules::load(&vfs).expect("rules");
+    let facts = |k| {
+        let f = rules.gun_facts(k);
+        (f.rounds, f.tranq)
+    };
+    assert_eq!(facts(0), (8, true));
+    assert!(!facts(1).1);
+}
+
 /// A mission with several dinosaurs, guns, points and rules.
 const FULL: &str = "area area1\n\
     mission e1\ntitle Old rivals\nanimal Dodo\nanimal Raptor\nweapon Pistol\nweapon Rifle\n\

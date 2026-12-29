@@ -174,7 +174,7 @@ fn same(a: &str, b: &str) -> bool {
 impl Hunt {
     /// Starts the mission `plan` on `area` (this hunt's map): the weapons
     /// locked to the mission's, with the mission's rounds and tranquilizer
-    /// setting, its roster, and its pinned dinosaurs placed. Not in a
+    /// setting (the hunter's own option does not apply), its roster, and its pinned dinosaurs placed. Not in a
     /// survival, the trophy room or an observer's hunt. `wave_cap` is the
     /// most wave animals alive at once (a horde's or a defend's);
     /// [`ALIVE_MAX`] on PC, Android and Wii U.

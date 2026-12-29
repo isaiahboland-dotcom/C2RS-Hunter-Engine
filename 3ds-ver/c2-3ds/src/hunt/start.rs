@@ -189,7 +189,7 @@ fn hunt_options(setup: &Setup, o: Options, trophy: bool) -> HuntOptions {
         camo: o.camo != 0,
         scent: o.scent != 0,
         tranq: o.tranq != 0 && !setup.half_tranq,
-        half_tranq: o.tranq != 0 && setup.half_tranq,
+        half_tranq: setup.half_tranq && (o.tranq != 0 || setup.mission.is_some()),
         // The PC's "Map puts the gun away" setting; the 3DS map is on the
         // bottom screen.
         map_holsters: false,

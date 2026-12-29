@@ -5,7 +5,7 @@
 //! Places and lines are `briefing_view`; choosing, unlocking and starting
 //! stay in `missions`.
 
-use c2_core::dhc::briefing::{Briefing, Darts};
+use c2_core::dhc::briefing::{Briefing};
 use c2_core::text::{tr, trf, Key};
 use c2_vfs::Vfs;
 
@@ -43,15 +43,9 @@ pub(super) struct Open {
 
 impl Menu {
     pub(super) fn open_briefing(&mut self, row: &RowView) {
-        let darts = if self.save.options.tranq == 0 {
-            Darts::Off
-        } else if self.half_tranq() {
-            Darts::Half
-        } else {
-            Darts::Full
-        };
+        let half = self.settings.splits_ammo();
         let facts = self.rules.gun_facts();
-        let text = Briefing::new(&self.missions, row.index, &self.term.cat, darts, &|k| {
+        let text = Briefing::new(&self.missions, row.index, &self.term.cat, half, &|k| {
             facts.get(k).copied().unwrap_or_default()
         });
         let (Some(text), Some(s)) = (text, self.mission_screen.as_deref_mut()) else {
