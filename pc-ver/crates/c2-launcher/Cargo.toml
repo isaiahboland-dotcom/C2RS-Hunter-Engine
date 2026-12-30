@@ -18,7 +18,7 @@ hands-editor = []
 
 [dependencies]
 c2-core = { workspace = true, features = ["lan"] }
-c2-formats.workspace = true
+c2-formats = { workspace = true, features = ["gltf"] }
 c2-net = { workspace = true, features = ["lan"] }
 c2-vfs.workspace = true
 c2-mods.workspace = true

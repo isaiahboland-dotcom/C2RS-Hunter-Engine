@@ -271,3 +271,260 @@ fn skin_uvs_outside_the_picture_clamp_to_its_edge() {
     let (_, skin) = car_from_glb_hd(&data, &Options::default()).unwrap();
     assert_eq!(skin.unwrap().uvs[0][0], [0.0, 1.0]);
 }
+
+#[test]
+fn car_to_glb_round_trips_through_car_from_glb() {
+    let input = sample(|_, _| {});
+    let original = convert(&input);
+    assert!(original.is_ok());
+    let Ok(orig) = original else { return };
+
+    let glb_res = super::car_to_glb(&orig, 2.0);
+    assert!(glb_res.is_ok());
+    let Ok(glb) = glb_res else { return };
+
+    assert_eq!(&glb[0..4], b"glTF");
+    assert_eq!(u32::from_le_bytes([glb[4], glb[5], glb[6], glb[7]]), 2);
+
+    let reimported_res = car_from_glb(&glb, &Options { scale: 2.0 });
+    assert!(reimported_res.is_ok());
+    let Ok(reimported) = reimported_res else {
+        return;
+    };
+
+    assert_eq!(reimported.mesh.vertices.len(), orig.mesh.vertices.len());
+    assert_eq!(reimported.mesh.faces.len(), orig.mesh.faces.len());
+    assert_eq!(reimported.mesh.texture.len(), orig.mesh.texture.len());
+    for (a, b) in orig.mesh.vertices.iter().zip(&reimported.mesh.vertices) {
+        assert!((a.x - b.x).abs() < 1e-4);
+        assert!((a.y - b.y).abs() < 1e-4);
+        assert!((a.z - b.z).abs() < 1e-4);
+    }
+    for (a, b) in orig.mesh.faces.iter().zip(&reimported.mesh.faces) {
+        assert_eq!(a.v, b.v);
+        assert_eq!(a.tu, b.tu);
+        assert_eq!(a.tv, b.tv);
+    }
+}
+
+#[test]
+fn car_to_glb_rejects_bad_scale() {
+    let input = sample(|_, _| {});
+    let Ok(orig) = convert(&input) else { return };
+    assert!(super::car_to_glb(&orig, 0.0).is_err());
+    assert!(super::car_to_glb(&orig, -1.0).is_err());
+    assert!(super::car_to_glb(&orig, f32::NAN).is_err());
+}
+
+fn push_f32s(bin: &mut Vec<u8>, vals: &[f32]) -> (usize, usize) {
+    while !bin.len().is_multiple_of(4) {
+        bin.push(0);
+    }
+    let off = bin.len();
+    for f in vals {
+        bin.extend_from_slice(&f.to_le_bytes());
+    }
+    (off, bin.len() - off)
+}
+
+#[test]
+fn animated_static_glb_has_zero_animations() {
+    let input = sample(|_, _| {});
+    let opts = BakeOptions::default();
+    let res = car_from_glb_animated(&input, &opts);
+    assert!(res.is_ok(), "{res:?}");
+    let Ok(car) = res else { return };
+    assert!(car.animations.is_empty());
+    let static_car = convert(&input);
+    let Ok(static_car) = static_car else { return };
+    assert_eq!(car, static_car);
+}
+
+#[test]
+fn animated_skinned_one_joint_translation_and_rotation() {
+    let data = sample(|d, bin| {
+        // JOINTS_0 (3 verts, u8 vec4, all joint 0)
+        while !bin.len().is_multiple_of(4) {
+            bin.push(0);
+        }
+        let j_off = bin.len();
+        bin.extend_from_slice(&[0u8; 12]);
+        let j_len = bin.len() - j_off;
+
+        // WEIGHTS_0 (3 verts, normalized u8 vec4, w0 = 255 -> 1.0)
+        let w_off = bin.len();
+        for _ in 0..3 {
+            bin.extend_from_slice(&[255u8, 0, 0, 0]);
+        }
+        let w_len = bin.len() - w_off;
+
+        // inverseBindMatrices: 1 identity MAT4
+        let ibm = [
+            1.0f32, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
+        ];
+        let (ibm_off, ibm_len) = push_f32s(bin, &ibm);
+
+        // Animation times: [0.0, 1.0]
+        let (t_off, t_len) = push_f32s(bin, &[0.0, 1.0]);
+        // Translation: (0,0,0) -> (0, 2, 4)
+        let (tr_off, tr_len) = push_f32s(bin, &[0.0, 0.0, 0.0, 0.0, 2.0, 4.0]);
+        // Rotation: identity -> 90 deg around Y (x=0, y=sin(45), z=0, w=cos(45))
+        let s45 = core::f32::consts::FRAC_1_SQRT_2;
+        let (rot_off, rot_len) = push_f32s(bin, &[0.0, 0.0, 0.0, 1.0, 0.0, s45, 0.0, s45]);
+
+        if let Some(bvs) = d["bufferViews"].as_array_mut() {
+            bvs.push(json!({"buffer": 0, "byteOffset": j_off, "byteLength": j_len})); // 4
+            bvs.push(json!({"buffer": 0, "byteOffset": w_off, "byteLength": w_len})); // 5
+            bvs.push(json!({"buffer": 0, "byteOffset": ibm_off, "byteLength": ibm_len})); // 6
+            bvs.push(json!({"buffer": 0, "byteOffset": t_off, "byteLength": t_len})); // 7
+            bvs.push(json!({"buffer": 0, "byteOffset": tr_off, "byteLength": tr_len})); // 8
+            bvs.push(json!({"buffer": 0, "byteOffset": rot_off, "byteLength": rot_len}));
+            // 9
+        }
+        if let Some(accs) = d["accessors"].as_array_mut() {
+            accs.push(json!({"bufferView": 4, "componentType": 5121, "count": 3, "type": "VEC4"})); // 3
+            accs.push(json!({"bufferView": 5, "componentType": 5121, "count": 3, "type": "VEC4", "normalized": true})); // 4
+            accs.push(json!({"bufferView": 6, "componentType": 5126, "count": 1, "type": "MAT4"})); // 5
+            accs.push(
+                json!({"bufferView": 7, "componentType": 5126, "count": 2, "type": "SCALAR"}),
+            ); // 6
+            accs.push(json!({"bufferView": 8, "componentType": 5126, "count": 2, "type": "VEC3"})); // 7
+            accs.push(json!({"bufferView": 9, "componentType": 5126, "count": 2, "type": "VEC4"}));
+            // 8
+        }
+        d["buffers"][0]["byteLength"] = json!(bin.len());
+        d["meshes"][0]["primitives"][0]["attributes"]["JOINTS_0"] = json!(3);
+        d["meshes"][0]["primitives"][0]["attributes"]["WEIGHTS_0"] = json!(4);
+        d["nodes"] = json!([
+            {"mesh": 0, "skin": 0},
+            {}
+        ]);
+        d["scenes"] = json!([{"nodes": [0, 1]}]);
+        d["skins"] = json!([{"joints": [1], "inverseBindMatrices": 5}]);
+        d["animations"] = json!([{
+            "name": "move",
+            "samplers": [
+                {"input": 6, "output": 7, "interpolation": "LINEAR"},
+                {"input": 6, "output": 8, "interpolation": "LINEAR"}
+            ],
+            "channels": [
+                {"sampler": 0, "target": {"node": 1, "path": "translation"}},
+                {"sampler": 1, "target": {"node": 1, "path": "rotation"}}
+            ]
+        }]);
+    });
+
+    let opts = BakeOptions {
+        scale: 1.0,
+        fps: 10,
+        max_frames_per_anim: 120,
+        max_anims: 64,
+    };
+    let res = car_from_glb_animated(&data, &opts);
+    assert!(res.is_ok(), "{res:?}");
+    let Ok(car) = res else { return };
+    assert_eq!(car.animations.len(), 1);
+    let anim = &car.animations[0];
+    assert_eq!(anim.name(), "move");
+    assert_eq!(anim.kps, 10);
+    assert_eq!(anim.frames, 11);
+    assert_eq!(anim.data.len(), 11 * 3 * 3);
+
+    // Frame 0 vertex 0: (0, 0, 0) -> (0, 0, 0)
+    assert_eq!(&anim.data[0..3], &[0, 0, 0]);
+    // Last frame (t=1.0), vertex 0 at (0,0,0) translated by (0, 2, 4), z flipped -> (0, 2, -4) * 8 = (0, 16, -32)
+    let last_base = (anim.frames - 1) * 3 * 3;
+    assert_eq!(&anim.data[last_base..last_base + 3], &[0, 16, -32]);
+    // Last frame, vertex 1 at (1,0,0) rotated +90 deg around Y -> (0, 0, -1), + (0, 2, 4) = (0, 2, 3), z flipped -> (0, 2, -3) * 8 = (0, 16, -24)
+    assert_eq!(&anim.data[last_base + 3..last_base + 6], &[0, 16, -24]);
+}
+
+#[test]
+fn animated_morph_target_weights_bakes_deltas() {
+    let data = sample(|d, bin| {
+        // Morph target 0 POSITION delta: vertex 0 + (0, 1, 2), vertex 1 + (0, 0, 0), vertex 2 + (0, 0, 0)
+        let (md_off, md_len) = push_f32s(bin, &[0.0, 1.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+        let (t_off, t_len) = push_f32s(bin, &[0.0, 1.0]);
+        let (w_off, w_len) = push_f32s(bin, &[0.0, 1.0]);
+
+        if let Some(bvs) = d["bufferViews"].as_array_mut() {
+            bvs.push(json!({"buffer": 0, "byteOffset": md_off, "byteLength": md_len})); // 4
+            bvs.push(json!({"buffer": 0, "byteOffset": t_off, "byteLength": t_len})); // 5
+            bvs.push(json!({"buffer": 0, "byteOffset": w_off, "byteLength": w_len}));
+            // 6
+        }
+        if let Some(accs) = d["accessors"].as_array_mut() {
+            accs.push(json!({"bufferView": 4, "componentType": 5126, "count": 3, "type": "VEC3"})); // 3
+            accs.push(
+                json!({"bufferView": 5, "componentType": 5126, "count": 2, "type": "SCALAR"}),
+            ); // 4
+            accs.push(
+                json!({"bufferView": 6, "componentType": 5126, "count": 2, "type": "SCALAR"}),
+            ); // 5
+        }
+        d["buffers"][0]["byteLength"] = json!(bin.len());
+        d["meshes"][0]["weights"] = json!([0.0]);
+        d["meshes"][0]["primitives"][0]["targets"] = json!([{"POSITION": 3}]);
+        d["animations"] = json!([{
+            "name": "morph",
+            "samplers": [{"input": 4, "output": 5, "interpolation": "LINEAR"}],
+            "channels": [{"sampler": 0, "target": {"node": 0, "path": "weights"}}]
+        }]);
+    });
+
+    let opts = BakeOptions {
+        scale: 1.0,
+        fps: 2,
+        max_frames_per_anim: 120,
+        max_anims: 64,
+    };
+    let res = car_from_glb_animated(&data, &opts);
+    assert!(res.is_ok(), "{res:?}");
+    let Ok(car) = res else { return };
+    assert_eq!(car.animations.len(), 1);
+    let anim = &car.animations[0];
+    assert_eq!(anim.name(), "morph");
+    assert_eq!(anim.kps, 2);
+    assert_eq!(anim.frames, 3);
+    // t=0.0: vertex 0 at (0, 0, 0)
+    assert_eq!(&anim.data[0..3], &[0, 0, 0]);
+    // t=0.5: vertex 0 at (0, 0.5, -1.0) * 8 = (0, 4, -8)
+    let mid = 3 * 3;
+    assert_eq!(&anim.data[mid..mid + 3], &[0, 4, -8]);
+    // t=1.0: vertex 0 at (0, 1.0, -2.0) * 8 = (0, 8, -16)
+    let last = 2 * 3 * 3;
+    assert_eq!(&anim.data[last..last + 3], &[0, 8, -16]);
+}
+
+#[test]
+fn animated_overflowing_scale_returns_err() {
+    let data = sample(|d, bin| {
+        let (t_off, t_len) = push_f32s(bin, &[0.0, 1.0]);
+        let (tr_off, tr_len) = push_f32s(bin, &[0.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
+        if let Some(bvs) = d["bufferViews"].as_array_mut() {
+            bvs.push(json!({"buffer": 0, "byteOffset": t_off, "byteLength": t_len})); // 4
+            bvs.push(json!({"buffer": 0, "byteOffset": tr_off, "byteLength": tr_len}));
+            // 5
+        }
+        if let Some(accs) = d["accessors"].as_array_mut() {
+            accs.push(
+                json!({"bufferView": 4, "componentType": 5126, "count": 2, "type": "SCALAR"}),
+            ); // 3
+            accs.push(json!({"bufferView": 5, "componentType": 5126, "count": 2, "type": "VEC3"}));
+            // 4
+        }
+        d["buffers"][0]["byteLength"] = json!(bin.len());
+        d["animations"] = json!([{
+            "name": "huge",
+            "samplers": [{"input": 3, "output": 4}],
+            "channels": [{"sampler": 0, "target": {"node": 0, "path": "translation"}}]
+        }]);
+    });
+
+    let opts = BakeOptions {
+        scale: 100_000.0,
+        ..BakeOptions::default()
+    };
+    let res = car_from_glb_animated(&data, &opts);
+    assert!(res.is_err());
+}

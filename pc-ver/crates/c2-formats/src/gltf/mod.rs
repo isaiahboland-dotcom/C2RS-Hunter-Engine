@@ -19,13 +19,17 @@
 //! (`limits`) before they size an allocation.
 
 mod accessors;
+mod animate;
 mod convert;
+pub mod export;
 mod image;
 mod parse;
 #[cfg(test)]
 mod tests;
 
+pub use animate::{car_from_glb_animated, car_from_glb_animated_hd, BakeOptions};
 pub use convert::{car_from_glb, car_from_glb_hd, Options};
+pub use export::car_to_glb;
 
 use crate::error::{FormatError, FormatErrorKind};
 

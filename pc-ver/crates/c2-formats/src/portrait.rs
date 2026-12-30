@@ -3,6 +3,7 @@
 //! pose, seen from the side and a little in front, textured and shaded,
 //! drawn in software on a transparent background.
 
+use crate::car::Car;
 use crate::model::{face_flags, Mesh, TEXTURE_WIDTH};
 use alloc::{vec, vec::Vec};
 
@@ -160,7 +161,74 @@ pub fn render(mesh: &Mesh, w: usize, h: usize, fill: f32) -> Option<Vec<u8>> {
 /// [`render`] from `view`'s camera, with its tints and cut-out, and the
 /// face under every pixel (hover and click in an editor).
 pub fn render_view(mesh: &Mesh, w: usize, h: usize, fill: f32, view: &View) -> Option<Rendered> {
-    let m = &PreparedModel::from_mesh(mesh);
+    let m = PreparedModel::from_mesh(mesh);
+    render_prepared(&m, w, h, fill, view)
+}
+
+/// Render a [`Car`] at its rest pose or at a normalized animation phase
+/// `anim = Some((anim_idx, t))` where `t` is clamped to `0.0..=1.0`.
+///
+/// Adjacent keyframes are linearly interpolated using the `Characters.cpp`
+/// scale (`[x / 8.0, y / 8.0, -z / 8.0]`). Falls back to rest pose if `anim`
+/// is `None`, out of range, has zero frames, or has a mismatched data length.
+pub fn render_car_frame(
+    car: &Car,
+    anim: Option<(usize, f32)>,
+    size: [usize; 2],
+    view: View,
+    tint: impl Fn(u32) -> Tint,
+) -> Rendered {
+    let [w, h] = size;
+    let mut m = PreparedModel::from_mesh(&car.mesh);
+    if let Some((anim_idx, t)) = anim {
+        let vc = car.mesh.vertices.len();
+        if let Some(a) = car.animations.get(anim_idx) {
+            let stride = vc.saturating_mul(3);
+            let expected = a.frames.saturating_mul(stride);
+            if a.frames > 0 && vc > 0 && a.data.len() >= expected {
+                let phase = if t.is_finite() {
+                    t.clamp(0.0, 1.0)
+                } else {
+                    0.0
+                };
+                let max_f = a.frames - 1;
+                let pos = phase * (max_f as f32);
+                let f0 = (floor(pos) as usize).min(max_f);
+                let f1 = (f0 + 1).min(max_f);
+                let frac = pos - (f0 as f32);
+                let base0 = f0 * stride;
+                let base1 = f1 * stride;
+                for i in 0..vc {
+                    let o0 = base0 + i * 3;
+                    let o1 = base1 + i * 3;
+                    let lerp = |k: usize| -> f32 {
+                        let v0 = f32::from(a.data[o0 + k]);
+                        let v1 = f32::from(a.data[o1 + k]);
+                        v0 + (v1 - v0) * frac
+                    };
+                    m.positions[i] = [lerp(0) / 8.0, lerp(1) / 8.0, -lerp(2) / 8.0];
+                }
+            }
+        }
+    }
+    let tint_adapter = |idx: usize| tint(idx as u32);
+    let view_with_tint = View {
+        tint: Some(&tint_adapter),
+        ..view
+    };
+    render_prepared(&m, w, h, 0.7, &view_with_tint).unwrap_or_else(|| Rendered {
+        rgba: vec![0u8; w * h * 4],
+        face: vec![NO_FACE; w * h],
+    })
+}
+
+fn render_prepared(
+    m: &PreparedModel,
+    w: usize,
+    h: usize,
+    fill: f32,
+    view: &View,
+) -> Option<Rendered> {
     // Side view (screen x along the body, y up), turned 30 degrees.
     let turn = |p: [f32; 3]| {
         let (s, c) = sin_cos(view.yaw);
@@ -586,5 +654,84 @@ mod tests {
         .unwrap();
         let normal = render_view(&m, 96, 64, 0.7, &View::default()).unwrap();
         assert_ne!(turned.rgba, normal.rgba);
+    }
+
+    #[test]
+    fn render_car_frame_rest_anim_and_fallback() {
+        use crate::car::{Animation, ANIFX_SLOTS};
+        let mesh = sample_mesh();
+        let vc = mesh.vertices.len();
+        let mut frame0 = vec![0i16; vc * 3];
+        let mut frame1 = vec![0i16; vc * 3];
+        for i in 0..vc {
+            let v = mesh.vertices[i];
+            frame0[i * 3] = (v.x * 16.0) as i16;
+            frame0[i * 3 + 1] = (v.y * 16.0) as i16;
+            frame0[i * 3 + 2] = (v.z * 16.0) as i16;
+
+            // Deform vertex 2 so the interpolated pose changes shape.
+            frame1[i * 3] = frame0[i * 3] + if i == 2 { 600 } else { 0 };
+            frame1[i * 3 + 1] = frame0[i * 3 + 1] + if i == 2 { 400 } else { 0 };
+            frame1[i * 3 + 2] = frame0[i * 3 + 2] + if i == 2 { -400 } else { 0 };
+        }
+        let mut data = frame0;
+        data.extend_from_slice(&frame1);
+        let car = Car {
+            name_raw: [0; 32],
+            mesh: mesh.clone(),
+            animations: vec![
+                Animation {
+                    name_raw: [0; 32],
+                    kps: 10,
+                    frames: 2,
+                    data,
+                },
+                Animation {
+                    name_raw: [0; 32],
+                    kps: 10,
+                    frames: 0,
+                    data: Vec::new(),
+                },
+                Animation {
+                    name_raw: [0; 32],
+                    kps: 10,
+                    frames: 2,
+                    data: vec![1, 2, 3], // mismatched length
+                },
+            ],
+            sounds: Vec::new(),
+            anim_sounds: Some([-1; ANIFX_SLOTS]),
+            trailing: Vec::new(),
+        };
+
+        let rest = render_car_frame(&car, None, [64, 48], View::default(), |_| Tint::None);
+        assert!(rest.face.iter().any(|&f| f != NO_FACE));
+
+        // Out-of-range, zero-frame, and mismatched-data animations fall back to rest pose.
+        let oob = render_car_frame(&car, Some((99, 0.5)), [64, 48], View::default(), |_| {
+            Tint::None
+        });
+        assert_eq!(oob.rgba, rest.rgba);
+        assert_eq!(oob.face, rest.face);
+
+        let zero_frames = render_car_frame(&car, Some((1, 0.5)), [64, 48], View::default(), |_| {
+            Tint::None
+        });
+        assert_eq!(zero_frames.rgba, rest.rgba);
+
+        let bad_len = render_car_frame(&car, Some((2, 0.5)), [64, 48], View::default(), |_| {
+            Tint::None
+        });
+        assert_eq!(bad_len.rgba, rest.rgba);
+
+        // Interpolated frame differs from rest pose and endpoints.
+        let mid = render_car_frame(&car, Some((0, 0.5)), [64, 48], View::default(), |_| {
+            Tint::None
+        });
+        let end = render_car_frame(&car, Some((0, 1.0)), [64, 48], View::default(), |_| {
+            Tint::None
+        });
+        assert!(mid.face.iter().any(|&f| f != NO_FACE));
+        assert_ne!(mid.rgba, end.rgba);
     }
 }

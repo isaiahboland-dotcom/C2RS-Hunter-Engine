@@ -12,7 +12,7 @@ use crate::jobs::{is_archive, Step};
 use crate::theme;
 use crate::{find_tool, Mode};
 #[cfg(test)]
-use frame::home_tabs;
+pub(crate) use frame::home_tabs;
 use job_log::{log_panel, log_popout_window};
 use widgets::{art_picker, big_button, build_button, heading};
 
@@ -28,6 +28,7 @@ mod batch;
 mod builds;
 mod cache;
 mod console_stale;
+mod creator;
 mod dhc_hint;
 mod edit;
 mod frame;
@@ -82,12 +83,14 @@ pub(crate) use vanilla::play_vanilla_hint;
 pub(crate) use widgets::{help, hover_or_note, panel, phone_size, style};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Tab {
+pub(crate) enum Tab {
     /// The home screen.
     Instances,
     Settings,
     /// Building several instances at once (not on the phone).
     Batch,
+    /// C2RS Creator Suite (desktop editor; streamlined viewer on phone).
+    Creator,
     /// Editing an instance.
     BaseGame,
     AddOns,
@@ -182,6 +185,8 @@ struct View {
     sources: sources::SourcesUi,
     /// The Batch build page.
     batch: batch::Batch,
+    /// The Creator Suite tab.
+    creator: crate::creator::State,
     /// Interactive setting preview hover peeks and modal player.
     previews: crate::setting_previews_ui::SettingPreviewUi,
     /// Last active tab, used to dismiss previews when navigating away.
@@ -226,6 +231,7 @@ impl View {
             log_window: false,
             sources: Default::default(),
             batch: Default::default(),
+            creator: Default::default(),
             previews: crate::setting_previews_ui::SettingPreviewUi::load_default(),
             keyboard: Default::default(),
             last_tab: Tab::Instances,
@@ -377,6 +383,27 @@ impl Launcher {
                 Ok(crate::jobs::Completion::Sources(report)) => self.sources_report(*report),
                 Ok(crate::jobs::Completion::BatchChecked(found)) => self.batch_checked(found),
                 Ok(crate::jobs::Completion::BatchMissions(found)) => self.batch_missions(found),
+                Ok(crate::jobs::Completion::CreatorExport(res)) => match res {
+                    Ok(report) => {
+                        let errs = report.errors();
+                        let warns = report.warnings();
+                        let col = if errs > 0 {
+                            theme::red()
+                        } else if warns > 0 {
+                            theme::warn()
+                        } else {
+                            theme::gold()
+                        };
+                        self.ui.creator.export_report = Some(report);
+                        self.ui.note = Some((
+                            format!("Export finished ({errs} error(s), {warns} warning(s))."),
+                            col,
+                        ));
+                    }
+                    Err(e) => {
+                        self.ui.note = Some((format!("Export failed: {e}"), theme::red()));
+                    }
+                },
                 Err(e) => {
                     let e = if self.ui.batch.stopped() {
                         "Interrupted.".into()
@@ -468,6 +495,12 @@ impl Launcher {
             return;
         }
         let first = files[0].clone();
+        if self.ui.tab == Tab::Creator {
+            let mut actions = Vec::new();
+            self.ui.creator.on_drop(&files, &mut actions);
+            self.apply_creator_actions(actions);
+            return;
+        }
         let ext_is =
             |p: &PathBuf, e: &str| p.extension().is_some_and(|x| x.eq_ignore_ascii_case(e));
         if self.ui.recipe_edit.is_some() {

@@ -20,6 +20,7 @@ pub mod behavior;
 pub mod bits;
 pub mod bmfont;
 pub mod car;
+pub mod car_edit;
 pub mod cooked;
 pub mod dhc;
 pub mod dhc_theme;

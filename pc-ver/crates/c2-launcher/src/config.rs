@@ -432,6 +432,9 @@ pub struct Config {
     pub notices_seen: std::collections::BTreeSet<String>,
     /// The base games' remembered paths (`crate::sources`).
     pub sources: crate::sources::Sources,
+    /// Recently opened Creator Suite project directories or `.CAR` files.
+    #[serde(default)]
+    pub recent_creator_projects: Vec<PathBuf>,
 }
 
 /// Platform output choices last used for one saved instance.

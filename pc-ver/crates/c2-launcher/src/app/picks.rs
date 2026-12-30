@@ -119,6 +119,97 @@ impl Launcher {
                         e.picked(intent, paths);
                     }
                 }
+                Intent::CreatorOpenProject => {
+                    if let Some(p) = first {
+                        let mut actions = Vec::new();
+                        self.ui.creator.on_open_project(p, &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                }
+                Intent::CreatorOpenCar => {
+                    if let Some(p) = first {
+                        let mut actions = Vec::new();
+                        self.ui.creator.on_open_car(p, &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                }
+                Intent::CreatorImportTexture => {
+                    if let Some(p) = first {
+                        let mut actions = Vec::new();
+                        self.ui.creator.on_import_texture(p, &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                }
+                Intent::CreatorImportSound => {
+                    if let Some(p) = first {
+                        let mut actions = Vec::new();
+                        self.ui.creator.on_import_sound(p, &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                }
+                Intent::CreatorImportModel => {
+                    if let Some(p) = first {
+                        let mut actions = Vec::new();
+                        self.ui.creator.on_import_model(p, &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                }
+                Intent::CreatorExportPath => {
+                    if let Some(p) = first {
+                        let mut actions = Vec::new();
+                        self.ui.creator.on_export_path(p, &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                }
+                Intent::CreatorNewProjectDir => {
+                    if let Some(p) = first {
+                        let mut actions = Vec::new();
+                        self.ui.creator.on_new_project_dir(p, &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                }
+                Intent::CreatorUnpackDir => {
+                    if let Some(p) = first {
+                        let mut actions = Vec::new();
+                        self.ui.creator.on_unpack_dir(p, &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                }
+                Intent::CreatorRepackDir => {
+                    if let Some(p) = first {
+                        let mut actions = Vec::new();
+                        self.ui.creator.on_repack_dir(p, &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                }
+                Intent::CreatorImportGlbAnimated => {
+                    if let Some(p) = first {
+                        let mut actions = Vec::new();
+                        self.ui.creator.on_import_glb_animated(p, &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                }
+                Intent::CreatorImportMenuPic => {
+                    if let Some(p) = first {
+                        let mut actions = Vec::new();
+                        self.ui.creator.on_import_menu_pic(p, &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                }
+                Intent::CreatorImportMenuSound => {
+                    if let Some(p) = first {
+                        let mut actions = Vec::new();
+                        self.ui.creator.on_import_menu_sound(p, &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                }
+                Intent::CreatorImportAreaMap => {
+                    if let Some(p) = first {
+                        let mut actions = Vec::new();
+                        self.ui.creator.on_import_area_map(p, &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                }
             }
         }
     }

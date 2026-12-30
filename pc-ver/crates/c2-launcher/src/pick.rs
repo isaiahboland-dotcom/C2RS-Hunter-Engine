@@ -46,6 +46,32 @@ pub enum Intent {
     /// A weapon hands rules file, to preview and import.
     #[cfg(feature = "hands-editor")]
     HandsFile,
+    /// Open an existing Creator Suite project (folder or `.CAR`).
+    CreatorOpenProject,
+    /// Open a `.CAR` file in the 3D workshop.
+    CreatorOpenCar,
+    /// Import a PNG/TGA texture into the active `.CAR`.
+    CreatorImportTexture,
+    /// Import a WAV sound into the active `.CAR`.
+    CreatorImportSound,
+    /// Import a `.CAR`, `.3DF`, or `.GLB` model into the 3D workshop.
+    CreatorImportModel,
+    /// Choose export destination (file or folder) for the Creator project.
+    CreatorExportPath,
+    /// Choose the parent/target folder for a new Creator project.
+    CreatorNewProjectDir,
+    /// Choose a folder to unpack the active `.CAR` into.
+    CreatorUnpackDir,
+    /// Choose an unpacked `.CAR` folder to pack back into the workshop.
+    CreatorRepackDir,
+    /// Import an animated `.GLB` model and bake clips into the active `.CAR`.
+    CreatorImportGlbAnimated,
+    /// Import a PNG/TGA menu picture into `HUNTDAT/MENU/PICS/<slot>.TGA`.
+    CreatorImportMenuPic,
+    /// Import a WAV menu sound into `HUNTDAT/SOUNDFX/<slot>.WAV`.
+    CreatorImportMenuSound,
+    /// Import a `.MAP` or `.RSC` area file into `HUNTDAT/AREAS/`.
+    CreatorImportAreaMap,
 }
 
 /// What the picker shows.

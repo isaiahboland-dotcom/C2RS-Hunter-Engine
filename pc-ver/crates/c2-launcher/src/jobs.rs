@@ -103,6 +103,8 @@ pub(crate) enum Completion {
     },
     /// The same made again for an instance by Fix missing.
     OverlayRebuilt(Box<apk_ui::Rebuilt>),
+    /// A Creator Suite export finished with its validation report.
+    CreatorExport(Result<c2_mods::creator::export::ValidationReport, String>),
 }
 
 /// The single owner of launcher work and its unconsumed completion.

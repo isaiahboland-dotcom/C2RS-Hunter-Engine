@@ -251,8 +251,10 @@ impl Launcher {
                     });
                 return;
             }
-            // The hands editor fills the page and scrolls its own lists.
-            if self.ui.tab == Tab::Hands {
+            // The hands editor and the Creator 3D workshop fill the page.
+            if self.ui.tab == Tab::Hands
+                || (self.ui.tab == Tab::Creator && self.ui.creator.wants_full_bleed())
+            {
                 ui.add_enabled_ui(enabled, |ui| self.page(ui));
                 return;
             }
@@ -290,6 +292,7 @@ impl Launcher {
             Tab::Instances => self.instances_tab(ui),
             Tab::Settings => self.settings_tab(ui),
             Tab::Batch => self.batch_tab(ui),
+            Tab::Creator => self.creator_tab(ui),
             Tab::BaseGame | Tab::AddOns | Tab::Balance | Tab::Advanced => self.edit_tab(ui),
             Tab::Hands => self.hands_tab(ui),
             Tab::Build => self.build_pick_tab(ui),
@@ -391,8 +394,8 @@ impl Launcher {
 }
 
 /// The home screen's tabs.
-pub(super) fn home_tabs(mode: Mode) -> Vec<(Tab, &'static str)> {
-    let mut tabs = vec![(Tab::Instances, "Instances")];
+pub(crate) fn home_tabs(mode: Mode) -> Vec<(Tab, &'static str)> {
+    let mut tabs = vec![(Tab::Instances, "Instances"), (Tab::Creator, "Creator")];
     if mode != Mode::Phone {
         tabs.push((Tab::Batch, "Batch build"));
     }

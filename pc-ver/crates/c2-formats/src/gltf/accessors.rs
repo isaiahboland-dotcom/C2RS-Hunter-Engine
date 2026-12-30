@@ -28,10 +28,13 @@ struct Layout {
     stride: usize,
     count: usize,
     comp_type: usize,
+    normalized: bool,
 }
 
 const FLOAT: usize = 5126;
-const COMP_BYTES: [(usize, usize); 3] = [(5121, 1), (5123, 2), (5125, 4)];
+const UNSIGNED_BYTE: usize = 5121;
+const UNSIGNED_SHORT: usize = 5123;
+const COMP_BYTES: [(usize, usize); 3] = [(UNSIGNED_BYTE, 1), (UNSIGNED_SHORT, 2), (5125, 4)];
 
 /// The byte range of a buffer view inside the `BIN` chunk (buffer 0 only,
 /// no `uri`), as `(start, length, stride)`.
@@ -59,6 +62,7 @@ pub(crate) fn view_bytes(
     Ok((off, len, uint(v, "byteStride")))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn layout(
     doc: &Value,
     bin: &[u8],
@@ -67,12 +71,14 @@ fn layout(
     ctype_ok: &[usize],
     max_count: usize,
     what: &str,
+    allow_normalized: bool,
 ) -> Result<Layout, FormatError> {
     let a = item(doc, "accessors", index)?;
     if a.get("sparse").is_some() {
         return Err(bad(0, what, "sparse accessors are not supported"));
     }
-    if a.get("normalized").and_then(Value::as_bool) == Some(true) {
+    let normalized = a.get("normalized").and_then(Value::as_bool) == Some(true);
+    if normalized && !allow_normalized {
         return Err(bad(0, what, "normalized accessors are not supported"));
     }
     let comp_type = uint(a, "componentType").unwrap_or(0);
@@ -87,7 +93,16 @@ fn layout(
     let expect = match comps {
         1 => "SCALAR",
         2 => "VEC2",
-        _ => "VEC3",
+        3 => "VEC3",
+        4 => "VEC4",
+        16 => "MAT4",
+        _ => {
+            return Err(bad(
+                0,
+                what,
+                format!("component count {comps} is not supported"),
+            ))
+        }
     };
     if ty != expect {
         return Err(bad(0, what, format!("type {ty:?}, need {expect}")));
@@ -130,6 +145,7 @@ fn layout(
         stride,
         count,
         comp_type,
+        normalized,
     })
 }
 
@@ -142,7 +158,26 @@ pub(crate) fn floats(
     max_count: usize,
     what: &str,
 ) -> Result<Vec<f32>, FormatError> {
-    let l = layout(doc, bin, index, comps, &[FLOAT], max_count, what)?;
+    if comps != 2 && comps != 3 {
+        return Err(bad(
+            0,
+            what,
+            format!("component count {comps} is not supported"),
+        ));
+    }
+    floats_any(doc, bin, index, comps, max_count, what)
+}
+
+/// `count * comps` floats (`FLOAT`, `comps` of 1, 2, 3, 4 or 16), finite.
+pub(crate) fn floats_any(
+    doc: &Value,
+    bin: &[u8],
+    index: usize,
+    comps: usize,
+    max_count: usize,
+    what: &str,
+) -> Result<Vec<f32>, FormatError> {
+    let l = layout(doc, bin, index, comps, &[FLOAT], max_count, what, false)?;
     let mut out = Vec::with_capacity(l.count * comps);
     for i in 0..l.count {
         for c in 0..comps {
@@ -160,6 +195,96 @@ pub(crate) fn floats(
     Ok(out)
 }
 
+/// `VEC4` joint indices (`UNSIGNED_BYTE` or `UNSIGNED_SHORT`).
+pub(crate) fn joints4(
+    doc: &Value,
+    bin: &[u8],
+    index: usize,
+    max_count: usize,
+    what: &str,
+) -> Result<Vec<[u16; 4]>, FormatError> {
+    let l = layout(
+        doc,
+        bin,
+        index,
+        4,
+        &[UNSIGNED_BYTE, UNSIGNED_SHORT],
+        max_count,
+        what,
+        false,
+    )?;
+    let size = if l.comp_type == UNSIGNED_BYTE { 1 } else { 2 };
+    let mut out = Vec::with_capacity(l.count);
+    for i in 0..l.count {
+        let mut j = [0u16; 4];
+        for (c, slot) in j.iter_mut().enumerate() {
+            let at = l.start + i * l.stride + c * size;
+            let b = bin
+                .get(at..at + size)
+                .ok_or_else(|| bad(at, what, "read past the binary chunk"))?;
+            *slot = if size == 1 {
+                u16::from(b[0])
+            } else {
+                u16::from_le_bytes([b[0], b[1]])
+            };
+        }
+        out.push(j);
+    }
+    Ok(out)
+}
+
+/// `VEC4` skinning weights (`FLOAT`, or normalized `UNSIGNED_BYTE` / `UNSIGNED_SHORT`).
+pub(crate) fn weights4(
+    doc: &Value,
+    bin: &[u8],
+    index: usize,
+    max_count: usize,
+    what: &str,
+) -> Result<Vec<[f32; 4]>, FormatError> {
+    let l = layout(
+        doc,
+        bin,
+        index,
+        4,
+        &[FLOAT, UNSIGNED_BYTE, UNSIGNED_SHORT],
+        max_count,
+        what,
+        true,
+    )?;
+    if l.comp_type == FLOAT && l.normalized {
+        return Err(bad(0, what, "float weights cannot be normalized"));
+    }
+    if l.comp_type != FLOAT && !l.normalized {
+        return Err(bad(0, what, "integer weights must be normalized"));
+    }
+    let size = match l.comp_type {
+        UNSIGNED_BYTE => 1,
+        UNSIGNED_SHORT => 2,
+        _ => 4,
+    };
+    let mut out = Vec::with_capacity(l.count);
+    for i in 0..l.count {
+        let mut w = [0.0f32; 4];
+        for (c, slot) in w.iter_mut().enumerate() {
+            let at = l.start + i * l.stride + c * size;
+            let b = bin
+                .get(at..at + size)
+                .ok_or_else(|| bad(at, what, "read past the binary chunk"))?;
+            let f = match l.comp_type {
+                UNSIGNED_BYTE => f32::from(b[0]) / 255.0,
+                UNSIGNED_SHORT => f32::from(u16::from_le_bytes([b[0], b[1]])) / 65535.0,
+                _ => f32::from_le_bytes([b[0], b[1], b[2], b[3]]),
+            };
+            if !f.is_finite() {
+                return Err(bad(at, what, "not a finite number"));
+            }
+            *slot = f;
+        }
+        out.push(w);
+    }
+    Ok(out)
+}
+
 /// Scalar indices of 1, 2 or 4 bytes.
 pub(crate) fn indices(
     doc: &Value,
@@ -168,7 +293,16 @@ pub(crate) fn indices(
     max_count: usize,
 ) -> Result<Vec<u32>, FormatError> {
     let what = "primitive.indices";
-    let l = layout(doc, bin, index, 1, &[5121, 5123, 5125], max_count, what)?;
+    let l = layout(
+        doc,
+        bin,
+        index,
+        1,
+        &[UNSIGNED_BYTE, UNSIGNED_SHORT, 5125],
+        max_count,
+        what,
+        false,
+    )?;
     let size = COMP_BYTES
         .iter()
         .find(|c| c.0 == l.comp_type)

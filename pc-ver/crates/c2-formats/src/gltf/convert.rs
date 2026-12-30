@@ -27,16 +27,16 @@ impl Default for Options {
     }
 }
 
-type Mat = [f32; 16];
+pub(crate) type Mat = [f32; 16];
 
-const IDENTITY: Mat = [
+pub(crate) const IDENTITY: Mat = [
     1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
 ];
-const MAX_NODES: usize = 10_000;
-const MAX_DEPTH: usize = 64;
+pub(crate) const MAX_NODES: usize = 10_000;
+pub(crate) const MAX_DEPTH: usize = 64;
 
 /// Column-major `a * b`.
-fn mul(a: &Mat, b: &Mat) -> Mat {
+pub(crate) fn mul(a: &Mat, b: &Mat) -> Mat {
     let mut o = [0.0; 16];
     for c in 0..4 {
         for r in 0..4 {
@@ -46,7 +46,7 @@ fn mul(a: &Mat, b: &Mat) -> Mat {
     o
 }
 
-fn nums<const N: usize>(v: Option<&Value>) -> Option<[f32; N]> {
+pub(crate) fn nums<const N: usize>(v: Option<&Value>) -> Option<[f32; N]> {
     let a = v?.as_array()?;
     if a.len() != N {
         return None;
@@ -161,7 +161,7 @@ fn mesh_instances(doc: &Value) -> Result<Vec<(usize, Mat)>, FormatError> {
 }
 
 /// The embedded PNG a primitive's material uses, as `(image index, bytes)`.
-fn primitive_image(doc: &Value, bin: &[u8], prim: &Value) -> Result<usize, FormatError> {
+pub(crate) fn primitive_image(doc: &Value, bin: &[u8], prim: &Value) -> Result<usize, FormatError> {
     let mat = uint(prim, "material").ok_or_else(|| {
         bad(
             0,
