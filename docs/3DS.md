@@ -329,6 +329,11 @@ survival and hunt only (B plays the pack normally). START stops it.
 | `hunt` | hunt | a day hunt on Area 1 with `MAX_PICKS` weapons and animals |
 | `hunt-N` | hunt | that hunt with N animals gathered: 1/8, 1/4, 1/2 and all of `HUNTABLE_LIMIT` |
 
+The `area1-crowd20`, `area1-crowd40` and `hunt-N` scenes (N = 32, 64, 128) are
+purely for stress-testing the engine's architecture. Their animal counts do not
+reflect normal gameplay: in play there are normally fewer than 10 dinosaurs on
+screen at once, because of how the game plays.
+
 Survival and hunt go through the game's own setup and `Game::update`: a
 scripted player walks, aims at the nearest animal, shoots, changes weapon,
 uses the binoculars and calls, with the weapon and HUD drawn as in play. The
@@ -384,6 +389,39 @@ changes.
 Compare runs only with the same console, pack target, source and benchmark
 number (in the file's first line; 2 since survival and hunt were added).
 Emulator timings say nothing about the console.
+
+### Results
+Results from a release candidate build of 1.0.0 on an Old 2DS, vanilla content,
+benchmark 2, 600 frames per scene. The Old 2DS has the same processor and graphics
+hardware as the Old 3DS; it differs in its screen, battery and lack of 3D. The benchmark's invincibility and scripted
+player apply (see above). The two runs on this build agreed closely: every mean
+was within 0.24 ms and every 95th percentile within 0.67 ms of the other run.
+The table gives the average of the two runs for the plain rows (the `+both`
+rows are left out). Emulator results are not console numbers.
+
+Frame time in ms, for the scenes that match play:
+
+| Scene | Mean | p50 | p95 | p99 |
+|---|---|---|---|---|
+| `survival` | 19.6 | 17.0 | 29.3 | 97.8 |
+| `hunt` | 19.5 | 16.8 | 32.6 | 101.6 |
+| `area1-spin` | 16.7 | 16.7 | 17.6 | 18.7 |
+| `area1-travel` | 16.7 | 16.7 | 17.7 | 18.5 |
+| `area3-spin` | 16.7 | 16.7 | 17.4 | 18.6 |
+| `area3-travel` | 16.7 | 16.7 | 17.7 | 18.5 |
+
+Stress scenes, p50 frame time (see the note above; not gameplay figures):
+`area1-crowd20` 33.4 ms (about 30 fps), `area1-crowd40` 50.1 ms (about 20 fps),
+`hunt-32` 34.0 ms, `hunt-64` 63.4 ms and `hunt-128` 81.9 ms (about 12 fps).
+
+On the Old 2DS in survival and hunt, a typical frame takes one vblank,
+16.7 ms (60 fps): the p50 is 17.0 ms in survival and 16.8 ms in hunt. The mean
+is about 19.5 ms, about 51 fps.
+The 95th percentile is 29 to 33 ms, about 30 fps. About 1 in 100 frames takes
+about 100 ms or longer. The per-part 99th percentile is largest for simulation
+(`sim`), at 78 to 84 ms; the per-part figures do not show which frames the
+stalls fall in. The observer scenes hold 60 fps on average, with 99% of frames
+under 19 ms.
 
 ### Old 3DS speed-ups under test (`perf_ab.rs`)
 For now the benchmark plays every run twice, so one file compares two
@@ -513,9 +551,10 @@ per animal in each hunt. It is not drawn otherwise, and it can still attack.
   (the area's ambience, and every ambient animal's).
 - **Hardware (2026-10-18)**: Old 3DS / Old 2DS, single-area o3ds
   pack: loads, ~58 fps, heap 15.1 MiB in use while hunting.
-- **Hardware (2026-12-30)**: latest 3DS build on an Old 3DS: performance smooth, about 50 to 60 fps hunting a
-  parasaurolophus with a pistol on map 1, ambients on. No benchmark CSV or log is saved for this run. Missions,
-  and Multi-Trophy Room and Archive, passed playtests on the 3DS that day.
+- **Hardware (2026-12-30)**: release candidate build of 1.0.0 on an Old 2DS, vanilla content. Benchmark frames
+  in survival and hunt average about 51 fps (median 60 fps); see [Results](#results). Playtests that day: performance
+  smooth, about 50 to 60 fps hunting a parasaurolophus with a pistol on map 1, ambients on. Missions, and
+  Multi-Trophy Room and Archive, passed playtests on the 3DS that day.
 - Out of memory shows a message (press START) instead of crashing.
 - What each tested game and mod can do on the Old 3DS (memory, survival,
   what `c2-cook --check` reports): [3ds-ver/README.md](../3ds-ver/README.md#tested-games-and-mods).

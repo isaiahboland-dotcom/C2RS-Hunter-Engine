@@ -5,7 +5,7 @@ The native Wii U frontend runs on physical hardware under Aroma and in Cemu. See
 and limitations, and the [port overview](../wiiu-ver/README.md) for current
 build entry points. Users supply their own game and mod files.
 
-Wii U playtests run on 2026-12-30 found performance not regressed. No result file is recorded for that run.
+Wii U playtests run on 2026-12-30 found performance not regressed. Benchmark figures for that day are in [Benchmark results (2026-12-30)](#benchmark-results-2026-12-30).
 
 The launcher download has the app in it (from version 1.0.0): **Build > Wii U** writes the SD card folder. It makes a
 `.wuhb` (a Wii U Menu entry) when `wuhbtool` is found, else an `.rpx` for the Homebrew Launcher. See
@@ -25,6 +25,42 @@ Pro Controller:
 Both go back to their defaults at the next hunt started from the menu. What the overlay
 shows, and the hunts where D-pad Left does something else:
 [Debug overlay and v-sync](../wiiu-ver/perf-probe/README.md#debug-overlay-and-v-sync).
+
+## Benchmark results (2026-12-30)
+
+These are figures measured on a Wii U console (real hardware, not Cemu) running a release candidate build of 1.0.0 with vanilla content (the original game, with nothing
+added). The table gives the frame part in milliseconds, from 600 frames per scene, averaged over two regular runs.
+At 60 fps a frame takes 16.7 ms; 33 ms is 30 fps and 50 ms is 20 fps.
+
+| Scene | Mean | p50 | p95 | p99 |
+|---|---|---|---|---|
+| area1-spin | 16.69 | 16.68 | 16.88 | 16.90 |
+| area1-travel | 16.68 | 16.68 | 16.89 | 16.91 |
+| area3-spin | 16.68 | 16.68 | 16.88 | 16.90 |
+| area3-travel | 16.68 | 16.68 | 16.87 | 16.90 |
+| area1-crowd20 (stress) | 17.35 | 16.69 | 19.84 | 23.82 |
+| area1-crowd40 (stress) | 22.51 | 22.70 | 25.54 | 26.62 |
+
+The four observer scenes (area1-spin, area1-travel, area3-spin, area3-travel) are camera views of the map rather than
+crowd tests. Their frame times sit on the 16.7 ms v-sync interval. The other parts in the result files (`sim`,
+`world`, `2d`, `wait`) follow the benchmark's names; see the [Wii U build notes](../wiiu-ver/perf-probe/README.md)
+for what they measure.
+
+The two regular runs agreed closely. The largest difference between them in the frame part was 0.39 ms in the mean
+and 0.35 ms in p95, both in area1-crowd40. In the observer scenes the means differed by at most 0.01 ms and the p95
+values by at most 0.03 ms.
+
+The logging build (the same app with the `logging=1` runtime setting, which writes progress and lifecycle logs) was
+checked once. Its frame figures match the regular runs within 0.03 ms in the observer scenes. In both crowd scenes
+its p95 and p99 were lower than both regular runs, by 0.03 to 0.66 ms, so logging did not raise frame times in this
+run. One run cannot show whether the difference comes from logging or from run-to-run variation.
+
+**Stress test:** the area1-crowd20 and area1-crowd40 scenes place 20 and 40 dinosaurs about the camera. They are
+purely for stress-testing the engine's architecture and do not reflect normal gameplay, where there are normally
+fewer than 10 dinosaurs on screen at once.
+
+The Wii U benchmark has no survival or hunt scenes, so it gives no benchmark figures for those modes. Hunt and
+survival performance on Wii U comes from playtests only, if at all.
 
 ## Missions
 

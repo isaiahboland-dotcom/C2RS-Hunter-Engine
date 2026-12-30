@@ -94,7 +94,8 @@ of memory shows a message instead of crashing. More: [Memory budget](../docs/3DS
 
 **Measured so far:** vanilla Carnivores 2, single-area o3ds pack, about 58 fps and 15.1 MiB heap
 in use while hunting (Old 3DS / Old 2DS, 2026-10-18). Per-game readings from 2026-11-08 are in
-[Hardware results](#hardware-results-2026-11-08). Press SELECT while hunting to pause and show
+[Hardware results](#hardware-results-2026-11-08). The 2026-12-30 benchmark of a vanilla release candidate build of 1.0.0 on an Old 2DS
+is in [Hardware results (2026-12-30)](#hardware-results-2026-12-30). Press SELECT while hunting to pause and show
 fps, memory and the time each part of a frame takes.
 
 ## Tested games and mods
@@ -150,6 +151,30 @@ not averages; the details are in [Hardware results](#hardware-results-2026-11-08
 | CClassic MEE | ok | fits | yes | 24–30 |
 | Triassic MEE | ok | costliest picks don't fit together | yes | to measure |
 | Fallen Kings | 1 | costliest picks don't fit together | modded: no wave | to measure |
+
+### Hardware results (2026-12-30)
+
+Benchmark of a release candidate build of 1.0.0 on an Old 2DS, vanilla content, 600 frames per
+scene. Two runs on the same build agreed closely (every mean within 0.24 ms, every 95th percentile
+within 0.67 ms). Figures are the average of the two runs, plain rows only, in ms per frame. The full
+method and columns are in [docs/3DS.md](../docs/3DS.md#results).
+
+| Scene | Mean | p50 | p95 | p99 |
+|---|---|---|---|---|
+| `survival` | 19.6 | 17.0 | 29.3 | 97.8 |
+| `hunt` | 19.5 | 16.8 | 32.6 | 101.6 |
+| `area1-spin` | 16.7 | 16.7 | 17.6 | 18.7 |
+| `area1-travel` | 16.7 | 16.7 | 17.7 | 18.5 |
+| `area3-spin` | 16.7 | 16.7 | 17.4 | 18.6 |
+| `area3-travel` | 16.7 | 16.7 | 17.7 | 18.5 |
+
+Survival and hunt average about 51 fps, with a median of 60 fps and a 95th percentile near 30 fps.
+About 1 in 100 frames in survival and hunt takes about 100 ms or longer (the 99th percentile). The
+observer scenes hold 60 fps.
+
+The `crowd20` and `crowd40` scenes place 20 and 40 animals about the camera, and the `hunt-N` scenes
+gather 32 to 128 around the player. They exist only to stress-test the engine's architecture and do
+not reflect normal gameplay: in play there are normally fewer than 10 dinosaurs on screen at once.
 
 ### Hardware results (2026-11-08)
 
