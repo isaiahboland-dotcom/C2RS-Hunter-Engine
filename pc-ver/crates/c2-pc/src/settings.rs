@@ -113,7 +113,7 @@ pub struct PcSettings {
     /// default; stored per-instance in `instance.cfg`).
     pub multi_trophy_room: i32,
     /// The most characters placed in one hunt of a dialect game (the
-    /// launcher's "Animals per hunt"; 256..=1014, 256 the original's).
+    /// launcher's "Maximum dinos"; 256..=1014, 256 the original's).
     /// Multiplayer and the 3DS keep 256 ([`PcSettings::hunt_chars`]).
     pub animals_per_hunt: i32,
     /// Ammunition in a game built from the Android APK: 0 = bullet pictures,

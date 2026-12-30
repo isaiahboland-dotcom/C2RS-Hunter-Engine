@@ -1,4 +1,4 @@
-//! "Animals per hunt": the game's `animals_per_hunt` setting (the most
+//! "Maximum dinos": the game's `animals_per_hunt` setting (the most
 //! characters placed in one hunt of a dialect game), offered in Settings,
 //! and the one-time warning before the first Play above the default. The
 //! value lives in the game's settings file (`game_cfg`); the launcher only
@@ -9,9 +9,11 @@ use crate::game_cfg::{animals_per_hunt, set_animals_per_hunt, ANIMALS_MAX, ANIMA
 use crate::number_field::NumberField;
 
 /// Shown beside the setting (as visible text, so the phone has it too).
-pub(super) const SETTING_HELP: &str = "256 is the default. Performance can suffer when setting \
-     this higher. The most animals placed in one hunt of a modded game; multiplayer hunts and \
-     the 3DS always keep 256.";
+pub(super) const SETTING_HELP: &str = "256 is the default. This is the most dinos placed in one \
+     hunt of a modded game. Increasing this setting won't make an immediate change if the game \
+     has been configured to have certain spawn conditions. It only opens the door wider for \
+     expansive modpacks that aim to expand further than what the original game offers. \
+     Multiplayer hunts and the 3DS always keep 256.";
 
 const WARNING: &str = "Performance can suffer on older hardware due to this setting.";
 
@@ -25,7 +27,7 @@ impl Launcher {
     /// The Settings section for the setting.
     pub(super) fn animals_ui(&mut self, ui: &mut egui::Ui) {
         panel(ui, |ui| {
-            ui.label(RichText::new("Animals per hunt").color(theme::section()));
+            ui.label(RichText::new("Maximum dinos").color(theme::section()));
             help(ui, SETTING_HELP);
             let id = ui.scope_id().with("animals-per-hunt");
             let mut n: i32 = ui.data(|d| d.get_temp(id)).unwrap_or_else(animals_per_hunt);
@@ -60,7 +62,7 @@ impl Launcher {
     /// The warning's modal body; `true` once OK is clicked.
     pub(super) fn animals_warning_ui(ui: &mut egui::Ui) -> bool {
         ui.label(
-            RichText::new("Animals per hunt is above 256")
+            RichText::new("Maximum dinos is above 256")
                 .color(theme::sand())
                 .strong(),
         );

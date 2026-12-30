@@ -422,7 +422,7 @@ pub struct Config {
     /// Instances (by recipe path) that have had the DHC OS terminal
     /// recommended (`app/dhc_hint.rs`): it is asked once each.
     pub dhc_recommended: std::collections::BTreeSet<PathBuf>,
-    /// The warning for "Animals per hunt" above 256 was acknowledged
+    /// The warning for "Maximum dinos" above 256 was acknowledged
     /// (`app/animals.rs`): it is shown once.
     pub animals_warned: bool,
     /// Look for a newer release on launch (Settings; off by default).

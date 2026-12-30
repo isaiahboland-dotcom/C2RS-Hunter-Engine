@@ -26,7 +26,7 @@ pub(super) enum Dialog {
     /// The DHC OS terminal recommended before the instance's first Play
     /// (`dhc_hint.rs`); the game starts after the answer.
     Dhc(PathBuf),
-    /// The one-time warning for a high "Animals per hunt" before Play
+    /// The one-time warning for a high "Maximum dinos" before Play
     /// (`animals.rs`); the game starts after OK.
     Animals,
     /// The picture behind its box (`picture.rs`).

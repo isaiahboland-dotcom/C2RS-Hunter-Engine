@@ -15,7 +15,7 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
 - A first-run page finds game folders and APKs, and a what's-new pop-up greets existing users.
 - **+ Other game** adds other games beside the instances, with a launch prefix.
 - A cleaner default look, add-ons as rows, and a drop-down fix.
-- **Animals per hunt** (256 to 1014, default 256), with a first-launch warning above 256.
+- **Maximum dinos** (256 to 1014, default 256), with a first-launch warning above 256.
 - A desktop update check and launcher self-update, verified against the release's `SHA256SUMS`. The automatic
   check is off by default. It replaces the launcher only, not the game binaries.
 - APK-built games remember their source APK and converter version. **Fix missing** offers to rebuild what was made
