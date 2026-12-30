@@ -164,6 +164,13 @@ jobs:
           EOF
           cargo metadata --manifest-path "$GITHUB_WORKSPACE/pc-ver/Cargo.toml" --format-version 1 > /dev/null
           cargo metadata --manifest-path "$GITHUB_WORKSPACE/3ds-ver/Cargo.toml" --format-version 1 > /dev/null
+      - name: Checkout changes before compiling
+        # manifest.json records tracked_changes; this shows what they are.
+        shell: bash
+        run: |
+          git status --short
+          git diff --stat --summary HEAD
+          git diff HEAD -- '*Cargo.lock' | grep -E '^[+-](name|version|source|checksum)' || true
       - name: Version
         shell: bash
         env:
@@ -191,6 +198,13 @@ jobs:
         run: gh run download "$RUN_ID" --name console-apps --dir out/consoles
       - run: cargo build --locked --release --manifest-path pc-ver/Cargo.toml --target ${{ matrix.target }} -p c2-pc -p c2-launcher -p c2-vr --features c2-pc/lua,c2-pc/multiplayer
       - run: cargo +${{ env.RELEASE_RUST }} build --locked --release --manifest-path 3ds-ver/Cargo.toml --target ${{ matrix.target }} -p c2-cook
+      - name: Checkout changes before packaging
+        # manifest.json records tracked_changes; this shows what they are.
+        shell: bash
+        run: |
+          git status --short
+          git diff --stat --summary HEAD
+          git diff HEAD -- '*Cargo.lock' | grep -E '^[+-](name|version|source|checksum)' || true
       - run: python tools/release_bundle.py --platform ${{ matrix.platform }} --pc pc-ver/target/${{ matrix.target }}/release --cooker 3ds-ver/target/${{ matrix.target }}/release --consoles out/consoles --output out/bundles
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

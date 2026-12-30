@@ -15,6 +15,7 @@ spec.loader.exec_module(bundle)
 NOTES = 'docs/releases/v1.2.3.md'
 MANIFEST = 'assets/setting_previews.toml'
 PREVIEW = 'assets/setting_previews/x.png'
+CLIP = 'assets/setting_previews/y.webp'
 
 
 class BundleTests(unittest.TestCase):
@@ -23,7 +24,7 @@ class BundleTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         subprocess.run(['git', 'init', '-q', str(self.root)], check=True)
-        for name in (*bundle.DOCS, NOTES, 'recipes/bases/c2-vanilla.toml', MANIFEST, PREVIEW):
+        for name in (*bundle.DOCS, NOTES, 'recipes/bases/c2-vanilla.toml', MANIFEST, PREVIEW, CLIP):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text('synthetic fixture')
@@ -74,7 +75,7 @@ class BundleTests(unittest.TestCase):
             self.assertFalse(any('private' in name or 'source/' in name for name in names))
             self.assertIn('recipes/bases/c2-vanilla.toml', names)
             for name in ('README.md', 'LICENSE', 'docs/PLAYING.md', 'docs/RECIPES.md', NOTES,
-                         'THIRD-PARTY-NOTICES.txt', MANIFEST, PREVIEW, 'c2-3ds.3dsx',
+                         'THIRD-PARTY-NOTICES.txt', MANIFEST, PREVIEW, CLIP, 'c2-3ds.3dsx',
                          'c2-3ds.elf', 'c2-wiiu-perf-probe.rpx', 'THIRD-PARTY-NOTICES-CONSOLES.txt'):
                 self.assertIn(name, names)
             for name in bundle.CONSOLE_APPS:
@@ -98,6 +99,12 @@ class BundleTests(unittest.TestCase):
     def test_missing_preview_manifest_fails(self):
         subprocess.run(['git', '-C', str(self.root), 'rm', '-q', '--cached', MANIFEST], check=True)
         with self.assertRaisesRegex(ValueError, 'setting preview manifest'):
+            self.pack('linux')
+
+    def test_unpackaged_preview_file_fails(self):
+        (self.root / 'assets/setting_previews/z.gif').write_text('synthetic fixture')
+        subprocess.run(['git', '-C', str(self.root), 'add', 'assets/setting_previews/z.gif'], check=True)
+        with self.assertRaisesRegex(ValueError, 'z.gif'):
             self.pack('linux')
 
     def test_missing_required_tool_fails(self):

@@ -52,7 +52,12 @@ def collect(root, pc, cooker, consoles, platform):
         ['git', '-C', str(root), 'ls-files', '-z', '--',
          'assets/setting_previews.toml', 'assets/setting_previews'],
     ).decode().split('\0')
-    files.update({name: root / name for name in previews if name.endswith(('.toml', '.png'))})
+    previews = [name for name in previews if name]
+    # A preview file left out shows "Preview unavailable" only in the package.
+    skipped = [name for name in previews if not name.endswith(('.toml', '.png', '.webp'))]
+    if skipped:
+        raise ValueError(f'Unpackaged setting preview files: {", ".join(skipped)}')
+    files.update({name: root / name for name in previews})
     if 'assets/setting_previews.toml' not in files:
         raise ValueError('Missing tracked setting preview manifest')
     if 'recipes/bases/c2-vanilla.toml' not in files:

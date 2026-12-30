@@ -32,7 +32,7 @@ The release app is the launcher (the app's icon) and the game, two activities of
 release key, and uploads `c2rs-vX.Y.Z-arm64.apk`. `tools/check_android_apk.py` refuses an APK
 holding anything but the manifest, resources, one dex, the engine library, the launcher's adaptive
 icon (`res/drawable-nodpi-v4/ic_launcher_foreground.png`, `res/mipmap-anydpi-v26/ic_launcher.xml` and
-`ic_launcher_round.xml`), the setting preview manifest and PNG media (`assets/setting_previews.toml`,
+`ic_launcher_round.xml`), the setting preview manifest and PNG or WebP media (`assets/setting_previews.toml`,
 `assets/setting_previews/`) and a signature (no game or mod data), an unstored library, an unsigned
 APK or one over 100 MiB. The icon names are the ones `aapt2 link` writes; a change to the icon's
 resources changes this list too.
@@ -110,8 +110,8 @@ entry as its historical record.
 
 `release-bundles.yml` builds the exact release tag on Windows x64 (static MSVC
 runtime) and Ubuntu 22.04 x64. It includes the launcher, PC/VR engines, cooker,
-builder interfaces, tracked TOML recipes/base hashes, the tracked setting preview manifest and PNG
-media (`assets/`), the README, the playing and
+builder interfaces, tracked TOML recipes/base hashes, the tracked setting preview manifest and its PNG
+and WebP media (`assets/`), the README, the playing and
 platform guides, the notes for the workspace version (the build fails without
 `docs/releases/vX.Y.Z.md`), third-party license notices generated from the
 lockfiles and a SHA-256 manifest. It never copies `source/`, a whole build directory or private
