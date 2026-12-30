@@ -23,6 +23,7 @@ pub(super) const OPT_BLUR_LOWER_LEFT: (usize, usize, usize, usize) = (84, 280, 3
 
 /// Shared `OPT_ON.TGA` interior content rects on the 800x600 canvas.
 pub(in crate::menu) const OPT_UPPER_LEFT: Rect = (44.0, 74.0, 332.0, 192.0);
+#[cfg(test)]
 pub(in crate::menu) const OPT_LOWER_LEFT: Rect = (44.0, 344.0, 332.0, 200.0);
 pub(in crate::menu) const OPT_RIGHT_TALL: Rect = (424.0, 74.0, 336.0, 470.0);
 

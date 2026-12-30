@@ -4,7 +4,7 @@ use super::*;
 use c2_formats::ui_theme::Slot;
 
 impl Menu {
-    pub(super) fn draw_trophy_hub_modal(
+    pub(in crate::menu::trophy_hub) fn draw_trophy_hub_modal(
         &self,
         out: &mut Vec<Sprite>,
         theme: &HubTheme,

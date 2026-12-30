@@ -4,9 +4,6 @@
 //! and equipment carried, the start points the hunter may begin at, the exit
 //! points he may leave by ([`super::mission_points`]), and the kills asked of
 //! him. Both are points drawn on the map ([`super::world`]).
-//!
-//! Missions are listed by the DHC OS terminal only, so the panel warns when
-//! the terminal is off.
 
 use crate::number_field::NumberField;
 use std::collections::BTreeMap;
@@ -33,11 +30,6 @@ use super::rules::with_missing;
 use super::world_edit::same_area;
 use crate::app::help;
 use crate::theme;
-
-/// What the terminal's state means for a recipe with missions.
-pub(super) fn terminal_warning(missions: usize, terminal_on: bool) -> Option<&'static str> {
-    (missions > 0 && !terminal_on).then_some(tr(Key::MissionEditorTerminalOffWarning))
-}
 
 /// The ids of `list`'s points on `area`.
 pub(super) fn ids_on(list: &[Marker], area: &str) -> Vec<String> {
@@ -402,14 +394,12 @@ fn mission_ui(
 }
 
 impl Extras {
-    /// The Advanced page's mission editor; `terminal_on`: the instance plays
-    /// with the DHC OS terminal.
+    /// The Advanced page's mission editor.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn missions_ui(
         &mut self,
         ui: &mut egui::Ui,
         r: &mut Recipe,
-        terminal_on: bool,
         game: &[PathBuf],
         folders: &BTreeMap<String, PathBuf>,
         handle: &mut crate::jobs::Handle,
@@ -436,9 +426,6 @@ impl Extras {
         ui.label(RichText::new(tr(Key::MissionEditorExperimentalNote)).color(theme::gold()));
         help(ui, tr(Key::MissionEditorMissionHelp));
         super::mission_rules::mission_rules_ui(ui, &mut w.mission_rules);
-        if let Some(text) = terminal_warning(w.missions.len(), terminal_on) {
-            ui.label(RichText::new(text).color(theme::red()));
-        }
         if !w.missions.is_empty() && !w.enabled {
             ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new(tr(Key::MissionEditorWorldZonesNote)).color(theme::red()));
@@ -605,13 +592,6 @@ mod tests {
             extractions: vec![marker("pad", " ravan")],
             ..World::default()
         }
-    }
-
-    #[test]
-    fn the_warning_shows_only_with_missions_and_the_terminal_off() {
-        assert!(terminal_warning(0, false).is_none());
-        assert!(terminal_warning(2, true).is_none());
-        assert!(terminal_warning(1, false).is_some_and(|t| t.contains("hide")));
     }
 
     #[test]

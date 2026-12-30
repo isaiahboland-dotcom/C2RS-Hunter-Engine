@@ -717,18 +717,8 @@ impl Editor {
                     });
                 }
                 AdvancedPanel::Missions => {
-                    let terminal_on = crate::game_cfg::terminal(&self.saved.recipe.id);
                     panel(ui, |ui| {
-                        extras.missions_ui(
-                            ui,
-                            r,
-                            terminal_on,
-                            &game,
-                            folders,
-                            handle,
-                            previews,
-                            mode,
-                        )
+                        extras.missions_ui(ui, r, &game, folders, handle, previews, mode)
                     });
                 }
             }

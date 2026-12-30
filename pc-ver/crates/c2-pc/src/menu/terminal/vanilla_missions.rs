@@ -14,7 +14,7 @@ use c2_core::text::{tr, trf, Key};
 use super::brief::{pages, MapPictures};
 use super::draw::{PX, SMALL};
 use super::missions::status;
-use super::vanilla_assets::{OPT_BACK_BTN, OPT_LOWER_LEFT, OPT_RIGHT_TALL, OPT_UPPER_LEFT};
+use super::vanilla_assets::{OPT_BACK_BTN, OPT_RIGHT_TALL, OPT_UPPER_LEFT};
 use super::*;
 
 // ---------------------------------------------------------------------------
@@ -794,6 +794,7 @@ impl Menu {
 
 #[cfg(test)]
 mod tests {
+    use super::super::vanilla_assets::OPT_LOWER_LEFT;
     use super::*;
 
     fn apart(a: Rect, b: Rect) -> bool {
