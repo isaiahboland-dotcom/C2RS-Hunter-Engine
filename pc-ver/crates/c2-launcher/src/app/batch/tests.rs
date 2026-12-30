@@ -39,6 +39,13 @@ fn fixture(t: &Temp) -> Launcher {
     let mut app = launcher();
     app.cfg.tools = Some(tools);
     app.ui.batch.dir = Some(t.0.join("data"));
+    // Isolate from any real `data_dir()/apk-base/` on the host.
+    app.cfg.pictures = c2_mods::recipe::Pictures {
+        scope: c2_mods::recipe::Source::Pc,
+        weapons: c2_mods::recipe::Source::Pc,
+        bullets: c2_mods::recipe::Source::Pc,
+        animals: c2_mods::recipe::Source::Pc,
+    };
     app
 }
 

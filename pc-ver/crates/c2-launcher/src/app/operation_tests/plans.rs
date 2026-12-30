@@ -21,6 +21,13 @@ fn ready(t: &crate::publish::tests::Temp) -> Launcher {
     app.cfg.wiiu.out = Some(t.0.join("wiiu-sd"));
     app.cfg.three_ds.name = "r".into();
     app.cfg.survival = true;
+    // Isolate from any real `data_dir()/apk-base/` on the host.
+    app.cfg.pictures = c2_mods::recipe::Pictures {
+        scope: c2_mods::recipe::Source::Pc,
+        weapons: c2_mods::recipe::Source::Pc,
+        bullets: c2_mods::recipe::Source::Pc,
+        animals: c2_mods::recipe::Source::Pc,
+    };
     app
 }
 
