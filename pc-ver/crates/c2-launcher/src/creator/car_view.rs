@@ -705,8 +705,8 @@ fn inspector_ui(
             .default_open(true)
             .show(ui, |ui| {
                 let mut remove_idx = None;
-                for i in 0..car.sounds.len() {
-                    let sname = car.sounds[i].name();
+                for (i, sound) in car.sounds.iter().enumerate() {
+                    let sname = sound.name();
                     ui.horizontal_wrapped(|ui| {
                         ui.label(format!("#{i} {sname}"));
                         if ui.small_button("Export").clicked() {
@@ -714,7 +714,7 @@ fn inspector_ui(
                                 state.car_path.as_ref(),
                                 &format!("sound_{i}.wav"),
                             );
-                            let bytes = wav::write_vanilla(&car.sounds[i].pcm);
+                            let bytes = wav::write_vanilla(&sound.pcm);
                             match std::fs::write(&out, bytes) {
                                 Ok(()) => actions.push(Action::Note(
                                     format!("Exported WAV to {}", out.display()),

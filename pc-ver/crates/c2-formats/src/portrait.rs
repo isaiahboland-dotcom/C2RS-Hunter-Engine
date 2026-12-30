@@ -198,7 +198,7 @@ pub fn render_car_frame(
                 let frac = pos - (f0 as f32);
                 let base0 = f0 * stride;
                 let base1 = f1 * stride;
-                for i in 0..vc {
+                for (i, p) in m.positions.iter_mut().enumerate().take(vc) {
                     let o0 = base0 + i * 3;
                     let o1 = base1 + i * 3;
                     let lerp = |k: usize| -> f32 {
@@ -206,7 +206,7 @@ pub fn render_car_frame(
                         let v1 = f32::from(a.data[o1 + k]);
                         v0 + (v1 - v0) * frac
                     };
-                    m.positions[i] = [lerp(0) / 8.0, lerp(1) / 8.0, -lerp(2) / 8.0];
+                    *p = [lerp(0) / 8.0, lerp(1) / 8.0, -lerp(2) / 8.0];
                 }
             }
         }

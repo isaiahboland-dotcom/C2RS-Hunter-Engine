@@ -1024,9 +1024,11 @@ mod tests {
         let len = col.rooms.len();
         assert_eq!(len, 2);
 
-        let mut st = TrophyHubState::default();
-        st.collection = Some(col);
-        st.rooms_cursor = len; // blank "next" room slot
+        let mut st = TrophyHubState {
+            collection: Some(col),
+            rooms_cursor: len, // blank "next" room slot
+            ..Default::default()
+        };
         st.clamp_cursors();
         assert_eq!(st.rooms_cursor, len);
 
@@ -1037,13 +1039,15 @@ mod tests {
 
     #[test]
     fn archive_back_returns_to_rooms_preserving_cursor() {
-        let mut st = TrophyHubState::default();
-        st.rooms_cursor = 2;
-        st.tab = HubTab::Archive;
-        st.room_edit = Some(RoomEditState {
-            room_id: 7,
-            scroll: 1,
-        });
+        let mut st = TrophyHubState {
+            rooms_cursor: 2,
+            tab: HubTab::Archive,
+            room_edit: Some(RoomEditState {
+                room_id: 7,
+                scroll: 1,
+            }),
+            ..Default::default()
+        };
         assert!(st.vanilla_back_from_archive());
         assert_eq!(st.tab, HubTab::Rooms);
         assert_eq!(st.rooms_cursor, 2);
@@ -1056,10 +1060,12 @@ mod tests {
 
     #[test]
     fn create_room_modal_wants_text_and_geometry_fits_canvas() {
-        let mut st = TrophyHubState::default();
-        st.modal = Some(HubModal::CreateRoom {
-            draft: String::new(),
-        });
+        let st = TrophyHubState {
+            modal: Some(HubModal::CreateRoom {
+                draft: String::new(),
+            }),
+            ..Default::default()
+        };
         assert!(st.wants_text());
 
         let r = rename_modal_rect();

@@ -132,6 +132,8 @@ name = "c2-formats"
 version = "1.0.0"
 dependencies = [
  "libm",
+ "png",
+ "serde_json",
  "thiserror",
 ]
 
