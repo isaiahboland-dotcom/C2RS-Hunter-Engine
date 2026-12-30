@@ -7,6 +7,7 @@ mod branding_ui;
 pub(crate) mod car_view;
 mod export_ui;
 mod home;
+pub(crate) use home::{drop_import_error, IMPORT_FAILED};
 pub(crate) mod import_wizard;
 pub(crate) mod limits_ui;
 mod model_picker;
@@ -162,6 +163,16 @@ pub(crate) enum Action {
     SaveCar,
 }
 
+/// A compact button on a desktop; on a phone a full one, since egui's small
+/// button ignores the minimum tap height.
+fn row_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
+    if crate::touch::phone() {
+        ui.button(label)
+    } else {
+        ui.small_button(label)
+    }
+}
+
 /// State owned by the Creator Suite tab.
 pub(crate) struct State {
     pub screen: Screen,
@@ -201,6 +212,8 @@ pub(crate) struct State {
     pub new_id: String,
     pub workshop: car_view::Workshop,
     pub model_picker: Option<model_picker::Picker>,
+    /// Set by the editor's "< Projects"; the app asks first if there are unsaved changes.
+    pub leave_requested: bool,
     pub status: Option<String>,
 }
 
@@ -244,6 +257,7 @@ impl Default for State {
             new_id: "my-c2-mod".into(),
             workshop: car_view::Workshop::default(),
             model_picker: None,
+            leave_requested: false,
             status: None,
         }
     }
@@ -347,8 +361,7 @@ impl State {
                 .on_hover_text("Return to the Creator Projects hub")
                 .clicked()
             {
-                self.refresh_summary_for_active();
-                self.screen = Screen::Hub;
+                self.leave_requested = true;
                 return;
             }
             ui.separator();
@@ -473,7 +486,7 @@ impl State {
                                 .small(),
                         );
                     }
-                    if ui.small_button("Dismiss").clicked() {
+                    if row_button(ui, "Dismiss").clicked() {
                         dismiss = true;
                     }
                 });
@@ -1361,7 +1374,7 @@ impl State {
         let preview = match inspect_mod_source(&source) {
             Ok(p) => p,
             Err(e) => {
-                let msg = format!("Cannot inspect mod source: {e}");
+                let msg = format!("{}{e}", home::INSPECT_FAILED);
                 self.status = Some(msg.clone());
                 actions.push(Action::Note(msg, theme::red()));
                 return;

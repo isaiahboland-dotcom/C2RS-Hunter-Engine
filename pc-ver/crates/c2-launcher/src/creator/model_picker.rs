@@ -7,10 +7,27 @@ use c2_mods::creator::CreatorProject;
 use c2_mods::pack::find_path;
 use eframe::egui::{self, RichText};
 
+use super::animal_ui::stats_picker::{self, Entry};
+use super::import_wizard::put_away_keyboard;
 use super::{Action, State};
 use crate::theme;
 
 const ROW_HEIGHT: f32 = 34.0;
+/// Room left around the phone's picker.
+const PHONE_MARGIN: f32 = 4.0;
+/// A phone lists results side by side, each at least this wide.
+const PHONE_COLUMN: f32 = 300.0;
+/// From this width a phone puts the tabs and the search box in one row.
+const PHONE_ONE_ROW: f32 = 600.0;
+/// A bottom inset over this share of the screen is the keyboard, as in
+/// `app/keyboard.rs`.
+const KEYBOARD_SHARE: f32 = 0.2;
+/// Rows keep the full touch height above the keyboard (the share of a touch
+/// height used there), so the 48 dp targets hold; the columns are narrower
+/// so more results fit side by side.
+const KEYBOARD_ROW: f32 = 1.0;
+const KEYBOARD_COLUMN: f32 = 230.0;
+const KEYBOARD_GAP: f32 = 4.0;
 
 /// Which project list a model belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -24,6 +41,19 @@ pub(crate) enum ModelKind {
 pub(crate) struct Picker {
     tab: ModelKind,
     query: String,
+}
+
+impl Picker {
+    pub(super) fn new(tab: ModelKind, query: &str) -> Self {
+        let query = query.to_string();
+        Self { tab, query }
+    }
+}
+
+/// The height of a phone's `< name >` row: all three widgets get the touch
+/// height, so that they line up.
+pub(super) fn row_height(ui: &egui::Ui) -> f32 {
+    ROW_HEIGHT.max(ui.spacing().interact_size.y)
 }
 
 fn count(proj: &CreatorProject, kind: ModelKind) -> usize {
@@ -227,8 +257,14 @@ pub(super) fn switcher_ui(state: &mut State, ui: &mut egui::Ui, actions: &mut Ve
     };
     let tab = viewed.map_or(ModelKind::Dinosaur, |(kind, _)| kind);
 
+    // Phones use the touch height so the arrows and the name line up.
+    let height = if crate::touch::phone() {
+        row_height(ui)
+    } else {
+        ROW_HEIGHT
+    };
     ui.horizontal(|ui| {
-        let arrow = egui::vec2(ROW_HEIGHT, ROW_HEIGHT);
+        let arrow = egui::vec2(height, height);
         if ui
             .add(egui::Button::new("<").min_size(arrow))
             .on_hover_text("Previous model")
@@ -236,19 +272,16 @@ pub(super) fn switcher_ui(state: &mut State, ui: &mut egui::Ui, actions: &mut Ve
         {
             state.step_model(false, actions);
         }
-        let width = (ui.available_width() - 2.0 * ROW_HEIGHT - 24.0).clamp(80.0, 260.0);
+        let width = (ui.available_width() - 2.0 * height - 24.0).clamp(80.0, 260.0);
         let title = egui::Button::new(RichText::new(name).color(theme::sand()).strong())
             .truncate()
-            .min_size(egui::vec2(width, ROW_HEIGHT));
+            .min_size(egui::vec2(width, height));
         let open = ui
-            .add_sized([width, ROW_HEIGHT], title)
+            .add_sized([width, height], title)
             .on_hover_text("Search dinosaurs and weapons")
             .clicked();
         if open {
-            state.model_picker = Some(Picker {
-                tab,
-                query: String::new(),
-            });
+            state.model_picker = Some(Picker::new(tab, ""));
         }
         if ui
             .add(egui::Button::new(">").min_size(arrow))
@@ -258,10 +291,93 @@ pub(super) fn switcher_ui(state: &mut State, ui: &mut egui::Ui, actions: &mut Ve
             state.step_model(true, actions);
         }
     });
-    picker_window(state, ui.ctx(), actions);
+    picker_window(state, ui.ctx(), actions, crate::touch::phone());
 }
 
-fn picker_window(state: &mut State, ctx: &egui::Context, actions: &mut Vec<Action>) {
+/// The phone's picker: all of the screen inside `pad` (top, bottom, left,
+/// right), where the bottom is the keyboard's room while it is up.
+fn phone_rect(screen: egui::Rect, [top, bottom, left, right]: [f32; 4]) -> egui::Rect {
+    let min = screen.min + egui::vec2(left, top) + egui::Vec2::splat(PHONE_MARGIN);
+    let max = screen.max - egui::vec2(right, bottom) - egui::Vec2::splat(PHONE_MARGIN);
+    egui::Rect::from_min_max(min, max.max(min))
+}
+
+fn phone_columns(width: f32, column: f32) -> usize {
+    ((width / column) as usize).max(1)
+}
+
+/// A phone's result: the name over its smaller, grey file name.
+fn phone_entry(
+    ui: &mut egui::Ui,
+    size: egui::Vec2,
+    selected: bool,
+    entry: &Entry,
+) -> egui::Response {
+    let response = ui.add_sized(size, egui::Button::selectable(selected, ""));
+    response.widget_info(|| {
+        let label = format!("{} {}", entry.name, entry.detail);
+        egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label)
+    });
+    if !ui.is_rect_visible(response.rect) {
+        return response;
+    }
+    let inner = response.rect.shrink2(egui::vec2(6.0, 0.0));
+    let line = |text: RichText, style: egui::TextStyle| {
+        egui::WidgetText::from(text).into_galley(
+            ui,
+            Some(egui::TextWrapMode::Truncate),
+            inner.width(),
+            style,
+        )
+    };
+    let color = ui
+        .style()
+        .interact_selectable(&response, selected)
+        .text_color();
+    let name = line(
+        RichText::new(&entry.name).color(color),
+        egui::TextStyle::Button,
+    );
+    let detail = (!entry.detail.is_empty()).then(|| {
+        line(
+            RichText::new(&entry.detail).color(theme::dim()),
+            egui::TextStyle::Small,
+        )
+    });
+    let height = name.size().y + detail.as_ref().map_or(0.0, |d| d.size().y);
+    let mut y = inner.center().y - height / 2.0;
+    let painter = ui.painter_at(response.rect);
+    for galley in std::iter::once(name).chain(detail) {
+        let at = egui::pos2(inner.center().x - galley.size().x / 2.0, y);
+        y += galley.size().y;
+        painter.galley(at, galley, color);
+    }
+    response
+}
+
+fn tabs_ui(ui: &mut egui::Ui, proj: &CreatorProject, tab: &mut ModelKind) {
+    for (kind, label) in [
+        (ModelKind::Dinosaur, "Dinosaurs"),
+        (ModelKind::Weapon, "Weapons"),
+    ] {
+        let text = format!("{label} ({})", count(proj, kind));
+        let button =
+            egui::Button::selectable(*tab == kind, text).min_size(egui::vec2(0.0, ROW_HEIGHT));
+        if ui.add(button).clicked() {
+            *tab = kind;
+        }
+    }
+}
+
+fn search_ui(ui: &mut egui::Ui, query: &mut String, width: f32) {
+    ui.add(
+        egui::TextEdit::singleline(query)
+            .hint_text("Search")
+            .desired_width(width),
+    );
+}
+
+fn picker_window(state: &mut State, ctx: &egui::Context, actions: &mut Vec<Action>, phone: bool) {
     let viewed = state.viewed_model();
     let Some(mut picker) = state.model_picker.take() else {
         return;
@@ -269,70 +385,147 @@ fn picker_window(state: &mut State, ctx: &egui::Context, actions: &mut Vec<Actio
     let Some(proj) = &state.project else {
         return;
     };
-    let screen = ctx.content_rect().size();
-    let width = (screen.x - 32.0).clamp(200.0, 460.0);
-    let list_height = (screen.y - 180.0).clamp(100.0, 460.0);
-    let mut open = true;
-    let mut chosen = None;
-
-    // Anchored to the top so an on-screen keyboard leaves the results visible.
-    egui::Window::new("Models")
-        .collapsible(false)
-        .resizable(false)
-        .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 8.0))
-        .open(&mut open)
-        .show(ctx, |ui| {
-            ui.set_width(width);
-            ui.horizontal(|ui| {
-                for (kind, label) in [
-                    (ModelKind::Dinosaur, "Dinosaurs"),
-                    (ModelKind::Weapon, "Weapons"),
-                ] {
-                    let text = format!("{label} ({})", count(proj, kind));
-                    let tab = egui::Button::selectable(picker.tab == kind, text)
-                        .min_size(egui::vec2(0.0, ROW_HEIGHT));
-                    if ui.add(tab).clicked() {
-                        picker.tab = kind;
-                    }
-                }
-            });
-            ui.add(
-                egui::TextEdit::singleline(&mut picker.query)
-                    .hint_text("Search")
-                    .desired_width(f32::INFINITY),
-            );
-            let query = picker.query.trim().to_lowercase();
-            egui::ScrollArea::vertical()
-                .max_height(list_height)
-                .auto_shrink([false, true])
-                .show(ui, |ui| {
-                    let mut any = false;
-                    for i in 0..count(proj, picker.tab) {
-                        let name = entry_name(proj, picker.tab, i);
-                        if !name.to_lowercase().contains(&query) {
-                            continue;
-                        }
-                        any = true;
-                        let selected = viewed == Some((picker.tab, i));
-                        let row = egui::Button::selectable(selected, name)
-                            .min_size(egui::vec2(ui.available_width(), ROW_HEIGHT));
-                        if ui.add(row).clicked() {
-                            chosen = Some((picker.tab, i));
-                        }
-                    }
-                    if !any {
-                        ui.label(RichText::new("No matching models.").color(theme::dim()));
-                    }
-                });
-        });
-
+    let id = egui::Id::unique("creator-viewer-models");
+    let (chosen, open) = models_window(ctx, id, proj, viewed, &mut picker, phone);
     match chosen {
         Some((kind, i)) => {
+            put_away_keyboard(ctx);
             state.show_model(kind, i, actions);
         }
         None if open => state.model_picker = Some(picker),
-        None => {}
+        None => put_away_keyboard(ctx),
     }
+}
+
+/// The searchable window over both lists, with `selected` marked. Returns the
+/// entry picked and whether the window stays open.
+pub(super) fn models_window(
+    ctx: &egui::Context,
+    id: egui::Id,
+    proj: &CreatorProject,
+    selected: Option<(ModelKind, usize)>,
+    picker: &mut Picker,
+    phone: bool,
+) -> (Option<(ModelKind, usize)>, bool) {
+    let screen = ctx.content_rect();
+    let mut open = true;
+    let mut close = false;
+    let mut chosen = None;
+    let mut keyboard = false;
+
+    let window = egui::Window::new("Models")
+        .id(id)
+        .collapsible(false)
+        .resizable(false);
+    let (window, width, height) = if phone {
+        let pad = crate::phone::padding(crate::phone::system_insets(), ctx.pixels_per_point());
+        keyboard = pad[1] > screen.height() * KEYBOARD_SHARE;
+        let rect = phone_rect(screen, pad);
+        let inner = rect.size()
+            - egui::Frame::window(&ctx.global_style())
+                .total_margin()
+                .sum();
+        // No title bar: its height is better spent on results.
+        let window = window.title_bar(false).fixed_pos(rect.min);
+        (window, inner.x, inner.y)
+    } else {
+        let width = (screen.width() - 32.0).clamp(200.0, 460.0);
+        let height = (screen.height() - 180.0).clamp(100.0, 460.0);
+        // Anchored to the top so an on-screen keyboard leaves the results
+        // visible.
+        let window = window
+            .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 8.0))
+            .open(&mut open);
+        (window, width, height)
+    };
+
+    window.show(ctx, |ui| {
+        ui.set_width(width);
+        if keyboard {
+            let spacing = ui.spacing_mut();
+            spacing.interact_size.y *= KEYBOARD_ROW;
+            spacing.item_spacing.y = KEYBOARD_GAP;
+        }
+        let top = ui.cursor().top();
+        if phone {
+            let one_row = width >= PHONE_ONE_ROW;
+            ui.horizontal(|ui| {
+                tabs_ui(ui, proj, &mut picker.tab);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    close = ui.button("Close").clicked();
+                    if one_row {
+                        search_ui(ui, &mut picker.query, ui.available_width());
+                    }
+                });
+            });
+            if !one_row {
+                search_ui(ui, &mut picker.query, f32::INFINITY);
+            }
+        } else {
+            ui.horizontal(|ui| tabs_ui(ui, proj, &mut picker.tab));
+            search_ui(ui, &mut picker.query, f32::INFINITY);
+        }
+        let query = picker.query.trim().to_lowercase();
+        let matches: Vec<(usize, Entry)> = stats_picker::entries(proj, picker.tab)
+            .into_iter()
+            .enumerate()
+            // The file name is only shown, and so only searched, on a phone.
+            .filter(|(_, e)| {
+                e.name.to_lowercase().contains(&query)
+                    || phone && e.detail.to_lowercase().contains(&query)
+            })
+            .collect();
+        let column = if keyboard {
+            KEYBOARD_COLUMN
+        } else {
+            PHONE_COLUMN
+        };
+        let columns = if phone {
+            phone_columns(width, column)
+        } else {
+            1
+        };
+        // A phone's list takes all that the header leaves.
+        let list_height = if phone {
+            let row = ui.spacing().interact_size.y;
+            (height - (ui.cursor().top() - top)).max(row)
+        } else {
+            height
+        };
+        egui::ScrollArea::vertical()
+            .max_height(list_height)
+            .min_scrolled_height(list_height)
+            .auto_shrink([false, !phone])
+            .show(ui, |ui| {
+                let gap = ui.spacing().item_spacing.x;
+                let cell = (width - gap * columns as f32) / columns as f32;
+                let marked = |i: usize| selected == Some((picker.tab, i));
+                if phone {
+                    for line in matches.chunks(columns) {
+                        ui.horizontal(|ui| {
+                            let size = egui::vec2(cell, row_height(ui));
+                            for (i, entry) in line {
+                                if phone_entry(ui, size, marked(*i), entry).clicked() {
+                                    chosen = Some((picker.tab, *i));
+                                }
+                            }
+                        });
+                    }
+                } else {
+                    for (i, entry) in &matches {
+                        let row = egui::Button::selectable(marked(*i), entry.name.as_str())
+                            .min_size(egui::vec2(ui.available_width(), ROW_HEIGHT));
+                        if ui.add(row).clicked() {
+                            chosen = Some((picker.tab, *i));
+                        }
+                    }
+                }
+                if matches.is_empty() {
+                    ui.label(RichText::new("No matching models.").color(theme::dim()));
+                }
+            });
+    });
+    (chosen, open && !close)
 }
 
 #[cfg(test)]
@@ -419,6 +612,128 @@ mod tests {
         };
         state.on_open_car(t.0.join("HUNTDAT/PTERA.CAR"), &mut Vec::new());
         assert_eq!(state.selected_animal, 2);
+    }
+
+    #[test]
+    fn choosing_a_result_closes_the_picker_and_drops_the_search_focus() {
+        let t = crate::publish::tests::Temp::new();
+        let mut state = State {
+            project: Some(project(&t.0)),
+            model_picker: Some(Picker {
+                tab: ModelKind::Dinosaur,
+                query: "pt".into(),
+            }),
+            ..Default::default()
+        };
+        let ctx = egui::Context::default();
+        let frame = |state: &mut State, events: Vec<egui::Event>| {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(400.0, 700.0),
+                )),
+                events,
+                ..Default::default()
+            };
+            let mut full = ctx.run_ui(input, |ui| {
+                switcher_ui(state, ui, &mut Vec::new());
+            });
+            full.textures_delta.clear();
+            full.shapes
+                .iter()
+                .filter_map(|cs| match &cs.shape {
+                    egui::Shape::Text(t) => {
+                        Some((t.galley.job.text.clone(), t.visual_bounding_rect()))
+                    }
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        let mut texts = Vec::new();
+        for _ in 0..3 {
+            texts = frame(&mut state, Vec::new());
+        }
+        let at = |text: &str, texts: &[(String, egui::Rect)]| {
+            texts.iter().find(|(t, _)| t == text).unwrap().1.center()
+        };
+        let click = |pos| {
+            [true, false].map(|pressed| egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: Default::default(),
+            })
+        };
+        let search = at("pt", &texts);
+        let result = at("Ptera", &texts);
+        let [down, up] = click(search);
+        frame(&mut state, vec![egui::Event::PointerMoved(search), down]);
+        frame(&mut state, vec![up]);
+        frame(&mut state, Vec::new());
+        assert!(ctx.text_edit_focused(), "the search field has the keyboard");
+
+        let [down, up] = click(result);
+        frame(&mut state, vec![egui::Event::PointerMoved(result), down]);
+        frame(&mut state, vec![up]);
+        assert!(state.model_picker.is_none());
+        assert_eq!(state.selected_animal, 2);
+        assert!(!ctx.text_edit_focused());
+    }
+
+    #[test]
+    fn the_phone_picker_fills_the_room_above_the_keyboard() {
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 680.0));
+        let shut = phone_rect(screen, [28.0, 0.0, 0.0, 0.0]);
+        let up = phone_rect(screen, [28.0, 360.0, 0.0, 0.0]);
+        assert_eq!(shut.height(), 680.0 - 28.0 - 2.0 * PHONE_MARGIN);
+        assert_eq!(up.height(), shut.height() - 360.0);
+        assert_eq!(up.top(), shut.top());
+        assert_eq!(phone_columns(1180.0, PHONE_COLUMN), 3);
+        assert_eq!(phone_columns(250.0, PHONE_COLUMN), 1);
+    }
+
+    #[test]
+    fn the_phone_picker_keeps_the_search_above_its_results() {
+        let t = crate::publish::tests::Temp::new();
+        let mut state = State {
+            project: Some(project(&t.0)),
+            model_picker: Some(Picker {
+                tab: ModelKind::Dinosaur,
+                query: String::new(),
+            }),
+            ..Default::default()
+        };
+        let ctx = egui::Context::default();
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1200.0, 320.0),
+            )),
+            ..Default::default()
+        };
+        let mut texts = Vec::new();
+        for _ in 0..3 {
+            let mut full = ctx.run_ui(input.clone(), |ui| {
+                picker_window(&mut state, ui.ctx(), &mut Vec::new(), true);
+            });
+            full.textures_delta.clear();
+            texts = full
+                .shapes
+                .iter()
+                .filter_map(|cs| match &cs.shape {
+                    egui::Shape::Text(t) => {
+                        Some((t.galley.job.text.clone(), t.visual_bounding_rect()))
+                    }
+                    _ => None,
+                })
+                .collect();
+        }
+        let at = |text: &str| texts.iter().find(|(t, _)| t == text).map(|(_, r)| *r);
+        let search = at("Search").expect("search box");
+        let (first, last) = (at("Hunter").expect("first"), at("Ptera").expect("last"));
+        assert!(search.bottom() < first.top(), "{search:?} {first:?}");
+        assert_eq!(first.center().y, last.center().y, "side by side");
+        assert!(last.bottom() < 320.0);
     }
 
     #[test]

@@ -215,14 +215,40 @@ fn title_from_stem(stem: &str) -> String {
     }
 }
 
-/// Draw the guided import modal when `state.import_wizard` is `Some`.
+/// What the player chose in the import form this frame.
+#[derive(Default)]
+struct Answer {
+    confirmed: bool,
+    cancelled: bool,
+}
+
+/// Closes the on-screen keyboard along with the dialog or list that opened it.
+/// Dropping the focus alone leaves a keyboard up that a tap asked for.
+pub(crate) fn put_away_keyboard(ctx: &egui::Context) {
+    if !ctx.text_edit_focused() {
+        return;
+    }
+    ctx.memory_mut(|m| m.stop_text_input());
+    #[cfg(target_os = "android")]
+    if let Some(app) = crate::phone::app() {
+        app.hide_soft_input(false);
+    }
+    // The room it gives back is only seen by drawing again.
+    ctx.request_repaint();
+    ctx.request_repaint_after(std::time::Duration::from_millis(500));
+}
+
+/// Draw the guided import modal when `state.import_wizard` is `Some`. A phone
+/// draws [`show_page`] instead.
 pub(super) fn show_modal(state: &mut State, ctx: &egui::Context, actions: &mut Vec<Action>) {
+    if crate::touch::phone() {
+        return;
+    }
     let Some(mut wiz) = state.import_wizard.take() else {
         return;
     };
     let mut open = true;
-    let mut confirmed = false;
-    let mut cancelled = false;
+    let mut answer = Answer::default();
 
     egui::Window::new("Import Model")
         .collapsible(false)
@@ -231,187 +257,213 @@ pub(super) fn show_modal(state: &mut State, ctx: &egui::Context, actions: &mut V
         .open(&mut open)
         .show(ctx, |ui| {
             ui.set_min_width(420.0);
-            ui.label(
-                RichText::new("Weapon or Dinosaur?")
-                    .size(18.0)
-                    .color(theme::sand())
-                    .strong(),
-            );
-            ui.label(
-                RichText::new(format!("Source: {}", wiz.source_path.display()))
-                    .color(theme::dim())
-                    .small(),
-            );
-            ui.add_space(6.0);
-
-            ui.horizontal(|ui| {
-                if ui
-                    .selectable_label(
-                        wiz.kind == ImportKind::Dinosaur,
-                        RichText::new("Dinosaur").size(15.0).color(
-                            if wiz.kind == ImportKind::Dinosaur {
-                                theme::gold()
-                            } else {
-                                theme::text()
-                            },
-                        ),
-                    )
-                    .clicked()
-                {
-                    wiz.kind = ImportKind::Dinosaur;
-                    wiz.clone_preset_idx = None;
-                }
-                if ui
-                    .selectable_label(
-                        wiz.kind == ImportKind::Weapon,
-                        RichText::new("Weapon").size(15.0).color(
-                            if wiz.kind == ImportKind::Weapon {
-                                theme::gold()
-                            } else {
-                                theme::text()
-                            },
-                        ),
-                    )
-                    .clicked()
-                {
-                    wiz.kind = ImportKind::Weapon;
-                    wiz.clone_preset_idx = None;
-                }
-            });
-
-            ui.add_space(6.0);
-            ui.horizontal(|ui| {
-                ui.label("Name:");
-                ui.text_edit_singleline(&mut wiz.entry_name);
-            });
-            ui.horizontal(|ui| {
-                ui.label("File stem:");
-                ui.text_edit_singleline(&mut wiz.stem);
-            });
-
-            if wiz.kind == ImportKind::Dinosaur {
-                ui.add_space(6.0);
-                ui.label(RichText::new("Category:").color(theme::section()).strong());
-                ui.horizontal_wrapped(|ui| {
-                    for cat in DinoCategory::ALL {
-                        let sel = wiz.category == cat;
-                        let col = if sel { theme::gold() } else { theme::text() };
-                        if ui
-                            .selectable_label(sel, RichText::new(cat.label()).color(col))
-                            .clicked()
-                        {
-                            wiz.category = cat;
-                            wiz.clone_preset_idx = None;
-                        }
-                    }
-                });
-                ui.add_space(4.0);
-                ui.label(
-                    RichText::new(wiz.category.advice())
-                        .color(theme::dim())
-                        .small(),
-                );
-
-                // Show summary of defaults that will be applied.
-                let preview = wiz.category.defaults(&wiz.entry_name, &wiz.stem);
-                ui.add_space(4.0);
-                ui.label(
-                    RichText::new(format!(
-                        "Defaults: AI {} · HP {} · Price ${} · Score {:.0} · Radar {}{}{}",
-                        preview.ai,
-                        preview.health,
-                        preview.price,
-                        preview.basescore,
-                        if preview.radar { "On" } else { "Off" },
-                        if preview.canswim { " · Swims" } else { "" },
-                        if preview.water_level > 0 {
-                            format!(" · Water {}", preview.water_level)
-                        } else {
-                            String::new()
-                        },
-                    ))
-                    .color(theme::sand())
-                    .small(),
-                );
-
-                // Filtered "Clone from Base Dino" suggestion.
-                if let Some(presets) = &state.presets {
-                    let matching: Vec<(usize, String)> = presets
-                        .animals
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, ap)| wiz.category.matches_preset(&ap.entry))
-                        .map(|(i, ap)| (i, ap.entry.name.clone()))
-                        .collect();
-                    if !matching.is_empty() {
-                        ui.add_space(4.0);
-                        ui.horizontal(|ui| {
-                            ui.label("Clone from Base Dino:");
-                            let current = wiz
-                                .clone_preset_idx
-                                .and_then(|idx| presets.animals.get(idx))
-                                .map_or("Category Defaults".to_string(), |ap| {
-                                    ap.entry.name.clone()
-                                });
-                            egui::ComboBox::from_id_salt("import-wiz-base-dino")
-                                .selected_text(current)
-                                .show_ui(ui, |ui| {
-                                    ui.selectable_value(
-                                        &mut wiz.clone_preset_idx,
-                                        None,
-                                        "Category Defaults",
-                                    );
-                                    for (i, label) in matching {
-                                        ui.selectable_value(
-                                            &mut wiz.clone_preset_idx,
-                                            Some(i),
-                                            label,
-                                        );
-                                    }
-                                });
-                        });
-                    }
-                }
-            } else {
-                ui.add_space(4.0);
-                ui.label(
-                    RichText::new(
-                        "Writes into HUNTDAT/WEAPONS/<STEM>.CAR and adds a Weapon entry.",
-                    )
-                    .color(theme::dim())
-                    .small(),
-                );
-            }
-
-            if let Some(proj) = &state.project {
-                let (_, dst) = wiz.target_paths(&proj.root);
-                ui.add_space(4.0);
-                ui.label(
-                    RichText::new(format!("Destination: {}", dst.display()))
-                        .color(theme::path())
-                        .small(),
-                );
-            }
-
-            ui.add_space(10.0);
-            ui.horizontal(|ui| {
-                if ui
-                    .button(RichText::new("Import & Add to Project").color(theme::gold()))
-                    .clicked()
-                {
-                    confirmed = true;
-                }
-                if ui.button("Cancel").clicked() {
-                    cancelled = true;
-                }
-            });
+            form(state, &mut wiz, ui, &mut answer);
         });
 
-    if confirmed {
+    finish(state, wiz, open, answer, ctx, actions);
+}
+
+/// The import form as a whole page, for a phone: the caller scrolls it.
+pub(crate) fn show_page(state: &mut State, ui: &mut egui::Ui, actions: &mut Vec<Action>) {
+    let Some(mut wiz) = state.import_wizard.take() else {
+        return;
+    };
+    let mut answer = Answer::default();
+    form(state, &mut wiz, ui, &mut answer);
+    let ctx = ui.ctx().clone();
+    finish(state, wiz, true, answer, &ctx, actions);
+}
+
+/// Imports, keeps the wizard open, or drops it.
+fn finish(
+    state: &mut State,
+    wiz: ImportWizard,
+    open: bool,
+    answer: Answer,
+    ctx: &egui::Context,
+    actions: &mut Vec<Action>,
+) {
+    if answer.confirmed {
+        put_away_keyboard(ctx);
         confirm_import(state, wiz, actions);
-    } else if open && !cancelled {
+    } else if open && !answer.cancelled {
         state.import_wizard = Some(wiz);
+    } else {
+        put_away_keyboard(ctx);
     }
+}
+
+fn form(state: &State, wiz: &mut ImportWizard, ui: &mut egui::Ui, answer: &mut Answer) {
+    ui.label(
+        RichText::new("Weapon or Dinosaur?")
+            .size(18.0)
+            .color(theme::sand())
+            .strong(),
+    );
+    ui.label(
+        RichText::new(format!("Source: {}", wiz.source_path.display()))
+            .color(theme::dim())
+            .small(),
+    );
+    ui.add_space(6.0);
+
+    ui.horizontal(|ui| {
+        if ui
+            .selectable_label(
+                wiz.kind == ImportKind::Dinosaur,
+                RichText::new("Dinosaur")
+                    .size(15.0)
+                    .color(if wiz.kind == ImportKind::Dinosaur {
+                        theme::gold()
+                    } else {
+                        theme::text()
+                    }),
+            )
+            .clicked()
+        {
+            wiz.kind = ImportKind::Dinosaur;
+            wiz.clone_preset_idx = None;
+        }
+        if ui
+            .selectable_label(
+                wiz.kind == ImportKind::Weapon,
+                RichText::new("Weapon")
+                    .size(15.0)
+                    .color(if wiz.kind == ImportKind::Weapon {
+                        theme::gold()
+                    } else {
+                        theme::text()
+                    }),
+            )
+            .clicked()
+        {
+            wiz.kind = ImportKind::Weapon;
+            wiz.clone_preset_idx = None;
+        }
+    });
+
+    ui.add_space(6.0);
+    ui.horizontal(|ui| {
+        ui.label("Name:");
+        // Fixed ids: the page's automatic ones change when the keyboard
+        // takes its room, which would drop the focus of the first tap.
+        ui.add(
+            egui::TextEdit::singleline(&mut wiz.entry_name).id(egui::Id::unique("import-wiz-name")),
+        );
+    });
+    ui.horizontal(|ui| {
+        ui.label("File stem:");
+        ui.add(egui::TextEdit::singleline(&mut wiz.stem).id(egui::Id::unique("import-wiz-stem")));
+    });
+
+    if wiz.kind == ImportKind::Dinosaur {
+        ui.add_space(6.0);
+        ui.label(RichText::new("Category:").color(theme::section()).strong());
+        ui.horizontal_wrapped(|ui| {
+            for cat in DinoCategory::ALL {
+                let sel = wiz.category == cat;
+                let col = if sel { theme::gold() } else { theme::text() };
+                if ui
+                    .selectable_label(sel, RichText::new(cat.label()).color(col))
+                    .clicked()
+                {
+                    wiz.category = cat;
+                    wiz.clone_preset_idx = None;
+                }
+            }
+        });
+        ui.add_space(4.0);
+        ui.label(
+            RichText::new(wiz.category.advice())
+                .color(theme::dim())
+                .small(),
+        );
+
+        // Show summary of defaults that will be applied.
+        let preview = wiz.category.defaults(&wiz.entry_name, &wiz.stem);
+        ui.add_space(4.0);
+        ui.label(
+            RichText::new(format!(
+                "Defaults: AI {} · HP {} · Price ${} · Score {:.0} · Radar {}{}{}",
+                preview.ai,
+                preview.health,
+                preview.price,
+                preview.basescore,
+                if preview.radar { "On" } else { "Off" },
+                if preview.canswim { " · Swims" } else { "" },
+                if preview.water_level > 0 {
+                    format!(" · Water {}", preview.water_level)
+                } else {
+                    String::new()
+                },
+            ))
+            .color(theme::sand())
+            .small(),
+        );
+
+        // Filtered "Clone from Base Dino" suggestion.
+        if let Some(presets) = &state.presets {
+            let matching: Vec<(usize, String)> = presets
+                .animals
+                .iter()
+                .enumerate()
+                .filter(|(_, ap)| wiz.category.matches_preset(&ap.entry))
+                .map(|(i, ap)| (i, ap.entry.name.clone()))
+                .collect();
+            if !matching.is_empty() {
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    ui.label("Clone from Base Dino:");
+                    let current = wiz
+                        .clone_preset_idx
+                        .and_then(|idx| presets.animals.get(idx))
+                        .map_or("Category Defaults".to_string(), |ap| ap.entry.name.clone());
+                    egui::ComboBox::from_id_salt("import-wiz-base-dino")
+                        .selected_text(current)
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(
+                                &mut wiz.clone_preset_idx,
+                                None,
+                                "Category Defaults",
+                            );
+                            for (i, label) in matching {
+                                ui.selectable_value(&mut wiz.clone_preset_idx, Some(i), label);
+                            }
+                        });
+                });
+            }
+        }
+    } else {
+        ui.add_space(4.0);
+        ui.label(
+            RichText::new("Writes into HUNTDAT/WEAPONS/<STEM>.CAR and adds a Weapon entry.")
+                .color(theme::dim())
+                .small(),
+        );
+    }
+
+    if let Some(proj) = &state.project {
+        let (_, dst) = wiz.target_paths(&proj.root);
+        ui.add_space(4.0);
+        ui.label(
+            RichText::new(format!("Destination: {}", dst.display()))
+                .color(theme::path())
+                .small(),
+        );
+    }
+
+    ui.add_space(10.0);
+    ui.horizontal(|ui| {
+        if ui
+            .button(RichText::new("Import & Add to Project").color(theme::gold()))
+            .clicked()
+        {
+            answer.confirmed = true;
+        }
+        if ui.button("Cancel").clicked() {
+            answer.cancelled = true;
+        }
+    });
 }
 
 /// Write the `.CAR` into the project, register the new animal/weapon, load it

@@ -1,7 +1,10 @@
 //! The phone's on-screen keyboard. The window is not told when the keyboard
 //! takes or gives back its room, so while a text field is in use the frame
 //! is drawn again to see it; the field is scrolled clear of the keyboard, and
-//! a tap on it brings back a keyboard the player put away.
+//! a tap on it brings back a keyboard the player put away. A field that is
+//! left takes the keyboard with it, and the frame is drawn until the page has
+//! the keyboard's room back. A keyboard the player puts away (Back) takes
+//! the field's focus with it, so scrolling does not bring it back.
 
 use std::time::Duration;
 
@@ -10,11 +13,18 @@ use eframe::egui;
 /// How long after a field was left the room is still watched.
 const SETTLE: f64 = 2.0;
 const POLL: Duration = Duration::from_millis(250);
+/// A bottom inset over this share of the window is the keyboard, not the
+/// navigation bar.
+const KEYBOARD_SHARE: f32 = 0.2;
 
 #[derive(Default)]
 pub(super) struct Keyboard {
     /// When a text field last had focus (egui's time).
     used: Option<f64>,
+    /// Whether a text field had focus in the last frame.
+    typing: bool,
+    /// Whether the keyboard had its room in the last frame.
+    up: bool,
     /// The field last scrolled into view, and the page's height then.
     shown: Option<(egui::Id, i32)>,
 }
@@ -23,7 +33,13 @@ impl Keyboard {
     /// Once a frame, after the panels are drawn.
     pub(super) fn watch(&mut self, ctx: &egui::Context) {
         let now = ctx.input(|i| i.time);
-        if ctx.text_edit_focused() {
+        let typing = ctx.text_edit_focused();
+        if std::mem::replace(&mut self.typing, typing) && !typing {
+            // winit's own hide does not close a keyboard a tap asked for.
+            hide_keyboard();
+            ctx.request_repaint();
+        }
+        if typing {
             self.used = Some(now);
             let tapped = ctx.input(|i| {
                 i.pointer
@@ -37,9 +53,22 @@ impl Keyboard {
                 }
             }
         }
-        if self.used.is_some_and(|t| now - t < SETTLE) {
+        let inset = crate::phone::system_insets().map_or(0, |i| i[1]) as f32;
+        let share = inset / ctx.pixels_per_point() / ctx.content_rect().height();
+        if self.put_away(share, typing) {
+            ctx.memory_mut(|m| m.stop_text_input());
+            ctx.request_repaint();
+        }
+        if keep_watching(now, self.used, share) {
             ctx.request_repaint_after(POLL);
         }
+    }
+
+    /// Whether the keyboard gave its room back while a field was in use: the
+    /// player put it away.
+    fn put_away(&mut self, inset_share: f32, typing: bool) -> bool {
+        let up = inset_share > KEYBOARD_SHARE;
+        std::mem::replace(&mut self.up, up) && !up && typing
     }
 
     /// Inside the page's scroll area: scrolls to the focused field when it
@@ -59,6 +88,19 @@ impl Keyboard {
     }
 }
 
+/// Whether the frame is still to be drawn on a timer: a field was in use
+/// lately, or the page still leaves the keyboard its room.
+fn keep_watching(now: f64, used: Option<f64>, inset_share: f32) -> bool {
+    inset_share > KEYBOARD_SHARE || used.is_some_and(|t| now - t < SETTLE)
+}
+
+fn hide_keyboard() {
+    #[cfg(target_os = "android")]
+    if let Some(app) = crate::phone::app() {
+        app.hide_soft_input(false);
+    }
+}
+
 fn focused(ctx: &egui::Context) -> Option<egui::Response> {
     let id = ctx.memory(|m| m.focused())?;
     ctx.read_response(id)
@@ -67,6 +109,72 @@ fn focused(ctx: &egui::Context) -> Option<egui::Response> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_frame_is_watched_while_the_keyboard_has_room() {
+        assert!(keep_watching(10.0, Some(9.0), 0.0));
+        assert!(!keep_watching(10.0, Some(1.0), 0.0));
+        assert!(!keep_watching(10.0, None, 0.08), "a navigation bar");
+        assert!(keep_watching(10.0, Some(1.0), 0.5), "still shrunk");
+    }
+
+    #[test]
+    fn only_a_keyboard_that_leaves_drops_the_focus() {
+        let mut k = Keyboard::default();
+        assert!(!k.put_away(0.08, true), "not up yet");
+        assert!(!k.put_away(0.5, true), "came up");
+        assert!(!k.put_away(0.5, true), "still up");
+        assert!(k.put_away(0.08, true), "put away");
+        assert!(!k.put_away(0.08, true), "once");
+        assert!(!k.put_away(0.5, true));
+        assert!(!k.put_away(0.0, false), "left with its field");
+    }
+
+    /// Whether a focused field keeps focus when the keyboard takes its room,
+    /// in the launcher's layout: a bottom panel, then the page. An automatic
+    /// id counts the panels before it, `fixed` does not.
+    fn focus_survives(always_add_room: bool, fixed: Option<egui::Id>) -> bool {
+        let ctx = egui::Context::default();
+        let mut text = String::new();
+        let mut id = None;
+        let mut frame = |room: f32| {
+            let mut out = ctx.run_ui(Default::default(), |ui| {
+                if always_add_room || room > 0.0 {
+                    egui::Panel::bottom("system-inset")
+                        .exact_size(room)
+                        .show_separator_line(false)
+                        .frame(egui::Frame::new())
+                        .show(ui, |_| {});
+                }
+                egui::CentralPanel::default().show(ui, |ui| {
+                    let mut edit = egui::TextEdit::singleline(&mut text);
+                    if let Some(fixed) = fixed {
+                        edit = edit.id(fixed);
+                    }
+                    let r = ui.add(edit);
+                    if id.is_none() {
+                        r.request_focus();
+                        id = Some(r.id);
+                    }
+                });
+            });
+            out.textures_delta.clear();
+        };
+        for _ in 0..3 {
+            frame(0.0);
+        }
+        for _ in 0..3 {
+            frame(300.0);
+        }
+        ctx.text_edit_focused()
+    }
+
+    #[test]
+    fn a_field_keeps_focus_when_the_keyboard_takes_its_room() {
+        assert!(!focus_survives(false, None), "the cause");
+        assert!(focus_survives(true, None));
+        assert!(focus_survives(false, Some(egui::Id::unique("field"))));
+    }
 
     /// A field below the fold is scrolled to once it has focus, and again
     /// when the page gets shorter (the keyboard came up).

@@ -1,6 +1,8 @@
 //! Export & Compatibility Validator sub-page for Creator Suite.
 
-use c2_mods::creator::export::{ExportTarget, Severity};
+use std::collections::HashMap;
+
+use c2_mods::creator::export::{CheckIssue, ExportTarget, Severity};
 use eframe::egui::{self, RichText};
 
 use super::{Action, State};
@@ -87,49 +89,6 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
     let errors = state.export_report.as_ref().map_or(0, |r| r.errors());
     let warnings = state.export_report.as_ref().map_or(0, |r| r.warnings());
 
-    crate::app::panel(ui, |ui| {
-        ui.label(
-            RichText::new("Validation Report")
-                .color(theme::section())
-                .strong(),
-        );
-        ui.add_space(4.0);
-        if let Some(report) = &state.export_report {
-            if report.issues.is_empty() {
-                ui.label(
-                    RichText::new("OK — no issues found.")
-                        .color(theme::gold())
-                        .strong(),
-                );
-            } else {
-                let summary_col = if errors > 0 {
-                    theme::red()
-                } else {
-                    theme::warn()
-                };
-                ui.label(
-                    RichText::new(format!("{errors} error(s), {warnings} warning(s)"))
-                        .color(summary_col)
-                        .strong(),
-                );
-                ui.add_space(4.0);
-                for issue in &report.issues {
-                    let (tag, col) = match issue.severity {
-                        Severity::Error => ("[ERROR]", theme::red()),
-                        Severity::Warning => ("[WARN]", theme::warn()),
-                    };
-                    ui.horizontal_wrapped(|ui| {
-                        ui.label(RichText::new(tag).color(col).strong());
-                        ui.label(RichText::new(&issue.code).color(theme::dim()).small());
-                        ui.label(&issue.message);
-                    });
-                }
-            }
-        }
-    });
-
-    ui.add_space(8.0);
-
     ui.horizontal_wrapped(|ui| {
         let can_export = errors == 0;
         let export_btn = ui.add_enabled(
@@ -162,4 +121,119 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
             actions.push(Action::TestInC2rs);
         }
     });
+
+    ui.add_space(8.0);
+
+    crate::app::panel(ui, |ui| {
+        ui.label(
+            RichText::new("Validation Report")
+                .color(theme::section())
+                .strong(),
+        );
+        ui.add_space(4.0);
+        if let Some(report) = &state.export_report {
+            if report.issues.is_empty() {
+                ui.label(
+                    RichText::new("OK — no issues found.")
+                        .color(theme::gold())
+                        .strong(),
+                );
+            } else {
+                let summary_col = if errors > 0 {
+                    theme::red()
+                } else {
+                    theme::warn()
+                };
+                ui.label(
+                    RichText::new(format!("{errors} error(s), {warnings} warning(s)"))
+                        .color(summary_col)
+                        .strong(),
+                );
+                ui.add_space(4.0);
+                for group in group_issues(&report.issues) {
+                    group_ui(ui, &group);
+                }
+            }
+        }
+    });
+}
+
+/// Warnings of one kind (the same check code) become one group, placed where
+/// the first of them is. Each error stays on its own.
+fn group_issues(issues: &[CheckIssue]) -> Vec<Vec<&CheckIssue>> {
+    let mut groups: Vec<Vec<&CheckIssue>> = Vec::new();
+    let mut kinds: HashMap<&str, usize> = HashMap::new();
+    for issue in issues {
+        if issue.severity == Severity::Warning {
+            if let Some(&at) = kinds.get(issue.code.as_str()) {
+                groups[at].push(issue);
+                continue;
+            }
+            kinds.insert(&issue.code, groups.len());
+        }
+        groups.push(vec![issue]);
+    }
+    groups
+}
+
+fn group_ui(ui: &mut egui::Ui, group: &[&CheckIssue]) {
+    let Some(first) = group.first() else {
+        return;
+    };
+    let (tag, col) = match first.severity {
+        Severity::Error => ("[ERROR]", theme::red()),
+        Severity::Warning => ("[WARN]", theme::warn()),
+    };
+    ui.horizontal_wrapped(|ui| {
+        ui.label(RichText::new(tag).color(col).strong());
+        ui.label(RichText::new(&first.code).color(theme::dim()).small());
+        if group.len() == 1 {
+            ui.label(&first.message);
+        } else {
+            ui.label(format!("x{} warnings of the same kind", group.len()));
+        }
+    });
+    if group.len() > 1 {
+        egui::CollapsingHeader::new("Show messages")
+            .id_salt(("creator-warnings", &first.code))
+            .show(ui, |ui| {
+                for issue in group {
+                    ui.label(&issue.message);
+                }
+            });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repeated_warnings_group_and_errors_stay_apart() {
+        let issue = |severity, code: &str, message: &str| CheckIssue {
+            severity,
+            code: code.into(),
+            message: message.into(),
+        };
+        let issues = [
+            issue(Severity::Warning, "budget", "a: too many"),
+            issue(Severity::Error, "kps", "a: bad"),
+            issue(Severity::Warning, "mortal", "b: none"),
+            issue(Severity::Warning, "budget", "c: too many"),
+            issue(Severity::Error, "kps", "c: bad"),
+        ];
+        let shown: Vec<Vec<&str>> = group_issues(&issues)
+            .iter()
+            .map(|g| g.iter().map(|i| i.message.as_str()).collect())
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                vec!["a: too many", "c: too many"],
+                vec!["a: bad"],
+                vec!["b: none"],
+                vec!["c: bad"],
+            ]
+        );
+    }
 }

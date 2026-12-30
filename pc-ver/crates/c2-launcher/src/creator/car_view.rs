@@ -4,7 +4,14 @@
 //! `egui::TextureHandle` (capped at `MAX_PIXELS = 900.0`).
 //! On Desktop (`mode != Mode::Phone`), provides face-flag painting, Undo stack,
 //! texture adjustments, animation/sound editors, and safe uniform rescaling.
-//! On Android (`mode == Mode::Phone`), provides a streamlined read-only viewer.
+//! On Android (`mode == Mode::Phone`), provides a streamlined read-only viewer
+//! with an animation and sound list at step 2. Either mode can fill the screen.
+
+mod anim_list;
+mod fullscreen;
+mod phone;
+#[cfg(test)]
+mod tests_support;
 
 use std::path::PathBuf;
 
@@ -85,6 +92,10 @@ pub(crate) struct Workshop {
     pub scale_factor: f32,
     pub replace_sound_target: Option<usize>,
     pub car_name_buf: String,
+    /// The viewer covers the window.
+    fullscreen: bool,
+    /// The last message raised while full screen.
+    notice: Option<String>,
 }
 
 impl Default for Workshop {
@@ -109,13 +120,15 @@ impl Default for Workshop {
             scale_factor: 1.0,
             replace_sound_target: None,
             car_name_buf: String::new(),
+            fullscreen: false,
+            notice: None,
         }
     }
 }
 
 impl Workshop {
     pub(crate) fn reset_for_car(&mut self, car: &Car) {
-        self.anim_idx = (!car.animations.is_empty()).then_some(0);
+        self.anim_idx = default_anim(car);
         self.phase = 0.0;
         self.playing = false;
         self.last_time = None;
@@ -181,10 +194,23 @@ impl Workshop {
     }
 }
 
+/// The animation a newly loaded model shows: idle, else walk, else the first.
+fn default_anim(car: &Car) -> Option<usize> {
+    let find = |word: &str| {
+        car.animations
+            .iter()
+            .position(|a| a.name().to_ascii_lowercase().contains(word))
+    };
+    (!car.animations.is_empty()).then(|| find("idle").or_else(|| find("walk")).unwrap_or(0))
+}
+
+/// Render size for `rect`, scaled down evenly so the longer side fits
+/// `MAX_PIXELS` and the model keeps its proportions.
 fn picture_size(ctx: &egui::Context, rect: egui::Rect) -> [usize; 2] {
-    let ppp = ctx.pixels_per_point();
-    let px = |v: f32| (v * ppp).clamp(32.0, MAX_PIXELS) as usize;
-    [px(rect.width()), px(rect.height())]
+    let size = rect.size() * ctx.pixels_per_point();
+    let scale = (MAX_PIXELS / size.max_elem()).min(1.0);
+    let px = |v: f32| (v * scale).clamp(32.0, MAX_PIXELS) as usize;
+    [px(size.x), px(size.y)]
 }
 
 pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut Vec<Action>) {
@@ -192,6 +218,7 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
     let step = state.editor_step;
 
     if state.car.is_none() {
+        state.workshop.fullscreen = false;
         ui.vertical_centered(|ui| {
             model_picker::switcher_ui(state, ui, actions);
             ui.add_space(24.0);
@@ -222,45 +249,56 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
         return;
     }
 
-    // Desktop inspector on the right.
-    if editable {
-        egui::Panel::right("creator-car-inspector")
-            .resizable(true)
-            .default_size(320.0)
-            .min_size(250.0)
-            .show(ui, |ui| {
-                egui::ScrollArea::vertical()
-                    .auto_shrink(false)
-                    .show(ui, |ui| {
-                        inspector_ui(state, ui, mode, step, actions);
-                    });
-            });
-    } else {
+    if state.workshop.fullscreen {
+        fullscreen::show(state, ui.ctx(), mode, actions);
+        return;
+    }
+
+    if !editable {
         // Ensure phone stays read-only even if state changed.
         state.workshop.tool = PaintTool::Orbit;
+        phone::show(state, ui, step, actions);
+        return;
     }
+
+    // Desktop inspector on the right.
+    egui::Panel::right("creator-car-inspector")
+        .resizable(true)
+        .default_size(320.0)
+        .min_size(250.0)
+        .show(ui, |ui| {
+            egui::ScrollArea::vertical()
+                .auto_shrink(false)
+                .show(ui, |ui| {
+                    inspector_ui(state, ui, mode, step, actions);
+                });
+        });
 
     // Viewport + toolbar + timeline in the remaining space.
     egui::CentralPanel::default().show(ui, |ui| {
-        toolbar_ui(state, ui, editable, step, actions);
+        toolbar_ui(state, ui, mode, step, actions);
         ui.add_space(4.0);
         timeline_ui(state, ui);
         ui.add_space(4.0);
-        viewport_ui(state, ui, mode, editable && step == EditorStep::ModelLook);
+        viewport_ui(state, ui, mode, step == EditorStep::ModelLook);
     });
 }
 
 fn toolbar_ui(
     state: &mut State,
     ui: &mut egui::Ui,
-    editable: bool,
+    mode: Mode,
     step: EditorStep,
     actions: &mut Vec<Action>,
 ) {
+    let editable = Workshop::allows_editing(mode);
     model_picker::switcher_ui(state, ui, actions);
     ui.horizontal_wrapped(|ui| {
         if ui.button("Reset Camera").clicked() {
             state.workshop.reset_camera();
+        }
+        if ui.button("Full screen").clicked() {
+            state.workshop.fullscreen = true;
         }
         if state.project.is_some()
             && step == EditorStep::ModelLook
@@ -313,15 +351,13 @@ fn toolbar_ui(
     });
 }
 
-fn timeline_ui(state: &mut State, ui: &mut egui::Ui) {
+/// Move the playing animation on by the time since the last frame.
+fn advance(state: &mut State, ctx: &egui::Context) {
     let Some(car) = &state.car else {
         return;
     };
-    let anim_count = car.animations.len();
-    let names = state.anim_names();
-
     if state.workshop.playing {
-        let now = ui.ctx().input(|i| i.time);
+        let now = ctx.input(|i| i.time);
         if let Some(prev) = state.workshop.last_time {
             let dt = (now - prev).clamp(0.0, 0.25) as f32;
             let kps = state
@@ -338,32 +374,47 @@ fn timeline_ui(state: &mut State, ui: &mut egui::Ui) {
             state.workshop.phase = (state.workshop.phase + dt / dur).fract();
         }
         state.workshop.last_time = Some(now);
-        ui.ctx().request_repaint();
+        ctx.request_repaint();
     } else {
         state.workshop.last_time = None;
     }
+}
+
+fn current_anim_label(state: &State, names: &[String]) -> String {
+    match state.workshop.anim_idx {
+        Some(i) => names
+            .get(i)
+            .cloned()
+            .unwrap_or_else(|| format!("{i}: (unnamed)")),
+        None => "Rest pose".to_string(),
+    }
+}
+
+/// The entries of the animation drop-down.
+fn anim_options_ui(state: &mut State, ui: &mut egui::Ui, names: &[String]) {
+    ui.selectable_value(&mut state.workshop.anim_idx, None, "Rest pose");
+    for (i, n) in names.iter().enumerate() {
+        if ui
+            .selectable_value(&mut state.workshop.anim_idx, Some(i), n)
+            .clicked()
+        {
+            state.workshop.phase = 0.0;
+        }
+    }
+}
+
+fn timeline_ui(state: &mut State, ui: &mut egui::Ui) {
+    advance(state, ui.ctx());
+    let Some(car) = &state.car else {
+        return;
+    };
+    let anim_count = car.animations.len();
+    let names = state.anim_names();
 
     ui.horizontal_wrapped(|ui| {
-        let current_label = match state.workshop.anim_idx {
-            Some(i) => names
-                .get(i)
-                .cloned()
-                .unwrap_or_else(|| format!("{i}: (unnamed)")),
-            None => "Rest pose".to_string(),
-        };
         egui::ComboBox::from_id_salt("creator-car-anim")
-            .selected_text(current_label)
-            .show_ui(ui, |ui| {
-                ui.selectable_value(&mut state.workshop.anim_idx, None, "Rest pose");
-                for (i, n) in names.iter().enumerate() {
-                    if ui
-                        .selectable_value(&mut state.workshop.anim_idx, Some(i), n)
-                        .clicked()
-                    {
-                        state.workshop.phase = 0.0;
-                    }
-                }
-            });
+            .selected_text(current_anim_label(state, &names))
+            .show_ui(ui, |ui| anim_options_ui(state, ui, &names));
         if anim_count > 0 {
             let label = if state.workshop.playing {
                 "Pause"
@@ -371,10 +422,7 @@ fn timeline_ui(state: &mut State, ui: &mut egui::Ui) {
                 "Play"
             };
             if ui.button(label).clicked() {
-                state.workshop.playing = !state.workshop.playing;
-                if state.workshop.playing && state.workshop.anim_idx.is_none() {
-                    state.workshop.anim_idx = Some(0);
-                }
+                state.workshop.toggle_play(anim_count);
             }
             ui.add(
                 egui::Slider::new(&mut state.workshop.phase, 0.0..=1.0)
@@ -711,7 +759,7 @@ fn inspector_ui(
                     let sname = sound.name();
                     ui.horizontal_wrapped(|ui| {
                         ui.label(format!("#{i} {sname}"));
-                        if ui.small_button("Export").clicked() {
+                        if super::row_button(ui, "Export").clicked() {
                             let out = export_sidecar_path(
                                 state.car_path.as_ref(),
                                 &format!("sound_{i}.wav"),
@@ -728,14 +776,14 @@ fn inspector_ui(
                                 )),
                             }
                         }
-                        if ui.small_button("Replace").clicked() {
+                        if super::row_button(ui, "Replace").clicked() {
                             state.workshop.replace_sound_target = Some(i);
                             actions.push(Action::Pick(
                                 Intent::CreatorImportSound,
                                 Spec::new(Want::File).filter("WAV audio", &["wav", "WAV"]),
                             ));
                         }
-                        if ui.small_button("Remove").clicked() {
+                        if super::row_button(ui, "Remove").clicked() {
                             remove_idx = Some(i);
                         }
                     });
@@ -866,4 +914,59 @@ fn export_sidecar_path(car_path: Option<&PathBuf>, file_name: &str) -> PathBuf {
         .map(PathBuf::from)
         .unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
     base.join(file_name)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_new_model_shows_idle_then_walk_then_the_first_animation() {
+        let pick = |names: &[&str]| default_anim(&tests_support::car(names));
+        assert_eq!(pick(&["run", "x_Walk", "x_IDLE1"]), Some(2));
+        assert_eq!(pick(&["run", "walk"]), Some(1));
+        assert_eq!(pick(&["get", "shot"]), Some(0));
+        assert_eq!(pick(&[]), None);
+    }
+
+    #[test]
+    fn large_viewports_keep_their_proportions() {
+        let ctx = egui::Context::default();
+        let rect = |w, h| egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w, h));
+        assert_eq!(picture_size(&ctx, rect(1800.0, 900.0)), [900, 450]);
+        assert_eq!(picture_size(&ctx, rect(400.0, 300.0)), [400, 300]);
+    }
+
+    #[test]
+    fn phone_step_two_lists_animations_and_sounds() {
+        let mut car = tests_support::car(&["a_run"]);
+        car.sounds.push(c2_formats::car::Sound {
+            name_raw: [0; 32],
+            pcm: vec![0; 44_100],
+        });
+        let mut state = State {
+            car: Some(car),
+            editor_step: EditorStep::AnimsSounds,
+            ..Default::default()
+        };
+        let ctx = egui::Context::default();
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(400.0, 800.0),
+            )),
+            ..Default::default()
+        };
+        let mut texts = Vec::new();
+        for _ in 0..2 {
+            let mut out = ctx.run_ui(input.clone(), |scope| {
+                ui(&mut state, scope, Mode::Phone, &mut Vec::new());
+            });
+            out.textures_delta.clear();
+            texts = tests_support::texts(&out);
+        }
+        for shown in ["Animations (1)", "Sounds (1)", "Export", "Full screen"] {
+            assert!(texts.iter().any(|t| t == shown), "{shown}: {texts:?}");
+        }
+    }
 }

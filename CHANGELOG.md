@@ -32,6 +32,9 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
 - Backup clones share no storage with the instance they copy, and a backup refuses a folder inside its own copy.
 - Creator on Android: the 3D viewer switches between a project's dinosaurs and weapons (with a searchable picker and a
   **View model** button on Stats), and the hub's new-project cards stack full-width on phones.
+- Creator on Android: 48 dp touch targets; a full-screen 3D viewer with play, animation and model controls; a
+  phone step 2 list of animations and sounds; Back walks the Creator and asks before leaving unsaved edits; the
+  import form and folder chooser stay on screen with the keyboard up; a dinosaur or weapon picker with file names.
 
 ### PC game
 

@@ -53,6 +53,10 @@ pub(super) fn fit_screen(ctx: &egui::Context, scale: Option<f32>) {
     };
     if (ctx.zoom_factor() - zoom).abs() > 0.01 {
         ctx.set_zoom_factor(zoom);
+        if PHONE {
+            // The new zoom is not in `ctx` until the next pass.
+            touch_targets(ctx, zoom);
+        }
     }
 }
 
@@ -66,15 +70,33 @@ fn auto_zoom(pixels: egui::Vec2, native: f32) -> Option<f32> {
 /// Whether this build is for a touch screen only.
 const PHONE: bool = cfg!(target_os = "android");
 
-/// Finger-sized controls: a tap target of about 48 points, roomier gaps and
-/// no tooltip delay, since a long press is how a touch screen asks for one.
-/// Desktop builds are left as they are.
+/// The text size of the small stats and path labels on a phone (egui's own
+/// 9 points is unreadable there).
+const PHONE_SMALL_TEXT: f32 = 13.0;
+
+/// The smallest tap target in points at `zoom`. A point is one dp at 100%,
+/// so a smaller interface size needs more points to stay 48 dp.
+fn touch_height(zoom: f32) -> f32 {
+    crate::touch::TOUCH / zoom.min(1.0)
+}
+
+/// Keeps every control at least 48 dp at the interface size `zoom`.
+fn touch_targets(ctx: &egui::Context, zoom: f32) {
+    let side = touch_height(zoom);
+    ctx.all_styles_mut(|s| s.spacing.interact_size = egui::vec2(side, side));
+}
+
+/// Finger-sized controls: a tap target of at least 48 dp, larger small text,
+/// roomier gaps and no tooltip delay, since a long press is how a touch
+/// screen asks for one. Desktop builds are left as they are.
 pub(super) fn touch_style(ctx: &egui::Context) {
     if !PHONE {
         return;
     }
     ctx.all_styles_mut(|s| {
-        s.spacing.interact_size = egui::vec2(48.0, 48.0);
+        if let Some(small) = s.text_styles.get_mut(&egui::TextStyle::Small) {
+            small.size = PHONE_SMALL_TEXT;
+        }
         s.spacing.button_padding = egui::vec2(14.0, 10.0);
         s.spacing.item_spacing = egui::vec2(10.0, 10.0);
         s.spacing.icon_width = 28.0;
@@ -85,6 +107,7 @@ pub(super) fn touch_style(ctx: &egui::Context) {
         s.interaction.interact_radius = 12.0;
         s.interaction.show_tooltips_only_when_still = false;
     });
+    touch_targets(ctx, ctx.zoom_factor());
 }
 
 /// Scroll bars that are always there and wide enough to drag on a touch
@@ -142,5 +165,13 @@ mod tests {
         // measured at that zoom, the same window gives the same answer
         let points = pixels / (1.5 * z);
         assert_eq!(auto_zoom(points * z * 1.5, 1.5), Some(z));
+    }
+
+    #[test]
+    fn touch_targets_stay_48_dp_at_every_interface_size() {
+        assert!((touch_height(0.6) * 0.6 - crate::touch::TOUCH).abs() < 1e-4);
+        assert_eq!(touch_height(1.0), crate::touch::TOUCH);
+        // a larger interface size keeps growing the targets
+        assert_eq!(touch_height(1.5), crate::touch::TOUCH);
     }
 }

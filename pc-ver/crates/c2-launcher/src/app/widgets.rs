@@ -125,12 +125,14 @@ pub(crate) fn hover_or_note(ui: &mut egui::Ui, control: egui::Response, text: &s
     }
 }
 
-/// Runs `add` with the phone's touch height for its buttons, fields and
-/// checkboxes (`interact_size`); on the PC, as it is.
+/// Runs `add` with at least the phone's touch height for its buttons, fields
+/// and checkboxes (`interact_size`); on the PC, as it is.
 pub(crate) fn phone_size<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     if crate::touch::phone() {
         ui.scope(|ui| {
-            ui.spacing_mut().interact_size.y = crate::touch::TOUCH;
+            let height = &mut ui.spacing_mut().interact_size.y;
+            // Android's style may already ask for more (a small interface size).
+            *height = height.max(crate::touch::TOUCH);
             add(ui)
         })
         .inner

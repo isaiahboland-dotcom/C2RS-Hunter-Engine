@@ -1,12 +1,14 @@
 //! Animal editor sub-page for Creator Suite.
 
+pub(super) mod stats_picker;
+
 use c2_mods::creator::presets::clone_animal_into_project;
 use c2_mods::creator::AnimalEntry;
 use eframe::egui::{self, RichText};
 
 use super::import_wizard::DinoCategory;
 use super::model_picker::ModelKind;
-use super::{limits_ui, Action, EditorStep, State};
+use super::{limits_ui, Action, EditorStep, State, StatsTab};
 use crate::number_field::NumberField;
 use crate::{theme, Mode};
 
@@ -147,25 +149,39 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
 
     let sel = state.selected_animal.min(proj.animals.len() - 1);
     state.selected_animal = sel;
-    let mut tapped = false;
-    ui.horizontal_wrapped(|ui| {
-        for (i, a) in proj.animals.iter().enumerate() {
-            let label = if a.name.is_empty() {
-                format!("Animal {}", i + 1)
-            } else {
-                a.name.clone()
-            };
-            if ui.selectable_label(i == sel, label).clicked() {
-                state.selected_animal = i;
-                tapped = true;
+    // The row chosen by a tap; loaded once the project borrow ends.
+    let mut chosen = None;
+    let view;
+    let phone = mode == Mode::Phone;
+    if phone {
+        let row = stats_picker::phone_row(ui, proj, ModelKind::Dinosaur, sel);
+        (chosen, view) = (row.chosen, row.view);
+    } else {
+        ui.horizontal_wrapped(|ui| {
+            for (i, a) in proj.animals.iter().enumerate() {
+                let label = if a.name.is_empty() {
+                    format!("Animal {}", i + 1)
+                } else {
+                    a.name.clone()
+                };
+                if ui.selectable_label(i == sel, label).clicked() {
+                    chosen = Some((ModelKind::Dinosaur, i));
+                }
             }
+        });
+        view = ui.button("View model").clicked();
+    }
+    match chosen {
+        Some((ModelKind::Dinosaur, i)) => state.selected_animal = i,
+        Some((ModelKind::Weapon, i)) => {
+            state.selected_weapon = i;
+            state.stats_tab = StatsTab::Weapons;
         }
-    });
-    let view = ui.button("View model").clicked();
+        None => {}
+    }
     ui.separator();
 
     let a = &mut proj.animals[state.selected_animal];
-    let phone = mode == Mode::Phone;
 
     // Identity & AI
     egui::CollapsingHeader::new("Identity & AI")
@@ -326,11 +342,11 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
         });
 
     // Deferred until the project borrow ends.
-    if (tapped || view)
-        && state.show_model(ModelKind::Dinosaur, state.selected_animal, actions)
-        && view
-    {
-        state.editor_step = EditorStep::ModelLook;
+    let target = chosen.or_else(|| view.then_some((ModelKind::Dinosaur, state.selected_animal)));
+    if let Some((kind, i)) = target {
+        if state.show_model(kind, i, actions) && view {
+            state.editor_step = EditorStep::ModelLook;
+        }
     }
 }
 

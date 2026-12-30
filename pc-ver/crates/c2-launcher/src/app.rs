@@ -413,7 +413,10 @@ impl Launcher {
                         self.apply_creator_actions(actions);
                     }
                     Err(e) => {
-                        self.ui.note = Some((format!("Mod import failed: {e}"), theme::red()));
+                        self.ui.note = Some((
+                            format!("{}{e}", crate::creator::IMPORT_FAILED),
+                            theme::red(),
+                        ));
                     }
                 },
                 Err(e) => {

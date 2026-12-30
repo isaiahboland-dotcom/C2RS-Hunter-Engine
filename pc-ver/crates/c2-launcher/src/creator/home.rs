@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 use c2_mods::creator::{CreatorProject, ProjectKind};
 use eframe::egui::{self, RichText};
 
-use super::{Action, ModImportDialog, State};
+use super::import_wizard::put_away_keyboard;
+use super::{Action, ModImportDialog, Screen, State};
 use crate::pick::{Intent, Spec, Want};
 use crate::{theme, Mode};
 
@@ -68,6 +69,15 @@ pub(super) fn ui(
     base_game: Option<&Path>,
     actions: &mut Vec<Action>,
 ) {
+    // A phone's on-screen keyboard can cover a centred window, so the mod
+    // import form takes over the hub page, which scrolls to the typed field.
+    if crate::touch::phone() {
+        if let Some(dialog) = state.mod_import_dialog.take() {
+            mod_import_page(state, ui, dialog, base_game, actions);
+            return;
+        }
+    }
+
     ui.label(
         RichText::new("Creator Projects")
             .size(22.0)
@@ -96,13 +106,9 @@ pub(super) fn ui(
 
     // Responsive card grid: recent projects + "+ New Project" + "Import Existing Mod".
     // Phone buttons and fields are finger-sized and do not fit the fixed card
-    // height, so there the two action cards are stacked below the grid instead.
+    // height, so there every card is stacked, as tall as its contents.
     let phone = mode == Mode::Phone;
-    let total_cards = if phone {
-        recent.len()
-    } else {
-        recent.len() + 2
-    };
+    let total_cards = if phone { 0 } else { recent.len() + 2 };
     let avail = ui.available_width().max(MIN_CARD_W);
     let cols = (((avail + GAP) / (MIN_CARD_W + GAP)).floor() as usize).max(1);
     let card_w = ((avail - GAP * (cols - 1) as f32) / cols as f32).floor();
@@ -146,7 +152,7 @@ pub(super) fn ui(
                         .get(path)
                         .cloned()
                         .unwrap_or_else(|| ProjectSummary::load_or_fallback(path));
-                    if project_card(&mut inner, path, &summary) {
+                    if project_card(&mut inner, path, &summary, false) {
                         to_open = Some(path.clone());
                     }
                 } else if i == recent.len() {
@@ -160,6 +166,18 @@ pub(super) fn ui(
     }
 
     if phone {
+        for path in recent {
+            let summary = state
+                .hub_summaries
+                .get(path)
+                .cloned()
+                .unwrap_or_else(|| ProjectSummary::load_or_fallback(path));
+            stacked_card(ui, |ui| {
+                if project_card(ui, path, &summary, true) {
+                    to_open = Some(path.clone());
+                }
+            });
+        }
         stacked_card(ui, |ui| new_project_card(ui, state, actions));
         stacked_card(ui, |ui| import_mod_card(ui, mode, actions));
     }
@@ -226,7 +244,10 @@ fn stacked_card(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
     ui.add_space(GAP);
 }
 
-fn project_card(ui: &mut egui::Ui, path: &Path, summary: &ProjectSummary) -> bool {
+/// A recent project's card; true when "Open" is pressed. A fixed-height card
+/// pins the button to the bottom; a `stacked` (phone) card is as tall as its
+/// contents, so the button follows the path instead of covering it.
+fn project_card(ui: &mut egui::Ui, path: &Path, summary: &ProjectSummary, stacked: bool) -> bool {
     ui.add(
         egui::Label::new(
             RichText::new(&summary.name)
@@ -274,7 +295,7 @@ fn project_card(ui: &mut egui::Ui, path: &Path, summary: &ProjectSummary) -> boo
         .truncate(),
     );
 
-    ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
+    let open = |ui: &mut egui::Ui| {
         ui.add(
             egui::Button::new(
                 RichText::new("Open")
@@ -286,8 +307,53 @@ fn project_card(ui: &mut egui::Ui, path: &Path, summary: &ProjectSummary) -> boo
             .min_size(egui::vec2(ui.available_width(), 30.0)),
         )
         .clicked()
-    })
-    .inner
+    };
+    if stacked {
+        open(ui)
+    } else {
+        ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), open)
+            .inner
+    }
+}
+
+/// How the message for a mod folder that cannot be read starts.
+pub(crate) const INSPECT_FAILED: &str = "Cannot inspect mod source: ";
+/// How the message for a mod import that failed starts.
+pub(crate) const IMPORT_FAILED: &str = "Mod import failed: ";
+
+/// Drops an earlier import's error from the hub status and the status bar as
+/// another import begins. Other messages are kept.
+pub(crate) fn drop_import_error(
+    status: &mut Option<String>,
+    note: &mut Option<(String, egui::Color32)>,
+) {
+    let old = |m: &str| m.starts_with(INSPECT_FAILED) || m.starts_with(IMPORT_FAILED);
+    if status.as_deref().is_some_and(old) {
+        *status = None;
+    }
+    if note.as_ref().is_some_and(|(m, _)| old(m)) {
+        *note = None;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_new_import_drops_only_import_errors() {
+        let red = egui::Color32::RED;
+        for old in [INSPECT_FAILED, IMPORT_FAILED] {
+            let mut status = Some(format!("{old}no HUNTDAT folder found"));
+            let mut note = status.clone().map(|m| (m, red));
+            drop_import_error(&mut status, &mut note);
+            assert_eq!((status, note), (None, None));
+        }
+        let mut status = Some("Saved project 'a'.".to_string());
+        let mut note = status.clone().map(|m| (m, red));
+        drop_import_error(&mut status, &mut note);
+        assert!(status.is_some() && note.is_some());
+    }
 }
 
 fn new_project_card(ui: &mut egui::Ui, state: &mut State, actions: &mut Vec<Action>) {
@@ -429,17 +495,28 @@ pub(crate) fn confirm_mod_import(dialog: ModImportDialog, base_game: Option<&Pat
     }
 }
 
+/// What the player chose in the mod import form this frame.
+#[derive(Default)]
+struct ImportAnswer {
+    confirmed: bool,
+    cancelled: bool,
+}
+
+/// The mod import form in a centred window. A phone draws it in the hub page
+/// instead ([`mod_import_page`]).
 pub(super) fn show_mod_import_modal(
     state: &mut State,
     ctx: &egui::Context,
     base_game: Option<&Path>,
     actions: &mut Vec<Action>,
 ) {
+    if crate::touch::phone() && state.screen == Screen::Hub {
+        return;
+    }
     let Some(mut dialog) = state.mod_import_dialog.take() else {
         return;
     };
-    let mut confirmed = false;
-    let mut cancelled = false;
+    let mut answer = ImportAnswer::default();
 
     egui::Window::new("Import Existing Mod")
         .collapsible(false)
@@ -447,81 +524,124 @@ pub(super) fn show_mod_import_modal(
         .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
         .show(ctx, |ui| {
             ui.set_min_width(400.0);
-            ui.label(
-                RichText::new(dialog.source.display().to_string())
-                    .color(theme::path())
-                    .small(),
-            );
-            ui.label(
-                RichText::new(&dialog.detected_note)
-                    .color(theme::sand())
-                    .small(),
-            );
-            ui.add_space(6.0);
-
-            ui.horizontal(|ui| {
-                ui.label("Project name:");
-                ui.add(egui::TextEdit::singleline(&mut dialog.name).desired_width(220.0));
-            });
-            ui.horizontal(|ui| {
-                ui.label("Project ID:");
-                ui.add(egui::TextEdit::singleline(&mut dialog.id).desired_width(220.0));
-            });
-            ui.add_space(4.0);
-
-            ui.horizontal(|ui| {
-                ui.label("Type:");
-                ui.radio_value(&mut dialog.kind, ProjectKind::Addon, "Add-on");
-                ui.radio_value(
-                    &mut dialog.kind,
-                    ProjectKind::FullConversion,
-                    "Full Conversion",
-                );
-            });
-            ui.add_space(4.0);
-
-            ui.horizontal(|ui| {
-                ui.label("Destination:");
-                ui.add(egui::TextEdit::singleline(&mut dialog.dest_text).desired_width(210.0));
-                if ui.button("Browse...").clicked() {
-                    actions.push(Action::Pick(
-                        Intent::CreatorImportModDest,
-                        Spec::new(Want::Folder),
-                    ));
-                }
-            });
-
-            if let Some(bg) = base_game {
-                ui.add_space(4.0);
-                ui.checkbox(
-                    &mut dialog.diff_base_game,
-                    "Only keep changes vs. base game",
-                )
-                .on_hover_text(format!(
-                    "Skip files and _RES.TXT entries identical to {}",
-                    bg.display()
-                ));
-            }
-
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                if ui.button("Cancel").clicked() {
-                    cancelled = true;
-                }
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui
-                        .button(RichText::new("Import Mod").color(theme::gold()).strong())
-                        .clicked()
-                    {
-                        confirmed = true;
-                    }
-                });
-            });
+            mod_import_form(ui, &mut dialog, base_game, actions, &mut answer);
         });
 
-    if confirmed {
+    finish_mod_import(state, dialog, answer, base_game, actions);
+}
+
+/// The mod import form as part of the scrolling hub page, for a phone.
+fn mod_import_page(
+    state: &mut State,
+    ui: &mut egui::Ui,
+    mut dialog: ModImportDialog,
+    base_game: Option<&Path>,
+    actions: &mut Vec<Action>,
+) {
+    let mut answer = ImportAnswer::default();
+    ui.label(
+        RichText::new("Import Existing Mod")
+            .size(22.0)
+            .color(theme::sand())
+            .strong(),
+    );
+    mod_import_form(ui, &mut dialog, base_game, actions, &mut answer);
+    if answer.confirmed || answer.cancelled {
+        put_away_keyboard(ui.ctx());
+    }
+    finish_mod_import(state, dialog, answer, base_game, actions);
+}
+
+/// Imports, drops the dialog, or keeps it open.
+fn finish_mod_import(
+    state: &mut State,
+    dialog: ModImportDialog,
+    answer: ImportAnswer,
+    base_game: Option<&Path>,
+    actions: &mut Vec<Action>,
+) {
+    if answer.confirmed {
         actions.push(confirm_mod_import(dialog, base_game));
-    } else if !cancelled {
+    } else if !answer.cancelled {
         state.mod_import_dialog = Some(dialog);
     }
+}
+
+fn mod_import_form(
+    ui: &mut egui::Ui,
+    dialog: &mut ModImportDialog,
+    base_game: Option<&Path>,
+    actions: &mut Vec<Action>,
+    answer: &mut ImportAnswer,
+) {
+    ui.label(
+        RichText::new(dialog.source.display().to_string())
+            .color(theme::path())
+            .small(),
+    );
+    ui.label(
+        RichText::new(&dialog.detected_note)
+            .color(theme::sand())
+            .small(),
+    );
+    ui.add_space(6.0);
+
+    ui.horizontal(|ui| {
+        ui.label("Project name:");
+        ui.add(egui::TextEdit::singleline(&mut dialog.name).desired_width(220.0));
+    });
+    ui.horizontal(|ui| {
+        ui.label("Project ID:");
+        ui.add(egui::TextEdit::singleline(&mut dialog.id).desired_width(220.0));
+    });
+    ui.add_space(4.0);
+
+    ui.horizontal(|ui| {
+        ui.label("Type:");
+        ui.radio_value(&mut dialog.kind, ProjectKind::Addon, "Add-on");
+        ui.radio_value(
+            &mut dialog.kind,
+            ProjectKind::FullConversion,
+            "Full Conversion",
+        );
+    });
+    ui.add_space(4.0);
+
+    ui.horizontal(|ui| {
+        ui.label("Destination:");
+        ui.add(egui::TextEdit::singleline(&mut dialog.dest_text).desired_width(210.0));
+        if ui.button("Browse...").clicked() {
+            actions.push(Action::Pick(
+                Intent::CreatorImportModDest,
+                Spec::new(Want::Folder),
+            ));
+        }
+    });
+
+    if let Some(bg) = base_game {
+        ui.add_space(4.0);
+        ui.checkbox(
+            &mut dialog.diff_base_game,
+            "Only keep changes vs. base game",
+        )
+        .on_hover_text(format!(
+            "Skip files and _RES.TXT entries identical to {}",
+            bg.display()
+        ));
+    }
+
+    ui.add_space(8.0);
+    ui.horizontal(|ui| {
+        if ui.button("Cancel").clicked() {
+            answer.cancelled = true;
+        }
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            if ui
+                .button(RichText::new("Import Mod").color(theme::gold()).strong())
+                .clicked()
+            {
+                answer.confirmed = true;
+            }
+        });
+    });
 }

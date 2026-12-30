@@ -40,6 +40,13 @@ impl Launcher {
         for action in actions {
             match action {
                 Action::Pick(intent, spec) => {
+                    use crate::pick::Intent;
+                    if matches!(
+                        intent,
+                        Intent::CreatorImportModFolder | Intent::CreatorImportModZip
+                    ) {
+                        self.drop_import_error();
+                    }
                     crate::pick::ask(intent, spec);
                 }
                 Action::Note(msg, col) => {
@@ -69,10 +76,15 @@ impl Launcher {
                     self.export_creator_project(target, out);
                 }
                 Action::ImportExistingMod { source, dest, opts } => {
+                    self.drop_import_error();
                     self.import_existing_creator_mod(source, dest, opts);
                 }
             }
         }
+    }
+
+    fn drop_import_error(&mut self) {
+        crate::creator::drop_import_error(&mut self.ui.creator.status, &mut self.ui.note);
     }
 
     fn load_creator_presets(&mut self) {

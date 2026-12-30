@@ -151,7 +151,8 @@ impl Editor {
         let mut out = self.keys(&ui.ctx().clone(), list);
         if crate::touch::phone() {
             // Finger-sized rows and buttons everywhere below.
-            ui.spacing_mut().interact_size.y = crate::touch::TOUCH;
+            let height = &mut ui.spacing_mut().interact_size.y;
+            *height = height.max(crate::touch::TOUCH);
         }
         egui::Panel::left("hands-guns")
             .resizable(false)
