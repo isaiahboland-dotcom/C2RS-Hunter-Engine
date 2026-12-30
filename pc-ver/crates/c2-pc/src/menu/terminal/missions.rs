@@ -108,6 +108,13 @@ fn records(row: &MissionRow) -> String {
 impl Menu {
     /// The tab headers' rectangles: easy, then hard.
     pub(in crate::menu) fn mission_tab(&self, hard: bool) -> Rect {
+        if self.is_vanilla_missions() {
+            return if hard {
+                vanilla_missions::LIST_TAB_HARD
+            } else {
+                vanilla_missions::LIST_TAB_EASY
+            };
+        }
         let g = self.geom();
         let at = f32::from(u8::from(hard));
         if g.compact {
@@ -119,6 +126,9 @@ impl Menu {
 
     /// From one row's top to the next's.
     pub(in crate::menu) fn mission_pitch(&self) -> f32 {
+        if self.is_vanilla_missions() {
+            return vanilla_missions::LIST_ROW_PITCH;
+        }
         let g = self.geom();
         if g.compact {
             COMPACT_ROW_H.max(g.touch + ROW_GAP)
@@ -129,6 +139,9 @@ impl Menu {
 
     /// The rows that show at once.
     pub(in crate::menu) fn mission_shown(&self) -> usize {
+        if self.is_vanilla_missions() {
+            return vanilla_missions::LIST_ROWS_VISIBLE;
+        }
         let g = self.geom();
         let top = if g.compact { COMPACT_TOP } else { TOP };
         ((g.status_y() - top + ROW_GAP) / self.mission_pitch()) as usize
@@ -136,6 +149,9 @@ impl Menu {
 
     /// The rows' area, which a drag scrolls.
     pub(in crate::menu) fn mission_list(&self) -> Rect {
+        if self.is_vanilla_missions() {
+            return vanilla_missions::list_area();
+        }
         let first = self.mission_row_rect(0);
         let h = self.mission_shown() as f32 * self.mission_pitch();
         (first.0, first.1, first.2, h)
@@ -143,6 +159,9 @@ impl Menu {
 
     /// The rectangle of the `i`th row shown.
     pub(in crate::menu) fn mission_row_rect(&self, i: usize) -> Rect {
+        if self.is_vanilla_missions() {
+            return vanilla_missions::list_row_rect(i);
+        }
         let g = self.geom();
         let pitch = self.mission_pitch();
         let (x, top, w) = if g.compact {

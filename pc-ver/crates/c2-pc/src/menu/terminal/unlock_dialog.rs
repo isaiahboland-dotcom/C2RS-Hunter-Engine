@@ -31,6 +31,16 @@ fn lines(text: &str, width: usize) -> Vec<String> {
 impl Menu {
     /// The panel and its three targets: pay, cancel, the box.
     pub(in crate::menu) fn unlock_rects(&self) -> (Rect, [Rect; 3]) {
+        if self.is_vanilla_missions() {
+            return (
+                vanilla_missions::UNLOCK_PANEL,
+                [
+                    vanilla_missions::UNLOCK_PAY_BTN,
+                    vanilla_missions::UNLOCK_CANCEL_BTN,
+                    vanilla_missions::UNLOCK_HIDE_BOX,
+                ],
+            );
+        }
         let g = self.geom();
         let (x, y) = (g.main_x() - 24.0, 150.0);
         (

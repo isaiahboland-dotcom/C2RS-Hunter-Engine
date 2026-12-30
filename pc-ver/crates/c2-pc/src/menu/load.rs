@@ -163,6 +163,7 @@ impl Menu {
         let setup = board("MENU2.TGA", "MENU2_ON.TGA", "M2_MAP.RAW", None);
         let options = board("OPT_OFF.TGA", "OPT_ON.TGA", "OPT_MAP.RAW", None);
         let credits = board("CREDITS.TGA", "", "", None);
+        let vanilla = vanilla_assets::VanillaAssets::load(&mut hud, gpu, &art, &dir);
         if let Some(p) = &patched {
             for l in &p.page.labels {
                 let mut add = |rgba: &[u8]| {
@@ -378,6 +379,7 @@ impl Menu {
             trophy_species: lists.trophy_species,
             trophy_skin_tokens: lists.trophy_skin_tokens,
             trophy_hub: trophy_hub::TrophyHubState::default(),
+            vanilla,
         };
         if settings_only {
             m.screen = Screen::Options;

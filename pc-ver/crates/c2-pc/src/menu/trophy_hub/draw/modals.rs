@@ -81,6 +81,40 @@ impl Menu {
                 self.hub_button(out, theme, save_r, tr(Key::TrophyArchiveSave), true, false);
                 self.hub_button(out, theme, cancel_r, tr(Key::CommonCancel2), false, false);
             }
+            HubModal::CreateRoom { draft } => {
+                if self.is_vanilla_trophy_hub() {
+                    self.draw_vanilla_create_room_modal(out, draft);
+                } else {
+                    let r = rename_modal_rect();
+                    self.hub_skin(out, theme, Slot::Modal, r, theme.panel_bg, false);
+                    self.text(
+                        out,
+                        r.0 + 32.0,
+                        r.1 + 24.0,
+                        16.0,
+                        theme.heading,
+                        "Create New Room",
+                    );
+                    let inp = rename_input_rect();
+                    self.hub_skin(out, theme, Slot::FieldFocus, inp, theme.well_bg, true);
+                    let caret = if (self.frame_time() * 2.0) as i32 % 2 == 0 {
+                        "_"
+                    } else {
+                        ""
+                    };
+                    self.text(
+                        out,
+                        inp.0 + 10.0,
+                        inp.1 + 9.0,
+                        14.0,
+                        theme.hover_txt,
+                        &format!("{draft}{caret}"),
+                    );
+                    let (save_r, cancel_r) = rename_buttons();
+                    self.hub_button(out, theme, save_r, tr(Key::TrophyArchiveSave), true, false);
+                    self.hub_button(out, theme, cancel_r, tr(Key::CommonCancel2), false, false);
+                }
+            }
             HubModal::ConfirmDeleteRoom { room_id, count } => {
                 let r = confirm_modal_rect();
                 self.hub_skin(out, theme, Slot::Modal, r, theme.panel_bg, false);
@@ -161,7 +195,11 @@ impl Menu {
                 }
             }
             HubModal::PickRoom { source, scroll } => {
-                self.draw_pick_room_modal(out, theme, *source, *scroll);
+                if self.is_vanilla_trophy_hub() {
+                    self.draw_vanilla_pick_room_modal(out, *source, *scroll);
+                } else {
+                    self.draw_pick_room_modal(out, theme, *source, *scroll);
+                }
             }
             HubModal::PickSwapTarget {
                 source,

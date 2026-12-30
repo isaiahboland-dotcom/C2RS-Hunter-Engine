@@ -31,7 +31,7 @@ mod relabel;
 #[cfg(test)]
 mod tests;
 
-pub(super) use overlay::{column_slots, overlay_art, STATS_REGION};
+pub(super) use overlay::{blur_rect, column_slots, overlay_art, STATS_REGION, WORDING_BLUR};
 use page::build_page;
 use regions::button_box;
 use relabel::{lettered_main, replace_options, stamp_wording};

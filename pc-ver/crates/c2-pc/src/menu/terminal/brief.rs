@@ -299,6 +299,9 @@ impl Menu {
 
     /// The briefing's pointer targets.
     pub(super) fn brief_hits(&self) -> Vec<(Rect, Hit)> {
+        if self.is_vanilla_missions() && self.vanilla.opt_blurred.is_some() {
+            return self.vanilla_brief_hits();
+        }
         let bg = self.brief_geom();
         let mut out = vec![(bg.back, Hit::Back), (bg.start, Hit::Deploy)];
         let Some(b) = self.briefing() else { return out };
@@ -396,9 +399,13 @@ impl Menu {
         let mut map: Option<(usize, PathBuf)> = None;
         let mut page_count = 1;
         if let (Some(b), Some(v)) = (self.briefing(), &self.term) {
-            let bg = self.brief_geom();
-            let text = self.brief_text(&b, &bg);
-            page_count = text.gun_pages.max(text.rule_pages);
+            page_count = if self.is_vanilla_missions() && self.vanilla.opt_blurred.is_some() {
+                self.vanilla_brief_page_count(&b)
+            } else {
+                let bg = self.brief_geom();
+                let text = self.brief_text(&b, &bg);
+                text.gun_pages.max(text.rule_pages)
+            };
             let area = v
                 .term
                 .briefed()

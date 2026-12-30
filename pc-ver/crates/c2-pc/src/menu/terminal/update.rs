@@ -65,6 +65,7 @@ impl Menu {
         .saturating_sub(1);
         let tranq = self.tranq();
         let hits = self.terminal_hits();
+        let vanilla_missions = self.is_vanilla_missions();
         let pic = self.geom().file_pic();
         let dinosaur = self.brief_geom().show;
         let skin_vis = self.skin_rows_visible();
@@ -253,6 +254,9 @@ impl Menu {
                 } else if input.scroll < 0.0 {
                     acts.push(Action::Down);
                 }
+            }
+            if vanilla_missions && input.right_clicked {
+                acts.push(Action::Back);
             }
             // The pointer: hover focuses, a tap or a click picks.
             for &(r, hit) in &hits {

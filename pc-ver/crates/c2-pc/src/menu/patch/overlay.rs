@@ -41,7 +41,28 @@ pub(super) fn blur_wording(rgba: &mut [u8], hit: &[u8]) {
 
 /// Blur radius (pixels) of the PC wording boxes in an overlay (the words stay
 /// unreadable).
-pub(super) const WORDING_BLUR: usize = 14;
+pub(in crate::menu) const WORDING_BLUR: usize = 14;
+
+/// Blurs `[x0..=x1, y0..=y1]` in an 800x600 RGBA8 image with box radius `r`.
+pub(in crate::menu) fn blur_rect(
+    img: &mut [u8],
+    x0: usize,
+    y0: usize,
+    x1: usize,
+    y1: usize,
+    r: usize,
+) {
+    if img.len() < W * H * 4 || r == 0 || x0 > x1 || y0 > y1 {
+        return;
+    }
+    let b = Bx {
+        x0: x0.min(W - 1),
+        y0: y0.min(H - 1),
+        x1: x1.min(W - 1),
+        y1: y1.min(H - 1),
+    };
+    blur_box(img, b, r);
+}
 
 /// The box of the PC's left column: the boxes of regions 1 to 5 taken
 /// together. `None` when fewer than two of the regions exist.

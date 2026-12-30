@@ -46,6 +46,9 @@ impl Menu {
         if t.screen == TScreen::Briefing {
             return self.brief_hits();
         }
+        if self.is_vanilla_missions() && t.screen == TScreen::Missions {
+            return vanilla_missions::list_hits(v.missions_scroll.first, t.mission_rows().len());
+        }
         let mut out = vec![(self.back_rect(), Hit::Back)];
         match t.screen {
             TScreen::Main => {
@@ -151,6 +154,22 @@ impl Menu {
         }
         let Some(v) = &self.term else { return };
         let t = &v.term;
+        if self.is_vanilla_missions() {
+            match t.screen {
+                TScreen::Missions => {
+                    self.draw_vanilla_missions_list(out, v);
+                    return;
+                }
+                TScreen::Briefing => {
+                    self.draw_vanilla_briefing(out, v);
+                    if let Some(ask) = t.unlock_ask() {
+                        self.draw_vanilla_unlock_dialog(out, t, ask);
+                    }
+                    return;
+                }
+                _ => {}
+            }
+        }
         self.term_frame(out);
         match t.screen {
             TScreen::Boot => self.draw_term_boot(out, t),

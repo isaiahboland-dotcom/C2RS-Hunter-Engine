@@ -20,6 +20,7 @@ mod layout;
 mod modals;
 pub(in crate::menu) mod previews;
 mod state;
+mod vanilla;
 mod waiting;
 
 use std::path::PathBuf;
@@ -338,6 +339,10 @@ impl Menu {
         }
 
         self.trophy_hub.clock += dt;
+        if self.vanilla_hub_active() {
+            self.update_vanilla_trophy_hub(input, drag_rows);
+            return;
+        }
         let advanced = self.advanced_ui();
 
         if input.pressed(KeyCode::Escape) {

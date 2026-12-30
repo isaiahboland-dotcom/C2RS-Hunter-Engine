@@ -169,6 +169,10 @@ impl HubTheme {
 
 impl Menu {
     pub(in crate::menu) fn draw_trophy_hub(&self, out: &mut Vec<Sprite>) {
+        if self.vanilla_hub_active() {
+            self.draw_vanilla_trophy_hub(out);
+            return;
+        }
         let is_dhc = self.terminal_style();
         let advanced = self.advanced_ui();
         let theme = if is_dhc {

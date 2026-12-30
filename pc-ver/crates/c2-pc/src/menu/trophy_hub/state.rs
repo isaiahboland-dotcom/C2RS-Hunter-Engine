@@ -43,6 +43,8 @@ pub(super) enum HubModal {
     RoomChoice { room_id: RoomId },
     /// Text prompt to rename a room.
     RenameRoom { room_id: RoomId, draft: String },
+    /// Text prompt to create a new named room.
+    CreateRoom { draft: String },
     /// Confirm deleting a room (if non-empty, moves contents to Archive first).
     ConfirmDeleteRoom { room_id: RoomId, count: usize },
     /// Framed popup for an occupied trophy inside Room Edit.
@@ -107,7 +109,10 @@ pub(in crate::menu) struct TrophyHubState {
 impl TrophyHubState {
     /// Whether the hub currently wants text input (PC keyboard or Android IME).
     pub(in crate::menu) fn wants_text(&self) -> bool {
-        matches!(self.modal, Some(HubModal::RenameRoom { .. }))
+        matches!(
+            self.modal,
+            Some(HubModal::RenameRoom { .. } | HubModal::CreateRoom { .. })
+        )
     }
 
     /// The trophies that wait for the player's choice.
@@ -132,11 +137,7 @@ impl TrophyHubState {
             } else {
                 self.archive_cursor = self.archive_cursor.min(col.archive.len() - 1);
             }
-            if col.rooms.is_empty() {
-                self.rooms_cursor = 0;
-            } else {
-                self.rooms_cursor = self.rooms_cursor.min(col.rooms.len() - 1);
-            }
+            self.rooms_cursor = self.rooms_cursor.min(col.rooms.len());
         } else {
             self.archive_cursor = 0;
             self.rooms_cursor = 0;

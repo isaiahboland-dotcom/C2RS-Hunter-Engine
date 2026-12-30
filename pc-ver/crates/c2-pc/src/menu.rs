@@ -62,6 +62,7 @@ mod stats_panel;
 mod terminal;
 mod tranq_ask;
 mod trophy_hub;
+mod vanilla_assets;
 mod wording;
 pub(crate) use options::{theme_names, CONTROLS_LIST, DHC_THEME, KILL_CARD};
 pub(crate) use parity::run as run_parity;
@@ -407,6 +408,8 @@ pub struct Menu {
     trophy_skin_tokens: TrophySkinTokens,
     /// State for `Screen::TrophyHub`.
     trophy_hub: trophy_hub::TrophyHubState,
+    /// Shared vanilla art (`OPT_ON.TGA` blurred headers, `TROPHY_G.TGA` frame).
+    vanilla: vanilla_assets::VanillaAssets,
 }
 
 /// Menu style (`--menu-art`): a game folder whose menu frames, hit maps

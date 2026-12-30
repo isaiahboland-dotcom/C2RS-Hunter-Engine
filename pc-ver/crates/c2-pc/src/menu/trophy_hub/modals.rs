@@ -10,7 +10,7 @@ impl Menu {
         input: &Input,
         drag_rows: isize,
     ) {
-        if input.pressed(KeyCode::Escape) {
+        if input.pressed(KeyCode::Escape) || (self.is_vanilla_trophy_hub() && input.right_clicked) {
             let of_waiting = matches!(
                 modal,
                 HubModal::ConfirmReplace { .. }
@@ -103,6 +103,32 @@ impl Menu {
                 }
                 if changed || input.clicked {
                     self.trophy_hub.modal = Some(HubModal::RenameRoom { room_id, draft });
+                }
+            }
+            HubModal::CreateRoom { mut draft } => {
+                let mut changed = false;
+                for ch in input.typed.chars() {
+                    if draft.chars().count() < MAX_ROOM_NAME_LEN
+                        && (ch.is_ascii_graphic() || ch == ' ')
+                    {
+                        draft.push(ch);
+                        changed = true;
+                    }
+                }
+                if input.pressed(KeyCode::Backspace) && draft.pop().is_some() {
+                    changed = true;
+                }
+                let (save_r, cancel_r) = rename_buttons();
+                if input.pressed(KeyCode::Enter) || (input.clicked && inside(self.cursor, save_r)) {
+                    self.action_create_named_room(draft);
+                    return;
+                }
+                if input.clicked && inside(self.cursor, cancel_r) {
+                    self.trophy_hub.modal = None;
+                    return;
+                }
+                if changed || input.clicked {
+                    self.trophy_hub.modal = Some(HubModal::CreateRoom { draft });
                 }
             }
             HubModal::ConfirmDeleteRoom { room_id, count } => match self.confirm_answer(input) {
@@ -201,7 +227,7 @@ impl Menu {
                 }
             }
             HubModal::PickRoom { source, mut scroll } => {
-                let rooms: Vec<(RoomId, String)> = self
+                let rooms: Vec<(RoomId, String, bool)> = self
                     .trophy_hub
                     .collection
                     .as_ref()
@@ -212,7 +238,7 @@ impl Menu {
                                 MoveSource::Archive { .. } | MoveSource::Waiting => true,
                                 MoveSource::Room { room_id, .. } => r.id != room_id,
                             })
-                            .map(|r| (r.id, r.name.clone()))
+                            .map(|r| (r.id, r.name.clone(), r.first_empty_slot().is_none()))
                             .collect()
                     })
                     .unwrap_or_default();
@@ -248,13 +274,16 @@ impl Menu {
                     self.action_move_to_room(source, None);
                     return;
                 }
-                for (row, &(target_room_id, _)) in rooms
+                for (row, &(target_room_id, _, is_full)) in rooms
                     .iter()
                     .skip(scroll.min(max_s))
                     .take(PICKER_VISIBLE_ROWS)
                     .enumerate()
                 {
                     if inside(self.cursor, picker_row_rect(row)) {
+                        if self.is_vanilla_trophy_hub() && is_full {
+                            return;
+                        }
                         self.action_move_to_room(source, Some(target_room_id));
                         return;
                     }

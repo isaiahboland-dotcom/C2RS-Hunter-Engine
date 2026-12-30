@@ -85,6 +85,24 @@ impl Menu {
         true
     }
 
+    /// Makes a new room with an optional user-supplied name: whether there is one.
+    pub(super) fn action_create_named_room(&mut self, name: String) -> bool {
+        let trimmed = name.trim();
+        let trimmed_non_empty = (!trimmed.is_empty()).then_some(trimmed.to_owned());
+        let Some(id) = self.change_trophies(|col| col.create_room(trimmed_non_empty)) else {
+            return false;
+        };
+        if let Some(col) = self.trophy_hub.collection.as_ref() {
+            self.trophy_hub.rooms_cursor = col.rooms.len().saturating_sub(1);
+        }
+        self.trophy_hub.room_dino_scroll = 0;
+        self.trophy_hub.modal = None;
+        let created_name = self.room_name(id);
+        self.trophy_hub
+            .set_info(trf(Key::TrophyArchiveCreatedRoom, &[&created_name]));
+        true
+    }
+
     pub(super) fn action_rename_room(&mut self, room_id: RoomId, new_name: String) {
         // A refused name stays in the box to be corrected.
         if self

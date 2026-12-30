@@ -58,6 +58,7 @@ mod skin_box;
 mod state;
 mod unlock_dialog;
 mod update;
+mod vanilla_missions;
 pub(super) mod viewer;
 pub(super) use options::BIND_CANCEL;
 pub(super) use state::UiState;
