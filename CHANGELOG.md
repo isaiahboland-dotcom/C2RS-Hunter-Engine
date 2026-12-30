@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 — unreleased
+## 1.0.0 — 2026-12-30
 
 The first release the project calls stable. This entry lists the work since 0.11.0; the 0.10.0, 0.10.1 and 0.11.0
 entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0.md`.

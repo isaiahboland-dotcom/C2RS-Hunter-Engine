@@ -5,6 +5,8 @@ The native Wii U frontend runs on physical hardware under Aroma and in Cemu. See
 and limitations, and the [port overview](../wiiu-ver/README.md) for current
 build entry points. Users supply their own game and mod files.
 
+Wii U playtests run on 2026-12-30 found performance not regressed. No result file is recorded for that run.
+
 The launcher download has the app in it (from version 1.0.0): **Build > Wii U** writes the SD card folder. It makes a
 `.wuhb` (a Wii U Menu entry) when `wuhbtool` is found, else an `.rpx` for the Homebrew Launcher. See
 [the bundle guide](BUNDLE.md#3ds-and-wii-u).
@@ -30,7 +32,8 @@ A game whose map rules (`HUNTDAT/_WORLD.TXT`) have missions shows **Missions** o
 and a Hard tab (D-pad Left and Right, L and R, or tap), rows with the mission's animals, guns and gear, and a bar
 that stays empty until the mission is completed, then fills green (red after a failed try). A hard mission is
 unlocked once for points (A, then A again at the warning; X ticks "Hide next time", kept for the hunter); playing and
-failing it afterwards is free. The Wii U plays every mission its game lists. See
+failing it afterwards is free. The Wii U plays every mission its game lists. Missions were playtested on PC,
+Android and 3DS on 2026-12-30; a Wii U mission playtest is not recorded yet. See
 [Missions](MODDING.md#missions).
 
 In a mission hunt the GamePad's map has a **MISSION** button (touch) that swaps the GamePad for the mission's status

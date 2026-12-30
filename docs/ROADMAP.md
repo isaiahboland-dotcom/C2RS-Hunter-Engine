@@ -9,6 +9,8 @@ validated. Game and mod assets must come from the player's own copies.
 
 Working with DinoHunter to create a universal launcher to manage his Lua framework and C2RS, with cross-platform multiplayer. Working on Lua support in C2RS and `recipe.toml` support to work in the HD port, with a universal mod-creation suite.
 
+**Open to collaboration on modding tools.** The project welcomes collaboration with other game engines and modding tools that want to make Carnivores mods easier to build and share. Contributors with their own engine should start a [discussion](https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine/discussions) or open an issue, as described in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
 - **v0.11.0:** Lua script mods and the multiplayer groundwork (no multiplayer play yet).
 - **v0.12.0:** local multiplayer added.
 
@@ -150,6 +152,8 @@ frame timings, so each change can be checked against these first readings.
   Validate each stage with simulated controllers, then tracked-controller hardware.
 - **Expanded formats on consoles:** consider OBX/RSX only after cooker and console
   memory-budget checks; preserve original formats and existing PC support.
+- **PlayStation 4 support (future aspiration, not scheduled):** a possible later platform
+  target. Nothing in the tree implements PS4 support, and no PS4 hardware compatibility is claimed.
 
 ## Expanding upon the Advanced setting in the launcher
 - **All these should be optional and opt-in to avoid messing with the vanilla or intended mod experience** The recipe.toml will be expanded upon to support the configuration of advanced settings, allowing users to share their advanced configs for modpacks or expand upon their original mod. If no advanced features are turned on, these will be ignored, with a popup that notifies the player that a recipe they imported contains advanced settings and which advanced settings, and a quick way to disable if the user doesnt want to play with those advanced features. Allowing players who prefer the classic game, to avoid the advanced settings. Advanced settings are also hidden in the launcher by default. Go to settings in the launcher and enable advanced settings if desired. Also for performance, some of these settings may not be available on the wii u and 3ds due to hardware constraints with the 3ds being the most worrisome. the main focus will be to fully support these on android and PC while leaving the wii u and 3ds versions either dumbed down or disabled entirely. 

@@ -513,6 +513,9 @@ per animal in each hunt. It is not drawn otherwise, and it can still attack.
   (the area's ambience, and every ambient animal's).
 - **Hardware (2026-10-18)**: Old 3DS / Old 2DS, single-area o3ds
   pack: loads, ~58 fps, heap 15.1 MiB in use while hunting.
+- **Hardware (2026-12-30)**: latest 3DS build on an Old 3DS: performance smooth, about 50 to 60 fps hunting a
+  parasaurolophus with a pistol on map 1, ambients on. No benchmark CSV or log is saved for this run. Missions,
+  and Multi-Trophy Room and Archive, passed playtests on the 3DS that day.
 - Out of memory shows a message (press START) instead of crashing.
 - What each tested game and mod can do on the Old 3DS (memory, survival,
   what `c2-cook --check` reports): [3ds-ver/README.md](../3ds-ver/README.md#tested-games-and-mods).
