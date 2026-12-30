@@ -15,7 +15,7 @@ use c2_formats::portrait::{render_car_frame, Tint, View, NO_FACE};
 use c2_formats::{gltf, wav};
 use eframe::egui::{self, Color32, RichText};
 
-use super::{limits_ui, write_png_rgba8, Action, EditorStep, State};
+use super::{limits_ui, model_picker, write_png_rgba8, Action, EditorStep, State};
 use crate::number_field::NumberField;
 use crate::pick::{Intent, Spec, Want};
 use crate::{theme, Mode};
@@ -193,6 +193,7 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
 
     if state.car.is_none() {
         ui.vertical_centered(|ui| {
+            model_picker::switcher_ui(state, ui, actions);
             ui.add_space(24.0);
             ui.label(
                 RichText::new("No .CAR model loaded")
@@ -256,6 +257,7 @@ fn toolbar_ui(
     step: EditorStep,
     actions: &mut Vec<Action>,
 ) {
+    model_picker::switcher_ui(state, ui, actions);
     ui.horizontal_wrapped(|ui| {
         if ui.button("Reset Camera").clicked() {
             state.workshop.reset_camera();

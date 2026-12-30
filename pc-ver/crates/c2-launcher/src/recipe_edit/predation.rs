@@ -246,13 +246,13 @@ fn chain_list_ui(ui: &mut egui::Ui, chain: &mut Vec<String>) {
         for (i, name) in chain.iter().enumerate() {
             let row = ui.horizontal(|ui| {
                 if ui
-                    .add_enabled(i > 0, egui::Button::new("▲").small())
+                    .add_enabled(i > 0, egui::Button::new("^").small())
                     .clicked()
                 {
                     moved = Some((i, i - 1));
                 }
                 if ui
-                    .add_enabled(i + 1 < n, egui::Button::new("▼").small())
+                    .add_enabled(i + 1 < n, egui::Button::new("v").small())
                     .clicked()
                 {
                     moved = Some((i, i + 1));

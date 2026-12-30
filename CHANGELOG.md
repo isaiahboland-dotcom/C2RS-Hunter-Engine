@@ -30,6 +30,8 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
   be chosen. A `.3dsx` install shows its own name and icon in the Homebrew Launcher.
 - DHC OS hue, touch colour and the terminal switch are kept per instance.
 - Backup clones share no storage with the instance they copy, and a backup refuses a folder inside its own copy.
+- Creator on Android: the 3D viewer switches between a project's dinosaurs and weapons (with a searchable picker and a
+  **View model** button on Stats), and the hub's new-project cards stack full-width on phones.
 
 ### PC game
 

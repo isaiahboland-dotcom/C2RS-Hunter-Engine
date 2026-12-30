@@ -51,7 +51,7 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
 
     if state.project.is_none() {
         ui.label(
-            RichText::new("Open or create a project from ← Projects first.").color(theme::dim()),
+            RichText::new("Open or create a project from < Projects first.").color(theme::dim()),
         );
         return;
     }

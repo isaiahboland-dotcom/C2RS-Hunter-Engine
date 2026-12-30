@@ -9,6 +9,7 @@ mod export_ui;
 mod home;
 pub(crate) mod import_wizard;
 pub(crate) mod limits_ui;
+mod model_picker;
 mod rules_ui;
 #[cfg(test)]
 mod tests;
@@ -199,6 +200,7 @@ pub(crate) struct State {
     pub new_name: String,
     pub new_id: String,
     pub workshop: car_view::Workshop,
+    pub model_picker: Option<model_picker::Picker>,
     pub status: Option<String>,
 }
 
@@ -241,6 +243,7 @@ impl Default for State {
             new_name: "My C2 Mod".into(),
             new_id: "my-c2-mod".into(),
             workshop: car_view::Workshop::default(),
+            model_picker: None,
             status: None,
         }
     }
@@ -313,7 +316,10 @@ impl State {
         }
 
         match self.screen {
-            Screen::Hub => home::ui(self, ui, mode, recent, base_game, &mut actions),
+            Screen::Hub => {
+                self.model_picker = None;
+                home::ui(self, ui, mode, recent, base_game, &mut actions);
+            }
             Screen::Editor => self.editor_ui(ui, mode, &mut actions),
         }
 
@@ -333,11 +339,11 @@ impl State {
     }
 
     fn editor_ui(&mut self, ui: &mut egui::Ui, mode: Mode, actions: &mut Vec<Action>) {
-        // Editor top header: ← Projects | project name | badge | Save | Test in C2RS
+        // Editor top header: < Projects | project name | badge | Save | Test in C2RS
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
             if ui
-                .button(RichText::new("← Projects").color(theme::sand()))
+                .button(RichText::new("< Projects").color(theme::sand()))
                 .on_hover_text("Return to the Creator Projects hub")
                 .clicked()
             {
@@ -522,7 +528,7 @@ impl State {
             let prev = self.editor_step.prev();
             let next = self.editor_step.next();
             if ui
-                .add_enabled(prev.is_some(), egui::Button::new("← Back"))
+                .add_enabled(prev.is_some(), egui::Button::new("< Back"))
                 .clicked()
             {
                 if let Some(p) = prev {
@@ -533,7 +539,7 @@ impl State {
                 if ui
                     .add_enabled(
                         next.is_some(),
-                        egui::Button::new(RichText::new("Next →").color(if next.is_some() {
+                        egui::Button::new(RichText::new("Next >").color(if next.is_some() {
                             theme::gold()
                         } else {
                             theme::dim()
@@ -663,6 +669,18 @@ impl State {
     }
 
     fn load_car_file(&mut self, path: &Path, actions: &mut Vec<Action>) {
+        if self.load_car_model(path, actions) {
+            self.refresh_report();
+            let msg = format!("Loaded {}", path.display());
+            self.status = Some(msg.clone());
+            actions.push(Action::Note(msg, theme::text()));
+        }
+    }
+
+    /// Load `path` into the viewer and sync the model selection, without
+    /// revalidating the project (slow on a full conversion; the export step
+    /// does it on entry). Reports failures only.
+    fn load_car_model(&mut self, path: &Path, actions: &mut Vec<Action>) -> bool {
         let bytes = match std::fs::read(path) {
             Ok(b) => b,
             Err(e) => {
@@ -670,7 +688,7 @@ impl State {
                     format!("Read failed ({}): {e}", path.display()),
                     theme::red(),
                 ));
-                return;
+                return false;
             }
         };
         match car::parse(&bytes) {
@@ -682,16 +700,15 @@ impl State {
                 if let Some(proj) = &mut self.project {
                     proj.active_car = Some(path.to_path_buf());
                 }
-                self.refresh_report();
-                let msg = format!("Loaded {}", path.display());
-                self.status = Some(msg.clone());
-                actions.push(Action::Note(msg, theme::text()));
+                self.sync_selection_to_car();
+                true
             }
             Err(e) => {
                 actions.push(Action::Note(
                     format!("Invalid .CAR ({}): {e}", path.display()),
                     theme::red(),
                 ));
+                false
             }
         }
     }
@@ -1429,6 +1446,7 @@ impl State {
                 }
             }
         }
+        self.sync_selection_to_car();
         self.last_import_report = Some(report);
         self.screen = Screen::Editor;
         self.editor_step = EditorStep::ModelLook;

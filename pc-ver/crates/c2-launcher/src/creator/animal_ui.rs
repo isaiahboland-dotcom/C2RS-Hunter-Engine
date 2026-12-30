@@ -5,7 +5,8 @@ use c2_mods::creator::AnimalEntry;
 use eframe::egui::{self, RichText};
 
 use super::import_wizard::DinoCategory;
-use super::{limits_ui, Action, State};
+use super::model_picker::ModelKind;
+use super::{limits_ui, Action, EditorStep, State};
 use crate::number_field::NumberField;
 use crate::{theme, Mode};
 
@@ -37,7 +38,7 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
     let presets = state.presets.as_ref().map(|p| p.animals.clone());
     let Some(proj) = &mut state.project else {
         ui.label(
-            RichText::new("Open or create a project from ← Projects first.").color(theme::dim()),
+            RichText::new("Open or create a project from < Projects first.").color(theme::dim()),
         );
         return;
     };
@@ -146,6 +147,7 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
 
     let sel = state.selected_animal.min(proj.animals.len() - 1);
     state.selected_animal = sel;
+    let mut tapped = false;
     ui.horizontal_wrapped(|ui| {
         for (i, a) in proj.animals.iter().enumerate() {
             let label = if a.name.is_empty() {
@@ -155,9 +157,11 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
             };
             if ui.selectable_label(i == sel, label).clicked() {
                 state.selected_animal = i;
+                tapped = true;
             }
         }
     });
+    let view = ui.button("View model").clicked();
     ui.separator();
 
     let a = &mut proj.animals[state.selected_animal];
@@ -320,6 +324,14 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
             anim_slot(ui, "Die", "a-die", &mut a.die_anim, &anim_names);
             anim_slot(ui, "Sleep", "a-sleep", &mut a.sleep_anim, &anim_names);
         });
+
+    // Deferred until the project borrow ends.
+    if (tapped || view)
+        && state.show_model(ModelKind::Dinosaur, state.selected_animal, actions)
+        && view
+    {
+        state.editor_step = EditorStep::ModelLook;
+    }
 }
 
 pub(super) fn anim_slot(

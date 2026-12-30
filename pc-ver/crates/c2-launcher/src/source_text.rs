@@ -98,7 +98,7 @@ pub fn apk_building_into(path: &Path) -> String {
 pub const FIX_APK_GONE: &str = "Couldn't find the files extracted from your Android APK.";
 /// The recipe page: no folder given, and no copy found.
 pub const RECIPE_APK_NOT_FOUND: &str =
-    "No game folder found: the files extracted from your Android APK are missing. Set the folder in Edit → Base game, or run Fix missing.";
+    "No game folder found: the files extracted from your Android APK are missing. Set the folder in Edit > Base game, or run Fix missing.";
 /// The recipe page: the player removed the instance's APK game.
 pub const RECIPE_APK_REMOVED: &str =
     "no game folder: the APK game was removed from this instance; choose a game with Edit, \

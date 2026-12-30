@@ -5,7 +5,8 @@ use c2_mods::creator::WeaponEntry;
 use eframe::egui::{self, RichText};
 
 use super::animal_ui::anim_slot;
-use super::{limits_ui, Action, State};
+use super::model_picker::ModelKind;
+use super::{limits_ui, Action, EditorStep, State};
 use crate::number_field::NumberField;
 use crate::{theme, Mode};
 
@@ -14,7 +15,7 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
     let presets = state.presets.as_ref().map(|p| p.weapons.clone());
     let Some(proj) = &mut state.project else {
         ui.label(
-            RichText::new("Open or create a project from ← Projects first.").color(theme::dim()),
+            RichText::new("Open or create a project from < Projects first.").color(theme::dim()),
         );
         return;
     };
@@ -94,6 +95,7 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
 
     let sel = state.selected_weapon.min(proj.weapons.len() - 1);
     state.selected_weapon = sel;
+    let mut tapped = false;
     ui.horizontal_wrapped(|ui| {
         for (i, w) in proj.weapons.iter().enumerate() {
             let label = if w.name.is_empty() {
@@ -103,9 +105,11 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
             };
             if ui.selectable_label(i == sel, label).clicked() {
                 state.selected_weapon = i;
+                tapped = true;
             }
         }
     });
+    let view = ui.button("View model").clicked();
     ui.separator();
 
     let w = &mut proj.weapons[state.selected_weapon];
@@ -250,4 +254,12 @@ pub(super) fn ui(state: &mut State, ui: &mut egui::Ui, mode: Mode, actions: &mut
             );
             anim_slot(ui, "Rack", "w-rck", &mut w.rck_anim, &anim_names);
         });
+
+    // Deferred until the project borrow ends.
+    if (tapped || view)
+        && state.show_model(ModelKind::Weapon, state.selected_weapon, actions)
+        && view
+    {
+        state.editor_step = EditorStep::ModelLook;
+    }
 }

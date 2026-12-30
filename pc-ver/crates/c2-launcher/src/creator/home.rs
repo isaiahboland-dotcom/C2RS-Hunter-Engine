@@ -95,7 +95,14 @@ pub(super) fn ui(
     }
 
     // Responsive card grid: recent projects + "+ New Project" + "Import Existing Mod".
-    let total_cards = recent.len() + 2;
+    // Phone buttons and fields are finger-sized and do not fit the fixed card
+    // height, so there the two action cards are stacked below the grid instead.
+    let phone = mode == Mode::Phone;
+    let total_cards = if phone {
+        recent.len()
+    } else {
+        recent.len() + 2
+    };
     let avail = ui.available_width().max(MIN_CARD_W);
     let cols = (((avail + GAP) / (MIN_CARD_W + GAP)).floor() as usize).max(1);
     let card_w = ((avail - GAP * (cols - 1) as f32) / cols as f32).floor();
@@ -152,6 +159,11 @@ pub(super) fn ui(
         ui.add_space(GAP);
     }
 
+    if phone {
+        stacked_card(ui, |ui| new_project_card(ui, state, actions));
+        stacked_card(ui, |ui| import_mod_card(ui, mode, actions));
+    }
+
     if let Some(path) = to_open {
         state.on_open_project(path, actions);
     }
@@ -198,6 +210,20 @@ pub(super) fn ui(
             ui.label(RichText::new(err).color(theme::red()).small());
         }
     });
+}
+
+/// A full-width card as tall as its contents, for the phone layout.
+fn stacked_card(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
+    egui::Frame::new()
+        .fill(theme::panel())
+        .stroke(egui::Stroke::new(1.0, theme::panel_hi()))
+        .corner_radius(6.0)
+        .inner_margin(10.0)
+        .show(ui, |ui| {
+            ui.set_min_width(ui.available_width());
+            add(ui);
+        });
+    ui.add_space(GAP);
 }
 
 fn project_card(ui: &mut egui::Ui, path: &Path, summary: &ProjectSummary) -> bool {

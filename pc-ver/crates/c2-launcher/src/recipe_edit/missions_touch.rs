@@ -511,7 +511,7 @@ fn open_mission(
     k: usize,
     map: &mut MapSection<'_>,
 ) {
-    if button(ui, "◀ Missions") {
+    if button(ui, "< Missions") {
         view.open = None;
         return;
     }

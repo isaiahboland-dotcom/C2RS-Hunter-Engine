@@ -287,7 +287,7 @@ fn hub_renders_cards_and_transitions_with_editor() {
     assert_eq!(state.editor_step, EditorStep::ModelLook);
 
     let editor_out = render_creator_page(&mut state, Mode::Full, std::slice::from_ref(&proj_dir));
-    assert!(output_contains_text(&editor_out, "← Projects"));
+    assert!(output_contains_text(&editor_out, "< Projects"));
     assert!(output_contains_text(&editor_out, "FC Test"));
     assert!(output_contains_text(&editor_out, "Full Conversion"));
 }
@@ -397,8 +397,8 @@ fn guided_four_step_flow_desktop_and_phone() {
             assert!(output_contains_text(&out, "2. Animations & Sounds"));
             assert!(output_contains_text(&out, "3. Stats & Behavior"));
             assert!(output_contains_text(&out, "4. Test & Export"));
-            assert!(output_contains_text(&out, "← Back"));
-            assert!(output_contains_text(&out, "Next →"));
+            assert!(output_contains_text(&out, "< Back"));
+            assert!(output_contains_text(&out, "Next >"));
         }
     }
 }
