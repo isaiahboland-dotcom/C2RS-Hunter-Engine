@@ -5,6 +5,10 @@
 //! left takes the keyboard with it, and the frame is drawn until the page has
 //! the keyboard's room back. A keyboard the player puts away (Back) takes
 //! the field's focus with it, so scrolling does not bring it back.
+//!
+//! The keyboard leaves a landscape phone little room, so the bars under the
+//! page give theirs up while it is up, and a field clipped out of the page
+//! keeps the keyboard until it is scrolled back into view.
 
 use std::time::Duration;
 
@@ -55,13 +59,25 @@ impl Keyboard {
         }
         let inset = crate::phone::system_insets().map_or(0, |i| i[1]) as f32;
         let share = inset / ctx.pixels_per_point() / ctx.content_rect().height();
+        let was_up = self.up;
         if self.put_away(share, typing) {
             ctx.memory_mut(|m| m.stop_text_input());
+            ctx.request_repaint();
+        } else if typing {
+            keep_ime(ctx);
+        }
+        if was_up != self.up {
+            // The bars under the page leave or return.
             ctx.request_repaint();
         }
         if keep_watching(now, self.used, share) {
             ctx.request_repaint_after(POLL);
         }
+    }
+
+    /// Whether the keyboard had its room in the last frame.
+    pub(super) fn up(&self) -> bool {
+        self.up
     }
 
     /// Whether the keyboard gave its room back while a field was in use: the
@@ -92,6 +108,33 @@ impl Keyboard {
 /// lately, or the page still leaves the keyboard its room.
 fn keep_watching(now: f64, used: Option<f64>, inset_share: f32) -> bool {
     inset_share > KEYBOARD_SHARE || used.is_some_and(|t| now - t < SETTLE)
+}
+
+/// egui asks for the keyboard only while the focused field is on screen, and
+/// taking it away hides it. The keyboard's own room can clip the field for a
+/// frame (before [`Keyboard::follow`] scrolls to it), which would put the
+/// keyboard away as soon as it came up.
+fn keep_ime(ctx: &egui::Context) {
+    let rect = focused(ctx).map_or(egui::Rect::ZERO, |f| f.rect);
+    ctx.output_mut(|o| {
+        o.ime.get_or_insert(egui::output::IMEOutput {
+            purpose: egui::IMEPurpose::Normal,
+            rect,
+            cursor_rect: rect,
+            should_interrupt_composition: false,
+        });
+    });
+}
+
+/// Stands in for a bar under the page that gives its room to the keyboard.
+/// Leaving the panel out would shift the ids of later widgets and drop the
+/// typed-in field's focus.
+pub(super) fn collapsed_bar(ui: &mut egui::Ui, id: &'static str) {
+    egui::Panel::bottom(id)
+        .exact_size(0.0)
+        .show_separator_line(false)
+        .frame(egui::Frame::new())
+        .show(ui, |_| {});
 }
 
 fn hide_keyboard() {
@@ -174,6 +217,64 @@ mod tests {
         assert!(!focus_survives(false, None), "the cause");
         assert!(focus_survives(true, None));
         assert!(focus_survives(false, Some(egui::Id::unique("field"))));
+    }
+
+    #[test]
+    fn a_field_keeps_focus_when_a_bar_gives_up_its_room() {
+        let ctx = egui::Context::default();
+        let mut text = String::new();
+        let mut asked = false;
+        let mut frame = |collapsed: bool| {
+            let mut out = ctx.run_ui(Default::default(), |ui| {
+                if collapsed {
+                    collapsed_bar(ui, "bar-collapsed");
+                } else {
+                    egui::Panel::bottom("bar").show(ui, |ui| ui.label("bar"));
+                }
+                egui::CentralPanel::default().show(ui, |ui| {
+                    let r = ui.add(egui::TextEdit::singleline(&mut text));
+                    if !std::mem::replace(&mut asked, true) {
+                        r.request_focus();
+                    }
+                });
+            });
+            out.textures_delta.clear();
+        };
+        for collapsed in [false, false, false, true, true, true, false, false] {
+            frame(collapsed);
+        }
+        assert!(ctx.text_edit_focused());
+    }
+
+    /// A focused field clipped out of its scroll area asks for no keyboard.
+    #[test]
+    fn a_field_out_of_view_keeps_the_keyboard() {
+        let ask = |keep: bool| {
+            let ctx = egui::Context::default();
+            let mut text = String::new();
+            let mut ime = false;
+            for _ in 0..3 {
+                let mut out = ctx.run_ui(Default::default(), |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
+                        egui::ScrollArea::vertical()
+                            .max_height(100.0)
+                            .show(ui, |ui| {
+                                ui.add_space(600.0);
+                                ui.add(egui::TextEdit::singleline(&mut text))
+                                    .request_focus();
+                            });
+                    });
+                    if keep {
+                        keep_ime(ui.ctx());
+                    }
+                });
+                out.textures_delta.clear();
+                ime = out.platform_output.ime.is_some();
+            }
+            ime
+        };
+        assert!(!ask(false), "the cause");
+        assert!(ask(true));
     }
 
     /// A field below the fold is scrolled to once it has focus, and again

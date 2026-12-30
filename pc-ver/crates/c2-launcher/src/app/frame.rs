@@ -388,6 +388,10 @@ impl Launcher {
         if self.footer_gives_way() {
             return;
         }
+        if self.keyboard_up() {
+            keyboard::collapsed_bar(ui, "log-collapsed");
+            return;
+        }
         egui::Panel::bottom("log")
             .frame(
                 egui::Frame::new()
@@ -403,6 +407,12 @@ impl Launcher {
                     None => help(ui, crate::touch::FOOTER_HINT.get()),
                 }
             });
+    }
+
+    /// Whether the phone's keyboard has its room: the bars under the page
+    /// give theirs up, or a landscape screen has none left for the page.
+    fn keyboard_up(&self) -> bool {
+        self.ui.mode == Mode::Phone && self.ui.keyboard.up()
     }
 
     /// Whether the footer makes room for a phone's Creator form, which has
@@ -422,7 +432,9 @@ impl Launcher {
 
     /// The editor's bar, or Cancel while building, above the job log.
     fn action_bar(&mut self, ui: &mut egui::Ui) {
-        if self.ui.tab.editing() {
+        if self.ui.tab.editing() && self.keyboard_up() {
+            keyboard::collapsed_bar(ui, "edit-bar-collapsed");
+        } else if self.ui.tab.editing() {
             egui::Panel::bottom("edit-bar")
                 .frame(egui::Frame::new().fill(theme::panel_hi()).inner_margin(8.0))
                 .show(ui, |ui| self.edit_bar(ui));
