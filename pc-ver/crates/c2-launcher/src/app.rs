@@ -404,6 +404,18 @@ impl Launcher {
                         self.ui.note = Some((format!("Export failed: {e}"), theme::red()));
                     }
                 },
+                Ok(crate::jobs::Completion::CreatorModImport(res)) => match *res {
+                    Ok((proj, report)) => {
+                        let mut actions = Vec::new();
+                        self.ui
+                            .creator
+                            .on_mod_import_finished(proj, report, &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                    Err(e) => {
+                        self.ui.note = Some((format!("Mod import failed: {e}"), theme::red()));
+                    }
+                },
                 Err(e) => {
                     let e = if self.ui.batch.stopped() {
                         "Interrupted.".into()

@@ -734,4 +734,209 @@ mod tests {
         assert!(mid.face.iter().any(|&f| f != NO_FACE));
         assert_ne!(mid.rgba, end.rgba);
     }
+
+    #[test]
+    fn sf_opacity_discards_zero_texels_and_renders_nonzero() {
+        use crate::car::{Car, ANIFX_SLOTS};
+        let v = |x: f32, y: f32, z: f32| Vertex {
+            x,
+            y,
+            z,
+            owner: 0,
+            hide: 0,
+        };
+        let face = |idx: [i32; 3], tu: [i32; 3], tv: [i32; 3], flags: u16| MeshFace {
+            v: idx,
+            tu,
+            tv,
+            flags,
+            dmask: 0,
+            distant: 0,
+            next: 0,
+            group: 0,
+            reserved: [0; 12],
+        };
+        // Left half of texture (tx < 128) is colour-key 0x0000; right half is bright red 0x7C00.
+        let mut texture = vec![0u16; MODEL_TEXTURE_SIZE * MODEL_TEXTURE_SIZE];
+        for ty in 0..MODEL_TEXTURE_SIZE {
+            for tx in (MODEL_TEXTURE_SIZE / 2)..MODEL_TEXTURE_SIZE {
+                texture[ty * MODEL_TEXTURE_SIZE + tx] = 0x7C00;
+            }
+        }
+        let mesh = Mesh {
+            vertices: vec![
+                v(-10.0, 0.0, -50.0),
+                v(-10.0, 0.0, 50.0),
+                v(-10.0, 60.0, 0.0),
+            ],
+            faces: vec![face(
+                [0, 1, 2],
+                [0, 255, 128],
+                [20, 20, 230],
+                face_flags::OPACITY,
+            )],
+            texture: texture.clone(),
+        };
+        let car = Car {
+            name_raw: [0; 32],
+            mesh: mesh.clone(),
+            animations: Vec::new(),
+            sounds: Vec::new(),
+            anim_sounds: Some([-1; ANIFX_SLOTS]),
+            trailing: Vec::new(),
+        };
+        let solid_view = View {
+            yaw: 0.0,
+            cutout: false,
+            ..View::default()
+        };
+        let cutout_view = View {
+            yaw: 0.0,
+            cutout: true,
+            ..View::default()
+        };
+        let Some(baseline) = render_view(&mesh, 64, 48, 0.7, &solid_view) else {
+            panic!("baseline render returned None");
+        };
+        let Some(cut) = render_view(&mesh, 64, 48, 0.7, &cutout_view) else {
+            panic!("cutout render returned None");
+        };
+        let car_cut = render_car_frame(
+            &car,
+            None,
+            [64, 48],
+            View {
+                yaw: 0.0,
+                cutout: true,
+                ..View::default()
+            },
+            |_| Tint::None,
+        );
+
+        let base_drawn = baseline.face.iter().filter(|&&f| f == 0).count();
+        let cut_drawn = cut.face.iter().filter(|&&f| f == 0).count();
+        let car_drawn = car_cut.face.iter().filter(|&&f| f == 0).count();
+        assert!(cut_drawn > 0 && cut_drawn < base_drawn);
+        assert_eq!(car_drawn, cut_drawn);
+
+        // Non-zero texels still render red with full alpha; discarded texels leave
+        // the background untouched and write NO_FACE.
+        let mut discarded = 0usize;
+        for i in 0..baseline.face.len() {
+            if baseline.face[i] == 0 {
+                if cut.face[i] == 0 {
+                    assert_eq!(cut.rgba[i * 4 + 3], 255);
+                    assert!(cut.rgba[i * 4] > 0);
+                    assert_eq!(car_cut.face[i], 0);
+                    assert_eq!(car_cut.rgba[i * 4 + 3], 255);
+                    assert!(car_cut.rgba[i * 4] > 0);
+                } else {
+                    discarded += 1;
+                    assert_eq!(cut.face[i], NO_FACE);
+                    assert_eq!(&cut.rgba[i * 4..i * 4 + 4], &[0, 0, 0, 0]);
+                    assert_eq!(car_cut.face[i], NO_FACE);
+                    assert_eq!(&car_cut.rgba[i * 4..i * 4 + 4], &[0, 0, 0, 0]);
+                }
+            }
+        }
+        assert!(discarded > 0);
+
+        // Depth-buffer check: an opaque face behind the sfOpacity face shows through
+        // where texel 0x0000 was discarded, while non-zero texels still occlude it.
+        let mut mesh_with_rear = mesh;
+        mesh_with_rear.vertices.extend_from_slice(&[
+            v(10.0, 0.0, -50.0),
+            v(10.0, 0.0, 50.0),
+            v(10.0, 60.0, 0.0),
+        ]);
+        mesh_with_rear
+            .faces
+            .push(face([3, 4, 5], [160, 240, 200], [20, 20, 230], 0));
+        let Some(with_rear) = render_view(&mesh_with_rear, 64, 48, 0.7, &cutout_view) else {
+            panic!("rear-face render returned None");
+        };
+        let rear_visible = (0..baseline.face.len()).any(|i| {
+            baseline.face[i] == 0
+                && cut.face[i] == NO_FACE
+                && with_rear.face[i] == 1
+                && with_rear.rgba[i * 4 + 3] == 255
+        });
+        let front_occludes =
+            (0..baseline.face.len()).any(|i| cut.face[i] == 0 && with_rear.face[i] == 0);
+        assert!(
+            rear_visible,
+            "discarded sfOpacity pixel must not block depth buffer"
+        );
+        assert!(
+            front_occludes,
+            "opaque sfOpacity pixel must still occlude rear face"
+        );
+    }
+
+    #[test]
+    fn sf_double_side_renders_from_both_sides() {
+        use crate::car::{Car, ANIFX_SLOTS};
+        let v = |x: f32, y: f32, z: f32| Vertex {
+            x,
+            y,
+            z,
+            owner: 0,
+            hide: 0,
+        };
+        let mesh = Mesh {
+            vertices: vec![v(0.0, 0.0, -50.0), v(0.0, 0.0, 50.0), v(0.0, 60.0, 0.0)],
+            faces: vec![MeshFace {
+                v: [0, 1, 2],
+                tu: [25, 230, 128],
+                tv: [25, 25, 230],
+                flags: face_flags::DOUBLE_SIDE,
+                dmask: 0,
+                distant: 0,
+                next: 0,
+                group: 0,
+                reserved: [0; 12],
+            }],
+            texture: vec![0x7C00; MODEL_TEXTURE_SIZE * MODEL_TEXTURE_SIZE],
+        };
+        let car = Car {
+            name_raw: [0; 32],
+            mesh,
+            animations: Vec::new(),
+            sounds: Vec::new(),
+            anim_sounds: Some([-1; ANIFX_SLOTS]),
+            trailing: Vec::new(),
+        };
+        let front = render_car_frame(
+            &car,
+            None,
+            [64, 48],
+            View {
+                yaw: 0.0,
+                cutout: true,
+                ..View::default()
+            },
+            |_| Tint::None,
+        );
+        let back = render_car_frame(
+            &car,
+            None,
+            [64, 48],
+            View {
+                yaw: core::f32::consts::PI,
+                cutout: true,
+                ..View::default()
+            },
+            |_| Tint::None,
+        );
+        assert!(front
+            .face
+            .iter()
+            .enumerate()
+            .any(|(i, &f)| f == 0 && front.rgba[i * 4 + 3] == 255));
+        assert!(back
+            .face
+            .iter()
+            .enumerate()
+            .any(|(i, &f)| f == 0 && back.rgba[i * 4 + 3] == 255));
+    }
 }

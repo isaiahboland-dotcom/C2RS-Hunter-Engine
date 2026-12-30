@@ -634,6 +634,29 @@ fn append_entries_to_res(base_text: &str, project: &CreatorProject, vanilla: boo
     res.write()
 }
 
+fn copy_root_passthrough_dir(src_root: &Path, dst_root: &Path) -> Result<(), ModError> {
+    if !src_root.is_dir() {
+        return Ok(());
+    }
+    for src in walk_files(src_root) {
+        let Ok(rel) = src.strip_prefix(src_root) else {
+            continue;
+        };
+        let Some(first) = rel.components().next() else {
+            continue;
+        };
+        let top = first.as_os_str().to_string_lossy();
+        if top.eq_ignore_ascii_case("huntdat")
+            || top.eq_ignore_ascii_case("creator.toml")
+            || top.eq_ignore_ascii_case("mod.toml")
+        {
+            continue;
+        }
+        copy_real_file(&src, &dst_root.join(rel))?;
+    }
+    Ok(())
+}
+
 /// Export `project` to `out` in the format specified by `target`.
 ///
 /// Always validates first and writes real files (never symlinks).
@@ -660,6 +683,7 @@ pub fn export_project(
             std::fs::create_dir_all(out).map_err(io(out))?;
             let mod_path = out.join("mod.toml");
             std::fs::write(&mod_path, project.to_manifest().to_toml()).map_err(io(&mod_path))?;
+            copy_root_passthrough_dir(&project.root, out)?;
             let dst_huntdat = out.join("HUNTDAT");
             copy_tree_real(&src_huntdat, &dst_huntdat, false, false, false)?;
             let res_path = dst_huntdat.join("_RES.TXT");
@@ -686,6 +710,32 @@ pub fn export_project(
                 })?;
             zip.write_all(project.to_manifest().to_toml().as_bytes())
                 .map_err(io(out))?;
+
+            if project.root.is_dir() {
+                for path in walk_files(&project.root) {
+                    let Ok(rel) = path.strip_prefix(&project.root) else {
+                        continue;
+                    };
+                    let Some(first) = rel.components().next() else {
+                        continue;
+                    };
+                    let top = first.as_os_str().to_string_lossy();
+                    if top.eq_ignore_ascii_case("huntdat")
+                        || top.eq_ignore_ascii_case("creator.toml")
+                        || top.eq_ignore_ascii_case("mod.toml")
+                    {
+                        continue;
+                    }
+                    let entry_name = rel.to_string_lossy().replace('\\', "/");
+                    let data = std::fs::read(&path).map_err(io(&path))?;
+                    zip.start_file(&entry_name, opts)
+                        .map_err(|e| ModError::Manifest {
+                            path: out.to_path_buf(),
+                            message: format!("zip error on {entry_name}: {e}"),
+                        })?;
+                    zip.write_all(&data).map_err(io(out))?;
+                }
+            }
 
             let mut wrote_res = false;
             if src_huntdat.is_dir() {

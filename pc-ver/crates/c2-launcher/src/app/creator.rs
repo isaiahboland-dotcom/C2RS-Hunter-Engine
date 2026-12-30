@@ -68,6 +68,9 @@ impl Launcher {
                 Action::Export { target, out } => {
                     self.export_creator_project(target, out);
                 }
+                Action::ImportExistingMod { source, dest, opts } => {
+                    self.import_existing_creator_mod(source, dest, opts);
+                }
             }
         }
     }
@@ -184,6 +187,29 @@ impl Launcher {
                 Ok(crate::jobs::Completion::CreatorExport(res))
             })
         {
+            self.ui.note = Some((e, theme::red()));
+        }
+    }
+
+    fn import_existing_creator_mod(
+        &mut self,
+        source: PathBuf,
+        dest: PathBuf,
+        opts: c2_mods::creator::import::ImportOptions,
+    ) {
+        if !self.can_start_operation() {
+            return;
+        }
+        if let Err(e) = self.job.start_task("Importing existing mod", move |job| {
+            job.log(format!(
+                "Importing {} -> {}...",
+                source.display(),
+                dest.display()
+            ));
+            let res = c2_mods::creator::import::import_mod(&source, &dest, &opts)
+                .map_err(|e| e.to_string());
+            Ok(crate::jobs::Completion::CreatorModImport(Box::new(res)))
+        }) {
             self.ui.note = Some((e, theme::red()));
         }
     }

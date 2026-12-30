@@ -22,6 +22,7 @@ use c2_formats::{car_edit, gltf, tga, three_df, wav};
 use c2_mods::car_package;
 use c2_mods::creator::branding::{self, MenuPicSlot, MenuSoundSlot};
 use c2_mods::creator::export::{validate_project, ExportTarget, ValidationReport};
+use c2_mods::creator::import::{inspect_mod_source, ImportOptions, ImportReport};
 use c2_mods::creator::presets::BasePresets;
 use c2_mods::creator::{CreatorProject, ProjectKind};
 use eframe::egui::{self, Color32, RichText};
@@ -126,12 +127,34 @@ pub(crate) enum SidecarTab {
     MapRules,
 }
 
+/// Confirmation dialog state before importing an existing mod into a new
+/// Creator workspace.
+#[derive(Debug, Clone)]
+pub(crate) struct ModImportDialog {
+    pub source: PathBuf,
+    pub name: String,
+    pub id: String,
+    pub kind: ProjectKind,
+    pub dest_dir: PathBuf,
+    pub dest_text: String,
+    pub diff_base_game: bool,
+    pub detected_note: String,
+}
+
 /// Actions emitted by [`State::ui`] to `app/creator.rs`.
 #[derive(Debug, Clone)]
 pub(crate) enum Action {
     Pick(Intent, pick::Spec),
     TestInC2rs,
-    Export { target: ExportTarget, out: PathBuf },
+    Export {
+        target: ExportTarget,
+        out: PathBuf,
+    },
+    ImportExistingMod {
+        source: PathBuf,
+        dest: PathBuf,
+        opts: ImportOptions,
+    },
     LoadPresets,
     Note(String, Color32),
     RecentAdd(PathBuf),
@@ -145,6 +168,8 @@ pub(crate) struct State {
     pub stats_tab: StatsTab,
     pub hub_summaries: HashMap<PathBuf, home::ProjectSummary>,
     pub import_wizard: Option<import_wizard::ImportWizard>,
+    pub mod_import_dialog: Option<ModImportDialog>,
+    pub last_import_report: Option<ImportReport>,
     pub animal_preset_filter: Option<import_wizard::DinoCategory>,
     pub project: Option<CreatorProject>,
     pub car: Option<Car>,
@@ -185,6 +210,8 @@ impl Default for State {
             stats_tab: StatsTab::Dinosaurs,
             hub_summaries: HashMap::new(),
             import_wizard: None,
+            mod_import_dialog: None,
+            last_import_report: None,
             animal_preset_filter: None,
             project: None,
             car: None,
@@ -286,7 +313,7 @@ impl State {
         }
 
         match self.screen {
-            Screen::Hub => home::ui(self, ui, recent, base_game, &mut actions),
+            Screen::Hub => home::ui(self, ui, mode, recent, base_game, &mut actions),
             Screen::Editor => self.editor_ui(ui, mode, &mut actions),
         }
 
@@ -294,6 +321,12 @@ impl State {
         if self.import_wizard.is_some() {
             let ctx = ui.ctx().clone();
             import_wizard::show_modal(self, &ctx, &mut actions);
+        }
+
+        // Existing mod import confirmation modal (triggered from the Hub).
+        if self.mod_import_dialog.is_some() {
+            let ctx = ui.ctx().clone();
+            home::show_mod_import_modal(self, &ctx, base_game, &mut actions);
         }
 
         actions
@@ -405,6 +438,58 @@ impl State {
             }
         });
         ui.separator();
+
+        // Compact dismissible summary banner after importing an existing mod.
+        if let Some(report) = self.last_import_report.clone() {
+            let mut dismiss = false;
+            crate::app::panel(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    let kind_lbl = report.kind.map(home::kind_badge).unwrap_or("Mod");
+                    ui.label(
+                        RichText::new(format!(
+                            "Imported {kind_lbl}: {} dino(s), {} weapon(s), {} area(s), {} branding, {} sidecar(s), {} passthrough, {} skipped.",
+                            report.animals,
+                            report.weapons,
+                            report.areas,
+                            report.branding_assets,
+                            report.sidecars,
+                            report.passthrough_files.len(),
+                            report.skipped_files.len(),
+                        ))
+                        .color(theme::gold())
+                        .small()
+                        .strong(),
+                    );
+                    if !report.warnings.is_empty() {
+                        ui.label(
+                            RichText::new(format!("({} warning(s))", report.warnings.len()))
+                                .color(theme::warn())
+                                .small(),
+                        );
+                    }
+                    if ui.small_button("Dismiss").clicked() {
+                        dismiss = true;
+                    }
+                });
+                if !report.warnings.is_empty() {
+                    egui::CollapsingHeader::new(
+                        RichText::new("Import Warnings")
+                            .color(theme::warn())
+                            .small(),
+                    )
+                    .default_open(false)
+                    .show(ui, |ui| {
+                        for w in &report.warnings {
+                            ui.label(RichText::new(format!("• {w}")).color(theme::dim()).small());
+                        }
+                    });
+                }
+            });
+            ui.add_space(4.0);
+            if dismiss {
+                self.last_import_report = None;
+            }
+        }
 
         // Full-bleed steps reserve a bottom bar before `car_view::ui` claims CentralPanel.
         let full_bleed = matches!(
@@ -1246,4 +1331,120 @@ fn read_tga_rgba8(path: &Path) -> Result<(u32, u32, Vec<u8>), String> {
         rgba.extend_from_slice(&[expand(10), expand(5), expand(0), a]);
     }
     Ok((w, h, rgba))
+}
+
+impl State {
+    /// Inspect an existing mod folder or `.zip` and open the confirmation modal.
+    pub(crate) fn on_import_mod_source(
+        &mut self,
+        source: PathBuf,
+        _base_game: Option<&Path>,
+        actions: &mut Vec<Action>,
+    ) {
+        let preview = match inspect_mod_source(&source) {
+            Ok(p) => p,
+            Err(e) => {
+                let msg = format!("Cannot inspect mod source: {e}");
+                self.status = Some(msg.clone());
+                actions.push(Action::Note(msg, theme::red()));
+                return;
+            }
+        };
+        let dest_dir = crate::config::data_dir()
+            .join("creator-projects")
+            .join(&preview.suggested_id);
+        let dest_text = dest_dir.display().to_string();
+        let mut details = Vec::new();
+        if preview.has_mod_toml {
+            details.push("mod.toml".to_string());
+        }
+        if preview.has_res_txt {
+            details.push("_RES.TXT".to_string());
+        }
+        if preview.has_menu_txt {
+            details.push("_MENU.TXT".to_string());
+        }
+        if preview.c2map_count > 0 {
+            details.push(format!("{} .c2map", preview.c2map_count));
+        }
+        if preview.car_count > 0 {
+            details.push(format!("{} .CAR", preview.car_count));
+        }
+        let detected_note = if details.is_empty() {
+            format!("Detected as {}", home::kind_badge(preview.detected_kind))
+        } else {
+            format!(
+                "Detected as {} ({})",
+                home::kind_badge(preview.detected_kind),
+                details.join(", ")
+            )
+        };
+        self.mod_import_dialog = Some(ModImportDialog {
+            source,
+            name: preview.suggested_name,
+            id: preview.suggested_id,
+            kind: preview.detected_kind,
+            dest_dir,
+            dest_text,
+            diff_base_game: false,
+            detected_note,
+        });
+    }
+
+    /// Update the destination folder in the open mod-import confirmation modal.
+    pub(crate) fn on_import_mod_dest(&mut self, dest: PathBuf) {
+        if let Some(d) = &mut self.mod_import_dialog {
+            d.dest_text = dest.display().to_string();
+            d.dest_dir = dest;
+        }
+    }
+
+    /// Finish a background existing-mod import, register it, and open `Screen::Editor`.
+    pub(crate) fn on_mod_import_finished(
+        &mut self,
+        proj: CreatorProject,
+        report: ImportReport,
+        actions: &mut Vec<Action>,
+    ) {
+        let root = proj.root.clone();
+        let name = proj.name.clone();
+        let warn_count = report.warnings.len();
+        self.hub_summaries
+            .insert(root.clone(), home::ProjectSummary::from_project(&proj));
+        let active_car_path = proj.active_car_path();
+        self.project = Some(proj);
+        self.car = None;
+        self.car_path = None;
+        self.car_dirty = false;
+        self.selected_animal = 0;
+        self.selected_weapon = 0;
+        self.workshop = car_view::Workshop::default();
+        if let Some(cp) = active_car_path {
+            if cp.is_file() {
+                if let Ok(bytes) = std::fs::read(&cp) {
+                    if let Ok(parsed) = car::parse(&bytes) {
+                        self.car = Some(parsed);
+                        self.car_path = Some(cp);
+                    }
+                }
+            }
+        }
+        self.last_import_report = Some(report);
+        self.screen = Screen::Editor;
+        self.editor_step = EditorStep::ModelLook;
+        self.refresh_report();
+        actions.push(Action::RecentAdd(root));
+        let msg = if warn_count > 0 {
+            format!("Imported '{name}' with {warn_count} warning(s).")
+        } else {
+            format!("Imported '{name}'.")
+        };
+        let col = if warn_count > 0 {
+            theme::warn()
+        } else {
+            theme::gold()
+        };
+        self.status = Some(msg.clone());
+        actions.push(Action::Note(msg, col));
+    }
 }

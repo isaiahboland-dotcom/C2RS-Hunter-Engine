@@ -105,6 +105,18 @@ pub(crate) enum Completion {
     OverlayRebuilt(Box<apk_ui::Rebuilt>),
     /// A Creator Suite export finished with its validation report.
     CreatorExport(Result<c2_mods::creator::export::ValidationReport, String>),
+    /// An existing mod import finished on a background thread.
+    CreatorModImport(
+        Box<
+            Result<
+                (
+                    c2_mods::creator::CreatorProject,
+                    c2_mods::creator::import::ImportReport,
+                ),
+                String,
+            >,
+        >,
+    ),
 }
 
 /// The single owner of launcher work and its unconsumed completion.

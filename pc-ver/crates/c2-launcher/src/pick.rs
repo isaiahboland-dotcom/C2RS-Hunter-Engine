@@ -72,6 +72,12 @@ pub enum Intent {
     CreatorImportMenuSound,
     /// Import a `.MAP` or `.RSC` area file into `HUNTDAT/AREAS/`.
     CreatorImportAreaMap,
+    /// Pick an existing mod folder to import into a Creator project.
+    CreatorImportModFolder,
+    /// Pick an existing mod `.zip` archive to import into a Creator project.
+    CreatorImportModZip,
+    /// Pick destination workspace folder for an imported Creator project.
+    CreatorImportModDest,
 }
 
 /// What the picker shows.

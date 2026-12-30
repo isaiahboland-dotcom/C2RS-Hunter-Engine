@@ -564,3 +564,84 @@ fn full_conversion_limit_counter_colors_and_labels() {
     assert!(output_contains_text(&out_c, "1/64 A"));
     assert!(output_contains_text(&out_c, "0/64 S"));
 }
+
+#[test]
+fn hub_import_existing_mod_modal_and_finish_opens_editor() {
+    let t = crate::publish::tests::Temp::new();
+    let src = t.0.join("sample_mod");
+    let dst = t.0.join("imported_workspace");
+    assert!(std::fs::create_dir_all(src.join("HUNTDAT")).is_ok());
+    assert!(std::fs::write(
+        src.join("mod.toml"),
+        "[mod]\nid = \"hub-mod\"\nname = \"Hub Mod\"\nversion = \"1.0.0\"\n"
+    )
+    .is_ok());
+    assert!(std::fs::write(
+        src.join("HUNTDAT/_RES.TXT"),
+        "characters {\n {\n  name = 'HubDino'\n  file = 'hubdino.car'\n  ai = 10\n }\n}\n.\n"
+    )
+    .is_ok());
+    let car_bytes = c2_formats::car::write(&sample_car());
+    assert!(std::fs::write(src.join("HUNTDAT/hubdino.car"), &car_bytes).is_ok());
+
+    let mut state = State::default();
+    let hub_out = render_creator_page(&mut state, Mode::Full, &[]);
+    assert!(output_contains_text(&hub_out, "Import Existing Mod..."));
+    assert!(output_contains_text(&hub_out, "Import Folder..."));
+    assert!(output_contains_text(&hub_out, "Import .zip..."));
+
+    let mut actions = Vec::new();
+    state.on_import_mod_source(src.clone(), None, &mut actions);
+    assert!(state.mod_import_dialog.is_some());
+    if let Some(d) = &mut state.mod_import_dialog {
+        assert_eq!(d.name, "Hub Mod");
+        assert_eq!(d.id, "hub-mod");
+        d.dest_dir = dst.clone();
+        d.dest_text = dst.display().to_string();
+    }
+
+    // Modal renders cleanly in headless egui (anchored windows paint on frame 2).
+    let ctx = egui::Context::default();
+    let mut modal_out = egui::FullOutput::default();
+    for _ in 0..2 {
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::pos2(0.0, 0.0),
+                egui::vec2(1280.0, 800.0),
+            )),
+            ..Default::default()
+        };
+        modal_out = ctx.run_ui(input, |ui| {
+            let _ = state.ui(ui, Mode::Full, &[], None);
+        });
+        modal_out.textures_delta.clear();
+    }
+    assert!(output_contains_text(&modal_out, "Import Existing Mod"));
+    assert!(output_contains_text(&modal_out, "Project name:"));
+    assert!(output_contains_text(&modal_out, "Import Mod"));
+
+    // Confirm modal -> ImportExistingMod action -> execute -> finish opens Screen::Editor.
+    let dialog = state.mod_import_dialog.take();
+    assert!(dialog.is_some());
+    if let Some(d) = dialog {
+        let action = super::home::confirm_mod_import(d, None);
+        if let super::Action::ImportExistingMod { source, dest, opts } = action {
+            let res = c2_mods::creator::import::import_mod(&source, &dest, &opts);
+            assert!(res.is_ok(), "{res:?}");
+            if let Ok((proj, report)) = res {
+                let mut finish_actions = Vec::new();
+                state.on_mod_import_finished(proj, report, &mut finish_actions);
+                assert_eq!(state.screen, Screen::Editor);
+                assert!(state.last_import_report.is_some());
+                assert!(finish_actions
+                    .iter()
+                    .any(|a| matches!(a, super::Action::RecentAdd(p) if p == &dst)));
+                let ed_out =
+                    render_creator_page(&mut state, Mode::Full, std::slice::from_ref(&dst));
+                assert!(output_contains_text(&ed_out, "Imported Add-on:"));
+            }
+        } else {
+            panic!("expected Action::ImportExistingMod");
+        }
+    }
+}

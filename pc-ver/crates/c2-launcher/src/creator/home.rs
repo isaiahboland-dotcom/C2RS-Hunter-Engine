@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use c2_mods::creator::{CreatorProject, ProjectKind};
 use eframe::egui::{self, RichText};
 
-use super::{Action, State};
+use super::{Action, ModImportDialog, State};
 use crate::pick::{Intent, Spec, Want};
-use crate::theme;
+use crate::{theme, Mode};
 
 const MIN_CARD_W: f32 = 270.0;
 const CARD_H: f32 = 148.0;
@@ -63,6 +63,7 @@ pub(crate) fn kind_badge(kind: ProjectKind) -> &'static str {
 pub(super) fn ui(
     state: &mut State,
     ui: &mut egui::Ui,
+    mode: Mode,
     recent: &[PathBuf],
     base_game: Option<&Path>,
     actions: &mut Vec<Action>,
@@ -93,8 +94,8 @@ pub(super) fn ui(
         }
     }
 
-    // Responsive card grid: recent projects + "+ New Project" card.
-    let total_cards = recent.len() + 1;
+    // Responsive card grid: recent projects + "+ New Project" + "Import Existing Mod".
+    let total_cards = recent.len() + 2;
     let avail = ui.available_width().max(MIN_CARD_W);
     let cols = (((avail + GAP) / (MIN_CARD_W + GAP)).floor() as usize).max(1);
     let card_w = ((avail - GAP * (cols - 1) as f32) / cols as f32).floor();
@@ -112,8 +113,8 @@ pub(super) fn ui(
             for i in row * cols..((row + 1) * cols).min(total_cards) {
                 let (rect, _resp) =
                     ui.allocate_exact_size(egui::vec2(card_w, row_h), egui::Sense::hover());
-                let is_new = i == recent.len();
-                let stroke_col = if is_new {
+                let is_special = i >= recent.len();
+                let stroke_col = if is_special {
                     theme::panel_hi()
                 } else {
                     theme::card_line()
@@ -141,8 +142,10 @@ pub(super) fn ui(
                     if project_card(&mut inner, path, &summary) {
                         to_open = Some(path.clone());
                     }
-                } else {
+                } else if i == recent.len() {
                     new_project_card(&mut inner, state, actions);
+                } else {
+                    import_mod_card(&mut inner, mode, actions);
                 }
             }
         });
@@ -324,4 +327,175 @@ fn new_project_card(ui: &mut egui::Ui, state: &mut State, actions: &mut Vec<Acti
             ));
         }
     });
+}
+
+fn import_mod_card(ui: &mut egui::Ui, mode: Mode, actions: &mut Vec<Action>) {
+    ui.label(
+        RichText::new("Import Existing Mod...")
+            .size(17.0)
+            .color(theme::gold())
+            .strong(),
+    );
+    ui.add_space(4.0);
+    ui.label(
+        RichText::new(
+            "Load an existing Add-on or Full Conversion into a new Creator workspace. The source is never modified.",
+        )
+        .color(theme::dim())
+        .small(),
+    );
+    ui.add_space(8.0);
+    ui.horizontal_wrapped(|ui| {
+        if ui
+            .button(RichText::new("Import Folder...").color(theme::gold()))
+            .on_hover_text("Pick a mod folder containing HUNTDAT/")
+            .clicked()
+        {
+            actions.push(Action::Pick(
+                Intent::CreatorImportModFolder,
+                Spec::new(Want::Folder),
+            ));
+        }
+        if mode != Mode::Phone
+            && ui
+                .button("Import .zip...")
+                .on_hover_text("Extract and import a mod .zip archive")
+                .clicked()
+        {
+            actions.push(Action::Pick(
+                Intent::CreatorImportModZip,
+                Spec::new(Want::File).filter("Mod archive", &["zip", "ZIP"]),
+            ));
+        }
+    });
+    if mode == Mode::Phone {
+        ui.add_space(4.0);
+        ui.label(
+            RichText::new("Archive (.zip) import is desktop-only.")
+                .color(theme::dim())
+                .small(),
+        );
+    }
+}
+
+/// Build the [`Action::ImportExistingMod`] from a confirmed [`ModImportDialog`].
+pub(crate) fn confirm_mod_import(dialog: ModImportDialog, base_game: Option<&Path>) -> Action {
+    let dest = PathBuf::from(dialog.dest_text.trim());
+    let dest = if dest.as_os_str().is_empty() {
+        dialog.dest_dir
+    } else {
+        dest
+    };
+    let diff_base = if dialog.diff_base_game {
+        base_game.map(Path::to_path_buf)
+    } else {
+        None
+    };
+    Action::ImportExistingMod {
+        source: dialog.source,
+        dest,
+        opts: c2_mods::creator::import::ImportOptions {
+            kind_override: Some(dialog.kind),
+            name_override: Some(dialog.name),
+            id_override: Some(dialog.id),
+            base_game: diff_base,
+        },
+    }
+}
+
+pub(super) fn show_mod_import_modal(
+    state: &mut State,
+    ctx: &egui::Context,
+    base_game: Option<&Path>,
+    actions: &mut Vec<Action>,
+) {
+    let Some(mut dialog) = state.mod_import_dialog.take() else {
+        return;
+    };
+    let mut confirmed = false;
+    let mut cancelled = false;
+
+    egui::Window::new("Import Existing Mod")
+        .collapsible(false)
+        .resizable(false)
+        .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
+        .show(ctx, |ui| {
+            ui.set_min_width(400.0);
+            ui.label(
+                RichText::new(dialog.source.display().to_string())
+                    .color(theme::path())
+                    .small(),
+            );
+            ui.label(
+                RichText::new(&dialog.detected_note)
+                    .color(theme::sand())
+                    .small(),
+            );
+            ui.add_space(6.0);
+
+            ui.horizontal(|ui| {
+                ui.label("Project name:");
+                ui.add(egui::TextEdit::singleline(&mut dialog.name).desired_width(220.0));
+            });
+            ui.horizontal(|ui| {
+                ui.label("Project ID:");
+                ui.add(egui::TextEdit::singleline(&mut dialog.id).desired_width(220.0));
+            });
+            ui.add_space(4.0);
+
+            ui.horizontal(|ui| {
+                ui.label("Type:");
+                ui.radio_value(&mut dialog.kind, ProjectKind::Addon, "Add-on");
+                ui.radio_value(
+                    &mut dialog.kind,
+                    ProjectKind::FullConversion,
+                    "Full Conversion",
+                );
+            });
+            ui.add_space(4.0);
+
+            ui.horizontal(|ui| {
+                ui.label("Destination:");
+                ui.add(egui::TextEdit::singleline(&mut dialog.dest_text).desired_width(210.0));
+                if ui.button("Browse...").clicked() {
+                    actions.push(Action::Pick(
+                        Intent::CreatorImportModDest,
+                        Spec::new(Want::Folder),
+                    ));
+                }
+            });
+
+            if let Some(bg) = base_game {
+                ui.add_space(4.0);
+                ui.checkbox(
+                    &mut dialog.diff_base_game,
+                    "Only keep changes vs. base game",
+                )
+                .on_hover_text(format!(
+                    "Skip files and _RES.TXT entries identical to {}",
+                    bg.display()
+                ));
+            }
+
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button("Cancel").clicked() {
+                    cancelled = true;
+                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui
+                        .button(RichText::new("Import Mod").color(theme::gold()).strong())
+                        .clicked()
+                    {
+                        confirmed = true;
+                    }
+                });
+            });
+        });
+
+    if confirmed {
+        actions.push(confirm_mod_import(dialog, base_game));
+    } else if !cancelled {
+        state.mod_import_dialog = Some(dialog);
+    }
 }

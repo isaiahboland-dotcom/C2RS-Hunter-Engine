@@ -754,3 +754,430 @@ fn export_strips_themes_sidecars_and_c2map_with_warnings() {
     let _ = std::fs::remove_dir_all(&mee_out);
     let _ = std::fs::remove_dir_all(&van_out);
 }
+
+#[test]
+fn import_c2rs_addon_folder_and_reopen() {
+    use super::import::{import_mod, inspect_mod_source, ImportOptions};
+
+    let src = temp_dir("imp_addon_src");
+    let dst = temp_dir("imp_addon_dst");
+    let hd = src.join("HUNTDAT");
+    assert!(std::fs::create_dir_all(hd.join("WEAPONS")).is_ok());
+
+    let mod_toml = r#"
+[mod]
+id = "raptor-addon"
+name = "Raptor Add-on"
+version = "2.1.0"
+authors = ["Bob"]
+"#;
+    assert!(std::fs::write(src.join("mod.toml"), mod_toml).is_ok());
+    let res_txt = "\
+weapons {
+ {
+  name = 'Pulse Rifle'
+  file = 'WEAPONS/pulse.car'
+  power = 2.0
+ }
+}
+characters {
+ {
+  name = 'Neo Raptor'
+  file = 'neorap.car'
+  ai = 10
+  health = 120
+ }
+}
+.
+";
+    assert!(std::fs::write(hd.join("_RES.TXT"), res_txt).is_ok());
+    let car_bytes = car::write(&make_car(3, 1, true, 10));
+    assert!(std::fs::write(hd.join("neorap.car"), &car_bytes).is_ok());
+    assert!(std::fs::write(hd.join("WEAPONS/pulse.car"), &car_bytes).is_ok());
+
+    let preview = inspect_mod_source(&src);
+    assert!(preview.is_ok(), "{preview:?}");
+    if let Ok(pv) = preview {
+        assert_eq!(pv.detected_kind, ProjectKind::Addon);
+        assert_eq!(pv.suggested_id, "raptor-addon");
+        assert_eq!(pv.suggested_name, "Raptor Add-on");
+        assert!(pv.has_mod_toml);
+        assert!(pv.has_res_txt);
+        assert_eq!(pv.car_count, 2);
+    }
+
+    let imported = import_mod(&src, &dst, &ImportOptions::default());
+    assert!(imported.is_ok(), "{imported:?}");
+    if let Ok((proj, report)) = imported {
+        assert_eq!(proj.kind, ProjectKind::Addon);
+        assert_eq!(proj.id, "raptor-addon");
+        assert_eq!(proj.author, "Bob");
+        assert_eq!(proj.version, "2.1.0");
+        assert_eq!(report.animals, 1);
+        assert_eq!(report.weapons, 1);
+        assert!(report.loose_cars.is_empty());
+
+        let reopened = CreatorProject::open(&dst);
+        assert!(reopened.is_ok(), "{reopened:?}");
+        if let Ok(rp) = reopened {
+            assert_eq!(rp.name, "Raptor Add-on");
+            assert_eq!(rp.animals.len(), 1);
+            assert_eq!(rp.weapons.len(), 1);
+        }
+    }
+
+    let _ = std::fs::remove_dir_all(&src);
+    let _ = std::fs::remove_dir_all(&dst);
+}
+
+#[test]
+fn import_nested_zip_skips_binaries_and_preserves_passthrough() {
+    use super::import::{import_mod, ImportOptions};
+    use std::io::Write;
+    use zip::write::SimpleFileOptions;
+    use zip::{CompressionMethod, ZipWriter};
+
+    let tmp = temp_dir("imp_zip");
+    let zip_path = tmp.join("moddb_release.zip");
+    let dst = tmp.join("workspace");
+    let exported = tmp.join("reexported");
+
+    let file = std::fs::File::create(&zip_path);
+    assert!(file.is_ok());
+    if let Ok(f) = file {
+        let mut zw = ZipWriter::new(f);
+        let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+        let car_bytes = car::write(&make_car(3, 1, true, 12));
+        for (name, data) in [
+            ("CoolMod/HUNTDAT/_RES.TXT", b"characters {\n {\n  name = 'ZipDino'\n  file = 'zipdino.car'\n  ai = 10\n }\n}\n.\n".as_slice()),
+            ("CoolMod/HUNTDAT/zipdino.car", car_bytes.as_slice()),
+            ("CoolMod/main.lua", b"print('hello')".as_slice()),
+            ("CoolMod/mod.json", b"{\"ok\":true}".as_slice()),
+            ("CoolMod/launcher.exe", b"MZ".as_slice()),
+            ("CoolMod/helper.dll", b"MZ".as_slice()),
+            ("CoolMod/HUNTDAT/AREAS/AREA1.OBX", b"obx".as_slice()),
+        ] {
+            assert!(zw.start_file(name, opts).is_ok());
+            assert!(zw.write_all(data).is_ok());
+        }
+        assert!(zw.finish().is_ok());
+    }
+
+    let imported = import_mod(&zip_path, &dst, &ImportOptions::default());
+    assert!(imported.is_ok(), "{imported:?}");
+    if let Ok((proj, report)) = imported {
+        assert_eq!(report.animals, 1);
+        assert!(report.skipped_files.iter().any(|s| s.ends_with(".exe")));
+        assert!(report.skipped_files.iter().any(|s| s.ends_with(".dll")));
+        assert!(!dst.join("launcher.exe").exists());
+        assert!(!dst.join("helper.dll").exists());
+        assert!(dst.join("main.lua").is_file());
+        assert!(dst.join("mod.json").is_file());
+        assert!(dst.join("HUNTDAT/AREAS/AREA1.OBX").is_file());
+        assert!(report.passthrough_files.iter().any(|p| p == "main.lua"));
+        assert!(report.passthrough_files.iter().any(|p| p == "mod.json"));
+
+        // Re-exporting C2rsAddonFolder preserves root passthrough files.
+        let rep = export_project(&proj, ExportTarget::C2rsAddonFolder, &exported, None);
+        assert!(rep.is_ok(), "{rep:?}");
+        assert!(exported.join("main.lua").is_file());
+        assert!(exported.join("mod.json").is_file());
+        assert!(exported.join("HUNTDAT/AREAS/AREA1.OBX").is_file());
+    }
+
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn import_full_conversion_parses_tables_menu_c2map_branding_sidecars() {
+    use super::import::{import_mod, ImportOptions};
+
+    let src = temp_dir("imp_fc_src");
+    let dst = temp_dir("imp_fc_dst");
+    let hd = src.join("HUNTDAT");
+    assert!(std::fs::create_dir_all(hd.join("AREAS")).is_ok());
+    assert!(std::fs::create_dir_all(hd.join("WEAPONS")).is_ok());
+    assert!(std::fs::create_dir_all(hd.join("MENU/PICS")).is_ok());
+    assert!(std::fs::create_dir_all(hd.join("MENU/TXT")).is_ok());
+    assert!(std::fs::create_dir_all(hd.join("SOUNDFX")).is_ok());
+    assert!(std::fs::create_dir_all(src.join("themes/custom")).is_ok());
+
+    let res_txt = "\
+// top comment
+weapons {
+ {
+  name = 'Bow'
+  file = 'WEAPONS/bow.car'
+  power = 1.0
+ }
+}
+characters {
+ {
+  name = 'Apex'
+  file = 'apex.car'
+  ai = 10
+  overwrite area1 {
+   health = 999
+  }
+ }
+}
+areatable {
+ {
+  name = 'Frost Valley'
+  mapfile = 'AREAS/FROST.MAP'
+  price = 40
+  snow = TRUE
+  snow {
+   vSpd = 150
+   hSpd = 2
+   dens = 500
+   red = 255
+   gre = 255
+   blu = 255
+   alp = 255
+   rad = 1.5
+  }
+ }
+}
+spawntable {
+ spawngroup {
+  min = 1
+  max = 3
+  rate = 1.5
+  region {
+   xmin = 10
+   xmax = 50
+   ymin = 20
+   ymax = 60
+  }
+ }
+}
+packtable {
+ packgroup {
+  min = 1
+  max = 2
+  density = 0.8
+  spawninfo {
+   spawngroup = 0
+   ratio = 1.0
+  }
+ }
+}
+trophytable {
+ trophygroup {
+  tropinfo {
+   tropPos = 2
+   alpha = 15.0
+   playAnim = TRUE
+  }
+ }
+}
+prices {
+ start = 250
+ dino = 75
+ weapon = 30
+}
+accessories {
+ camo = 0.5
+}
+.
+";
+    assert!(std::fs::write(hd.join("_RES.TXT"), res_txt).is_ok());
+    assert!(std::fs::write(hd.join("_MENU.TXT"), "prices {\n start = 250\n}\n.\n").is_ok());
+    assert!(std::fs::write(
+        hd.join("AREAS/FROST.c2map"),
+        "info {\n name = 'Frost Valley'\n mapfile = 'AREAS/FROST.MAP'\n rscfile = 'AREAS/FROST.RSC'\n rank = 2\n price = 40\n snow = TRUE\n}\n.\n"
+    )
+    .is_ok());
+    let car_bytes = car::write(&make_car(3, 1, true, 10));
+    assert!(std::fs::write(hd.join("apex.car"), &car_bytes).is_ok());
+    assert!(std::fs::write(hd.join("WEAPONS/bow.car"), &car_bytes).is_ok());
+    assert!(std::fs::write(hd.join("MENU/PICS/MAIN.TGA"), [0u8; 18]).is_ok());
+    assert!(std::fs::write(hd.join("MENU/TXT/INTRO.TXT"), "Welcome").is_ok());
+    assert!(std::fs::write(hd.join("SOUNDFX/CLICK.WAV"), [0u8; 16]).is_ok());
+    assert!(std::fs::write(hd.join("_RULES.TXT"), TEMPLATE_RULES_TXT).is_ok());
+    assert!(std::fs::write(hd.join("_WORLD.TXT"), "# map rules\n").is_ok());
+    assert!(std::fs::write(src.join("themes/custom/theme.toml"), TEMPLATE_THEME_TOML).is_ok());
+
+    let imported = import_mod(&src, &dst, &ImportOptions::default());
+    assert!(imported.is_ok(), "{imported:?}");
+    if let Ok((proj, report)) = imported {
+        assert_eq!(proj.kind, ProjectKind::FullConversion);
+        assert_eq!(report.animals, 1);
+        assert_eq!(report.weapons, 1);
+        assert_eq!(report.areas, 1);
+        assert_eq!(report.spawn_groups, 1);
+        assert_eq!(report.pack_groups, 1);
+        assert_eq!(report.trophy_spots, 1);
+        assert_eq!(report.branding_assets, 4);
+        assert_eq!(report.sidecars, 2);
+        assert!(proj.areas[0].snow);
+        assert_eq!(proj.areas[0].rscfile, "AREAS/FROST.RSC");
+        assert_eq!(proj.prices.start, 250);
+        assert_eq!(proj.animals[0].price, 75);
+        assert_eq!(proj.weapons[0].price, 30);
+        assert!((proj.accessories.camo - 0.5).abs() < 1e-5);
+        assert!(proj.branding.theme_toml.is_some());
+        assert!(!proj.sidecars.rules_txt.is_empty());
+        assert!(!proj.sidecars.map_rules_txt.is_empty());
+        assert!(report
+            .warnings
+            .iter()
+            .any(|w| w.contains("overwrite area1")));
+        assert!(report.warnings.iter().any(|w| w.contains("// comments")));
+    }
+
+    let _ = std::fs::remove_dir_all(&src);
+    let _ = std::fs::remove_dir_all(&dst);
+}
+
+#[test]
+fn import_base_game_diff_keeps_only_changes() {
+    use super::import::{import_mod, ImportOptions};
+
+    let base = temp_dir("imp_diff_base");
+    let src = temp_dir("imp_diff_src");
+    let dst = temp_dir("imp_diff_dst");
+    assert!(std::fs::create_dir_all(base.join("HUNTDAT")).is_ok());
+    assert!(std::fs::create_dir_all(src.join("HUNTDAT")).is_ok());
+
+    let shared_car = car::write(&make_car(3, 1, true, 10));
+    let new_car = car::write(&make_car(4, 2, true, 10));
+    let base_res = "\
+characters {
+ {
+  name = 'VanillaDino'
+  file = 'vanilla.car'
+  ai = 10
+  health = 100
+ }
+}
+.
+";
+    let mod_res = "\
+characters {
+ {
+  name = 'VanillaDino'
+  file = 'vanilla.car'
+  ai = 10
+  health = 100
+ }
+ {
+  name = 'ModDino'
+  file = 'moddino.car'
+  ai = 10
+  health = 150
+ }
+}
+.
+";
+    assert!(std::fs::write(base.join("HUNTDAT/_RES.TXT"), base_res).is_ok());
+    assert!(std::fs::write(base.join("HUNTDAT/vanilla.car"), &shared_car).is_ok());
+    assert!(std::fs::write(src.join("HUNTDAT/_RES.TXT"), mod_res).is_ok());
+    assert!(std::fs::write(src.join("HUNTDAT/vanilla.car"), &shared_car).is_ok());
+    assert!(std::fs::write(src.join("HUNTDAT/moddino.car"), &new_car).is_ok());
+
+    let opts = ImportOptions {
+        base_game: Some(base.clone()),
+        ..Default::default()
+    };
+    let imported = import_mod(&src, &dst, &opts);
+    assert!(imported.is_ok(), "{imported:?}");
+    if let Ok((proj, report)) = imported {
+        assert_eq!(proj.animals.len(), 1);
+        assert_eq!(proj.animals[0].name, "ModDino");
+        assert!(!dst.join("HUNTDAT/vanilla.car").exists());
+        assert!(dst.join("HUNTDAT/moddino.car").is_file());
+        assert!(report
+            .skipped_files
+            .iter()
+            .any(|s| s.eq_ignore_ascii_case("HUNTDAT/vanilla.car")));
+    }
+
+    let _ = std::fs::remove_dir_all(&base);
+    let _ = std::fs::remove_dir_all(&src);
+    let _ = std::fs::remove_dir_all(&dst);
+}
+
+#[test]
+fn import_warns_missing_and_loose_cars_and_rejects_rar_7z() {
+    use super::import::{import_mod, ImportOptions};
+
+    let tmp = temp_dir("imp_misc");
+    let rar = tmp.join("mod.rar");
+    let seven_z = tmp.join("mod.7z");
+    assert!(std::fs::write(&rar, b"rar").is_ok());
+    assert!(std::fs::write(&seven_z, b"7z").is_ok());
+    let dst = tmp.join("dst");
+
+    let rar_err = import_mod(&rar, &dst, &ImportOptions::default());
+    assert!(rar_err.is_err());
+    assert!(rar_err
+        .err()
+        .is_some_and(|e| e.to_string().contains("extract")));
+
+    let sz_err = import_mod(&seven_z, &dst, &ImportOptions::default());
+    assert!(sz_err.is_err());
+    assert!(sz_err
+        .err()
+        .is_some_and(|e| e.to_string().contains("extract")));
+
+    let src = tmp.join("src");
+    assert!(std::fs::create_dir_all(src.join("HUNTDAT")).is_ok());
+    let res = "\
+characters {
+ {
+  name = 'Ghost'
+  file = 'ghost.car'
+  ai = 10
+ }
+}
+.
+";
+    assert!(std::fs::write(src.join("HUNTDAT/_RES.TXT"), res).is_ok());
+    let loose_bytes = car::write(&make_car(3, 1, true, 10));
+    assert!(std::fs::write(src.join("HUNTDAT/extra.car"), &loose_bytes).is_ok());
+
+    let imported = import_mod(&src, &dst, &ImportOptions::default());
+    assert!(imported.is_ok(), "{imported:?}");
+    if let Ok((_proj, report)) = imported {
+        assert!(report
+            .warnings
+            .iter()
+            .any(|w| w.contains("missing .CAR") && w.contains("ghost.car")));
+        assert_eq!(report.loose_cars, vec!["extra.car".to_string()]);
+        assert!(report.warnings.iter().any(|w| w.contains("loose .CAR")));
+    }
+
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn import_zip_rejects_path_traversal() {
+    use super::import::{import_mod, ImportOptions};
+    use std::io::Write;
+    use zip::write::SimpleFileOptions;
+    use zip::{CompressionMethod, ZipWriter};
+
+    let tmp = temp_dir("imp_traversal");
+    let zip_path = tmp.join("evil.zip");
+    let dst = tmp.join("dst");
+
+    let file = std::fs::File::create(&zip_path);
+    assert!(file.is_ok());
+    if let Ok(f) = file {
+        let mut zw = ZipWriter::new(f);
+        let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+        assert!(zw.start_file("HUNTDAT/_RES.TXT", opts).is_ok());
+        assert!(zw.write_all(b"characters {}\n.\n").is_ok());
+        assert!(zw.start_file("../evil.txt", opts).is_ok());
+        assert!(zw.write_all(b"pwned").is_ok());
+        assert!(zw.finish().is_ok());
+    }
+
+    let res = import_mod(&zip_path, &dst, &ImportOptions::default());
+    assert!(res.is_err());
+    assert!(!tmp.join("evil.txt").exists());
+
+    let _ = std::fs::remove_dir_all(&tmp);
+}

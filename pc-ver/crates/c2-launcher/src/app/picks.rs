@@ -210,6 +210,21 @@ impl Launcher {
                         self.apply_creator_actions(actions);
                     }
                 }
+                Intent::CreatorImportModFolder | Intent::CreatorImportModZip => {
+                    if let Some(p) = first {
+                        let base = self.creator_base_game();
+                        let mut actions = Vec::new();
+                        self.ui
+                            .creator
+                            .on_import_mod_source(p, base.as_deref(), &mut actions);
+                        self.apply_creator_actions(actions);
+                    }
+                }
+                Intent::CreatorImportModDest => {
+                    if let Some(p) = first {
+                        self.ui.creator.on_import_mod_dest(p);
+                    }
+                }
             }
         }
     }
