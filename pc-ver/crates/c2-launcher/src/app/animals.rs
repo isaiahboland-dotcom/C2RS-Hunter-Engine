@@ -13,7 +13,8 @@ pub(super) const SETTING_HELP: &str = "256 is the default. This is the most dino
      hunt of a modded game. Increasing this setting won't make an immediate change if the game \
      has been configured to have certain spawn conditions. It only opens the door wider for \
      expansive modpacks that aim to expand further than what the original game offers. \
-     Multiplayer hunts and the 3DS always keep 256.";
+     This setting only raises the engine's limit. It won't override your personal settings or \
+     a mod's balance changes. Multiplayer hunts and the 3DS always keep 256.";
 
 const WARNING: &str = "Performance can suffer on older hardware due to this setting.";
 
