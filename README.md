@@ -19,11 +19,11 @@
 
 Point the launcher at your own Carnivores 2 or Ice Age folder, or use a standalone full-conversion mod made for Carnivores 2, Ice Age, or MEE—such as the tested bases like *Carnivores: Fallen Kings* or *Anachronous*. If you merge multiple mods into a single instance, the launcher detects conflicts between them, applies automated fixes where possible, and flags anything that needs human review. The launcher download itself contains no game or mod files.
 
-**v0.11.0:** [Download Windows ZIP or Linux TAR](https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine/releases/latest) · [Release notes](docs/releases/v0.11.0.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md)
+**v1.0.0:** [Download Windows ZIP or Linux TAR](https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine/releases/latest) · [Release notes](docs/releases/v1.0.0.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md)
 
 **Homebrew:** [3DS quick start](#3ds-quick-start) · [Wii U quick start](#wii-u-quick-start)
 
-**Also:** [Project site and recipe directory](https://isaiahboland-dotcom.github.io/C2RS-Hunter-Engine/) · [Previous release notes (v0.10.1)](docs/releases/v0.10.1.md)
+**Also:** [Project site and recipe directory](https://isaiahboland-dotcom.github.io/C2RS-Hunter-Engine/) · [Previous release notes (v0.11.0)](docs/releases/v0.11.0.md)
 
 ---
 
@@ -153,7 +153,7 @@ The original behaviour is the target. Any difference is either a bug or a docume
 
 The core game is the original Carnivores 2. These features go beyond it, and most are optional.
 
-This page describes the current `main` branch. Some of it is newer than v0.11.0 and arrives with 1.0.0, which is not released yet; see the [changelog](CHANGELOG.md).
+This page describes the current `main` branch; see the [changelog](CHANGELOG.md).
 
 - **Modern graphics:** optional looks from the modernized Modder's Edition Engine (MEE) on PC and Android, each with its own switch: animated waves, depth-tinted water, sun and moon glow, pretty water (reflections), sun through fog and desaturated night. See [PC options](docs/PLAYING.md#pc-options).
 - **Overhauled graphics (PC and Android, experimental):** a moving sun and moon, animated fog, rain and dust, cascaded and contact shadows, and light shafts. Off by default, turned on in the launcher under Settings > Advanced. Needs Vulkan; performance on lower-end hardware is not tested.

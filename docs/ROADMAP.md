@@ -12,9 +12,14 @@ Working with DinoHunter to create a universal launcher to manage his Lua framewo
 **Open to collaboration on modding tools.** The project welcomes collaboration with other game engines and modding tools that want to make Carnivores mods easier to build and share. Contributors with their own engine should start a [discussion](https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine/discussions) or open an issue, as described in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 - **v0.11.0:** Lua script mods and the multiplayer groundwork (no multiplayer play yet).
-- **v0.12.0:** local multiplayer added.
+- **v1.0.0:** local multiplayer, missions and the Android launcher app.
 
-## Current milestone: v0.11.0
+## Current milestone: v1.0.0
+
+v1.0.0 is the first release the project calls stable. It adds local multiplayer (PC and Android), missions and
+the Android launcher app ([v1.0.0 notes](releases/v1.0.0.md), which also list the hardware checks still open).
+
+### v0.11.0
 
 v0.11.0 adds Lua script mods on PC and Android, following The Herbivores Project's shared script API 1, and the
 groundwork for multiplayer, which is not playable yet ([v0.11.0 notes](releases/v0.11.0.md)). Hardware checks of
@@ -134,9 +139,8 @@ frame timings, so each change can be checked against these first readings.
   `pc-ver/crates/c2-vr/GAMEPLAN.md`, "Hands-on hunting"). Later: gesture reloading, a
   held scope and binoculars, and per-gun VR configs so modded guns can join VR hunts.
 - Lua script mods (script API 1, the `lua` feature of the PC bundles and Android; see
-  [MODDING.md](MODDING.md#script-mods-lua)): implemented, shipping in v0.11.0.
-- Multiplayer groundwork: a content fingerprint, a network protocol version and puppet hunters
-  driven by remote players. There is no multiplayer play yet; it is planned for v0.12.0.
+  [MODDING.md](MODDING.md#script-mods-lua)): implemented, shipped in v0.11.0.
+- Multiplayer: local networks only, PC and Android, shipped in v1.0.0.
 - PS5 / PS VR2 dedicated port: research only.
 
 ## Further milestones and distribution
