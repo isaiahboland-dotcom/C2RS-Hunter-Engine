@@ -1,53 +1,59 @@
 #!/usr/bin/env bash
-# install-steamdeck.sh — C2RS Hunter Engine: Steam Deck installer
+# installscript.sh — C2RS Hunter Engine: Steam Deck installer
 #
 # Repo: https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine
 #
 # What it does (every step is idempotent — safe to re-run, e.g. after a SteamOS update):
-#   1. Installs Rust via rustup into $HOME (survives SteamOS updates) if missing
-#   2. Installs build deps via pacman (SteamOS: disables the read-only root,
-#      then re-enables it). SteamOS-specific breakage is handled automatically:
+#   1. Finds the latest GitHub release (or the tag in C2RS_VERSION)
+#   2. Downloads its prebuilt Linux bundle (linux.tar), checks it against the
+#      release's SHA256SUMS, and checks the executables against the bundle's
+#      own manifest.json. No Rust toolchain, no compiler, no git history.
+#   3. Checks that the system libraries the game needs (ALSA, libudev) are
+#      really there. SteamOS-specific breakage is repaired automatically:
 #      stale pacman locks, the stale-database state where pacman says
-#      "up to date" while the files are gone (section 2a), and unowned
-#      base-image files blocking installs ("exists in filesystem" — retried
-#      with --overwrite limited to the exact conflicting paths). SteamOS
-#      updates wipe these packages — just re-run the script.
-#   3. Clones / updates the repo at ~/Games/c2rs/clone
-#   4. Builds c2-launcher + c2-pc (cargo build --release --locked -p c2-launcher -p c2-pc);
-#      skipped when the binaries exist and sources haven't changed
-#   5. Prepares ~/Games/c2rs/source/ (drop your Carnivores 2 / Ice Age files here)
+#      "up to date" while the files are gone, and unowned base-image files
+#      blocking installs ("exists in filesystem" — retried with --overwrite
+#      limited to the exact conflicting paths). pacman only runs if a library
+#      is actually missing; the read-only root is re-enabled afterwards.
+#   4. Installs the bundle into ~/Games/c2rs/app (staged, then swapped in).
+#      Your own instances and edited recipes in the old install are carried
+#      over; nothing in source/ or mods/ is touched.
+#   5. Migrates an old git-clone install (~/Games/c2rs/clone): copies your
+#      instances out of it, then offers to remove the old build output.
+#   6. Prepares ~/Games/c2rs/source/ (drop your Carnivores 2 / Ice Age files here)
 #      and ~/Games/c2rs/mods/ (add-ons)
-#   6. Writes the launch wrapper ~/Games/c2rs/c2rs-launch.sh — it execs the
-#      compiled c2-launcher directly (no cargo, no PATH assumptions, fast start)
-#   7. Adds a Desktop Mode application entry and offers to add it to Steam
+#   7. Writes the launch wrapper ~/Games/c2rs/c2rs-launch.sh and a Desktop Mode
+#      application entry, and offers to add it to Steam
 #
 # Run it in Desktop Mode (Konsole):
 #   curl -fsSLO <script URL>      then check its SHA-256 against steamdeck/README.md
 #   bash installscript.sh
 #
-# Update an existing install later (pull + rebuild only — the toolchain/deps
-# checks above it stay silent when everything is already present):
+# Update later (same script; it downloads nothing if the latest release is installed):
 #   bash installscript.sh --update   (download and verify the script first, as above)
 #
 # Environment overrides:
 #   INSTALL_ROOT=/some/path   install somewhere else (default ~/Games/c2rs — no spaces!)
-#   FORCE_BUILD=1             rebuild even if binaries exist and sources unchanged
+#   C2RS_VERSION=v1.0.0       install this release tag instead of the latest
+#   FORCE=1                   reinstall even if that release is already installed
 #
 set -Eeuo pipefail
 
-REPO_URL="https://github.com/isaiahboland-dotcom/C2RS-Hunter-Engine.git"
-SCRIPT_URL="https://raw.githubusercontent.com/isaiahboland-dotcom/C2RS-Hunter-Engine/main/steamdeck/installscript.sh"
+REPO="isaiahboland-dotcom/C2RS-Hunter-Engine"
+RELEASES_URL="https://github.com/$REPO/releases"
+API_URL="https://api.github.com/repos/$REPO/releases/latest"
+PROTO="=https"
+if [ -n "${C2RS_RELEASES_URL:-}" ]; then   # for testing only: a local copy of a release
+  RELEASES_URL="$C2RS_RELEASES_URL"
+  API_URL="${C2RS_API_URL:-$C2RS_RELEASES_URL/latest.json}"
+  PROTO="=https,file"
+fi
+SCRIPT_URL="https://raw.githubusercontent.com/$REPO/main/steamdeck/installscript.sh"
+BUNDLE="linux.tar"
+SUMS="SHA256SUMS"
 INSTALL_ROOT="${INSTALL_ROOT:-$HOME/Games/c2rs}"
-CLONE_DIR="$INSTALL_ROOT/clone"
-RELEASE_DIR="$CLONE_DIR/pc-ver/target/release"
-GAME_DIR="$INSTALL_ROOT/source"
-MODS_DIR="$INSTALL_ROOT/mods"
-WRAPPER="$INSTALL_ROOT/c2rs-launch.sh"
-DESKTOP_FILE="$HOME/.local/share/applications/c2rs.desktop"
-FORCE_BUILD="${FORCE_BUILD:-0}"
-
-LAUNCHER="$RELEASE_DIR/c2-launcher"   # GUI: mod config + play
-GAME_BIN="$RELEASE_DIR/c2-pc"         # the game (spawned by the launcher)
+FORCE="${FORCE:-${FORCE_BUILD:-0}}"
+MIN_GLIBC="2.35"   # the release bundles target Ubuntu 22.04 (docs/BUNDLE.md)
 
 # ---------- helpers ----------
 ask() {  # ask <question> [default y|n] -> prints the answer
@@ -56,11 +62,12 @@ ask() {  # ask <question> [default y|n] -> prints the answer
     read -r -p "$q [$d] " a || true
   elif [ -e /dev/tty ]; then      # stdin is not a terminal (piped): ask on the tty
     printf '%s [%s] ' "$q" "$d" >&2
-    read -r a < /dev/tty || true
+    { read -r a < /dev/tty; } 2>/dev/null || echo >&2
   fi                              # no tty at all: fall back to the default
   echo "${a:-$d}"
 }
 die() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
+oneline() { tr '\n' ' ' <<< "$1" | sed 's/ *$//'; }
 trap 'die "command failed at line $LINENO: $BASH_COMMAND"' ERR
 
 # ---------- read-only root ----------
@@ -80,9 +87,16 @@ lock_root() {
     echo "WARN: the read-only root is still disabled. Run: sudo steamos-readonly enable" >&2
   fi
 }
-trap lock_root EXIT
+cleanup() {
+  lock_root
+  # an interrupted run leaves only its own staging/download folders behind
+  if [ -n "${STAGE:-}" ]; then rm -rf "$STAGE"; fi
+  if [ -n "${DL_DIR:-}" ]; then rm -rf "$DL_DIR"; fi
+  return 0
+}
+trap cleanup EXIT
 
-# ---------- pacman helpers (lock + conflict auto-recovery; sections 2 / 2a) ----------
+# ---------- pacman helpers (lock + conflict auto-recovery) ----------
 PACMAN_DB_LCK="/var/lib/pacman/db.lck"
 
 # Remove a stale pacman database lock (left behind by an interrupted run) or
@@ -92,8 +106,8 @@ pacman_lock_ok() {
   [ -e "$PACMAN_DB_LCK" ] || return 0
   if command -v pgrep >/dev/null 2>&1 && pgrep -x pacman >/dev/null 2>&1; then
     echo "Another pacman is running; waiting for it to release the database lock ..."
-    local i
-    for i in 1 2 3 4 5 6 7 8 9 10; do
+    local _
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
       sleep 6
       [ -e "$PACMAN_DB_LCK" ] || return 0
     done
@@ -114,6 +128,7 @@ pacman_install() {  # pacman_install <pkg> [<pkg> ...]
   pacman_lock_ok || return 1
   tmp=$(mktemp)
   rc=0
+  # shellcheck disable=SC2024  # the log is the user's own temp file, not root's
   sudo pacman -Sy --needed --noconfirm "$@" >"$tmp" 2>&1 || rc=$?
   if [ "$rc" = 0 ]; then
     tr '\r' '\n' <"$tmp" | grep -vE '^[^A-Za-z]*$' || true
@@ -123,9 +138,10 @@ pacman_install() {  # pacman_install <pkg> [<pkg> ...]
   conflicts=$(sed -n '/exists in filesystem/{/owned by/b;/in local package/b;s/^[^:]*: \(\/[^ ]*\) exists in filesystem.*/\1/p;}' "$tmp" | sort -u)
   if [ -n "$conflicts" ]; then
     echo "Untracked SteamOS base-image files blocked the install; retrying with --overwrite for exactly those paths:" >&2
-    printf '  %s\n' $conflicts >&2
+    printf '  %s\n' "$conflicts" >&2
     while IFS= read -r p; do ow+=(--overwrite "$p"); done <<< "$conflicts"
     rc=0
+    # shellcheck disable=SC2024
     sudo pacman -Sy --needed --noconfirm "${ow[@]}" "$@" >"$tmp" 2>&1 || rc=$?
     if [ "$rc" = 0 ]; then
       tr '\r' '\n' <"$tmp" | grep -vE '^[^A-Za-z]*$' || true
@@ -137,105 +153,194 @@ pacman_install() {  # pacman_install <pkg> [<pkg> ...]
   return "$rc"
 }
 
-# ---------- 0. preflight ----------
-[ "$(uname -m)" = "x86_64" ] || die "This installer targets x86_64 (Steam Deck / PC)."
+# ---------- release helpers ----------
+# The tag of the latest release: from the redirect of /releases/latest (no
+# API token or rate limit), else from the GitHub API's JSON (no parser needed:
+# "tag_name" is on a line of its own).
+latest_tag() {
+  local url tag
+  url=$(curl --proto "$PROTO" -fsSLI -o /dev/null -w '%{url_effective}' "$RELEASES_URL/latest" 2>/dev/null) || url=""
+  case "$url" in
+    */tag/*) printf '%s\n' "${url##*/tag/}"; return 0 ;;
+  esac
+  tag=$(curl --proto "$PROTO" -fsSL "$API_URL" | tr ',' '\n' \
+    | sed -n 's/^[[:space:]{]*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -1) || return 1
+  [ -n "$tag" ] || return 1
+  printf '%s\n' "$tag"
+}
+valid_tag() { [[ "$1" =~ ^v[0-9][0-9A-Za-z.+-]*$ ]]; }
+
+# Print "sha256  path" for every file in a bundle's manifest.json. The file is
+# generated by the release workflow (one '"path": "hash",' pair per line), so
+# no JSON parser is needed.
+manifest_sums() {  # manifest_sums <manifest.json>
+  sed -n 's/^[[:space:]]*"\([^"]*\)":[[:space:]]*"\([0-9a-f]\{64\}\)",\{0,1\}[[:space:]]*$/\2  \1/p' "$1"
+}
+
+# Is <dir>/<rel> exactly as shipped? For an installed release: its hash is in
+# that release's manifest.json. For an old git clone: tracked and unchanged.
+is_stock() {  # is_stock <dir> <rel>
+  local dir="$1" rel="$2" want have
+  if [ -f "$dir/manifest.json" ]; then
+    want=$(manifest_sums "$dir/manifest.json" | awk -v p="$rel" '$2 == p {print $1; exit}')
+    [ -n "$want" ] || return 1
+    have=$(sha256sum "$dir/$rel" | awk '{print $1}')
+    [ "$want" = "$have" ]
+  elif [ -d "$dir/.git" ] && command -v git >/dev/null; then
+    git -C "$dir" ls-files --error-unmatch -- "$rel" >/dev/null 2>&1 || return 1
+    git -C "$dir" diff --quiet HEAD -- "$rel" 2>/dev/null
+  else
+    return 1
+  fi
+}
+
+# Copy the player's own files from <old>/recipes into <new>/recipes: instances
+# they made, base lists they changed, edits to shipped recipes. Stock files are
+# left to the new release. If the new release ships a file the player edited,
+# the player's copy wins and the release's is kept beside it as <name>.release
+# (not .toml, so the launcher does not list it as a second instance).
+CARRIED=0
+carry_recipes() {  # carry_recipes <old dir> <new dir>
+  local old="$1" new="$2" f rel
+  [ -d "$old/recipes" ] || return 0
+  while IFS= read -r -d '' f; do
+    rel="${f#"$old"/}"
+    case "$rel" in *.release) continue ;; esac   # our own copies, made afresh below
+    if is_stock "$old" "$rel"; then continue; fi
+    if [ -f "$new/$rel" ]; then
+      if cmp -s "$f" "$new/$rel"; then continue; fi
+      mv "$new/$rel" "$new/$rel.release"
+      echo "  kept your $rel (the release's version is beside it as $rel.release)"
+    else
+      echo "  kept your $rel"
+    fi
+    mkdir -p "$(dirname "$new/$rel")"
+    cp -p "$f" "$new/$rel"
+    CARRIED=$((CARRIED + 1))
+  done < <(find "$old/recipes" -type f -print0)
+}
+
+# Libraries the binaries need that the loader can't find (ldd "not found").
+missing_libs() {  # missing_libs <binary> ...
+  { ldd "$@" 2>/dev/null || true; } | awk '/not found/ {print $1}' | sort -u
+}
+
+# ---------- paths ----------
 case "$INSTALL_ROOT" in /*) ;; *) INSTALL_ROOT="$PWD/$INSTALL_ROOT" ;; esac   # absolutize
 case "$INSTALL_ROOT" in *[[:space:]]*) die "INSTALL_ROOT must not contain spaces: $INSTALL_ROOT" ;; esac
+INSTALL_ROOT="${INSTALL_ROOT%/}"
+APP_DIR="$INSTALL_ROOT/app"
+CLONE_DIR="$INSTALL_ROOT/clone"          # old installs: git clone of main + cargo build
+GAME_DIR="$INSTALL_ROOT/source"
+MODS_DIR="$INSTALL_ROOT/mods"
+WRAPPER="$INSTALL_ROOT/c2rs-launch.sh"
+ICON="$INSTALL_ROOT/c2rs-icon.png"
+DESKTOP_FILE="$HOME/.local/share/applications/c2rs.desktop"
+STAMP="$APP_DIR/.c2rs-release"           # the installed tag
 
-# A stray PKG_CONFIG export breaks every build script that honors it: PKG_CONFIG
-# must name the pkg-config *binary* (search directories go in PKG_CONFIG_PATH).
-# If it holds anything else — e.g. a colon-separated directory list — ignore it.
-case "${PKG_CONFIG:-}" in
+MODE=install
+case "${1:-}" in
   "") ;;
-  *:*)
-    echo "NOTE: ignoring bogus PKG_CONFIG='$PKG_CONFIG' — it must name the pkg-config binary (search paths belong in PKG_CONFIG_PATH)."
-    unset PKG_CONFIG ;;
-  *)
-    if [ ! -x "$PKG_CONFIG" ]; then
-      echo "NOTE: ignoring non-executable PKG_CONFIG='$PKG_CONFIG'."
-      unset PKG_CONFIG
-    fi ;;
+  --update) MODE=update ;;
+  -h|--help) sed -n '2,38p' "$0"; exit 0 ;;
+  *) die "unknown option: $1 (use --update, or no option)" ;;
 esac
+
+# ---------- 0. preflight ----------
+[ "$(uname -m)" = "x86_64" ] || die "This installer targets x86_64 (Steam Deck / PC)."
+for tool in curl tar sha256sum ldd; do
+  command -v "$tool" >/dev/null || die "'$tool' is missing — it ships with SteamOS; install it and re-run."
+done
+
+if [ "$MODE" = update ] && [ ! -d "$APP_DIR" ] && [ ! -d "$CLONE_DIR" ]; then
+  die "Nothing installed at $INSTALL_ROOT yet — run the installer once without --update first."
+fi
 
 if ! grep -qi 'steam' /etc/os-release 2>/dev/null; then
   [ "$(ask "This doesn't look like SteamOS. Continue anyway?" n)" = y ] || die "aborted"
 fi
 
-free_kb=$(df -Pk "$HOME" | awk 'NR==2 {print $4}')
-if [ "${free_kb:-99999999}" -lt 3000000 ]; then
-  [ "$(ask "Less than 3 GB free in $HOME — the Rust toolchain plus the release build can take several GB. Continue?" n)" = y ] || die "aborted"
+glibc=$(getconf GNU_LIBC_VERSION 2>/dev/null | awk '{print $2}' || true)
+if [ -n "$glibc" ] && [ "$(printf '%s\n%s\n' "$MIN_GLIBC" "$glibc" | sort -V | head -1)" != "$MIN_GLIBC" ]; then
+  die "the release needs glibc $MIN_GLIBC or newer; this system has $glibc. Update SteamOS and re-run."
 fi
 
-# ---------- 1. Rust toolchain (rustup, under $HOME — survives SteamOS updates) ----------
-if ! command -v cargo >/dev/null; then
-  if [ -f "$HOME/.cargo/env" ]; then
-    # shellcheck disable=SC1091
-    source "$HOME/.cargo/env"    # rustup installed earlier, just not on PATH here
+mkdir -p "$INSTALL_ROOT" "$GAME_DIR" "$MODS_DIR"
+
+free_kb=$(df -Pk "$INSTALL_ROOT" 2>/dev/null | awk 'NR==2 {print $4}' || true)
+if [ "${free_kb:-99999999}" -lt 1000000 ]; then
+  [ "$(ask "Less than 1 GB free — the download and its unpacked copy need about 600 MB. Continue?" n)" = y ] || die "aborted"
+fi
+
+# ---------- 1. which release ----------
+if [ -n "${C2RS_VERSION:-}" ]; then
+  tag="$C2RS_VERSION"
+else
+  echo "Looking up the latest release ..."
+  tag=$(latest_tag) || die "couldn't reach GitHub to find the latest release — check the connection and re-run."
+fi
+valid_tag "$tag" || die "unexpected release tag '$tag' — set C2RS_VERSION=vX.Y.Z to choose one."
+
+installed=""
+if [ -f "$STAMP" ]; then installed=$(cat "$STAMP"); fi
+need_download=1
+if [ "$installed" = "$tag" ] && [ "$FORCE" != 1 ] && [ -x "$APP_DIR/c2-launcher" ]; then
+  echo "C2RS $tag is already installed in $APP_DIR (set FORCE=1 to reinstall)."
+  need_download=0
+fi
+
+STAGE=""
+DL_DIR=""
+if [ "$need_download" = 1 ]; then
+  # ---------- 2. download + verify ----------
+  DL_DIR=$(mktemp -d "$INSTALL_ROOT/.download.XXXXXX")
+  echo "Downloading C2RS $tag ($BUNDLE, about 250 MB) ..."
+  curl --proto "$PROTO" -fsSL --retry 3 -o "$DL_DIR/$SUMS" "$RELEASES_URL/download/$tag/$SUMS" \
+    || die "couldn't download $SUMS for $tag."
+  curl --proto "$PROTO" -fL --progress-bar --retry 3 -o "$DL_DIR/$BUNDLE" "$RELEASES_URL/download/$tag/$BUNDLE" \
+    || die "couldn't download $BUNDLE for $tag — does that release have a Linux bundle?"
+  want=$(awk -v f="$BUNDLE" '$2 == f || $2 == "*" f {print $1; exit}' "$DL_DIR/$SUMS")
+  [ -n "$want" ] || die "$SUMS for $tag has no entry for $BUNDLE."
+  have=$(sha256sum "$DL_DIR/$BUNDLE" | awk '{print $1}')
+  [ "$want" = "$have" ] || die "$BUNDLE does not match $SUMS (expected $want, got $have). Nothing was changed; re-run to download again."
+  echo "Checksum OK."
+
+  # refuse archives that would write outside the staging folder
+  if tar -tf "$DL_DIR/$BUNDLE" | grep -qE '^/|(^|/)\.\.(/|$)'; then
+    die "$BUNDLE contains unsafe paths — not installing it."
   fi
-fi
-if ! command -v cargo >/dev/null; then
-  echo "Rust not found."
-  [ "$(ask 'Install Rust via rustup into $HOME?' y)" = y ] || die "Rust is required to build."
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-  # shellcheck disable=SC1091
-  source "$HOME/.cargo/env"
-fi
-command -v cargo >/dev/null || die "cargo is still not on PATH — open a new terminal and re-run."
 
-# ---------- 2. build deps (README: toolchain, pkg-config, alsa headers, libudev headers) ----------
-need_pkgs=()
-command -v git        >/dev/null || need_pkgs+=(git)
-command -v curl       >/dev/null || need_pkgs+=(curl)
-command -v pkg-config >/dev/null 2>&1 || command -v pkgconf >/dev/null 2>&1 || need_pkgs+=(pkgconf)   # Arch package name; ships the pkg-config alias
-command -v cc >/dev/null || command -v gcc >/dev/null || need_pkgs+=(base-devel)
-[ -f /usr/include/alsa/asoundlib.h ] || need_pkgs+=(alsa-lib)    # audio   (alsa-sys)
-[ -f /usr/include/libudev.h ]      || need_pkgs+=(systemd-libs)  # gamepads (gilrs / libudev-sys)
-
-if [ "${#need_pkgs[@]}" -gt 0 ]; then
-  echo "Missing build tools: ${need_pkgs[*]}"
-  if [ "$(ask 'Install them via pacman? (SteamOS: this disables the read-only root, then re-enables it.)' y)" = y ]; then
-    unlock_root
-    if ! pacman_install "${need_pkgs[@]}"; then
-      lock_root
-      echo >&2 "pacman failed. If it complains about keys/signatures, try:"
-      echo >&2 "    sudo pacman-key --init && sudo pacman-key --populate"
-      die "could not install: ${need_pkgs[*]} — install them manually and re-run"
-    fi
-    lock_root
-    if [ ! -f /usr/include/alsa/asoundlib.h ] || [ ! -f /usr/include/libudev.h ]; then
-      echo "WARN: expected headers are still missing after pacman — attempting the SteamOS database repair below." >&2
-    fi
-  else
-    die "missing build dependencies: ${need_pkgs[*]}"
+  STAGE=$(mktemp -d "$INSTALL_ROOT/.app-new.XXXXXX")
+  tar -xf "$DL_DIR/$BUNDLE" -C "$STAGE" --no-same-owner
+  if [ ! -x "$STAGE/c2-launcher" ] || [ ! -x "$STAGE/c2-pc" ]; then
+    die "$BUNDLE has no c2-launcher / c2-pc — unexpected layout."
   fi
+  if [ -f "$STAGE/manifest.json" ]; then
+    ( cd "$STAGE" && manifest_sums manifest.json | grep -E '  (c2-launcher|c2-pc|c2-cook)$' | sha256sum -c --quiet - ) \
+      || die "the unpacked executables don't match the bundle's manifest.json."
+  fi
+  rm -rf "$DL_DIR"; DL_DIR=""
 fi
 
-# ---------- 2a. verify the libs are REALLY usable (SteamOS stale-DB repair) ----------
-# SteamOS updates reset /usr while pacman's database (in /var) survives — and a
-# pacman install that ran with the read-only root still enabled leaves the same
-# state. Result: pacman reports "up to date -- skipping" forever while alsa.pc,
-# libudev.pc and the headers are gone, so every cargo build dies with
-# "Package 'alsa' was not found in the pkg-config search path" no matter how
-# often the packages are "reinstalled". Verify what the build scripts actually
-# probe (pkg-config --exists alsa / libudev); on failure, drop ONLY the stale
-# database entries (pacman -R --dbonly touches no files) and reinstall for real.
-dep_libs_ok() {
-  local pc=""
-  command -v pkg-config >/dev/null 2>&1 && pc="pkg-config"
-  if [ -z "$pc" ]; then command -v pkgconf >/dev/null 2>&1 && pc="pkgconf"; fi
-  [ -n "$pc" ] || return 1
-  "$pc" --exists alsa    >/dev/null 2>&1 || return 1
-  "$pc" --exists libudev >/dev/null 2>&1 || return 1
-  return 0
-}
-
-if ! dep_libs_ok; then
-  repair_list=(alsa-lib systemd-libs)
-  command -v pkg-config >/dev/null 2>&1 || command -v pkgconf >/dev/null 2>&1 || repair_list+=(pkgconf)
-  echo "pkg-config can't find alsa and/or libudev even though pacman claims they're installed."
-  echo "(A SteamOS update, or an install blocked by the read-only root, wiped the files"
-  echo " while pacman's database kept saying 'installed' — so 'reinstalling' reports"
-  echo " 'up to date -- skipping' forever.) Forcing a real reinstall of: ${repair_list[*]}"
+# ---------- 3. system libraries (SteamOS stale-DB repair) ----------
+# SteamOS updates reset /usr while pacman's database (in /var) survives, so
+# pacman can claim alsa-lib / systemd-libs are installed while the files are
+# gone. Check what the loader actually finds; only then touch pacman: drop
+# ONLY the stale database entries (pacman -R --dbonly touches no files) and
+# reinstall for real.
+CHECK_DIR="${STAGE:-$APP_DIR}"
+missing=$(missing_libs "$CHECK_DIR/c2-pc" "$CHECK_DIR/c2-launcher")
+if [ -n "$missing" ]; then
+  repair_list=()
+  if grep -q '^libasound' <<< "$missing"; then repair_list+=(alsa-lib); fi
+  if grep -q '^libudev' <<< "$missing"; then repair_list+=(systemd-libs); fi
+  other=$(grep -vE '^(libasound|libudev)' <<< "$missing" || true)
+  [ -z "$other" ] || die "the game needs libraries this system doesn't have: $(oneline "$other"). Update SteamOS and re-run."
+  echo "The game can't find: $(oneline "$missing")"
+  echo "(A SteamOS update can wipe these files while pacman's database still says"
+  echo " 'installed', so 'reinstalling' reports 'up to date -- skipping' forever.)"
+  [ "$(ask "Reinstall ${repair_list[*]} via pacman? (SteamOS: this disables the read-only root, then re-enables it.)" y)" = y ] \
+    || die "missing libraries: $(oneline "$missing")"
   pacman_lock_ok || die "pacman database is locked by another process — wait a minute and re-run."
   unlock_root
   for p in "${repair_list[@]}"; do
@@ -243,89 +348,93 @@ if ! dep_libs_ok; then
   done
   if ! pacman_install "${repair_list[@]}"; then
     lock_root
+    echo >&2 "pacman failed. If it complains about keys/signatures, try:"
+    echo >&2 "    sudo pacman-key --init && sudo pacman-key --populate"
     die "reinstall of ${repair_list[*]} failed — run it manually to see why:
     sudo pacman -Sy --needed ${repair_list[*]}
 If it reports 'exists in filesystem', retry with --overwrite '/usr/lib/lib*'."
   fi
   lock_root
-  dep_libs_ok || die "alsa/libudev are STILL not findable. Run these and report the output:
-    pkg-config --modversion alsa libudev
-    ls -l /usr/lib/pkgconfig/alsa.pc /usr/lib/pkgconfig/libudev.pc
+  missing=$(missing_libs "$CHECK_DIR/c2-pc" "$CHECK_DIR/c2-launcher")
+  [ -z "$missing" ] || die "still missing after the repair: $(oneline "$missing"). Run these and report the output:
+    ldd $CHECK_DIR/c2-pc
     pacman -Qkk alsa-lib systemd-libs"
-  echo "Repaired — alsa and libudev are findable again."
+  echo "Repaired — the game's libraries are findable again."
 fi
 
-# The Rust 'pkg-config' crate execs the binary named by $PKG_CONFIG (default:
-# 'pkg-config'). If only the pkgconf binary exists (its pkg-config alias is
-# missing), point the crate at it for the builds below.
-if ! command -v pkg-config >/dev/null 2>&1 && command -v pkgconf >/dev/null 2>&1; then
-  export PKG_CONFIG="$(command -v pkgconf)"
+# ---------- 4. install: carry over the player's recipes, then swap ----------
+# Instances are recipe files in the launcher's recipes/ folder, beside it.
+if [ -n "$STAGE" ]; then
+  if [ -d "$APP_DIR" ]; then
+    echo "Keeping your instances from the installed release ..."
+    carry_recipes "$APP_DIR" "$STAGE"
+  elif [ -d "$CLONE_DIR" ]; then
+    echo "Copying your instances out of the old source install ($CLONE_DIR) ..."
+    carry_recipes "$CLONE_DIR" "$STAGE"
+  fi
+  printf '%s\n' "$tag" > "$STAGE/.c2rs-release"
+  if [ -d "$APP_DIR" ]; then
+    rm -rf "${APP_DIR:?}.old"
+    mv "$APP_DIR" "$APP_DIR.old"
+  fi
+  mv "$STAGE" "$APP_DIR"; STAGE=""
+  rm -rf "${APP_DIR:?}.old"
+  echo "Installed C2RS $tag${installed:+ (was $installed)}."
+  if [ "$CARRIED" != 0 ]; then echo "Kept $CARRIED of your own recipe file(s)."; fi
 fi
 
-# ---------- 2b. --update: refresh an existing install ----------
-# Same script as the installer itself — no separate updater script
-# to keep in sync. Placed BEFORE the clone step on purpose: if nothing is
-# installed yet, --update must not silently half-install (clone + build, but
-# no wrapper/desktop entry). Toolchain/deps checks above run first: silent
-# when present (the usual case), and they catch packages a SteamOS update
-# wiped instead of letting the build fail with a cryptic alsa-sys error.
-case "${1:-}" in
-  --update)
-    [ -d "$CLONE_DIR/.git" ] || die "Nothing installed at $CLONE_DIR yet — run the installer once without --update first."
-    git -C "$CLONE_DIR" pull --ff-only || die "git pull failed — fix the local tree, or delete $CLONE_DIR and re-run the installer."
-    if ! ( cd "$CLONE_DIR/pc-ver" && cargo build --release --locked -p c2-launcher -p c2-pc ); then
-      die "cargo build failed — if the errors mention alsa / libudev / pkg-config, run the full installer once (it detects and repairs the SteamOS package state), then retry --update."
+# icon (not in the bundle; best effort, from the same tag)
+if [ ! -s "$ICON" ] || [ "$need_download" = 1 ]; then
+  if [ ! -s "$ICON" ] && [ -f "$CLONE_DIR/pc-ver/crates/c2-launcher/assets/logo-icon.png" ]; then
+    cp "$CLONE_DIR/pc-ver/crates/c2-launcher/assets/logo-icon.png" "$ICON"
+  fi
+  if curl --proto '=https' -fsSL -o "$ICON.tmp" \
+      "https://raw.githubusercontent.com/$REPO/$tag/pc-ver/crates/c2-launcher/assets/logo-icon.png"; then
+    mv "$ICON.tmp" "$ICON"
+  else
+    rm -f "$ICON.tmp"
+  fi
+fi
+
+# ---------- 5. old git-clone install ----------
+# Earlier versions of this script cloned main and built it with cargo, and
+# updated with 'git pull' (which breaks whenever main's history is rewritten).
+# That clone is no longer used. Your instances were copied out above; the
+# clone itself is only removed if you say so.
+if [ -d "$CLONE_DIR" ]; then
+  echo
+  echo "The old source install in $CLONE_DIR is no longer used."
+  if [ -d "$CLONE_DIR/pc-ver/target" ]; then
+    size=$(du -sh "$CLONE_DIR/pc-ver/target" 2>/dev/null | awk '{print $1}' || true)
+    if [ "$(ask "Delete its build output ($CLONE_DIR/pc-ver/target, ${size:-?})? It is only compiled files." n)" = y ]; then
+      rm -rf "${CLONE_DIR:?}/pc-ver/target"
+      echo "Deleted the old build output."
     fi
-    [ -x "$LAUNCHER" ] || die "build did not produce $LAUNCHER"
-    echo "Updated. HEAD: $(git -C "$CLONE_DIR" rev-parse --short HEAD)"
-    echo "Binary mtime: $(stat -c %y "$LAUNCHER")"
-    exit 0
-    ;;
-esac
-
-# ---------- 3. clone / update (idempotent) ----------
-mkdir -p "$INSTALL_ROOT" "$GAME_DIR" "$MODS_DIR"
-
-old_head=""
-if [ ! -d "$CLONE_DIR/.git" ]; then
-  if [ -e "$CLONE_DIR" ]; then
-    die "$CLONE_DIR exists but isn't a git clone — move it aside or set INSTALL_ROOT."
   fi
-  echo "Cloning (shallow) ..."
-  git clone --depth 1 "$REPO_URL" "$CLONE_DIR"
-else
-  old_head=$(git -C "$CLONE_DIR" rev-parse HEAD)
-  git -C "$CLONE_DIR" pull --ff-only || echo "WARN: couldn't fast-forward; keeping the local tree." >&2
-fi
-new_head=$(git -C "$CLONE_DIR" rev-parse HEAD)
-
-[ -d "$CLONE_DIR/pc-ver" ] || die "unexpected repo layout: no pc-ver/ under $CLONE_DIR"
-
-# ---------- 4. build the launcher AND c2-pc (the launcher spawns c2-pc) ----------
-# One cargo invocation builds both, in sync. Console / VR crates are deliberately
-# skipped (not needed on Deck). 'cargo run' is NOT used at launch time — see the
-# wrapper below.
-need_build=0
-if [ "$FORCE_BUILD" = "1" ]; then
-  need_build=1
-elif [ ! -x "$LAUNCHER" ] || [ ! -x "$GAME_BIN" ]; then
-  need_build=1
-elif [ "$old_head" != "$new_head" ]; then   # the pull moved sources under us
-  need_build=1
-fi
-
-if [ "$need_build" = 1 ]; then
-  echo "Building launcher + game (release). On a Deck this takes a while — 15-30+ minutes is normal ..."
-  if ! ( cd "$CLONE_DIR/pc-ver" && cargo build --release --locked -p c2-launcher -p c2-pc ); then
-    die "cargo build failed — see the errors above. If they mention 'alsa', 'libudev' or 'pkg-config', just re-run this script: it verifies the system libraries are genuinely installed and repairs the SteamOS stale-package state automatically."
+  # anything in the clone that isn't stock, besides build output and the
+  # recipes already copied: never offer to delete the clone if there is any
+  extra=""
+  if [ -d "$CLONE_DIR/.git" ] && command -v git >/dev/null; then
+    extra=$(git -C "$CLONE_DIR" status --porcelain --untracked-files=all --ignored 2>/dev/null \
+      | awk '{print $NF}' | grep -vE '^([^/]+/)?target/|^recipes/' | head -20 || true)
+  else
+    extra="(not a git repository, so I can't tell which files are yours)"
   fi
-else
-  echo "Binaries present and sources unchanged — skipping build (set FORCE_BUILD=1 to force)."
+  if [ -z "$extra" ]; then
+    if [ "$(ask "It holds none of your own files. Delete the whole old clone ($CLONE_DIR)?" n)" = y ]; then
+      rm -rf "${CLONE_DIR:?}"
+      echo "Deleted the old clone."
+    fi
+  else
+    echo "It still holds files that may be yours, so it was left in place:"
+    while IFS= read -r f; do printf '    %s\n' "$f"; done <<< "$extra"
+    echo "Move anything you want to keep, then delete $CLONE_DIR yourself."
+  fi
+  echo "The Rust toolchain from the old install (~/.rustup, ~/.cargo) isn't needed any more either;"
+  echo "remove it with 'rustup self uninstall' if nothing else of yours uses it."
 fi
-[ -x "$LAUNCHER" ] || die "build did not produce $LAUNCHER"
-[ -x "$GAME_BIN" ]  || die "build did not produce $GAME_BIN"
 
-# ---------- 5. game folder hint (don't fail if empty) ----------
+# ---------- 6. game folder hint (don't fail if empty) ----------
 if [ ! -d "$GAME_DIR/HUNTDAT" ]; then
   cat <<EOF
 
@@ -340,17 +449,15 @@ Mods go in:
 EOF
 fi
 
-# ---------- 6. wrapper: launch the GUI, from the release dir ----------
-# Why the compiled binary and not 'cargo run'? Steam shortcuts start with a
-# minimal environment: ~/.cargo/bin may not be on PATH, cargo re-checks the
-# build on every launch, and its output goes to a terminal nobody sees.
-# c2-launcher resolves its sibling tools (c2-pc, c2-cook, ...) "beside itself,
-# in the tools folder, or in this source tree's build folders" — so the pair
-# must stay in target/release/ and the wrapper cds there first.
+# ---------- 7. wrapper + desktop entry ----------
+# Steam shortcuts start with a minimal environment, so the wrapper cds into
+# the app folder first: c2-launcher finds c2-pc, c2-cook and recipes/ beside
+# itself. The wrapper's path is the same as in older installs, so existing
+# Steam shortcuts keep working.
 cat > "$WRAPPER" <<EOF
 #!/usr/bin/env bash
 set -e
-cd "$RELEASE_DIR"
+cd "$APP_DIR"
 exec ./c2-launcher "\$@"
 
 # In the launcher:
@@ -358,13 +465,11 @@ exec ./c2-launcher "\$@"
 #   New instance    -> Base game page: choose $GAME_DIR (the folder containing HUNTDAT/)
 #                      Add-ons page: add folders from $MODS_DIR, reorder; Save and exit
 #   Instance box    -> Play
-# The launcher remembers your add-on folder locally between launches; each
-# instance keeps its own saves under ~/.local/share/c2rs/ (survives SteamOS
-# updates).
+# Instances are kept in $APP_DIR/recipes/ (carried over on update); saves are
+# under ~/.local/share/c2rs/ (survives SteamOS updates).
 EOF
 chmod +x "$WRAPPER"
 
-# ---------- 7. desktop entry (Desktop Mode launcher menu) ----------
 mkdir -p "$(dirname "$DESKTOP_FILE")"
 cat > "$DESKTOP_FILE" <<EOF
 [Desktop Entry]
@@ -372,15 +477,18 @@ Type=Application
 Name=C2RS Hunter Engine
 Comment=Fan-made Rust rewrite of Carnivores 2 — GUI launcher for mods + play
 Exec=$WRAPPER
-Path=$INSTALL_ROOT
-Icon=$CLONE_DIR/pc-ver/crates/c2-launcher/assets/logo-icon.png
+Path=$APP_DIR
+Icon=$ICON
 Terminal=false
 Categories=Game;
 EOF
-command -v update-desktop-database >/dev/null && update-desktop-database "$(dirname "$DESKTOP_FILE")" || true
+if command -v update-desktop-database >/dev/null; then
+  update-desktop-database "$(dirname "$DESKTOP_FILE")" || true
+fi
 
-# One-click path to Gaming Mode (SteamOS ships this helper; skip if absent).
-if command -v steamos-add-to-steam >/dev/null; then
+# One-click path to Gaming Mode on a first install (SteamOS ships this helper).
+# An older install's shortcut already points at the same wrapper.
+if [ -z "$installed" ] && [ ! -d "$CLONE_DIR" ] && command -v steamos-add-to-steam >/dev/null; then
   if [ "$(ask 'Add it to Steam now (shows up as a non-Steam game)?' y)" = y ]; then
     steamos-add-to-steam "$DESKTOP_FILE" || echo "WARN: couldn't add to Steam — add it manually (see step 2 below)." >&2
   fi
@@ -389,12 +497,12 @@ fi
 # ---------- 8. done ----------
 cat <<EOF
 
-Installed. Next steps:
+C2RS $tag is ready. Next steps:
   1. Copy your Carnivores 2 (or Ice Age) files into:
          $GAME_DIR          (must contain HUNTDAT/)
      and any mods into:
          $MODS_DIR
-  2. Add to Steam (either):
+  2. Add to Steam (if it isn't there yet; either):
        - Steam: Add a Non-Steam Game -> browse to $WRAPPER
        - or right-click "C2RS Hunter Engine" in the Desktop Mode
          launcher -> "Add to Steam"
@@ -403,21 +511,14 @@ Installed. Next steps:
        New instance  -> Base game: choose $GAME_DIR; Add-ons: add folders
                         from $MODS_DIR; Save and exit
        Instance box  -> Play
-     (The launcher remembers your add-on folder locally; instances keep
-      their own saves.)
 
   Notes:
    - Saves: ~/.local/share/c2rs/ — per instance, survives SteamOS updates
-   - Update to the latest commit later (pull + rebuild only):
+   - Update to the newest release later:
        curl -fsSLO $SCRIPT_URL   (verify its SHA-256 as in steamdeck/README.md)
        bash installscript.sh --update
-     or just re-run the full installer — every step is idempotent.
-   - SteamOS updates wipe pacman-installed packages (gcc, alsa-lib, ...) and
-     can leave pacman's database claiming they're still installed, or leave
-     untracked base-image files blocking reinstalls. The installer detects
-     and repairs all of that automatically (sections 2 / 2a: drops stale
-     entries, clears stale locks, overwrites only the exact unowned leftover
-     files it reports). rustup and the built binaries live in $HOME and
-     survive updates.
+     It downloads only when a newer release exists, and keeps your instances.
+   - If a SteamOS update ever leaves the game unable to find ALSA or libudev,
+     re-run the script: it checks the libraries and repairs pacman's state.
 
 EOF
