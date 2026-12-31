@@ -118,7 +118,7 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
 ### Docs
 
 - Guides for touch themes and the benchmark, and a decision log split into topic folders.
-- The project's product name is C2RS Hunter Engine.
+
 
 ## 0.11.0 — 2026-12-15
 
