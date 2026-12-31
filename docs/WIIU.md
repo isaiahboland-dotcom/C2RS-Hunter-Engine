@@ -21,8 +21,13 @@ Pro Controller:
   get the view back.
 - **Turn v-sync off or on:** tap **D-pad Left**. With v-sync off the picture may tear,
   but frame times are no longer held to the display's refresh.
+- **Switch TV world resolution (720p / 1080p) and mipmaps:** when dynamic time of day is
+  off (or in the Trophy Room), clicking **L3** toggles TV world rendering between 720p
+  and 1080p (`tv_scaled`), and clicking **R3** toggles world atlas mipmaps (`mipmaps`).
+  When dynamic time is on during a hunt, L3 and R3 toggle the flashlight and night vision
+  instead.
 
-Both go back to their defaults at the next hunt started from the menu. What the overlay
+These go back to their defaults at the next hunt started from the menu. What the overlay
 shows, and the hunts where D-pad Left does something else:
 [Debug overlay and v-sync](../wiiu-ver/perf-probe/README.md#debug-overlay-and-v-sync).
 

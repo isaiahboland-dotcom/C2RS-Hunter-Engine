@@ -174,7 +174,7 @@ This page describes the current `main` branch; see the [changelog](CHANGELOG.md)
 - **Benchmark (PC and Android):** a 1 minute or 5 minute scripted run that reports frame rates for your video settings. See [Benchmark](docs/BENCHMARK.md).
 - **Languages:** the game's own text is available in nine languages on PC, Android, 3DS and Wii U. The launcher and some Wii U screens are English only, and the translations have not had a native review. See [Localization](docs/LOCALIZATION.md).
 - **Sending games over the local network:** games and app updates can be sent from the PC launcher to the 3DS, Wii U and Android. See [Sending games to consoles](docs/LAN.md).
-- **Multi-Trophy Room & Archive (opt-in):** keep several trophy rooms, with an Archive for trophies that do not fit, on PC, Android, 3DS and Wii U. Off by default. Turning it off hides the other rooms and the Archive until you turn it on again.
+- **Multi-Trophy Room & Archive (opt-in):** keep several trophy rooms with an Archive (up to 200 trophies) on PC and Android, or a single Trophy Room with an Archive on 3DS (50 trophies) and Wii U (100 trophies). Off by default. Turning it off hides the other rooms and the Archive until you turn it on again.
 
 ---
 
@@ -217,7 +217,7 @@ This page describes the current `main` branch; see the [changelog](CHANGELOG.md)
 | Overhauled graphics (experimental) | ✅ | ✅ | — | — |
 | Benchmark | ✅ | ✅ | — | — |
 | Multiplayer (local network) | ✅ | ✅ | — | — |
-| Multi-Trophy Room & Archive | ✅ | ✅ | ✅ | ✅ |
+| Multi-Trophy Room & Archive | ✅ | ✅ | Archive only | Archive only |
 | Spawn ecosystem | ✅ | ✅ | — | — |
 | Advanced observer | ✅ | ✅ | ✅ | ✅ |
 | DHC OS terminal | ✅ | ✅ | ✅ default | ✅ default |
