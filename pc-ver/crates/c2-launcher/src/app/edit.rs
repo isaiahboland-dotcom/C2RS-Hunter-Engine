@@ -112,9 +112,14 @@ impl Launcher {
         }
     }
 
+    /// Whether the editor has its Advanced tab (`settings::shows_advanced_tab`).
+    pub(super) fn shows_advanced_tab(&self) -> bool {
+        settings::shows_advanced_tab(self.ui.mode, self.cfg.show_advanced)
+    }
+
     pub(super) fn edit_tab(&mut self, ui: &mut egui::Ui) {
         self.sync_edit();
-        if self.ui.tab == Tab::Advanced && !self.cfg.show_advanced {
+        if self.ui.tab == Tab::Advanced && !self.shows_advanced_tab() {
             self.ui.tab = Tab::BaseGame;
         }
         let busy = self.busy();
@@ -217,7 +222,7 @@ impl Launcher {
     /// The weapon hands editor, filling the page (`recipe_edit::hands_view`).
     pub(super) fn hands_tab(&mut self, ui: &mut egui::Ui) {
         self.sync_edit();
-        let leave = if self.cfg.show_advanced {
+        let leave = if self.shows_advanced_tab() {
             Tab::Advanced
         } else {
             Tab::BaseGame

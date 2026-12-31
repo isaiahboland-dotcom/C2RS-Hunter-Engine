@@ -35,6 +35,11 @@ entries below are also part of the step from 0.9.0. Notes: `docs/releases/v1.0.0
 - Creator on Android: 48 dp touch targets; a full-screen 3D viewer with play, animation and model controls; a
   phone step 2 list of animations and sounds; Back walks the Creator and asks before leaving unsaved edits; the
   import form and folder chooser stay on screen with the keyboard up; a dinosaur or weapon picker with file names.
+- Android: in the instance name popup, the keyboard stays closed after Enter or after it is closed with Back, and
+  Enter confirms the name (on PC too). The popup opens with the keyboard and stays above it in landscape.
+- Android: a box near the bottom of a page stays in view when the keyboard opens, and the keyboard stays up when
+  tapping from one field to another or swiping the page.
+- Android: the instance editor's Advanced tab opens instead of going back to Base game.
 
 ### PC game
 

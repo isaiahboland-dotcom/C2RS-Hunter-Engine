@@ -14,6 +14,10 @@ pub(crate) fn set_phone(on: bool) {
 
 /// Whether the launcher runs in phone mode.
 pub(crate) fn phone() -> bool {
+    #[cfg(test)]
+    if crate::phone::test_platform::touch() {
+        return true;
+    }
     PHONE.load(Ordering::Relaxed)
 }
 

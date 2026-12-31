@@ -91,9 +91,63 @@ pub(crate) fn system_insets() -> Option<Insets> {
     Some([r.top, w.height() - r.bottom, r.left, w.width() - r.right])
 }
 
-#[cfg(not(target_os = "android"))]
+#[cfg(all(not(target_os = "android"), not(test)))]
 pub(crate) fn system_insets() -> Option<Insets> {
     None
+}
+
+#[cfg(all(not(target_os = "android"), test))]
+pub(crate) fn system_insets() -> Option<Insets> {
+    test_platform::insets()
+}
+
+/// Stands in for the phone's window and keyboard in a test's own thread.
+#[cfg(test)]
+pub(crate) mod test_platform {
+    use std::cell::{Cell, RefCell};
+
+    thread_local! {
+        static BOTTOM: Cell<Option<i32>> = const { Cell::new(None) };
+        static ASKED: RefCell<Vec<bool>> = const { RefCell::new(Vec::new()) };
+    }
+
+    thread_local! {
+        static TOUCH: Cell<bool> = const { Cell::new(false) };
+    }
+
+    /// Gives this thread the phone's touch layout (`touch::phone`).
+    pub(crate) fn set_touch() {
+        TOUCH.set(true);
+    }
+
+    /// Back to a desktop: tests may share a thread.
+    pub(crate) fn reset() {
+        TOUCH.set(false);
+        BOTTOM.set(None);
+        ASKED.take();
+    }
+
+    pub(crate) fn touch() -> bool {
+        TOUCH.get()
+    }
+
+    /// Sets the bottom inset `system_insets` reports from here on.
+    pub(crate) fn set_bottom(pixels: i32) {
+        BOTTOM.set(Some(pixels));
+    }
+
+    pub(super) fn insets() -> Option<super::Insets> {
+        BOTTOM.get().map(|b| [0, b, 0, 0])
+    }
+
+    pub(super) fn ask(show: bool) {
+        ASKED.with_borrow_mut(|a| a.push(show));
+    }
+
+    /// The launcher's own requests since the last call: `true` to show.
+    pub(crate) fn asked() -> Vec<bool> {
+        ASKED.take()
+    }
 }
 
 /// Asks for the on-screen keyboard. winit asks only when a field first takes
@@ -106,7 +160,20 @@ pub(crate) fn show_keyboard() {
 }
 
 #[cfg(not(target_os = "android"))]
-pub(crate) fn show_keyboard() {}
+pub(crate) fn show_keyboard() {
+    #[cfg(test)]
+    test_platform::ask(true);
+}
+
+/// Puts the on-screen keyboard away, also one a tap asked for.
+pub(crate) fn hide_keyboard() {
+    #[cfg(target_os = "android")]
+    if let Some(app) = APP.get() {
+        app.hide_soft_input(false);
+    }
+    #[cfg(test)]
+    test_platform::ask(false);
+}
 
 /// Ends a JNI call made by the launcher: a Java exception still pending is
 /// cleared (the next JNI call on this thread would otherwise misbehave), and

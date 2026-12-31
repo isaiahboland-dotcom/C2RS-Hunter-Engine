@@ -6,9 +6,14 @@
 //! the keyboard's room back. A keyboard the player puts away (Back) takes
 //! the field's focus with it, so scrolling does not bring it back.
 //!
+//! Only opening a dialog or tapping a field gives it focus ([`name_field`]):
+//! a field that asked for focus every frame would bring back a keyboard
+//! closed with Enter or Back.
+//!
 //! The keyboard leaves a landscape phone little room, so the bars under the
 //! page give theirs up while it is up, and a field clipped out of the page
-//! keeps the keyboard until it is scrolled back into view.
+//! keeps the keyboard until it is scrolled back into view. A dialog with a
+//! text field moves into the room above it ([`dialog_area`]).
 
 use std::time::Duration;
 
@@ -20,6 +25,10 @@ const POLL: Duration = Duration::from_millis(250);
 /// A bottom inset over this share of the window is the keyboard, not the
 /// navigation bar.
 const KEYBOARD_SHARE: f32 = 0.2;
+/// Passes the page's height must hold still before the field is scrolled to.
+/// A scroll shows in the layout two passes after it is asked for, and one
+/// measured from the old layout in between would be added to it.
+const STILL: u8 = 3;
 
 #[derive(Default)]
 pub(super) struct Keyboard {
@@ -31,16 +40,32 @@ pub(super) struct Keyboard {
     up: bool,
     /// The field last scrolled into view, and the page's height then.
     shown: Option<(egui::Id, i32)>,
+    /// A field and height not scrolled for yet, and the passes they have held.
+    waiting: Option<((egui::Id, i32), u8)>,
 }
 
 impl Keyboard {
     /// Once a frame, after the panels are drawn.
     pub(super) fn watch(&mut self, ctx: &egui::Context) {
+        let inset = crate::phone::system_insets().map_or(0, |i| i[1]) as f32;
+        match self.step(ctx, inset) {
+            Some(Ask::Show) => crate::phone::show_keyboard(),
+            Some(Ask::Hide) => crate::phone::hide_keyboard(),
+            None => {}
+        }
+    }
+
+    /// [`Self::watch`] with the window's bottom `inset` in pixels, returning
+    /// what to ask of the platform.
+    fn step(&mut self, ctx: &egui::Context, inset: f32) -> Option<Ask> {
+        let mut ask = None;
         let now = ctx.input(|i| i.time);
-        let typing = ctx.text_edit_focused();
+        ctx.add_plugin(KeepKeyboard);
+        // A tapped number field has focus only from the next pass.
+        let typing = ctx.text_edit_focused() || crate::number_field::focus_pending(ctx);
         if std::mem::replace(&mut self.typing, typing) && !typing {
             // winit's own hide does not close a keyboard a tap asked for.
-            hide_keyboard();
+            ask = Some(Ask::Hide);
             ctx.request_repaint();
         }
         if typing {
@@ -53,11 +78,10 @@ impl Keyboard {
             });
             if let (Some(at), Some(field)) = (tapped, focused(ctx)) {
                 if field.rect.contains(at) {
-                    crate::phone::show_keyboard();
+                    ask = Some(Ask::Show);
                 }
             }
         }
-        let inset = crate::phone::system_insets().map_or(0, |i| i[1]) as f32;
         let share = inset / ctx.pixels_per_point() / ctx.content_rect().height();
         let was_up = self.up;
         if self.put_away(share, typing) {
@@ -73,6 +97,7 @@ impl Keyboard {
         if keep_watching(now, self.used, share) {
             ctx.request_repaint_after(POLL);
         }
+        ask
     }
 
     /// Whether the keyboard had its room in the last frame.
@@ -87,21 +112,97 @@ impl Keyboard {
         std::mem::replace(&mut self.up, up) && !up && typing
     }
 
-    /// Inside the page's scroll area: scrolls to the focused field when it
-    /// gains focus or the page changes height, and not again, so the player
-    /// can scroll away from it.
+    /// Inside the page's scroll area: scrolls to the focused field once the
+    /// page's height settles after it gains focus or the keyboard moves, and
+    /// not again, so the player can scroll away from it.
     pub(super) fn follow(&mut self, ui: &mut egui::Ui) {
         let field = focused(ui.ctx()).filter(|f| f.layer_id == ui.layer_id());
         let Some(field) = field.filter(|_| ui.ctx().text_edit_focused()) else {
             self.shown = None;
+            self.waiting = None;
             return;
         };
         let key = (field.id, ui.clip_rect().height().round() as i32);
-        if self.shown != Some(key) {
-            self.shown = Some(key);
-            ui.scroll_to_rect(field.rect.expand(8.0), None);
+        if self.shown == Some(key) {
+            self.waiting = None;
+            return;
+        }
+        let held = match self.waiting {
+            Some((waited, passes)) if waited == key => passes + 1,
+            _ => 0,
+        };
+        if held < STILL {
+            self.waiting = Some((key, held));
+            ui.ctx().request_repaint();
+            return;
+        }
+        self.shown = Some(key);
+        self.waiting = None;
+        // At once, so that it is done before the next one is measured.
+        let at_once = egui::style::ScrollAnimation::none();
+        ui.scroll_to_rect_animation(field.rect.expand(8.0), None, at_once);
+    }
+}
+
+/// egui asks to interrupt the keyboard's composition on a press in a text
+/// field, which egui-winit does by closing and reopening the keyboard. The
+/// phone's keyboard composes nothing here (winit's Android side sends only
+/// keys), and it does not always come back.
+struct KeepKeyboard;
+
+impl egui::Plugin for KeepKeyboard {
+    fn debug_name(&self) -> &'static str {
+        "keep-keyboard"
+    }
+
+    fn output_hook(&mut self, _: &egui::Context, output: &mut egui::FullOutput) {
+        if let Some(ime) = &mut output.platform_output.ime {
+            ime.should_interrupt_composition = false;
         }
     }
+}
+
+/// What the launcher asks of the platform's keyboard, beyond egui's requests.
+#[derive(Debug, PartialEq)]
+enum Ask {
+    Show,
+    Hide,
+}
+
+/// A dialog's name field. It takes focus, and so opens the keyboard, when the
+/// dialog opens and not again. Returns whether Enter was pressed in it.
+pub(super) fn name_field(ui: &mut egui::Ui, name: &mut String) -> bool {
+    let r = ui.text_edit_singleline(name);
+    let pass = ui.ctx().cumulative_pass_nr();
+    let drawn = r.id.with("name-field-drawn");
+    let before = ui.data_mut(|d| {
+        let before = d.get_temp::<u64>(drawn);
+        d.insert_temp(drawn, pass);
+        before
+    });
+    // Not drawn in the pass before: the dialog has just opened.
+    if before.is_none_or(|p| p + 1 < pass) {
+        r.request_focus();
+    }
+    r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter))
+}
+
+/// The height the keyboard takes at the bottom of the window, in points; 0
+/// when it is closed.
+pub(super) fn height(ctx: &egui::Context) -> f32 {
+    let inset = crate::phone::system_insets().map_or(0, |i| i[1]) as f32;
+    let inset = inset / ctx.pixels_per_point();
+    if inset > KEYBOARD_SHARE * ctx.content_rect().height() {
+        inset
+    } else {
+        0.0
+    }
+}
+
+/// A dialog's place with the keyboard `height` points tall: centred in the
+/// room above it.
+pub(super) fn dialog_area(id: egui::Id, height: f32) -> egui::Area {
+    egui::Modal::default_area(id).anchor(egui::Align2::CENTER_CENTER, [0.0, -height / 2.0])
 }
 
 /// Whether the frame is still to be drawn on a timer: a field was in use
@@ -137,17 +238,18 @@ pub(super) fn collapsed_bar(ui: &mut egui::Ui, id: &'static str) {
         .show(ui, |_| {});
 }
 
-fn hide_keyboard() {
-    #[cfg(target_os = "android")]
-    if let Some(app) = crate::phone::app() {
-        app.hide_soft_input(false);
-    }
-}
-
+/// The focused widget's response, from the frame after it gained focus.
+/// Reading a response counts a click in this frame that missed the widget as
+/// one elsewhere, so a field focused in the click's own frame (in a dialog
+/// that a button just opened) would lose focus by being read.
 fn focused(ctx: &egui::Context) -> Option<egui::Response> {
-    let id = ctx.memory(|m| m.focused())?;
+    let id = ctx.memory(|m| m.focused().filter(|&id| m.had_focus_last_frame(id)))?;
     ctx.read_response(id)
 }
+
+#[cfg(test)]
+#[path = "keyboard_tests.rs"]
+mod field_tests;
 
 #[cfg(test)]
 mod tests {
@@ -277,6 +379,51 @@ mod tests {
         assert!(ask(true));
     }
 
+    /// The handheld's sequence: the keyboard takes its room at once, and the
+    /// page is one height for a pass and another from the next. A scroll
+    /// asked for in both was applied twice over, past the field.
+    #[test]
+    fn a_page_that_changes_height_twice_is_scrolled_once() {
+        let ctx = egui::Context::default();
+        let mut keyboard = Keyboard::default();
+        let mut text = String::new();
+        let field = egui::Id::unique("field");
+        let mut frame = |height: f32| {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(400.0, height),
+                )),
+                ..Default::default()
+            };
+            let mut seen = false;
+            let mut out = ctx.run_ui(input, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    egui::ScrollArea::vertical()
+                        .auto_shrink(false)
+                        .show(ui, |ui| {
+                            ui.add_space(250.0);
+                            let r = ui.add(egui::TextEdit::singleline(&mut text).id(field));
+                            r.request_focus();
+                            seen = ui.clip_rect().contains_rect(r.rect);
+                            ui.add_space(900.0);
+                            keyboard.follow(ui);
+                        });
+                });
+            });
+            out.textures_delta.clear();
+            seen
+        };
+        for _ in 0..8 {
+            frame(480.0);
+        }
+        frame(80.0);
+        for _ in 0..8 {
+            frame(104.0);
+        }
+        assert!(frame(104.0));
+    }
+
     /// A field below the fold is scrolled to once it has focus, and again
     /// when the page gets shorter (the keyboard came up).
     #[test]
@@ -312,11 +459,11 @@ mod tests {
             out.textures_delta.clear();
             seen
         };
-        for _ in 0..3 {
+        for _ in 0..8 {
             frame(500.0);
         }
         assert!(frame(500.0), "scrolled to");
-        for _ in 0..3 {
+        for _ in 0..8 {
             frame(250.0);
         }
         assert!(frame(250.0), "still in view above the keyboard");

@@ -7,6 +7,23 @@ use std::ops::RangeInclusive;
 
 use eframe::egui::{self, emath::Numeric};
 
+/// The phone field last tapped and not yet focused, with the pass of the tap.
+type Tap = (egui::Id, u64);
+
+fn tap_id() -> egui::Id {
+    egui::Id::unique("number-field-tapped")
+}
+
+fn tapped(ctx: &egui::Context) -> Option<Tap> {
+    ctx.data(|d| d.get_temp(tap_id()))
+}
+
+/// Whether a tapped number field takes focus in the next pass. Until then no
+/// field has focus, and the keyboard must not be taken for closed.
+pub(crate) fn focus_pending(ctx: &egui::Context) -> bool {
+    tapped(ctx).is_some_and(|(_, pass)| pass + 1 >= ctx.cumulative_pass_nr())
+}
+
 /// The part of `egui::DragValue`'s builder the launcher uses.
 pub(crate) struct NumberField<'a, N: Numeric> {
     value: &'a mut N,
@@ -31,6 +48,13 @@ impl<'a, N: Numeric> NumberField<'a, N> {
             max_decimals: None,
             touch: crate::touch::phone(),
         }
+    }
+
+    /// The phone's field, whatever the tests run on.
+    #[cfg(test)]
+    pub(crate) fn touch(mut self) -> Self {
+        self.touch = true;
+        self
     }
 
     pub(crate) fn range<R: Numeric>(mut self, range: RangeInclusive<R>) -> Self {
@@ -108,9 +132,8 @@ impl<N: Numeric> egui::Widget for NumberField<'_, N> {
         let id = ui.next_auto_id();
         // A tap last frame: focus now, so `DragValue` sees it gain focus and
         // selects the number, and typing replaces it.
-        let tapped = id.with("number-field-tapped");
-        if ui.data(|d| d.get_temp::<bool>(tapped)).is_some() {
-            ui.data_mut(|d| d.remove::<bool>(tapped));
+        if tapped(ui.ctx()).is_some_and(|(field, _)| field == id) {
+            ui.data_mut(|d| d.remove::<Tap>(tap_id()));
             ui.memory_mut(|m| m.request_focus(id));
         }
         if !self.touch || (ui.is_enabled() && ui.memory(|m| m.has_focus(id))) {
@@ -132,7 +155,8 @@ impl<N: Numeric> egui::Widget for NumberField<'_, N> {
                 .min_size(ui.spacing().interact_size),
         );
         if response.clicked() {
-            ui.data_mut(|d| d.insert_temp(tapped, true));
+            let tap: Tap = (id, ui.ctx().cumulative_pass_nr());
+            ui.data_mut(|d| d.insert_temp(tap_id(), tap));
             ui.ctx().request_repaint();
         }
         if changed {

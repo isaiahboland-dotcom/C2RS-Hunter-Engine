@@ -421,7 +421,11 @@ impl Launcher {
             }
             return;
         }
-        egui::Modal::new(egui::Id::unique("instance-dialog")).show(ctx, |ui| {
+        let id = egui::Id::unique("instance-dialog");
+        // A phone's keyboard covers the middle of a landscape screen.
+        let keyboard = keyboard::height(ctx);
+        let area = keyboard::dialog_area(id, keyboard);
+        egui::Modal::new(id).area(area).show(ctx, |ui| {
             ui.set_width(420.0);
             match &mut d {
                 Dialog::LeaveEdit
@@ -474,8 +478,7 @@ impl Launcher {
                 Dialog::Animals => done = Self::animals_warning_ui(ui),
                 Dialog::New(name) | Dialog::Clone(_, name) => {
                     ui.label(RichText::new("Instance name").color(theme::sand()).strong());
-                    let r = ui.text_edit_singleline(name);
-                    r.request_focus();
+                    let enter = keyboard::name_field(ui, name);
                     let id = crate::instances::id_from(name);
                     let to = match &d {
                         Dialog::Clone(from, _) => from.with_file_name(format!("{id}.toml")),
@@ -487,11 +490,11 @@ impl Launcher {
                             RichText::new(format!("{} exists already.", to.display()))
                                 .color(theme::red()),
                         );
-                    } else {
+                    } else if keyboard == 0.0 {
+                        // Left out above the keyboard, which has little room.
                         help(ui, &format!("Saved as {}", to.display()));
                     }
                     ui.horizontal(|ui| {
-                        let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                         let ok = ui
                             .add_enabled(
                                 !taken,

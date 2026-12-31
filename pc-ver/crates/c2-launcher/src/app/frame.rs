@@ -591,7 +591,7 @@ impl Launcher {
                 if self.ui.mode != Mode::WiiU {
                     t.push((Tab::Balance, "Balance"));
                 }
-                if settings::shows_advanced_tab(self.ui.mode, self.cfg.show_advanced) {
+                if self.shows_advanced_tab() {
                     t.push((Tab::Advanced, "Advanced"));
                 }
                 t

@@ -4,8 +4,10 @@ use crate::jobs::Job;
 
 mod accepted_base;
 mod first_run;
+mod keyboard_frames;
 mod menu;
 mod overlay;
+mod phone_frames;
 mod plans;
 
 pub(super) fn launcher() -> Launcher {
