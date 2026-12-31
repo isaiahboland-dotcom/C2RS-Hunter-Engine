@@ -63,12 +63,21 @@ class ReadOnlyRootTests(unittest.TestCase):
         for word in ('disable', 'enable'):
             self.assertFalse([line for line in commands if f'steamos-readonly {word}' in line])
 
-    def test_builds_with_the_committed_lockfile(self):
-        builds = [line for line in SCRIPT.read_text().splitlines()
-                  if 'cargo build ' in line and not line.lstrip().startswith(('#', 'die', 'echo'))]
-        self.assertTrue(builds)
-        for line in builds:
-            self.assertIn('--locked', line)
+    def commands(self):
+        # code only: whole-line and trailing '  # ...' comments dropped
+        return [line.split('  # ')[0] for line in SCRIPT.read_text().splitlines()
+                if line.strip() and not line.lstrip().startswith('#')]
+
+    def test_installs_a_release_not_main(self):
+        # main's history can be rewritten; a clone + 'git pull' then cannot update
+        for line in self.commands():
+            for word in ('git pull', 'git clone', 'git fetch', 'git checkout', 'git reset', 'cargo '):
+                self.assertNotIn(word, line)
+
+    def test_checks_the_download_against_the_release_sums(self):
+        text = SCRIPT.read_text()
+        self.assertIn('SUMS="SHA256SUMS"', text)
+        self.assertIn('sha256sum "$DL_DIR/$BUNDLE"', text)
 
 
 class PublishedChecksumTests(unittest.TestCase):

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Steam Deck
+
+- The installer now installs the latest GitHub release: it downloads the prebuilt `linux.tar`, checks it against the
+  release's `SHA256SUMS` and the bundle's `manifest.json`, and unpacks it into `~/Games/c2rs/app`. It no longer
+  clones `main` or builds with Rust, so `--update` no longer fails with `Not possible to fast-forward` when `main`'s
+  history changes. Installs from the old clone are migrated: instances are copied out, and deleting the clone is
+  offered only when it holds none of your own files. The SteamOS library repair now runs only when the game's ALSA or
+  libudev libraries are actually missing.
+
 ## 1.0.0 — 2026-12-30
 
 The first release the project calls stable. This entry lists the work since 0.11.0; the 0.10.0, 0.10.1 and 0.11.0
